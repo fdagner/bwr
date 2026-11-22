@@ -831,8 +831,8 @@ function buildLoesungW(eintrag, d) {
     <strong>Gesucht:</strong> Prozentwert W<br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>100 %</td></tr>
-      <tr><td><strong>W = ?</strong></td><td>→</td><td>${d.p} %</td></tr>
+      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>100 %</td></tr>
+      <tr><td><strong>W </strong></td><td>≙</td><td>${d.p} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> W × 100 = ${fmtU(d.G, eintrag.einheit)} × ${d.p}<br>
     W = ${fmtU(d.G, eintrag.einheit)} × ${d.p} ÷ 100 = <strong>${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -846,8 +846,8 @@ function buildLoesungG(eintrag, d) {
     <strong>Gesucht:</strong> Grundwert G<br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td><strong>G = ?</strong></td><td>→</td><td>100 %</td></tr>
-      <tr><td>${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>${d.p} %</td></tr>
+      <tr><td><strong>G </strong></td><td>≙</td><td>100 %</td></tr>
+      <tr><td>${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>${d.p} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> G × ${d.p} = ${fmtU(d.W, eintrag.einheit)} × 100<br>
     G = ${fmtU(d.W, eintrag.einheit)} × 100 ÷ ${d.p} = <strong>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -861,8 +861,8 @@ function buildLoesungp(eintrag, d) {
     <strong>Gesucht:</strong> Prozentsatz p<br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>100 %</td></tr>
-      <tr><td>${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td><strong>p = ?</strong></td></tr>
+      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>100 %</td></tr>
+      <tr><td>${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td><strong>p </strong></td></tr>
     </table>
     <strong>Überkreuz:</strong> p × ${fmtU(d.G, eintrag.einheit)} = ${fmtU(d.W, eintrag.einheit)} × 100<br>
     p = ${fmtU(d.W, eintrag.einheit)} × 100 ÷ ${fmtU(d.G, eintrag.einheit)} = <strong>${d.p} %</strong>
@@ -877,8 +877,8 @@ function buildLoesungGv(eintrag, d) {
     <strong>Gesucht:</strong> Verminderter Grundwert G<sub>−</sub><br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>100 %</td></tr>
-      <tr><td><strong>G<sub>−</sub> = ?</strong></td><td>→</td><td>${faktor} %</td></tr>
+      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>100 %</td></tr>
+      <tr><td><strong>G<sub>−</sub> </strong></td><td>≙</td><td>${faktor} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> G<sub>−</sub> × 100 = ${fmtU(d.G, eintrag.einheit)} × ${faktor}<br>
     G<sub>−</sub> = ${fmtU(d.G, eintrag.einheit)} × ${faktor} ÷ 100 = <strong>${fmtU(d.Gv, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -893,8 +893,8 @@ function buildLoesungGe(eintrag, d) {
     <strong>Gesucht:</strong> Vermehrter Grundwert G<sub>+</sub><br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>100 %</td></tr>
-      <tr><td><strong>G<sub>+</sub> = ?</strong></td><td>→</td><td>${faktor} %</td></tr>
+      <tr><td>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>100 %</td></tr>
+      <tr><td><strong>G<sub>+</sub> </strong></td><td>≙</td><td>${faktor} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> G<sub>+</sub> × 100 = ${fmtU(d.G, eintrag.einheit)} × ${faktor}<br>
     G<sub>+</sub> = ${fmtU(d.G, eintrag.einheit)} × ${faktor} ÷ 100 = <strong>${fmtU(d.Ge, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -909,8 +909,8 @@ function buildLoesungGe_r(eintrag, d) {
     <strong>Gesucht:</strong> Ursprünglicher Grundwert G (= 100 %)<br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td><strong>G = ?</strong></td><td>→</td><td>100 %</td></tr>
-      <tr><td>${fmtU(d.Ge, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>${faktor} %</td></tr>
+      <tr><td><strong>G </strong></td><td>≙</td><td>100 %</td></tr>
+      <tr><td>${fmtU(d.Ge, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>${faktor} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> G × ${faktor} = ${fmtU(d.Ge, eintrag.einheit)} × 100<br>
     G = ${fmtU(d.Ge, eintrag.einheit)} × 100 ÷ ${faktor} = <strong>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -925,8 +925,8 @@ function buildLoesungGv_r(eintrag, d) {
     <strong>Gesucht:</strong> Ursprünglicher Grundwert G (= 100 %)<br><br>
     <strong>Dreisatz:</strong><br>
     <table class="dreisatz">
-      <tr><td><strong>G = ?</strong></td><td>→</td><td>100 %</td></tr>
-      <tr><td>${fmtU(d.Gv, eintrag.einheit)} ${eintrag.einheit}</td><td>→</td><td>${faktor} %</td></tr>
+      <tr><td><strong>G </strong></td><td>≙</td><td>100 %</td></tr>
+      <tr><td>${fmtU(d.Gv, eintrag.einheit)} ${eintrag.einheit}</td><td>≙</td><td>${faktor} %</td></tr>
     </table>
     <strong>Überkreuz:</strong> G × ${faktor} = ${fmtU(d.Gv, eintrag.einheit)} × 100<br>
     G = ${fmtU(d.Gv, eintrag.einheit)} × 100 ÷ ${faktor} = <strong>${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}</strong>
@@ -1040,9 +1040,9 @@ SCHREIBWEISE (so schreibst du die Aussagen der Schüler auf):
 - Überkreuz ausmultiplizieren: ? × bekannter %-Wert = bekannte Menge × gesuchter %-Wert, dann durch die verbleibende Zahl dividieren.
 - Aufgeschriebener Ansatz im Chat als Codeblock oder in eigenen Zeilen, damit die Anordnung erhalten bleibt.
 - Beispiel zur Veranschaulichung (nur zeigen, wenn der Schüler die Schreibweise nicht kennt, und nur mit einer ANDEREN Aufgabe als der aktuellen):
-  80 € → 100 %
-  ?    → 25 %
-  ? × 100 = 80 × 25 → ? = 20 €
+  80,00 € ≙ 100 %
+  X    ≙ 25 %
+  X × 100 = 80 × 25 → X = 20 €
 
 ABLAUF BEIM AUFSCHREIBEN:
 1. Der Schüler nennt Teile des Ansatzes in eigenen Worten → du schreibst sie in der Schreibweise auf.
