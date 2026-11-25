@@ -756,7 +756,7 @@ function generiereBetriebsergebnis1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsSchema1P(
       e.pr1,
       menge1,
@@ -955,7 +955,7 @@ function generierePreisuntergrenze() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
@@ -1068,7 +1068,7 @@ function generierePreisuntergrenze1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
@@ -1278,7 +1278,7 @@ function generiereNettoverkaufserloes() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(prG) ? "pro Stück" : "pro Einheit"} für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
@@ -1417,7 +1417,7 @@ function generiereNettoverkaufserloes1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(pr1) ? "pro Stück" : "pro Einheit"} für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
@@ -1558,7 +1558,7 @@ function generiereFixkosten() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong> ` +
@@ -1665,7 +1665,7 @@ function generiereFixkosten1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong> ` +
@@ -1924,7 +1924,7 @@ function generiereZusatzauftrag() {
     `</ol>` +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     kapazitaetBox +
     entscheidungsBox +
@@ -2143,7 +2143,7 @@ function generiereZusatzauftrag1P() {
     `</ol>` +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}">Lösung</h2>` +
+    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
     loesungsTabelle +
     kapazitaetBox +
     entscheidungsBox +
