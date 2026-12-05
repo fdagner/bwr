@@ -12,6 +12,7 @@
   "use strict";
 
   const managed = new Set();
+  const versteckteLoesungen = new WeakMap();
 
   /**
    * Implements escapeHtml.
@@ -53,6 +54,131 @@
       /<h2 class="loesung">/g,
       '<div class="seitenumbruch"></div><h2 class="loesung">',
     );
+  }
+
+  // JODIT-CUSTOM: Lösung aus-/einblenden (nicht entfernen bei Updates)
+  /**
+   * Toggles the visibility of solution sections (`h2.loesung`) in an editor.
+   *
+   * When hiding, the solution heading and all following elements up to the
+   * next `h2` are removed from the editor DOM and stored. This makes all
+   * export paths (HTML, clipboard, print) omit the solution automatically.
+   * Showing restores the stored nodes at their original position.
+   *
+   * @param {any} ed Jodit editor instance.
+   * @returns {boolean} `true` when solutions are now hidden, `false` otherwise.
+   */
+  function toggleLoesung(ed) {
+    const root = ed && ed.editor;
+    if (!root) return false;
+
+    const gespeichert = versteckteLoesungen.get(ed);
+    if (gespeichert) {
+      // Restore in reverse order so following solution sections are back in
+      // the DOM before earlier sections are inserted before them.
+      for (let i = gespeichert.length - 1; i >= 0; i--) {
+        const eintrag = gespeichert[i];
+        const ziel =
+          eintrag.before && eintrag.before.parentNode ? eintrag.before : null;
+        eintrag.nodes.forEach(function (node) {
+          if (ziel) ziel.parentNode.insertBefore(node, ziel);
+          else root.appendChild(node);
+        });
+      }
+      versteckteLoesungen.delete(ed);
+      try {
+        ed.synchronizeValues();
+      } catch (e) {}
+      try {
+        ed.e.fire("change");
+      } catch (e) {}
+      return false;
+    }
+
+    const h2s = Array.from(root.querySelectorAll("h2.loesung"));
+    if (!h2s.length) {
+      zeigeModal("In diesem Editor wurde keine Lösung gefunden.");
+      return false;
+    }
+
+    const eintraege = [];
+    h2s.forEach(function (h2) {
+      if (!h2.parentNode) return;
+      let start = h2;
+      const prev = h2.previousElementSibling;
+      // Also hide the page-break marker inserted before each solution.
+      if (prev && prev.classList && prev.classList.contains("seitenumbruch")) {
+        start = prev;
+      }
+      // The next h2 after the solution (or null) stays in the DOM and is used
+      // as the restore anchor. Start at the solution heading, not at the
+      // optional page-break marker before it.
+      let before = h2.nextSibling;
+      while (before && !(before.nodeType === 1 && before.tagName === "H2")) {
+        before = before.nextSibling;
+      }
+      const nodes = [];
+      let node = start;
+      while (node && node !== before) {
+        const next = node.nextSibling;
+        nodes.push(node);
+        node.remove();
+        node = next;
+      }
+      eintraege.push({ before: before, nodes: nodes });
+    });
+
+    if (!eintraege.length) {
+      zeigeModal("In diesem Editor wurde keine Lösung gefunden.");
+      return false;
+    }
+
+    versteckteLoesungen.set(ed, eintraege);
+    try {
+      ed.synchronizeValues();
+    } catch (e) {}
+    try {
+      ed.e.fire("change");
+    } catch (e) {}
+    return true;
+  }
+
+  /**
+   * Updates the toolbar button state/tooltip for the solution toggle.
+   *
+   * @param {any} ed Jodit editor instance.
+   * @param {boolean} hidden Whether the solution is currently hidden.
+   * @returns {void}
+   */
+  function updateLoesungButton(ed, hidden) {
+    const button =
+      ed && ed.container
+        ? ed.container.querySelector(
+            '.jodit-toolbar-button[data-ref="Lösung aus-/einblenden"]',
+          )
+        : null;
+    const component = button && button.component;
+    if (!component || typeof component.setState !== "function") return;
+    try {
+      component.setState({
+        tooltip: hidden
+          ? "Lösung einblenden (aktuell ausgeblendet)"
+          : "Lösung ausblenden (für Export ohne Lösung)",
+      });
+    } catch (e) {}
+  }
+
+  /**
+   * Clears the hidden-solution state for an editor, e.g. before new content
+   * is loaded into it.
+   *
+   * @param {any} ed Jodit editor instance.
+   * @returns {void}
+   */
+  function clearLoesungState(ed) {
+    if (!ed) return;
+    versteckteLoesungen.delete(ed);
+    updateLoesungButton(ed, false);
   }
 
   /**
@@ -832,6 +958,7 @@
           "|",
           "copyformat",
           "|",
+          "loesungToggle",
           "drucken",
           "exportHTML",
           "source",
@@ -840,6 +967,17 @@
           "redo",
         ],
         controls: {
+          // JODIT-CUSTOM: Lösung aus-/einblenden (nicht entfernen bei Updates)
+          loesungToggle: {
+            name: "Lösung aus-/einblenden",
+            icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>',
+            tooltip:
+              "Lösung ausblenden/einblenden – für Export ohne Lösung",
+            exec: function (ed) {
+              const ausgeblendet = toggleLoesung(ed);
+              updateLoesungButton(ed, ausgeblendet);
+            },
+          },
           beleg: {
             name: "Beleg einfügen",
             icon: "📄",
@@ -1011,6 +1149,7 @@
       if (!el) return;
       let ed = isJodit(el) ? el._jodit : initJodit(el);
       if (ed) {
+        clearLoesungState(ed);
         try {
           ed.value = mitSeitenumbruch(html || "");
         } catch (e) {
@@ -1045,6 +1184,7 @@
         if (el.innerHTML === el._joditSrc) return;
         const html = el.innerHTML;
         if (normHtml(html) !== normHtml(el._jodit.value)) {
+          clearLoesungState(el._jodit);
           try {
             el._jodit.value = mitSeitenumbruch(html);
           } catch (e) {

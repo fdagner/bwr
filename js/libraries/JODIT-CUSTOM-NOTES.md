@@ -43,6 +43,19 @@ Standard-Konfiguration abweicht. Bei einem Jodit-Update (`jodit.min.js`,
 - **Was:** Mindesthöhe des Editors auf 120 px.
 - **Bei Update:** Wert beibehalten (Design-Konsistenz).
 
+### 1.6 Lösung aus-/einblenden (`loesungToggle`)
+- **Marker:** `// JODIT-CUSTOM: Lösung aus-/einblenden` (Funktion
+  `toggleLoesung` und Toolbar-Control `loesungToggle`).
+- **Was:** Zusätzlicher Toolbar-Button mit Auge-Symbol. Er entfernt alle
+  Bereiche ab `<h2 class="loesung">` bis zum nächsten `<h2>` aus dem
+  Editor-DOM und stellt sie beim erneuten Klick wieder her. Dadurch
+  enthalten HTML-Export, Zwischenablage und Druck automatisch keine
+  Lösung.
+- **Warum:** Aufgaben sollen je nach Bedarf mit oder ohne Lösung
+  exportiert werden können.
+- **Bei Update:** Button in `buttons` und `controls` beibehalten,
+  `toggleLoesung` nicht entfernen.
+
 ## 2. `css/style.css`
 
 - `.output-wrapper .jodit-container { min-width: 580px !important; }`
