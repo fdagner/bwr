@@ -552,7 +552,6 @@ function lkErstelleZeitstrahlSvg(info, datum) {
 
   <text x="${width / 2}" y="306" font-size="12" fill="#555555" text-anchor="middle">Überweisungsbetrag bei Skonto: ${lkEscapeXml(formatCurrency(info.ueberweisung))} (${lkEscapeXml(formatCurrency(info.brutto))} − ${lkEscapeXml(formatCurrency(info.skontoBetrag))})</text>
   <text x="${width / 2}" y="326" font-size="12" fill="#555555" text-anchor="middle">Kontokorrentzinsen: ${lkEscapeXml(formatCurrency(info.zinsen))} für ${info.tage} Tage bei ${formatNumber(info.zins, 0, 2)} % p. a.</text>
-  <text x="${width / 2}" y="346" font-size="11" fill="#888888" text-anchor="middle">Zinsen nach der 360-Tage-Methode</text>
 </svg>`;
 }
 
