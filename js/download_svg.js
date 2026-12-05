@@ -1,3 +1,18 @@
+/**
+ * @file Clipboard and image export helpers for generated SVG graphics.
+ *
+ * Reads the markup from `#svgContainer` and offers it as clipboard text, as a
+ * PNG screenshot (via html2canvas) or as a standalone `.svg` download.
+ *
+ * Depends on: html2canvas, zeigeModal()
+ * Used by: download_svg.html
+ */
+
+/**
+ * Copies the current SVG markup from `#svgContainer` to the clipboard.
+ *
+ * @returns {void}
+ */
 function KopiereInZwischenablageSVG() {
   const CodeHTML = document.getElementById("svgContainer").innerHTML;
   navigator.clipboard
@@ -8,6 +23,11 @@ function KopiereInZwischenablageSVG() {
     );
 }
 
+/**
+ * Renders `#svgContainer` to a PNG file and starts the download.
+ *
+ * @returns {void}
+ */
 function HerunterladenAlsPNGSVG() {
   const Container = document.getElementById("svgContainer");
   html2canvas(Container).then((canvas) => {
@@ -21,7 +41,12 @@ function HerunterladenAlsPNGSVG() {
   });
 }
 
-// SVG-Export
+/**
+ * Downloads the first SVG inside `#svgContainer` as a standalone SVG file.
+ *
+ * @param {string} [filename="download.svg"] Name of the downloaded file.
+ * @returns {void}
+ */
 function exportSVGSVG(filename = "download.svg") {
   const container = document.getElementById("svgContainer");
   if (!container) return;

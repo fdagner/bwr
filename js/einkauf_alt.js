@@ -1,10 +1,15 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 const inputWerkstoffe = document.getElementById("inputWerkstoffe");
 const inputSachanlagen = document.getElementById("inputSachanlagen");
 const anzahlDropdown = document.getElementById("anzahlDropdown");
 const mitRabatt = document.getElementById("mitRabatt");
 const mitBezugskosten = document.getElementById("mitBezugskosten");
 
-// Keine Bezugskosten bei Sachanlagen
+// No incidental costs for fixed assets.
 inputWerkstoffe.addEventListener("change", function () {
   mitBezugskosten.disabled = !inputWerkstoffe.checked;
 });
@@ -12,43 +17,71 @@ inputSachanlagen.addEventListener("change", function () {
   mitBezugskosten.disabled = inputSachanlagen.checked;
 });
 
-// Initiales Setup
+// Initial setup.
 mitBezugskosten.disabled = !inputWerkstoffe.checked;
 
-// Funktion zum Generieren einer zufälligen Zahl für Anzahl Sachanlagen
+// Function to generate a random number for the quantity of fixed assets.
+/**
+ * Implements generateRandomAnzahl.
+ *
+ * @returns {unknown}
+ */
 function generateRandomAnzahl() {
   const randomNumber = getRandomIntegerWithSteps(2, 10, 1);
   return randomNumber;
 }
 
-// Funktion für zufällige Zahlen Rabatt und Bezugskosten
+// Function for random values: discount and incidental costs.
+/**
+ * Implements getRandomIntegerWithSteps.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
+/**
+ * Implements getrandom_Rabatt.
+ *
+ * @returns {unknown}
+ */
 function getrandom_Rabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
+/**
+ * Implements getRandomBezugskosten.
+ *
+ * @returns {unknown}
+ */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(10, 50, 5);
 }
 
-// Funktion zur Generierung einer Zufallsganzzahl für den Nettowert
+// Function to generate a random integer for the net value.
+/**
+ * Implements generateRandomNettoWert.
+ *
+ * @returns {unknown}
+ */
 function generateRandomNettoWert() {
   if (inputWerkstoffe.checked) {
     return Math.round(Math.random() * 49 + 2) * 100;
   } else if (inputSachanlagen.checked) {
     return Math.round(Math.random() * 99 + 20) * 100;
   }
-  // Fallback-Wert, falls keine Checkbox ausgewählt ist
+  // Fallback value when no checkbox is selected.
   return 0;
 }
 
-// Währung nach DIN 5008
+// Currency formatting according to DIN 5008.
 
-// Kontenplan
+// Chart of accounts.
 const kontenWerkstoffe = {
   Rohstoffe: {
     Hauptkonto: "6000 AWR",
@@ -128,6 +161,11 @@ const kontenSachanlagen_2 = {
 };
 
 let kontenZahlung;
+/**
+ * Implements inputChangeCategory.
+ *
+ * @returns {unknown}
+ */
 function inputChangeCategory() {
   if (inputWerkstoffe.checked) {
     kontenZahlung = {
@@ -151,6 +189,11 @@ function inputChangeCategory() {
   }
 }
 
+/**
+ * Implements erstelleZufallssatz.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallssatz() {
   inputChangeCategory();
   const random_Rabatt = getrandom_Rabatt();
@@ -205,7 +248,7 @@ function erstelleZufallssatz() {
     `. Es werden noch netto ${random_Bezugskosten} an Versandkosten berechnet`,
   ];
 
-  // Zufällige Auswahl der Elemente und der alternativen Arrays
+  // Randomly select the elements and the alternative arrays.
   const selectedarray_Subjekt =
     Math.random() < 0.5 ? array_Subjekt : array_Subjekt_2;
   const selectedarray_Werkstoffe =
@@ -216,7 +259,7 @@ function erstelleZufallssatz() {
     selectedarray_Subjekt === array_Subjekt_2
       ? array_Sachanlagen_2
       : array_Sachanlagen;
-  // Zufällige Auswahl der Elemente aus den ausgewählten Arrays
+  // Randomly select elements from the selected arrays.
   const randomSubjekt =
     selectedarray_Subjekt[
       Math.floor(Math.random() * selectedarray_Subjekt.length)
@@ -246,7 +289,7 @@ function erstelleZufallssatz() {
   let bruttoWert = formatCurrency(Math.round((Wert * UST_REGEL) / 100 + Wert));
   let randomNettowert;
 
-  // Anzeige wenn Brutto oder Netto
+  // Display when gross or net is selected.
   if (inputWerkstoffe.checked) {
     randomNettowert =
       nettoOderBrutto === "Netto"
@@ -267,7 +310,7 @@ function erstelleZufallssatz() {
   let randomSupply_Rabatt_2;
   let berechnung_nettoWert;
 
-  // Berechnung mit Rabatt
+  // Calculation with discount.
   if (mitRabatt.checked) {
     randomSupply_Rabatt =
       array_Supply_Rabatt[
@@ -293,7 +336,7 @@ function erstelleZufallssatz() {
   let berechnung_bruttoWert = berechnung_nettoWert + berechnung_USTWert;
   let randomSupply_Bezugskosten;
 
-  // Berechnung mit Bezugskosten
+  // Calculation with incidental costs.
   if (inputWerkstoffe.checked && mitBezugskosten.checked) {
     randomSupply_Bezugskosten =
       array_Supply_Bezugskosten[
@@ -323,7 +366,7 @@ function erstelleZufallssatz() {
   let USTWert = formatCurrency(berechnung_USTWert);
   let antwortBruttowert = formatCurrency(berechnung_bruttoWert);
 
-  // Zusammenfügen der ausgewählten Elemente zu einem Satz
+  // Combine the selected elements into one sentence.
   const randomValue = Math.random();
   let zufaelligerSatz;
 
@@ -392,6 +435,11 @@ function erstelleZufallssatz() {
   }
 }
 
+/**
+ * Implements zeigeZufaelligenSatz.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenSatz() {
   const anzahl = parseInt(anzahlDropdown.value);
 
@@ -418,10 +466,10 @@ function zeigeZufaelligenSatz() {
       .replace(/\s+/g, " ")
       .replace(/\s(?=[.,;:!])/g, "");
 
-    // Generierte Sätze hinzufügen
+    // Add generated sentences.
     satzOutput += `<li>${formattedSatz}</li>`;
 
-    // Generierte Antworten hinzufügen
+    // Add generated answers.
     antwortOutput += `<li>`;
     if (inputWerkstoffe.checked) {
       antwortOutput += `<table style="white-space:nowrap;width:350px;margin: 0 0">`;
@@ -490,15 +538,15 @@ function zeigeZufaelligenSatz() {
     antwortOutput += `</li>`;
   }
 
-  satzOutput += "</ol>"; // Ende der nummerierten Liste für Sätze
-  antwortOutput += "</ol>"; // Ende der nummerierten Liste für Antworten
+  satzOutput += "</ol>"; // End of the numbered list for tasks
+  antwortOutput += "</ol>"; // End of the numbered list for answers
 
-  // Sätze und Antworten auf der Seite anzeigen
+  // Display tasks and answers on the page.
   document.getElementById("einkaufContainer").innerHTML =
     satzOutput + antwortOutput;
 }
 
-// Export
+// Source-derived values; review when the underlying legal basis changes.
 let clipboardeinkauf = new ClipboardJS("#officeButtoneinkauf");
 
 clipboardeinkauf.on("success", function (e) {

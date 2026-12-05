@@ -1,10 +1,23 @@
+/**
+ * @file Import of digital receipts (Belege) from SVG and HTML files.
+ *
+ * Reads the selected file into a DOM document, detects the receipt type from
+ * the SVG root ID or from a weighted ID/text pattern match, extracts the values
+ * shown in the document and offers to copy them into the form of the matching
+ * tab.
+ *
+ * Depends on: URL_PARAM_CONFIG, TAB_MAPPING, openTabFromURL(), yamlData,
+ *   window.applySVGholen(), window.insolvenzApplySVGholen()
+ * Used by: see including page (import UI with #belegImportInput)
+ */
+
 // ============================================================================
-// BELEG-IMPORT FUNKTIONALITÄT
+// RECEIPT IMPORT FUNCTIONALITY
 // ============================================================================
 
 /**
- * Erkennungsmuster für verschiedene Belegtypen
- * Basiert auf charakteristischen IDs im SVG (aus der svg id wie "rechnungSVG")
+ * Maps known SVG root IDs to receipt types.
+ * Based on characteristic IDs inside the SVG (e.g. "rechnungSVG").
  */
 const BELEG_SVG_ID_MAPPING = {
   rechnungSVG: "rechnung",
@@ -18,13 +31,13 @@ const BELEG_SVG_ID_MAPPING = {
   anlagenkarteSVG: "anlagenkarte",
   wertpapiereSVG: "wertpapiere",
   lohnabrechnungSVG: "lohnabrechnung",
-  insolvenzSVG: "insolvenz", // beide Insolvenz-Vorlagen (Eröffnung + Vorlage 2)
-  angebotSVG: "rechnung", // Angebot nutzt Rechnung-Tab
-  gutschriftSVG: "rechnung", // Gutschrift nutzt Rechnung-Tab
+  insolvenzSVG: "insolvenz", // Source-derived values; review when the underlying legal basis changes.
+  angebotSVG: "rechnung", // quotation uses the invoice tab
+  gutschriftSVG: "rechnung", // credit note uses the invoice tab
 };
 
 /**
- * Zusätzliche Erkennungsmuster basierend auf Element-IDs
+ * Additional detection patterns based on element IDs and visible texts.
  */
 const BELEG_DETECTION_PATTERNS = {
   rechnung: {
@@ -128,6 +141,15 @@ const BELEG_DETECTION_PATTERNS = {
   },
 };
 
+/**
+ * Parses raw SVG or HTML markup into a DOM document.
+ *
+ * Entities that are invalid in XML are replaced first, so SVG files that were
+ * exported from an HTML context still parse as XML.
+ *
+ * @param {string} rawContent File content as read from disk.
+ * @returns {Document} Parsed SVG document, or an HTML document as fallback.
+ */
 function parseBelegMarkup(rawContent) {
   const parser = new DOMParser();
   const trimmed = String(rawContent || "").trim();
@@ -144,12 +166,21 @@ function parseBelegMarkup(rawContent) {
 }
 
 /**
- * Hauptfunktion für Beleg-Import
+ * Main entry point of the receipt import.
+ *
+ * Validates the file type, parses the markup, detects the receipt type,
+ * extracts the data, stores it in `window._lastImportData` and renders the
+ * preview summary.
+ *
+ * @param {File|Event|null} [fileArg] File from the file input, or the change
+ *   event of that input (events are ignored and the input is read instead).
+ * @returns {Promise<void>} Resolves when the summary is shown or an error was
+ *   reported.
  */
 async function handleBelegImport(fileArg) {
   const fileInput = document.getElementById("belegImportInput");
 
-  // Event-Objekte (z.B. von onchange) ignorieren, nur echte Files übernehmen
+  // Ignore event objects (e.g. from onchange), accept only real files.
   const file = fileArg instanceof File ? fileArg : fileInput?.files?.[0];
 
   if (!file) {
@@ -157,7 +188,7 @@ async function handleBelegImport(fileArg) {
     return;
   }
 
-  // Prüfe Dateityp (SVG oder HTML)
+  // Check the file type (SVG or HTML)
   const lowerName = file.name.toLowerCase();
   if (
     !lowerName.endsWith(".svg") &&
@@ -174,13 +205,13 @@ async function handleBelegImport(fileArg) {
   try {
     updateBelegImportStatus("Datei wird gelesen...", "info");
 
-    // Lese Datei
+    // Read the file
     const svgContent = await readFileAsText(file);
 
-    // Parse SVG oder HTML
+    // Parse SVG or HTML
     const svgDoc = parseBelegMarkup(svgContent);
 
-    // Prüfe auf Parser-Fehler
+    // Check for parser errors
     const parserError = svgDoc.querySelector("parsererror");
     if (parserError) {
       throw new Error("Datei konnte nicht gelesen werden");
@@ -188,7 +219,7 @@ async function handleBelegImport(fileArg) {
 
     updateBelegImportStatus("Belegtyp wird erkannt...", "info");
 
-    // Erkenne Belegtyp
+    // Detect the receipt type
     const belegType = detectBelegType(svgDoc);
 
     if (!belegType) {
@@ -206,7 +237,7 @@ async function handleBelegImport(fileArg) {
 
     console.log("Extrahierte Daten:", extractedData);
 
-    // tabName VOR showImportSummary berechnen
+    // Compute tabName BEFORE showImportSummary
     const tabName = TAB_MAPPING[belegType] || belegType;
 
     showImportSummary(belegType, extractedData, tabName);
@@ -216,9 +247,19 @@ async function handleBelegImport(fileArg) {
   }
 }
 
+/**
+ * Renders the import result into the status element: a table of the extracted
+ * fields and a button that switches to the receipt tab and fills the form.
+ *
+ * @param {string} belegType Detected receipt type (key of `URL_PARAM_CONFIG`).
+ * @param {Object<string, string>} extractedData Values extracted from the file.
+ * @param {string} tabName Tab ID to open when the user confirms the import.
+ * @returns {void}
+ */
 function showImportSummary(belegType, extractedData, tabName) {
   const statusEl = document.getElementById("belegImportStatus");
 
+  // Fields shown in the preview table, per receipt type.
   const SUMMARY_FIELDS = {
     rechnung: [
       "nameLieferer",
@@ -298,6 +339,7 @@ function showImportSummary(belegType, extractedData, tabName) {
     ],
   };
 
+  // German labels for the previewed fields.
   const FIELD_LABELS = {
     nameLieferer: "Lieferer",
     nameKunde: "Kunde",
@@ -352,6 +394,7 @@ function showImportSummary(belegType, extractedData, tabName) {
     insolvenzFrist: "Anmeldefrist",
   };
 
+  // Display names of the receipt types.
   const BELEG_LABELS = {
     rechnung: "Rechnung",
     kontoauszug: "Kontoauszug",
@@ -385,6 +428,7 @@ function showImportSummary(belegType, extractedData, tabName) {
   table.style.borderCollapse = "collapse";
   table.style.marginBottom = "10px";
 
+  // One table row per field that has a non-empty value.
   fields.forEach((key) => {
     const val = extractedData[key];
     if (val && val.trim() !== "") {
@@ -407,6 +451,7 @@ function showImportSummary(belegType, extractedData, tabName) {
   });
 
   if (foundCount === 0) {
+    // Placeholder row when no field could be read.
     const tr = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 2;
@@ -426,6 +471,17 @@ function showImportSummary(belegType, extractedData, tabName) {
   statusEl.appendChild(btn);
 }
 
+/**
+ * Opens the tab of the detected receipt and transfers the extracted values into
+ * its form.
+ *
+ * The tab is opened first and the form is filled after a short delay so the tab
+ * content is ready.
+ *
+ * @param {string} belegType Detected receipt type.
+ * @param {string} tabName Tab ID to open.
+ * @returns {Promise<void>} Resolves when the form has been filled.
+ */
 async function jumpToBeleg(belegType, tabName) {
   const tabOpened = openTabFromURL(tabName);
   if (!tabOpened) return;
@@ -436,17 +492,21 @@ async function jumpToBeleg(belegType, tabName) {
     window._lastImportData,
   );
 
-  // Status aktualisieren
+  // Update the status message.
   updateBelegImportStatus(`✓ ${fieldsSet} Felder importiert`, "success");
 
   document.querySelector(".tab").scrollIntoView({ behavior: "smooth" });
 }
 
 /**
- * Erkenne Belegtyp anhand der SVG-ID und fallback auf Pattern-Matching
+ * Detects the receipt type from the SVG root ID and falls back to pattern
+ * matching.
+ *
+ * @param {Document} svgDoc Parsed receipt document.
+ * @returns {string|null} Receipt type key, or `null` when nothing matched.
  */
 function detectBelegType(svgDoc) {
-  // 0. HTML-Belege direkt erkennen (E-Mail, Zeitungsartikel, E-Rechnung)
+  // 0. Recognise HTML receipts directly (e-mail, newspaper article, e-invoice)
   if (svgDoc.querySelector("#mailHtml, #emailSubject, #emailTextMessage")) {
     return "email";
   }
@@ -459,7 +519,7 @@ function detectBelegType(svgDoc) {
     return "rechnung";
   }
 
-  // 1. Versuche anhand der SVG root ID
+  // 1. Try the SVG root ID
   const svgRoot = svgDoc.querySelector("svg");
   if (svgRoot && svgRoot.id) {
     const mappedType = BELEG_SVG_ID_MAPPING[svgRoot.id];
@@ -469,14 +529,14 @@ function detectBelegType(svgDoc) {
     }
   }
 
-  // 2. Fallback: Pattern-basierte Erkennung
+  // 2. Fallback: pattern-based detection
   let bestMatch = null;
   let bestScore = 0;
 
   for (const [belegType, pattern] of Object.entries(BELEG_DETECTION_PATTERNS)) {
     let score = 0;
 
-    // Zähle gefundene IDs
+    // Count the matching IDs
     for (const id of pattern.ids) {
       const element = svgDoc.getElementById(id);
       if (element) {
@@ -484,7 +544,7 @@ function detectBelegType(svgDoc) {
       }
     }
 
-    // Zähle gefundene Texte
+    // Count the matching texts
     const allText = svgDoc.documentElement.textContent || "";
     for (const text of pattern.texts) {
       if (allText.includes(text)) {
@@ -492,7 +552,7 @@ function detectBelegType(svgDoc) {
       }
     }
 
-    // Prüfe ob genug Matches
+    // Check whether there are enough matches
     if (score >= pattern.minMatches && score > bestScore) {
       bestScore = score;
       bestMatch = belegType;
@@ -509,7 +569,16 @@ function detectBelegType(svgDoc) {
 }
 
 /**
- * Extrahiere Daten aus dem SVG-Dokument
+ * Extracts the displayed values from the receipt document.
+ *
+ * Reads every element with an ID, then inputs by ID, then a fixed list of
+ * class-based fields, and finally adds derived helper values for e-mails,
+ * newspaper articles, e-invoices and insolvency notices.
+ *
+ * @param {Document} svgDoc Parsed receipt document.
+ * @param {string} belegType Detected receipt type.
+ * @returns {Object<string, string>} Map of element ID (or helper key, prefixed
+ *   with `_`) to extracted text.
  */
 function extractBelegData(svgDoc, belegType) {
   const data = {};
@@ -519,10 +588,10 @@ function extractBelegData(svgDoc, belegType) {
     const id = element.id;
     let textContent = element.textContent?.trim() || "";
 
-    // Überspringen wenn leer
+    // Skip when empty
     if (textContent === "") return;
 
-    // Überspringen wenn Platzhalter-/Spaltenüberschrift aus dem SVG
+    // Skip placeholders and column headers taken from the SVG
     const PLATZHALTER = [
       "Bezeichnung",
       "Artikelbezeichnung",
@@ -533,7 +602,7 @@ function extractBelegData(svgDoc, belegType) {
       "Leistung",
       "Leistungen",
     ];
-    // Spaltenüberschriften (ohne Ziffer) immer überspringen
+    // Always skip column headers (without a digit)
     if (/^(artikel|menge|einheit|einzelpreis)$/i.test(id)) return;
     if (
       /^(artikel|menge|einheit|einzelpreis)\d*$/i.test(id) &&
@@ -541,12 +610,12 @@ function extractBelegData(svgDoc, belegType) {
     )
       return;
 
-    // Mahnung: berechnete Anzeige-Felder nicht als Eingabewerte übernehmen
-    // (Frist-/Tagesangaben werden aus den Formular-Eingaben neu berechnet)
+    // Dunning letter: do not adopt calculated display fields as input values
+    // (deadline/day values are recalculated from the form inputs)
     if (belegType === "mahnung" && /^(mahnungFrist|mahnungTage)$/i.test(id))
       return;
 
-    // Überspringen wenn identisch mit Placeholder des Ziel-Inputs
+    // Skip when identical to the placeholder of the target input
     const targetInput =
       document.getElementById(id + "Input") || document.getElementById(id);
     if (
@@ -559,11 +628,12 @@ function extractBelegData(svgDoc, belegType) {
     data[id] = textContent;
   });
 
-  // Menge und Einheit aus kombiniertem SVG-Text trennen (z.B. "100 Stück" → menge + einheit)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Parse quantity + unit (for example: "10,5 kg").
   if (data["menge1"]) {
     const mengeMatch = data["menge1"].match(/^([\d\s]+(?:\.\d+)?)\s*(.*)$/);
     if (mengeMatch) {
-      // Zahl: Leerzeichen (Tausendertrenner) entfernen, dann normalisieren
+      // Number: remove spaces (thousands separator), then normalise
       data["_mengeRaw"] = mengeMatch[1].replace(/\s/g, "");
       data["_einheitRaw"] = mengeMatch[2].trim();
     }
@@ -575,7 +645,7 @@ function extractBelegData(svgDoc, belegType) {
       data["_einheit2Raw"] = mengeMatch2[2].trim();
     }
   }
-  // Input-Werte
+  // Input values
   const inputElements = svgDoc.querySelectorAll("input[id]");
   inputElements.forEach((input) => {
     if (input.value) {
@@ -583,31 +653,32 @@ function extractBelegData(svgDoc, belegType) {
     }
   });
 
+  // Fields that are addressed by CSS class instead of ID.
   const classFields = [
-    // Rechnung / Kontoauszug
+    // Invoice / bank statement
     { class: "rechnungsDatum", key: "rechnungsDatum" },
     { class: "aktuellesJahr", key: "aktuellesJahr" },
     { class: "kontoauszugDatum", key: "kontoauszugDatum" },
     { class: "aktuellesJahrKontoauszug", key: "aktuellesJahrKontoauszug" },
-    // Quittung
+    // Receipt
     { class: "aktuellesJahrQuittung", key: "aktuellesJahrQuittung" },
-    // Kassenbon
+    // Cash register slip
     { class: "aktuellesJahrKassenbon", key: "aktuellesJahrKassenbon" },
     { class: "kassenbonBrutto", key: "kassenbonBrutto" },
-    // Anlagenkarte
+    // Asset card
     { class: "aktuellesJahrAnlagenkarte", key: "aktuellesJahrAnlagenkarte" },
-    // Wertpapiere
+    // Securities
     { class: "aktuellesJahrWertpapiere", key: "aktuellesJahrWertpapiere" },
-    // Bescheid
+    // Official notice
     { class: "aktuellesJahrBescheid", key: "aktuellesJahrBescheid" },
     { class: "bescheidOrt", key: "bescheidOrt" },
     { class: "bescheidStrasse", key: "bescheidStrasse" },
     { class: "bescheidOrtInhaber", key: "bescheidOrtInhaber" },
-    // Mahnung
+    // Dunning letter
     { class: "aktuellesJahrMahnung", key: "aktuellesJahrMahnung" },
     { class: "mahnungKontaktzeile", key: "mahnungKontaktzeile" },
     { class: "mahnungOrt", key: "mahnungOrt" },
-    // Lohnabrechnung
+    // Payslip
     {
       class: "aktuellesJahrLohnabrechnung",
       key: "aktuellesJahrLohnabrechnung",
@@ -624,7 +695,8 @@ function extractBelegData(svgDoc, belegType) {
     }
   });
 
-  // HTML-Belege: Zusatzfelder für E-Mail, Zeitungsartikel und E-Rechnung extrahieren
+  // HTML receipts: extract the additional fields for e-mail, newspaper article
+  // and e-invoice
   if (belegType === "email") {
     const mailRoot = svgDoc.querySelector("#mailHtml");
     const rootStyle = mailRoot ? mailRoot.getAttribute("style") || "" : "";
@@ -680,25 +752,27 @@ function extractBelegData(svgDoc, belegType) {
     }
   }
 
-  // Insolvenz: Schuldner/Verwalter/Betrag/Quote aus dem Brieftext ableiten
-  // (die Roh-IDs enthalten zusammengesetzte Sätze, nicht einzeln ablegbare
-  // Werte). Unterstrich-Keys sind interne Helfer für Summary + Formular.
+  // Source-derived values; review when the underlying legal basis changes.
+  // (the raw IDs contain composed sentences, not values that can be stored
+  // individually). Underscore keys are internal helpers for summary + form.
   else if (belegType === "insolvenz") {
-    // Verwalter (Vorlage 1: mit „Rechtsanwalt“-Präfix, Vorlage 2: ohne)
+    // Administrator (template 1: with the "Rechtsanwalt" prefix, template 2:
+    // without)
     const verwalterRaw =
       data.insolvenzVerwalterName || data.insolvenzVerwalterName2 || "";
     if (verwalterRaw) data._insolvenzVerwalter = verwalterRaw;
 
     if (data.insolvenzBoxZeile1 || data.insolvenzForderungZeile2) {
-      // Vorlage 2 „Zweifelhafte Forderung“: Firma aus der Bekanntmachung
+      // Template 2 "Zweifelhafte Forderung" (doubtful claim): company from the
+      // public notice
       const firmaMatch = String(data.insolvenzBoxZeile2 || "").match(
         /der Firma (.+?),\s*$/,
       );
-      // Betrag im Stil „2.380,00 €“
+      // Source-derived values; review when the underlying legal basis changes.
       const betragMatch = String(
         data.insolvenzForderungZeile2 || "",
       ).match(/beträgt\s+((?:\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{1,2})?)/);
-      // Quote im Stil „Insolvenzquote von 20 %“
+      // Source-derived values; review when the underlying legal basis changes.
       const quoteMatch = String(
         data.insolvenzForderungZeile3 || "",
       ).match(/Insolvenzquote von\s+(\d+(?:,\d+)?)/);
@@ -710,7 +784,8 @@ function extractBelegData(svgDoc, belegType) {
       if (betragMatch) data._insolvenzBetrag = betragMatch[1];
       if (quoteMatch) data._insolvenzQuote = quoteMatch[1].replace(",", ".");
     } else if (data.insolvenzSchuldnerZeile1) {
-      // Vorlage 1 „Eröffnungsbeschluss“: Adresszeile + PLZ/Ort kombiniert
+      // Source-derived values; review when the underlying legal basis changes.
+      // postal code/town combined
       data._insolvenzSchuldner = `${data.insolvenzSchuldnerZeile1} ${data.insolvenzSchuldnerZeile2 || ""}`.trim();
     }
   }
@@ -718,21 +793,26 @@ function extractBelegData(svgDoc, belegType) {
   return data;
 }
 /**
- * Finde Unternehmen im YAML anhand von Name, Adresse oder anderen Merkmalen
+ * Finds a company in the YAML company data by name, address or other features.
+ *
+ * @param {string} searchText Text to search for (e.g. a name block from a
+ *   receipt); normalised before matching.
+ * @returns {string|null} Name of the best matching company, or `null` when no
+ *   company reaches the minimum score.
  */
 function findCompanyInYaml(searchText) {
   if (!searchText || !yamlData || yamlData.length === 0) {
     return null;
   }
 
-  // Bereinige Suchtext (entferne Zeilenumbrüche und extra Leerzeichen)
+  // Normalise the search text (remove line breaks and extra spaces)
   searchText = searchText
     .replace(/\n/g, " ")
     .replace(/\s+/g, " ")
     .toLowerCase()
     .trim();
 
-  // Extrahiere wichtige Tokens aus dem Suchtext
+  // Extract the significant tokens of the search text
   const searchTokens = searchText
     .split(" ")
     .filter((token) => token.length > 2);
@@ -740,14 +820,14 @@ function findCompanyInYaml(searchText) {
   let bestMatch = null;
   let bestScore = 0;
 
-  // Durchsuche alle Unternehmen
+  // Iterate over all companies
   for (const company of yamlData) {
     const u = company.unternehmen;
     if (!u) continue;
 
     let score = 0;
 
-    // Sammle alle vergleichbaren Felder
+    // Collect all comparable fields
     const compareFields = [
       u.name,
       u.rechtsform,
@@ -759,31 +839,31 @@ function findCompanyInYaml(searchText) {
       u.inhaber,
     ];
 
-    // Erstelle kombinierten String aus allen Feldern
+    // Build a combined string from all fields
     const companyText = compareFields
       .filter((f) => f)
       .join(" ")
       .toLowerCase()
       .replace(/\s+/g, " ");
 
-    // Score 1: Exakter Name-Match
+    // Score 1: exact name match
     if (u.name && searchText.includes(u.name.toLowerCase())) {
       score += 10;
     }
 
-    // Score 2: Rechtsform-Match
+    // Score 2: legal form match
     if (u.rechtsform && searchText.includes(u.rechtsform.toLowerCase())) {
       score += 5;
     }
 
-    // Score 3: Token-Matching
+    // Score 3: token matching
     for (const token of searchTokens) {
       if (companyText.includes(token)) {
         score += 1;
       }
     }
 
-    // Score 4: Adresse-Match
+    // Score 4: address match
     if (
       u.adresse?.strasse &&
       searchText.includes(u.adresse.strasse.toLowerCase())
@@ -795,14 +875,14 @@ function findCompanyInYaml(searchText) {
       score += 6;
     }
 
-    // Score 5: PLZ-Match
+    // Score 5: postal code match
     if (u.adresse?.plz && searchText.includes(String(u.adresse.plz))) {
       score += 4;
     }
 
-    // Prüfe ob dieser Match besser ist
+    // Check whether this match is better
     if (score > bestScore && score >= 5) {
-      // Mindestens Score 5 erforderlich
+      // A score of at least 5 is required
       bestScore = score;
       bestMatch = u.name;
     }
@@ -820,15 +900,23 @@ function findCompanyInYaml(searchText) {
 }
 
 /**
- * Bereinige extrahierte Werte für Formular-Eingabe
+ * Cleans an extracted value so it can be written into a form field.
+ *
+ * Select fields for companies are matched against the YAML data, numeric fields
+ * lose currency symbols, units and German number formatting.
+ *
+ * @param {string} value Raw extracted value.
+ * @param {string} fieldType Target field type (`input`, `number`, `select`, ...).
+ * @param {string} elementId ID of the target element.
+ * @returns {string} Cleaned value (unchanged when no rule applies).
  */
 function cleanValueForInput(value, fieldType, elementId) {
   if (!value || value === "") return value;
 
-  // String zu String konvertieren
+  // Convert the value to a string
   value = String(value).trim();
 
-  // Für Dropdown-Felder (Unternehmensauswahl): Suche im YAML
+  // For dropdown fields (company selection): search in the YAML data
   if (
     fieldType === "select" &&
     (elementId.includes("daten") ||
@@ -841,25 +929,25 @@ function cleanValueForInput(value, fieldType, elementId) {
     if (foundCompany) {
       return foundCompany;
     }
-    // Falls nicht gefunden, gebe Original zurück
+    // If nothing was found, return the original value
     return value;
   }
 
-  // Für Zahlenfelder: Entferne Formatierung
+  // For numeric fields: remove the formatting
   if (fieldType === "input" || fieldType === "number") {
-    // Entferne Währungssymbole
+    // Remove currency symbols
     value = value.replace(/€/g, "").trim();
 
-    // Entferne Einheiten (Stück, kg, etc.) - aber nur am Ende
+    // Source-derived values; review when the underlying legal basis changes.
     value = value.replace(/\s+(Stück|stück|kg|g|m|cm|l|ml)$/i, "").trim();
 
-    // Deutsche Zahlenformatierung: 1.400,00 → 1400.00
+    // Source-derived values; review when the underlying legal basis changes.
     if (value.includes(",")) {
-      value = value.replace(/\./g, ""); // Entferne Tausenderpunkte
-      value = value.replace(/,/g, "."); // Ersetze Komma durch Punkt
+      value = value.replace(/\./g, ""); // Remove thousands separators
+      value = value.replace(/,/g, "."); // Replace the decimal comma
     }
 
-    // Versuche zu einer Zahl zu konvertieren
+    // Try to convert the value to a number
     const numValue = parseFloat(value);
     if (!isNaN(numValue)) {
       return String(numValue);
@@ -870,7 +958,15 @@ function cleanValueForInput(value, fieldType, elementId) {
 }
 
 /**
- * Befülle das Formular mit den extrahierten Daten
+ * Fills the form of the receipt tab with the extracted data.
+ *
+ * Loads the SVG/HTML template first (when required), sets the date fields,
+ * the company dropdowns and all configured fields (including a fuzzy fallback),
+ * then handles the receipt types that need special treatment.
+ *
+ * @param {string} belegType Detected receipt type.
+ * @param {Object<string, string>} extractedData Values extracted from the file.
+ * @returns {Promise<number>} Number of fields that were written.
  */
 async function fillFormWithExtractedData(belegType, extractedData) {
   const config = URL_PARAM_CONFIG[belegType];
@@ -879,12 +975,13 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     return 0;
   }
 
-  // Vorlage (z. B. e-rechnung-er.html, mail3.html) VOR applySVGholen setzen
+  // Set the template (e.g. e-rechnung-er.html, mail3.html) BEFORE
+  // applySVGholen
   if (extractedData.vorlage && config.vorlage) {
     setFieldValue(config.vorlage.elementId, extractedData.vorlage, "select");
   }
 
-  // WICHTIG: Zuerst SVG/HTML-Template laden, bevor Daten gesetzt werden
+  // IMPORTANT: load the SVG/HTML template before setting any data
   const needsSVGLoad = [
     "rechnung",
     "kontoauszug",
@@ -907,7 +1004,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     }
   }
 
-  // Datum-Felder direkt setzen (da sie über Klassen kommen, nicht IDs)
+  // Set the date fields directly (they are addressed by class, not by ID)
   const datumMappings = {
     rechnung: {
       raw: "rechnungsDatum",
@@ -987,7 +1084,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       setFieldValue(dm.tagId, extractedData[dm.tagKey], "select");
       setFieldValue(dm.monatId, extractedData[dm.monatKey], "select");
     }
-    // Jahr
+    // Year
     if (dm.jahrKey && extractedData[dm.jahrKey]) {
       setFieldValue(dm.jahrId, extractedData[dm.jahrKey], "input");
     } else if (dm.jahr && extractedData[dm.jahr]) {
@@ -997,7 +1094,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
 
   let fieldsSet = 0;
 
-  // Firmenfelder: Namens-Element im SVG → Unternehmens-Dropdown
+  // Source-derived values; review when the underlying legal basis changes.
   const FIRMEN_FELDER = {
     kassenbon: [{ key: "kassenbonName", elementId: "datenKassenbon" }],
     kontoauszug: [{ key: "kontoauszugName", elementId: "datenKontoauszug" }],
@@ -1022,6 +1119,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     ],
   };
 
+  // Resolve each company name to an option of the target dropdown.
   (FIRMEN_FELDER[belegType] || []).forEach(({ key, elementId }) => {
     const val = extractedData[key];
     console.log(`[Firma] ${key} = "${val}" → Dropdown ${elementId}`);
@@ -1041,8 +1139,8 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     }
   });
 
-  // Explizites Direkt-Mapping für Rechnung
-  // (Felder die durch possibleKeys/fuzzy nicht zuverlässig gefunden werden)
+  // Explicit direct mapping for invoices
+  // (fields that possibleKeys/fuzzy matching do not find reliably)
   if (belegType === "rechnung") {
     const direktMapping = {
       artikelInput: extractedData["artikel1"],
@@ -1070,7 +1168,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     }
   }
 
-  // Durchlaufe alle möglichen Felder für diesen Belegtyp
+  // Iterate over all possible fields of this receipt type
   for (const [paramName, paramConfig] of Object.entries(config)) {
     const possibleKeys = [
       paramConfig.elementId,
@@ -1105,7 +1203,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
 
     if (!valueFound) {
       for (const [dataKey, dataValue] of Object.entries(extractedData)) {
-        // Jahr-Felder NIEMALS fuzzy matchen
+        // NEVER fuzzy-match year fields
         if (paramConfig.elementId.startsWith("jahr")) continue;
 
         const keyLower = dataKey.toLowerCase();
@@ -1153,9 +1251,10 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     if (nc && colRange) nc.style.columnCount = colRange.value;
   }
 
-  // Mahnung: Anzeige-/Datumswerte korrekt zuordnen (nach dem generischen Lauf)
+  // Dunning letter: map the display/date values correctly (after the generic
+  // run)
   if (belegType === "mahnung") {
-    // Mahnstufe aus dem Brief-Titel ableiten
+    // Derive the dunning level from the letter title
     const titelText = String(extractedData["mahnungTitel"] || "");
     const stufeSel = document.getElementById("mahnungStufeInput");
     if (stufeSel) {
@@ -1164,7 +1263,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       else if (/mahnung/i.test(titelText)) stufeSel.value = "2";
     }
 
-    // Rechnungsdatum (TT.MM.JJJJ) → ISO-Format in den Datums-Input
+    // Source-derived values; review when the underlying legal basis changes.
     const rdMatch = String(extractedData["mahnungRechnungsdatum"] || "").match(
       /(\d{1,2})\.(\d{1,2})\.(\d{2,4})/,
     );
@@ -1176,7 +1275,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
         rdInput.value = `${rdJahr}-${rdMatch[2].padStart(2, "0")}-${rdMatch[1].padStart(2, "0")}`;
     }
 
-    // Zinssatz aus der Anzeige im Brief ("10,52")
+    // Interest rate from the display in the letter ("10,52")
     const zinsText = String(extractedData["mahnungZinssatzText"] || "").replace(
       ",",
       ".",
@@ -1186,9 +1285,9 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     if (zinsInput && !isNaN(zinsWert)) zinsInput.value = zinsWert;
   }
 
-  // Insolvenz: Vorlage erkennen, Schuldner/Verwalter zuordnen und die
-  // Vorlage laden+befüllen (nach dem generischen Lauf, damit Grund/Datum/
-  // Frist schon gesetzt sind)
+  // Source-derived values; review when the underlying legal basis changes.
+  // load+fill the template (after the generic run, so reason/date/deadline are
+  // already set)
   if (belegType === "insolvenz") {
     const istVorlage2 = !!(
       extractedData.insolvenzBoxZeile1 || extractedData.insolvenzForderungZeile2
@@ -1199,7 +1298,14 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       fieldsSet++;
     }
 
-    // Schuldner/Verwalter über YAML-Matcher in die Dropdowns stellen
+    // Put debtor/administrator into the dropdowns via the YAML matcher
+    /**
+     * Selects the option of a company dropdown that matches a text.
+     *
+     * @param {string} elementId ID of the company dropdown.
+     * @param {string} searchText Text used to search the YAML company data.
+     * @returns {boolean} `true` when a matching option was selected.
+     */
     const setzeUnternehmen = (elementId, searchText) => {
       if (!searchText) return false;
       const firma = findCompanyInYaml(searchText);
@@ -1231,7 +1337,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     )
       fieldsSet++;
 
-    // Betrag (deutsche Notation direkt übernehmbar) + Quote für Vorlage 2
+    // Amount (German notation can be taken over directly) + rate for template 2
     if (extractedData._insolvenzBetrag) {
       const betragInput = document.getElementById("insolvenzForderungBetragInput");
       if (betragInput) {
@@ -1247,7 +1353,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       }
     }
 
-    // SVG je nach Verfahrensart laden und Daten einsetzen
+    // Load the SVG for the selected procedure type and insert the data
     if (typeof window.insolvenzApplySVGholen === "function") {
       await window.insolvenzApplySVGholen(true);
     }
@@ -1257,16 +1363,21 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   return fieldsSet;
 }
 /**
- * Hilfsfunktion: Lese Datei als Text
+ * Helper: reads a file as text.
+ *
+ * @param {File} file File to read.
+ * @returns {Promise<string>} Resolves with the file content.
  */
 function readFileAsText(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
+    // Resolve with the file content once the reader has finished.
     reader.onload = (e) => {
       resolve(e.target.result);
     };
 
+    // Reject with a German error message when reading fails.
     reader.onerror = (e) => {
       reject(new Error("Fehler beim Lesen der Datei"));
     };
@@ -1276,7 +1387,12 @@ function readFileAsText(file) {
 }
 
 /**
- * Aktualisiere den Import-Status
+ * Updates the import status line and logs the message.
+ *
+ * @param {string} message Status text (German UI string).
+ * @param {string} [type="info"] Visual style: `info`, `success`, `error` or
+ *   `warning`.
+ * @returns {void}
  */
 function updateBelegImportStatus(message, type = "info") {
   const statusElement = document.getElementById("belegImportStatus");
@@ -1284,7 +1400,7 @@ function updateBelegImportStatus(message, type = "info") {
 
   statusElement.textContent = message;
 
-  // Setze Hintergrundfarbe basierend auf Typ
+  // Set the background colour according to the type
   const colors = {
     info: "#e3f2fd",
     success: "#e8f5e9",
@@ -1294,12 +1410,12 @@ function updateBelegImportStatus(message, type = "info") {
 
   statusElement.style.backgroundColor = colors[type] || colors.info;
 
-  // Log in Konsole
+  // Log to the console
   const logFn = type === "error" ? console.error : console.log;
   logFn(`[Beleg-Import] ${message}`);
 }
 
-// Export für Module (falls verwendet)
+// Source-derived values; review when the underlying legal basis changes.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     handleBelegImport,

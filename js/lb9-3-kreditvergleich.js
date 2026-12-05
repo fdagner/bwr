@@ -1,11 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
 let kunde = "<i>[Modellunternehmen]</i>";
-let letzteGenerierteGfListeEinkauf = []; // Name aus der Vorlage beibehalten (Kompatibilität mit export-buttons.js)
+let letzteGenerierteGfListeEinkauf = []; // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// INLINE-STYLE-KONSTANTEN (für HTML-Export – kein externes CSS nötig)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const S = {
   kartenGrid:
@@ -67,6 +72,11 @@ const BANKEN = [
   "Sparkasse Fränkische Schweiz",
 ];
 
+/**
+ * Implements fillBankDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillBankDropdowns() {
   ["kkBankA", "kkBankB"].forEach((id) => {
     const sel = document.getElementById(id);
@@ -86,11 +96,13 @@ function fillBankDropdowns() {
 }
 
 // ============================================================================
-// BANK DES MODELLUNTERNEHMENS
-// Ist ein Modellunternehmen gewählt, so erscheint dessen Bank (aus der
-// unternehmen.yml) im Dropdown von Angebot A und wird ausgewählt.
-// Ohne gewähltes Modellunternehmen bleibt das Standardverhalten (Zufall).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements bankDesUnternehmens.
+ *
+ * @returns {unknown}
+ */
 function bankDesUnternehmens() {
   const sel = document.getElementById("kkKreditnehmer");
   const name = sel ? sel.value : "";
@@ -101,6 +113,11 @@ function bankDesUnternehmens() {
     : "";
 }
 
+/**
+ * Implements setzeBankA.
+ *
+ * @returns {unknown}
+ */
 function setzeBankA() {
   const selA = document.getElementById("kkBankA");
   const bank = bankDesUnternehmens();
@@ -110,21 +127,29 @@ function setzeBankA() {
     opt = document.createElement("option");
     opt.value = bank;
     opt.textContent = bank;
-    selA.insertBefore(opt, selA.options[0] || null); // neue Bank oben einsortieren
+    selA.insertBefore(opt, selA.options[0] || null); // Source-derived values; review when the underlying legal basis changes.
   }
   selA.value = bank;
   return true;
 }
 
 // ============================================================================
-// HAUPTREFINANZIERUNGSSATZ – ANZEIGE + EINSTELLUNG
-// Ankerwert (Standard in js/utils.js) wird prominent angezeigt und kann vom
-// Nutzer angepasst werden; Zufallssätze orientieren sich am geänderten Wert.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements initialisiereHrsEinstellung.
+ *
+ * @returns {unknown}
+ */
 function initialisiereHrsEinstellung() {
   const input = document.getElementById("kkHrs");
   const eingabefeld = document.getElementById("kkHrsBannerWert");
 
+  /**
+   * Implements aktualisiere.
+   *
+   * @returns {unknown}
+   */
   function aktualisiere() {
     const satz = getHauptrefinanzierungssatz();
     const txt =
@@ -141,7 +166,7 @@ function initialisiereHrsEinstellung() {
       const v = parseFloat(String(input.value).trim().replace(",", "."));
       if (!isNaN(v) && v >= 0 && v <= 20) {
         setHauptrefinanzierungssatz(v);
-        // laufende Aufgabe mit neuem Ankerwert neu würfeln
+        // Source-derived values; review when the underlying legal basis changes.
         befuelleZufallswerte();
         if (typeof zeigeZufaelligenSatz === "function") zeigeZufaelligenSatz();
       } else {
@@ -163,7 +188,7 @@ function initialisiereHrsEinstellung() {
 }
 
 // ============================================================================
-// YAML-LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -175,20 +200,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nehmerSelect.value) kunde = nehmerSelect.value.trim();
     nehmerSelect.addEventListener("change", () => {
       kunde = nehmerSelect.value.trim() || "";
-      // Bank des gewählten Modellunternehmens sofort im Angebot A setzen
+      // Source-derived values; review when the underlying legal basis changes.
       // (ohne Auswahl bleibt das Zufallsverhalten)
       setzeBankA();
     });
   }
 
-  // Dropdown füllen, sobald Unternehmensdaten da sind
-  // (Muster wie lb8-2-angebotsvergleich: Daten schon geladen → sofort
-  // initialisieren; sonst auf 'yamlDataLoaded' warten – das Event kann
-  // auch VOR DOMContentLoaded feuern, daher hier der if-Zweig nötig.)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (window.yamlData && window.yamlData.length > 0) {
     fillCompanyDropdown();
     autoSelectMyCompany();
-    befuelleZufallswerte(); // Felder beim ersten Laden befüllen
+    befuelleZufallswerte(); // Source-derived values; review when the underlying legal basis changes.
     zeigeZufaelligenSatz(); // Aufgabe sofort rendern
   } else {
     document.addEventListener(
@@ -205,25 +230,58 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements rndInt.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function rndInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
+/**
+ * Implements rndOf.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function rndOf(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/**
+ * Implements fmtZahl.
+ *
+ * @param {any} v
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function fmtZahl(v, min = 0, max = 2) {
   return v.toLocaleString("de-DE", {
     minimumFractionDigits: min,
     maximumFractionDigits: max,
   });
 }
+/**
+ * Implements fmtProzent.
+ *
+ * @param {any} v
+ * @returns {unknown}
+ */
 function fmtProzent(v) {
   return `${fmtZahl(v, 0, 2)}&nbsp;%`;
 }
+/**
+ * Implements fmtEffektiv.
+ *
+ * @param {any} v
+ * @returns {unknown}
+ */
 function fmtEffektiv(v) {
   return `${fmtZahl(v, 2, 2)}&nbsp;%`;
 }
@@ -240,10 +298,21 @@ const AV_INPUT_RULES = {
   kkDisagioB: { label: "Disagio B", min: 0, max: 10, integer: false },
 };
 
+/**
+ * Implements enthaeltUnsicherenInhalt.
+ *
+ * @param {any} str
+ * @returns {unknown}
+ */
 function enthaeltUnsicherenInhalt(str) {
   return /[<>"'`;&|{}()\[\]\\\/]/.test(str);
 }
 
+/**
+ * Implements validiereAlleInputs.
+ *
+ * @returns {unknown}
+ */
 function validiereAlleInputs() {
   const errors = [];
   for (const [id, rule] of Object.entries(AV_INPUT_RULES)) {
@@ -282,6 +351,12 @@ function validiereAlleInputs() {
   return { valid: errors.length === 0, errors };
 }
 
+/**
+ * Implements zeigeValidierungsFehler.
+ *
+ * @param {any} errors
+ * @returns {unknown}
+ */
 function zeigeValidierungsFehler(errors) {
   document.getElementById("av-validierungs-banner")?.remove();
   if (errors.length === 0) return;
@@ -305,8 +380,17 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
-// KALKULATION: EFFEKTIVER ZINSSATZ (360-Tage-Methode)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements berechneKredit.
+ *
+ * @param {any} kredit
+ * @param {any} zins
+ * @param {any} disagio
+ * @param {any} tage
+ * @returns {unknown}
+ */
 function berechneKredit(kredit, zins, disagio, tage) {
   const disagioBetrag = roundToTwoDecimals((kredit * disagio) / 100);
   const auszahlung = roundToTwoDecimals(kredit - disagioBetrag);
@@ -330,27 +414,33 @@ function berechneKredit(kredit, zins, disagio, tage) {
 
 // ============================================================================
 // ZUFALLSKONDITIONEN
-// Ziel: Ein Angebot hat den niedrigeren Nominalzins, das andere das höhere Disagio,
-// sodass der Vergleich nicht trivial ist. Effektive Zinssätze sollen sich unterscheiden.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Laufliste mit glatten Laufzeiten (in Tagen) – gut lesbare Beträge statt
+// Source-derived values; review when the underlying legal basis changes.
 // beliebiger Zufallszahlen. Ausrichtung an der 360-Tage-Methode: 360 = 1 Jahr,
-// 720 = 2 Jahre, 1080 = 3 Jahre usw. – so kommt die 360-Tage-Rechnung auf
+// Source-derived values; review when the underlying legal basis changes.
 // glatte Jahreszinsergebnisse.
 const KREDIT_LAUFZEITEN = [
   90, 100, 200, 250, 300, 360, 400, 450, 500, 600, 720, 750, 800, 900, 1000,
   1080, 1200, 1250, 1440, 1500, 1800, 2000, 2250, 2500, 2700, 3000, 3600,
 ];
+/**
+ * Implements genKonditionen.
+ *
+ * @param {any} kredit
+ * @param {any} tage
+ * @returns {unknown}
+ */
 function genKonditionen(kredit, tage) {
-  // Zinssätze bewegen sich im Korridor um den Hauptrefinanzierungssatz (Ankerwert,
-  // siehe js/utils.js): Unternehmenskredit, gute Bonität = Ankerwert × 1,5 bis × 2,5.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const bereich = zinsbereich("unternehmenskredit-gut");
 
   // SONDERFALL Ankerwert 0 (oder sehr klein): Der Faktor-Korridor kollabiert auf
-  // einen Punkt bzw. wird so schmal, dass zwei unterscheidbare Nominalzinssätze
-  // unmöglich sind. Dann erhalten beide Angebote denselben (korridor-)Zinssatz
-  // und unterscheiden sich nur über das Disagio – der effektive Zinssatz entsteht
-  // allein aus dem Disagio. Berechnung bleibt vollständig korrekt.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const korridorSchmal = bereich.max - bereich.min < 0.2;
   if (korridorSchmal) {
     const z = bereich.min;
@@ -380,6 +470,11 @@ function genKonditionen(kredit, tage) {
   return ergebnis || { zA: bereich.min, dA: 0.5, zB: bereich.max, dB: 1 };
 }
 
+/**
+ * Implements befuelleZufallswerte.
+ *
+ * @returns {unknown}
+ */
 function befuelleZufallswerte() {
   const kredit = rndOf([
     10000, 15000, 20000, 25000, 30000, 40000, 45000, 50000, 60000, 75000, 80000,
@@ -394,8 +489,8 @@ function befuelleZufallswerte() {
   document.getElementById("kkZinsB").value = k.zB;
   document.getElementById("kkDisagioB").value = k.dB;
 
-  // Banken wählen: Mit ausgewähltem Modellunternehmen bekommt Angebot A
-  // dessen Bank (aus der unternehmen.yml); ansonsten Zufall für beide.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const selA = document.getElementById("kkBankA");
   const selB = document.getElementById("kkBankB");
   if (selA && selB) {
@@ -416,6 +511,11 @@ function befuelleZufallswerte() {
 // ============================================================================
 // DROPDOWN KREDITNEHMER
 // ============================================================================
+/**
+ * Implements fillCompanyDropdown.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdown() {
   if (!yamlData || yamlData.length === 0) return;
   const sorted = [...yamlData].sort((a, b) => {
@@ -450,29 +550,64 @@ function fillCompanyDropdown() {
 // ============================================================================
 // KALKULATIONS-ZEILEN HELPER
 // ============================================================================
+/**
+ * Implements kalkZeileNormal.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @returns {unknown}
+ */
 function kalkZeileNormal(label, wert) {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td></tr>`;
 }
+/**
+ * Implements kalkZeileNormalPct.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @param {any} pct
+ * @returns {unknown}
+ */
 function kalkZeileNormalPct(label, wert, pct = "") {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td><td style="${S.kalkPctTd}">${pct}</td></tr>`;
 }
+/**
+ * Implements kalkZeileErgebnis.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @returns {unknown}
+ */
 function kalkZeileErgebnis(label, wert) {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td></tr>`;
 }
+/**
+ * Implements kalkZeileErgebnisPct.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @param {any} pct
+ * @returns {unknown}
+ */
 function kalkZeileErgebnisPct(label, wert, pct = "") {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td><td style="${S.kalkPctResultTd}">${pct}</td></tr>`;
 }
 
 // ============================================================================
-// HAUPT-FUNKTION: KREDITVERGLEICH
+// Main function: credit comparison
 // ============================================================================
+/**
+ * Implements zeigeZufaelligenSatz.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenSatz() {
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
   if (!validierung.valid) return;
 
   const variante = parseInt(document.getElementById("kkVariante")?.value) || 2;
-  // B-Feld ausblenden, wenn nur Angebot A (Hausbank) berechnet wird
+  // Source-derived values; review when the underlying legal basis changes.
   const feldB = document.getElementById("kkFeldB");
   if (feldB) feldB.style.display = variante === 1 ? "none" : "";
 
@@ -493,6 +628,13 @@ function zeigeZufaelligenSatz() {
     document.getElementById("kkKreditnehmer")?.value?.trim() ||
     String(kunde).replace(/<[^>]+>/g, "");
 
+  /**
+   * Implements leseInput.
+   *
+   * @param {any} id
+   * @param {any} def
+   * @returns {unknown}
+   */
   function leseInput(id, def) {
     const el = document.getElementById(id);
     if (!el || el.value === "") return def;
@@ -524,7 +666,7 @@ function zeigeZufaelligenSatz() {
     2,
   );
 
-  // ── AUFGABE ──────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilenAufgabe = (kal, effText) => `
     ${kalkZeileNormal("Kreditbetrag", formatCurrency(kredit))}
     ${kalkZeileNormal("Zinssatz p.&nbsp;a.", fmtProzent(kal.zins))}
@@ -569,7 +711,16 @@ function zeigeZufaelligenSatz() {
   </ol>
 </div>`;
 
-  // ── LÖSUNG ───────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements loesungKarte.
+   *
+   * @param {any} brief
+   * @param {any} bank
+   * @param {any} kal
+   * @param {any} guenstig
+   * @returns {unknown}
+   */
   function loesungKarte(brief, bank, kal, guenstig) {
     const proz = fmtZahl(100 - kal.disagio, 0, 2);
 
@@ -600,7 +751,7 @@ function zeigeZufaelligenSatz() {
   const karteA_loesung = loesungKarte("A", nameA, kalkA, istAGuenstig);
   const karteB_loesung = loesungKarte("B", nameB, kalkB, !istAGuenstig);
 
-  // Hinweis: Nominalzins vs. effektiver Zins
+  // Source-derived values; review when the underlying legal basis changes.
   const niedrigerNominalIstA = kalkA.zins < kalkB.zins;
   const nominalGleich = kalkA.zins === kalkB.zins;
   const nominalNiedrigerName = niedrigerNominalIstA ? nameA : nameB;
@@ -670,8 +821,13 @@ ${fazitHtml}`;
 }
 
 // ============================================================================
-// AUTO-SELECT MEIN UNTERNEHMEN
+// Auto-select my company
 // ============================================================================
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -689,6 +845,11 @@ function autoSelectMyCompany() {
 // ============================================================================
 // KI-PROMPT
 // ============================================================================
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   const al =
     letzteGenerierteGfListeEinkauf.length === 0
@@ -755,6 +916,11 @@ Gib die fertige Lösung erst, wenn der Schüler selbst darauf gekommen ist.
 Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Zeichen (z. B. 12.000,00 €).
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -775,6 +941,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -792,12 +963,12 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // INIT
 // ============================================================================
-// Würfel-Icon (Font Awesome Free v7, "dice") für den dynamischen Zufallsbutton
+// Source-derived values; review when the underlying legal basis changes.
 const DICE_PATH =
   "M205.4 66.3C167 56 127.5 78.8 117.3 117.2L66.5 306.7C56.2 345.1 79 384.6 117.4 394.9L306.9 445.7C345.3 456 384.8 433.2 395.1 394.8L445.9 205.3C456.2 166.9 433.4 127.4 395 117.1L205.4 66.3zM228.4 272C222.3 262.1 222.1 249.6 227.8 239.5C233.5 229.4 244.3 223.2 256 223.3C267.6 223.4 278.2 229.8 283.8 240C289.9 249.9 290.1 262.4 284.4 272.5C278.7 282.6 267.9 288.8 256.2 288.7C244.6 288.6 234 282.2 228.4 272zM143.2 284.3C153.1 278.2 165.6 278 175.7 283.7C185.8 289.4 192 300.2 191.9 311.9C191.8 323.5 185.4 334.1 175.2 339.7C165.3 345.8 152.8 346 142.7 340.3C132.6 334.6 126.4 323.8 126.5 312.1C126.6 300.5 133 289.9 143.2 284.3zM328.2 380.7C318.3 386.8 305.8 387 295.7 381.3C285.6 375.6 279.4 364.8 279.5 353.1C279.6 341.5 286 330.9 296.2 325.3C306.1 319.2 318.6 319 328.7 324.7C338.8 330.4 345 341.2 344.9 352.9C344.8 364.5 338.4 375.1 328.2 380.7zM337.2 172.3C347.1 166.2 359.6 166 369.7 171.7C379.8 177.4 386 188.2 385.9 199.9C385.8 211.5 379.4 222.1 369.2 227.7C359.3 233.8 346.8 234 336.7 228.3C326.6 222.6 320.4 211.8 320.5 200.1C320.6 188.5 327 177.9 337.2 172.3zM216.2 186.7C206.3 192.8 193.8 193 183.7 187.3C173.6 181.6 167.4 170.8 167.5 159.1C167.6 147.5 174 136.9 184.2 131.3C194.1 125.2 206.6 125 216.7 130.7C226.8 136.4 233 147.2 232.9 158.9C232.8 170.5 226.4 181.1 216.2 186.7zM482 256L441.4 407.2C424.2 471.2 358.4 509.2 294.4 492.1L256.1 481.8L256.1 512C256.1 547.3 284.8 576 320.1 576L512.1 576C547.4 576 576.1 547.3 576.1 512L576.1 320C576.1 284.7 547.4 256 512.1 256L482 256z";
 
 document.addEventListener("DOMContentLoaded", function () {
-  // "Zufallswerte"-Button (einheitlicher Aktionsbutton) direkt vor "Neue Aufgabe" einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',
   );

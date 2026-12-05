@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 document.getElementById("generate").addEventListener("click", function () {
   const rowsInput = document.getElementById("rows");
   const columnsInput = document.getElementById("columns");
@@ -26,13 +31,13 @@ document.getElementById("generate").addEventListener("click", function () {
   // SVG Element erstellen
   let svg = `<svg width="${columns * cellSizeCm * 37.795275591}" height="${rows * cellSizeCm * 37.795275591}" xmlns="http://www.w3.org/2000/svg">`;
 
-  // Horizontale Linien hinzufügen
+  // Source-derived values; review when the underlying legal basis changes.
   for (let i = 0; i <= rows; i++) {
     const y = i * cellSizeCm * 37.795275591;
     svg += `<line x1="0" y1="${y}" x2="${columns * cellSizeCm * 37.795275591}" y2="${y}" stroke="${borderColor}" stroke-width="1"/>`;
   }
 
-  // Vertikale Linien hinzufügen
+  // Source-derived values; review when the underlying legal basis changes.
   for (let i = 0; i <= columns; i++) {
     const x = i * cellSizeCm * 37.795275591;
     svg += `<line x1="${x}" y1="0" x2="${x}" y2="${rows * cellSizeCm * 37.795275591}" stroke="${borderColor}" stroke-width="1"/>`;
@@ -40,7 +45,7 @@ document.getElementById("generate").addEventListener("click", function () {
 
   svg += "</svg>";
 
-  // SVG in den Container einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("svg-container").innerHTML = svg;
 
   // HTML-Tabelle erstellen
@@ -55,10 +60,15 @@ document.getElementById("generate").addEventListener("click", function () {
   }
   table += "</table>";
 
-  // Tabelle in den Container einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("table-container").innerHTML = table;
 });
 
+/**
+ * Implements svgcontainerHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function svgcontainerHerunterladen() {
   const svgcontainer = document.getElementById("svg-container").innerHTML;
   const blob = new Blob([svgcontainer], { type: "text/html" });

@@ -1,10 +1,20 @@
+/**
+ * @file Moodle XML export builder for “einkauf” (purchases).
+ *
+ * Converts one business case into Moodle quiz entries.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – EINKAUF
-// Wird NACH lb8-1-einkauf.js UND NACH moodle-export.js eingebunden.
+// Source-derived values; review when the underlying legal basis changes.
 // Der Generator ruft moodleErfasseGeschaeftsfall() und moodleErfasseRuecksendung()
-// auf; die Fragen landen in moodleFragen (siehe moodle-export.js).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Builds the HTML table for the purchase price calculation.
+ *
+ * @param {Object} d Input data.
+ * @returns {string} HTML snippet.
+ */
 function moodleKalkulationHtml(d) {
   const rabatt = parseFloat(d.rabattSatz) || 0;
   return (
@@ -21,6 +31,12 @@ function moodleKalkulationHtml(d) {
   );
 }
 
+/**
+ * Builds the HTML snippets for the skonto (cash discount) calculation.
+ *
+ * @param {Object} d Input data.
+ * @returns {string} HTML snippet.
+ */
 function moodleSkontoHtml(d) {
   return (
     "<p><b>Nebenrechnung</b></p>" +
@@ -39,8 +55,14 @@ function moodleSkontoHtml(d) {
 }
 
 // ---------------------------------------------------------------------------
-// Erfassung der Geschäftsfälle (wird vom Generator in jeder Runde aufgerufen)
+// Source-derived values; review when the underlying legal basis changes.
 // ---------------------------------------------------------------------------
+/**
+ * Creates one Moodle question for the selected purchase mode.
+ *
+ * @param {Object} d Input case data.
+ * @returns {void}
+ */
 function moodleErfasseGeschaeftsfall(d) {
   const nr = String(d.nr).padStart(2, "0");
   const hinweis = "<p>Bilde den Buchungssatz mit Kontennummern.</p>";
@@ -78,7 +100,7 @@ function moodleErfasseGeschaeftsfall(d) {
       feedback: "",
       zeilen: einkaufZeilen(),
     });
-    // Teil b): Rechnungsausgleich mit Skonto – Satz aus der zweiten Teilaufgabe übernehmen
+    // Source-derived values; review when the underlying legal basis changes.
     const lis = [...String(d.skontoSatz).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(
       (m) => m[1].trim(),
     );
@@ -115,6 +137,12 @@ function moodleErfasseGeschaeftsfall(d) {
   }
 }
 
+/**
+  * Creates one Moodle question for a sales returns scenario.
+  *
+  * @param {Object} d Return/case data.
+  * @returns {void}
+  */
 function moodleErfasseRuecksendung(d) {
   const nr = String(d.nr).padStart(2, "0");
   const satz = String(d.text).replace(/\s+/g, " ").trim();

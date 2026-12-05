@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 const zufallsnamen = [
   { vorname: "Anna", nachname: "Bauer", geschlecht: "w" },
   { vorname: "Markus", nachname: "Huber", geschlecht: "m" },
@@ -29,11 +34,24 @@ const zufallsnamen = [
   { vorname: "Erwin", nachname: "Ziegler", geschlecht: "m" },
 ];
 
+/**
+ * Implements zufallsname.
+ *
+ * @param {any} ausschluss
+ * @returns {unknown}
+ */
 function zufallsname(ausschluss = []) {
   const v = zufallsnamen.filter((n) => !ausschluss.includes(n.nachname));
   return v[Math.floor(Math.random() * v.length)];
 }
 
+/**
+ * Implements ersetzeText.
+ *
+ * @param {any} text
+ * @param {any} person
+ * @returns {unknown}
+ */
 function ersetzeText(text, person) {
   const w = person.geschlecht === "w";
   return text
@@ -50,9 +68,9 @@ function ersetzeText(text, person) {
     .replace(/\{Mitarbeiter_in\}/g, w ? "Mitarbeiterin" : "Mitarbeiter");
 }
 
-// kategorie: 'gesetzlich' oder 'tariflich'
+// Source-derived values; review when the underlying legal basis changes.
 const faelle = [
-  // ───────────── GESETZLICH ─────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     kategorie: "gesetzlich",
     situation: "Rentenversicherung",
@@ -142,7 +160,7 @@ const faelle = [
       "Der Arbeitgeberanteil zur Sozialversicherung ist gesetzlich vorgeschrieben.",
   },
 
-  // ───────────── TARIFLICH / BETRIEBLICH ─────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     kategorie: "tariflich",
     situation: "Weihnachtsgeld",
@@ -262,6 +280,12 @@ const KATEGORIE_LABEL = {
   tariflich: "Tarifliche/betriebliche Personalzusatzkosten",
 };
 
+/**
+ * Implements kategorieLabel.
+ *
+ * @param {any} k
+ * @returns {unknown}
+ */
 function kategorieLabel(k) {
   return KATEGORIE_LABEL[k] || k;
 }
@@ -327,6 +351,11 @@ Am Ende einer erfolgreich gelösten Übung:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   if (letzteGenerierteAufgaben.length === 0)
     return KI_PROMPT.replace(
@@ -341,14 +370,28 @@ function erstelleKiPromptText() {
   return KI_PROMPT.replace("###AUFGABEN und LOESUNGEN###", aufgabenText);
 }
 
-// Zieht n Fälle aus dem Pool (ohne Wiederholung, solange der Pool reicht)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements nimm.
+ *
+ * @param {any} pool
+ * @param {any} n
+ * @returns {unknown}
+ */
 function nimm(pool, n) {
   let r = [];
   while (r.length < n) r = r.concat(shuffle(pool));
   return r.slice(0, n);
 }
 
-// Bei "alle": ausgewogen ca. 50 % gesetzlich / 50 % tariflich, dann mischen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements waehleAufgaben.
+ *
+ * @param {any} anzahl
+ * @param {any} filter
+ * @returns {unknown}
+ */
 function waehleAufgaben(anzahl, filter) {
   if (filter !== "alle") {
     return nimm(
@@ -364,6 +407,11 @@ function waehleAufgaben(anzahl, filter) {
   return shuffle([...nimm(gesetzlich, nG), ...nimm(tariflich, nT)]);
 }
 
+/**
+ * Implements generiereAufgaben.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
   const filter = document.getElementById("filter").value;
@@ -423,7 +471,7 @@ function generiereAufgaben() {
     </div>
   `;
 
-  // --- LÖSUNGS-TABELLE ---
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = `
     <br>
     <h2 class="loesung">Lösungen</h2>
@@ -472,6 +520,11 @@ function generiereAufgaben() {
   }
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -488,6 +541,11 @@ function kopiereKiPrompt() {
     .catch(() => zeigeModal("Kopieren nicht möglich."));
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -503,10 +561,9 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – PERSONALZUSATZKOSTEN – Fragetyp „Zuordnung“ (matching),
+// Source-derived values; review when the underlying legal basis changes.
 // alle Aufgaben in EINER Frage
-// Liest die Aufgaben-Boxen (.pz-aufgabe) direkt aus der Seite – inklusive
-// Änderungen im bearbeitbaren Bereich. Button: data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PZ_PRAEFIX = "8.5-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
@@ -514,21 +571,38 @@ const MOODLE_PZ_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_PZ_ANWEISUNG =
   "Entscheide jeweils, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.";
 const MOODLE_PZ_PUNKTE_PRO_AUFGABE = 1;
-const MOODLE_PZ_ABLENKER = []; // optional z. B. ['weder noch'] als zusätzliche falsche Antwort
+const MOODLE_PZ_ABLENKER = []; // Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements mfEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mfEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mfCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mfCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mfIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mfIdBasis() {
   const SCHLUESSEL = "moodlePzLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -545,6 +619,11 @@ function mfIdBasis() {
 }
 
 // Liest Sachverhalt und Kategorie aus den Aufgaben-Boxen
+/**
+ * Implements mfLeseAufgaben.
+ *
+ * @returns {unknown}
+ */
 function mfLeseAufgaben() {
   const boxen = document.querySelectorAll("#Container .pz-aufgabe");
   const aufgaben = [];
@@ -557,6 +636,12 @@ function mfLeseAufgaben() {
   return aufgaben;
 }
 
+/**
+ * Implements mfBaueMatchingXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mfBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PZ_PUNKTE_PRO_AUFGABE;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -579,7 +664,7 @@ function mfBaueMatchingXml(aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
-  // Zusätzliche falsche Antworten (leere Frage + Antwort)
+  // Source-derived values; review when the underlying legal basis changes.
   MOODLE_PZ_ABLENKER.forEach((a) => {
     xml += `    <subquestion format="html">\n      <text></text>\n`;
     xml += `      <answer>\n        <text>${mfEsc(a)}</text>\n      </answer>\n    </subquestion>\n`;
@@ -589,6 +674,11 @@ function mfBaueMatchingXml(aufgaben) {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   const aufgaben = mfLeseAufgaben();
   if (!aufgaben.length) {

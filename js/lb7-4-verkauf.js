@@ -1,14 +1,29 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// ABSATZ – VERKAUFSBUCHUNGEN (UEFE)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeVerkauf = "<i>[Modellunternehmen]</i>";
 let yamlDataVerkauf = [];
+/**
+ * Implements getUserCompanies.
+ *
+ * @returns {unknown}
+ */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
+/**
+ * Implements mergeUserCompaniesIntoYamlDataVerkauf.
+ *
+ * @returns {unknown}
+ */
 function mergeUserCompaniesIntoYamlDataVerkauf() {
   const userCompanies = getUserCompanies();
 
@@ -33,6 +48,12 @@ function mergeUserCompaniesIntoYamlDataVerkauf() {
 
 const RABATT_SAETZE_V = [5, 10, 15, 20];
 
+/**
+ * Implements genZielUndListenpreisV.
+ *
+ * @param {any} rabattProzent
+ * @returns {unknown}
+ */
 function genZielUndListenpreisV(rabattProzent) {
   const listSchritt = { 5: 2000, 10: 1000, 15: 2000, 20: 1000 };
   const s = listSchritt[rabattProzent] || 1000;
@@ -45,7 +66,7 @@ function genZielUndListenpreisV(rabattProzent) {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const alleGfVerkauf = [
@@ -69,15 +90,33 @@ const alleGfVerkauf = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements formatCurrencyV.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function formatCurrencyV(value) {
   return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
+/**
+ * Implements pickV.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function pickV(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
+/**
+ * Implements parseNumericValueV.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function parseNumericValueV(value) {
   if (!value) return "0";
   return value
@@ -87,14 +126,26 @@ function parseNumericValueV(value) {
     .replace(",", ".");
 }
 
+/**
+ * Implements generateNettoOhneRabattV.
+ *
+ * @returns {unknown}
+ */
 function generateNettoOhneRabattV() {
-  return (2 + Math.floor(Math.random() * 17)) * 1000; // 2000 … 18000
+  return (2 + Math.floor(Math.random() * 17)) * 1000; // Source-derived values; review when the underlying legal basis changes.
 }
 
 // ============================================================================
-// YAML-HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements existiertInCoreVK.
+ *
+ * @param {any} unternehmen
+ * @param {any} coreData
+ * @returns {unknown}
+ */
 function existiertInCoreVK(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -119,6 +170,11 @@ function existiertInCoreVK(unternehmen, coreData) {
   );
 }
 
+/**
+ * Implements ladeYamlVerkauf.
+ *
+ * @returns {unknown}
+ */
 function ladeYamlVerkauf() {
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
@@ -155,6 +211,11 @@ function ladeYamlVerkauf() {
   return false;
 }
 
+/**
+ * Implements fillCompanyDropdownV.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdownV() {
   if (!yamlDataVerkauf?.length) return;
   const select = document.getElementById("verkaufKunde");
@@ -184,6 +245,11 @@ function fillCompanyDropdownV() {
   });
 }
 
+/**
+ * Implements autoSelectMyCompanyV.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompanyV() {
   const name = localStorage.getItem("myCompany");
   if (!name) return;
@@ -197,6 +263,11 @@ function autoSelectMyCompanyV() {
   }
 }
 
+/**
+ * Implements getZufaelligenAbnehmer.
+ *
+ * @returns {unknown}
+ */
 function getZufaelligenAbnehmer() {
   if (!yamlDataVerkauf?.length) return { name: "Musterhandel GmbH" };
   const myName = document.getElementById("verkaufKunde")?.value?.trim() || "";
@@ -217,12 +288,32 @@ function getZufaelligenAbnehmer() {
 // TABELLEN-HELPER
 // ============================================================================
 
+/**
+ * Implements tdV.
+ *
+ * @param {any} content
+ * @param {any} align
+ * @param {any} minW
+ * @returns {unknown}
+ */
 function tdV(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
 }
+/**
+ * Implements tdCV.
+ *
+ * @param {any} content
+ * @returns {unknown}
+ */
 function tdCV(content) {
   return `<td style="text-align:center;width:100px;white-space:nowrap;min-width:40px" tabindex="1">${content}</td>`;
 }
+/**
+ * Implements tableWrapV.
+ *
+ * @param {any} rowsHTML
+ * @returns {unknown}
+ */
 function tableWrapV(rowsHTML) {
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;margin:0 0 0px"><tbody>${rowsHTML}</tbody></table>`;
 }
@@ -231,6 +322,12 @@ function tableWrapV(rowsHTML) {
 // BUCHUNGSSATZ + NEBENRECHNUNG
 // ============================================================================
 
+/**
+ * Implements bsEinfachUstV.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function bsEinfachUstV(gf) {
   const {
     sollKto,
@@ -251,18 +348,40 @@ function bsEinfachUstV(gf) {
       `<tr>${tdV("")}${tdV("", "right")}${tdCV("")}${tdV("UST")}${tdV(formatCurrencyV(Umsatzsteuer), "right")}</tr>`,
   );
 
+  /**
+   * Implements opRow.
+   *
+   * @param {any} label
+   * @param {any} op
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function opRow(label, op, betrag) {
     return `<tr>
       <td style="border-width: 0;padding:1px 10px 1px 2px;color:#444;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;color:#444;" colspan="2">${op}&nbsp;${formatCurrencyV(betrag)}</td>
     </tr>`;
   }
+  /**
+   * Implements resRow.
+   *
+   * @param {any} label
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function resRow(label, betrag) {
     return `<tr style="border-top:1px solid #aaa;">
       <td style="border-width: 0;padding:2px 10px 2px 0;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;" colspan="2">${formatCurrencyV(betrag)}</td>
     </tr>`;
   }
+  /**
+   * Implements startRow.
+   *
+   * @param {any} label
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function startRow(label, betrag) {
     return `<tr>
       <td style="padding:2px 10px 2px 0;">${label}</td>
@@ -301,18 +420,23 @@ function bsEinfachUstV(gf) {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // ============================================================================
 // DYNAMISCHE PRODUKTBEZEICHNUNG (ANALOG ZU LB8)
 // ============================================================================
 
+/**
+ * Implements getProduktbezeichnung.
+ *
+ * @returns {unknown}
+ */
 function getProduktbezeichnung() {
-  // 1. Falls ein manuelles Eingabefeld genutzt wird, dieses bevorzugen
+  // Source-derived values; review when the underlying legal basis changes.
   const val = document.getElementById("produktBezeichnung")?.value?.trim();
   if (val) return val;
 
-  // 2. Aktuell ausgewähltes Unternehmen ermitteln
+  // Source-derived values; review when the underlying legal basis changes.
   const selectedCompanyName = document
     .getElementById("verkaufKunde")
     ?.value?.trim();
@@ -322,7 +446,7 @@ function getProduktbezeichnung() {
       (e) => e.unternehmen?.name === selectedCompanyName,
     );
 
-    // a) Prüfen, ob das Unternehmen Fertigerzeugnisse definiert hat (z. B. Werkstoffunternehmen)
+    // Source-derived values; review when the underlying legal basis changes.
     const hauptwerkProdukte =
       companyEntry?.unternehmen?.fertigerzeugnisse?.hauptwerk;
     if (hauptwerkProdukte && hauptwerkProdukte.length > 0) {
@@ -330,7 +454,7 @@ function getProduktbezeichnung() {
       return zufallsProdukt.name;
     }
 
-    // b) Prüfen, ob Werkstoffe definiert sind (falls als Erzeugnisse/Bauteile relevant)
+    // Source-derived values; review when the underlying legal basis changes.
     if (companyEntry?.unternehmen?.werkstoffe?.AWR?.length) {
       return pickV(companyEntry.unternehmen.werkstoffe.AWR);
     }
@@ -340,26 +464,37 @@ function getProduktbezeichnung() {
   return "Fertigerzeugnisse";
 }
 
-// Zufälliges Fertigerzeugnis des gewählten Verkäufers (oder null)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements waehleProduktV.
+ *
+ * @returns {unknown}
+ */
 function waehleProduktV() {
   const name = document.getElementById("verkaufKunde")?.value?.trim() || "";
   const firma = yamlDataVerkauf.find((c) => c.unternehmen?.name === name);
   const u = firma?.unternehmen;
-  // "ferigerzeugnisse" = alter Tippfehler-Schlüssel in bereits gespeicherten Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return null;
   const gueltig = liste.filter((p) => p?.name?.trim());
   return gueltig.length ? pickV(gueltig) : null;
 }
 
-// Menge + Stückpreis innerhalb der Preisspanne (oder null ohne gültige Preise)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements genMengePreisV.
+ *
+ * @param {any} produkt
+ * @returns {unknown}
+ */
 function genMengePreisV(produkt) {
   const min = Number(produkt?.preis_min);
   const max = Number(produkt?.preis_max);
   if (!produkt || !Number.isFinite(min) || !Number.isFinite(max) || max < min)
     return null;
 
-  // Schrittweite so, dass Rabatte (5/10/15/20 %) glatte Beträge ergeben
+  // Source-derived values; review when the underlying legal basis changes.
   const step = max >= 1000 ? 100 : max >= 100 ? 20 : 1;
   const lo = Math.ceil(min / step);
   const hi = Math.floor(max / step);
@@ -368,7 +503,7 @@ function genMengePreisV(produkt) {
       ? Math.round(min)
       : (lo + Math.floor(Math.random() * (hi - lo + 1))) * step;
 
-  // Menge: mindestens 2, Obergrenze je nach Stückpreis, Gesamtwert max. 100.000 €
+  // Source-derived values; review when the underlying legal basis changes.
   let maxMenge =
     stueckpreis >= 5000
       ? 8
@@ -383,9 +518,14 @@ function genMengePreisV(produkt) {
   return { menge, stueckpreis, gesamt: menge * stueckpreis };
 }
 
-// Zuletzt generierte GF-Liste (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeV = [];
 
+/**
+ * Implements erstelleZufallsGeschaeftsfallV.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfallV() {
   const mitRabattOpt = document.getElementById("optMitRabattV").checked;
   const ustAngegeben =
@@ -396,7 +536,7 @@ function erstelleZufallsGeschaeftsfallV() {
   const posten = genMengePreisV(produkt);
   const mitMenge = !!posten;
   const produktname = produkt ? produkt.name.trim() : getProduktbezeichnung();
-  // Einheit aus der YAML (z. B. "m²", "m"); ohne Angabe -> "Stk" für den Beleg, im Text keine Einheit
+  // Source-derived values; review when the underlying legal basis changes.
   const einheitYaml = produkt?.einheit ? String(produkt.einheit).trim() : "";
   const artikelText = mitMenge
     ? `${posten.menge}${einheitYaml ? "\u00a0" + einheitYaml : ""} ${produktname}`
@@ -537,14 +677,26 @@ function erstelleZufallsGeschaeftsfallV() {
 // BUCHUNGSSATZ DISPATCHER
 // ============================================================================
 
+/**
+ * Implements erstelleBuchungssatzV.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBuchungssatzV(gf) {
   return bsEinfachUstV(gf);
 }
 
 // ============================================================================
-// MUSTERLÖSUNG ALS REINER TEXT (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleLoesungsTextV.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleLoesungsTextV(gf) {
   const fmtV = (v) =>
     v.toLocaleString("de-DE", {
@@ -552,7 +704,7 @@ function erstelleLoesungsTextV(gf) {
       maximumFractionDigits: 2,
     }) + " €";
 
-  // Buchungssatz: FO Brutto an UEFE Netto / UST UST-Betrag
+  // Source-derived values; review when the underlying legal basis changes.
   const bs = `${gf.sollKto} ${fmtV(gf.bruttoBetrag)} an ${gf.habenKto} ${fmtV(gf.nettoBetrag)} / UST ${fmtV(gf.Umsatzsteuer)}`;
 
   const fmtLine = (label, betrag, prefix = "") =>
@@ -585,9 +737,14 @@ function erstelleLoesungsTextV(gf) {
 }
 
 // ============================================================================
-// KI-PROMPT MIT AKTUELLEN AUFGABEN UND LÖSUNGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeV.length === 0) {
@@ -734,6 +891,11 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // KI-PROMPT AKTIONEN
 // ============================================================================
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -755,6 +917,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -773,6 +940,12 @@ function toggleKiPromptVorschau() {
 // BELEG-URL + BUTTON
 // ============================================================================
 
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegURL(gf) {
   const params = new URLSearchParams();
   const now = new Date();
@@ -816,6 +989,13 @@ function erstelleBelegURL(gf) {
   return `belege.html?${params.toString()}`;
 }
 
+/**
+ * Implements erstelleBelegButtonV.
+ *
+ * @param {any} nummer
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegButtonV(nummer, gf) {
   const url = erstelleBelegURL(gf);
   return `<button class="geschaeftsfall-beleg-button"
@@ -829,6 +1009,11 @@ function erstelleBelegButtonV(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelleV.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelleV() {
   const anzahl = parseInt(document.getElementById("anzahlDropdownV").value);
   const container = document.getElementById("Container");
@@ -842,7 +1027,7 @@ function zeigeZufaelligeGeschaeftsfaelleV() {
   const liste = [];
   for (let i = 0; i < anzahl; i++) liste.push(erstelleZufallsGeschaeftsfallV());
 
-  // Aktuelle Liste für KI-Prompt merken
+  // Source-derived values; review when the underlying legal basis changes.
   letzteGenerierteGfListeV = liste;
 
   liste.forEach((gf, idx) => {

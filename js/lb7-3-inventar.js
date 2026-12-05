@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 function generateRandomInventar() {
   const valueRanges = {
     "GR-value": { min: 500000, max: 1000000 },
@@ -17,11 +22,25 @@ function generateRandomInventar() {
     "VE-value": { min: 5000, max: 50000 },
   };
 
+  /**
+   * Implements getRandomValueInRange.
+   *
+   * @param {any} min
+   * @param {any} max
+   * @returns {unknown}
+   */
   function getRandomValueInRange(min, max) {
     const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
     return Math.ceil(randomValue / 5000) * 5000;
   }
 
+  /**
+   * Implements updateCellValueById.
+   *
+   * @param {any} id
+   * @param {any} value
+   * @returns {unknown}
+   */
   function updateCellValueById(id, value) {
     const cell = document.getElementById(id);
     if (cell) {
@@ -29,6 +48,13 @@ function generateRandomInventar() {
     }
   }
 
+  /**
+   * Implements calculateAndSetSum.
+   *
+   * @param {any} cellIds
+   * @param {any} resultCellId
+   * @returns {unknown}
+   */
   function calculateAndSetSum(cellIds, resultCellId) {
     const resultCell = document.getElementById(resultCellId);
     if (!resultCell) return;
@@ -84,7 +110,7 @@ function generateRandomInventar() {
     ) || 0;
   updateCellValueById("FKSum-value", fkSumValue);
 
-  // Berechne und setze EK-Value gleich AVUV-Value - FK-Value
+  // Source-derived values; review when the underlying legal basis changes.
   const avuvValue =
     parseFloat(
       document

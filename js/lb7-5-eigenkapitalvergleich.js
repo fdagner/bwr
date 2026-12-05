@@ -1,19 +1,29 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteEkAufgaben = [];
-let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"]; // Standard
+let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"]; // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zu den anderen Generatoren)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -55,10 +65,18 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Zufallszahl von min bis max in festen Schritten
+/**
+ * Implements rnd.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rnd(min, max, step) {
   const n = Math.floor((max - min) / step);
   return (
@@ -67,6 +85,12 @@ function rnd(min, max, step) {
 }
 
 // Zahl mit zwei Dezimalstellen (deutsches Format, Minus als echtes Minuszeichen)
+/**
+ * Implements fmt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmt(n) {
   return n
     .toLocaleString("de-DE", {
@@ -76,7 +100,13 @@ function fmt(n) {
     .replace("-", "−");
 }
 
-// Eurobetrag mit geschütztem Leerzeichen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements eur.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function eur(n) {
   return fmt(n) + "\u00a0€";
 }
@@ -87,7 +117,7 @@ const unternehmensVarianten = [
   (name) => `Unternehmen ${name}`,
 ];
 
-// Einleitungstexte (ohne Zahlen, passen für Aufgabe und Moodle)
+// Source-derived values; review when the underlying legal basis changes.
 const einleitungen = [
   (u) =>
     `<h3>Im Buchführungsprogramm von ${u} fehlen in der folgenden Übersicht einige Werte. Berechne die fehlenden Werte.</h3>`,
@@ -99,8 +129,7 @@ const einleitungen = [
 
 // ============================================================================
 // DATENMODELL
-// Pro Geschäftsjahr: aufw, ertr, ekAnf, ekEnd, gewinn (Erfolg), fehlt (verdeckte Spalte)
-// Zusammenhang: gewinn = ertr − aufw = ekEnd − ekAnf
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const SPALTEN = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
@@ -113,6 +142,15 @@ const FELD_LABEL = {
   ekEnd: "EK zum 31.12.",
 };
 
+/**
+ * Implements erzeugeJahre.
+ *
+ * @param {any} anzahlJahre
+ * @param {any} mitVerlust
+ * @param {any} anknuepfen
+ * @param {any} aktiveSpalten
+ * @returns {unknown}
+ */
 function erzeugeJahre(anzahlJahre, mitVerlust, anknuepfen, aktiveSpalten) {
   const endJahr = new Date().getFullYear();
   const jahre = [];
@@ -136,7 +174,7 @@ function erzeugeJahre(anzahlJahre, mitVerlust, anknuepfen, aktiveSpalten) {
       ekAnf,
       ekEnd,
       gewinn,
-      fehlt: pick(aktiveSpalten), // Es wird nur aus den sichtbaren Spalten eine verdeckte ausgewählt
+      fehlt: pick(aktiveSpalten), // Source-derived values; review when the underlying legal basis changes.
     });
 
     ekAnf = ekEnd;
@@ -154,6 +192,14 @@ const TD_STYLE =
   "border:1px solid #000; padding:3px 8px; min-width:95px; text-align:right; white-space:nowrap; background:#fff;";
 
 // zelleFn(jahrObjekt, spaltenKey) liefert den HTML-Inhalt der Zelle
+/**
+ * Implements baueTabelle.
+ *
+ * @param {any} jahre
+ * @param {any} zelleFn
+ * @param {any} aktiveSpalten
+ * @returns {unknown}
+ */
 function baueTabelle(jahre, zelleFn, aktiveSpalten) {
   let h =
     '<table style="border-collapse:collapse; margin:8px 0; font-family:Arial,Helvetica,sans-serif; font-size:14px;">';
@@ -175,6 +221,12 @@ function baueTabelle(jahre, zelleFn, aktiveSpalten) {
 }
 
 // Rechenweg als Liste von Textzeilen (reiner Text, ohne HTML)
+/**
+ * Implements rechenwegZeilen.
+ *
+ * @param {any} j
+ * @returns {unknown}
+ */
 function rechenwegZeilen(j) {
   const par = (n) => (n < 0 ? `(${eur(n)})` : eur(n));
   const art = j.gewinn >= 0 ? "Gewinn" : "Verlust";
@@ -205,9 +257,14 @@ function rechenwegZeilen(j) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – AUFGABEN ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeEkAufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeEkAufgaben() {
   const container = document.getElementById("Container");
 
@@ -277,7 +334,7 @@ function zeigeZufaelligeEkAufgaben() {
         : 'style="margin-bottom: 1.5em;"';
     aufgabenHTML += `<li ${liStyle}>${a.intro}${tabelle}</li>`;
 
-    // Lösung: dieselbe Tabelle, fehlender Wert blau und fett
+    // Source-derived values; review when the underlying legal basis changes.
     const loesungsTabelle = baueTabelle(
       a.jahre,
       (j, k) =>
@@ -287,7 +344,7 @@ function zeigeZufaelligeEkAufgaben() {
       aktiveSpalten,
     );
 
-    // Nummerierung bei der Lösung nur anzeigen, wenn es mehr als 1 Aufgabe gibt
+    // Source-derived values; review when the underlying legal basis changes.
     const loesungsPraefix = anzahl > 1 ? `<strong>${idx + 1}.</strong>` : "";
     loesungenHTML += `<div style="margin-top: 1.5em;">${loesungsPraefix}${loesungsTabelle}`;
 
@@ -366,6 +423,11 @@ Was du NICHT tust:
 - Wenn der Schüler ein Ergebnis nennt, sage nur, ob es stimmt; bei falschen Ergebnissen hilf mit einer Frage, die auf den Fehler führt
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -387,6 +449,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -401,8 +468,7 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – Fragetyp „Cloze“ (Lückentext mit NUMERICAL)
-// Pro Aufgabe (Tabelle) eine Cloze-Frage, jede verdeckte Zelle ist eine Lücke.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_EK_PRAEFIX = "7.5-07#T";
@@ -410,19 +476,36 @@ const MOODLE_EK_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_EK_HINWEIS = "";
 const MOODLE_EK_PUNKTE_PRO_LUECKE = 1;
 
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleEkLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -438,6 +521,12 @@ function mxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements mxBaueClozeXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mxBaueClozeXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
 
@@ -445,13 +534,13 @@ function mxBaueClozeXml(aufgaben) {
     const titel = `${MOODLE_EK_PRAEFIX}${mxIdBasis()}${MOODLE_EK_TITELENDE}`;
     const punkte = a.jahre.length * MOODLE_EK_PUNKTE_PRO_LUECKE;
 
-    // Frage: Tabelle, verdeckte Zellen werden zu SHORTANSWER-Lücken
+    // Source-derived values; review when the underlying legal basis changes.
     const tabelle = baueTabelle(
       a.jahre,
       (j, k) => {
         if (j.fehlt === k) {
           const korrekterWert = mxMoodleBetrag(j[k]);
-          // Moodle Cloze Shortanswer Syntax: {1:SHORTANSWER:=5.000,00 €} oder mit Toleranz für Schreibweisen
+          // Source-derived values; review when the underlying legal basis changes.
           return `{${MOODLE_EK_PUNKTE_PRO_LUECKE}:SHORTANSWER:=${korrekterWert}}`;
         } else {
           return eur(j[k]);
@@ -462,7 +551,7 @@ function mxBaueClozeXml(aufgaben) {
 
     const frage = `<p>${a.intro}</p>${tabelle}<p><em>${MOODLE_EK_HINWEIS}</em></p>`;
 
-    // Rückmeldung: Rechenweg je Geschäftsjahr
+    // Source-derived values; review when the underlying legal basis changes.
     let feedback = "<p><strong>Lösungsweg</strong></p>";
     a.jahre.forEach((j) => {
       feedback += `<p><strong>${j.jahr}:</strong><br>${rechenwegZeilen(j).join("<br>")}</p>`;
@@ -483,11 +572,22 @@ function mxBaueClozeXml(aufgaben) {
   return xml;
 }
 
-// Formatiert den Wert exakt so, wie der Schüler ihn eingeben soll (z.B. 5.000,00 €)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxMoodleBetrag.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function mxMoodleBetrag(n) {
-  return fmt(n) + "\u00a0€"; // Nutzt deine vorhandene fmt()-Funktion + geschütztes Leerzeichen und €
+  return fmt(n) + "\u00a0€"; // Source-derived values; review when the underlying legal basis changes.
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (!letzteEkAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -514,6 +614,11 @@ function exportiereMoodle() {
 // INITIALISIERUNG
 // ============================================================================
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -548,8 +653,8 @@ document.addEventListener("DOMContentLoaded", () => {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

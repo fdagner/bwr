@@ -1,3 +1,10 @@
+/**
+ * @file Drag-and-drop helpers for the Moodle “Kontenplan” widgets.
+ *
+ * Provides clipboard and drag-start handlers for the account selection UI.
+ * The surrounding page logic populates checkboxes/radio buttons based on the
+ * parsed YAML chart of accounts.
+ */
 // Select the container for the Kontenplan
 const dragContainer = document.getElementById("dragContainer");
 
@@ -68,11 +75,22 @@ parsedData.konten.forEach((konto) => {
   radioOptionsContainer.appendChild(radioOptionContainer);
 });
 
+/**
+ * Initializes the drag payload for the Kontenplan widget.
+ *
+ * @param {DragEvent} event Drag start event.
+ * @returns {void}
+ */
 function handleDragStart(event) {
   const dragContainer = document.getElementById("dragContainer");
   event.dataTransfer.setData("text/plain", dragContainer.innerText);
 }
 
+/**
+ * Copies the selected Kontenplan text into the clipboard.
+ *
+ * @returns {void}
+ */
 function handleCopyClick() {
   const kontoClipboard = document.getElementById("dragContainer").innerText;
   navigator.clipboard
@@ -130,11 +148,22 @@ document.querySelectorAll('input[name="USTOption"]').forEach((ustOption) => {
   });
 });
 
+/**
+ * Initializes the drag payload for the UST (VAT) Kontenplan widget.
+ *
+ * @param {DragEvent} event Drag start event.
+ * @returns {void}
+ */
 function handleDragStartUST(event) {
   const dragContainerUST = document.getElementById("dragContainerUST");
   event.dataTransfer.setData("text/plain", dragContainerUST.innerText);
 }
 
+/**
+ * Copies the selected UST Kontenplan text into the clipboard.
+ *
+ * @returns {void}
+ */
 function handleUSTCopyClick() {
   const USTClipboard = document.getElementById("dragContainerUST").innerText;
   navigator.clipboard

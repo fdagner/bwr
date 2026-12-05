@@ -1,13 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// GESCHÄFTSFÄLLE MIT KONTO-AUSWAHL - KREDITBEREICH
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const KBKV = kontoLabel("4200"); // Kurzfristige Bankverbindlichkeiten
 const LBKV = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const ZAW = kontoLabel("7510"); // Zinsaufwendungen
@@ -31,22 +34,32 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// GESCHÄFTSFALL-TYPEN AUSWAHL FUNKTIONEN (ERSATZ FÜR KONTEN)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Wird beim Start aufgerufen, prüft und aktualisiert die Anzeige
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
-  // Sicherstellen, dass jede Änderung den Hinweis aktualisiert
+  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll(".typCheckbox").forEach((cb) => {
     cb.addEventListener("change", aktualisiereAuswahlInfo);
   });
   aktualisiereAuswahlInfo();
 }
 
+/**
+ * Implements aktualisiereAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(".typCheckbox");
@@ -72,6 +85,11 @@ function aktualisiereAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleTypenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleTypenAuswaehlen() {
   document
     .querySelectorAll(".typCheckbox")
@@ -79,6 +97,11 @@ function alleTypenAuswaehlen() {
   aktualisiereAuswahlInfo();
 }
 
+/**
+ * Implements alleTypenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleTypenAbwaehlen() {
   document
     .querySelectorAll(".typCheckbox")
@@ -86,23 +109,36 @@ function alleTypenAbwaehlen() {
   aktualisiereAuswahlInfo();
 }
 
-// Ersetzt das alte getAusgewaehlteKonten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getAusgewaehlteTypen.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteTypen() {
   const checkboxes = document.querySelectorAll(".typCheckbox:checked");
   return Array.from(checkboxes).map((cb) => cb.value);
 }
 
+/**
+ * Implements generateGlattenBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} schritt
+ * @returns {unknown}
+ */
 function generateGlattenBetrag(min = 10000, max = 100000, schritt = 5000) {
   const anzahlSchritte = Math.floor((max - min) / schritt);
   return min + Math.floor(Math.random() * (anzahlSchritte + 1)) * schritt;
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // 4200 KBKV – Kurzfristige Bankverbindlichkeiten (Kreditaufnahme)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   kbkv: {
     name: "Kreditaufnahme (kurzfristig)",
@@ -143,7 +179,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 4250 LBKV – Langfristige Bankverbindlichkeiten (Kreditaufnahme)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   lbkv: {
     name: "Kreditaufnahme (langfristig)",
@@ -179,7 +215,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 7510 ZAW – Zinsaufwendungen (Sollzinsen / Überziehungszinsen)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   zaw: {
     name: "Zinsaufwendungen",
@@ -210,7 +246,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 6750 KGV – Kontoführungsgebühren / Bankspesen
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   kgv: {
     name: "Kontoführungsgebühren",
@@ -311,7 +347,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // Zusammengesetzte Bankabrechnung: KGV und ZAW gemeinsam gebucht
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   kontoabrechnung: {
     name: "Kontoabrechnung (Gebühren + Sollzinsen)",
@@ -352,7 +388,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // Kreditrückzahlung (Tilgung langfristiger Bankverbindlichkeiten)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   tilgung: {
     name: "Kreditrückzahlung",
@@ -386,9 +422,16 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -397,7 +440,7 @@ function generateRandomBetrag(min = 100, max = 1000) {
 const wertFormulierungen = [" in Höhe von ", " mit einem Betrag von "];
 
 // ============================================================================
-// HIER GEHÖREN DIE NEUEN TEXT-VARIANTEN HIN:
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const variantenSoll = [
   `auf dem Bankkonto von ${kunde} `,
@@ -414,11 +457,16 @@ const variantenHaben = [
 ];
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall() {
-  // HIER DIE KORREKTUR: Wir holen die ausgewählten Typen statt Konten
+  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlteTypen = getAusgewaehlteTypen();
 
   let verfuegbareTypen = Object.keys(geschaeftsfallTypen);
@@ -429,7 +477,7 @@ function erstelleZufallsGeschaeftsfall() {
     });
   }
 
-  // Wenn gar nichts ausgewählt ist, nimm sicherheitshalber alle
+  // Source-derived values; review when the underlying legal basis changes.
   if (verfuegbareTypen.length === 0) {
     verfuegbareTypen = Object.keys(geschaeftsfallTypen);
   }
@@ -444,7 +492,7 @@ function erstelleZufallsGeschaeftsfall() {
     ];
   const { min, max } = typ.betragsbereich;
 
-  // Wenn der Typ eine eigene glatte Betragsfunktion hat, nutze diese, sonst den Standard
+  // Source-derived values; review when the underlying legal basis changes.
   const bruttoBetrag = typ.customBetrag
     ? typ.customBetrag()
     : generateRandomBetrag(min, max);
@@ -459,7 +507,7 @@ function erstelleZufallsGeschaeftsfall() {
     extraDaten: {},
   };
 
-  // Textgenerierung je nach Geschäftsfall-Typ
+  // Source-derived values; review when the underlying legal basis changes.
   switch (zufallsTyp) {
     case "kredit_disagio": {
       const zinssatz = typ.disagioSatz || 1.5;
@@ -503,12 +551,12 @@ function erstelleZufallsGeschaeftsfall() {
       break;
     }
     case "kontoabrechnung": {
-      // Zusammengesetzter Buchungssatz: mehrere Beträge im Soll (z. B. KGV + ZAW),
-      // Haben mit der Summe
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const zahlungsart =
         typ.zahlungsarten[Math.floor(Math.random() * typ.zahlungsarten.length)];
       const teile = typ.bestandteile.map((t) => {
-        // Beträge auf 5-Cent-Schritte (typisch für Bankabrechnungen)
+        // Source-derived values; review when the underlying legal basis changes.
         const betrag =
           Math.round((t.min + Math.random() * (t.max - t.min)) * 20) / 20;
         return {
@@ -550,10 +598,10 @@ function erstelleZufallsGeschaeftsfall() {
 
       const rateVariante = Math.random();
       if (rateVariante < 0.3) {
-        // Ratentilgung MIT Zinszahlung (zusammengesetzter Buchungssatz):
-        // Tilgung im Soll an 2800 BK, zusätzlich Sollzinsen im Soll
-        const rate = 500 + Math.floor(Math.random() * 71) * 50; // 500 – 4 000 €
-        const zinsen = Math.round((40 + Math.random() * 210) / 5) * 5; // 40 – 245 €
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
+        const rate = 500 + Math.floor(Math.random() * 71) * 50; // Source-derived values; review when the underlying legal basis changes.
+        const zinsen = Math.round((40 + Math.random() * 210) / 5) * 5; // Source-derived values; review when the underlying legal basis changes.
         const teile = [
           {
             konto: LBKV,
@@ -580,8 +628,8 @@ function erstelleZufallsGeschaeftsfall() {
 
         ausgabeData.text = `Die Bank bucht die Rate für das Darlehen in Höhe von ${ausgabeData.gesamtFormatted} – bestehend aus Tilgung in Höhe von ${teile[0].formatted} und Sollzinsen in Höhe von ${teile[1].formatted} – vom Bankkonto von ${kunde} ab.`;
       } else if (rateVariante < 0.6) {
-        // Ratentilgung ohne Zinszahlung: kleinere Beträge, Hinweis Tilgungsrate
-        const rate = 500 + Math.floor(Math.random() * 71) * 50; // 500 – 4 000 €
+        // Source-derived values; review when the underlying legal basis changes.
+        const rate = 500 + Math.floor(Math.random() * 71) * 50; // Source-derived values; review when the underlying legal basis changes.
         ausgabeData.betrag = rate;
         ausgabeData.betragFormatted = formatCurrency(rate);
         ausgabeData.istRatentilgung = true;
@@ -595,7 +643,7 @@ function erstelleZufallsGeschaeftsfall() {
     }
 
     default: {
-      // Standard für ZAW, KGV, LBKV usw.
+      // Source-derived values; review when the underlying legal basis changes.
       const zahlungsart =
         typ.zahlungsarten[Math.floor(Math.random() * typ.zahlungsarten.length)];
       const variantenSoll = [
@@ -626,11 +674,17 @@ function erstelleZufallsGeschaeftsfall() {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN (Mit Nebenrechnung bei Disagio)
 // ============================================================================
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
   if (typ.mitDisagio) {
-    // Prozentuale Anteile berechnen für die Tabelle
+    // Source-derived values; review when the underlying legal basis changes.
     const satzDisagio =
       geschaeftsfall.disagioSatz.toFixed(2).replace(".", ",") + "&nbsp;%";
     const prozentRest =
@@ -675,8 +729,8 @@ function erstelleBuchungssatz(geschaeftsfall) {
     </table><br>`;
   }
 
-  // Zusammengesetzte Buchungssätze: mehrere Beträge im Soll,
-  // Haben mit der Gesamtsumme (z. B. KGV + ZAW an BK; Ratentilgung + Zinsen)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (
     geschaeftsfall.zusammengesetzt &&
     Array.isArray(geschaeftsfall.bestandteile)
@@ -705,7 +759,7 @@ function erstelleBuchungssatz(geschaeftsfall) {
     </table><br>`;
   }
 
-  // Standard-Buchungssatz für alle anderen Fälle
+  // Source-derived values; review when the underlying legal basis changes.
   return `
     <table style="border: 1px solid #ccc; white-space: nowrap; background-color: #fff; font-family: courier; width: 600px; margin: 0 0 6px;">
       <tbody>
@@ -719,6 +773,12 @@ function erstelleBuchungssatz(geschaeftsfall) {
       </tbody>
     </table><br>`;
 }
+/**
+ * Implements erstellePlainBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstellePlainBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
   if (
@@ -740,6 +800,12 @@ function erstellePlainBuchungssatz(geschaeftsfall) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegURL(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -754,7 +820,7 @@ function erstelleBelegURL(geschaeftsfall) {
   params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
   params.set("jahr", now.getFullYear().toString());
 
-  // Zusammengesetzt: Kontoauszug2 mit ZWEI Vorgängen (z. B. Gebühren + Sollzinsen
+  // Source-derived values; review when the underlying legal basis changes.
   // oder Tilgung + Sollzinsen als Rate)
   if (
     geschaeftsfall.zusammengesetzt &&
@@ -768,7 +834,7 @@ function erstelleBelegURL(geschaeftsfall) {
     return `belege.html?${params.toString()}`;
   }
 
-  // HIER DIE ANPASSUNG FÜR DEN VORGANG:
+  // Source-derived values; review when the underlying legal basis changes.
   let vorgangText = geschaeftsfall.vorgang || typ.name;
   if (typ.mitDisagio && geschaeftsfall.disagioSatz) {
     const satzDisagio =
@@ -778,7 +844,7 @@ function erstelleBelegURL(geschaeftsfall) {
 
   params.set("vorgang1", vorgangText);
 
-  // Der Betrag auf dem Kontoauszug ist bei Disagio der Auszahlungsbetrag
+  // Source-derived values; review when the underlying legal basis changes.
   let wertFuerBeleg = typ.mitDisagio
     ? geschaeftsfall.auszahlungsBetrag
     : geschaeftsfall.betrag;
@@ -795,6 +861,13 @@ function erstelleBelegURL(geschaeftsfall) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
 
@@ -824,8 +897,13 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – GESCHÄFTSFÄLLE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -882,8 +960,13 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -1016,6 +1099,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -1033,6 +1121,11 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1055,6 +1148,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1111,6 +1209,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1133,4 +1236,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

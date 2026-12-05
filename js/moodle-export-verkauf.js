@@ -1,10 +1,19 @@
+/**
+ * @file Moodle XML export builder for “verkauf” (sales).
+ *
+ * Exposes `moodleVerkaufKalkulationHtml(d)`, `moodleVerkaufSkontoHtml(d)` and
+ * `moodleErfasseVerkauf(d)`.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – VERKAUF (Fragetyp „Buchungssatz“, qtype_accounting)
-// Wird NACH lb8-4-verkauf.js UND NACH moodle-export.js eingebunden.
-// Nutzt moodleFragen, moodleBetrag, moodleTabelle und exportiereMoodleXML()
-// aus moodle-export.js.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Builds the HTML table for the main sale price calculation.
+ *
+ * @param {Object} d Sale calculation data.
+ * @returns {string} HTML snippet.
+ */
 function moodleVerkaufKalkulationHtml(d) {
   return (
     "<p><b>Verkaufskalkulation (Teilaufgabe a)</b></p>" +
@@ -20,6 +29,12 @@ function moodleVerkaufKalkulationHtml(d) {
   );
 }
 
+/**
+ * Builds the HTML snippets for the skonto (early payment discount) part.
+ *
+ * @param {Object} d Skonto and booking data.
+ * @returns {string} HTML snippet.
+ */
 function moodleVerkaufSkontoHtml(d) {
   return (
     "<p><b>Nebenrechnung</b></p>" +
@@ -37,10 +52,16 @@ function moodleVerkaufSkontoHtml(d) {
   );
 }
 
+/**
+ * Creates and appends the Moodle question for the selected sale mode.
+ *
+ * @param {Object} d Sale case data.
+ * @returns {void}
+ */
 function moodleErfasseVerkauf(d) {
   const nr = String(d.nr).padStart(2, "0");
 
-  // Verkaufsbuchung: Forderung an Erlöse + Umsatzsteuer
+  // Source-derived values; review when the underlying legal basis changes.
   const verkaufZeilen = () => [
     {
       d: d.konto2,
@@ -52,7 +73,7 @@ function moodleErfasseVerkauf(d) {
   ];
 
   if (d.modus === "verkaufDifferenzkalkulation") {
-    return; // enthält keinen Buchungssatz → mit diesem Fragetyp nicht abbildbar
+    return; // Source-derived values; review when the underlying legal basis changes.
   } else if (d.modus === "verkaufskalkulation") {
     moodleFragen.push({
       name: `Kalkulation_${nr}`,

@@ -1,6 +1,10 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // js/collection.js
-// Zentraler Sammlungs-Store (IndexedDB) für Belege, Grafiken und Aufgaben.
-// Global verfügbar über window.Collection.
+// Source-derived values; review when the underlying legal basis changes.
 
 (function () {
   "use strict";
@@ -10,10 +14,20 @@
   let db = null;
   let openPromise = null;
 
+  /**
+   * Implements genId.
+   *
+   * @returns {unknown}
+   */
   function genId() {
     return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
   }
 
+  /**
+   * Implements openDB.
+   *
+   * @returns {unknown}
+   */
   function openDB() {
     return new Promise(function (resolve, reject) {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -39,7 +53,7 @@
       req.onerror = function (e) {
         reject(e.target.error);
       };
-      // Blockade (andere Tab hält alte Version): nur melden, kein automatischer Reload
+      // Source-derived values; review when the underlying legal basis changes.
       req.onblocked = function () {
         console.error(
           "[bwR-Sammlung] IndexedDB blockiert. Alle Tabs der Website schließen und neu öffnen.",
@@ -48,6 +62,11 @@
     });
   }
 
+  /**
+   * Implements ensureDB.
+   *
+   * @returns {unknown}
+   */
   function ensureDB() {
     if (db) return Promise.resolve(db);
     if (!openPromise) {
@@ -63,12 +82,25 @@
     return openPromise;
   }
 
+  /**
+   * Implements tx.
+   *
+   * @param {any} storeNames
+   * @param {any} mode
+   * @returns {unknown}
+   */
   function tx(storeNames, mode) {
     return ensureDB().then(function (db) {
       return db.transaction(storeNames, mode);
     });
   }
 
+  /**
+   * Implements reqPromise.
+   *
+   * @param {any} request
+   * @returns {unknown}
+   */
   function reqPromise(request) {
     return new Promise(function (resolve, reject) {
       request.onsuccess = function () {
@@ -80,6 +112,11 @@
     });
   }
 
+  /**
+   * Implements dispatchChanged.
+   *
+   * @returns {unknown}
+   */
   function dispatchChanged() {
     try {
       document.dispatchEvent(new CustomEvent("collectionChanged"));
@@ -87,6 +124,11 @@
   }
 
   // ---- Collections ----
+  /**
+   * Implements getCollections.
+   *
+   * @returns {unknown}
+   */
   function getCollections() {
     return ensureDB().then(function (db) {
       const t = db.transaction("collections", "readonly");
@@ -98,6 +140,12 @@
     });
   }
 
+  /**
+   * Implements getCollection.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function getCollection(id) {
     return ensureDB().then(function (db) {
       const t = db.transaction("collections", "readonly");
@@ -105,6 +153,12 @@
     });
   }
 
+  /**
+   * Implements createCollection.
+   *
+   * @param {any} name
+   * @returns {unknown}
+   */
   function createCollection(name) {
     return getCollections().then(function (cols) {
       if (cols.length >= MAX_COLLECTIONS) {
@@ -137,6 +191,13 @@
     });
   }
 
+  /**
+   * Implements renameCollection.
+   *
+   * @param {any} id
+   * @param {any} name
+   * @returns {unknown}
+   */
   function renameCollection(id, name) {
     return getCollection(id).then(function (col) {
       if (!col) return null;
@@ -159,6 +220,12 @@
     });
   }
 
+  /**
+   * Implements deleteCollection.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function deleteCollection(id) {
     return getItems(id).then(function (items) {
       return ensureDB().then(function (db) {
@@ -181,6 +248,13 @@
     });
   }
 
+  /**
+   * Implements updateCollectionCover.
+   *
+   * @param {any} id
+   * @param {any} patch
+   * @returns {unknown}
+   */
   function updateCollectionCover(id, patch) {
     return getCollection(id).then(function (col) {
       if (!col) return null;
@@ -203,6 +277,12 @@
   }
 
   // ---- Items ----
+  /**
+   * Implements getItems.
+   *
+   * @param {any} collectionId
+   * @returns {unknown}
+   */
   function getItems(collectionId) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -217,6 +297,11 @@
     });
   }
 
+  /**
+   * Implements getAllItems.
+   *
+   * @returns {unknown}
+   */
   function getAllItems() {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -226,6 +311,12 @@
     });
   }
 
+  /**
+   * Implements getItem.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function getItem(id) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -233,6 +324,12 @@
     });
   }
 
+  /**
+   * Implements getItemCount.
+   *
+   * @param {any} collectionId
+   * @returns {unknown}
+   */
   function getItemCount(collectionId) {
     return getItems(collectionId).then(function (items) {
       return items.length;
@@ -242,6 +339,12 @@
   const MAX_ITEMS = 25;
   const MAX_COLLECTIONS = 10;
 
+  /**
+   * Implements addItem.
+   *
+   * @param {any} item
+   * @returns {unknown}
+   */
   function addItem(item) {
     return getItemCount(item.collectionId).then(function (count) {
       if (count >= MAX_ITEMS) {
@@ -284,6 +387,12 @@
     });
   }
 
+  /**
+   * Implements addItems.
+   *
+   * @param {any} items
+   * @returns {unknown}
+   */
   function addItems(items) {
     const results = [];
     return items
@@ -299,6 +408,13 @@
       });
   }
 
+  /**
+   * Implements updateItem.
+   *
+   * @param {any} id
+   * @param {any} patch
+   * @returns {unknown}
+   */
   function updateItem(id, patch) {
     return getItem(id).then(function (item) {
       if (!item) return null;
@@ -327,6 +443,12 @@
     });
   }
 
+  /**
+   * Implements deleteItem.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function deleteItem(id) {
     return getAllItems().then(function (all) {
       const toDelete = [id].concat(
@@ -357,6 +479,13 @@
     });
   }
 
+  /**
+   * Implements reorderItems.
+   *
+   * @param {any} collectionId
+   * @param {any} orderedIds
+   * @returns {unknown}
+   */
   function reorderItems(collectionId, orderedIds) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readwrite");
@@ -383,6 +512,12 @@
     });
   }
 
+  /**
+   * Implements clearCollection.
+   *
+   * @param {any} collectionId
+   * @returns {unknown}
+   */
   function clearCollection(collectionId) {
     return getItems(collectionId).then(function (items) {
       return ensureDB().then(function (db) {
@@ -405,6 +540,12 @@
   }
 
   // Active collection (remembered across pages)
+  /**
+   * Implements populateSelect.
+   *
+   * @param {any} selectId
+   * @returns {unknown}
+   */
   async function populateSelect(selectId) {
     const sel = document.getElementById(selectId);
     if (!sel) return;
@@ -452,6 +593,12 @@
     };
   }
 
+  /**
+   * Implements showCollectDialog.
+   *
+   * @param {any} options
+   * @returns {unknown}
+   */
   function showCollectDialog(options) {
     options = options || {};
     return new Promise(function (resolve) {
@@ -506,6 +653,12 @@
         sel.appendChild(no);
       });
 
+      /**
+       * Implements close.
+       *
+       * @param {any} result
+       * @returns {unknown}
+       */
       function close(result) {
         overlay.remove();
         resolve(result);
@@ -562,6 +715,12 @@
     });
   }
 
+  /**
+   * Implements escapeHtmlAttr.
+   *
+   * @param {any} s
+   * @returns {unknown}
+   */
   function escapeHtmlAttr(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -569,15 +728,31 @@
       .replace(/</g, "&lt;");
   }
 
+  /**
+   * Implements getActiveCollectionId.
+   *
+   * @returns {unknown}
+   */
   function getActiveCollectionId() {
     return localStorage.getItem("activeCollectionId");
   }
+  /**
+   * Implements setActiveCollectionId.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function setActiveCollectionId(id) {
     if (localStorage.getItem("activeCollectionId") === id) return;
     localStorage.setItem("activeCollectionId", id);
     dispatchChanged();
   }
 
+  /**
+   * Implements ensureDefaultCollection.
+   *
+   * @returns {unknown}
+   */
   async function ensureDefaultCollection() {
     const cols = await getCollections();
     if (cols.length === 0) {
@@ -597,6 +772,12 @@
   }
 
   // Collect helper for tool pages
+  /**
+   * Implements collectItem.
+   *
+   * @param {any} item
+   * @returns {unknown}
+   */
   async function collectItem(item) {
     await ensureDefaultCollection();
     const cid = item.collectionId || getActiveCollectionId();
@@ -628,9 +809,17 @@
     return added;
   }
 
-  // Export helpers
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements buildExportHTML.
+   *
+   * @param {any} items
+   * @param {any} collection
+   * @param {any} includeSolutions
+   * @returns {unknown}
+   */
   function buildExportHTML(items, collection, includeSolutions) {
-    // Loesungen immer ans Ende setzen
+    // Source-derived values; review when the underlying legal basis changes.
     const base = items.filter(function (it) {
       return it.type !== "loesung";
     });
@@ -683,6 +872,11 @@
     );
   }
 
+  /**
+   * Implements druckenPDF.
+   *
+   * @returns {unknown}
+   */
   function druckenPDF() {
     const activeId = getActiveCollectionId();
     return getCollections().then(function (cols) {
@@ -718,6 +912,12 @@
     });
   }
 
+  /**
+   * Implements escapeHtml.
+   *
+   * @param {any} s
+   * @returns {unknown}
+   */
   function escapeHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -725,8 +925,15 @@
       .replace(/>/g, "&gt;");
   }
 
-  // Hinweis-/Eingabedialoge (zeigeModal/frageModal) kommen zentral aus js/utils.js
+  // Source-derived values; review when the underlying legal basis changes.
 
+  /**
+   * Implements downloadHTML.
+   *
+   * @param {any} html
+   * @param {any} filename
+   * @returns {unknown}
+   */
   function downloadHTML(html, filename) {
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);

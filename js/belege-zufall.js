@@ -1,7 +1,17 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // js/belege-zufall.js
-// Zufällige Rechnungen (Buttons in belege.html -> Rechnung)
-// Wird nach belege.js geladen, nutzt dessen globale Funktionen/Variablen.
+// Random invoices (buttons in belege.html -> invoice)
+// Loaded after belege.js; it uses the global functions/variables from there.
 
+/**
+ * Implements setRechnungDatumHeute.
+ *
+ * @returns {unknown}
+ */
 function setRechnungDatumHeute() {
   const now = new Date();
   const tag = String(now.getDate()).padStart(2, "0");
@@ -15,8 +25,13 @@ function setRechnungDatumHeute() {
   if (jahrInput) jahrInput.value = jahr;
 }
 
+/**
+ * Implements zufaelligeAusgangsrechnungErstellen.
+ *
+ * @returns {unknown}
+ */
 function zufaelligeAusgangsrechnungErstellen() {
-  // Lieferer auf das gespeicherte Modellunternehmen setzen
+  // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const liefererSelect = document.getElementById("datenLieferer");
   if (
@@ -55,7 +70,7 @@ function zufaelligeAusgangsrechnungErstellen() {
 
   setRechnungDatumHeute();
 
-  // Empfänger auf ein anderes zufälliges Unternehmen setzen
+  // Source-derived values; review when the underlying legal basis changes.
   try {
     const liefererName = document.getElementById("datenLieferer")?.value;
     const kandidaten = (typeof yamlData !== "undefined" ? yamlData : [])
@@ -78,8 +93,13 @@ function zufaelligeAusgangsrechnungErstellen() {
   }
 }
 
+/**
+ * Implements zufaelligeEingangsrechnungErstellen.
+ *
+ * @returns {unknown}
+ */
 function zufaelligeEingangsrechnungErstellen() {
-  // Empfänger auf das gespeicherte Modellunternehmen setzen
+  // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const kundeSelect = document.getElementById("datenKunde");
   if (
@@ -163,6 +183,12 @@ function zufaelligeEingangsrechnungErstellen() {
 }
 
 // Explizit global exponieren
+/**
+ * Implements svgContainerToPng.
+ *
+ * @param {any} container
+ * @returns {unknown}
+ */
 async function svgContainerToPng(container) {
   if (!container) throw new Error("Kein Container gefunden");
   const svg = container.querySelector(":scope > svg");
@@ -213,6 +239,13 @@ async function svgContainerToPng(container) {
   });
 }
 
+/**
+ * Implements captureBelegFormState.
+ *
+ * @param {any} belegType
+ * @param {any} container
+ * @returns {unknown}
+ */
 function captureBelegFormState(belegType, container) {
   const fields = {};
   if (typeof URL_PARAM_CONFIG !== "undefined" && URL_PARAM_CONFIG[belegType]) {
@@ -238,7 +271,7 @@ function captureBelegFormState(belegType, container) {
   };
 }
 
-// Mapping Container-ID -> Belegtyp für Dateiname
+// Source-derived values; review when the underlying legal basis changes.
 const BELEG_CONTAINER_TYPE = {
   rechnung1Container: "rechnung",
   kontoauszugContainer: "kontoauszug",
@@ -256,6 +289,12 @@ const BELEG_CONTAINER_TYPE = {
 };
 
 // Baut eine teilbare URL aus den aktuellen Formularfeldern
+/**
+ * Implements buildBelegShareUrl.
+ *
+ * @param {any} containerId
+ * @returns {unknown}
+ */
 function buildBelegShareUrl(containerId) {
   const cid = containerId || "rechnung1Container";
   // Belegtyp aus Container-ID ableiten
@@ -276,7 +315,7 @@ function buildBelegShareUrl(containerId) {
   const params = new URLSearchParams();
   params.set("beleg", belegType);
 
-  // 1. Wenn URL_PARAM_CONFIG verfügbar ist, dessen Felder (id -> param) nutzen
+  // Source-derived values; review when the underlying legal basis changes.
   if (typeof URL_PARAM_CONFIG !== "undefined" && URL_PARAM_CONFIG[belegType]) {
     for (const [paramName, cfg] of Object.entries(
       URL_PARAM_CONFIG[belegType],
@@ -290,7 +329,7 @@ function buildBelegShareUrl(containerId) {
     }
   }
 
-  // 2. Fallback: alle Inputs/Selects erfassen (für nicht in Config gelistete Felder)
+  // Source-derived values; review when the underlying legal basis changes.
   const form = document.querySelector(".rechnung-form") || document;
   form.querySelectorAll("input, select, textarea").forEach(function (el) {
     if (!el.id) return;
@@ -298,7 +337,7 @@ function buildBelegShareUrl(containerId) {
       el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value || "";
     if (val === "" || val === null) return;
     // skip if already set via config
-    // (best effort: nur setzen wenn noch nicht vorhanden)
+    // Source-derived values; review when the underlying legal basis changes.
   });
 
   // newspaper: contenteditable values als text param
@@ -315,7 +354,7 @@ function buildBelegShareUrl(containerId) {
     if (cr && cr.value) params.set("spalten", cr.value);
   }
 
-  // email: Betreff und Text aus den contenteditable-Bereichen mitspeichern
+  // email: save subject and body text from the contenteditable areas.
   if (belegType === "email") {
     const subj = document.getElementById("emailSubject");
     const body = document.getElementById("emailTextMessage");
@@ -340,6 +379,12 @@ function buildBelegShareUrl(containerId) {
   );
 }
 
+/**
+ * Implements belegZurSammlung.
+ *
+ * @param {any} containerId
+ * @returns {unknown}
+ */
 async function belegZurSammlung(containerId) {
   const cid = containerId || "rechnung1Container";
   const container = document.getElementById(cid);
@@ -348,8 +393,8 @@ async function belegZurSammlung(containerId) {
     return;
   }
   const belegType = BELEG_CONTAINER_TYPE[cid] || "rechnung";
-  // Open-Beleg-Flow: Wenn dieser Beleg aus der Sammlung geöffnet wurde,
-  // wird beim Speichern der URSPRÜNGLICHE Eintrag ersetzt (updateItem).
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let updateZiel = null;
   let alterTitel = null;
   if (window.belegAusSammlung && window.belegAusSammlung.id) {
@@ -359,14 +404,14 @@ async function belegZurSammlung(containerId) {
         updateZiel = window.belegAusSammlung;
         alterTitel = alt.title || null;
       } else {
-        window.belegAusSammlung = null; // Eintrag gelöscht → normal
+        window.belegAusSammlung = null; // Source-derived values; review when the underlying legal basis changes.
         aktualisiereSammlungButtons();
       }
     } catch (e) {
       window.belegAusSammlung = null;
     }
   }
-  // Standard-Titel wie beim Export (Datum_Titel), ohne Endung
+  // Source-derived values; review when the underlying legal basis changes.
   let defaultTitle = "Rechnung";
   try {
     if (alterTitel) {
@@ -429,8 +474,8 @@ async function belegZurSammlung(containerId) {
       formState: captureBelegFormState(belegType, container),
     };
     if (updateZiel) {
-      // Original-Eintrag ersetzen; die im Dialog gewählte Sammlung
-      // wird respektiert (damit lässt sich der Beleg beim Speichern umziehen)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       payload.collectionId = res.collectionId;
       await Collection.updateItem(updateZiel.id, payload);
       zeigeModal("Beleg in der Sammlung aktualisiert.");
@@ -451,7 +496,12 @@ async function belegZurSammlung(containerId) {
   }
 }
 
-// Button-Beschriftung: im Open-Beleg-Flow „Speichern" statt „+ Sammlung"
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements aktualisiereSammlungButtons.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereSammlungButtons() {
   const offene = !!(window.belegAusSammlung && window.belegAusSammlung.id);
   document

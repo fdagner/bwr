@@ -1,15 +1,30 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// VORDRUCK – AUSGANGSRECHNUNG (BwR 7)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let yamlData = [];
 let vdUnternehmen = "";
 
+/**
+ * Implements getUserCompanies.
+ *
+ * @returns {unknown}
+ */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
+/**
+ * Implements mergeUserCompaniesIntoYamlData.
+ *
+ * @returns {unknown}
+ */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -29,15 +44,27 @@ function mergeUserCompaniesIntoYamlData() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const RABATT_SAETZE_VD = [5, 10, 15, 20];
 
+/**
+ * Implements pickVD.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function pickVD(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/**
+ * Implements fmtVD.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function fmtVD(value) {
   return (
     value.toLocaleString("de-DE", {
@@ -47,6 +74,12 @@ function fmtVD(value) {
   );
 }
 
+/**
+ * Implements moodleZahl.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function moodleZahl(betrag) {
   return betrag.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -54,14 +87,25 @@ function moodleZahl(betrag) {
   });
 }
 
-// Moodle SHORTANSWER-Cloze: akzeptiert "1.710,00 €" und "1.710,00"
-// Inline-Cloze-Syntax mit € als Pflichtantwort, ohne € als Alternative
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements clozeInline.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function clozeInline(betrag) {
   const mitEuro = moodleZahl(betrag) + " €";
   const ohneEuro = moodleZahl(betrag);
   return `{1:SHORTANSWER:=${mitEuro}~=${ohneEuro}}`;
 }
 
+/**
+ * Implements genZielUndListenpreisVD.
+ *
+ * @param {any} rabattProzent
+ * @returns {unknown}
+ */
 function genZielUndListenpreisVD(rabattProzent) {
   const listSchritt = { 5: 2000, 10: 1000, 15: 2000, 20: 1000 };
   const s = listSchritt[rabattProzent] || 1000;
@@ -72,6 +116,11 @@ function genZielUndListenpreisVD(rabattProzent) {
   return { listennetto: liste, nettoBetrag: netto };
 }
 
+/**
+ * Implements genNettoOhneRabattVD.
+ *
+ * @returns {unknown}
+ */
 function genNettoOhneRabattVD() {
   return (2 + Math.floor(Math.random() * 17)) * 1000;
 }
@@ -80,6 +129,13 @@ function genNettoOhneRabattVD() {
 // YAML
 // ============================================================================
 
+/**
+ * Implements existiertInCoreVD.
+ *
+ * @param {any} unternehmen
+ * @param {any} coreData
+ * @returns {unknown}
+ */
 function existiertInCoreVD(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -104,6 +160,11 @@ function existiertInCoreVD(unternehmen, coreData) {
   );
 }
 
+/**
+ * Implements ladeYamlVD.
+ *
+ * @returns {unknown}
+ */
 function ladeYamlVD() {
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
@@ -140,6 +201,11 @@ function ladeYamlVD() {
   return false;
 }
 
+/**
+ * Implements fuellDropdownVD.
+ *
+ * @returns {unknown}
+ */
 function fuellDropdownVD() {
   const sel = document.getElementById("vdKunde");
   if (!sel || !yamlData.length) return;
@@ -174,12 +240,16 @@ function fuellDropdownVD() {
       vdUnternehmen = my;
     }
   }
-  // Fertigerzeugnisse aus der YAML in das Produktfeld übernehmen (falls vorhanden)
+  // Source-derived values; review when the underlying legal basis changes.
   fuellProduktAusYaml();
 }
 
-// Füllt das Produktfeld (vdProdukt) mit einem zufälligen Fertigerzeugnis
-// des gewählten Unternehmens, falls in der YAML vorhanden.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fuellProduktAusYaml.
+ *
+ * @returns {unknown}
+ */
 function fuellProduktAusYaml() {
   const sel = document.getElementById("vdKunde");
   const produktInput = document.getElementById("vdProdukt");
@@ -194,6 +264,12 @@ function fuellProduktAusYaml() {
   }
 }
 
+/**
+ * Implements getUnternehmenInfoVD.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 function getUnternehmenInfoVD(name) {
   if (!yamlData.length || !name) return null;
   const e = yamlData.find((e) => e.unternehmen?.name === name);
@@ -210,6 +286,12 @@ function getUnternehmenInfoVD(name) {
   };
 }
 
+/**
+ * Implements getZufaelligenKaeuferVD.
+ *
+ * @param {any} verkaeufername
+ * @returns {unknown}
+ */
 function getZufaelligenKaeuferVD(verkaeufername) {
   if (!yamlData.length)
     return { name: "Musterhandel GmbH", strasse: "", plz: "", ort: "" };
@@ -232,11 +314,10 @@ function getZufaelligenKaeuferVD(verkaeufername) {
 // ============================================================================
 
 // Jede Variante ist ein Objekt { felder: Set, rueckwaerts: bool }
-// rueckwaerts: true  → Rechnungsbetrag ist gegeben, oben wird gesucht
-// rueckwaerts: false → klassisch von oben nach unten
+// Source-derived values; review when the underlying legal basis changes.
 
 const VARIANTEN_OHNE_RABATT = [
-  // ── vorwärts ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["ust", "brutto"]), rueckwaerts: false },
   { felder: new Set(["nettobetrag", "ust", "brutto"]), rueckwaerts: false },
   { felder: new Set(["gesamtpreis", "ust", "brutto"]), rueckwaerts: false },
@@ -244,13 +325,13 @@ const VARIANTEN_OHNE_RABATT = [
     felder: new Set(["gesamtpreis", "nettobetrag", "ust", "brutto"]),
     rueckwaerts: false,
   },
-  // ── rückwärts (Rechnungsbetrag gegeben) ───────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["nettobetrag", "ust"]), rueckwaerts: true },
   { felder: new Set(["gesamtpreis", "nettobetrag", "ust"]), rueckwaerts: true },
 ];
 
 const VARIANTEN_MIT_RABATT = [
-  // ── vorwärts ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["rabatt", "ziel", "ust", "brutto"]), rueckwaerts: false },
   {
     felder: new Set(["nettobetrag", "rabatt", "ziel", "ust", "brutto"]),
@@ -267,7 +348,7 @@ const VARIANTEN_MIT_RABATT = [
     ]),
     rueckwaerts: false,
   },
-  // ── rückwärts (Rechnungsbetrag gegeben) ───────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["ziel", "ust"]), rueckwaerts: true },
   { felder: new Set(["rabatt", "ziel", "ust"]), rueckwaerts: true },
   {
@@ -281,15 +362,25 @@ const VARIANTEN_MIT_RABATT = [
 // ============================================================================
 
 // ============================================================================
-// VORDRUCK – AUSGANGSRECHNUNG (BwR 7)
+// Source-derived values; review when the underlying legal basis changes.
 // erstelleVordruck() komplett auf Tabellen-Layout umgestellt
-// → Word-kompatibler Copy-Paste
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleVordruck.
+ *
+ * @param {any} verkName
+ * @param {any} verkInfo
+ * @param {any} produkt
+ * @param {any} mitRabatt
+ * @param {any} clozeAktiv
+ * @returns {unknown}
+ */
 function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = false) {
   const kaeufer = getZufaelligenKaeuferVD(verkName);
 
-  // ── Beträge ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const rabattProzent = mitRabatt ? pickVD(RABATT_SAETZE_VD) : 0;
   let listennetto, nettoBetrag;
   if (mitRabatt) {
@@ -328,13 +419,20 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
   const leerFelder = variante.felder;
   const rueckwaerts = variante.rueckwaerts;
 
-  // clozeAktiv kommt jetzt als Parameter (für Export true, für Anzeige false)
+  // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Hilfsfunktionen ──────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const mono = `font-family:'Courier New',monospace;`;
   const leerFeld = `display:inline-block;width:130px;height:20px;border-bottom:1.5px solid #999;background:#fafaf7;vertical-align:bottom;`;
   const clozeSpan = `font-family:'Courier New',monospace;font-size:10.5px;color:#1a5276;background:#eaf4fb;border:1px dashed #5dade2;border-radius:3px;padding:1px 5px;`;
 
+  /**
+   * Implements zelle.
+   *
+   * @param {any} feldname
+   * @param {any} wert
+   * @returns {unknown}
+   */
   function zelle(feldname, wert) {
     if (!leerFelder.has(feldname)) {
       return `<span style="font-size:13px;${mono}">${fmtVD(wert)}</span>`;
@@ -351,7 +449,15 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
       : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="${leerFeld}"></span></td>`
     : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="font-size:13px;${mono}">${fmtVD(listennetto)}</span></td>`;
 
-  // Summenzeile als <tr> – mit leerer Spalte links für Word-Rechtsausrichtung
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements sumZeile.
+   *
+   * @param {any} label
+   * @param {any} wertHTML
+   * @param {any} opts
+   * @returns {unknown}
+   */
   function sumZeile(label, wertHTML, opts = {}) {
     const { fett = false, doppelLinie = false, letzte = false } = opts;
     const bTop = doppelLinie
@@ -386,7 +492,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
     );
   }
 
-  // ── Summenblock ──────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let summenRows = "";
   if (mitRabatt) {
     summenRows += sumZeile(
@@ -411,7 +517,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
     letzte: true,
   });
 
-  // ── Lösungsblock ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungHTML = '<h2 class="loesung">Lösung:</h2>';
   if (rueckwaerts)
     loesungHTML += `<em>Rückwärtsrechnung – Rechnungsbetrag ist gegeben:</em><br>`;
@@ -459,7 +565,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
       loesungHTML += `Rechnungsbetrag: ${fmtVD(nettoBetrag)} + ${fmtVD(ust)} = <strong>${fmtVD(brutto)}</strong>`;
   }
 
-  // ── Haupt-HTML (komplett tabellenbasiert) ─────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   return `
 <div style="background:#fff;border:1px solid #d0cfc8;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:22px 26px;max-width:700px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1a1a1a;">
 
@@ -545,7 +651,12 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
 </div>`;
 }
 
-// Wird beim Umschalten der Checkbox aufgerufen – Vordruck neu rendern
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements aktualisiereClozeAnzeige.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereClozeAnzeige() {
   erstelleVordrucke();
 }
@@ -554,6 +665,11 @@ function aktualisiereClozeAnzeige() {
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements erstelleVordrucke.
+ *
+ * @returns {unknown}
+ */
 function erstelleVordrucke() {
   const verkName = document.getElementById("vdKunde")?.value?.trim() || "";
   const produkt =
@@ -569,20 +685,37 @@ function erstelleVordrucke() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – CLOZE (Lückentext) für Vordruck Ausgangsrechnung
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements vdEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function vdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements vdCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function vdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   const verkName = document.getElementById("vdKunde")?.value?.trim() || "";
   const produkt =
@@ -662,6 +795,11 @@ Nenne den richtigen Betrag erst, wenn der Schüler selbst darauf gekommen ist.
 Am Ende fragst du, ob eine weitere Übung gewünscht ist.
 `;
 
+/**
+ * Implements kopiereKiPromptVD.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPromptVD() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -678,6 +816,11 @@ function kopiereKiPromptVD() {
     .catch(() => zeigeModal("Kopieren nicht möglich."));
 }
 
+/**
+ * Implements togglekiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function togglekiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -704,7 +847,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener(
     "yamlDataLoaded",
     () => {
-      // ← NEU
+      // Source-derived values; review when the underlying legal basis changes.
       fuellDropdownVD();
       setTimeout(erstelleVordrucke, 150);
     },
@@ -713,7 +856,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   ladeYamlVD();
 
-  // Fallback falls YAML bereits synchron geladen
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData.length) {
     fuellDropdownVD();
     setTimeout(erstelleVordrucke, 150);

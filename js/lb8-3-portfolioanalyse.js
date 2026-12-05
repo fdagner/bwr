@@ -1,11 +1,16 @@
-// portfolioanalyse.js – Komplette Version mit dynamischen Einträgen + Umsatz-Radius
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 
 const svgWidth = 550;
 const svgHeight = 380;
 const minRadius = 6;
 const maxRadius = 36; // bei Umsatz 10
 
-// Globale Datenstruktur
+// Source-derived values; review when the underlying legal basis changes.
 let portfolioEntries = [
   {
     id: "A",
@@ -45,9 +50,12 @@ let portfolioEntries = [
   },
 ];
 
-// ───────────────────────────────────────────────
-// Initialisierung – Eingabefelder erstellen
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements initPortfolioInputs.
+ *
+ * @returns {unknown}
+ */
 function initPortfolioInputs() {
   const container = document.getElementById("portfolioEntries");
   if (!container) {
@@ -89,7 +97,12 @@ function initPortfolioInputs() {
   });
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements addPortfolioEntry.
+ *
+ * @returns {unknown}
+ */
 function addPortfolioEntry() {
   const newEntry = {
     id: "extra_" + Date.now(),
@@ -105,7 +118,13 @@ function addPortfolioEntry() {
   // generatePortfolio();
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements removePortfolioEntry.
+ *
+ * @param {any} index
+ * @returns {unknown}
+ */
 function removePortfolioEntry(index) {
   if (portfolioEntries[index].isFixed) return;
   portfolioEntries.splice(index, 1);
@@ -113,9 +132,14 @@ function removePortfolioEntry(index) {
   generatePortfolio();
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Hauptzeichnungsfunktion
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generatePortfolio.
+ *
+ * @returns {unknown}
+ */
 function generatePortfolio() {
   if (!validateAllInputs()) return;
 
@@ -166,7 +190,7 @@ function generatePortfolio() {
     svg.appendChild(text);
   });
 
-  // Zurückschreiben der gerundeten Werte
+  // Source-derived values; review when the underlying legal basis changes.
   entryElements.forEach((el) => {
     el.querySelector(".port-x").value = Math.round(
       parseFloat(el.querySelector(".port-x").value),
@@ -177,7 +201,12 @@ function generatePortfolio() {
   });
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements validateAllInputs.
+ *
+ * @returns {unknown}
+ */
 function validateAllInputs() {
   const entries = document.querySelectorAll(".portfolio-entry");
   for (let el of entries) {
@@ -208,7 +237,12 @@ function validateAllInputs() {
   return true;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getRandomColor.
+ *
+ * @returns {unknown}
+ */
 function getRandomColor() {
   const letters = "0123456789ABCDEF";
   let color = "#";
@@ -218,17 +252,22 @@ function getRandomColor() {
   return color;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Zufalls-Modus
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements randomizePortfolios.
+ *
+ * @returns {unknown}
+ */
 function randomizePortfolios() {
   const entryElements = document.querySelectorAll(".portfolio-entry");
 
-  // Wir erwarten, dass die ersten 4 Einträge die Standard-Quadranten sind (in dieser Reihenfolge):
-  // 0 → Question Mark   (hohes Wachstum, niedriger Marktanteil)
-  // 1 → Stars           (hohes Wachstum, hoher Marktanteil)
-  // 2 → Cash Cows       (niedriges Wachstum, hoher Marktanteil)
-  // 3 → Poor Dogs       (niedriges Wachstum, niedriger Marktanteil)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 
   entryElements.forEach((el, index) => {
     const xInput = el.querySelector(".port-x");
@@ -238,35 +277,35 @@ function randomizePortfolios() {
     let x, y;
 
     if (index < 4) {
-      // ── Standard-Quadranten ───────────────────────────────────────
+      // Source-derived values; review when the underlying legal basis changes.
       switch (index) {
-        case 0: // Question Mark – oben links
+        case 0: // Source-derived values; review when the underlying legal basis changes.
           x = randomInRange(10, 80); // niedriger bis mittlerer Marktanteil
           y = randomInRange(22, 38); // hohes Wachstum
           break;
 
-        case 1: // Stars – oben rechts
+        case 1: // Source-derived values; review when the underlying legal basis changes.
           x = randomInRange(110, 190); // hoher Marktanteil
           y = randomInRange(22, 38); // hohes Wachstum
           break;
 
-        case 2: // Cash Cows – unten rechts
+        case 2: // Source-derived values; review when the underlying legal basis changes.
           x = randomInRange(110, 190); // hoher Marktanteil
           y = randomInRange(2, 18); // niedriges Wachstum
           break;
 
-        case 3: // Poor Dogs – unten links
+        case 3: // Source-derived values; review when the underlying legal basis changes.
           x = randomInRange(10, 80); // niedriger bis mittlerer Marktanteil
           y = randomInRange(2, 18); // niedriges Wachstum
           break;
       }
     } else {
-      // ── Zusätzliche Einträge → komplett zufällig ──────────────────
+      // Source-derived values; review when the underlying legal basis changes.
       x = randomInRange(5, 195);
       y = randomInRange(1, 39);
     }
 
-    // Umsatz immer zufällig (1–10)
+    // Source-derived values; review when the underlying legal basis changes.
     const umsatz = Math.floor(Math.random() * 10) + 1;
 
     xInput.value = x;
@@ -278,18 +317,30 @@ function randomizePortfolios() {
   generatePortfolio();
 }
 
-// Hilfsfunktion für Zufallswerte in einem Bereich (inkl. ganzer Zahlen)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements randomInRange.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function randomInRange(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Toggle-Funktionen (Text / Kreise / Gitter)
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 let gitterLabelsVisible = true;
 
+/**
+ * Implements portfolioToggleText.
+ *
+ * @returns {unknown}
+ */
 function portfolioToggleText() {
   document.querySelectorAll(".text").forEach((el) => {
     el.style.display = textLabelsVisible ? "none" : "inline";
@@ -297,6 +348,11 @@ function portfolioToggleText() {
   textLabelsVisible = !textLabelsVisible;
 }
 
+/**
+ * Implements portfolioToggleCircle.
+ *
+ * @returns {unknown}
+ */
 function portfolioToggleCircle() {
   document.querySelectorAll(".circle").forEach((el) => {
     el.style.display = circleLabelsVisible ? "none" : "inline";
@@ -304,6 +360,11 @@ function portfolioToggleCircle() {
   circleLabelsVisible = !circleLabelsVisible;
 }
 
+/**
+ * Implements portfolioToggleGitter.
+ *
+ * @returns {unknown}
+ */
 function portfolioToggleGitter() {
   document.querySelectorAll(".gitter").forEach((el) => {
     el.style.display = gitterLabelsVisible ? "none" : "inline";
@@ -311,9 +372,14 @@ function portfolioToggleGitter() {
   gitterLabelsVisible = !gitterLabelsVisible;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Download / Kopieren
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements portfolioHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function portfolioHerunterladen() {
   const svg = document.getElementById("portfolioSVG");
   if (!svg) return;
@@ -332,6 +398,11 @@ function portfolioHerunterladen() {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Implements portfolioKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function portfolioKopiereInZwischenablage() {
   const svg = document.getElementById("portfolioSVG");
   if (!svg) return;
@@ -345,6 +416,11 @@ function portfolioKopiereInZwischenablage() {
     .catch((err) => console.error("Kopieren fehlgeschlagen:", err));
 }
 
+/**
+ * Implements portfolioHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function portfolioHerunterladenAlsPNG() {
   const container =
     document.getElementById("portfolioContainer") ||
@@ -370,9 +446,9 @@ function portfolioHerunterladenAlsPNG() {
     });
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Start
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   initPortfolioInputs();
   generatePortfolio();

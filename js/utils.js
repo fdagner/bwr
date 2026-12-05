@@ -1,36 +1,54 @@
+/**
+ * @file Global helper functions and shared reference data.
+ *
+ * Pure utilities without business logic: interest anchor values (ECB main
+ * refinancing rate, basis rate for default interest), social security
+ * contribution ceilings, tax and family allowances, the central chart of
+ * accounts (`KONTENPLAN`), `data-on-*` event delegation, the modal dialogs and
+ * the generic input validation.
+ *
+ * Depends on: none (plain browser APIs; `zeigeModal` is used by
+ *   `validateInputs` and is defined in this file as well)
+ * Used by: all pages (included after js-yaml.min.js and before the page
+ *   scripts) and the page scripts in js/
+ */
 // js/utils.js
-// Globale Hilfsfunktionen (reine Utilities, keine Geschäftslogik).
-// Wird in allen Seiten eingebunden (nach js-yaml.min.js, vor den Seiten-Skripten).
+// Global helper functions (pure utilities, no business logic).
+// Included in all pages (after js-yaml.min.js, before the page scripts).
 
 // ============================================================================
-// ZINS-ANKERWERT: HAUPTREFINANZIERUNGSSATZ (HRS)
+// INTEREST ANCHOR VALUE: MAIN REFINANCING RATE (HRS)
 // ============================================================================
-// Zentraler Ankerwert für alle Zinsberechnungen auf der Website (EZB-
-// Hauptrefinanzierungssatz, in % p. a.). HIER einfach anpassen:
+// Central anchor value for all interest calculations on the website (ECB
+// main refinancing rate, in % p. a.). Simply adjust it HERE:
 //
-//   HAUPTREFINANZIERUNGSSATZ = 2.4   <-- Standardwert ändern
+//   HAUPTREFINANZIERUNGSSATZ = 2.4   <-- change the default value
 //
-// Nutzer-Override: Ein auf einer Seite geänderter Wert gilt NUR für die
-// laufende Sitzung (Speicher, kein localStorage) und wird beim Neuladen
-// wieder auf den Standard (HAUPTREFINANZIERUNGSSATZ) zurückgesetzt.
+// User override: a value changed on one page applies ONLY to the current
+// session (memory, no localStorage) and is reset to the default
+// (HAUPTREFINANZIERUNGSSATZ) on reload.
 //
-// Zinsformel (Faktor-Modell):  Nominalzins = HRS × Faktor
-//   Unternehmenskredite, gute Bonität:  Faktor 1,5 bis 2,5
-//   (bei HRS = 2,4 % ergibt das 3,6 % bis 6,0 %)
-// Mindestnominalzinssatz (MINDEST_NOMINALZINS): Banken kalkulieren selbst bei
-// sehr niedrigem Leitzins eine Mindestmarge – der Zinskorridor endet deshalb
-// nie unterhalb dieses Werts. Bei HRS = 0 gilt: Korridor = Mindestzins
-// bis Mindestzins × (Faktor-Obergrenze / Faktor-Untergrenze).
+// Source-derived values; review when the underlying legal basis changes.
+//   Corporate loans, good credit rating:  factor 1.5 to 2.5
+//   (with HRS = 2.4 % this yields 3.6 % to 6.0 %)
+// Minimum nominal interest rate (MINDEST_NOMINALZINS): banks calculate a
+// Source-derived values; review when the underlying legal basis changes.
+// therefore never ends below this value. With HRS = 0 the following applies:
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const HAUPTREFINANZIERUNGSSATZ = 2.4; // Standard-Ankerwert in % p. a.
-const MINDEST_NOMINALZINS = 0.5; // Mindestzins in % p. a. – hier einfach anpassen
-let hrsNutzerWert = null; // Sitzungs-Override (nicht persistent)
+const HAUPTREFINANZIERUNGSSATZ = 2.4; // Default anchor value in % p. a.
+const MINDEST_NOMINALZINS = 0.5; // Source-derived values; review when the underlying legal basis changes.
+let hrsNutzerWert = null; // Session override (not persistent)
 const HRS_STANDARDS = {
-  // Faktoren (Kreditfaktor = Nominalzins / Hauptrefinanzierungssatz)
-  "unternehmenskredit-gut": { min: 1.5, max: 2.5 }, // Unternehmenskredite, gute Bonität
+  // Factors (loan factor = nominal rate / main refinancing rate)
+  "unternehmenskredit-gut": { min: 1.5, max: 2.5 }, // Corporate loans, good credit rating
 };
 
-// Gibt den aktuell gültigen Ankerwert zurück (Sitzungs-Override > Standard).
+/**
+ * Return the currently valid anchor value (session override > default).
+ *
+ * @returns {number} Main refinancing rate in % p. a.
+ */
 function getHauptrefinanzierungssatz() {
   if (
     hrsNutzerWert !== null &&
@@ -43,8 +61,13 @@ function getHauptrefinanzierungssatz() {
   return HAUPTREFINANZIERUNGSSATZ;
 }
 
-// Setzt den Ankerwert für diese Sitzung und informiert alle Seiten
-// über das Event 'hrschange'. Ungültige Werte werden abgelehnt.
+/**
+ * Set the anchor value for this session and notify all pages via the
+ * 'hrschange' event. Invalid values are rejected.
+ *
+ * @param {string|number} wert New main refinancing rate in % p. a.
+ * @returns {number} The applied rate, or the current rate if rejected.
+ */
 function setHauptrefinanzierungssatz(wert) {
   const v = parseFloat(wert);
   if (isNaN(v) || v < 0 || v > 20) return getHauptrefinanzierungssatz();
@@ -53,10 +76,17 @@ function setHauptrefinanzierungssatz(wert) {
   return v;
 }
 
-// Zinskorridor für eine Kreditart (Ankerwert × Faktor), auf 0,1 gerundet.
-// art: z. B. 'unternehmenskredit-gut' (Standard, wenn frei gelassen)
-// Der Korridor endet nie unterhalb des MINDEST_NOMINALZINS – bei kollabierender
-// Formel (HRS ≈ 0) wird eine proportionale Restbreite im Faktorenverhältnis gehalten.
+/**
+ * Calculate the interest corridor for a loan type (anchor value × factor),
+ * rounded to one decimal place.
+ *
+ * The corridor never ends below MINDEST_NOMINALZINS – if the formula collapses
+ * (HRS ≈ 0), a proportional remaining width is kept based on the factor ratio.
+ *
+ * @param {string} [art] Loan type, e.g. 'unternehmenskredit-gut' (default when
+ *   omitted or unknown).
+ * @returns {{min: number, max: number}} Lower and upper nominal rate in % p. a.
+ */
 function zinsbereich(art) {
   const art_ = art || "unternehmenskredit-gut";
   const faktor = HRS_STANDARDS[art_] || { min: 0, max: 0 };
@@ -65,8 +95,8 @@ function zinsbereich(art) {
   let max = h * faktor.max;
   if (min < MINDEST_NOMINALZINS) {
     min = MINDEST_NOMINALZINS;
-    // proportionale Restbreite (Faktor-Obergrenze / Faktor-Untergrenze),
-    // damit auch am Boden des Ankerwerts zwei verschiedene Nominalzinsätze möglich sind
+    // proportional remaining width (factor upper / factor lower), so that two
+    // different nominal rates remain possible even at the bottom of the anchor value
     const breite = faktor.min > 0 ? faktor.max / faktor.min : 1;
     max = Math.max(max, MINDEST_NOMINALZINS * breite);
   }
@@ -76,23 +106,44 @@ function zinsbereich(art) {
   };
 }
 
-// Zufälliger Zinssatz aus dem Korridor einer Kreditart (Schritte à 0,1 %).
+/**
+ * Pick a random interest rate from the corridor of a loan type
+ * (steps of 0.1 %).
+ *
+ * @param {string} [art] Loan type passed to `zinsbereich`.
+ * @returns {number} Random nominal rate in % p. a.
+ */
 function zufallsZinsWert(art) {
   const b = zinsbereich(art);
   const schritte = Math.max(0, Math.round((b.max - b.min) * 10));
-  const zufallsschritt = Math.floor(Math.random() * (schritte + 1)); // ganze Zehntel-Schritte
+  const zufallsschritt = Math.floor(Math.random() * (schritte + 1)); // whole tenth steps
   return Math.round((b.min + zufallsschritt / 10) * 10) / 10;
 }
 
-// Kurzname ohne Umlaut-Probleme:
+/**
+ * Short alias without umlaut problems for `getHauptrefinanzierungssatz`.
+ *
+ * @returns {number} Main refinancing rate in % p. a.
+ */
 function getHRS() {
   return getHauptrefinanzierungssatz();
 }
+
+/**
+ * Short alias without umlaut problems for `setHauptrefinanzierungssatz`.
+ *
+ * @param {string|number} wert New main refinancing rate in % p. a.
+ * @returns {number} The applied rate, or the current rate if rejected.
+ */
 function setHRS(wert) {
   return setHauptrefinanzierungssatz(wert);
 }
 
-// Nutzer-Override entfernen → wieder der zentrale Standardwert.
+/**
+ * Remove the user override and fall back to the central default value.
+ *
+ * @returns {number} The default main refinancing rate in % p. a.
+ */
 function resetHauptrefinanzierungssatz() {
   hrsNutzerWert = null;
   document.dispatchEvent(
@@ -112,34 +163,51 @@ window.getHRS = getHRS;
 window.setHRS = setHRS;
 
 // ============================================================================
-// BEITRAGSBEMESSUNGSGRENZEN (BBG) – GESETZLICHE SOZIALVERSICHERUNG
-// (aktuell gültiger Jahrgang: siehe jahr-Feld unten)
+// Source-derived values; review when the underlying legal basis changes.
+// (currently valid year: see the jahr field below)
 // ============================================================================
-// Gesetzl. Kranken-/Pflegeversicherung und Renten-/Arbeitslosenversicherung:
-// monatliche/jährliche Grenzen im Datensatz unten.
-// GILT IMMER FÜR DEN IM jahr-FELD ANGEGEBENEN JAHRGANG – HIER einfach
-// heruntertereis ersetzen, wenn das Bundesministerium neue Werte bekannt gibt.
+// Statutory health/nursing care insurance and pension/unemployment insurance:
+// monthly/annual ceilings in the data set below.
+// Source-derived values; review when the underlying legal basis changes.
+// values HERE once the federal ministry publishes new figures.
 // ============================================================================
 const BEITRAGSBEMESSUNGSGRENZEN = {
   jahr: 2026,
-  kvPvMonat: 5812.5, // KV & PV, monatliche Grenze
-  kvPvJahr: 69750.0, // KV & PV, jährliche Grenze
-  rvAvMonat: 8450.0, // RV & ALV, monatliche Grenze (bundeseinheitlich)
-  rvAvJahr: 101400.0, // RV & ALV, jährliche Grenze
+  kvPvMonat: 5812.5, // HI & NC, monthly ceiling
+  kvPvJahr: 69750.0, // HI & NC, annual ceiling
+  rvAvMonat: 8450.0, // PI & UI, monthly ceiling (uniform nationwide)
+  rvAvJahr: 101400.0, // PI & UI, annual ceiling
 };
 
-// Allgemeine Bemessungsbasis: Beiträge werden nur bis zum Grenzbetrag berechnet.
+/**
+ * General assessment basis: contributions are only calculated up to the
+ * ceiling amount.
+ *
+ * @param {string|number} brutto Gross pay.
+ * @param {number} grenze Applicable contribution ceiling.
+ * @returns {number} Amount between 0 and `grenze`.
+ */
 function bbgBasis(brutto, grenze) {
   const b = parseFloat(brutto) || 0;
   return Math.min(Math.max(0, b), grenze);
 }
 
-// Bemessungsbasis Kranken-/Pflegeversicherung (monatlicher Lohn)
+/**
+ * Assessment basis for health/nursing care insurance (monthly pay).
+ *
+ * @param {string|number} brutto Gross monthly pay.
+ * @returns {number} Amount capped at the monthly HI/NC ceiling.
+ */
 function bbgBasisKVPV(brutto) {
   return bbgBasis(brutto, BEITRAGSBEMESSUNGSGRENZEN.kvPvMonat);
 }
 
-// Bemessungsbasis Renten-/Arbeitslosenversicherung (monatlicher Lohn)
+/**
+ * Assessment basis for pension/unemployment insurance (monthly pay).
+ *
+ * @param {string|number} brutto Gross monthly pay.
+ * @returns {number} Amount capped at the monthly PI/UI ceiling.
+ */
 function bbgBasisRVALV(brutto) {
   return bbgBasis(brutto, BEITRAGSBEMESSUNGSGRENZEN.rvAvMonat);
 }
@@ -150,22 +218,27 @@ window.bbgBasisKVPV = bbgBasisKVPV;
 window.bbgBasisRVALV = bbgBasisRVALV;
 
 // ============================================================================
-// MINDESTAUSBILDUNGSVERGÜTUNG (aktuell gültiger Jahrgang: jahr-Feld unten)
+// MINIMUM TRAINING ALLOWANCE (currently valid year: see the jahr field below)
 // ============================================================================
-// Gesetzliche Mindestausbildungsvergütung für Azubis in erfassten dualen
-// Ausbildungsberufen (Ausbildungsbeginn im unten angegebenen Jahr) –
-// monatliche Beträge je Ausbildungsjahr. HIER einfach ersetzen, sobald
-// die Werte für Folgejahre bekannt werden (jahr-Feld mit anpassen!).
-// ACHTUNG: Tarifvertragliche Regelungen und weitere gesetzliche Besonderheiten
-// können dazu führen, dass die tatsächliche Vergütung HÖHER ausfällt – die
-// Mindestsätze sind nur die absolute Untergrenze.
+// Statutory minimum training allowance for apprentices in recorded dual
+// Source-derived values; review when the underlying legal basis changes.
+// monthly amounts per training year. Simply replace HERE as soon as the
+// values for subsequent years are known (adjust the jahr field as well!).
+// NOTE: collective agreement rules and further statutory special cases may
+// Source-derived values; review when the underlying legal basis changes.
+// absolute lower bound.
 // ============================================================================
 const MINDESTAUSBILDUNGSVERGUETUNG = {
   jahr: 2026,
-  monatlich: { 1: 724.0, 2: 854.0, 3: 977.0, 4: 1014.0 }, // je Ausbildungsjahr
+  monatlich: { 1: 724.0, 2: 854.0, 3: 977.0, 4: 1014.0 }, // per training year
 };
 
-// Mindestvergütung für ein Ausbildungsjahr in €/Monat; null, wenn unbekannt
+/**
+ * Return the minimum allowance for one training year in € per month.
+ *
+ * @param {string|number} ausbildungsjahr Training year (1–4).
+ * @returns {number|null} Monthly amount, or `null` when unknown.
+ */
 function mindestAusbildungsverguetung(ausbildungsjahr) {
   const j = parseInt(ausbildungsjahr, 10);
   if (!isNaN(j) && MINDESTAUSBILDUNGSVERGUETUNG.monatlich[j] !== undefined) {
@@ -178,48 +251,54 @@ window.MINDESTAUSBILDUNGSVERGUETUNG = MINDESTAUSBILDUNGSVERGUETUNG;
 window.mindestAusbildungsverguetung = mindestAusbildungsverguetung;
 
 // ============================================================================
-// KINDERFREIBETRÄGE (aktuell gültiger Jahrgang: jahr-Feld unten)
+// CHILD ALLOWANCES (currently valid year: see the jahr field below)
 // ============================================================================
-// Steuerliche Freibeträge für Kinder einschließlich des Freibetrags für
-// Betreuung, Erziehung oder Ausbildung (BEA). Der Gesamt-Freibetrag pro Kind
-// entfällt bei zusammen veranlagten Eltern je zur Hälfte auf beide Elternteile.
-// HIER einfach ersetzen, sobald die Werte für Folgejahre bekannt werden
-// (jahr-Feld mit anpassen!).
+// Tax allowances for children including the allowance for care, upbringing or
+// education (BEA). The total allowance per child is split equally between both
+// parents when they are assessed jointly.
+// Simply replace HERE as soon as the values for subsequent years are known
+// (adjust the jahr field as well!).
 // ============================================================================
 const KINDERFREIBETRAG = {
   jahr: 2026,
-  einschlBeaEUR: 9756.0, // pro Kind und Jahr (beide Elternteile zusammen)
-  jeElternteilEUR: 4878.0, // pro Kind und Jahr, je Elternteil
+  einschlBeaEUR: 9756.0, // per child and year (both parents together)
+  jeElternteilEUR: 4878.0, // per child and year, per parent
 };
 
 window.KINDERFREIBETRAG = KINDERFREIBETRAG;
 
 // ============================================================================
-// FAMILIE – Sozialleistungen & familienbezogene Beträge
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // ============================================================================
-// Kindergeld pro Kind und Monat (aktueller Satz, Stand 2025/2026: 259,00 €)
-const KINDERGELD = 259; // € pro Kind und Monat
+// Source-derived values; review when the underlying legal basis changes.
+const KINDERGELD = 259; // Source-derived values; review when the underlying legal basis changes.
 window.KINDERGELD = KINDERGELD;
 
 // ============================================================================
-// STEUER – Umsatzsteuer (Mehrwertsteuer) Sätze
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// HIER einfach anpassen, wenn sich die gesetzlichen Sätze ändern.
-//   UST_REGEL        – Regelsatz (derzeit 19 %)
-//   UST_ERMAESSIGT   – Ermäßigter Satz (derzeit 7 %, z. B. Lebensmittel, Bücher)
+// Simply adjust HERE when the statutory rates change.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const UST_REGEL = 19; // % Regelsatz
-const UST_ERMAESSIGT = 7; // % ermäßigter Satz
+const UST_REGEL = 19; // Source-derived values; review when the underlying legal basis changes.
+const UST_ERMAESSIGT = 7; // % reduced rate
 window.UST_REGEL = UST_REGEL;
 window.UST_ERMAESSIGT = UST_ERMAESSIGT;
 
-// Kennzeichen für Belege: A = Regelsatz (regulär), B = ermäßigter Satz,
-// C = steuerfrei (0 %).
-// UST_KENNZEICHEN(satz) → "A" | "B" | "C" | "" (unbekannter Satz)
+// Source-derived values; review when the underlying legal basis changes.
+// rate, C = tax-free (0 %).
+// Source-derived values; review when the underlying legal basis changes.
 const UST_CODE_REGEL = "A";
 const UST_CODE_ERMAESSIGT = "B";
 const UST_CODE_NULL = "C";
+/**
+ * Map a sales tax rate to its receipt code.
+ *
+ * @param {string|number|null} satz Sales tax rate, comma or dot as decimal
+ *   separator.
+ * @returns {string} "A", "B", "C" or an empty string for unknown rates.
+ */
 function UST_KENNZEICHEN(satz) {
   const v = parseFloat(String(satz ?? "").replace(",", "."));
   if (v === UST_REGEL) return UST_CODE_REGEL;
@@ -230,22 +309,23 @@ function UST_KENNZEICHEN(satz) {
 window.UST_KENNZEICHEN = UST_KENNZEICHEN;
 
 // ============================================================================
-// EINKOMMENSTEUERTARIF (aktuell gültiger Jahrgang: jahr-Feld unten)
+// INCOME TAX TARIFF (currently valid year: see the jahr field below)
 // ============================================================================
-// Grundfreibetrag (Ledige) laut jahr-Feld; für Verheiratete gilt der doppelte
-// Betrag (Splitting). Zwischen dem Eingangssteuersatz und dem Spitzensteuersatz
-// greift die Progressionszone; darüber steht die Reichensteuer.
-// Die Zonengrenzen sind vereinfacht (gerundet, Umlegung §32a EStG) –
-// HIER einfach ersetzen, sobald der Tarif angepasst wird (jahr-Feld mit anpassen!).
+// Basic allowance (single) according to the jahr field; married couples get
+// twice the amount (splitting). Between the entry rate and the top rate the
+// progression zone applies; above it the wealth tax surcharge applies.
+// Source-derived values; review when the underlying legal basis changes.
+// simply replace HERE once the tariff is adjusted (adjust the jahr field as
+// well!).
 // ============================================================================
 const EINKOMMENSTEUERTARIF = {
   jahr: 2026,
-  grundfreibetragLedig: 12348.0, // Ledige
-  grundfreibetragVerheiratet: 24696.0, // Splitting (doppeltes Grundfreibetrag)
+  grundfreibetragLedig: 12348.0, // single
+  grundfreibetragVerheiratet: 24696.0, // splitting (double basic allowance)
   eingangssteuersatz: 14, // %
   spitzensteuersatz: 42, // %
   reichensteuersatz: 45, // %
-  // Grenzen (vereinfachte Tarifformel):
+  // Boundaries (simplified tariff formula):
   zone1Bis: 17443.0,
   zone2Bis: 68480.0,
   proportionalBis: 277825.0,
@@ -254,33 +334,32 @@ const EINKOMMENSTEUERTARIF = {
 window.EINKOMMENSTEUERTARIF = EINKOMMENSTEUERTARIF;
 
 // ============================================================================
-// ZINS-ANKERWERT: BASISZINSSATZ (VERTRAGSSTRafe/BASISZINS § 247 BGB)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Zentraler Ankerwert für Verzugszinsen auf der Website (EZB-Basiszinssatz,
-// in % p. a.). HIER einfach anpassen, wenn sich der Satz ändert:
+// Central anchor value for default interest on the website (ECB basis rate,
+// in % p. a.). Simply adjust it HERE when the rate changes:
 //
-//   BASISZINSSATZ = 1.52   <-- Standardwert ändern (inklusive "seit"-Datum!
-//   BASISZINSSATZ_SEIT = '01.07.2026'   unten mit anpassen)
+// Source-derived values; review when the underlying legal basis changes.
 //
-// Nutzer-Override: Ein auf einer Seite geänderter Wert gilt NUR für die
-// laufende Sitzung (Speicher, kein localStorage) und wird beim Neuladen
-// wieder auf den Standard (BASISZINSSATZ) zurückgesetzt.
+// User override: a value changed on one page applies ONLY to the current
+// session (memory, no localStorage) and is reset to the default
+// Source-derived values; review when the underlying legal basis changes.
 //
-// Verzugszinsen nach § 288 BGB = Basiszinssatz + Aufschlag:
-//   Verbrauchergeschäft (§ 288 Abs. 1 BGB):  Basiszinssatz + 5 Prozentpunkte
-//   Entgeltforderungen B2B (§ 288 Abs. 2 BGB): Basiszinssatz + 9 Prozentpunkte
-//   (bei Basiszinssatz 1,52 % → 6,52 % bzw. 10,52 % p. a.)
-// STANDARD (Standardwert von verzugszinsSatz()): B2B = Basiszins + 9 pp.
-// Zinsmethode: kaufmännische Zinsrechnung (Zinstage-Jahr mit 360 Tagen):
-//   Zinsen = Betrag × Zinssatz × Tage / (360 × 100)
+// Source-derived values; review when the underlying legal basis changes.
+// Interest method: commercial interest calculation (360-day interest year):
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const BASISZINSSATZ = 1.52; // Standard-Ankerwert in % p. a. (seit 01.07.2026)
-const BASISZINSSATZ_SEIT = "01.07.2026"; // Gültigkeitsbeginn des Standardwerts
-const VERZUGSZAUSCHLAG_VERBRAUCHER = 5; // Prozentpunkte (§ 288 Abs. 1 BGB)
-const VERZUGSZAUSCHLAG_B2B = 9; // Prozentpunkte (§ 288 Abs. 2 BGB)
-let basiszinsNutzerWert = null; // Sitzungs-Override (nicht persistent)
+const BASISZINSSATZ = 1.52; // Default anchor value in % p. a. (since 01.07.2026)
+const BASISZINSSATZ_SEIT = "01.07.2026"; // Start of validity of the default value
+const VERZUGSZAUSCHLAG_VERBRAUCHER = 5; // Source-derived values; review when the underlying legal basis changes.
+const VERZUGSZAUSCHLAG_B2B = 9; // Source-derived values; review when the underlying legal basis changes.
+let basiszinsNutzerWert = null; // Session override (not persistent)
 
-// Gibt den aktuell gültigen Basiszinssatz zurück (Sitzungs-Override > Standard).
+/**
+ * Return the currently valid basis rate (session override > default).
+ *
+ * @returns {number} Basis rate in % p. a.
+ */
 function getBasiszinssatz() {
   if (
     basiszinsNutzerWert !== null &&
@@ -293,8 +372,13 @@ function getBasiszinssatz() {
   return BASISZINSSATZ;
 }
 
-// Setzt den Basiszinssatz für diese Sitzung und informiert alle Seiten
-// über das Event 'basiszinschange'. Ungültige Werte werden abgelehnt.
+/**
+ * Set the basis rate for this session and notify all pages via the
+ * 'basiszinschange' event. Invalid values are rejected.
+ *
+ * @param {string|number} wert New basis rate in % p. a.
+ * @returns {number} The applied rate, or the current rate if rejected.
+ */
 function setBasiszinssatz(wert) {
   const v = parseFloat(wert);
   if (isNaN(v) || v < 0 || v > 20) return getBasiszinssatz();
@@ -305,7 +389,11 @@ function setBasiszinssatz(wert) {
   return v;
 }
 
-// Nutzer-Override entfernen → wieder der zentrale Standardwert.
+/**
+ * Remove the user override and fall back to the central default basis rate.
+ *
+ * @returns {number} The default basis rate in % p. a.
+ */
 function resetBasiszinssatz() {
   basiszinsNutzerWert = null;
   document.dispatchEvent(
@@ -314,8 +402,15 @@ function resetBasiszinssatz() {
   return BASISZINSSATZ;
 }
 
-// Verzugszinssatz nach § 288 BGB: 'verbraucher' → Basiszins + 5 pp,
-// (Standard) 'unternehmen'/'b2b' → Basiszins + 9 pp (auf 0,01 gerundet).
+/**
+ * Calculate the default interest rate according to § 288 BGB.
+ *
+ * 'verbraucher' → basis rate + 5 pp, (default) 'unternehmen'/'b2b' → basis
+ * rate + 9 pp, rounded to 0.01.
+ *
+ * @param {string} [wer] Debtor type ('verbraucher' for consumers).
+ * @returns {number} Default interest rate in % p. a.
+ */
 function verzugszinsSatz(wer) {
   const aufschlag =
     String(wer).toLowerCase() === "verbraucher"
@@ -324,8 +419,15 @@ function verzugszinsSatz(wer) {
   return Math.round((getBasiszinssatz() + aufschlag) * 100) / 100;
 }
 
-// Kaufmännische Zinsrechnung (360-Tage-Jahr), auf 2 Nachkommastellen gerundet:
-// Zinsen = Betrag × Zinssatz (in %) × Tage / (360 × 100)
+/**
+ * Commercial interest calculation (360-day year), rounded to 2 decimals:
+ * interest = amount × rate (in %) × days / (360 × 100).
+ *
+ * @param {string|number} betrag Amount the interest is calculated on.
+ * @param {string|number} satz Interest rate in % p. a.
+ * @param {string|number} tage Number of days (negative values count as 0).
+ * @returns {number} Interest amount rounded to 2 decimals.
+ */
 function verzugszinsen(betrag, satz, tage) {
   const b = parseFloat(betrag) || 0;
   const s = parseFloat(satz) || 0;
@@ -334,15 +436,14 @@ function verzugszinsen(betrag, satz, tage) {
 }
 
 // ============================================================================
-// MAHNPAUSCHALE (§ 288 Abs. 3 BGB)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Sobald ein Unternehmen mit einer Zahlung in Verzug gerät, kann der Gläubiger
-// eine pauschale Unkostenvergütung von 40 € verlangen (Rechtsgeschäft
-// Unternehmer ↔ natürliche Person, § 288 Abs. 3 BGB). Darüber hinausgehende,
-// nachgewiesene Mahnkosten können zusätzlich geltend gemacht werden.
-// HIER einfach anpassen, wenn sich der gesetzliche Pauschalbetrag ändert.
+// Once a business falls behind with a payment, the creditor may demand a flat
+// Source-derived values; review when the underlying legal basis changes.
+// top of that.
+// Simply adjust HERE when the statutory flat amount changes.
 // ============================================================================
-const MAHNPAUSCHALE = 40; // € je Mahnung
+const MAHNPAUSCHALE = 40; // Source-derived values; review when the underlying legal basis changes.
 window.MAHNPAUSCHALE = MAHNPAUSCHALE;
 
 window.BASISZINSSATZ = BASISZINSSATZ;
@@ -356,12 +457,22 @@ window.verzugszinsen = verzugszinsen;
 window.getBasiszins = getBasiszinssatz;
 window.setBasiszins = setBasiszinssatz;
 
-// Währung nach DIN 5008 (z. B. "1.234,56 €")
+/**
+ * Format a currency amount according to DIN 5008 (e.g. "1.234,56 €").
+ *
+ * @param {number} value Amount to format.
+ * @returns {string} Formatted currency string.
+ */
 function formatCurrency(value) {
   return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
 
-// Betrag mit genau 2 Nachkommastellen (ohne Währungszeichen)
+/**
+ * Format an amount with exactly 2 decimal places (without currency symbol).
+ *
+ * @param {number} value Amount to format.
+ * @returns {string} Formatted number string.
+ */
 function formatBetrag(value) {
   return value.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -369,12 +480,39 @@ function formatBetrag(value) {
   });
 }
 
-// Rundet auf 2 Dezimalstellen
+/**
+ * Format a number with German separators and a configurable number of decimal
+ * places (e.g. `formatNumber(3, 0, 2)` → `"3"`).
+ *
+ * @param {number} value Number to format.
+ * @param {number} [min=2] Minimum decimal places.
+ * @param {number} [max=2] Maximum decimal places.
+ * @returns {string} Formatted number string.
+ */
+function formatNumber(value, min = 2, max = 2) {
+  return value.toLocaleString("de-DE", {
+    minimumFractionDigits: min,
+    maximumFractionDigits: max,
+  });
+}
+
+/**
+ * Round a number to 2 decimal places.
+ *
+ * @param {number} num Number to round.
+ * @returns {number} Rounded number.
+ */
 function roundToTwoDecimals(num) {
   return Math.round(num * 100) / 100;
 }
 
-// Parst einen deutschen Zahlenstring (z. B. "1.234,56 €") in eine Number
+/**
+ * Parse a German number string (e.g. "1.234,56 €") into a numeric string with
+ * a dot as decimal separator.
+ *
+ * @param {string|number} value Value to parse.
+ * @returns {string} Numeric string, "0" for empty input.
+ */
 function parseNumericValue(value) {
   if (!value) return "0";
   return value
@@ -384,12 +522,22 @@ function parseNumericValue(value) {
     .replace(",", ".");
 }
 
-// Zufälliges Element aus einem Array
+/**
+ * Pick a random element from an array.
+ *
+ * @param {Array<*>} arr Source array.
+ * @returns {*} One random element.
+ */
 function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-// Fisher-Yates-Shuffle (liefert eine neue, gemischte Kopie)
+/**
+ * Shuffle an array using Fisher-Yates and return a new, mixed copy.
+ *
+ * @param {Array<*>} arr Source array (not modified).
+ * @returns {Array<*>} New shuffled array.
+ */
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -399,7 +547,23 @@ function shuffle(arr) {
   return a;
 }
 
-// Generische Eingabevalidierung (wiederverwendbar in allen Seiten)
+/**
+ * Validate the value of a single form element (generic, reusable on all pages).
+ *
+ * @param {HTMLElement|null} el Input or textarea element.
+ * @param {Object} [opts] Validation options.
+ * @param {boolean} [opts.required] Value must not be empty.
+ * @param {number} [opts.maxLen] Maximum length of the raw value.
+ * @param {number} [opts.minLen] Minimum length of the raw value.
+ * @param {boolean} [opts.numeric] Treat the value as a number even if the
+ *   element is not of type "number".
+ * @param {number} [opts.min] Smallest allowed number.
+ * @param {number} [opts.max] Largest allowed number.
+ * @param {string} [opts.pattern] Regular expression source the value must
+ *   match.
+ * @returns {boolean} `true` when the value is valid (also for a missing
+ *   element).
+ */
 function validateInput(el, opts) {
   opts = opts || {};
   if (!el) return true;
@@ -418,7 +582,16 @@ function validateInput(el, opts) {
   if (opts.pattern && !new RegExp(opts.pattern).test(v)) return false;
   return true;
 }
-// Validiert eine Liste von {id, opts}-Einträgen; gibt false zurück, wenn einer ungültig ist.
+/**
+ * Validate a list of `{id, opts}` entries; returns `false` if one is invalid.
+ *
+ * Shows the optional per-entry message in a modal and focuses the first
+ * offending element.
+ *
+ * @param {Array<{id: string, opts: Object, message: string}>} list Entries to
+ *   validate.
+ * @returns {boolean} `true` when all entries are valid.
+ */
 function validateInputs(list) {
   for (const entry of list || []) {
     const el = document.getElementById(entry.id);
@@ -435,15 +608,24 @@ function validateInputs(list) {
 window.validateInput = validateInput;
 window.validateInputs = validateInputs;
 
-// Automatische Validierung aller Inputs auf Basis ihrer HTML-Attribute
-// (min, max, maxlength, required, pattern) – läuft auf jeder Seite.
+/**
+ * Automatic validation of all inputs based on their HTML attributes
+ * (min, max, maxlength, required, pattern) – runs on every page.
+ */
 (function () {
+  /**
+   * Check one element against its own HTML attributes and mark it visually.
+   *
+   * @param {HTMLElement} el Input or textarea element to check.
+   * @returns {boolean|undefined} `true` also for elements of other types,
+   *   otherwise whether the value is valid.
+   */
   function pruefe(el) {
     if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
     const v = el.value == null ? "" : String(el.value);
     let ok = true;
-    // badInput: Browser konnte den Text nicht als Zahl interpretieren
-    // (z. B. Kommawerte in type="number" bei nicht-deutscher Locale, Buchstaben)
+    // badInput: the browser could not interpret the text as a number
+    // (e.g. comma values in type="number" with a non-German locale, letters)
     if (el.validity && el.validity.badInput) {
       el.classList.toggle("input-invalid", true);
       el.title = "Ungültige Eingabe";
@@ -478,10 +660,15 @@ window.validateInputs = validateInputs;
     el.title = ok ? "" : "Ungültige Eingabe";
     return ok;
   }
+  /**
+   * Register the delegated validation listeners.
+   *
+   * @returns {void}
+   */
   function init() {
-    // Event-Delegation: auch dynamisch erzeugte Inputs werden automatisch erfasst.
-    // Capture-Phase nötig, da 'blur' nicht bubblet. 'change' deckt u. a. dynamisch
-    // gesetzte Werte ab, die kein 'input' feuern.
+    // Event delegation: dynamically created inputs are captured automatically.
+    // The capture phase is required because 'blur' does not bubble. 'change'
+    // covers values set programmatically that do not fire 'input'.
     document.addEventListener(
       "input",
       function (e) {
@@ -507,30 +694,45 @@ window.validateInputs = validateInputs;
   init();
 })();
 
-// Globale Verfügbarkeit explizit sicherstellen
+// Ensure global availability explicitly
 window.formatCurrency = formatCurrency;
 window.formatBetrag = formatBetrag;
+window.formatNumber = formatNumber;
 window.roundToTwoDecimals = roundToTwoDecimals;
 window.parseNumericValue = parseNumericValue;
 window.pick = pick;
 window.shuffle = shuffle;
 
-// Helper für window.open in data-on-click (Phase 2: Inline-onclick in JS-Templates entfernt)
+/**
+ * Helper for `window.open` in `data-on-click` (phase 2: inline onclick removed
+ * from JS templates).
+ *
+ * @param {HTMLElement} el Element carrying a `data-url` attribute.
+ * @returns {void}
+ */
 window.__openDataUrl = function (el) {
   const url = el && el.dataset ? el.dataset.url : null;
   if (url) window.open(url, "_blank");
 };
 
 // ============================================================================
-// EVENT-DELEGATION (Phase 1 der Inline-Handler-Entfernung)
+// EVENT DELEGATION (phase 1 of the inline handler removal)
 // ============================================================================
-// Statt inline onX="..."-Attributen werden data-on-click / data-on-change /
-// data-on-input / data-on-blur / data-on-submit mit einem JSON-Array von
-// {fn, args}-Einträgen verwendet. Ein globaler Delegations-Handler (capture
-// phase) ruft die benannten Funktionen auf. '__THIS__'/'__VALUE__'/'__EVENT__'
-// in args werden zur Laufzeit durch das Element / seinen Wert / das Event
-// ersetzt. data-prevent="true" ruft preventDefault() auf.
+// Instead of inline onX="..." attributes, data-on-click / data-on-change /
+// data-on-input / data-on-blur / data-on-submit are used with a JSON array of
+// {fn, args} entries. A global delegation handler (capture phase) calls the
+// named functions. '__THIS__'/'__VALUE__'/'__EVENT__' in args are replaced at
+// runtime by the element / its value / the event. data-prevent="true" calls
+// preventDefault().
 // ============================================================================
+/**
+ * Execute the actions stored in a `data-on-*` attribute for one element.
+ *
+ * @param {HTMLElement} el Element carrying the attribute.
+ * @param {string} attr Attribute name, e.g. "data-on-click".
+ * @param {Event|null} e Triggering event, or `null` for load handlers.
+ * @returns {void}
+ */
 function dispatchDataOn(el, attr, e) {
   const raw = el.getAttribute(attr);
   if (!raw) return;
@@ -550,7 +752,7 @@ function dispatchDataOn(el, attr, e) {
       };
     else if (a.fn === "__print") fn = () => window.print();
     else if (a.fn === "__callMethod")
-      fn = null; // (derzeit ungenutzt)
+      fn = null; // (currently unused)
     else fn = window[a.fn];
     if (typeof fn !== "function") continue;
     const args = (a.args || []).map((x) =>
@@ -571,8 +773,8 @@ function dispatchDataOn(el, attr, e) {
                   writable: true,
                   configurable: true,
                 });
-                // Methoden des Original-Events anbinden (vermeidet
-                // "Illegal invocation" durch falsches this).
+                // Bind the methods of the original event (avoids
+                // "Illegal invocation" caused by a wrong this).
                 if (e) {
                   w.preventDefault = () => e.preventDefault();
                   w.stopPropagation = () => e.stopPropagation();
@@ -591,6 +793,11 @@ function dispatchDataOn(el, attr, e) {
   }
 }
 
+/**
+ * Attach the global `data-on-*` delegation listeners and the load binders.
+ *
+ * @returns {void}
+ */
 function setupDelegation() {
   const events = [
     "click",
@@ -625,15 +832,15 @@ function setupDelegation() {
       true,
     );
   }
-  // SVG/image load-Handler (onload="..."): nach DOMContentLoaded an jedes
-  // Element mit data-on-load binden.
+  // SVG/image load handlers (onload="..."): bind to every element with
+  // data-on-load after DOMContentLoaded.
   const bindLoad = () => {
     document.querySelectorAll("[data-on-load]").forEach((el) => {
       if (el.__loadBound) return;
       el.__loadBound = true;
       const run = () => dispatchDataOn(el, "data-on-load", null);
-      // Inline-SVGs/Bilder: Aktion beim Laden der Seite ausführen (onload
-      // feuert bei Inline-SVGs oft nicht), plus load-Listener als Fallback.
+      // Inline SVGs/images: run the action when the page loads (onload often
+      // does not fire for inline SVGs), plus a load listener as a fallback.
       run();
       el.addEventListener("load", run, { once: true });
     });
@@ -645,16 +852,21 @@ function setupDelegation() {
 setupDelegation();
 
 // ============================================================================
-// MODAL (Hinweis- und Eingabedialog im Stil des Sammlungs-Dialogs)
+// MODAL (notice and input dialog in the style of the collection dialog)
 // ============================================================================
-// Ersetzt die Browser-Dialoge projektweit durch hübsche Overlays:
-//   zeigeModal(text, titel)              → Hinweis-Box mit OK-Button
-//   await frageModal(titel, vorlage)     → Eingabe-Box, Promise → Text | null
-// Aufgebaut wie Collection.showCollectDialog: dunkles Overlay, weiße Box mit
-// Schatten, Button im bwr-Grün. Schließen per OK / Overlay-Klick / Escape.
-// window.zeigeModal/window.frageModal sind global verfügbar.
+// Replaces the browser dialogs project-wide with styled overlays:
+// Source-derived values; review when the underlying legal basis changes.
+// Structured like Collection.showCollectDialog: dark overlay, white box with
+// a shadow, button in the bwr green. Closed via OK / overlay click / Escape.
+// window.zeigeModal/window.frageModal are globally available.
 // ============================================================================
 
+/**
+ * Escape `&`, `<` and `>` for safe insertion into the modal HTML.
+ *
+ * @param {string} s Raw text.
+ * @returns {string} Escaped text.
+ */
 function escapeHtmlModal(s) {
   return String(s || "")
     .replace(/&/g, "&amp;")
@@ -662,6 +874,34 @@ function escapeHtmlModal(s) {
     .replace(/>/g, "&gt;");
 }
 
+/**
+ * Escapes text for safe insertion into HTML or HTML-like markup (e.g. inline
+ * SVG). Unlike `escapeHtmlModal`, quotes are escaped as well.
+ *
+ * @param {unknown} value Raw value.
+ * @returns {string} Escaped string.
+ */
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Ensure global availability explicitly.
+window.escapeHtml = escapeHtml;
+
+/**
+ * Show a modal notice box with an OK button.
+ *
+ * Closes on OK, on a click on the overlay and on Escape.
+ *
+ * @param {string} nachricht Message text (may contain line breaks).
+ * @param {string} [titel] Heading, defaults to "Hinweis".
+ * @returns {void}
+ */
 function zeigeModal(nachricht, titel) {
   if (!nachricht) return;
   const overlay = document.createElement("div");
@@ -682,10 +922,21 @@ function zeigeModal(nachricht, titel) {
     "</div>";
   overlay.appendChild(box);
   document.body.appendChild(overlay);
+  /**
+   * Remove the overlay and the key listener.
+   *
+   * @returns {void}
+   */
   function close() {
     document.removeEventListener("keydown", onKey);
     overlay.remove();
   }
+  /**
+   * Close the dialog on Escape.
+   *
+   * @param {KeyboardEvent} e Keydown event.
+   * @returns {void}
+   */
   function onKey(e) {
     if (e.key === "Escape") close();
   }
@@ -698,6 +949,16 @@ function zeigeModal(nachricht, titel) {
 }
 window.zeigeModal = zeigeModal;
 
+/**
+ * Show a modal input dialog and resolve with the entered text.
+ *
+ * Closes on OK / Enter with the trimmed text, and on "Abbrechen", a click on
+ * the overlay or Escape with `null`.
+ *
+ * @param {string} [titel] Heading, defaults to "Eingabe".
+ * @param {string|number} [defaultWert] Pre-filled input value.
+ * @returns {Promise<string|null>} Entered text or `null` when cancelled.
+ */
 function frageModal(titel, defaultWert) {
   return new Promise(function (resolve) {
     const overlay = document.createElement("div");
@@ -719,11 +980,23 @@ function frageModal(titel, defaultWert) {
     if (defaultWert != null && defaultWert !== "") input.value = defaultWert;
     overlay.appendChild(box);
     document.body.appendChild(overlay);
+    /**
+     * Remove the overlay, the key listener and settle the promise.
+     *
+     * @param {string|null} result Value passed to the resolver.
+     * @returns {void}
+     */
     function close(result) {
       document.removeEventListener("keydown", onKey);
       overlay.remove();
       resolve(result);
     }
+    /**
+     * Close the dialog with `null` on Escape.
+     *
+     * @param {KeyboardEvent} e Keydown event.
+     * @returns {void}
+     */
     function onKey(e) {
       if (e.key === "Escape") close(null);
     }
@@ -747,24 +1020,20 @@ function frageModal(titel, defaultWert) {
 window.frageModal = frageModal;
 
 // ============================================================================
-// KONTENPLAN (BwR 8+) – ZENTRALE KONTENLISTE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// DIE EINE Quelle für alle Konten: Kontonummer, Abkürzung, Langname und
-// Kontenklasse. HIER einfach ergänzen/ändern – alle abgeleiteten Stellen
-// (Kontenplan-Widget in js/kontenplan.js, kontenplan.html, Generatoren mit
-// kontoLabel()/kontoName()) übernehmen die Änderung automatisch.
+// THE ONE source for all accounts: account number, abbreviation, long name and
+// Source-derived values; review when the underlying legal basis changes.
+// chart-of-accounts widget in js/kontenplan.js, kontenplan.html, generators
+// using kontoLabel()/kontoName()) adopt the change automatically.
 //
-// Felder:
-//   nr     – vierstellige Kontonummer (String, z. B. '2800')
-//   abk    – offizielle Abkürzung (z. B. BK, VORST, UEFE)
-//   name   – Langname (z. B. „Bank“, „Umsatzerlöse für eigene Erzeugnisse“)
-//   klasse – erste Ziffer der Kontonummer = Kontenklasse (0–8, automatisch)
-//   art    – aktiv | passiv | ertrag | aufwand | abschluss (automatisch, für
-//            die Farb-/Filterlogik im Kontenplan)
+// Fields:
+// Source-derived values; review when the underlying legal basis changes.
+//            colour/filter logic in the chart of accounts)
 // ============================================================================
 
 const KONTENPLAN = [
-  // Kontenklasse 0 (Sachanlagen)
+  // Account class 0 (tangible assets)
   { nr: "0500", abk: "GR", name: "Grundstücke" },
   { nr: "0530", abk: "BVG", name: "Betriebs- und Verwaltungsgebäude" },
   { nr: "0700", abk: "MA", name: "Maschinen und Anlagen" },
@@ -772,9 +1041,9 @@ const KONTENPLAN = [
   { nr: "0860", abk: "BM", name: "Büromaschinen" },
   { nr: "0870", abk: "BGA", name: "Büromöbel und Geschäftsausstattung" },
   { nr: "0890", abk: "GWG", name: "Geringwertige Wirtschaftsgüter" },
-  // Kontenklasse 1 (Finanzanlagen)
+  // Account class 1 (financial assets)
   { nr: "1500", abk: "WP", name: "Wertpapiere des Anlagevermögens" },
-  // Kontenklasse 2 (Umlaufvermögen)
+  // Account class 2 (current assets)
   { nr: "2000", abk: "R", name: "Rohstoffe" },
   { nr: "2010", abk: "F", name: "Fremdbauteile" },
   { nr: "2020", abk: "H", name: "Hilfsstoffe" },
@@ -785,13 +1054,13 @@ const KONTENPLAN = [
   { nr: "2800", abk: "BK", name: "Bank" },
   { nr: "2880", abk: "KA", name: "Kasse" },
   { nr: "2900", abk: "ARA", name: "Aktive Rechnungsabgrenzung" },
-  // Kontenklasse 3 (Eigenkapital und Rückstellungen)
+  // Account class 3 (equity and provisions)
   { nr: "3000", abk: "EK", name: "Eigenkapital" },
   { nr: "3001", abk: "P", name: "Privatkonto" },
   { nr: "3670", abk: "EWB", name: "Einzelwertberichtigung" },
   { nr: "3680", abk: "PWB", name: "Pauschalwertberichtigung" },
   { nr: "3900", abk: "RST", name: "Rückstellungen" },
-  // Kontenklasse 4 (Verbindlichkeiten)
+  // Account class 4 (liabilities)
   { nr: "4200", abk: "KBKV", name: "Kurzfristige Bankverbindlichkeiten" },
   { nr: "4250", abk: "LBKV", name: "Langfristige Bankverbindlichkeiten" },
   { nr: "4400", abk: "VE", name: "Verbindlichkeiten aus LL" },
@@ -803,7 +1072,7 @@ const KONTENPLAN = [
     name: "Verbindlichkeiten gegenüber Sozialversicherungsträgern",
   },
   { nr: "4900", abk: "PRA", name: "Passive Rechnungsabgrenzung" },
-  // Kontenklasse 5 (Ertragskonten)
+  // Account class 5 (revenue accounts)
   { nr: "5000", abk: "UEFE", name: "Umsatzerlöse für eigene Erzeugnisse" },
   { nr: "5001", abk: "EBFE", name: "Erlösberichtigungen" },
   { nr: "5400", abk: "EMP", name: "Erlöse aus Vermietung und Verpachtung" },
@@ -817,7 +1086,7 @@ const KONTENPLAN = [
   },
   { nr: "5710", abk: "ZE", name: "Zinserträge" },
   { nr: "5780", abk: "DDE", name: "Dividendenerträge" },
-  // Kontenklasse 6 (Aufwandskonten)
+  // Account class 6 (expense accounts)
   { nr: "6000", abk: "AWR", name: "Aufwendungen für Rohstoffe" },
   { nr: "6001", abk: "BZKR", name: "Bezugskosten für Rohstoffe" },
   { nr: "6002", abk: "NR", name: "Nachlässe für Rohstoffe" },
@@ -853,7 +1122,7 @@ const KONTENPLAN = [
   { nr: "6900", abk: "VBEI", name: "Versicherungsbeiträge" },
   { nr: "6950", abk: "ABFO", name: "Abschreibungen auf Forderungen" },
   { nr: "6990", abk: "PFAW", name: "Periodenfremde Aufwendungen" },
-  // Kontenklasse 7 (Aufwandskonten)
+  // Account class 7 (expense accounts)
   { nr: "7000", abk: "GWST", name: "Gewerbesteuer" },
   { nr: "7020", abk: "GRST", name: "Grundsteuer" },
   { nr: "7030", abk: "KFZST", name: "Kraftfahrzeugsteuer" },
@@ -863,12 +1132,12 @@ const KONTENPLAN = [
     name: "Verluste aus dem Abgang von Wertpapieren des Anlagevermögens",
   },
   { nr: "7510", abk: "ZAW", name: "Zinsaufwendungen" },
-  // Kontenklasse 8 (Ergebnisrechnung)
+  // Account class 8 (profit and loss)
   { nr: "8010", abk: "SBK", name: "Schlussbilanzkonto" },
   { nr: "8020", abk: "GUV", name: "Gewinn- und Verlustkonto" },
 ];
 
-// Kontenklasse 0–2 = Aktiv, 3–4 = Passiv, 5 = Ertrag, 6–7 = Aufwand, 8 = Abschluss
+// Source-derived values; review when the underlying legal basis changes.
 const KONTENKLASSE_ART = {
   0: "aktiv",
   1: "aktiv",
@@ -881,7 +1150,7 @@ const KONTENKLASSE_ART = {
   8: "abschluss",
 };
 
-// charmäß Kontenklasse + Art ergänzen und Nachschlage-Indizes aufbauen
+// Derive account class + type and build the lookup indexes
 const KONTENPLAN_NACH_NR = {};
 const KONTENPLAN_NACH_ABK = {};
 KONTENPLAN.forEach((k) => {
@@ -891,8 +1160,13 @@ KONTENPLAN.forEach((k) => {
   if (!KONTENPLAN_NACH_ABK[k.abk]) KONTENPLAN_NACH_ABK[k.abk] = k;
 });
 
-// Löst ein Kontokennzeichen auf: '2800' / 2800 / 'BK' / '2800 BK' / Kontenobjekt
-// → Kontenobjekt aus KONTENPLAN, sonst null.
+/**
+ * Resolve an account identifier: '2800' / 2800 / 'BK' / '2800 BK' / account
+ * object → account object from KONTENPLAN, otherwise `null`.
+ *
+ * @param {string|number|Object|null} kennzeichen Account identifier.
+ * @returns {Object|null} Matching KONTENPLAN entry.
+ */
 function getKonto(kennzeichen) {
   if (kennzeichen == null) return null;
   if (typeof kennzeichen === "object" && kennzeichen.nr) {
@@ -902,26 +1176,43 @@ function getKonto(kennzeichen) {
   if (!s) return null;
   if (KONTENPLAN_NACH_NR[s]) return KONTENPLAN_NACH_NR[s];
   if (KONTENPLAN_NACH_ABK[s]) return KONTENPLAN_NACH_ABK[s];
-  const m = s.match(/^(\d{3,4})\b/); // z. B. "2800 BK" → 2800
+  const m = s.match(/^(\d{3,4})\b/); // Source-derived values; review when the underlying legal basis changes.
   if (m) return KONTENPLAN_NACH_NR[m[1]] || null;
   return null;
 }
 
-// Kurzes Label: '2800 BK' – mit ohneNummern=true nur die Abkürzung ('BK').
-// Unbekannte Kennzeichen werden unverändert zurückgegeben (kein Crash).
+/**
+ * Build a short label: '2800 BK' – with `ohneNummern=true` only the
+ * abbreviation ('BK'). Unknown identifiers are returned unchanged (no crash).
+ *
+ * @param {string|number|Object|null} kennzeichen Account identifier.
+ * @param {boolean} [ohneNummern] Omit the account number.
+ * @returns {string} Label for the account.
+ */
 function kontoLabel(kennzeichen, ohneNummern) {
   const k = getKonto(kennzeichen);
   if (!k) return String(kennzeichen ?? "");
   return ohneNummern ? k.abk : k.nr + " " + k.abk;
 }
 
-// Langname: kontoName('2800 BK') → 'Bank'. Unbekannt → Leerstring.
+/**
+ * Return the long name: kontoName('2800 BK') → 'Bank'. Unknown → empty string.
+ *
+ * @param {string|number|Object|null} kennzeichen Account identifier.
+ * @returns {string} Long account name or an empty string.
+ */
 function kontoName(kennzeichen) {
   const k = getKonto(kennzeichen);
   return k ? k.name : "";
 }
 
-// Komplette Bez.: kontoLangBez('2800 BK') → '2800 BK (Bank)' (wie auf kontenplan.html)
+/**
+ * Return the complete designation:
+ * kontoLangBez('2800 BK') → '2800 BK (Bank)' (as on kontenplan.html).
+ *
+ * @param {string|number|Object|null} kennzeichen Account identifier.
+ * @returns {string} Number, abbreviation and name, or the input unchanged.
+ */
 function kontoLangBez(kennzeichen) {
   const k = getKonto(kennzeichen);
   return k
@@ -929,13 +1220,26 @@ function kontoLangBez(kennzeichen) {
     : String(kennzeichen ?? "");
 }
 
-// Alle Konten einer Kontenklasse ('0'–'8', z. B. kontenplan-Filter)
+/**
+ * Return all accounts of one account class ('0'–'8', e.g. the account plan
+ * filter).
+ *
+ * @param {string|number} klasse Account class; only the first character is
+ *   used.
+ * @returns {Array<Object>} Accounts of that class.
+ */
 function kontenDerKlasse(klasse) {
   const s = String(klasse).charAt(0);
   return KONTENPLAN.filter((k) => k.klasse === s);
 }
 
-// Alle Konten einer Art ('aktiv' | 'passiv' | 'ertrag' | 'aufwand' | 'abschluss')
+/**
+ * Return all accounts of one type ('aktiv' | 'passiv' | 'ertrag' | 'aufwand' |
+ * 'abschluss').
+ *
+ * @param {string} art Account type.
+ * @returns {Array<Object>} Accounts of that type.
+ */
 function kontenDerArt(art) {
   return KONTENPLAN.filter((k) => k.art === art);
 }

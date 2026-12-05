@@ -1,26 +1,41 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 function generateRandomSaldo(min, max, round = 100) {
   return Math.round((Math.random() * (max - min) + min) / round) * round;
 }
 
+/**
+ * Implements anzahl12.
+ *
+ * @returns {unknown}
+ */
 function anzahl12() {
   return 1 + Math.floor(Math.random() * 2);
 }
 
+/**
+ * Implements summe.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function summe(arr) {
   return arr.reduce((s, b) => s + b.betrag, 0);
 }
 
-// ── Konfiguration ────────────────────────────────────────────────────────────
-// KONTEN HIER NUR ÜBER DIE KONTONUMMER ANGEBEN – Abkürzung und Label liefert
+// Source-derived values; review when the underlying legal basis changes.
 // der zentrale Kontenplan (js/utils.js, kontoLabel()). Die Konstanten unten
 // sind die abgeleiteten Bezeichner (z. B. BK = '2800 BK').
 
-const GR = kontoLabel("0500"); // Grundstücke
-const BVG = kontoLabel("0530"); // Betriebs- und Verwaltungsgebäude
+const GR = kontoLabel("0500"); // Source-derived values; review when the underlying legal basis changes.
+const BVG = kontoLabel("0530"); // Source-derived values; review when the underlying legal basis changes.
 const MA = kontoLabel("0700"); // Maschinen und Anlagen
 const FP = kontoLabel("0840"); // Fuhrpark
-const BM = kontoLabel("0860"); // Büromaschinen
-const BGA = kontoLabel("0870"); // Büromöbel und Geschäftsausstattung
+const BM = kontoLabel("0860"); // Source-derived values; review when the underlying legal basis changes.
+const BGA = kontoLabel("0870"); // Source-derived values; review when the underlying legal basis changes.
 const FO = kontoLabel("2400"); // Forderungen aus LL
 const BK = kontoLabel("2800"); // Bank
 const KA = kontoLabel("2880"); // Kasse
@@ -29,7 +44,7 @@ const LBKV = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const VORST = kontoLabel("2600"); // Vorsteuer
 const UST = kontoLabel("4800"); // Umsatzsteuer
-const UEFE = kontoLabel("5000"); // Umsatzerlöse für eigene Erzeugnisse
+const UEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
 const EK = kontoLabel("3000"); // Eigenkapital
 const GUV = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const SBK = kontoLabel("8010"); // Schlussbilanzkonto
@@ -48,22 +63,45 @@ const ANLAGEN = {
   [BGA]: { ab: [20000, 90000, 1000], kauf: [1000, 20000, 1000] },
 };
 
-// Aufwandskonten, die im Haben von VE stehen (je eine Buchung, 1.000–5.000 €)
+// Source-derived values; review when the underlying legal basis changes.
 const VE_AUFWAND_KONTEN = [kontoLabel("6000"), kontoLabel("6020")];
 
-// Umsatzsteuersatz; Beträge in 2400 FO und 4400 VE sind Bruttobeträge
+// Source-derived values; review when the underlying legal basis changes.
 const UST_SATZ = 19;
+/**
+ * Implements mitUst.
+ *
+ * @param {any} netto
+ * @returns {unknown}
+ */
 function mitUst(netto) {
   return Math.round(netto * (100 + UST_SATZ)) / 100;
 }
+/**
+ * Implements ustBetrag.
+ *
+ * @param {any} netto
+ * @returns {unknown}
+ */
 function ustBetrag(netto) {
   return Math.round(netto * UST_SATZ) / 100;
 }
 
+/**
+ * Implements chkId.
+ *
+ * @param {any} nr
+ * @returns {unknown}
+ */
 function chkId(nr) {
   return "chk" + nr.split(" ")[0];
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   const aktiv = AKTIV_REIHE.filter(
     (nr) =>
@@ -75,8 +113,16 @@ function getAusgewaehlteKonten() {
   return { aktiv, passiv };
 }
 
-// ── Aufgabe erzeugen ─────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements verteileBetrag.
+ *
+ * @param {any} nrListe
+ * @param {any} gesamt
+ * @param {any} rund
+ * @returns {unknown}
+ */
 function verteileBetrag(nrListe, gesamt, rund) {
   for (let versuch = 0; versuch < 50; versuch++) {
     const gew = nrListe.map(() => 1 + Math.random() * 3);
@@ -96,21 +142,40 @@ function verteileBetrag(nrListe, gesamt, rund) {
   return null;
 }
 
+/**
+ * Implements neuesKonto.
+ *
+ * @param {any} istAktiv
+ * @returns {unknown}
+ */
 function neuesKonto(istAktiv) {
   return { istAktiv, soll: [], haben: [] };
 }
 
+/**
+ * Implements aufTausend.
+ *
+ * @param {any} x
+ * @returns {unknown}
+ */
 function aufTausend(x) {
   return Math.ceil(x / 1000) * 1000;
 }
 
+/**
+ * Implements versucheAufgabe.
+ *
+ * @param {any} aktivNr
+ * @param {any} passivNr
+ * @returns {unknown}
+ */
 function versucheAufgabe(aktivNr, passivNr) {
   // FO und BK sind immer dabei (Umsatzsteuer, Zahllast, Zahlungen)
   if (!aktivNr.includes(FO) || !aktivNr.includes(BK)) return null;
   const k = {};
 
-  const veAufwand = []; // Haben in VE (brutto): Werkstoffeinkäufe
-  const veHaben = []; // Haben in VE (brutto): Anlagekäufe
+  const veAufwand = []; // Source-derived values; review when the underlying legal basis changes.
+  const veHaben = []; // Source-derived values; review when the underlying legal basis changes.
   const veSoll = []; // Soll in VE: Zahlungen per BK
   const bkSoll = []; // Soll in BK: Zahlungen von Kunden
   let vorsteuer = 0;
@@ -126,7 +191,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     ? generateRandomSaldo(500, 2000, 500)
     : 0; // Barabhebung
 
-  // Anlagekonten: AB (+ bei BM/BGA 1–2 Käufe auf Ziel, netto im Konto, brutto in VE)
+  // Source-derived values; review when the underlying legal basis changes.
   aktivNr
     .filter((nr) => ANLAGEN[nr])
     .forEach((nr) => {
@@ -145,7 +210,7 @@ function versucheAufgabe(aktivNr, passivNr) {
       k[nr] = konto;
     });
 
-  // Werkstoffeinkäufe auf Ziel (AWR, AWH): brutto in VE
+  // Source-derived values; review when the underlying legal basis changes.
   VE_AUFWAND_KONTEN.forEach((nr) => {
     const netto = generateRandomSaldo(1000, 4000, 1000);
     veAufwand.push({ label: `${nr}, ${VORST}`, betrag: mitUst(netto) });
@@ -153,7 +218,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     aufwandNetto += netto;
   });
 
-  // FO: Soll 1–2× UEFE (brutto), Haben 1–2× BK
+  // Source-derived values; review when the underlying legal basis changes.
   {
     const konto = neuesKonto(true);
     let netto = [];
@@ -161,7 +226,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     for (let i = 0; i < nU; i++)
       netto.push(generateRandomSaldo(5000, 15000, 1000));
     const summeNetto = () => netto.reduce((s, b) => s + b, 0);
-    // UEFE muss größer sein als AWR+AWH (Gewinn) und UST größer als VORST (Zahllast) → ggf. hochskalieren
+    // Source-derived values; review when the underlying legal basis changes.
     const nettoMin = Math.max(
       aufwandNetto + 2000,
       Math.ceil((vorsteuer + 1000) / UST_SATZ) * 100,
@@ -195,7 +260,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     k[FO] = konto;
   }
 
-  // VE: Soll 1–2× BK
+  // Source-derived values; review when the underlying legal basis changes.
   {
     const n = anzahl12();
     for (let i = 0; i < n; i++)
@@ -205,7 +270,7 @@ function versucheAufgabe(aktivNr, passivNr) {
       });
   }
 
-  // BK: Haben auch Zahllast (UST − VORST, einmal im Jahr)
+  // Source-derived values; review when the underlying legal basis changes.
   {
     const konto = neuesKonto(true);
     const sollBuch = [...bkSoll];
@@ -229,7 +294,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     k[KA] = konto;
   }
 
-  // 4400 VE zusammensetzen (AB so wählen, dass der Saldo positiv bleibt)
+  // Source-derived values; review when the underlying legal basis changes.
   const veKonto = neuesKonto(false);
   const habenOhneAB = [...veAufwand, ...veHaben];
   const veAB =
@@ -260,7 +325,7 @@ function versucheAufgabe(aktivNr, passivNr) {
   }
   const summeBank = Object.values(bank).reduce((s, v) => s + v, 0);
 
-  // EK = Restgröße; im Haben stehen AB und der Gewinn (UEFE − AWR − AWH, netto)
+  // Source-derived values; review when the underlying legal basis changes.
   const gewinn = uefeNetto - aufwandNetto;
   const ekSaldo = Math.round((aktivSumme - veSaldo - summeBank) * 100) / 100;
   const ekAB = Math.round((ekSaldo - gewinn) * 100) / 100;
@@ -301,6 +366,13 @@ function versucheAufgabe(aktivNr, passivNr) {
   };
 }
 
+/**
+ * Implements erstelleBestandsabschluss.
+ *
+ * @param {any} aktivNr
+ * @param {any} passivNr
+ * @returns {unknown}
+ */
 function erstelleBestandsabschluss(aktivNr, passivNr) {
   for (let i = 0; i < 300; i++) {
     const r = versucheAufgabe(aktivNr, passivNr);
@@ -309,18 +381,31 @@ function erstelleBestandsabschluss(aktivNr, passivNr) {
   return null;
 }
 
-// ── Salden ───────────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements berechneSaldo.
+ *
+ * @param {any} k
+ * @returns {unknown}
+ */
 function berechneSaldo(k) {
   const s = summe(k.soll),
     h = summe(k.haben);
   return { saldo: Math.abs(s - h), summe: Math.max(s, h) };
 }
 
-// ── T-Konto Renderer ─────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements tkKopf.
+ *
+ * @param {any} titel
+ * @param {any} klein
+ * @returns {unknown}
+ */
 function tkKopf(titel, klein) {
-  // feste Spaltenbreiten → Mittellinie sitzt bei jedem Konto an derselben Stelle
+  // Source-derived values; review when the underlying legal basis changes.
   const w = klein ? [26, 24, 26, 24] : [25, 25, 25, 25];
   return `<table class="tkonto${klein ? " tkonto-klein" : ""}" style="border-collapse:collapse;table-layout:fixed;width:100%;background:#fff;font-size:1.0em;">
     <colgroup><col style="width:${w[0]}%"><col style="width:${w[1]}%"><col style="width:${w[2]}%"><col style="width:${w[3]}%"></colgroup>
@@ -331,6 +416,15 @@ function tkKopf(titel, klein) {
     </tr></thead><tbody>`;
 }
 
+/**
+ * Implements tkZeile.
+ *
+ * @param {any} sLabel
+ * @param {any} sBetrag
+ * @param {any} hLabel
+ * @param {any} hBetrag
+ * @returns {unknown}
+ */
 function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
   const fmt = (b) =>
     b === null || b === undefined ? "&nbsp;" : formatBetrag(b);
@@ -349,6 +443,13 @@ function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
     </tr>`;
 }
 
+/**
+ * Implements tkSumme.
+ *
+ * @param {any} sSumme
+ * @param {any} hSumme
+ * @returns {unknown}
+ */
 function tkSumme(sSumme, hSumme) {
   return `<tr style="border-top:2px solid #888;border-bottom:4px double #888;">
     <td style="padding:3px 2px;"></td>
@@ -358,9 +459,17 @@ function tkSumme(sSumme, hSumme) {
   </tr></tbody></table>`;
 }
 
-// Bestandskonto: Aufgabe (Buchungen) bzw. Lösung (mit Saldo über 8010 SBK)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements renderTKonto.
+ *
+ * @param {any} kontoNr
+ * @param {any} k
+ * @param {any} loesung
+ * @returns {unknown}
+ */
 function renderTKonto(kontoNr, k, loesung) {
-  const zeilen = Math.max(k.soll.length, k.haben.length) + (loesung ? 1 : 2); // Buchungen + freie Zeilen (Aufgabe: 2, Lösung: 1)
+  const zeilen = Math.max(k.soll.length, k.haben.length) + (loesung ? 1 : 2); // Source-derived values; review when the underlying legal basis changes.
   const soll = [...k.soll];
   const haben = [...k.haben];
   const { saldo, summe: sum } = berechneSaldo(k);
@@ -368,7 +477,7 @@ function renderTKonto(kontoNr, k, loesung) {
     if (k.istAktiv) haben.push({ label: SBK, betrag: saldo });
     else soll.push({ label: SBK, betrag: saldo });
   }
-  const klein = [...k.soll, ...k.haben].some((b) => b.label.length > 12); // lange Labels (FO, VE) → kleinere Schrift
+  const klein = [...k.soll, ...k.haben].some((b) => b.label.length > 12); // Source-derived values; review when the underlying legal basis changes.
   let html = tkKopf(kontoNr, klein);
   for (let i = 0; i < zeilen; i++) {
     const s = soll[i],
@@ -378,14 +487,28 @@ function renderTKonto(kontoNr, k, loesung) {
   return loesung ? html + tkSumme(sum, sum) : html + "</tbody></table>";
 }
 
-// SBK AUFGABE – leer
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements renderTKontoSBKAufgabe.
+ *
+ * @param {any} zeilen
+ * @returns {unknown}
+ */
 function renderTKontoSBKAufgabe(zeilen) {
   let html = tkKopf(SBK);
   for (let i = 0; i < zeilen; i++) html += tkZeile("", null, "", null);
   return html + "</tbody></table>";
 }
 
-// SBK LÖSUNG – Aktivkonten im Soll, Passivkonten im Haben
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements renderTKontoSBKLoesung.
+ *
+ * @param {any} aktivSalden
+ * @param {any} passivSalden
+ * @param {any} sum
+ * @returns {unknown}
+ */
 function renderTKontoSBKLoesung(aktivSalden, passivSalden, sum) {
   const a = Object.entries(aktivSalden);
   const p = Object.entries(passivSalden);
@@ -402,8 +525,13 @@ function renderTKontoSBKLoesung(aktivSalden, passivSalden, sum) {
   return html + tkSumme(sum, sum);
 }
 
-// ── HAUPTFUNKTION ────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements zeigeZufaelligenBestandsabschluss.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenBestandsabschluss() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -436,7 +564,7 @@ function zeigeZufaelligenBestandsabschluss() {
   const anzahlSBK =
     Math.max(Object.keys(aktiv).length, Object.keys(passiv).length) + 1; // eine Zeile extra
 
-  // ── AUFGABE ────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Die folgenden Bestandskonten weisen zum Jahresende die aufgeführten Buchungen auf.<br>Ermittle die Salden und schließe alle Konten ab. Bilde die Buchungssätze.</p>`;
 
@@ -451,7 +579,7 @@ function zeigeZufaelligenBestandsabschluss() {
 
   html += `<div class="tkonto-fullwidth">${renderTKontoSBKAufgabe(anzahlSBK)}</div>`;
 
-  // ── LÖSUNG ─────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const aktivSalden = {};
   Object.entries(aktiv).forEach(([nr, k]) => {
     aktivSalden[nr] = berechneSaldo(k).saldo;
@@ -505,7 +633,7 @@ function zeigeZufaelligenBestandsabschluss() {
   container.innerHTML = html;
 }
 
-// ── KI-PROMPT ────────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis des Jahresabschlusses – speziell beim Abschluss der Bestandskonten (Aktiv- und Passivkonten) über das Schlussbilanzkonto (8010 SBK).
@@ -602,6 +730,11 @@ Was du NICHT tust:
 - Nicht vorrechnen, bevor der Schüler es versucht hat
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -622,6 +755,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -635,8 +773,13 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// ── DRUCK-CSS (identisch zu lb8-1-erfolgskonten.js) ──────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements addPrintCSS.
+ *
+ * @returns {unknown}
+ */
 function addPrintCSS() {
   const style = document.createElement("style");
   style.innerHTML = `
@@ -709,7 +852,7 @@ function addPrintCSS() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Checkbox-Bezeichner aus dem zentralen Kontenplan befüllen (HTML trägt nur Nummern)
+  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll(".kontoCheckboxBez[data-konto]").forEach((el) => {
     el.textContent = kontoLabel(el.dataset.konto);
   });

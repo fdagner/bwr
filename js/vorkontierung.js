@@ -1,6 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
+/**
+ * Implements generiereVorkontierung.
+ *
+ * @returns {unknown}
+ */
 function generiereVorkontierung() {
   const anzahlZeilenVorkontierung = document.getElementById(
     "anzahlZeilenVorkontierung",
@@ -48,6 +58,11 @@ function generiereVorkontierung() {
   vorkontierungButtonContainer.style.display = "block";
 }
 
+/**
+ * Implements vorkontierungHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function vorkontierungHerunterladen() {
   const vorkontierungHTML = document.getElementById(
     "vorkontierungContainer",
@@ -61,6 +76,11 @@ function vorkontierungHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements vorkontierungKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function vorkontierungKopiereInZwischenablage() {
   const vorkontierungHTML = document.getElementById(
     "vorkontierungContainer",
@@ -73,6 +93,11 @@ function vorkontierungKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements vorkontierungHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function vorkontierungHerunterladenAlsPNG() {
   const vorkontierungContainer = document.getElementById(
     "vorkontierungContainer",

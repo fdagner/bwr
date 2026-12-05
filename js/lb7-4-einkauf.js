@@ -1,14 +1,29 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// WERKSTOFFE – BESCHAFFUNGSBUCHUNGEN (AWR, AWF, AWH, AWB)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeWerkstoffe = "<i>[Modellunternehmen]</i>";
 let yamlDataWerkstoffe = [];
+/**
+ * Implements getUserCompanies.
+ *
+ * @returns {unknown}
+ */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
+/**
+ * Implements mergeUserCompaniesIntoYamlDataWerkstoffe.
+ *
+ * @returns {unknown}
+ */
 function mergeUserCompaniesIntoYamlDataWerkstoffe() {
   const userCompanies = getUserCompanies();
   if (userCompanies.length === 0) return;
@@ -38,7 +53,7 @@ const kontenWerkstoffe = {
 };
 
 // ============================================================================
-// STANDARD-WERKSTOFF-ARTIKEL (Fallback wenn kein eigener Name eingegeben)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const werkstoffArtikelDefaults = {
@@ -68,7 +83,7 @@ const werkstoffArtikelDefaults = {
   },
 };
 
-// AWB-Bezeichnungen – Fallback wenn kein eigener Name eingegeben
+// Source-derived values; review when the underlying legal basis changes.
 const awbBezeichnungenDefault = [
   "Heizöl",
   "Erdgas",
@@ -80,6 +95,12 @@ const awbBezeichnungenDefault = [
 // ============================================================================
 // BEZEICHNUNGEN AUS DEN INPUTFELDERN AUSLESEN
 // ============================================================================
+/**
+ * Implements fillBezeichnungsfelder.
+ *
+ * @param {any} unternehmensName
+ * @returns {unknown}
+ */
 function fillBezeichnungsfelder(unternehmensName) {
   if (!unternehmensName || !yamlDataWerkstoffe?.length) return;
 
@@ -88,7 +109,7 @@ function fillBezeichnungsfelder(unternehmensName) {
   );
   if (!eintrag) return;
 
-  // Werkstoffe unter unternehmen.werkstoffe (YAML) ODER Top-Level (manuell hinzugefügt)
+  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffe = eintrag.unternehmen?.werkstoffe ?? eintrag.werkstoffe;
   if (!werkstoffe) return;
 
@@ -103,14 +124,14 @@ function fillBezeichnungsfelder(unternehmensName) {
 }
 
 /**
- * Gibt das benutzerdefinierte Werkstoff-Objekt für das angegebene Konto zurück.
- * Wenn das Inputfeld leer ist, wird der Default-Wert verwendet.
- */
+  * Returns the custom material (Werkstoff) object for the given account.
+  * When the input field is empty, the default value is used.
+  */
 function getWerkstoffArtikel(konto) {
   const defaults =
     werkstoffArtikelDefaults[konto] || werkstoffArtikelDefaults["AWR"];
 
-  // 1. Aus YAML des gewählten Unternehmens lesen
+  // Source-derived values; review when the underlying legal basis changes.
   const selectedName = document
     .getElementById("werkstoffeKunde")
     ?.value?.trim();
@@ -122,11 +143,11 @@ function getWerkstoffArtikel(konto) {
       eintrag?.werkstoffe)?.[konto];
     if (Array.isArray(yamlListe) && yamlListe.length > 0) {
       // Inputfelder damit vorbelegen (einmalig, nur wenn noch leer)
-      // → wird in fillBezeichnungsfelder() gemacht (s. u.)
+      // Source-derived values; review when the underlying legal basis changes.
     }
   }
 
-  // 2. Inputfelder auslesen (können manuell oder per YAML befüllt sein)
+  // Source-derived values; review when the underlying legal basis changes.
   const kandidaten = [0, 1, 2]
     .map(
       (i) =>
@@ -142,10 +163,10 @@ function getWerkstoffArtikel(konto) {
 }
 
 /**
- * Gibt die AWB-Bezeichnung zurück:
- * - Wenn ein eigener Name im AWB-Inputfeld steht → immer dieser Name
- * - Sonst → zufällig aus der Default-Liste
- */
+  * Returns the AWB label:
+  * - If a custom name is entered in the AWB input field → always that name
+  * - Otherwise → randomly chosen from the default list
+  */
 function getAwbBezeichnung() {
   // Alle drei AWB-Felder auslesen, leere ignorieren
   const kandidaten = [0, 1, 2]
@@ -159,9 +180,15 @@ function getAwbBezeichnung() {
 }
 
 // ============================================================================
-// FESTE LIEFERANTEN FÜR BELEGE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements getLieferantAusYaml.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 function getLieferantAusYaml(name) {
   if (!yamlDataWerkstoffe?.length) return null;
   const eintrag = yamlDataWerkstoffe.find((e) => e.unternehmen?.name === name);
@@ -182,6 +209,13 @@ function getLieferantAusYaml(name) {
   };
 }
 
+/**
+ * Implements getLieferantFuerGf.
+ *
+ * @param {any} konto
+ * @param {any} awbArt
+ * @returns {unknown}
+ */
 function getLieferantFuerGf(konto, awbArt) {
   if (konto === "AWB") {
     if (awbArt === "Strom") return getLieferantAusYaml("EcoEnergie");
@@ -203,7 +237,7 @@ function getLieferantenNameFuerWerkstoff(
   if (!yamlDataWerkstoffe?.length) return null;
   let lieferantenId = null;
 
-  // 1. Beim ausgewählten Unternehmen suchen
+  // Source-derived values; review when the underlying legal basis changes.
   if (unternehmensName) {
     const eintrag = yamlDataWerkstoffe.find(
       (e) => e.unternehmen?.name === unternehmensName,
@@ -261,7 +295,7 @@ function getLieferantenNameFuerWerkstoff(
 
   if (!lieferantenId) return null;
 
-  // Unternehmen per ID finden
+  // Find company by id
   const unternehmenEintrag = yamlDataWerkstoffe.find(
     (e) => String(e.unternehmen?.id).trim() === String(lieferantenId).trim(),
   );
@@ -274,6 +308,13 @@ function getLieferantenNameFuerWerkstoff(
 
 const RABATT_SAETZE = [5, 10, 15, 20];
 
+/**
+ * Implements passeNettoFuerRabattAn.
+ *
+ * @param {any} netto
+ * @param {any} rabattProzent
+ * @returns {unknown}
+ */
 function passeNettoFuerRabattAn(netto, rabattProzent) {
   const faktor = 1 - rabattProzent / 100;
   const bezug = Math.round((netto * faktor) / 1000) * 1000;
@@ -281,7 +322,7 @@ function passeNettoFuerRabattAn(netto, rabattProzent) {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const alleGfWerkstoffe = [
@@ -293,7 +334,7 @@ const alleGfWerkstoffe = [
     haben: "VE",
     kontFilter: ["AWR", "VE"],
     belegtyp: "rechnung",
-    // {werkstoff} wird zur Laufzeit durch den benutzerdefinierten Namen ersetzt
+    // Source-derived values; review when the underlying legal basis changes.
     vorlagen: [
       "{kunde} kauft {werkstoff}, es geht eine Eingangsrechnung ein",
       "Von {kunde} werden {werkstoff} beschafft, eine Rechnung liegt vor",
@@ -359,18 +400,42 @@ const alleGfWerkstoffe = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements formatCurrencyW.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function formatCurrencyW(value) {
   return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
+/**
+ * Implements roundToTwoDecimalsW.
+ *
+ * @param {any} num
+ * @returns {unknown}
+ */
 function roundToTwoDecimalsW(num) {
   return Math.round(num * 100) / 100;
 }
+/**
+ * Implements pickW.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function pickW(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
+/**
+ * Implements parseNumericValueW.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function parseNumericValueW(value) {
   if (!value) return "0";
   return value
@@ -379,6 +444,13 @@ function parseNumericValueW(value) {
     .replace(/\./g, "")
     .replace(",", ".");
 }
+/**
+ * Implements generateRandomBetragW.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetragW(min, max) {
   const s = 1000;
   const minR = Math.ceil(min / s) * s;
@@ -390,12 +462,32 @@ function generateRandomBetragW(min, max) {
 // TABELLEN-HELPER
 // ============================================================================
 
+/**
+ * Implements tdW.
+ *
+ * @param {any} content
+ * @param {any} align
+ * @param {any} minW
+ * @returns {unknown}
+ */
 function tdW(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
 }
+/**
+ * Implements tdCW.
+ *
+ * @param {any} content
+ * @returns {unknown}
+ */
 function tdCW(content) {
   return `<td style="text-align:center;width:100px;white-space:nowrap;min-width:40px" tabindex="1">${content}</td>`;
 }
+/**
+ * Implements tableWrapW.
+ *
+ * @param {any} rowsHTML
+ * @returns {unknown}
+ */
 function tableWrapW(rowsHTML) {
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;margin:0 0 0px"><tbody>${rowsHTML}</tbody></table>`;
 }
@@ -404,6 +496,14 @@ function tableWrapW(rowsHTML) {
 // BUCHUNGSSATZ + NEBENRECHNUNG
 // ============================================================================
 
+/**
+ * Implements bsEinfachW.
+ *
+ * @param {any} sollKto
+ * @param {any} betrag
+ * @param {any} habenKto
+ * @returns {unknown}
+ */
 function bsEinfachW(sollKto, betrag, habenKto) {
   const b = formatCurrencyW(betrag);
   return (
@@ -413,6 +513,12 @@ function bsEinfachW(sollKto, betrag, habenKto) {
   );
 }
 
+/**
+ * Implements bsEinfachUstW.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function bsEinfachUstW(gf) {
   const {
     sollKto,
@@ -433,18 +539,40 @@ function bsEinfachUstW(gf) {
       `<tr>${tdW("VORST")}${tdW(formatCurrencyW(Vorsteuer), "right")}${tdCW("an")}${tdW(habenKto)}${tdW(formatCurrencyW(bruttoBetrag), "right")}</tr>`,
   );
 
+  /**
+   * Implements opRow.
+   *
+   * @param {any} label
+   * @param {any} op
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function opRow(label, op, betrag) {
     return `<tr>
       <td style="border-width: 0;padding:1px 10px 1px 2px;color:#444;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;color:#444;" colspan="2">${op}&nbsp;${formatCurrencyW(betrag)}</td>
     </tr>`;
   }
+  /**
+   * Implements resRow.
+   *
+   * @param {any} label
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function resRow(label, betrag) {
     return `<tr style="border-top:1px solid #aaa;">
       <td style="border-width: 0;padding:2px 10px 2px 0;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;" colspan="2">${formatCurrencyW(betrag)}</td>
     </tr>`;
   }
+  /**
+   * Implements startRow.
+   *
+   * @param {any} label
+   * @param {any} betrag
+   * @returns {unknown}
+   */
   function startRow(label, betrag) {
     return `<tr>
       <td style="padding:2px 10px 2px 0;">${label}</td>
@@ -496,6 +624,11 @@ function bsEinfachUstW(gf) {
 // KONTO-AUSWAHL
 // ============================================================================
 
+/**
+ * Implements initializeKontoAuswahlW.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahlW() {
   const grid = document.getElementById("kontoGridW");
   if (!grid) return;
@@ -532,6 +665,11 @@ function initializeKontoAuswahlW() {
   updateAuswahlInfoW();
 }
 
+/**
+ * Implements updateAuswahlInfoW.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfoW() {
   const el = document.getElementById("auswahlInfoW");
   if (!el) return;
@@ -552,18 +690,33 @@ function updateAuswahlInfoW() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlenW.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlenW() {
   document
     .querySelectorAll("#kontoGridW input")
     .forEach((c) => (c.checked = true));
   updateAuswahlInfoW();
 }
+/**
+ * Implements alleKontenAbwaehlenW.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlenW() {
   document
     .querySelectorAll("#kontoGridW input")
     .forEach((c) => (c.checked = false));
   updateAuswahlInfoW();
 }
+/**
+ * Implements getAusgewaehlteKontenW.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKontenW() {
   return Array.from(document.querySelectorAll("#kontoGridW input:checked")).map(
     (c) => c.value,
@@ -571,9 +724,16 @@ function getAusgewaehlteKontenW() {
 }
 
 // ============================================================================
-// YAML LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements existiertInCoreWS.
+ *
+ * @param {any} unternehmen
+ * @param {any} coreData
+ * @returns {unknown}
+ */
 function existiertInCoreWS(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -598,6 +758,11 @@ function existiertInCoreWS(unternehmen, coreData) {
   );
 }
 
+/**
+ * Implements ladeYamlWerkstoffe.
+ *
+ * @returns {unknown}
+ */
 function ladeYamlWerkstoffe() {
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
@@ -634,6 +799,11 @@ function ladeYamlWerkstoffe() {
   return false;
 }
 
+/**
+ * Implements fillCompanyDropdownW.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdownW() {
   if (!yamlDataWerkstoffe?.length) return;
   const select = document.getElementById("werkstoffeKunde");
@@ -663,6 +833,11 @@ function fillCompanyDropdownW() {
   });
 }
 
+/**
+ * Implements autoSelectMyCompanyW.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompanyW() {
   const name = localStorage.getItem("myCompany");
   if (!name) {
@@ -682,16 +857,26 @@ function autoSelectMyCompanyW() {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements genReNrW.
+ *
+ * @returns {unknown}
+ */
 function genReNrW() {
   return Math.floor(100 + Math.random() * 9900);
 }
 
-// Zuletzt generierte GF-Liste (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeW = [];
 
+/**
+ * Implements erstelleZufallsGeschaeftsfallW.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfallW() {
   const mitRabattOpt = document.getElementById("optMitRabattW").checked;
   const vorstAngegeben =
@@ -713,22 +898,22 @@ function erstelleZufallsGeschaeftsfallW() {
   const typ = pickW(verfuegbar);
   const konto = typ.konto;
 
-  // ── Werkstoff-Artikel und Bezeichnung aus Inputfeldern holen ─────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const artikel = getWerkstoffArtikel(konto);
   const awbArt =
     konto === "AWB" ? getAwbBezeichnung() : pickW(awbBezeichnungenDefault);
 
-  // Bezeichnung für Aufgabentext: AWB nutzt awbArt, alle anderen belegName
+  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffBezeichnung = konto === "AWB" ? awbArt : artikel.belegName;
 
   // Fester Lieferant
   const lieferantObj = getLieferantFuerGf(konto, awbArt);
 
-  // ── Rabatt ────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = mitRabattOpt && typ.typ === "einfach_ust";
   const rabattProzent = rabatt ? pickW(RABATT_SAETZE) : 0;
 
-  // ── Betrag ────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let listennetto = generateRandomBetragW(artikel.minNetto, artikel.maxNetto);
   listennetto = Math.round(listennetto / 1000) * 1000;
   if (listennetto < 1000) listennetto = 1000;
@@ -741,7 +926,7 @@ function erstelleZufallsGeschaeftsfallW() {
   const Vorsteuer = roundToTwoDecimalsW((nettoBetrag * UST_REGEL) / 100);
   const bruttoBetrag = roundToTwoDecimalsW(nettoBetrag + Vorsteuer);
 
-  // ── Aufgabentext ──────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx]
     .replace("{kunde}", kundeWerkstoffe)
@@ -769,7 +954,7 @@ function erstelleZufallsGeschaeftsfallW() {
 
   const listenbrutto = roundToTwoDecimalsW(listennetto * (1 + UST_REGEL / 100));
 
-  // ── Belegname ─────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let artikelBelegName;
   if (konto === "AWB" && typ.haben === "BK") {
     artikelBelegName = `${awbArt} Re.Nr. ${genReNrW()}`;
@@ -807,15 +992,27 @@ function erstelleZufallsGeschaeftsfallW() {
 // BUCHUNGSSATZ DISPATCHER
 // ============================================================================
 
+/**
+ * Implements erstelleBuchungssatzW.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBuchungssatzW(gf) {
   if (gf.typ.typ === "einfach_ust") return bsEinfachUstW(gf);
   return bsEinfachW(gf.typ.soll, gf.nettoBetrag, gf.typ.haben);
 }
 
 // ============================================================================
-// MUSTERLÖSUNG ALS REINER TEXT (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleLoesungsTextW.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleLoesungsTextW(gf) {
   const fmtW = (v) =>
     v.toLocaleString("de-DE", {
@@ -869,9 +1066,14 @@ function erstelleLoesungsTextW(gf) {
 }
 
 // ============================================================================
-// KI-PROMPT MIT AKTUELLEN AUFGABEN UND LÖSUNGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleKiPromptTextW.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptTextW() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeW.length === 0) {
@@ -1012,6 +1214,11 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // KI-PROMPT AKTIONEN
 // ============================================================================
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptTextW();
   navigator.clipboard
@@ -1033,6 +1240,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1051,6 +1263,12 @@ function toggleKiPromptVorschau() {
 // BELEG-URL ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegURLW.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegURLW(gf) {
   if (!gf.typ.belegtyp) return null;
 
@@ -1064,7 +1282,7 @@ function erstelleBelegURLW(gf) {
 
   params.set("beleg", bt);
 
-  // Dynamische Lieferanten- / Empfängerermittlung über Stammlieferant oder Fallback
+  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffName = gf.werkstoffBezeichnung || gf.artikelBelegName;
   const dynamischerLieferant = getLieferantenNameFuerWerkstoff(
     kv,
@@ -1119,6 +1337,13 @@ function erstelleBelegURLW(gf) {
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegButtonW.
+ *
+ * @param {any} nummer
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegButtonW(nummer, gf) {
   const url = erstelleBelegURLW(gf);
   if (!url) {
@@ -1139,6 +1364,11 @@ function erstelleBelegButtonW(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelleW.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelleW() {
   const anzahl = parseInt(document.getElementById("anzahlDropdownW").value);
   const container = document.getElementById("Container");
@@ -1205,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
 
-      // Dann neu befüllen falls YAML-Daten vorhanden
+      // Source-derived values; review when the underlying legal basis changes.
       if (sel.value.trim()) fillBezeichnungsfelder(sel.value.trim());
     });
 

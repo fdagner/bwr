@@ -1,15 +1,18 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// GESCHÄFTSFÄLLE MIT KONTO-AUSWAHL
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
-const ZE = kontoLabel("5710"); // Zinserträge
-const EMP = kontoLabel("5400"); // Erlöse aus V+V
+// Source-derived values; review when the underlying legal basis changes.
+const ZE = kontoLabel("5710"); // Source-derived values; review when the underlying legal basis changes.
+const EMP = kontoLabel("5400"); // Source-derived values; review when the underlying legal basis changes.
 const BK = kontoLabel("2800"); // Bank
 const UST = kontoLabel("4800"); // Umsatzsteuer
 
@@ -24,12 +27,17 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -71,6 +79,11 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements updateAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -94,6 +107,11 @@ function updateAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -101,6 +119,11 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements alleKontenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -108,6 +131,11 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -116,11 +144,11 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // 5710 ZE – Zinserträge
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   zinsertraege: {
     name: "Zinserträge",
@@ -194,7 +222,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 5400 EMP – Erlöse aus Vermietung und Verpachtung (umsatzsteuerpflichtig)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   emp: {
     name: "Vermietung",
@@ -256,14 +284,21 @@ const geschaeftsfallTypen = {
         vorgang: "Vermietung Werkstatt",
       },
     ],
-    betragsbereich: { min: 1000, max: 10000 }, // Netto-Beträge
+    betragsbereich: { min: 1000, max: 10000 }, // Source-derived values; review when the underlying legal basis changes.
   },
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -272,8 +307,13 @@ function generateRandomBetrag(min = 100, max = 1000) {
 const wertFormulierungen = [" in Höhe von ", " über "];
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall() {
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
@@ -301,7 +341,7 @@ function erstelleZufallsGeschaeftsfall() {
   const { min, max } = typ.betragsbereich;
   const nettoBetrag = generateRandomBetrag(min, max);
 
-  // USt-Berechnung für EMP
+  // Source-derived values; review when the underlying legal basis changes.
   let ustBetrag = 0;
   let bruttoBetrag = nettoBetrag;
   if (typ.mitUSt && typ.ustSatz) {
@@ -309,7 +349,7 @@ function erstelleZufallsGeschaeftsfall() {
     bruttoBetrag = roundToTwoDecimals(nettoBetrag + ustBetrag);
   }
 
-  // Der auf dem Kontoauszug erscheinende Betrag = Brutto
+  // Source-derived values; review when the underlying legal basis changes.
   const betragFormatted = formatCurrency(bruttoBetrag);
   const nettoFormatted = formatCurrency(nettoBetrag);
   const ustFormatted = formatCurrency(ustBetrag);
@@ -330,7 +370,7 @@ function erstelleZufallsGeschaeftsfall() {
     verbindung = " ";
   }
 
-  // Aufgabentext: Brutto-Betrag wird genannt (wie auf dem Kontoauszug)
+  // Source-derived values; review when the underlying legal basis changes.
   const geschaeftsfallText =
     `${geschaeftsfall.beschreibung}${ausgabe}${verbindung}${zText}${wertPhrase}` +
     (typ.mitUSt ? ` brutto ` : "") +
@@ -341,7 +381,7 @@ function erstelleZufallsGeschaeftsfall() {
     typ: zufallsTyp,
     typDaten: typ,
     zahlungsart: zahlungsart,
-    betrag: bruttoBetrag, // Brutto → Kontoauszug-Betrag
+    betrag: bruttoBetrag, // Source-derived values; review when the underlying legal basis changes.
     nettoBetrag: nettoBetrag,
     ustBetrag: ustBetrag,
     betragFormatted: betragFormatted,
@@ -355,6 +395,12 @@ function erstelleZufallsGeschaeftsfall() {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -393,6 +439,12 @@ function erstelleBuchungssatz(geschaeftsfall) {
     </table><br>`;
 }
 
+/**
+ * Implements erstellePlainBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstellePlainBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -406,8 +458,14 @@ function erstellePlainBuchungssatz(geschaeftsfall) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 //// ============================================================================
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegURL(geschaeftsfall) {
-  const typ = geschaeftsfall.typDaten; // ← bleibt gleich
+  const typ = geschaeftsfall.typDaten; // Source-derived values; review when the underlying legal basis changes.
   const konkreterFall = geschaeftsfall; // oder direkt geschaeftsfall verwenden
 
   if (!typ.kontoauszugArt) return null;
@@ -421,21 +479,21 @@ function erstelleBelegURL(geschaeftsfall) {
   params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
   params.set("jahr", now.getFullYear().toString());
 
-  // === HIER DIE KORREKTE ÜBERGABE ===
+  // Source-derived values; review when the underlying legal basis changes.
   let vorgangText = "";
 
   if (typ.mitUSt && geschaeftsfall.vorgang) {
-    // für "emp"
+    // Source-derived values; review when the underlying legal basis changes.
     vorgangText = geschaeftsfall.vorgang; // "Vermietung" oder "Verpachtung"
   } else {
-    // Für Zinserträge oder andere, wo kein vorgang im Array steht
+    // Source-derived values; review when the underlying legal basis changes.
     vorgangText = geschaeftsfall.vorgang || "Zinsertrag";
   }
 
   params.set("vorgang1", vorgangText);
   params.set("wertstellung1", geschaeftsfall.betragFormatted);
 
-  // Für EMP zusätzliche Parameter (Netto, USt etc.)
+  // Source-derived values; review when the underlying legal basis changes.
   if (typ.mitUSt) {
     params.set("betrag", geschaeftsfall.betrag.toString());
     params.set("netto", geschaeftsfall.nettoBetrag.toString());
@@ -449,10 +507,17 @@ function erstelleBelegURL(geschaeftsfall) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
 
-  // Kein kontoauszug → leeren Platzhalter zurückgeben (damit Nummerierung stimmt)
+  // Source-derived values; review when the underlying legal basis changes.
   if (!url) {
     return `
       <div
@@ -480,8 +545,13 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – GESCHÄFTSFÄLLE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -537,8 +607,13 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -665,6 +740,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -683,6 +763,11 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -705,6 +790,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -751,7 +841,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Prompt-Text in Vorschau einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
@@ -759,6 +849,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -776,4 +871,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

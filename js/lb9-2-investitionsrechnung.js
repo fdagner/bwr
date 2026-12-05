@@ -1,29 +1,32 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 ﻿// ============================================================================
 // LB9-2 INVESTITIONSRECHNUNG
 // ============================================================================
 // Aufgabentypen (Dropdown):
-//   1. ersatzmaschine – Ersatzbeschaffung einer Maschine: Amortisationszeit
+// Source-derived values; review when the underlying legal basis changes.
 //      berechnen (Angebotsvergleich zweier Maschinenlieferer aus der YAML)
-//   2. datenblatt     – Datenblatt mit Kostenvergleichs- und
+// Source-derived values; review when the underlying legal basis changes.
 //      Amortisationsrechnung (Portierung aus investitionsrechnung.html)
-//   3. angebotsvergleich – Angebotsvergleich zweier Maschinen im Tabellenformat
+// Source-derived values; review when the underlying legal basis changes.
 //      (Kostenvergleichsrechnung + zwei weitere Kaufkriterien + Buchungssatz
-//      für den Rechnungseingang beim Kauf – Aufgabenstil 4.4.x)
+// Source-derived values; review when the underlying legal basis changes.
 //
-// Die Unternehmensdaten (inkl. Inhaber) kommen aus der über js/company-loader.js
-// geladenen YAML. Lieferer werden aus der Branche "Maschinen" gewählt.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
-let letzteAufgabe = null; // aktueller Aufgabendatensatz (für Beleg-Buttons)
+let letzteAufgabe = null; // Source-derived values; review when the underlying legal basis changes.
 let letzteArt = "ersatzmaschine"; // zuletzt generierter Aufgabentyp
 
 // ============================================================================
 // KONSTANTEN
 // ============================================================================
 
-// Kleine Liste möglicher Maschinen (beim Vergleich immer die selbe Art).
-//   n = Bezeichnung, plural = Bezeichnung im Mehrzahl, g = Genus für Artikel
+// Source-derived values; review when the underlying legal basis changes.
 const MASCHINEN_ARTEN = [
   { n: "CNC-Fräsmaschine", plural: "CNC-Fräsmaschinen", g: "f" },
   { n: "CNC-Drehmaschine", plural: "CNC-Drehmaschinen", g: "f" },
@@ -45,7 +48,13 @@ const MASCHINEN_MODELLE = [
   "Precision 1200",
 ];
 
-// Mögliche Zusatzinformationen der Lieferer
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements liefererInfos.
+ *
+ * @param {any} lieferer
+ * @returns {unknown}
+ */
 function liefererInfos(lieferer) {
   const pool = [
     "Kostenloser Wartungsservice",
@@ -55,7 +64,7 @@ function liefererInfos(lieferer) {
     "Lieferzeit: " + randInt(4, 12) + " Wochen",
     "Händlernetz in ganz Deutschland",
   ];
-  // Mischen und 1–2 eindeutige Zusatzinfos entnehmen
+  // Source-derived values; review when the underlying legal basis changes.
   const gemischt = pool.sort(() => Math.random() - 0.5);
   const anzahl = 1 + (Math.random() < 0.5 ? 1 : 0);
   const infos = gemischt.slice(0, anzahl);
@@ -67,19 +76,41 @@ function liefererInfos(lieferer) {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements randInt.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function randInt(min, max, step = 1) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
 // Zufallszahl zwischen min und max, gerundet auf Vielfache von `auf`
+/**
+ * Implements randTo.
+ *
+ * @param {any} auf
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function randTo(auf, min, max) {
   return Math.round(randInt(min, max) / auf) * auf;
 }
 
+/**
+ * Implements euro.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function euro(n) {
   return (
     Number(n).toLocaleString("de-DE", {
@@ -89,12 +120,24 @@ function euro(n) {
   );
 }
 
+/**
+ * Implements menge.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function menge(n) {
   // Produktionsmengen werden mit Leerzeichen als Tausendertrenner geschrieben
-  // (z. B. „90 000 Stück" statt „90.000 Stück")
+  // Source-derived values; review when the underlying legal basis changes.
   return Number(n).toLocaleString("de-DE").replace(/\./g, " ");
 }
 
+/**
+ * Implements zahl.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function zahl(n) {
   return Number(n).toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -102,7 +145,14 @@ function zahl(n) {
   });
 }
 
-// Bruch-Darstellung (Zähler über Nenner) für Lösungen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements bruch.
+ *
+ * @param {any} zaehler
+ * @param {any} nenner
+ * @returns {unknown}
+ */
 function bruch(zaehler, nenner) {
   return `<span style="display:inline-block; text-align:center; vertical-align:middle;">
     <span style="display:block; border-bottom:1px solid #000; padding:0 8px;">${zaehler}</span>
@@ -110,12 +160,24 @@ function bruch(zaehler, nenner) {
   </span>`;
 }
 
-// "360.000,00" (ohne €) – für Rechenwege in Lösungen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements betragOhneEuro.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function betragOhneEuro(n) {
   return euro(n).replace(/\s*€\s*$/, "");
 }
 
-// Unternehmen per Name aus der YAML holen
+// Load company by name from the YAML
+/**
+ * Implements getUnternehmen.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 function getUnternehmen(name) {
   const found =
     typeof getCompanyByName === "function"
@@ -125,6 +187,11 @@ function getUnternehmen(name) {
 }
 
 // Alle Lieferer der Branche "Maschinen" aus der YAML
+/**
+ * Implements getMaschinenLieferer.
+ *
+ * @returns {unknown}
+ */
 function getMaschinenLieferer() {
   return (yamlData || []).filter(
     (c) =>
@@ -134,9 +201,14 @@ function getMaschinenLieferer() {
 }
 
 // ============================================================================
-// YML-DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -174,11 +246,16 @@ function fillCompanyDropdowns() {
   });
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const kundeSelect = document.getElementById("irKunde");
   if (!kundeSelect) return;
 
-  // Gespeichertes Modellunternehmen (localStorage) wählen
+  // Source-derived values; review when the underlying legal basis changes.
   const myCompanyName = localStorage.getItem("myCompany");
   if (
     myCompanyName &&
@@ -201,7 +278,7 @@ function autoSelectMyCompany() {
 }
 
 // ============================================================================
-// EXPORT-DATEINAMEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 window.exportDateiname = function (format) {
@@ -212,8 +289,13 @@ window.exportDateiname = function (format) {
 // AUFGABENTYP 1: ERSATZ EINER MASCHINE (AMORTISATIONSZEIT)
 // ============================================================================
 
+/**
+ * Implements generiereErsatzmaschine.
+ *
+ * @returns {unknown}
+ */
 function generiereErsatzmaschine() {
-  // ── Unternehmen + Inhaber aus der YAML ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
     kundeSelect && kundeSelect.value ? kundeSelect.value.trim() : "";
@@ -221,7 +303,7 @@ function generiereErsatzmaschine() {
   const inhaber = u && u.inhaber ? u.inhaber : "<i>[Inhaber]</i>";
   const unternehmensName = u && u.name ? u.name : "<i>[Modellunternehmen]</i>";
 
-  // ── Maschine + Lieferer ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const art =
     MASCHINEN_ARTEN[Math.floor(Math.random() * MASCHINEN_ARTEN.length)];
   const lieferer = getMaschinenLieferer().sort(() => Math.random() - 0.5);
@@ -246,17 +328,17 @@ function generiereErsatzmaschine() {
         (MASCHINEN_MODELLE.indexOf(modell1) + 1) % MASCHINEN_MODELLE.length
       ];
 
-  // ── Zahlen Angebot 1 ────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const ak1 = randTo(10000, 100000, 400000); // Anschaffungskosten (glatt)
   const nd1 = [4, 5, 8, 10][Math.floor(Math.random() * 4)]; // Nutzungsdauer (teilt AK glatt)
   const absch1 = ak1 / nd1; // Abschreibung pro Jahr
-  const zinsSatz1 = randInt(8, 16) / 2; // 4,0–8,0 % in 0,5er-Schritten
-  const zins1 = Math.round((ak1 * zinsSatz1) / 200 / 100) * 100; // kalk. Zinsen (runde 100 €)
+  const zinsSatz1 = randInt(8, 16) / 2; // Source-derived values; review when the underlying legal basis changes.
+  const zins1 = Math.round((ak1 * zinsSatz1) / 200 / 100) * 100; // Source-derived values; review when the underlying legal basis changes.
   const gewinn1 = randTo(100, 5000, 40000); // Gewinn pro Jahr
   const sonstige1 = randTo(100, 15000, 60000); // sonstige Kosten (Personal, Material ...)
   const dk1 = absch1 + zins1 + gewinn1 + sonstige1; // durchschnittl. Gesamtkosten p. a.
 
-  // ── Zahlen Angebot 2 ────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const abweichung = randTo(10000, -40000, 40000);
   const ak2 = Math.max(40000, ak1 + abweichung);
   const nd2 = [4, 5, 8, 10][Math.floor(Math.random() * 4)];
@@ -268,13 +350,13 @@ function generiereErsatzmaschine() {
   const dk2 = absch2 + zins2 + gewinn2 + sonstige2;
   const amort2 = ak2 / (absch2 + zins2 + gewinn2); // gegebene Amortisationszeit
 
-  // ── Lösung selbst berechnen (Aufgabe: Amortisationszeit Angebot 1) ──────
+  // Source-derived values; review when the underlying legal basis changes.
   const amort1 = ak1 / (absch1 + zins1 + gewinn1);
 
   const infos1 = liefererInfos(l1);
   const infos2 = liefererInfos(l2);
 
-  // ── Aufgabentext ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `<strong>${inhaber}</strong> plant den Ersatz ` +
     `einer alten Maschine durch ${art.g === "f" ? "eine moderne, energiesparende" : "ein modernes, energiesparendes"} ${art.n}. ` +
@@ -282,19 +364,39 @@ function generiereErsatzmaschine() {
     `der Sachanlage in voller Höhe möglich. Die Daten von zwei unterschiedlichen Anbietern ` +
     `für ${art.plural} wurden bereits vorgelegt.`;
 
-  // ── Datenblatt (Angebotsvergleich) ───────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements zeile.
+   *
+   * @param {any} label
+   * @param {any} wert
+   * @returns {unknown}
+   */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
       <td style="padding:4px 8px; text-align:right; white-space:nowrap;">${wert}</td>
     </tr>`;
   }
+  /**
+   * Implements infoZeile.
+   *
+   * @param {any} infos
+   * @returns {unknown}
+   */
   function infoZeile(infos) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px; width:55%;">Weitere Informationen zum Lieferer</td>
       <td style="padding:4px 8px; white-space:nowrap;">- ${infos.join(";<br>- ")}</td>
     </tr>`;
   }
+  /**
+   * Implements angebotTitel.
+   *
+   * @param {any} nummer
+   * @param {any} modell
+   * @returns {unknown}
+   */
   function angebotTitel(nummer, modell) {
     return `<tr style="background-color:#6b7f99; color:#fff; font-weight:bold;">
       <td colspan="2" style="padding:6px 8px; text-align:center;">Angebot ${nummer}: ${art.n} ${modell}</td>
@@ -320,7 +422,7 @@ function generiereErsatzmaschine() {
       ${infoZeile(infos2)}
     </table>`;
 
-  // ── Lösung ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const loesung = `Amortisationszeit in Jahren:<br>
     <span style="display:inline-block; text-align:center; vertical-align:middle;">
       <span style="display:block; border-bottom:1px solid #000; padding:0 8px;">${euro(ak1).replace(/\s*€\s*$/, "")}</span>
@@ -328,7 +430,7 @@ function generiereErsatzmaschine() {
     </span>
     &nbsp;=&nbsp;<strong>${zahl(amort1)} Jahre</strong> &#10004;`;
 
-  // ── HTML zusammensetzen ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Amortisationszeit</h2>
@@ -345,7 +447,7 @@ function generiereErsatzmaschine() {
     </div>
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `${inhaber} von ${unternehmensName} plant den Ersatz einer alten Maschine ` +
       `durch ${art.g === "f" ? "eine moderne, energiesparende" : "ein modernes, energiesparendes"} ${art.n}. Aufgrund der langjährigen ` +
@@ -368,7 +470,7 @@ function generiereErsatzmaschine() {
       `Amortisationszeit in Jahren = ${euro(ak1)} ÷ (${euro(absch1)} + ${euro(zins1)} + ${euro(gewinn1)}) = ${zahl(amort1)}`,
   );
 
-  // ── Beleg (Eingangsrechnungen der Lieferer von Angebot 1 und 2) ──────────
+  // Source-derived values; review when the underlying legal basis changes.
   letzteAufgabe = {
     art,
     anbieter: [
@@ -380,13 +482,18 @@ function generiereErsatzmaschine() {
 }
 
 // ============================================================================
-// AUFGABENTYP 1c: PRODUKTIONSMASCHINE – AMORTISATIONSZEIT (ERWEITERT)
+// Source-derived values; review when the underlying legal basis changes.
 // Wie Aufgabentyp "umfassend", jedoch ist der Gewinn pro Jahr NICHT gegeben:
-// Der Schüler muss ihn aus Produktionsmenge und Gewinn je Stück berechnen.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereProduktionsmaschineErweitert.
+ *
+ * @returns {unknown}
+ */
 function generiereProduktionsmaschineErweitert() {
-  // ── Unternehmen + Inhaber aus der YAML ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
     kundeSelect && kundeSelect.value ? kundeSelect.value.trim() : "";
@@ -394,7 +501,7 @@ function generiereProduktionsmaschineErweitert() {
   const inhaber = u && u.inhaber ? u.inhaber : "<i>[Inhaber]</i>";
   const unternehmensName = u && u.name ? u.name : "<i>[Modellunternehmen]</i>";
 
-  // ── Maschine + Lieferer ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const art = {
     n: "Produktionsmaschine",
     plural: "Produktionsmaschinen",
@@ -410,33 +517,40 @@ function generiereProduktionsmaschineErweitert() {
   const modell =
     MASCHINEN_MODELLE[Math.floor(Math.random() * MASCHINEN_MODELLE.length)];
 
-  // ── Zahlen ───────────────────────────────────────────────────────────────
-  const absch = randTo(500, 3000, 25000); // Abschreibungsbetrag pro Jahr
+  // Source-derived values; review when the underlying legal basis changes.
+  const absch = randTo(500, 3000, 25000); // Source-derived values; review when the underlying legal basis changes.
   const nd = randInt(8, 20); // Nutzungsdauer (Jahre)
   const ak = absch * nd; // Anschaffungskosten (glatt)
-  const zinsSatz = randInt(5, 12) / 2; // 2,5–6,0 % in 0,5er-Schritten
+  const zinsSatz = randInt(5, 12) / 2; // Source-derived values; review when the underlying legal basis changes.
   const zins = (ak * zinsSatz) / 200; // kalk. Zinsen (durchschn. Kapital)
 
-  // Gewinn pro Jahr NICHT angeben: Produktionsmenge + Gewinn je Stück
-  const qty = randTo(100, 5000, 100000); // Produktionsmenge (Stück/Jahr)
+  // Source-derived values; review when the underlying legal basis changes.
+  const qty = randTo(100, 5000, 100000); // Source-derived values; review when the underlying legal basis changes.
   const m = qty / 100;
   const kMin = Math.max(1, Math.ceil(5000 / m));
   const kMax = Math.max(kMin, Math.floor(40000 / m));
   const k = randInt(kMin, kMax);
-  const gjs = k / 100; // Gewinn je Stück (€) – exakt
-  const gewinn = qty * gjs; // ganzzahlig, wird berechnet
+  const gjs = k / 100; // Source-derived values; review when the underlying legal basis changes.
+  const gewinn = qty * gjs; // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Lösung selbst berechnen ──────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const amort = ak / (absch + zins + gewinn);
 
-  // ── Aufgabentext ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `Aufgrund der guten Auftragslage plant <strong>${inhaber}</strong> von ` +
     `<strong>${unternehmensName}</strong> die Anschaffung einer zusätzlichen ` +
     `Produktionsmaschine. In der engeren Auswahl ist das Modell ` +
     `<strong>&bdquo;${modell}&ldquo;</strong>:`;
 
-  // ── Datenblatt (eine Maschine) ───────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements zeile.
+   *
+   * @param {any} label
+   * @param {any} wert
+   * @returns {unknown}
+   */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -455,14 +569,14 @@ function generiereProduktionsmaschineErweitert() {
       ${zeile("Gewinn je Stück", euro(gjs))}
     </table>`;
 
-  // ── Lösung ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const loesung =
     `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
     `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
     `Gewinn pro Jahr in Euro: ${menge(qty)} Stück · ${euro(gjs)} &nbsp;=&nbsp;<strong>${euro(gewinn)}</strong> &#10004;<br><br>` +
     `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> &#10004;`;
 
-  // ── HTML zusammensetzen ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Amortisationszeit</h2>
@@ -479,7 +593,7 @@ function generiereProduktionsmaschineErweitert() {
     </div>
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `Aufgrund der guten Auftragslage plant ${inhaber} von ${unternehmensName} ` +
       `die Anschaffung einer zusätzlichen Produktionsmaschine. In der engeren ` +
@@ -498,7 +612,7 @@ function generiereProduktionsmaschineErweitert() {
       `Amortisationszeit in Jahren = ${euro(ak)} ÷ (${euro(absch)} + ${euro(zins)} + ${euro(gewinn)}) = ${zahl(amort)}`,
   );
 
-  // ── Beleg (Eingangsrechnung des Lieferers) ───────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   letzteAufgabe = {
     art,
     anbieter: [{ nummer: 1, ak, modell, lieferer: l1.name }],
@@ -508,10 +622,15 @@ function generiereProduktionsmaschineErweitert() {
 
 // ============================================================================
 // AUFGABENTYP: KOSTENVERGLEICHSRECHNUNG (EINZELNE MASCHINE)
-// Prüft, ob die Gesamtkosten pro Jahr eine vorgegebene Obergrenze einhalten.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements generiereKostenvergleichsrechnung.
+ *
+ * @returns {unknown}
+ */
 function generiereKostenvergleichsrechnung() {
-  // ── Unternehmen + Inhaber aus der YAML ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
     kundeSelect && kundeSelect.value ? kundeSelect.value.trim() : "";
@@ -519,7 +638,7 @@ function generiereKostenvergleichsrechnung() {
   const inhaber = u && u.inhaber ? u.inhaber : "<i>[Inhaber]</i>";
   const unternehmensName = u && u.name ? u.name : "<i>[Modellunternehmen]</i>";
 
-  // ── Maschine + Lieferer ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const art = {
     n: "Fertigungsmaschine",
     plural: "Fertigungsmaschinen",
@@ -537,33 +656,33 @@ function generiereKostenvergleichsrechnung() {
   const modell =
     MASCHINEN_MODELLE[Math.floor(Math.random() * MASCHINEN_MODELLE.length)];
 
-  // ── Zahlen ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const nd = [8, 10, 12, 14, 15, 16, 20][Math.floor(Math.random() * 7)];
-  const absch = randTo(500, 2000, 10000); // Abschreibungsbetrag pro Jahr
+  const absch = randTo(500, 2000, 10000); // Source-derived values; review when the underlying legal basis changes.
   const ak = absch * nd; // Anschaffungskosten (glatt)
-  const zinsSatz = randInt(5, 12) / 2; // 2,5–6,0 % in 0,5er-Schritten
+  const zinsSatz = randInt(5, 12) / 2; // Source-derived values; review when the underlying legal basis changes.
   const zins = (ak * zinsSatz) / 200; // kalk. Zinsen (durchschn. Kapital)
   const sonstige = randTo(100, 5000, 15000); // Sonstige fixe Kosten pro Jahr
 
   const qty = randTo(10000, 50000, 120000); // Maximale Produktionsmenge pro Jahr
-  const personal = randTo(5, 20, 45) / 100; // Personalkosten pro Stück (0,20–0,45)
-  const material = randTo(5, 15, 35) / 100; // Materialkosten pro Stück (0,15–0,35)
-  const energie = randTo(5, 5, 20) / 100; // Energiekosten pro Stück (0,05–0,20)
+  const personal = randTo(5, 20, 45) / 100; // Source-derived values; review when the underlying legal basis changes.
+  const material = randTo(5, 15, 35) / 100; // Source-derived values; review when the underlying legal basis changes.
+  const energie = randTo(5, 5, 20) / 100; // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Lösung selbst berechnen ──────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const personalkosten = personal * qty;
   const materialkosten = material * qty;
   const energiekosten = energie * qty;
   const variable = personalkosten + materialkosten + energiekosten;
   const fix = absch + zins + sonstige;
   const gesamt = fix + variable;
-  // Obergrenze: nächste glatte 10.000 € über den Gesamtkosten
+  // Source-derived values; review when the underlying legal basis changes.
   const obergrenze = Math.ceil(gesamt / 10000) * 10000;
   const nachgewiesen = gesamt <= obergrenze;
 
   const infos = liefererInfos(l1);
 
-  // ── Aufgabentext ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `Im Unternehmen „<strong>${unternehmensName}</strong>" liegen folgende Daten für die ` +
     `Anschaffung einer ${art.n} vor. Das Modell <strong>&bdquo;${modell}&ldquo;</strong> ` +
@@ -571,6 +690,13 @@ function generiereKostenvergleichsrechnung() {
     `Gesamtkosten pro Jahr nicht höher als <strong>${euro(obergrenze)}</strong> sind. ` +
     `Weise dies rechnerisch nach.`;
 
+  /**
+   * Implements zeile.
+   *
+   * @param {any} label
+   * @param {any} wert
+   * @returns {unknown}
+   */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -596,7 +722,7 @@ function generiereKostenvergleichsrechnung() {
       </tr>
     </table>`;
 
-  // ── Lösung ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const loesung =
     `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
     `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
@@ -615,7 +741,7 @@ function generiereKostenvergleichsrechnung() {
     `liegen ${nachgewiesen ? "nicht höher als" : "über"} der Obergrenze von ${euro(obergrenze)} ` +
     `– die Voraussetzung ist ${nachgewiesen ? "erfüllt (nachgewiesen) ✔" : "nicht erfüllt ✘"}.</strong>`;
 
-  // ── HTML zusammensetzen ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Kostenvergleichsrechnung</h2>
@@ -632,7 +758,7 @@ function generiereKostenvergleichsrechnung() {
     </div>
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `Im Unternehmen „${unternehmensName}" liegen folgende Daten für die Anschaffung ` +
       `einer ${art.n} vor. Das Modell „${modell}" steht in der engeren Auswahl und ` +
@@ -661,7 +787,7 @@ function generiereKostenvergleichsrechnung() {
       `Ergebnis: ${euro(gesamt)} ≤ ${euro(obergrenze)} – nachgewiesen.`,
   );
 
-  // ── Beleg (Eingangsrechnung des Lieferers) ───────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   letzteAufgabe = {
     art,
     anbieter: [{ nummer: 1, ak, modell, lieferer: l1.name }],
@@ -672,13 +798,16 @@ function generiereKostenvergleichsrechnung() {
 // ============================================================================
 // AUFGABENTYP: ANGEBOTSVERGLEICH (KOSTENVERGLEICHSRECHNUNG + BUCHUNGSSATZ)
 // Zwei Angebote im Tabellenvergleich (Aufgabenstil 4.4.x):
-//   1. Gesamtkosten pro Jahr des Angebots 2 berechnen (kalk. Zinssatz gegeben)
-//   2. Zwei weitere Kriterien nennen, die für Angebot 1 sprechen
-//   3. Buchungssatz für den Rechnungseingang beim Kauf bilden
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereAngebotsvergleich.
+ *
+ * @returns {unknown}
+ */
 function generiereAngebotsvergleich() {
-  // ── Unternehmen + Inhaber aus der YAML ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
     kundeSelect && kundeSelect.value ? kundeSelect.value.trim() : "";
@@ -686,7 +815,7 @@ function generiereAngebotsvergleich() {
   const inhaber = u && u.inhaber ? u.inhaber : "<i>[Inhaber]</i>";
   const unternehmensName = u && u.name ? u.name : "<i>[Modellunternehmen]</i>";
 
-  // ── Maschine + Lieferer ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const art =
     MASCHINEN_ARTEN[Math.floor(Math.random() * MASCHINEN_ARTEN.length)];
   const maschinenLiefererPool = getMaschinenLieferer()
@@ -711,39 +840,39 @@ function generiereAngebotsvergleich() {
         (MASCHINEN_MODELLE.indexOf(modell1) + 1) % MASCHINEN_MODELLE.length
       ];
 
-  // ── Zahlen Angebot 1 ────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const nd = [4, 5, 8, 10][Math.floor(Math.random() * 4)]; // Nutzungsdauer (beide Angebote gleich)
   const absch1 = randTo(100, 7000, 18000); // Abschreibung pro Jahr
   const ak1 = absch1 * nd; // Anschaffungskosten (glatt)
-  const zinsSatz = randInt(8, 16) / 2; // 4,0–8,0 % in 0,5er-Schritten
+  const zinsSatz = randInt(8, 16) / 2; // Source-derived values; review when the underlying legal basis changes.
   const zins1 = (ak1 * zinsSatz) / 200; // kalk. Zinsen (durchschn. Kapital)
   const variable1 = randTo(100, 60000, 120000); // Variable Kosten pro Jahr
   const gesamt1 = absch1 + zins1 + variable1; // Gesamtkosten pro Jahr
-  const amort1 = randInt(12, 28) / 10; // 1,2–2,8 Jahre
+  const amort1 = randInt(12, 28) / 10; // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Zahlen Angebot 2 ────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const absch2 = absch1 + randTo(100, -600, 600);
   const ak2 = absch2 * nd;
   const variable2 = randTo(100, 60000, 120000);
-  const amort2 = amort1 + randInt(2, 8) / 10; // länger als Angebot 1
+  const amort2 = amort1 + randInt(2, 8) / 10; // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Lösungswerte Angebot 2 (zu berechnen) ────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const zins2 = (ak2 * zinsSatz) / 200;
   const fixe2 = absch2 + zins2;
   const gesamt2 = fixe2 + variable2;
 
-  // ── Weitere Informationen ────────────────────────────────────────────────
-  // Der Flächenbedarf ist NICHT immer Teil der Aufgabe (Zufall):
-  //  - Ist er dabei und bei Angebot 1 geringer, zählt er neben der kürzeren
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   //    Amortisationszeit als zweites Kriterium zu 2.
-  //  - Ist er dabei, aber größer, ist er (wie ein negatives Zusatzinfo,
-  //    z. B. „Kürzere Garantiezeit") NICHT wirksam; dann besteht das zweite
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   //    Kriterium aus dem positiven Zusatzinfo, das nur Angebot 1 erhalten hat.
   //  - Fehlt er, ist das positive Zusatzinfo das zweite Kriterium.
   const mitFlaeche = Math.random() < 0.5;
   const flKleinerBei1 = mitFlaeche && Math.random() < 0.5;
-  // Immer mindestens eine Vergleichsinfo (Flächenbedarf ODER Lieferzeit),
-  // damit die Zeile „Weitere Informationen" bei BEIDEN Angeboten gefüllt ist.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const mitLieferzeit = !mitFlaeche || Math.random() < 0.5;
 
   const poolPositiv = [
@@ -759,22 +888,22 @@ function generiereAngebotsvergleich() {
   ];
   const klein = (s) => s.charAt(0).toLowerCase() + s.slice(1); // kleingeschrieben
 
-  // Kriterien zu 2. (zweites Kriterium: geringerer Flächenbedarf ODER positives Zusatzinfo)
+  // Source-derived values; review when the underlying legal basis changes.
   const zweitesKriteriumIstFlaeche = mitFlaeche && flKleinerBei1;
   const zusatzPositiv = zweitesKriteriumIstFlaeche
     ? null
-    : // groß geschrieben (Wartungsvertrag, Schulung ...), wie im Datenblatt
+    : // Source-derived values; review when the underlying legal basis changes.
       poolPositiv[Math.floor(Math.random() * poolPositiv.length)];
 
-  // Lieferzeit konkret in Tagen – wie der Flächenbedarf bei BEIDEN Angeboten
+  // Source-derived values; review when the underlying legal basis changes.
   // angegeben (Angebot 1 liefert langsamer: Nachteil, aber nicht wirksam).
   // Fehlt sie, erscheint stattdessen ein negatives Zusatzinfo nur bei Angebot 1.
-  const lieferzeit1 = randInt(14, 28); // Tage (Angebot 1: länger)
-  const lieferzeit2 = randInt(3, 10); // Tage (Angebot 2: kürzer)
+  const lieferzeit1 = randInt(14, 28); // Source-derived values; review when the underlying legal basis changes.
+  const lieferzeit2 = randInt(3, 10); // Source-derived values; review when the underlying legal basis changes.
   const negativAuswahl =
     poolNegativ[Math.floor(Math.random() * poolNegativ.length)];
 
-  // Nicht wirksame Information(en) für die Musterlösung
+  // Source-derived values; review when the underlying legal basis changes.
   const nachteile = [];
   if (mitLieferzeit)
     nachteile.push(
@@ -788,7 +917,7 @@ function generiereAngebotsvergleich() {
   const nachteilText = `${nachteile.join(" und ")} ${nachteilVerb} Nachteil${nachteilEndung} und spricht${mehrereNachteile ? "en" : ""} nicht für Angebot&nbsp;1.`;
   const nachteilPlain = `${nachteile.join(" und ")} – ${nachteilVerb} Nachteil${nachteilEndung} und nicht wirksam`;
 
-  // Flächenbedarf (nur relevant, wenn er Teil der Aufgabe ist)
+  // Source-derived values; review when the underlying legal basis changes.
   const fl1 = mitFlaeche
     ? flKleinerBei1
       ? randInt(12, 17)
@@ -800,7 +929,7 @@ function generiereAngebotsvergleich() {
       : randInt(12, 17)
     : null;
 
-  // Zeile „Weitere Informationen" im Datenblatt (HTML) und für den KI-Prompt
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilen1 = [];
   const zeilen2 = [];
   if (fl1 !== null) zeilen1.push(`Flächenbedarf: ${fl1} m²`);
@@ -812,8 +941,8 @@ function generiereAngebotsvergleich() {
   } else {
     zeilen1.push(klein(negativAuswahl));
   }
-  // Zeile „Weitere Informationen" im Datenblatt (mit Spiegelstrichen zur
-  // besseren Unterscheidung der Begriffe) und für den KI-Prompt
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const strich = (s) => "– " + s;
   const zeilen1Html = zeilen1.map(strich).join("<br>");
   const zeilen2Html = zeilen2.length
@@ -826,7 +955,7 @@ function generiereAngebotsvergleich() {
     ? zeilen2.map((z) => "- " + z).join("; ")
     : "–";
 
-  // Musterlösung zu 2.
+  // Source-derived values; review when the underlying legal basis changes.
   const kriterienVariante = zweitesKriteriumIstFlaeche
     ? {
         html: `kürzere Amortisationszeit &#10004;, geringerer Flächenbedarf &#10004;<br>
@@ -839,7 +968,7 @@ function generiereAngebotsvergleich() {
         text: `kürzere Amortisationszeit, ${zusatzPositiv} (nicht ${nachteilPlain})`,
       };
 
-  // ── Zahlenwerte für die Buchung ──────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const MA = kontoLabel("0700"); // Maschinen & Anlagen
   const VORST = kontoLabel("2600"); // Vorsteuer
   const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
@@ -848,13 +977,21 @@ function generiereAngebotsvergleich() {
 
   const zsTxt = String(zinsSatz).replace(".", ",");
 
-  // ── Aufgabentext ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `<strong>${inhaber}</strong> von <strong>${unternehmensName}</strong> plant die Anschaffung ` +
     `${art.g === "f" ? "einer neuen" : "eines neuen"} ${art.n}. Zwei Anbieter ` +
     `für ${art.plural} haben ihre Angebote vorgelegt (Kostenvergleichsrechnung):`;
 
-  // ── Angebotsvergleichstabelle ────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements zelle.
+   *
+   * @param {any} label
+   * @param {any} v1
+   * @param {any} v2
+   * @returns {unknown}
+   */
   function zelle(label, v1, v2) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -878,7 +1015,7 @@ function generiereAngebotsvergleich() {
       ${zelle("Weitere Informationen", info1, info2)}
     </table>`;
 
-  // ── Arbeitsauftrag (Nummer links, Text mit hängendem Einzug) ─────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const aufgabeZeile = (nr, text) =>
     `<tr>
       <td style="vertical-align:top; padding:4px 16px 4px 0; font-weight:bold; white-space:nowrap; width:40px;">${nr}</td>
@@ -891,7 +1028,7 @@ function generiereAngebotsvergleich() {
       ${aufgabeZeile("3.", `„Alois" entscheidet sich für Angebot&nbsp;1. Bilde den Buchungssatz für den Rechnungseingang beim Kauf der Maschine &bdquo;${modell1}&ldquo; (Kauf auf Ziel).`)}
     </table>`;
 
-  // ── Lösung ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const loesung1 =
     `Kalk. Zinsen/Jahr in Euro: ${bruch(betragOhneEuro(ak2) + " · " + zsTxt, "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins2)}</strong> &#10004;<br><br>` +
     `Abschreibung/Jahr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${euro(absch2)}<br>` +
@@ -920,7 +1057,7 @@ function generiereAngebotsvergleich() {
       </tr>
     </table>`;
 
-  // ── HTML zusammensetzen ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Angebotsvergleich</h2>
@@ -943,7 +1080,7 @@ function generiereAngebotsvergleich() {
     </div>
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `${inhaber} von ${unternehmensName} plant die Anschaffung ` +
       `${art.g === "f" ? "einer neuen" : "eines neuen"} ${art.n}. Zwei Anbieter ` +
@@ -975,7 +1112,7 @@ function generiereAngebotsvergleich() {
       `   (Maschinen & Anlagen netto, 19 % Vorsteuer, Verbindlichkeiten brutto)`,
   );
 
-  // ── Beleg (Eingangsrechnungen der Lieferer von Angebot 1 und 2) ──────────
+  // Source-derived values; review when the underlying legal basis changes.
   letzteAufgabe = {
     art,
     anbieter: [
@@ -990,6 +1127,11 @@ function generiereAngebotsvergleich() {
 // BELEG-BUTTONS (Eingangsrechnungen je Angebot)
 // ============================================================================
 
+/**
+ * Implements renderBelegButtons.
+ *
+ * @returns {unknown}
+ */
 function renderBelegButtons() {
   const col = document.getElementById("button-column");
   if (!col || !letzteAufgabe) return;
@@ -1017,8 +1159,8 @@ function renderBelegButtons() {
     params.set("skonto", "2");
     params.set("skontofrist", "14");
     params.set("lieferer", a.lieferer); // Lieferant aus der YAML (Branche "Maschinen")
-    // Empfänger (Modellunternehmen) aus dem Dropdown übernehmen, damit der Beleg
-    // zur gewählten Firma passt – nicht nur zur im localStorage gespeicherten
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const kundeSel = document.getElementById("irKunde");
     const kundeName =
       kundeSel && kundeSel.value ? kundeSel.value.trim() : kunde;
@@ -1039,11 +1181,16 @@ function renderBelegButtons() {
 
 // ============================================================================
 // AUFGABENTYP 2: DATENBLATT (KOSTENVERGLEICHS- UND AMORTISATIONSRECHNUNG)
-// (Portierung aus investitionsrechnung.html – gleiche Zufallszahlen wie dort)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereDatenblatt.
+ *
+ * @returns {unknown}
+ */
 function generiereDatenblatt() {
-  // ── Zufallszahlen (identische Logik wie investitionsrechnung.html) ───────
+  // Source-derived values; review when the underlying legal basis changes.
   let anlageI = randTo(1000, 30000, 300000);
   let quantity =
     randTo(100, (anlageI / 100) * 0.5, (anlageI / 100) * 1.25) * 100;
@@ -1115,18 +1262,48 @@ function generiereDatenblatt() {
   let gesamtI = summeVariableI + summeFixI;
   let gesamtII = summeVariableII + summeFixII;
 
-  // ── Werte-Zeilen ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements zelle.
+   *
+   * @param {any} v
+   * @returns {unknown}
+   */
   function zelle(v) {
     return `<td style="text-align:right; padding:4px 8px;">${v}</td>`;
   }
+  /**
+   * Implements td.
+   *
+   * @param {any} label
+   * @param {any} v1
+   * @param {any} v2
+   * @returns {unknown}
+   */
   function td(label, v1, v2) {
     return `<tr style="border:1px solid #ccc;">
       <td style="padding:4px 8px;">${label}</td>${zelle(v1)}${zelle(v2)}</tr>`;
   }
+  /**
+   * Implements gruppe.
+   *
+   * @param {any} titel
+   * @param {any} farbe
+   * @returns {unknown}
+   */
   function gruppe(titel, farbe) {
     return `<tr style="border:1px solid #ccc; text-align:center; background-color:${farbe}; font-weight:bold;">
       <td colspan="3">${titel}</td></tr>`;
   }
+  /**
+   * Implements tdRight.
+   *
+   * @param {any} label
+   * @param {any} v1
+   * @param {any} v2
+   * @param {any} farbe
+   * @returns {unknown}
+   */
   function tdRight(label, v1, v2, farbe) {
     return `<tr style="border:1px solid ${farbe || "#ccc"};">
       <td style="padding:4px 8px;">${label}</td>${zelle(v1)}${zelle(v2)}</tr>`;
@@ -1205,7 +1382,7 @@ function generiereDatenblatt() {
     ${amortisationsrechnung}
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `Ein zufälliges Datenblatt mit zwei Anlagen wurde erstellt.\n\n` +
       `Datenblatt:\n` +
@@ -1245,11 +1422,16 @@ function generiereDatenblatt() {
 
 // ============================================================================
 // AUFGABENTYP 1b: ANSCHAFFUNG EINER PRODUKTIONSMASCHINE (AMORTISATIONSZEIT)
-// (nach Vorlage BwR 9.2 "Amortisationsrechnung" – ohne Foto)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereProduktionsmaschine.
+ *
+ * @returns {unknown}
+ */
 function generiereProduktionsmaschine() {
-  // ── Unternehmen + Inhaber aus der YAML ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
     kundeSelect && kundeSelect.value ? kundeSelect.value.trim() : "";
@@ -1257,7 +1439,7 @@ function generiereProduktionsmaschine() {
   const inhaber = u && u.inhaber ? u.inhaber : "<i>[Inhaber]</i>";
   const unternehmensName = u && u.name ? u.name : "<i>[Modellunternehmen]</i>";
 
-  // ── Maschine + Lieferer ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const art = {
     n: "Produktionsmaschine",
     plural: "Produktionsmaschinen",
@@ -1272,25 +1454,32 @@ function generiereProduktionsmaschine() {
   const modell =
     MASCHINEN_MODELLE[Math.floor(Math.random() * MASCHINEN_MODELLE.length)];
 
-  // ── Zahlen ───────────────────────────────────────────────────────────────
-  const absch = randTo(500, 3000, 25000); // Abschreibungsbetrag pro Jahr
+  // Source-derived values; review when the underlying legal basis changes.
+  const absch = randTo(500, 3000, 25000); // Source-derived values; review when the underlying legal basis changes.
   const nd = randInt(8, 20); // Nutzungsdauer (Jahre)
   const ak = absch * nd; // Anschaffungskosten (glatt)
-  const zinsSatz = randInt(5, 12) / 2; // 2,5–6,0 % in 0,5er-Schritten
+  const zinsSatz = randInt(5, 12) / 2; // Source-derived values; review when the underlying legal basis changes.
   const zins = (ak * zinsSatz) / 200; // kalk. Zinsen (durchschn. Kapital)
   const gewinn = randTo(500, 8000, 40000); // Gewinn pro Jahr
 
-  // ── Lösung selbst berechnen ──────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const amort = ak / (absch + zins + gewinn);
 
-  // ── Aufgabentext ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `Aufgrund der guten Auftragslage plant <strong>${inhaber}</strong> von ` +
     `<strong>${unternehmensName}</strong> die Anschaffung einer zusätzlichen ` +
     `Produktionsmaschine. In der engeren Auswahl ist das Modell ` +
     `<strong>&bdquo;${modell}&ldquo;</strong>:`;
 
-  // ── Datenblatt (eine Maschine) ───────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements zeile.
+   *
+   * @param {any} label
+   * @param {any} wert
+   * @returns {unknown}
+   */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -1308,13 +1497,13 @@ function generiereProduktionsmaschine() {
       ${zeile("Gewinn pro Jahr", euro(gewinn))}
     </table>`;
 
-  // ── Lösung ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const loesung =
     `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
     `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
     `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> &#10004;`;
 
-  // ── HTML zusammensetzen ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Amortisationszeit</h2>
@@ -1331,7 +1520,7 @@ function generiereProduktionsmaschine() {
     </div>
   `;
 
-  // ── Aufgabenstellung + Musterlösung als Text für den KI-Prompt ───────────
+  // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `Aufgrund der guten Auftragslage plant ${inhaber} von ${unternehmensName} ` +
       `die Anschaffung einer zusätzlichen Produktionsmaschine. In der engeren ` +
@@ -1348,7 +1537,7 @@ function generiereProduktionsmaschine() {
       `Amortisationszeit in Jahren = ${euro(ak)} ÷ (${euro(absch)} + ${euro(zins)} + ${euro(gewinn)}) = ${zahl(amort)}`,
   );
 
-  // ── Beleg (Eingangsrechnung des Lieferers) ───────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   letzteAufgabe = {
     art,
     anbieter: [{ nummer: 1, ak, modell, lieferer: l1.name }],
@@ -1360,6 +1549,11 @@ function generiereProduktionsmaschine() {
 // AUFGABEN-DISPATCH
 // ============================================================================
 
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const sel = document.getElementById("irAufgabe");
   const art = sel ? sel.value : "ersatzmaschine";
@@ -1383,9 +1577,7 @@ function generiereAufgabe() {
 // KI-ASSISTENT
 // ============================================================================
 
-// Prompt-Vorlage mit Platzhalter „###AUFGABEN und LOESUNGEN###" – bei der
-// Übergabe wird dort die aktuell generierte Aufgabe inkl. Musterlösung
-// eingesetzt (derselbe Mechanismus wie auf den anderen Generator-Seiten).
+// Source-derived values; review when the underlying legal basis changes.
 const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für Schülerinnen und Schüler der Realschule (BwR). Du hilfst beim Verständnis der Investitionsrechnung (Amortisationsrechnung, Kostenvergleichsrechnung).
 
 Sprich die Schülerinnen und Schüler immer mit „du" an.
@@ -1433,12 +1625,18 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
 // ============================================================================
-// AUGABENTEXT FÜR DEN KI-PROMPT (Aufgabenstellung + Musterlösung als Text)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Zuletzt generierte Aufgabe (Aufgabenstellung + Musterlösung) als Plain-Text
+// Source-derived values; review when the underlying legal basis changes.
 let letzteAufgabeKiText = null;
 
+/**
+ * Implements setzeAufgabeKiText.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
@@ -1447,6 +1645,11 @@ function setzeAufgabeKiText(text) {
   }
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LOESUNGEN###",
@@ -1454,6 +1657,11 @@ function erstelleKiPromptText() {
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1475,6 +1683,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1502,7 +1715,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (kundeSelect) {
     kundeSelect.addEventListener("change", (ev) => {
       kunde = ev.target.value.trim() || "<i>[Modellunternehmen]</i>";
-      generiereAufgabe(); // Aufgabe + Beleg-Buttons für das neue Unternehmen neu generieren
+      generiereAufgabe(); // Source-derived values; review when the underlying legal basis changes.
     });
   }
 
@@ -1513,8 +1726,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Dropdown befüllen → Modellunternehmen wählen → Aufgabe generieren,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (typeof yamlData !== "undefined" && yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

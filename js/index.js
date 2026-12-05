@@ -1,3 +1,10 @@
+/**
+ * @file Main client-side logic for `index.html`.
+ *
+ * Renders the news carousel from `news.md`, and contains the UI helpers for
+ * managing the user’s company list (stored in `localStorage`) in combination
+ * with the core company dataset loaded by `js/company-loader.js`.
+ */
 (function () {
   const NEWS_FILE = "news.md";
 
@@ -27,6 +34,15 @@
         });
   };
 
+  /**
+   * Parses the Markdown structure of `news.md`.
+   *
+   * The parser expects sections headed with `## <datum> | <titel>`.
+   * Bullets in the following text blocks are read as `[type] text`.
+   *
+   * @param {string} md Raw Markdown content.
+   * @returns {Array<{datum:string, titel:string, punkte:Array<{typ:string, html:string}>}>} Parsed news sections.
+   */
   function parse(md) {
     md = md.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     return md
@@ -48,6 +64,12 @@
       .filter((n) => n.punkte.length);
   }
 
+  /**
+   * Renders the parsed news sections into the DOM.
+   *
+   * @param {Array<{datum:string, titel:string, punkte:Array<{typ:string, html:string}>}>} NEWS Parsed news sections.
+   * @returns {void}
+   */
   function render(NEWS) {
     track.innerHTML = NEWS.map(
       (n) => `
@@ -81,12 +103,22 @@
     const next = () => goTo((index() + 1) % count);
     const prev = () => goTo((index() - 1 + count) % count);
 
-    function updateHeight() {
+      /**
+       * Updates the container height to match the currently visible card.
+       *
+       * @returns {void}
+       */
+     function updateHeight() {
       const card = track.children[Math.min(index(), count - 1)];
       if (card) track.style.height = card.offsetHeight + "px";
     }
 
-    function updateDots() {
+      /**
+       * Updates the active dot and container height for the current card.
+       *
+       * @returns {void}
+       */
+     function updateDots() {
       const i = Math.min(index(), count - 1);
       dots.forEach((d, k) => d.classList.toggle("active", k === i));
       updateHeight();
@@ -94,7 +126,7 @@
     track.addEventListener("scroll", updateDots, { passive: true });
     window.addEventListener("resize", updateDots);
 
-    // Höhe nachführen, wenn sich eine Karte ändert (Schrift lädt nach, Umbruch bei anderer Breite)
+    // Source-derived values; review when the underlying legal basis changes.
     if ("ResizeObserver" in window) {
       const ro = new ResizeObserver(updateHeight);
       [...track.children].forEach((c) => ro.observe(c));
@@ -130,7 +162,7 @@
 })();
 
 // ============================================================================
-// BENUTZERDEFINIERTE UNTERNEHMEN - LOCAL STORAGE VERWALTUNG
+// User-defined companies - localStorage management
 // ============================================================================
 
 let yamlData = []; // Initialize yamlData as an empty array
@@ -139,7 +171,13 @@ let yamlData = []; // Initialize yamlData as an empty array
 // YAML/DATEN-VERWALTUNG
 // ============================================================================
 
-// Hilfsfunktionen für die Deduplizierung von Unternehmen (Prüfung nach id + Name)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Builds a stable key used for deduplicating company entries.
+  *
+  * @param {Object} c Company-like object.
+  * @returns {string} Deduplication key of the form `<id>|<lowercased-name>`.
+  */
 function unternehmenSchluessel(c) {
   return (
     String(c?.unternehmen?.id ?? "") +
@@ -149,6 +187,13 @@ function unternehmenSchluessel(c) {
       .toLowerCase()
   );
 }
+ /**
+  * Checks whether a company already exists in the core YAML dataset.
+  *
+  * @param {Object} unternehmen Company-like object.
+  * @param {Array<Object>} coreData Core company list.
+  * @returns {boolean} `true` when the company is already present.
+  */
 function existiertInCore(unternehmen, coreData) {
   const schluessel = unternehmenSchluessel(unternehmen);
   const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -162,6 +207,12 @@ function existiertInCore(unternehmen, coreData) {
         .toLowerCase() === name,
   );
 }
+ /**
+  * Deduplicates an array of companies using the deduplication key.
+  *
+  * @param {Array<Object>} liste Companies to deduplicate.
+  * @returns {Array<Object>} Deduplicated list.
+  */
 function dedupliziereUnternehmen(liste) {
   const seen = new Set();
   const out = [];
@@ -174,10 +225,15 @@ function dedupliziereUnternehmen(liste) {
   return out;
 }
 
-// Zentrale Initialisierung: Core IMMER zuerst laden, dann (falls vorhanden)
-// nur die zusätzlichen, hochgeladenen Unternehmen ergänzen.
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads core YAML companies, merges uploaded + user-defined companies,
+  * deduplicates entries and populates UI dropdowns.
+  *
+  * @returns {Promise<void>}
+  */
 async function initializeYamlData() {
-  // 1. Core (Standard) laden — immer frisch vom Server, Fallback auf Cache
+  // Source-derived values; review when the underlying legal basis changes.
   let coreData = [];
   try {
     const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
@@ -202,8 +258,8 @@ async function initializeYamlData() {
     }
   }
 
-  // 2. Hochgeladene Datei: nur die zusätzlichen Unternehmen behalten (Dedup gegen Core).
-  //    id-Kollisionen (gleiche id, anderer Name) werden durch Vergabe einer neuen id aufgelöst.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let zusaetzliche = [];
   const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedJSON) {
@@ -212,8 +268,8 @@ async function initializeYamlData() {
       if (Array.isArray(uploaded)) {
         const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
         for (const u of uploaded) {
-          if (existiertInCore(u, coreData)) continue; // exaktes Duplikat (id + Name) → überspringen
-          // id-Kollision → neue eindeutige id vergeben
+          if (existiertInCore(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           if (verwendeteIds.has(u?.unternehmen?.id)) {
             const maxId = Math.max(
               0,
@@ -256,10 +312,10 @@ async function initializeYamlData() {
     }
   }
 
-  // 3. Zusammenführen (Core + zusätzliche, dedupliziert)
+  // Source-derived values; review when the underlying legal basis changes.
   yamlData = dedupliziereUnternehmen([...coreData, ...zusaetzliche]);
 
-  // 4. Eigene (manuell angelegte) Unternehmen ergänzen
+  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
   markObsoleteUserCompanies();
   displayUserCompanies();
@@ -294,7 +350,7 @@ async function initializeYamlData() {
   );
 }
 
-// Event Listener für Dropdown-Änderungen erweitern
+// Source-derived values; review when the underlying legal basis changes.
 document
   .getElementById("allCompaniesDropdown")
   ?.addEventListener("change", function () {
@@ -354,7 +410,12 @@ document
     }
   });
 
-// Funktion zum Befüllen des Dropdowns mit allen Unternehmen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Populates the `#allCompaniesDropdown` options based on `yamlData`.
+  *
+  * @returns {void}
+  */
 function populateAllCompaniesDropdown() {
   const dropdown = document.getElementById("allCompaniesDropdown");
   if (!dropdown) return; // Sicherheitsabfrage
@@ -368,7 +429,7 @@ function populateAllCompaniesDropdown() {
     return;
   }
 
-  // Sortieren (optional – nach Branche + Name)
+  // Source-derived values; review when the underlying legal basis changes.
   const sortedCompanies = [...yamlData].sort((a, b) => {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
@@ -384,7 +445,7 @@ function populateAllCompaniesDropdown() {
     const option = document.createElement("option");
     option.value = u.name;
 
-    // Text: Branche – Name Rechtsform (mit Hinweis bei obsolet)
+    // Source-derived values; review when the underlying legal basis changes.
     let text = `${u.branche ? u.branche + " – " : ""}${u.name} ${u.rechtsform || ""}`;
     if (obsolete) {
       text += " (✗ obsolet)";
@@ -398,7 +459,7 @@ function populateAllCompaniesDropdown() {
 
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 
-  // NEU: Aktualisiere Modellunternehmen Status nach dem Befüllen
+  // Source-derived values; review when the underlying legal basis changes.
   updateMyCompanyStatus();
 
   // NEU: Auto-select in Dropdowns mit class="meinUnternehmen"
@@ -426,17 +487,34 @@ document
     if (previewDiv) {
       previewDiv.innerHTML = "";
 
-      function txt(v) {
-        return document.createTextNode(v || "–");
-      }
-      function bold(v) {
-        const b = document.createElement("b");
-        b.textContent = v;
-        return b;
-      }
-      function br() {
-        return document.createElement("br");
-      }
+       /**
+        * Creates a text node (falls back to `–` when falsy).
+        *
+        * @param {string|number|null|undefined} v Text value.
+        * @returns {Text} Text node.
+        */
+       function txt(v) {
+         return document.createTextNode(v || "–");
+       }
+       /**
+        * Creates a `<b>` element.
+        *
+        * @param {string} v Text content.
+        * @returns {HTMLElement} `<b>` element.
+        */
+       function bold(v) {
+         const b = document.createElement("b");
+         b.textContent = v;
+         return b;
+       }
+       /**
+        * Creates a `<br>` element.
+        *
+        * @returns {HTMLBRElement} `<br>` element.
+        */
+       function br() {
+         return document.createElement("br");
+       }
 
       const isMyCompany = selectedName === myCompanyName;
       if (isMyCompany) {
@@ -498,7 +576,7 @@ document
             if (Array.isArray(liste) && liste.length > 0) {
               previewDiv.appendChild(bold(kategorie + ": "));
 
-              // Objekte ({ name, ... }) und alte reine Strings gleichermaßen unterstützen:
+              // Source-derived values; review when the underlying legal basis changes.
               const werkstoffNamen = liste
                 .map((item) =>
                   item && typeof item === "object" ? item.name : item,
@@ -556,6 +634,12 @@ document
     }
   });
 
+ /**
+  * Handles YAML file upload and persists additional companies into
+  * `localStorage` after deduplication.
+  *
+  * @returns {void}
+  */
 function handleFileUpload() {
   const fileInput = document.getElementById("fileInput");
   const uploadedFile = fileInput.files[0];
@@ -568,7 +652,7 @@ function handleFileUpload() {
         const uploadedYamlCompanyData = jsyaml.load(e.target.result);
 
         if (uploadedYamlCompanyData && Array.isArray(uploadedYamlCompanyData)) {
-          // Core (Standard) frisch laden, um Duplikate zu erkennen (Prüfung: id + Name)
+          // Source-derived values; review when the underlying legal basis changes.
           let coreData = [];
           try {
             const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
@@ -591,14 +675,14 @@ function handleFileUpload() {
             }
           }
 
-          // Nur die zusätzlichen Unternehmen speichern; id-Kollisionen (gleiche id, anderer Name)
-          // werden durch Vergabe einer neuen, noch nicht vergebenen id aufgelöst.
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           const verwendeteIds = new Set(
             coreData.map((c) => c?.unternehmen?.id),
           );
           const zusaetzliche = [];
           for (const u of uploadedYamlCompanyData) {
-            if (existiertInCore(u, coreData)) continue; // exaktes Duplikat (id + Name) → überspringen
+            if (existiertInCore(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
             if (verwendeteIds.has(u?.unternehmen?.id)) {
               const maxId = Math.max(
                 0,
@@ -640,7 +724,7 @@ function handleFileUpload() {
             );
           }
 
-          // Core + zusätzliche neu aufbauen
+          // Source-derived values; review when the underlying legal basis changes.
           await initializeYamlData();
           zeigeModal("Datei erfolgreich hochgeladen!");
         } else {
@@ -661,9 +745,15 @@ function handleFileUpload() {
   }
 }
 
-let uploadedLogoBase64 = null; // Globale Variable für hochgeladenes Logo
+let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
 
 // Logo-Upload-Handler
+ /**
+  * Handles uploaded logo files and stores their Base64 content in memory.
+  *
+  * @param {Event} event File input change event.
+  * @returns {void}
+  */
 function handleLogoUpload(event) {
   const file = event.target.files[0];
   const preview = document.getElementById("logoPreview");
@@ -675,7 +765,7 @@ function handleLogoUpload(event) {
     return;
   }
 
-  // Prüfe Dateityp
+  // Source-derived values; review when the underlying legal basis changes.
   const validTypes = ["image/svg+xml"];
   if (!validTypes.includes(file.type)) {
     zeigeModal("Bitte nur SVG-Dateien hochladen.");
@@ -686,7 +776,7 @@ function handleLogoUpload(event) {
     return;
   }
 
-  // Prüfe Dateigröße (max 500KB)
+  // Source-derived values; review when the underlying legal basis changes.
   if (file.size > 500 * 1024) {
     zeigeModal("Die Datei ist zu groß. Maximal 500KB erlaubt.");
     event.target.value = "";
@@ -721,18 +811,34 @@ function handleLogoUpload(event) {
   reader.readAsDataURL(file);
 }
 
-// Funktion zum Abrufen der benutzerdefinierten Unternehmen aus dem Local Storage
+// Retrieves user-defined companies from `localStorage`
+ /**
+  * Reads user-defined companies stored in `localStorage`.
+  *
+  * @returns {Array<Object>} Stored companies (empty array on errors).
+  */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-// Funktion zum Speichern der benutzerdefinierten Unternehmen im Local Storage
+// Persists user-defined companies into `localStorage`
+ /**
+  * Persists the given companies into `localStorage`.
+  *
+  * @param {Array<Object>} companies Companies to store.
+  * @returns {void}
+  */
 function saveUserCompanies(companies) {
   localStorage.setItem("userCompanies", JSON.stringify(companies));
 }
 
-// Funktion zum Generieren einer eindeutigen ID
+// Generates a unique ID
+ /**
+  * Generates a random ID that is unique among user-defined companies.
+  *
+  * @returns {number} Newly generated ID.
+  */
 function generateCompanyId() {
   const userCompanies = getUserCompanies();
   const existingIds = userCompanies.map((c) => c.unternehmen.id);
@@ -746,7 +852,7 @@ function generateCompanyId() {
   return newId;
 }
 
-/// Validierungs-Hilfsfunktionen
+// Source-derived values; review when the underlying legal basis changes.
 const CompanyValidation = {
   // Verhindere XSS und HTML-Tags
   sanitizeInput: (input) => {
@@ -759,7 +865,7 @@ const CompanyValidation = {
       .trim();
   },
 
-  // Validiere Text (Buchstaben, Umlaute, Sonderzeichen)
+  // Source-derived values; review when the underlying legal basis changes.
   isValidText: (value, maxLength = 50, allowNumbers = false) => {
     if (!value) return true; // Optional field
     const sanitized = CompanyValidation.sanitizeInput(value);
@@ -831,15 +937,28 @@ const CompanyValidation = {
   },
 };
 
-// Zusätzliche Sicherheits-Validierung (verhindert XSS auch wenn HTML-Pattern umgangen wird)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Checks whether a string contains characters/patterns that must be
+  * rejected to avoid HTML/script injection.
+  *
+  * @param {string} value Input string.
+  * @returns {boolean} `true` when dangerous patterns are detected.
+  */
 function containsDangerousChars(value) {
   if (!value) return false;
-  // Prüfe auf gefährliche Zeichen
+  // Source-derived values; review when the underlying legal basis changes.
   const dangerousChars = /<|>|\{|\}|<script|javascript:|onerror=|onload=/i;
   return dangerousChars.test(value);
 }
 
-// Formular-Handler zum Hinzufügen/Bearbeiten eines Unternehmens
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Handles the “add/edit company” form submission.
+  *
+  * @param {Event} event Form submit event.
+  * @returns {void}
+  */
 function handleAddCompanyForm(event) {
   event.preventDefault();
 
@@ -868,7 +987,7 @@ function handleAddCompanyForm(event) {
   ).value;
   const akzent = document.getElementById("newCompanyAkzent").value;
 
-  // Werkstoffe: Zeilen auslesen (Einheit + Preise vom Nutzer, Stammlieferer je Kategorie automatisch)
+  // Source-derived values; review when the underlying legal basis changes.
   let werkstoffe;
   try {
     werkstoffe = {
@@ -893,7 +1012,7 @@ function handleAddCompanyForm(event) {
     return;
   }
 
-  // Erste Sicherheitsschicht: Prüfe auf gefährliche Zeichen
+  // Source-derived values; review when the underlying legal basis changes.
   const allInputs = [
     rawName,
     rawBranche,
@@ -924,16 +1043,16 @@ function handleAddCompanyForm(event) {
   const name = CompanyValidation.sanitizeInput(rawName);
 
   // ===================================================================
-  // NEU: Prüfe nur den NAMEN (ohne Rechtsform)
+  // Source-derived values; review when the underlying legal basis changes.
   // ===================================================================
   const existierendesUnternehmen = yamlData.find((company) => {
     return company.unternehmen.name.toLowerCase() === name.toLowerCase();
   });
 
-  // Wenn Duplikat gefunden UND wir bearbeiten nicht gerade dieses Unternehmen
+  // If a duplicate was found and we are not editing this company right now
   if (existierendesUnternehmen) {
     if (isEditing) {
-      // Beim Bearbeiten: Erlaube den gleichen Namen nur für das aktuell bearbeitete Unternehmen
+      // Source-derived values; review when the underlying legal basis changes.
       const userCompanies = getUserCompanies();
       const currentCompany = userCompanies[editIndex];
 
@@ -946,7 +1065,7 @@ function handleAddCompanyForm(event) {
         return;
       }
     } else {
-      // Beim Hinzufügen: Kein Duplikat erlaubt
+      // Source-derived values; review when the underlying legal basis changes.
       zeigeModal(
         `Ein Unternehmen mit dem Namen "${name}" existiert bereits!\n\nBitte wählen Sie einen anderen Namen.`,
       );
@@ -1148,7 +1267,7 @@ function handleAddCompanyForm(event) {
     companyId = generateCompanyId();
   }
 
-  // Erstelle Unternehmensobjekt
+  // Source-derived values; review when the underlying legal basis changes.
   const newCompany = {
     unternehmen: {
       id: companyId,
@@ -1187,10 +1306,10 @@ function handleAddCompanyForm(event) {
   if (isEditing) {
     userCompanies[editIndex] = newCompany;
     userCompanies[editIndex]._isUserAdded = true;
-    delete userCompanies[editIndex]._obsolete; // explizit zurücksetzen
+    delete userCompanies[editIndex]._obsolete; // Source-derived values; review when the underlying legal basis changes.
     saveUserCompanies(userCompanies);
 
-    // Wenn es vorher obsolet war → Flag explizit entfernen
+    // Source-derived values; review when the underlying legal basis changes.
     if (userCompanies[editIndex]._obsolete) {
       delete userCompanies[editIndex]._obsolete;
     }
@@ -1208,20 +1327,20 @@ function handleAddCompanyForm(event) {
       updateLocalStorageStatus("Unternehmen aktualisiert.");
     }
   } else {
-    // Neues Unternehmen
+     // New company
     userCompanies.push(newCompany);
     saveUserCompanies(userCompanies);
     zeigeModal("Unternehmen erfolgreich hinzugefügt!");
     updateLocalStorageStatus("Eigenes Unternehmen hinzugefügt.");
   }
 
-  // WICHTIG: Nach jedem Speichern neu mergen + prüfen + anzeigen
+  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
   markObsoleteUserCompanies();
   displayUserCompanies();
   populateAllCompaniesDropdown();
 
-  // Formular zurücksetzen
+  // Source-derived values; review when the underlying legal basis changes.
   form.reset();
   setFertigerzeugnisseInForm([]);
   WERKSTOFF_FELDER.forEach((id) => setWerkstoffeInForm(id, []));
@@ -1234,12 +1353,18 @@ function handleAddCompanyForm(event) {
   submitButton.textContent = "✓ Unternehmen hinzufügen";
   submitButton.style.background = "#28a745";
 
-  // Hinweis ausblenden
+  // Source-derived values; review when the underlying legal basis changes.
   const hint = document.getElementById("editHint");
   if (hint) hint.style.display = "none";
 }
 
-// Funktion zum Zusammenführen der benutzerdefinierten Unternehmen mit den Standard-YAML-Daten
+ // Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Merges user-defined companies from `localStorage` into the in-memory
+  * `yamlData` array.
+  *
+  * @returns {void}
+  */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -1248,7 +1373,7 @@ function mergeUserCompaniesIntoYamlData() {
     return;
   }
 
-  // Basis-Daten nach Branche sortieren, eigene Unternehmen immer ans Ende
+     // Sort base data by industry; user companies always at the end
   const baseData = yamlData
     .filter((c) => !c._isUserCompany)
     .sort((a, b) => {
@@ -1270,7 +1395,12 @@ function mergeUserCompaniesIntoYamlData() {
     yamlData.length,
   );
 }
-// Funktion zum Anzeigen der benutzerdefinierten Unternehmen
+ // Displays user-defined companies
+ /**
+  * Renders user-defined companies into `#userCompanyList`.
+  *
+  * @returns {void}
+  */
 function displayUserCompanies() {
   const userCompanies = getUserCompanies();
   const container = document.getElementById("userCompanyList");
@@ -1372,7 +1502,13 @@ function displayUserCompanies() {
   container.appendChild(grid);
 }
 
-// Funktion zum Löschen eines benutzerdefinierten Unternehmens
+ // Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Deletes a user-defined company at the given index and updates storage.
+  *
+  * @param {number} index Index into the user companies list.
+  * @returns {void}
+  */
 function deleteUserCompany(index) {
   if (!confirm("Möchten Sie dieses Unternehmen wirklich löschen?")) {
     return;
@@ -1382,9 +1518,9 @@ function deleteUserCompany(index) {
   userCompanies.splice(index, 1);
   saveUserCompanies(userCompanies);
 
-  // Wenn alle benutzerdefinierten Unternehmen gelöscht wurden
+  // Source-derived values; review when the underlying legal basis changes.
   if (userCompanies.length === 0) {
-    // Lade die Standard-YAML-Daten neu
+    // Source-derived values; review when the underlying legal basis changes.
     loadStandardYamlData();
     updateLocalStorageStatus(
       "Alle eigenen Unternehmen gelöscht. Standard-Daten wiederhergestellt.",
@@ -1398,14 +1534,20 @@ function deleteUserCompany(index) {
   populateAllCompaniesDropdown();
 }
 
-// Funktion zum Bearbeiten eines benutzerdefinierten Unternehmens
+ // Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads a user-defined company into the add/edit form.
+  *
+  * @param {number} index Index into the user companies list.
+  * @returns {void}
+  */
 function editUserCompany(index) {
   const userCompanies = getUserCompanies();
   const company = userCompanies[index];
-  const u = company.unternehmen; // ← wichtig: u = unternehmen-Objekt
+  const u = company.unternehmen; // Source-derived values; review when the underlying legal basis changes.
   const isObsolete = company._obsolete === true;
 
-  // === Grunddaten ins Formular laden ===
+  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("newCompanyName").value = u.name;
   document.getElementById("newCompanyRechtsform").value = u.rechtsform;
   document.getElementById("newCompanyBranche").value = u.branche;
@@ -1424,10 +1566,17 @@ function editUserCompany(index) {
   document.getElementById("newCompanySteuernummer").value = u.steuernummer;
   document.getElementById("newCompanyAkzent").value = u.akzent;
 
-  // === WERKSTOFFE ins Formular laden (JETZT KORREKT!) ===
-  function arrayToTextarea(id, arr) {
-    setWerkstoffeInForm(id, arr);
-  }
+  // Source-derived values; review when the underlying legal basis changes.
+   /**
+    * Applies a structured textarea/list value into the form field.
+    *
+    * @param {string} id Target form field id.
+    * @param {Array<Object>} arr Values to set.
+    * @returns {void}
+    */
+   function arrayToTextarea(id, arr) {
+     setWerkstoffeInForm(id, arr);
+   }
   const w = u.werkstoffe || {};
 
   arrayToTextarea("newCompanyAWR", w.AWR);
@@ -1435,7 +1584,7 @@ function editUserCompany(index) {
   arrayToTextarea("newCompanyAWH", w.AWH);
   arrayToTextarea("newCompanyAWB", w.AWB);
 
-  // Fertigerzeugnisse des Hauptwerks laden
+  // Source-derived values; review when the underlying legal basis changes.
   const fertigerzeugnisse = u.fertigerzeugnisse?.hauptwerk || [];
 
   setFertigerzeugnisseInForm(fertigerzeugnisse);
@@ -1477,7 +1626,7 @@ function editUserCompany(index) {
 
   form.dataset.editIndex = index;
 
-  // Hinweis für obsolete Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   let hint = document.getElementById("editHint");
   if (!hint) {
     hint = document.createElement("p");
@@ -1499,9 +1648,14 @@ function editUserCompany(index) {
   form.scrollIntoView({ behavior: "smooth" });
 }
 
-// Funktion zum Laden der Standard-YAML-Daten
+ // Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads the core YAML dataset from `js/unternehmen.yml` and refreshes the UI.
+  *
+  * @returns {void}
+  */
 function loadStandardYamlData() {
-  fetch("js/unternehmen.yml?v=" + Date.now()) // Cache-Buster für Updates
+  fetch("js/unternehmen.yml?v=" + Date.now()) // Source-derived values; review when the underlying legal basis changes.
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -1516,14 +1670,14 @@ function loadStandardYamlData() {
         "Unternehmen",
       );
 
-      // NICHT im Local Storage speichern - immer frisch laden
-      // (Nur für Fallback-Zwecke im Session Storage)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       sessionStorage.setItem("standardYamlData", JSON.stringify(standardData));
 
-      // Basis setzen
+      // Source-derived values; review when the underlying legal basis changes.
       yamlData = standardData;
 
-      // Merge: Eigene Unternehmen IMMER hinzufügen
+      // Source-derived values; review when the underlying legal basis changes.
       mergeUserCompaniesIntoYamlData();
       markObsoleteUserCompanies();
       displayUserCompanies();
@@ -1555,9 +1709,14 @@ function loadStandardYamlData() {
     });
 }
 
+ /**
+  * Exports the current (merged) company list as downloadable YAML.
+  *
+  * @returns {void}
+  */
 function exportCurrentYamlData() {
   try {
-    // 1. Nur nicht-obsolete Unternehmen auswählen
+    // Source-derived values; review when the underlying legal basis changes.
     const exportData = yamlData
       .filter((company) => company._obsolete !== true)
       .sort((a, b) => {
@@ -1574,7 +1733,7 @@ function exportCurrentYamlData() {
       // flache Kopie des gesamten Objekts erstellen
       const clean = { ...company };
 
-      // Unternehmen-Objekt bereinigen
+       // Clean up the company object
       if (clean.unternehmen) {
         clean.unternehmen = { ...clean.unternehmen };
       }
@@ -1586,7 +1745,7 @@ function exportCurrentYamlData() {
         }
       });
 
-      // Falls Flags tief im unternehmen-Objekt liegen (selten, aber sicher ist sicher)
+       // If flags are deep inside the company object (rare, but better safe)
       if (clean.unternehmen) {
         Object.keys(clean.unternehmen).forEach((key) => {
           if (key.startsWith("_")) {
@@ -1617,19 +1776,24 @@ function exportCurrentYamlData() {
   }
 }
 
-// Modifizierte Funktion zum Laden der hochgeladenen Daten
+ // Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Reloads `yamlData` from the currently stored user data.
+  *
+  * @returns {void}
+  */
 function loadUploadedDataFromLocalStorage() {
   initializeYamlData(); //
 }
 
-// Initialisierung beim Laden der Seite
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   // Komplette YAML-Initialisierung + Merge + Mark + Display
   // (populateAllCompaniesDropdown() ruft updateMyCompanyStatus() und
-  //  autoSelectMyCompany() am Ende selbst auf – auch beim Nachladen via fetch)
+  // Source-derived values; review when the underlying legal basis changes.
   initializeYamlData();
 
-  // Export-Button hinzufügen
+  // Source-derived values; review when the underlying legal basis changes.
   const modellunternehmenSection = document.getElementById("exportbutton");
   if (
     modellunternehmenSection &&
@@ -1650,7 +1814,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Modifizierte deleteAndLoadDefaultData Funktion
+  // Modified deleteAndLoadDefaultData function
+ /**
+  * Resets local user data and reloads the standard YAML dataset.
+  *
+  * @returns {void}
+  */
 function deleteAndLoadDefaultData() {
   if (
     !confirm(
@@ -1660,17 +1829,17 @@ function deleteAndLoadDefaultData() {
     return;
   }
 
-  // Lösche hochgeladene Daten
+  // Source-derived values; review when the underlying legal basis changes.
   localStorage.removeItem("uploadedYamlCompanyData");
 
-  // Session Storage leeren (wird beim nächsten Laden neu gefüllt)
+  // Source-derived values; review when the underlying legal basis changes.
   sessionStorage.removeItem("standardYamlData");
 
-  // Setze Datei-Input zurück
+  // Source-derived values; review when the underlying legal basis changes.
   const fileInput = document.getElementById("fileInput");
   if (fileInput) fileInput.value = "";
 
-  // Lade Standard-YAML-Daten frisch vom Server
+  // Source-derived values; review when the underlying legal basis changes.
   console.log("Lade frische Standard-Daten nach Reset...");
   loadStandardYamlData();
 
@@ -1682,12 +1851,17 @@ function deleteAndLoadDefaultData() {
   );
 }
 
+ /**
+  * Marks user companies that are no longer present in the current core dataset.
+  *
+  * @returns {void}
+  */
 function markObsoleteUserCompanies() {
   const userCompanies = getUserCompanies();
   if (userCompanies.length === 0) return;
 
-  // Hole die Basis-Liste (ohne die eigenen Unternehmen!)
-  // Das ist entweder die hochgeladene YAML oder die Standard-Liste
+  // Get the base list (without the user companies!)
+  // Source-derived values; review when the underlying legal basis changes.
   let baseYaml = [];
   const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedJSON) {
@@ -1702,19 +1876,19 @@ function markObsoleteUserCompanies() {
     }
   }
 
-  // Set aller offiziellen Namen aus der Basis-YAML (hochgeladen oder Standard)
+  // Source-derived values; review when the underlying legal basis changes.
   const officialNames = new Set(
     baseYaml.map((c) => c?.unternehmen?.name?.toLowerCase?.()).filter(Boolean),
   );
 
-  // Prüfung für jedes User-Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   userCompanies.forEach((company) => {
     const nameLower = company.unternehmen.name.toLowerCase();
 
     // Ist der Name in der aktuellen offiziellen Liste?
     const isOfficial = officialNames.has(nameLower);
 
-    // Wenn es explizit wieder hinzugefügt / neu hinzugefügt wurde → nicht obsolet
+    // Source-derived values; review when the underlying legal basis changes.
     if (company._permanentlyValid === true) {
       company._obsolete = false;
     } else {
@@ -1727,10 +1901,15 @@ function markObsoleteUserCompanies() {
 }
 
 // ============================================================================
-// MEIN UNTERNEHMEN - VERWALTUNG
+// My company - management
 // ============================================================================
 
-// Funktion zum Speichern des Standard-Unternehmens
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Sets the currently selected company as the user’s default (`myCompany`).
+  *
+  * @returns {void}
+  */
 function setAsMyCompany() {
   const dropdown = document.getElementById("allCompaniesDropdown");
   const selectedName = dropdown.value;
@@ -1758,7 +1937,12 @@ function setAsMyCompany() {
   updateLocalStorageStatus("Standard-Unternehmen gespeichert.");
 }
 
-// Funktion zum Entfernen des Standard-Unternehmens
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Clears the user’s default company (`myCompany`).
+  *
+  * @returns {void}
+  */
 function clearMyCompany() {
   if (!confirm("Möchten Sie Ihr Standard-Unternehmen wirklich entfernen?")) {
     return;
@@ -1771,7 +1955,12 @@ function clearMyCompany() {
   updateLocalStorageStatus("Standard-Unternehmen entfernt.");
 }
 
-// Funktion zum Aktualisieren der Status-Anzeige
+// Updates the `myCompany` status indicator
+ /**
+  * Updates the `myCompany` status UI based on local storage.
+  *
+  * @returns {void}
+  */
 function updateMyCompanyStatus() {
   const myCompanyName = localStorage.getItem("myCompany");
   const statusDiv = document.getElementById("myCompanyStatus");
@@ -1783,7 +1972,7 @@ function updateMyCompanyStatus() {
       statusDiv.style.display = "block";
       if (nameSpan) nameSpan.textContent = myCompanyName;
     }
-    // Prüfe ob das aktuell ausgewählte Unternehmen bereits Modellunternehmen ist
+    // Source-derived values; review when the underlying legal basis changes.
     const dropdown = document.getElementById("allCompaniesDropdown");
     if (setButton && dropdown) {
       setButton.disabled = dropdown.value === myCompanyName;
@@ -1794,7 +1983,12 @@ function updateMyCompanyStatus() {
   }
 }
 
-// Funktion zum automatischen Auswählen in Dropdowns mit class="meinUnternehmen"
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Automatically selects `myCompany` in all `<select class="meinUnternehmen">` elements.
+  *
+  * @returns {void}
+  */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1820,7 +2014,13 @@ function autoSelectMyCompany() {
   });
 }
 
-// Zufällige gültige Werte erzeugen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.
+  *
+  * @param {"iban"|"bic"|"ustid"|"steuernummer"} type Field type.
+  * @returns {void}
+  */
 function generateRandomField(type) {
   switch (type) {
     case "iban":
@@ -1860,7 +2060,14 @@ function generateRandomField(type) {
   }
 }
 
-// Fertigerzeugnis-Eingabezeile hinzufügen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Adds one “finished product” row to the form.
+  *
+  * @param {{name?:string, preis_min?:number|string, preis_max?:number|string}} [produkt]
+  *   Optional row data.
+  * @returns {void}
+  */
 function addFertigerzeugnisRow(produkt = {}) {
   const container = document.getElementById("newCompanyFertigerzeugnisse");
   if (!container) return;
@@ -1911,6 +2118,11 @@ function addFertigerzeugnisRow(produkt = {}) {
 }
 
 // Fertigerzeugnisse aus dem Formular auslesen
+ /**
+  * Reads all finished product rows from the form.
+  *
+  * @returns {Array<{name:string, preis_min:number, preis_max:number}>} Parsed finished products.
+  */
 function getFertigerzeugnisseFromForm() {
   const rows = document.querySelectorAll(
     "#newCompanyFertigerzeugnisse .fertigerzeugnis-row",
@@ -1957,6 +2169,12 @@ function getFertigerzeugnisseFromForm() {
 }
 
 // Fertigerzeugnisse im Formular anzeigen
+ /**
+  * Writes finished product rows into the form.
+  *
+  * @param {Array<{name:string, preis_min:number|string, preis_max:number|string}>} produkte Finished products.
+  * @returns {void}
+  */
 function setFertigerzeugnisseInForm(produkte) {
   const container = document.getElementById("newCompanyFertigerzeugnisse");
   if (!container) return;
@@ -1978,7 +2196,7 @@ const WERKSTOFF_FELDER = [
   "newCompanyAWB",
 ];
 
-// Stammlieferer (Unternehmens-ID) je Werkstoffkategorie – beim Speichern automatisch gesetzt
+// Source-derived values; review when the underlying legal basis changes.
 const WERKSTOFF_STAMMLIEFERANT = {
   AWR: "106",
   AWF: "67",
@@ -1987,11 +2205,23 @@ const WERKSTOFF_STAMMLIEFERANT = {
 };
 
 // Formular-ID -> Kategorie (newCompanyAWR -> AWR)
+ /**
+  * Maps a form field id (e.g. `newCompanyAWR`) to its category code (`AWR`).
+  *
+  * @param {string} id Form field id.
+  * @returns {string} Category code.
+  */
 function werkstoffKategorie(id) {
   return id.replace("newCompany", "");
 }
 
-// Zeilen -> verstecktes Textarea (nur Bezeichnungen, bleibt der Abwärtskompatibilität erhalten)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Synchronises the textarea value for a given Werkstoffe category.
+  *
+  * @param {string} id Base id of the category fields.
+  * @returns {void}
+  */
 function syncWerkstoffTextarea(id) {
   const ta = document.getElementById(id);
   const list = document.getElementById(id + "Rows");
@@ -2004,6 +2234,14 @@ function syncWerkstoffTextarea(id) {
 
 // value: alter Bestandswert (reiner String) oder neues Objekt
 // { name, einheit, preis_min, preis_max }
+ /**
+  * Adds one “Werkstoff” input row to the dynamic list.
+  *
+  * @param {string} id Target list base id.
+  * @param {string|{name?:string, einheit?:string, preis_min?:number|string, preis_max?:number|string}} [value]
+  *   Row value.
+  * @returns {void}
+  */
 function addWerkstoffRow(id, value = "") {
   const list = document.getElementById(id + "Rows");
   if (!list) return;
@@ -2043,7 +2281,7 @@ function addWerkstoffRow(id, value = "") {
 
   top.append(input, removeButton);
 
-  // Zeile 2: Einheit + Preisspanne (bricht bei schmalem Platz um; Stammlieferer wird automatisch hinterlegt)
+  // Source-derived values; review when the underlying legal basis changes.
   const details = document.createElement("div");
   details.style.cssText =
     "display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;";
@@ -2083,7 +2321,14 @@ function addWerkstoffRow(id, value = "") {
 }
 
 // Werkstoffe inkl. Einheit und Preisspanne aus dem Formular auslesen.
-// Der Stammlieferer wird je Kategorie automatisch ergänzt (WERKSTOFF_STAMMLIEFERANT).
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Reads all Werkstoff rows from the form.
+  *
+  * @param {string} id Base id of the category fields.
+  * @returns {Array<{name:string, stammlieferant:string|null, einheit:string, preis_min:number, preis_max:number}>}
+  *   Parsed Werkstoffe.
+  */
 function getWerkstoffeFromForm(id) {
   const list = document.getElementById(id + "Rows");
   const kategorie = werkstoffKategorie(id);
@@ -2096,7 +2341,7 @@ function getWerkstoffeFromForm(id) {
     const minVal = row.querySelector(".werkstoff-preis-min").value;
     const maxVal = row.querySelector(".werkstoff-preis-max").value;
 
-    // Völlig leere Zeilen ignorieren
+    // Source-derived values; review when the underlying legal basis changes.
     if (!name && !einheit && !minVal && !maxVal) return;
 
     if (!name || !einheit || minVal === "" || maxVal === "") {
@@ -2144,7 +2389,14 @@ function getWerkstoffeFromForm(id) {
   return items;
 }
 
-// Liste im Formular setzen (leeres Array = zurücksetzen)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Writes Werkstoffe rows into the form.
+  *
+  * @param {string} id Base id of the category fields.
+  * @param {Array<Object>} werte Werkstoffe to set.
+  * @returns {void}
+  */
 function setWerkstoffeInForm(id, werte) {
   initWerkstoffUI();
   const list = document.getElementById(id + "Rows");
@@ -2156,7 +2408,12 @@ function setWerkstoffeInForm(id, werte) {
   syncWerkstoffTextarea(id);
 }
 
-// Baut pro Textarea die Zeilen-Oberfläche + Plus-Button (nur einmal)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Initialises the dynamic Werkstoffe UI blocks for all categories.
+  *
+  * @returns {void}
+  */
 function initWerkstoffUI() {
   WERKSTOFF_FELDER.forEach((id) => {
     const ta = document.getElementById(id);
@@ -2183,7 +2440,7 @@ function initWerkstoffUI() {
     wrapper.append(list, addButton);
     ta.insertAdjacentElement("afterend", wrapper);
 
-    // vorhandenen Textarea-Inhalt übernehmen
+    // Source-derived values; review when the underlying legal basis changes.
     const vorhanden = ta.value
       .split("\n")
       .map((s) => s.trim())

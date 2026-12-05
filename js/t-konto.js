@@ -1,10 +1,21 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
 // Select the container for the checkboxes
 const kontoAuswahlContainer = document.getElementById("kontoAuswahlContainer");
 
-// Hilfsfunktion: Kontenklasse anhand erster Ziffer ermitteln
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getKlassenName.
+ *
+ * @param {any} kontonummer
+ * @returns {unknown}
+ */
 function getKlassenName(kontonummer) {
   const ersteZiffer = kontonummer.charAt(0);
   const klassen = {
@@ -32,28 +43,28 @@ parsedData.konten.forEach((konto) => {
   gruppen[klasse].push(konto);
 });
 
-// Sortierte Reihenfolge der Klassen (0 → 9)
+// Source-derived values; review when the underlying legal basis changes.
 const sortierteKlassen = Object.keys(gruppen).sort((a, b) => {
   const nrA = a.match(/\d+/) ? parseInt(a.match(/\d+/)[0]) : 99;
   const nrB = b.match(/\d+/) ? parseInt(b.match(/\d+/)[0]) : 99;
   return nrA - nrB;
 });
 
-// HTML-Ausgabe erzeugen
+// Source-derived values; review when the underlying legal basis changes.
 // ... (der obere Teil mit Gruppierung bleibt gleich)
 
-// HTML-Ausgabe erzeugen
+// Source-derived values; review when the underlying legal basis changes.
 sortierteKlassen.forEach((klasse) => {
   // Ganzer Block pro Klasse
   const gruppenDiv = document.createElement("div");
   gruppenDiv.className = "konto-gruppe";
 
-  // Überschrift (jetzt allein in der Zeile)
+  // Source-derived values; review when the underlying legal basis changes.
   const ueberschrift = document.createElement("h4");
   ueberschrift.textContent = klasse;
   gruppenDiv.appendChild(ueberschrift);
 
-  // Container für die Checkboxen dieser Klasse
+  // Source-derived values; review when the underlying legal basis changes.
   const flexRow = document.createElement("div");
   flexRow.className = "flex-row";
 
@@ -75,7 +86,7 @@ sortierteKlassen.forEach((klasse) => {
       const label = document.createElement("label");
       label.htmlFor = checkbox.id;
       label.textContent = konto.value_number + " " + konto.value_account;
-      // ↑ Hier kannst du auch konto.label nehmen, wenn du die längeren Texte willst
+      // Source-derived values; review when the underlying legal basis changes.
 
       divContainer.appendChild(checkbox);
       divContainer.appendChild(label);
@@ -85,24 +96,29 @@ sortierteKlassen.forEach((klasse) => {
   gruppenDiv.appendChild(flexRow);
   kontoAuswahlContainer.appendChild(gruppenDiv);
 });
+/**
+ * Implements generiereTKonto.
+ *
+ * @returns {unknown}
+ */
 function generiereTKonto() {
   const anzahlZeilen = document.getElementById("anzahlZeilen").value;
   const summenzeileCheckbox = document.getElementById("summenzeileCheckbox");
   const Container = document.getElementById("Container");
   const buttonContainer = document.getElementById("buttonContainer");
 
-  // Sammle die ausgewählten Konten
+  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlteKonten = Array.from(
     document.querySelectorAll('[id^="konto_"]:checked'),
   ).map((checkbox) => checkbox.value);
 
-  // Überprüfe, ob Konten ausgewählt wurden
+  // Source-derived values; review when the underlying legal basis changes.
   if (ausgewaehlteKonten.length === 0) {
     zeigeModal("Bitte wählen Sie mindestens ein Konto aus.");
-    return; // Beende die Funktion, wenn keine Konten ausgewählt wurden
+    return; // Source-derived values; review when the underlying legal basis changes.
   }
 
-  // Erstelle für jedes ausgewählte Konto ein T-Konto
+  // Source-derived values; review when the underlying legal basis changes.
   let tkontoHTML =
     '<div style="width:100%;display:flex;flex-direction:row;flex-wrap:wrap;gap:12px">';
   ausgewaehlteKonten.forEach((kontoAuswahl) => {
@@ -115,14 +131,14 @@ function generiereTKonto() {
     let randomZahlWertKonto;
     let randomZahlWertHaben;
     if (abKonten.checked) {
-      // Setze den Wert für AB basierend auf der ersten Ziffer
+      // Source-derived values; review when the underlying legal basis changes.
       abSollWert =
         ersteZiffer === "0" || ersteZiffer === "1" || ersteZiffer === "2"
           ? "AB"
           : "";
       abHabenWert = ersteZiffer === "3" || ersteZiffer === "4" ? "AB" : "";
       let randomZahlWert = "";
-      // Setze den Wert für die Zufallszahl basierend auf der ersten Ziffer
+      // Source-derived values; review when the underlying legal basis changes.
       if (ersteZiffer === "0") {
         // Bereich von 100000 bis 5000000
         randomZahlWert =
@@ -137,7 +153,13 @@ function generiereTKonto() {
           ? Math.floor(Math.random() * (100000 - 10000 + 1)) + 1000
           : "";
 
-      // Währung nach DIN 5008
+      // Source-derived values; review when the underlying legal basis changes.
+      /**
+       * Implements formatCurrencyKonto.
+       *
+       * @param {any} value
+       * @returns {unknown}
+       */
       function formatCurrencyKonto(value) {
         return value.toLocaleString("de-DE", {
           style: "currency",

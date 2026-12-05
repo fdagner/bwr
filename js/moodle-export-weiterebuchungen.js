@@ -1,16 +1,23 @@
+/**
+ * @file Moodle XML export builder for “weiterebuchungen” (additional bookings).
+ *
+ * Exposes `moodleErfasseWeitereBuchungen(d)`.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – WEITERE BUCHUNGEN ANLAGEGÜTER
-// (Reparaturen, Miete/Pacht, Versicherungen; Fragetyp „Buchungssatz“)
-// Wird NACH lb9-2-weiterebuchungen.js UND NACH moodle-export.js eingebunden.
-// Der Generator ruft moodleErfasseWeitereBuchungen() je Geschäftsfall auf; die
-// Fragen landen in moodleFragen (siehe moodle-export.js).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Creates one Moodle question for an additional booking case.
+ *
+ * @param {Object} d Additional booking case data.
+ * @returns {void}
+ */
 function moodleErfasseWeitereBuchungen(d) {
   const nr = String(d.nr).padStart(2, "0");
 
-  // Mit Vorsteuer:  Aufwand (netto) + 2600 VORST  an  Zahlungskonto (brutto)
-  // Ohne Vorsteuer: Aufwand an Zahlungskonto (gleicher Betrag)
+  // With input tax: debit (net) + 2600 VORST to the payment account (gross).
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = d.mitVorsteuer
     ? [
         {

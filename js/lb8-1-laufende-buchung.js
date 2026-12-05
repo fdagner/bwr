@@ -1,16 +1,20 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// LAUFENDE BUCHUNGEN – BwR 7 mit Kontonummern
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Wiederholung der Buchungssätze von BwR 7 (Bestandskonten, einfacher
+// Source-derived values; review when the underlying legal basis changes.
 // Einkauf, einfacher Verkauf) mit Kontonummern aus dem zentralen Kontenplan.
 //
 // Quellen:
-//   • Konten:       js/utils.js → KONTENPLAN / kontoLabel()
-//   • USt-Satz:     js/utils.js → UST_REGEL
+// Source-derived values; review when the underlying legal basis changes.
 //                   (angezeigt auf parameter-uebersicht.html)
-//   • Belege:       belege.html mit den URL-Parametern aus
+// Source-derived values; review when the underlying legal basis changes.
 //                   js/beleg_url_parameter.js (URL_PARAM_CONFIG)
-//   • Unternehmen:  js/unternehmen.yml über js/company-loader.js
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 (function () {
@@ -23,7 +27,7 @@
     return;
   }
 
-  // ── Konten aus dem zentralen Kontenplan (nie hardcoded) ────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const K = {
     GR: kontoLabel("0500"),
     BVG: kontoLabel("0530"),
@@ -53,8 +57,8 @@
 
   const k = (nr) => K[nr] || kontoLabel(nr);
 
-  // Nur der Regelsatz – reduzierte Sätze (z. B. Lebensmittel) kommen hier nicht vor.
-  // Ungültige/manipulierte Werte aus window.UST_REGEL fallen auf 19 % zurück.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const ustRoh = window.UST_REGEL;
   const UST_SATZ =
     ustRoh === null ||
@@ -64,13 +68,19 @@
       ? 19
       : Math.min(100, Math.max(0, Number(ustRoh)));
 
-  // Größter Wert des Dropdowns – schützt vor manipulierten Formularwerten.
+  // Source-derived values; review when the underlying legal basis changes.
   const MAX_GF = 20;
 
-  // Rohtext; HTML-Zeichen werden erst beim Einfügen in die Seite maskiert.
+  // Source-derived values; review when the underlying legal basis changes.
   let kunde = "[Modellunternehmen]";
   let letzteGeschaeftsfaelle = [];
 
+  /**
+   * Implements escapeHtml.
+   *
+   * @param {any} value
+   * @returns {unknown}
+   */
   function escapeHtml(value) {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
@@ -80,6 +90,13 @@
       .replace(/'/g, "&#39;");
   }
 
+  /**
+   * Implements textOder.
+   *
+   * @param {any} wert
+   * @param {any} fallback
+   * @returns {unknown}
+   */
   function textOder(wert, fallback) {
     if (typeof wert === "string" && wert.trim()) return wert.trim();
     if (typeof wert === "number" && Number.isFinite(wert)) return String(wert);
@@ -87,16 +104,16 @@
   }
 
   // ==========================================================================
-  // GESCHÄFTSFÄLLE
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
   // kat: bestand | einkauf | verkauf
-  // typ: einfach | einfach_ust | verkauf_ust | zusammengesetzt
-  // form (nur zusammengesetzt): kauf_teilzahlung | verkauf_teilzahlung |
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   //                             tilgung_teilzahlung
   // ==========================================================================
 
   const geschaeftsfallTypen = [
-    // ── Bestandskonten ohne USt ──────────────────────────────────────────────
+    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "tilgung_ve_bank",
       kat: "bestand",
@@ -274,7 +291,7 @@
       ],
     },
 
-    // ── Einkauf mit VORST: z. B. 6000 AWR, 2600 VORST an 4400 VE ───────────
+    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "kauf_awr_ziel",
       kat: "einkauf",
@@ -444,7 +461,7 @@
       ],
     },
 
-    // ── Verkauf mit USt: z. B. 2400 FO an 5000 UEFE / 4800 UST ──────────────
+    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "verkauf_uefe_fo",
       kat: "verkauf",
@@ -516,7 +533,7 @@
       ],
     },
 
-    // ── Zusammengesetzte laufende Buchungen ──────────────────────────────────
+    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "kauf_lw_ka_ve",
       kat: "einkauf",
@@ -625,7 +642,7 @@
   ];
 
   // ==========================================================================
-  // UNTERNEHMEN (aus unternehmen.yml / Fallback)
+  // Companies (from unternehmen.yml / fallback)
   // ==========================================================================
 
   const schuldnerFallback = [
@@ -655,11 +672,16 @@
     alle: null,
   };
 
-  // YAML wird einmal pro Seitenaufruf geladen – daher einmalig indexieren,
-  // statt bei jedem Geschäftsfall erneut über alle Unternehmen zu scannen.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let unternehmenCache = null;
   let unternehmenNachIdCache = null;
 
+  /**
+   * Implements alleUnternehmen.
+   *
+   * @returns {unknown}
+   */
   function alleUnternehmen() {
     if (!unternehmenCache) {
       unternehmenCache = (window.yamlData || [])
@@ -669,28 +691,56 @@
     return unternehmenCache;
   }
 
+  /**
+   * Implements firmenName.
+   *
+   * @param {any} u
+   * @returns {unknown}
+   */
   function firmenName(u) {
     const name = textOder(u?.name, "");
     const rechtsform = textOder(u?.rechtsform, "");
     return rechtsform ? `${name} ${rechtsform}` : name;
   }
 
-  // Belege.html verwendet als Select-Wert ausschließlich unternehmen.name
-  // (ohne Rechtsform). Deshalb beide Werte getrennt führen.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements alsUnternehmen.
+   *
+   * @param {any} u
+   * @returns {unknown}
+   */
   function alsUnternehmen(u) {
     const name = textOder(u?.name, "");
     return { name, anzeige: name ? firmenName(u) : name };
   }
 
+  /**
+   * Implements alsFallback.
+   *
+   * @param {any} name
+   * @returns {unknown}
+   */
   function alsFallback(name) {
     return { name, anzeige: name };
   }
 
+  /**
+   * Implements aktuellesUnternehmen.
+   *
+   * @returns {unknown}
+   */
   function aktuellesUnternehmen() {
     const name = document.getElementById("laufendKundeLB")?.value?.trim();
     return alleUnternehmen().find((u) => u.name === name) || null;
   }
 
+  /**
+   * Implements getZufallsGegenunternehmen.
+   *
+   * @returns {unknown}
+   */
   function getZufallsGegenunternehmen() {
     const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
     const verfuegbar = alleUnternehmen().filter((u) => u.name !== aktuell);
@@ -698,6 +748,12 @@
     return alsFallback(pick(schuldnerFallback));
   }
 
+  /**
+   * Implements getZufallsLieferant.
+   *
+   * @param {any} branchenKat
+   * @returns {unknown}
+   */
   function getZufallsLieferant(branchenKat) {
     const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
     const erlaubt = branchenKatMap[branchenKat] || null;
@@ -712,17 +768,30 @@
   }
 
   // Artikel / Einheit aus dem Modellunternehmen (werkstoffe bzw.
-  // fertigerzeugnisse) – sonst aus der Fallback-Liste des Geschäftsfalls.
-  // Der Lieferant für Werkstoffkäufe kommt aus „stammlieferant" der YAML.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements werkstoffListe.
+   *
+   * @param {any} t
+   * @param {any} firma
+   * @returns {unknown}
+   */
   function werkstoffListe(t, firma) {
-    // Nur die Werkstoffe des ausgewählten Unternehmens zählen. Fehlen sie,
-    // wird bewusst der generische Name der Vorlage verwendet (z. B. Rohstoffe).
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     return firma?.werkstoffe?.[t.werkstoff]?.length ? firma.werkstoffe[t.werkstoff] : [];
   }
 
+  /**
+   * Implements fertigerzeugnisListe.
+   *
+   * @param {any} firma
+   * @returns {unknown}
+   */
   function fertigerzeugnisListe(firma) {
-    // Standard-Schlüssel ist „hauptwerk"; ältere Datensätze nutzen
-    // teilweise „ferigerzeugnisse" (Tippfehler) oder direkt ein Array.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const fe = firma?.fertigerzeugnisse || firma?.ferigerzeugnisse;
     const listen = Array.isArray(fe)
       ? [fe]
@@ -736,7 +805,13 @@
       .filter((p) => p.name);
   }
 
-  // Lieferant ausschließlich anhand der „stammlieferant"-Id aus der YAML.
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements lieferantNachId.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function lieferantNachId(id) {
     if (!id) return null;
     if (!unternehmenNachIdCache) {
@@ -752,6 +827,13 @@
     return eintrag ? alsUnternehmen(eintrag) : null;
   }
 
+  /**
+   * Implements mitTypBezeichnung.
+   *
+   * @param {any} artikel
+   * @param {any} regel
+   * @returns {unknown}
+   */
   function mitTypBezeichnung(artikel, regel) {
     if (!regel || !artikel) return artikel;
     const prefix = pick(regel.prefixe);
@@ -760,6 +842,13 @@
     return `${artikel} ${prefix}${nummer}`;
   }
 
+  /**
+   * Implements artikelFuerTyp.
+   *
+   * @param {any} t
+   * @param {any} vorlagenIdx
+   * @returns {unknown}
+   */
   function artikelFuerTyp(t, vorlagenIdx) {
     const firma = aktuellesUnternehmen();
     const fallbackArtikel =
@@ -798,21 +887,39 @@
   }
 
   // ==========================================================================
-  // HILFSFUNKTIONEN
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   const alsArray = (v) => (Array.isArray(v) ? v : [v]);
 
+  /**
+   * Implements istZusammengesetzt.
+   *
+   * @param {any} t
+   * @returns {unknown}
+   */
   function istZusammengesetzt(t) {
     return t.typ === "zusammengesetzt";
   }
 
+  /**
+   * Implements istMitUst.
+   *
+   * @param {any} t
+   * @returns {unknown}
+   */
   function istMitUst(t) {
     return t.typ === "einfach_ust" || t.typ === "verkauf_ust" || istZusammengesetzt(t) && t.form !== "tilgung_teilzahlung";
   }
 
-  // Filter hängen nur von den statischen Vorlagen ab – einmal berechnen.
+  // Source-derived values; review when the underlying legal basis changes.
   const kontFilterCache = new WeakMap();
+  /**
+   * Implements kontFilterFuer.
+   *
+   * @param {any} t
+   * @returns {unknown}
+   */
   function kontFilterFuer(t) {
     let filter = kontFilterCache.get(t);
     if (filter) return filter;
@@ -823,6 +930,12 @@
     return filter;
   }
 
+  /**
+   * Implements generateRandomBetrag.
+   *
+   * @param {any} t
+   * @returns {unknown}
+   */
   function generateRandomBetrag(t) {
     const spanne = t.max - t.min;
     const schritt = spanne > 100000 ? 5000 : spanne > 20000 ? 1000 : spanne > 5000 ? 500 : spanne > 2000 ? 100 : 50;
@@ -831,6 +944,13 @@
     return minR + Math.floor(Math.random() * (steps + 1)) * schritt;
   }
 
+  /**
+   * Implements runde.
+   *
+   * @param {any} val
+   * @param {any} schritt
+   * @returns {unknown}
+   */
   function runde(val, schritt) {
     return Math.round(val / schritt) * schritt;
   }
@@ -840,6 +960,11 @@
   // ==========================================================================
 
   let alleKontenCache = null;
+  /**
+   * Implements alleVerwendetenKonten.
+   *
+   * @returns {unknown}
+   */
   function alleVerwendetenKonten() {
     if (!alleKontenCache) {
       const set = new Set();
@@ -849,6 +974,11 @@
     return alleKontenCache;
   }
 
+  /**
+   * Implements initializeKontoAuswahl.
+   *
+   * @returns {unknown}
+   */
   function initializeKontoAuswahl() {
     const grid = document.getElementById("kontoGridLB");
     if (!grid) return;
@@ -888,6 +1018,11 @@
     updateAuswahlInfo();
   }
 
+  /**
+   * Implements updateAuswahlInfo.
+   *
+   * @returns {unknown}
+   */
   function updateAuswahlInfo() {
     const info = document.getElementById("auswahlInfoLB");
     if (!info) return;
@@ -908,27 +1043,48 @@
     }
   }
 
+  /**
+   * Implements alleKontenAuswaehlen.
+   *
+   * @returns {unknown}
+   */
   function alleKontenAuswaehlen() {
     document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = true));
     updateAuswahlInfo();
   }
 
+  /**
+   * Implements alleKontenAbwaehlen.
+   *
+   * @returns {unknown}
+   */
   function alleKontenAbwaehlen() {
     document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = false));
     updateAuswahlInfo();
   }
 
+  /**
+   * Implements getAusgewaehlteKonten.
+   *
+   * @returns {unknown}
+   */
   function getAusgewaehlteKonten() {
     return Array.from(document.querySelectorAll('#kontoGridLB input[type="checkbox"]:checked')).map((cb) => cb.value);
   }
 
   // ==========================================================================
-  // GESCHÄFTSFALL GENERIEREN
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
+  /**
+   * Implements erstelleZufallsGeschaeftsfall.
+   *
+   * @param {any} ausgewaehlte
+   * @returns {unknown}
+   */
   function erstelleZufallsGeschaeftsfall(ausgewaehlte) {
-    // Kategorien, USt-Fälle und zusammengesetzte Buchungen sind immer
-    // möglich; die Auswahl unten über die Konten bestimmt den Geschäftsfall.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const ustSatzZeigen = true;
     const kontenAuswahl = new Set(ausgewaehlte || getAusgewaehlteKonten());
 
@@ -949,8 +1105,8 @@
 
     const vorlagenIdx = Math.floor(Math.random() * t.vorlagen.length);
     const { artikel, einheit, lieferantId } = artikelFuerTyp(t, vorlagenIdx);
-    // Ist in der YAML eine stammlieferant-Id hinterlegt, wird ausschließlich
-    // das Unternehmen mit dieser Id verwendet – niemals ein Zufallslieferant.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const lieferant = lieferantId
       ? lieferantNachId(lieferantId) ||
         alsFallback(lieferantFallback[t.branchenKat] || lieferantFallback.alle)
@@ -1008,7 +1164,7 @@
     return {
       text,
       typ: t,
-      // Reine YAML-Namen für die Beleg-Selects (mit Rechtsform nur im Text).
+      // Source-derived values; review when the underlying legal basis changes.
       schuldner: schuldner.name,
       lieferant: lieferant.name,
       artikel,
@@ -1024,21 +1180,47 @@
   }
 
   // ==========================================================================
-  // BUCHUNGSSÄTZE (HTML-Tabelle)
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
+  /**
+   * Implements td.
+   *
+   * @param {any} content
+   * @param {any} align
+   * @param {any} minW
+   * @returns {unknown}
+   */
   function td(content, align = "left", minW = 150) {
     return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
   }
 
+  /**
+   * Implements tdCenter.
+   *
+   * @param {any} content
+   * @returns {unknown}
+   */
   function tdCenter(content) {
     return `<td style="text-align:center;width:90px;white-space:nowrap;min-width:50px" tabindex="1">${content}</td>`;
   }
 
+  /**
+   * Implements tableWrap.
+   *
+   * @param {any} rows
+   * @returns {unknown}
+   */
   function tableWrap(rows) {
     return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:620px;margin:0 0 6px"><tbody>${rows}</tbody></table><br>`;
   }
 
+  /**
+   * Implements buchungssatzHtml.
+   *
+   * @param {any} gf
+   * @returns {unknown}
+   */
   function buchungssatzHtml(gf) {
     const t = gf.typ;
     const g = (v) => formatCurrency(v);
@@ -1063,7 +1245,7 @@
       );
     }
 
-    // Zusammengesetzte Buchungssätze
+    // Source-derived values; review when the underlying legal basis changes.
     if (t.form === "kauf_teilzahlung") {
       return tableWrap(
         `<tr>${td(k(t.soll))}${td(g(gf.nettoBetrag), "right")}${tdCenter("")}${td("")}${td("", "right")}</tr>` +
@@ -1092,7 +1274,13 @@
     );
   }
 
-  // Klartext-Version für den KI-Prompt
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements buchungssatzText.
+   *
+   * @param {any} gf
+   * @returns {unknown}
+   */
   function buchungssatzText(gf) {
     const t = gf.typ;
     const g = (v) => formatCurrency(v);
@@ -1106,9 +1294,14 @@
   }
 
   // ==========================================================================
-  // BELEGE – URL-Parameter gemäß js/beleg_url_parameter.js
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
+  /**
+   * Implements datumsTeileHeute.
+   *
+   * @returns {unknown}
+   */
   function datumsTeileHeute() {
     const jetzt = new Date();
     return {
@@ -1118,6 +1311,14 @@
     };
   }
 
+  /**
+   * Implements belegUrl.
+   *
+   * @param {any} gf
+   * @param {any} datums
+   * @param {any} eigenes
+   * @returns {unknown}
+   */
   function belegUrl(gf, datums, eigenes) {
     const t = gf.typ;
     if (!t.belegtyp) return null;
@@ -1152,7 +1353,7 @@
       p.set("skonto", "2");
       p.set("skontofrist", "20");
     } else if (t.belegtyp === "kassenbon") {
-      // URL_PARAM_CONFIG: empfänger = "iceer" → datenKassenbon
+      // Source-derived values; review when the underlying legal basis changes.
       p.set("iceer", gf.lieferant);
       if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
       p.set("bezeichnung", gf.artikel);
@@ -1175,6 +1376,15 @@
     return `belege.html?${p.toString()}`;
   }
 
+  /**
+   * Implements belegButtonHtml.
+   *
+   * @param {any} nummer
+   * @param {any} gf
+   * @param {any} datums
+   * @param {any} eigenes
+   * @returns {unknown}
+   */
   function belegButtonHtml(nummer, gf, datums, eigenes) {
     const url = belegUrl(gf, datums, eigenes);
     if (!url) {
@@ -1186,9 +1396,15 @@
   }
 
   // ==========================================================================
-  // AUSGABE
+  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
+  /**
+   * Implements setzeContainer.
+   *
+   * @param {any} html
+   * @returns {unknown}
+   */
   function setzeContainer(html) {
     const container = document.getElementById("ContainerLB");
     if (!container) return;
@@ -1203,6 +1419,11 @@
     container.innerHTML = html;
   }
 
+  /**
+   * Implements zeigeAufgaben.
+   *
+   * @returns {unknown}
+   */
   function zeigeAufgaben() {
     // Nur ganze Zahlen im erlaubten Dropdown-Bereich akzeptieren.
     const roh = Number(document.getElementById("anzahlDropdownLB")?.value);
@@ -1257,6 +1478,11 @@
   // KI-ASSISTENT
   // ==========================================================================
 
+  /**
+   * Implements kontenListeFuerPrompt.
+   *
+   * @returns {unknown}
+   */
   function kontenListeFuerPrompt() {
     return alleVerwendetenKonten()
       .map((nr) => {
@@ -1300,6 +1526,11 @@ Am Ende: Wenn der Schüler selbst auf die Lösung gekommen ist, bestätige sie u
 Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben?" – dann wähle einen neuen aus der Liste.
 `;
 
+  /**
+   * Implements erstelleKiPromptText.
+   *
+   * @returns {unknown}
+   */
   function erstelleKiPromptText() {
     const aufgaben = letzteGeschaeftsfaelle.length
       ? letzteGeschaeftsfaelle
@@ -1309,6 +1540,12 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     return KI_PROMPT.replace("###KONTENPLAN###", kontenListeFuerPrompt()).replace("###AUFGABEN###", aufgaben);
   }
 
+  /**
+   * Implements kopiereMitTextarea.
+   *
+   * @param {any} text
+   * @returns {unknown}
+   */
   function kopiereMitTextarea(text) {
     try {
       const area = document.createElement("textarea");
@@ -1325,6 +1562,11 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     }
   }
 
+  /**
+   * Implements kopiereKiPrompt.
+   *
+   * @returns {unknown}
+   */
   function kopiereKiPrompt() {
     const text = erstelleKiPromptText();
 
@@ -1346,7 +1588,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       }
     };
 
-    // navigator.clipboard fehlt z. B. in unsicheren Kontexten → Fallback.
+    // Source-derived values; review when the underlying legal basis changes.
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       navigator.clipboard.writeText(text).then(erfolg).catch(() => {
         if (!kopiereMitTextarea(text)) fehler();
@@ -1358,6 +1600,11 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     else erfolg();
   }
 
+  /**
+   * Implements toggleKiPromptVorschau.
+   *
+   * @returns {unknown}
+   */
   function toggleKiPromptVorschau() {
     const vorschau = document.getElementById("kiPromptVorschau");
     const btn = document.getElementById("kiPromptToggleBtn");
@@ -1376,6 +1623,11 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
   // INITIALISIERUNG
   // ==========================================================================
 
+  /**
+   * Implements fillCompanyDropdowns.
+   *
+   * @returns {unknown}
+   */
   function fillCompanyDropdowns() {
     const select = document.getElementById("laufendKundeLB");
     if (!select || !alleUnternehmen().length) return;
@@ -1400,6 +1652,11 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
+  /**
+   * Implements autoSelectMyCompany.
+   *
+   * @returns {unknown}
+   */
   function autoSelectMyCompany() {
     let name = null;
     try {
@@ -1416,11 +1673,21 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
+  /**
+   * Implements initUstAnzeige.
+   *
+   * @returns {unknown}
+   */
   function initUstAnzeige() {
     const anzeige = document.getElementById("ustSatzAnzeigeLB");
     if (anzeige) anzeige.textContent = `${UST_SATZ} %`;
   }
 
+  /**
+   * Implements init.
+   *
+   * @returns {unknown}
+   */
   function init() {
     initializeKontoAuswahl();
     initUstAnzeige();
@@ -1452,7 +1719,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     }
   }
 
-  // Für data-on-click (utils.js dispatchDataOn nutzt window[fn])
+  // Source-derived values; review when the underlying legal basis changes.
   window.lb8LaufendZeigeAufgaben = zeigeAufgaben;
   window.lb8LaufendAlleKontenAuswaehlen = alleKontenAuswaehlen;
   window.lb8LaufendAlleKontenAbwaehlen = alleKontenAbwaehlen;

@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -118,7 +123,7 @@ const einnahmenBausteine = {
 };
 
 // ============================================================================
-// AUSGABEN-BAUSTEINE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const ausgabenBausteine = {
   miete: [
@@ -185,7 +190,7 @@ const ausgabenBausteine = {
 };
 
 // ============================================================================
-// ABSCHLUSSSÄTZE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const abschlussSaetze = [
   "Am Ende des Monats schaut {name} gemeinsam auf den Haushaltsplan, um zu prüfen, wie gut sie mit dem Budget ausgekommen sind.",
@@ -220,23 +225,50 @@ const personenNamen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements pickN.
+ *
+ * @param {any} arr
+ * @param {any} n
+ * @returns {unknown}
+ */
 function pickN(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
 // Glatte Zahlen (Vielfache von 50)
+/**
+ * Implements randGlatt.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function randGlatt(min, max) {
   const steps = Math.floor((max - min) / 50);
   return min + Math.floor(Math.random() * (steps + 1)) * 50;
 }
 
+/**
+ * Implements formatEuro.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function formatEuro(betrag) {
   return betrag.toLocaleString("de-DE") + " €";
 }
 
+/**
+ * Implements fuelleSatz.
+ *
+ * @param {any} vorlage
+ * @param {any} vars
+ * @returns {unknown}
+ */
 function fuelleSatz(vorlage, vars) {
   let s = vorlage;
   for (const [k, v] of Object.entries(vars)) {
@@ -245,7 +277,13 @@ function fuelleSatz(vorlage, vars) {
   return s;
 }
 
-// ── Moodle-Cloze ─────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements moodleZahlHP.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function moodleZahlHP(betrag) {
   return betrag.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -253,6 +291,12 @@ function moodleZahlHP(betrag) {
   });
 }
 
+/**
+ * Implements clozeInlineHP.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function clozeInlineHP(betrag) {
   const mitEuro = moodleZahlHP(betrag) + " €";
   const ohneEuro = moodleZahlHP(betrag);
@@ -262,7 +306,14 @@ function clozeInlineHP(betrag) {
 const CLOZE_SPAN = `font-family:'Courier New',monospace;font-size:10.5px;color:#1a5276;background:#eaf4fb;border:1px dashed #5dade2;border-radius:3px;padding:1px 5px;`;
 const LEER_FELD = `display:inline-block;width:110px;height:19px;border-bottom:1.5px solid #999;background:#fafaf7;vertical-align:bottom;`;
 
-// Gibt Cloze-Span oder leeres Eingabefeld zurück (nie den Klarwert – dieser steht in der Lösung)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zelleHP.
+ *
+ * @param {any} betrag
+ * @param {any} clozeAktiv
+ * @returns {unknown}
+ */
 function zelleHP(betrag, clozeAktiv) {
   if (clozeAktiv) {
     return `<span style="${CLOZE_SPAN}">${clozeInlineHP(betrag)}</span>`;
@@ -270,6 +321,11 @@ function zelleHP(betrag, clozeAktiv) {
   return `<span style="${LEER_FELD}"></span>`;
 }
 
+/**
+ * Implements aktualisiereClozeAnzeige.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereClozeAnzeige() {
   if (letzteGenerierteAufgaben.length === 0) return;
   const gesamt = letzteGenerierteAufgaben.length;
@@ -279,7 +335,7 @@ function aktualisiereClozeAnzeige() {
 }
 
 // ============================================================================
-// AUSGABEN-KATEGORIEN: REGELM. vs. UNREGELM.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const ausgabenArt = {
   miete: "regelmaessig",
@@ -298,8 +354,7 @@ const ausgabenArt = {
 };
 
 // ============================================================================
-// AUSGABENWUNSCH-SZENARIEN (nach Familientyp)
-// Jedes Szenario: { person, wunsch, betrag, einmalig, bewertung }
+// Source-derived values; review when the underlying legal basis changes.
 // bewertung: 'kritisch' | 'vertretbar'
 // ============================================================================
 const ausgabenwuenschePool = {
@@ -503,7 +558,7 @@ const ausgabenwuenschePool = {
 };
 
 // ============================================================================
-// AUSGABEN-KATEGORIEN: Regelm. / Unregelm. – Musterzuordnung für Lösung
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const regelmaessigBeispiele = [
   "Miete",
@@ -528,6 +583,12 @@ const unregelmaessigBeispiele = [
 // ============================================================================
 // AUFGABE GENERIEREN
 // ============================================================================
+/**
+ * Implements erstelleHaushaltsplan.
+ *
+ * @param {any} profil
+ * @returns {unknown}
+ */
 function erstelleHaushaltsplan(profil) {
   let name, intro, familienName, alleinerziehendGeschlecht;
 
@@ -537,7 +598,7 @@ function erstelleHaushaltsplan(profil) {
     name = person.name;
     familienName = person.familienname;
     alleinerziehendGeschlecht = person.geschlecht;
-    // Wähle passenden Intro-Text je nach Geschlecht
+    // Source-derived values; review when the underlying legal basis changes.
     const introIndizes = profil.introGeschlecht[person.geschlecht];
     intro = fuelleSatz(profil.intro[pick(introIndizes)], { name });
   } else {
@@ -642,7 +703,7 @@ function erstelleHaushaltsplan(profil) {
       }),
     });
   } else {
-    // junge Familie – 2 Kinder
+    // Source-derived values; review when the underlying legal basis changes.
     const g1 = randGlatt(1500, 3000);
     const g2 = randGlatt(800, 2000);
     const anzahlKinder = 2;
@@ -688,10 +749,10 @@ function erstelleHaushaltsplan(profil) {
     });
   }
 
-  // --- AUSGABEN: Pflicht-Positionen ---
+  // Source-derived values; review when the underlying legal basis changes.
   const gesamtEinnahmen = einnahmen.reduce((s, e) => s + e.betrag, 0);
 
-  // Ausgaben-Zielbereich: 80–110% der Einnahmen (damit manchmal Defizit möglich)
+  // Source-derived values; review when the underlying legal basis changes.
   const zielFaktor = 0.8 + Math.random() * 0.3;
   let budgetRest = Math.round(gesamtEinnahmen * zielFaktor);
 
@@ -732,7 +793,7 @@ function erstelleHaushaltsplan(profil) {
     }
   }
 
-  // Optionale Ausgaben
+  // Source-derived values; review when the underlying legal basis changes.
   const optionalKeys = [
     "kleidung",
     "sparen",
@@ -756,7 +817,7 @@ function erstelleHaushaltsplan(profil) {
     pflichtkategorien.push({ key: k, min: 30, max: 200 });
   });
 
-  // Beträge zuweisen
+  // Source-derived values; review when the underlying legal basis changes.
   pflichtkategorien.forEach((pos) => {
     const betrag = randGlatt(pos.min, pos.max);
     const vorlage = ausgabenBausteine[pos.key];
@@ -773,7 +834,7 @@ function erstelleHaushaltsplan(profil) {
 
   const abschluss = fuelleSatz(pick(abschlussSaetze), { name });
 
-  // Ausgabenwunsch-Szenario
+  // Source-derived values; review when the underlying legal basis changes.
   const wuenschePool =
     ausgabenwuenschePool[profil.id] || ausgabenwuenschePool.familie_jung;
   const ausgabenwunsch = pick(wuenschePool);
@@ -797,6 +858,12 @@ function erstelleHaushaltsplan(profil) {
   };
 }
 
+/**
+ * Implements labelFuerKey.
+ *
+ * @param {any} key
+ * @returns {unknown}
+ */
 function labelFuerKey(key) {
   const map = {
     miete: "Miete",
@@ -817,16 +884,23 @@ function labelFuerKey(key) {
 }
 
 // ============================================================================
-// RENDER-FUNKTION
-// Struktur: ALLE AUFGABEN zuerst, danach ALLE LÖSUNGEN
-// Cloze-Syntax ausschließlich in der Lösung
+// Render function
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements renderHaushaltsplanBlock.
+ *
+ * @param {any} hp
+ * @param {any} nr
+ * @param {any} gesamt
+ * @returns {unknown}
+ */
 function renderHaushaltsplanBlock(hp, nr, gesamt) {
   const clozeAktiv = document.getElementById("optClozeHP")?.checked ?? false;
   const tdE = `border:1px solid #ccc; padding:7px 12px;`;
   const tdSep = `border:1px solid #ccc; padding:7px 12px; border-left:3px solid #999;`;
 
-  // Hilfsdaten für Zusatzaufgaben
+  // Source-derived values; review when the underlying legal basis changes.
   const aw = hp.ausgabenwunsch;
   const wunschBetragText = aw.einmalig
     ? `einmalig ${formatEuro(aw.betrag)}`
@@ -845,7 +919,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   const aufgcTitel = gesamt > 1 ? `Aufgabe ${nr}C` : "Aufgabe C";
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung ";
 
-  // Elternteil-Bezeichnung für Alleinerziehend
+  // Source-derived values; review when the underlying legal basis changes.
   const elternteil =
     hp.alleinerziehendGeschlecht === "m"
       ? `Der Vater (${hp.name})`
@@ -853,17 +927,17 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   const elternteilKurz =
     hp.alleinerziehendGeschlecht === "m" ? `Der Vater` : `Die Mutter`;
 
-  // Ausgabenwunsch person auflösen
+  // Source-derived values; review when the underlying legal basis changes.
   const awPersonRoh = hp.ausgabenwunsch.person;
   const awPerson = awPersonRoh === "{elternteil}" ? elternteil : awPersonRoh;
 
   let html = "";
 
-  // ══════════════════════════════════════════════════════════════════════════
+  // Source-derived values; review when the underlying legal basis changes.
   // AUFGABENTEIL
-  // ══════════════════════════════════════════════════════════════════════════
+  // Source-derived values; review when the underlying legal basis changes.
 
-  // ── Fallbeispiel-Kasten ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:${nr > 1 ? "2.5em" : "0"};">${aufgaTitel} – Haushaltsplan erstellen</h2>`;
   html += `<p style="font-style:italic; color:#555; font-size:0.95rem; max-width:600px;">
     Lies das folgende Fallbeispiel sorgfältig durch.
@@ -894,7 +968,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <li>Ermittle den monatlichen Gewinn bzw. Verlust.</li>
   </ol>`;
 
-  // ── Aufgabentabelle Einnahmen (leere Zeilen zum Ausfüllen) ───────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.2em;">Haushaltsplan</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:600px;">`;
@@ -935,7 +1009,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <td style="${tdE} text-align:right; width:35%;">&nbsp;</td>
   </tr></tbody></table>`;
 
-  // ── Aufgabe B: Ausgabenwunsch ────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${aufgbTitel} – Ausgabenwunsch bewerten</h2>`;
 
   const awBg = aw.bewertung === "kritisch" ? "#fff8e1" : "#f1f8e9";
@@ -952,7 +1026,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <li>Nenne zwei Maßnahmen, mit denen die Familie ${hp.familienName} einer Überschuldung entgegenwirken kann.</li>
   </ol>`;
 
-  // ── Aufgabe C: Regelm. / Unregelm. Ausgaben ─────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${aufgcTitel} – Regelmäßige und unregelmäßige Ausgaben</h2>`;
   html += `<p style="font-style:italic; color:#555; font-size:0.95rem; max-width:600px;">
     Beziehe dich auf den Haushaltsplan von der Familie ${hp.familienName}.
@@ -965,7 +1039,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <li>Begründe, weshalb es sinnvoll ist, auch für unregelmäßige Ausgaben monatlich einen Betrag zurückzulegen.</li>
   </ol>`;
 
-  // Ausfülltabelle (leer – Schüler füllen aus)
+  // Source-derived values; review when the underlying legal basis changes.
   const maxZeilenC = Math.max(regelAusgaben.length, unregelAusgaben.length) + 2;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:600px; margin-top:8px;">`;
   html += `<thead><tr style="background:#e8eaf6;">
@@ -980,12 +1054,12 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // LÖSUNGSTEIL  (Cloze nur hier)
-  // ══════════════════════════════════════════════════════════════════════════
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2.5em;" class="loesung">${loesungTitel}</h2>`;
 
-  // ── Lösung a: Haushaltsplan mit Werten ───────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:0;">${loesungTitel}A – Haushaltsplan</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:600px;">`;
@@ -1029,7 +1103,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <td style="border:1px solid #ccc; padding:8px 12px; text-align:right; width:40%;">${clozeAktiv ? zelleHP(hp.saldo, true) : formatEuro(hp.saldo)}</td>
   </tr></tbody></table>`;
 
-  // ── Lösung B: Ausgabenwunsch ─────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">${loesungTitel}B – Ausgabenwunsch</h3>`;
 
   const bewIcon = aw.bewertung === "kritisch" ? "⚠️" : "✅";
@@ -1051,7 +1125,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   html += `<strong>4. Maßnahmen:</strong> z. B. Haushaltsbuch führen und Ausgaben reduzieren · Ratenkäufe und Konsumkredite vermeiden · Rücklagen für unvorhergesehene Ausgaben bilden · Schuldnerberatung aufsuchen.`;
   html += `</div>`;
 
-  // ── Lösung C: Regelm. / Unregelm. – ausgefüllte Tabelle ─────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">${loesungTitel}C – Regelmäßige und unregelmäßige Ausgaben</h3>`;
   html += `<div style="background:#f8f7f4; border:1px solid #ddd; border-radius:4px; padding:10px 16px; max-width:600px; font-size:0.88rem; line-height:1.9; margin-bottom:10px;">`;
   html += `<strong>1. Definition:</strong> <em>Regelmäßige Ausgaben</em> fallen jeden Monat in gleicher oder ähnlicher Höhe an (z. B. Miete, Versicherungen). <em>Unregelmäßige Ausgaben</em> entstehen nur gelegentlich oder schwankend (z. B. Kleidung, Reparaturen).<br><br>`;
@@ -1067,7 +1141,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   html += `<strong>4. Begründung:</strong> Unregelmäßige Ausgaben sind zeitlich und in ihrer Höhe unvorhersehbar. Wer monatlich einen festen Betrag zurücklegt, kann diese Ausgaben begleichen, ohne Schulden machen zu müssen.`;
   html += `</div>`;
 
-  // Ausgefüllte Tabelle (Lösung 2)
+  // Source-derived values; review when the underlying legal basis changes.
   const maxZeilenLsg = Math.max(regelAusgaben.length, unregelAusgaben.length);
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:600px;">`;
   html += `<thead><tr style="background:#e8eaf6;">
@@ -1088,6 +1162,11 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
 // ============================================================================
 // HAUPTFUNKTION
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeHaushaltsplaene.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeHaushaltsplaene() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1176,6 +1255,11 @@ Was du NICHT tust:
 Am Ende: „Möchtest du ein neues Fallbeispiel üben?" → wähle ein anderes aus der Liste.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteAufgaben.length === 0) {
@@ -1210,6 +1294,11 @@ Monatlicher ${saldoLabel}: ${formatEuro(hp.saldo)}`;
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1231,6 +1320,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

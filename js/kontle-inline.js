@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 "use strict";
 let wordList = [
     "0500",
@@ -82,9 +87,21 @@ let wordList = [
   secret = wordList[randomIndex],
   currentAttempt = "",
   history = [];
+/**
+ * Implements handleKeyDown.
+ *
+ * @param {any} e
+ * @returns {unknown}
+ */
 function handleKeyDown(e) {
   !e.ctrlKey && !e.metaKey && !e.altKey && handleKey(e.key);
 }
+/**
+ * Implements handleKey.
+ *
+ * @param {any} e
+ * @returns {unknown}
+ */
 function handleKey(e) {
   if (6 === history.length || isAnimating) return;
   let t = e.toLowerCase();
@@ -109,6 +126,11 @@ function handleKey(e) {
   updateGrid();
 }
 let isAnimating = !1;
+/**
+ * Implements pauseInput.
+ *
+ * @returns {unknown}
+ */
 function pauseInput() {
   if (isAnimating) throw Error("should never happen");
   ((isAnimating = !0),
@@ -116,6 +138,11 @@ function pauseInput() {
       isAnimating = !1;
     }, 2e3));
 }
+/**
+ * Implements buildGrid.
+ *
+ * @returns {unknown}
+ */
 function buildGrid() {
   for (let e = 0; e < 6; e++) {
     let t = document.createElement("div");
@@ -138,6 +165,11 @@ function buildGrid() {
     grid.appendChild(t);
   }
 }
+/**
+ * Implements updateGrid.
+ *
+ * @returns {unknown}
+ */
 function updateGrid() {
   for (let e = 0; e < 6; e++) {
     let t = grid.children[e];
@@ -148,6 +180,14 @@ function updateGrid() {
         : drawAttempt(t, "", !1);
   }
 }
+/**
+ * Implements drawAttempt.
+ *
+ * @param {any} e
+ * @param {any} t
+ * @param {any} n
+ * @returns {unknown}
+ */
 function drawAttempt(e, t, n) {
   for (let r = 0; r < 4; r++) {
     let o = e.children[r],
@@ -173,6 +213,13 @@ let BLACK = "#ffffff",
   LIGHTGREY = "#d3d6da",
   GREEN = "#6aaa64",
   YELLOW = "#c9b458";
+/**
+ * Implements getBgColor.
+ *
+ * @param {any} e
+ * @param {any} t
+ * @returns {unknown}
+ */
 function getBgColor(e, t) {
   let n = secret[t],
     r = e[t];
@@ -182,12 +229,24 @@ function getBgColor(e, t) {
       ? GREEN
       : YELLOW;
 }
+/**
+ * Implements buildKeyboard.
+ *
+ * @returns {unknown}
+ */
 function buildKeyboard() {
   (buildKeyboardRow("789", !1),
     buildKeyboardRow("456", !1),
     buildKeyboardRow("123", !1),
     buildKeyboardRow("0", !0));
 }
+/**
+ * Implements buildKeyboardRow.
+ *
+ * @param {any} e
+ * @param {any} t
+ * @returns {unknown}
+ */
 function buildKeyboardRow(e, t) {
   let n = document.createElement("div");
   if (((n.className = "keys"), t)) {
@@ -223,6 +282,13 @@ function buildKeyboardRow(e, t) {
   }
   keyboard.appendChild(n);
 }
+/**
+ * Implements getBetterColor.
+ *
+ * @param {any} e
+ * @param {any} t
+ * @returns {unknown}
+ */
 function getBetterColor(e, t) {
   return e === GREEN || t === GREEN
     ? GREEN
@@ -230,6 +296,11 @@ function getBetterColor(e, t) {
       ? YELLOW
       : GREY;
 }
+/**
+ * Implements updateKeyboard.
+ *
+ * @returns {unknown}
+ */
 function updateKeyboard() {
   let e = new Map();
   for (let t of history)
@@ -242,6 +313,12 @@ function updateKeyboard() {
   for (let [$, i] of keyboardButtons)
     ((i.style.backgroundColor = e.get($)), (i.style.borderColor = e.get($)));
 }
+/**
+ * Implements animatePress.
+ *
+ * @param {any} e
+ * @returns {unknown}
+ */
 function animatePress(e) {
   let t = history.length,
     n = grid.children[t].children[e];
@@ -249,12 +326,23 @@ function animatePress(e) {
     (n.style.animationDuration = "100ms"),
     (n.style.animationTimingFunction = "ease-out"));
 }
+/**
+ * Implements clearAnimation.
+ *
+ * @param {any} e
+ * @returns {unknown}
+ */
 function clearAnimation(e) {
   ((e.style.animationName = ""),
     (e.style.animationDuration = ""),
     (e.style.animationTimingFunction = ""));
 }
 // Eigene Konfetti-Animation ohne externe Bibliothek (canvas-confetti)
+/**
+ * Implements showConfetti.
+ *
+ * @returns {unknown}
+ */
 function showConfetti() {
   const colors = [
     "#2c5f2d",
@@ -296,7 +384,7 @@ function showConfetti() {
     ].join(";");
     container.appendChild(piece);
   }
-  // CSS-Keyframes einmalig einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   if (!document.getElementById("kontle-confetti-style")) {
     const style = document.createElement("style");
     style.id = "kontle-confetti-style";
@@ -308,21 +396,25 @@ function showConfetti() {
     ].join("\n");
     document.head.appendChild(style);
   }
-  // Aufräumen nach Animation
+  // Source-derived values; review when the underlying legal basis changes.
   setTimeout(() => {
     container.remove();
   }, 4500);
 }
 
-// Export-Funktion (überschreibt export-buttons.js exportHTML): Erzeugt eine
-// eigenständige HTML-Datei (All-in-One) mit CSS + JS inline.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements exportHTML.
+ *
+ * @returns {unknown}
+ */
 async function exportHTML() {
   try {
     // CSS aus dem <style>-Block extrahieren
     const styleEl = document.querySelector("style");
     const css = styleEl ? styleEl.textContent : "";
 
-    // JS-Code laden
+    // Source-derived values; review when the underlying legal basis changes.
     let jsCode = "";
     try {
       const resp = await fetch("js/kontle-inline.js");
@@ -331,8 +423,8 @@ async function exportHTML() {
       jsCode = "/* JS konnte nicht geladen werden */";
     }
 
-    // Vollständiges HTML-Dokument zusammenbauen
-    // </script> im JS-Code escapen, damit der exportierte HTML-Parser
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     // das eingebettete Script nicht vorzeitig beendet.
     const safeJs = jsCode.replace(/<\/script>/gi, "<\\/script>");
     const scriptClose = "<" + "/script>";
@@ -377,10 +469,17 @@ ${safeJs}
   }
 }
 
-// Standard-Export-Funktion überschreiben (export-buttons.js lädt vorher)
+// Source-derived values; review when the underlying legal basis changes.
 window.exportHTML = exportHTML;
 
-// Prominente Anzeige einer Hinweis-Nachricht (ersetzt alert)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zeigeKontleHinweis.
+ *
+ * @param {any} text
+ * @param {any} typ
+ * @returns {unknown}
+ */
 function zeigeKontleHinweis(text, typ) {
   const overlay = document.createElement("div");
   overlay.style.cssText =
@@ -413,7 +512,13 @@ function zeigeKontleHinweis(text, typ) {
   }, 4000);
 }
 
-// Prominente Anzeige der Lösung (ersetzt alert(secret))
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zeigeAntwort.
+ *
+ * @param {any} secret
+ * @returns {unknown}
+ */
 function zeigeAntwort(secret) {
   const overlay = document.createElement("div");
   overlay.style.cssText =
@@ -436,6 +541,11 @@ function zeigeAntwort(secret) {
   };
 }
 
+/**
+ * Implements loadGame.
+ *
+ * @returns {unknown}
+ */
 function loadGame() {
   let e;
   try {

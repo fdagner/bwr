@@ -1,3 +1,22 @@
+/**
+ * @file Generates a random balance sheet (Bilanz 10) and fills the
+ * corresponding input/output fields on the page.
+ *
+ * Performs input validation for min/max ranges, generates a consistent
+ * set of liquidity and coverage metrics and derived balance sheet values,
+ * then writes results into DOM elements.
+ *
+ * Depends on: DOM APIs, `zeigeModal()` for validation feedback.
+ * Used by: pages that include Bilanz 10 UI (e.g. `lb10-4-*` pages).
+ */
+
+/**
+ * Validates that a `prefix-min` value is not greater than `prefix-max`.
+ * Adds/removes the CSS class `error` on the involved inputs.
+ *
+ * @param {string} prefix Input field prefix (e.g. `barLiq`).
+ * @returns {boolean} `true` when the range is valid; otherwise `false`.
+ */
 function validateRange(prefix) {
   const minInput = document.getElementById(prefix + "-min");
   const maxInput = document.getElementById(prefix + "-max");
@@ -16,6 +35,11 @@ function validateRange(prefix) {
   }
 }
 
+/**
+ * Validates all range groups used by the Bilanz 10 generator.
+ *
+ * @returns {boolean} `true` when all configured ranges are valid.
+ */
 function validateAllRanges() {
   const valid1 = validateRange("barLiq");
   const valid2 = validateRange("einzugsLiq");
@@ -25,8 +49,17 @@ function validateAllRanges() {
   return valid1 && valid2 && valid3 && valid4;
 }
 
+/**
+ * Generates a coherent random Bilanz 10 data set and renders it into the
+ * page.
+ *
+ * Validation is performed first; when no valid combination can be found
+ * after a bounded number of attempts, a fallback calculation is used.
+ *
+ * @returns {void}
+ */
 function generateRandomBilanz10() {
-  // Validierung durchführen
+  // Perform input validation.
   if (!validateAllRanges()) {
     zeigeModal(
       "Fehler: Der Minimalwert darf nicht höher als der Maximalwert sein!",
@@ -34,7 +67,7 @@ function generateRandomBilanz10() {
     return;
   }
 
-  // Kennzahlen-Bereiche aus Eingabefeldern holen
+  // Read metric ranges from input fields.
   const barLiqMin =
     parseFloat(document.getElementById("barLiq-min").value) || 20;
   const barLiqMax =
@@ -71,11 +104,25 @@ function generateRandomBilanz10() {
     KFK: { min: 150000, max: 250000 },
   };
 
+  /**
+   * Generates a random number rounded to 5,000 steps within the given
+   * bounds.
+   *
+   * @param {number} min Lower bound.
+   * @param {number} max Upper bound.
+   * @returns {number} Random rounded value.
+   */
   function randRange(min, max) {
     let val = Math.random() * (max - min) + min;
     return Math.round(val / 5000) * 5000;
   }
 
+  /**
+   * Formats a numeric value as a German EUR currency string.
+   *
+   * @param {number} val Amount.
+   * @returns {string} Formatted currency.
+   */
   function formatEuro(val) {
     return val.toLocaleString("de-DE", {
       style: "currency",
@@ -85,12 +132,19 @@ function generateRandomBilanz10() {
     });
   }
 
+  /**
+   * Writes a formatted EUR value into the given element's `textContent`.
+   *
+   * @param {string} id DOM id of the element to update.
+   * @param {number} value Amount to format and display.
+   * @returns {void}
+   */
   function set(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = formatEuro(value);
   }
 
-  // Mehrere Versuche, um gültige Werte zu finden
+  // Try multiple times to find a valid combination.
   let attempts = 0;
   let maxAttempts = 100;
   let av, kfk, flus, ford, ek, lfk, fremd, aktiva, uv, vorr;
@@ -99,7 +153,7 @@ function generateRandomBilanz10() {
   do {
     attempts++;
 
-    // Zufällige Kennzahlen generieren
+    // Generate random metric values.
     barLiq =
       Math.random() *
         (kennzahlenRanges.barLiq.max - kennzahlenRanges.barLiq.min) +
@@ -117,11 +171,11 @@ function generateRandomBilanz10() {
         (kennzahlenRanges.deckung2.max - kennzahlenRanges.deckung2.min) +
       kennzahlenRanges.deckung2.min;
 
-    // Ankerwerte
+    // Anchor values.
     av = randRange(sizeRanges.AV.min, sizeRanges.AV.max);
     kfk = randRange(sizeRanges.KFK.min, sizeRanges.KFK.max);
 
-    // Aus Kennzahlen berechnen
+    // Derive balance-sheet values from metrics.
     flus = Math.max(25000, Math.round((barLiq * kfk) / 100 / 5000) * 5000);
     ford = Math.max(
       25000,
@@ -138,7 +192,7 @@ function generateRandomBilanz10() {
     uv = aktiva - av;
     vorr = uv - ford - flus;
 
-    // Prüfen ob alle Werte positiv und größer als Minimum sind
+    // Check that all values are positive and above the minimum.
     if (
       vorr >= 50000 &&
       av > 0 &&
@@ -149,13 +203,13 @@ function generateRandomBilanz10() {
       lfk > 0
     ) {
       vorr = Math.round(vorr / 5000) * 5000;
-      break; // Gültige Kombination gefunden
+      break; // Valid combination found.
     }
   } while (attempts < maxAttempts);
 
-  // Fallback falls keine gültige Kombination gefunden wurde
+  // Fallback if no valid combination was found.
   if (attempts >= maxAttempts || vorr < 50000) {
-    // Neu berechnen mit angepassten Werten
+    // Recalculate with adjusted values.
     av = randRange(sizeRanges.AV.min, sizeRanges.AV.max);
     kfk = randRange(sizeRanges.KFK.min, sizeRanges.KFK.max);
 
@@ -188,16 +242,16 @@ function generateRandomBilanz10() {
       Math.round(((deckung2 * av) / 100 - ek) / 5000) * 5000,
     );
 
-    // Vorräte künstlich auf Mindestwert setzen
+    // Set inventories artificially to a minimum.
     vorr = randRange(150000, 300000);
 
-    // UV und Bilanzsumme rückwärts berechnen
+    // Recompute UV and balance sheet total backwards.
     uv = vorr + ford + flus;
     aktiva = av + uv;
     fremd = lfk + kfk;
     ek = aktiva - fremd;
 
-    // Kennzahlen neu berechnen (werden leicht abweichen)
+    // Recompute metrics (may slightly deviate).
     barLiq = (flus / kfk) * 100;
     einzugsLiq = ((flus + ford) / kfk) * 100;
     deckung1 = (ek / av) * 100;
@@ -239,10 +293,16 @@ function generateRandomBilanz10() {
     deckung2.toFixed(1) + " %";
 }
 
+/**
+ * Convenience wrapper used by the page: triggers Bilanz 10 generation.
+ *
+ * @returns {void}
+ */
 function generateBilanzUndKennzahlen() {
   generateRandomBilanz10();
 }
 
+// Auto-generate when the DOM is ready.
 document.addEventListener("DOMContentLoaded", function () {
   generateBilanzUndKennzahlen();
 });

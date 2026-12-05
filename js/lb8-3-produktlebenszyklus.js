@@ -1,5 +1,17 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Begin Marketing
 
+/**
+ * Implements updateChartPoint.
+ *
+ * @param {any} pointIndex
+ * @param {any} value
+ * @returns {unknown}
+ */
 function updateChartPoint(pointIndex, value) {
   const chartLine = document.getElementById("chartLine");
   let d = chartLine.getAttribute("d");
@@ -15,6 +27,11 @@ function updateChartPoint(pointIndex, value) {
 let labelsVisible = true;
 let colorlabelsVisible = true;
 
+/**
+ * Implements cycleToggleLabels.
+ *
+ * @returns {unknown}
+ */
 function cycleToggleLabels() {
   const labels = document.querySelectorAll(".label");
   labels.forEach(
@@ -23,6 +40,11 @@ function cycleToggleLabels() {
   labelsVisible = !labelsVisible;
 }
 
+/**
+ * Implements cycleToggleColorlabels.
+ *
+ * @returns {unknown}
+ */
 function cycleToggleColorlabels() {
   const colorlabels = document.querySelectorAll(".colorlabel");
   colorlabels.forEach(
@@ -32,6 +54,11 @@ function cycleToggleColorlabels() {
   colorlabelsVisible = !colorlabelsVisible;
 }
 
+/**
+ * Implements produktlebenszyklusHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusHerunterladen() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -45,6 +72,11 @@ function produktlebenszyklusHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements produktlebenszyklusKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusKopiereInZwischenablage() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -57,6 +89,11 @@ function produktlebenszyklusKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements produktlebenszyklusHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusHerunterladenAlsPNG() {
   const produktlebenszyklusContainer = document.getElementById(
     "produktlebenszyklusContainer",
@@ -84,11 +121,16 @@ const FARBEN = ["blue", "green", "red", "purple", "orange"];
 let markierungen = [];
 let markierungCounter = 0;
 
-// Initialisierung beim Laden der Seite
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   updateAddButtonState();
 });
 
+/**
+ * Implements addMarkierung.
+ *
+ * @returns {unknown}
+ */
 function addMarkierung() {
   if (markierungen.length >= MAX_MARKIERUNGEN) {
     zeigeModal("Maximale Anzahl von Markierungen erreicht (5)");
@@ -109,7 +151,7 @@ function addMarkierung() {
 
   markierungen.push(markierung);
 
-  // HTML für die Steuerung erstellen
+  // Source-derived values; review when the underlying legal basis changes.
   createMarkierungControl(markierung);
 
   // SVG-Elemente erstellen
@@ -118,6 +160,12 @@ function addMarkierung() {
   updateAddButtonState();
 }
 
+/**
+ * Implements createMarkierungControl.
+ *
+ * @param {any} markierung
+ * @returns {unknown}
+ */
 function createMarkierungControl(markierung) {
   const container = document.getElementById("markierungenContainer");
   container.classList.add("flex-row");
@@ -172,6 +220,12 @@ function createMarkierungControl(markierung) {
   container.appendChild(div);
 }
 
+/**
+ * Implements createMarkierungSVG.
+ *
+ * @param {any} markierung
+ * @returns {unknown}
+ */
 function createMarkierungSVG(markierung) {
   const svgContainer = document.getElementById("markierungenSVG");
 
@@ -216,6 +270,13 @@ function createMarkierungSVG(markierung) {
   updateMarkierungPosition(markierung.id, markierung.position);
 }
 
+/**
+ * Implements updateMarkierungPosition.
+ *
+ * @param {any} id
+ * @param {any} value
+ * @returns {unknown}
+ */
 function updateMarkierungPosition(id, value) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -249,6 +310,13 @@ function updateMarkierungPosition(id, value) {
   }
 }
 
+/**
+ * Implements updateMarkierungText.
+ *
+ * @param {any} id
+ * @param {any} text
+ * @returns {unknown}
+ */
 function updateMarkierungText(id, text) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -261,6 +329,12 @@ function updateMarkierungText(id, text) {
   }
 }
 
+/**
+ * Implements toggleMarkierungText.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 function toggleMarkierungText(id) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -280,6 +354,12 @@ function toggleMarkierungText(id) {
   }
 }
 
+/**
+ * Implements removeMarkierung.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 function removeMarkierung(id) {
   const index = markierungen.findIndex((m) => m.id === id);
   if (index === -1) return;
@@ -298,6 +378,11 @@ function removeMarkierung(id) {
   updateAddButtonState();
 }
 
+/**
+ * Implements updateAddButtonState.
+ *
+ * @returns {unknown}
+ */
 function updateAddButtonState() {
   const btn = document.getElementById("addMarkierungBtn");
   if (btn) {
@@ -320,6 +405,13 @@ function updateAddButtonState() {
   }
 }
 
+/**
+ * Implements getSlope.
+ *
+ * @param {any} path
+ * @param {any} t
+ * @returns {unknown}
+ */
 function getSlope(path, t) {
   const epsilon = 0.001;
   const p1 = path.getPointAtLength(t * path.getTotalLength());

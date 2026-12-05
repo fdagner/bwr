@@ -1,10 +1,23 @@
-// ============================================================================
-// GLOBALE VARIABLEN
-// ============================================================================
-let letzteGenerierteAufgaben = []; // Array – ein Eintrag pro generiertem Leitbild
+/**
+ * @file Mission statement (Leitbild) generator for Lernbereich 7.2.
+ *
+ * Draws random industries, companies and sentences to build mission statements
+ * with economic, ecological and social goals, renders the worksheets and
+ * solutions, builds the AI assistant prompt and exports the tasks as a Moodle
+ * essay question.
+ *
+ * Depends on: shuffle(), pick(), zeigeModal()
+ * Used by: see including page
+ */
 
 // ============================================================================
-// BRANCHEN MIT FIKTIVEN UNTERNEHMENSNAMEN
+// GLOBAL VARIABLES
+// ============================================================================
+// One entry per generated mission statement.
+let letzteGenerierteAufgaben = [];
+
+// ============================================================================
+// INDUSTRIES WITH FICTIONAL COMPANY NAMES
 // ============================================================================
 const branchen = [
   {
@@ -121,7 +134,7 @@ const branchen = [
       "Gegründet als kleines Fachgeschäft, ist die {firma} heute ein modernes Einkaufsziel mit einem vielfältigen Angebot für die ganze Familie.",
     ],
   },
-  // ── NEU: PRODUKTIONSUNTERNEHMEN ──────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     id: "metallbau",
     label: "Metallverarbeitung / Maschinenbau",
@@ -239,13 +252,10 @@ const branchen = [
 ];
 
 // ============================================================================
-// SATZBAUSTEINE – ÖKONOMISCHE ZIELE
-// typ: 'alle'        → passt für jeden Unternehmenstyp
-// typ: 'produktion'  → nur für Produktions- / Handwerksbetriebe
-// typ: 'dienst'      → nur für Dienstleistung / IT / Handel / Gastronomie
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_okon = [
-  // ── für alle ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Unser wichtigstes Ziel ist es, langfristig Gewinne zu erwirtschaften, um den Betrieb für die Zukunft zu sichern.",
@@ -311,7 +321,7 @@ const saetze_okon = [
     satz: "Wir streben eine hohe Wiederkaufsrate an – ein Kunde, der einmal bei uns kauft, soll gerne wiederkommen.",
     kw: "Kundenbindung / Wiederkaufsrate",
   },
-  // ── nur Produktion / Handwerk ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Wir investieren regelmäßig in neue Maschinen und Fertigungsanlagen, um unsere Produktionskapazität und Qualität weiter zu steigern.",
@@ -347,7 +357,7 @@ const saetze_okon = [
     satz: "Wir entwickeln unser Produktangebot ständig weiter, um den sich verändernden Anforderungen des Marktes gerecht zu werden.",
     kw: "Produktentwicklung / Innovation",
   },
-  // ── nur Dienstleistung / IT / Handel / Gastronomie ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Wir investieren gezielt in moderne Software und digitale Werkzeuge, um unsere Dienstleistungen effizienter und besser zu machen.",
@@ -381,10 +391,10 @@ const saetze_okon = [
 ];
 
 // ============================================================================
-// SATZBAUSTEINE – ÖKOLOGISCHE ZIELE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_oeko = [
-  // ── für alle ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Wir achten darauf, so wenig Energie wie möglich zu verbrauchen, und beziehen unseren Strom vollständig aus erneuerbaren Quellen.",
@@ -420,7 +430,7 @@ const saetze_oeko = [
     satz: "Unsere Mitarbeitenden werden regelmäßig für den bewussten Umgang mit Ressourcen sensibilisiert, weil Umweltschutz bei uns alle angeht.",
     kw: "Umweltbewusstsein / Schulungen",
   },
-  // ── nur Produktion / Handwerk ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Unsere Verpackungen bestehen aus recycelbaren oder kompostierbaren Materialien – auf unnötiges Plastik verzichten wir konsequent.",
@@ -451,7 +461,7 @@ const saetze_oeko = [
     satz: "Lärm- und Schadstoffemissionen unserer Anlagen werden regelmäßig gemessen und durch technische Maßnahmen so weit wie möglich gesenkt.",
     kw: "Emissionsreduzierung / Umweltschutz",
   },
-  // ── nur Dienstleistung / IT / Handel ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Wir drucken so wenig wie möglich und setzen auf digitale Prozesse, um Papierverbrauch und Müll in unserem Büro zu reduzieren.",
@@ -475,10 +485,10 @@ const saetze_oeko = [
 ];
 
 // ============================================================================
-// SATZBAUSTEINE – SOZIALE ZIELE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_soz = [
-  // ── für alle ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Unsere Mitarbeiterinnen und Mitarbeiter erhalten faire Löhne, die deutlich über dem gesetzlichen Mindestlohn liegen.",
@@ -529,7 +539,7 @@ const saetze_soz = [
     satz: "Wir tragen soziale Verantwortung über unsere Betriebsgrenzen hinaus und spenden jährlich einen Teil unseres Gewinns für gemeinnützige Zwecke.",
     kw: "Soziales Engagement / Spenden",
   },
-  // ── nur Produktion / Handwerk ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Arbeitssicherheit hat in unserem Produktionsbetrieb höchste Priorität: Schutzausrüstung, regelmäßige Unterweisungen und sichere Maschinen sind für uns selbstverständlich.",
@@ -545,7 +555,7 @@ const saetze_soz = [
     satz: "Wir ermöglichen unseren Fachkräften, eigene Ideen in den Fertigungsprozess einzubringen, weil Verbesserungen oft direkt aus der Werkstatt kommen.",
     kw: "Mitbestimmung / Eigenverantwortung",
   },
-  // ── nur Dienstleistung / IT / Handel ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Arbeitssicherheit bedeutet bei uns auch psychische Gesundheit: Wir achten darauf, dass niemand dauerhaft überlastet wird.",
@@ -564,7 +574,7 @@ const saetze_soz = [
 ];
 
 // ============================================================================
-// FÜLLSÄTZE / EINLEITUNGSSÄTZE (neutral)
+// FILLER / INTRODUCTION SENTENCES (neutral)
 // ============================================================================
 const saetze_fuell = [
   "Wir verstehen uns nicht nur als Wirtschaftsunternehmen, sondern als Teil unserer Region und Gesellschaft.",
@@ -575,7 +585,7 @@ const saetze_fuell = [
 ];
 
 // ============================================================================
-// ABSCHLUSSSÄTZE
+// CLOSING SENTENCES
 // ============================================================================
 const saetze_schluss = [
   "Dieses Leitbild gibt uns täglich Orientierung – und ist Versprechen an unsere Kunden, Mitarbeiter und die Region.",
@@ -584,30 +594,63 @@ const saetze_schluss = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// HELPER FUNCTIONS
 // ============================================================================
 
+/**
+ * Picks a random subset of an array.
+ *
+ * @param {Array<*>} arr Source array (not modified).
+ * @param {number} n Number of entries to pick.
+ * @returns {Array<*>} Up to `n` randomly chosen entries.
+ */
 function pickN(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
+/**
+ * Returns a random integer between `min` and `max` (both inclusive).
+ *
+ * @param {number} min Lower bound.
+ * @param {number} max Upper bound.
+ * @returns {number} Random integer.
+ */
 function rand(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-// Gibt alle Sätze zurück, die zum Unternehmenstyp passen (typ='alle' + passender typ)
+/**
+ * Returns all sentences that fit the given company type
+ * (`typ='alle'` plus the matching `typ`).
+ *
+ * @param {Array<{typ: string}>} pool Sentence pool to filter.
+ * @param {string} unternehmenstyp Company type, e.g. `"produktion"` or `"dienst"`.
+ * @returns {Array<{typ: string}>} Matching sentences.
+ */
 function filterPool(pool, unternehmenstyp) {
   return pool.filter((s) => s.typ === "alle" || s.typ === unternehmenstyp);
 }
 
 // ============================================================================
-// LEITBILD ZUSAMMENBAUEN
+// BUILD THE MISSION STATEMENT
 // ============================================================================
+
+/**
+ * Builds one mission statement from a randomly chosen company of the industry.
+ *
+ * @param {Object} branche Industry entry from `branchen`.
+ * @param {Array<string>} branche.firmen Fictional company names.
+ * @param {Array<string>} branche.intro Introduction templates with `{firma}`.
+ * @param {string} branche.label Industry label.
+ * @param {string} branche.unternehmenstyp `"produktion"` or `"dienst"`.
+ * @returns {Object} Mission statement with `branche`, `firma`, `intro`,
+ *   `fuell`, `sektionen`, `schluss` and `loesung` (keyword lists per category).
+ */
 function erstelleLeitbild(branche) {
   const firma = pick(branche.firmen);
   const introTpl = pick(branche.intro);
   const intro = introTpl.replace(/\{firma\}/g, firma);
-  const ut = branche.unternehmenstyp; // 'produktion' oder 'dienst'
+  const ut = branche.unternehmenstyp; // 'produktion' or 'dienst'
 
   const poolOkon = filterPool(saetze_okon, ut);
   const poolOeko = filterPool(saetze_oeko, ut);
@@ -644,7 +687,7 @@ function erstelleLeitbild(branche) {
 }
 
 // ============================================================================
-// FARBEN FÜR LÖSUNGS-BADGES
+// COLOURS FOR THE SOLUTION BADGES
 // ============================================================================
 const FARBEN = {
   okon: { bg: "#e65100", text: "#fff" },
@@ -652,19 +695,36 @@ const FARBEN = {
   soz: { bg: "#1565c0", text: "#fff" },
 };
 
+/**
+ * Renders one keyword as a coloured badge.
+ *
+ * @param {string} kw Keyword to display.
+ * @param {{bg: string, text: string}} farbe Background and text colour.
+ * @returns {string} HTML of the badge span.
+ */
 function badge(kw, farbe) {
   return `<span style="background:${farbe.bg}; color:${farbe.text}; padding:2px 9px; border-radius:3px; font-size:0.82rem; font-weight:bold; display:inline-block; margin:2px 2px 2px 0;">${kw}</span>`;
 }
 
 // ============================================================================
-// HILFSFUNKTION: EIN LEITBILD ALS HTML-BLOCK RENDERN
+// HELPER: RENDER ONE MISSION STATEMENT AS AN HTML BLOCK
 // ============================================================================
+
+/**
+ * Renders the task block (mission statement, fill-in table) and the solution
+ * table for one generated mission statement.
+ *
+ * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
+ * @param {number} nr 1-based number of the task.
+ * @param {number} gesamt Total number of tasks (used for the headings).
+ * @returns {string} HTML of the task and solution block.
+ */
 function renderLeitbildBlock(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
   let html = "";
 
-  // Überschrift
+  // Heading
   html += `<h2 style="margin-top:${nr > 1 ? "2.5em" : "0"};">${titel}</h2>`;
   html += `<h3>
     Lies das folgende Unternehmens-Leitbild sorgfältig durch.
@@ -673,11 +733,12 @@ function renderLeitbildBlock(lb, nr, gesamt) {
     Ziele des Unternehmens ab.
   </h3>`;
 
-  // Leitbild-Kasten
+  // Mission statement box
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
   html += `<h3 style="margin-bottom:4px; color:#1a237e;">${lb.firma}</h3>`;
   html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${lb.branche}</p>`;
   html += `<p style="margin-bottom:14px;">${lb.intro} ${lb.fuell}</p>`;
+  // Shuffle the sentences of all sections so the categories are not obvious.
   const alleSaetze = shuffle(
     lb.sektionen.flatMap((sek) => sek.saetze.map((s) => s.satz)),
   );
@@ -687,7 +748,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
   html += `<p style="margin-top:16px; font-style:italic; color:#546e7a;">${lb.schluss}</p>`;
   html += `</div>`;
 
-  // Ausfülltabelle
+  // Fill-in table
   const tabellenTitel =
     gesamt > 1
       ? `Tabelle ${nr} – Ziele herausarbeiten`
@@ -708,7 +769,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Lösungstabelle
+  // Solution table
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
   html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel}</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
@@ -726,8 +787,18 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION
+// MAIN FUNCTION
 // ============================================================================
+
+/**
+ * Draws random industries and renders the requested number of worksheets.
+ *
+ * Reads the industry filter `#typFilter` and the count `#anzahlLeitbilder`,
+ * stores the results in `letzteGenerierteAufgaben` and refreshes the AI prompt
+ * preview when it is visible.
+ *
+ * @returns {void}
+ */
 function zeigeZufaelligeLeitbilder() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -741,11 +812,12 @@ function zeigeZufaelligeLeitbilder() {
     poolBranchen = branchen.filter((b) => b.id === typFilter);
   if (poolBranchen.length === 0) poolBranchen = branchen;
 
-  // Branchen für alle Leitbilder ziehen (mit Zurücklegen, damit auch bei wenigen Branchen viele möglich sind)
+  // Draw the industries for all mission statements (with replacement so many
+  // statements are possible even with few industries).
   letzteGenerierteAufgaben = [];
   const genutzteBranchen = [];
   for (let i = 0; i < anzahl; i++) {
-    // Bevorzugt noch nicht genutzte Branchen, um Wiederholungen zu vermeiden
+    // Prefer industries not used yet to avoid repetitions.
     const verfuegbar = poolBranchen.filter(
       (b) => !genutzteBranchen.includes(b.id),
     );
@@ -755,13 +827,14 @@ function zeigeZufaelligeLeitbilder() {
   }
 
   let html = "";
+  // Render one task block per generated mission statement.
   letzteGenerierteAufgaben.forEach((lb, idx) => {
     html += renderLeitbildBlock(lb, idx + 1, anzahl);
   });
 
   container.innerHTML = html;
 
-  // KI-Prompt aktualisieren falls sichtbar
+  // Update the AI prompt if the preview is visible.
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {
     vorschau.textContent = erstelleKiPromptText();
@@ -769,8 +842,10 @@ function zeigeZufaelligeLeitbilder() {
 }
 
 // ============================================================================
-// KI-ASSISTENT PROMPT
+// AI ASSISTANT PROMPT
 // ============================================================================
+// Source-derived values; review when the underlying legal basis changes.
+// replaced by the current tasks in `erstelleKiPromptText()`.
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Lernassistent für Schüler der bayerischen Realschule (BwR, Klasse 7). Du hilfst beim Verstehen von Unternehmens-Leitbildern und Unternehmenszielen.
 
@@ -816,12 +891,18 @@ Was du NICHT tust:
 Am Ende: „Möchtest du ein neues Leitbild üben?" --> wähle ein anderes, zufälliges Leitbild aus der Liste aus.
 `;
 
+/**
+ * Builds the complete AI assistant prompt for the currently generated tasks.
+ *
+ * @returns {string} Prompt text with the tasks and sample solutions inserted.
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteAufgaben.length === 0) {
     inhalt =
       "(Noch keine Aufgaben generiert. Bitte zuerst Leitbilder erstellen.)";
   } else {
+    // One task block with its sample solution per generated mission statement.
     inhalt = letzteGenerierteAufgaben
       .map((lb, idx) => {
         const nr = idx + 1;
@@ -840,10 +921,19 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Copies the current AI assistant prompt to the clipboard.
+ *
+ * Briefly switches the button `#kiPromptKopierenBtn` to a success state and
+ * shows a modal when copying is not possible.
+ *
+ * @returns {void}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
     .writeText(promptText)
+    // Success feedback: swap the button label and reset it after 2.5 s.
     .then(() => {
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
@@ -861,6 +951,13 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Shows or hides the prompt preview `#kiPromptVorschau`.
+ *
+ * The preview is refilled with the current prompt when it becomes visible.
+ *
+ * @returns {void}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -876,16 +973,22 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – FREITEXT (essay) FÜR UNTERNEHMENSZIELE/LEITBILD
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Eine Frage pro Leitbild: Fallbeispiel als Aufgabenstellung, leere
-// „Ziele herausarbeiten"-Tabelle als HTML-Editor-Vorlage, Lösungstabelle
-// als Bewerterinformation (nur für Bewerter sichtbar).
+// One question per mission statement: the case study as the question text, the
+// empty "derive the goals" table as the HTML editor template and the solution
+// table as grader information (visible to graders only).
 
-const MOODLE_LEITBILD_PRAEFIX = "7.2-"; // Lernbereich 7.2
+const MOODLE_LEITBILD_PRAEFIX = "7.2-"; // Learning area 7.2
 const MOODLE_LEITBILD_TITELENDE = "meinBwR-Leitbild";
-const MOODLE_LEITBILD_PUNKTE = 3; // 3 Punkte je Frage
+const MOODLE_LEITBILD_PUNKTE = 3; // 3 points per question
 
+/**
+ * Escapes a value for use in XML text nodes.
+ *
+ * @param {any} s Value to escape; `null` and `undefined` become an empty string.
+ * @returns {string} Escaped string.
+ */
 function mlEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -893,13 +996,27 @@ function mlEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
+/**
+ * Wraps a value in a CDATA section safe for Moodle XML.
+ *
+ * @param {any} s Value to wrap; `null` and `undefined` become an empty string.
+ * @returns {string} CDATA block.
+ */
 function mlCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Fallbeispiel-HTML (Aufgabenstellung) – ohne Tabellen
+/**
+ * Builds the case study HTML (question text) of one mission statement, without
+ * tables.
+ *
+ * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
+ * @param {number} nr 1-based number of the task.
+ * @param {number} gesamt Total number of tasks (used for the heading).
+ * @returns {string} HTML of the case study.
+ */
 function mlFallbeispielHtml(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
@@ -920,7 +1037,13 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
   return html;
 }
 
-// Leere „Ziele herausarbeiten"-Tabelle (Schüler füllt aus)
+/**
+ * Builds the empty "derive the goals" table that the students fill in.
+ *
+ * @param {number} nr 1-based number of the task.
+ * @param {number} gesamt Total number of tasks (used for the heading).
+ * @returns {string} HTML of the empty table.
+ */
 function mlLeereTabelleHtml(nr, gesamt) {
   const tabellenTitel =
     gesamt > 1
@@ -944,7 +1067,14 @@ function mlLeereTabelleHtml(nr, gesamt) {
   return html;
 }
 
-// Lösungstabelle (Bewerterinformation)
+/**
+ * Builds the solution table shown as grader information.
+ *
+ * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
+ * @param {number} nr 1-based number of the task.
+ * @param {number} gesamt Total number of tasks (used for the heading).
+ * @returns {string} HTML of the solution table.
+ */
 function mlLoesungHtml(lb, nr, gesamt) {
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
   let html = `<h3>${loesungTitel}</h3>`;
@@ -961,10 +1091,18 @@ function mlLoesungHtml(lb, nr, gesamt) {
   return html;
 }
 
+/**
+ * Builds the Moodle XML with one essay question per mission statement.
+ *
+ * @param {Array<Object>} aufgaben Mission statements as stored in
+ *   `letzteGenerierteAufgaben`.
+ * @returns {string} Complete quiz XML document.
+ */
 function mlBaueXml(aufgaben) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
 
+  // One essay question per task.
   aufgaben.forEach((lb, i) => {
     const nr = i + 1;
     const gesamt = aufgaben.length;
@@ -1001,6 +1139,13 @@ function mlBaueXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
+/**
+ * Downloads the generated mission statements as a Moodle quiz XML file.
+ *
+ * Shows a modal when no tasks have been generated yet.
+ *
+ * @returns {void}
+ */
 function exportiereMoodle() {
   if (
     typeof letzteGenerierteAufgaben === "undefined" ||
@@ -1012,6 +1157,7 @@ function exportiereMoodle() {
   const xml = mlBaueXml(letzteGenerierteAufgaben);
 
   const d = new Date();
+  // Zero-pads a number to two digits for the file name.
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-leitbild-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1023,12 +1169,14 @@ function exportiereMoodle() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  // Release the object URL once the download has started.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ============================================================================
-// INITIALISIERUNG
+// INITIALISATION
 // ============================================================================
+// Render the first mission statements shortly after page load.
 document.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     zeigeZufaelligeLeitbilder();

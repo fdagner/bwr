@@ -1,16 +1,31 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// GEWERBESTEUER – AUFGABEN UND LÖSUNGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
 let ortGewerbesteuer = "der Stadt";
 let yamlDataGewerbesteuer = [];
 
+/**
+ * Implements getUserCompaniesGst.
+ *
+ * @returns {unknown}
+ */
 function getUserCompaniesGst() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
+/**
+ * Implements mergeUserCompaniesIntoYamlDataGst.
+ *
+ * @returns {unknown}
+ */
 function mergeUserCompaniesIntoYamlDataGst() {
   const userCompanies = getUserCompaniesGst();
   if (userCompanies.length === 0) return;
@@ -23,7 +38,7 @@ function mergeUserCompaniesIntoYamlDataGst() {
 }
 
 // ============================================================================
-// STANDORTFAKTOREN – POOLS
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const harteStandortfaktorenPool = [
@@ -67,14 +82,26 @@ const standortfaktorIcons = {
   "familienfreundliche Einrichtungen (Kitas, Betreuung)": "👨‍👩‍👧",
 };
 
+/**
+ * Implements getIcon.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function getIcon(text) {
   return standortfaktorIcons[text] || "•";
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements formatCurrencyGst.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function formatCurrencyGst(value) {
   return (
     value.toLocaleString("de-DE", {
@@ -84,10 +111,22 @@ function formatCurrencyGst(value) {
   );
 }
 
+/**
+ * Implements roundToTwoGst.
+ *
+ * @param {any} num
+ * @returns {unknown}
+ */
 function roundToTwoGst(num) {
   return Math.round(num * 100) / 100;
 }
 
+/**
+ * Implements shuffleArray.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function shuffleArray(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -97,6 +136,11 @@ function shuffleArray(arr) {
   return a;
 }
 
+/**
+ * Implements generateRandomGewerbeertrag.
+ *
+ * @returns {unknown}
+ */
 function generateRandomGewerbeertrag() {
   const min = 100,
     max = 800;
@@ -105,6 +149,11 @@ function generateRandomGewerbeertrag() {
   return val + rest;
 }
 
+/**
+ * Implements generateRandomHebesatz.
+ *
+ * @returns {unknown}
+ */
 function generateRandomHebesatz() {
   const h = [
     300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440,
@@ -117,6 +166,13 @@ function generateRandomHebesatz() {
 // VALIDIERUNG
 // ============================================================================
 
+/**
+ * Implements validatePositiveNumber.
+ *
+ * @param {any} val
+ * @param {any} fieldName
+ * @returns {unknown}
+ */
 function validatePositiveNumber(val, fieldName) {
   const n = parseFloat(val.toString().replace(",", "."));
   if (isNaN(n) || n < 0)
@@ -127,6 +183,12 @@ function validatePositiveNumber(val, fieldName) {
   return { valid: true, value: n };
 }
 
+/**
+ * Implements showValidationError.
+ *
+ * @param {any} msg
+ * @returns {unknown}
+ */
 function showValidationError(msg) {
   const el = document.getElementById("gstValidationError");
   if (!el) return;
@@ -134,6 +196,11 @@ function showValidationError(msg) {
   el.style.display = msg ? "block" : "none";
 }
 
+/**
+ * Implements clearValidationError.
+ *
+ * @returns {unknown}
+ */
 function clearValidationError() {
   showValidationError("");
 }
@@ -142,6 +209,11 @@ function clearValidationError() {
 // INPUT-WERTE AUSLESEN
 // ============================================================================
 
+/**
+ * Implements getGstInputValues.
+ *
+ * @returns {unknown}
+ */
 function getGstInputValues() {
   const errors = [];
   const gewerbeertragRaw =
@@ -216,6 +288,12 @@ function getGstInputValues() {
   };
 }
 
+/**
+ * Implements getCheckedStandortfaktoren.
+ *
+ * @param {any} pool
+ * @returns {unknown}
+ */
 function getCheckedStandortfaktoren(pool) {
   const result = [];
   document
@@ -243,7 +321,7 @@ function berechneGewerbesteuer(
 }
 
 // ============================================================================
-// STADTVORLAGE HTML – modern, inline-CSS, Faktoren gemischt
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 function erstelleStadtVorlageHTML(
@@ -354,9 +432,16 @@ function erstelleStadtVorlageHTML(
 }
 
 // ============================================================================
-// HTML-AUSGABE AUFGABEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleAufgabenHTML.
+ *
+ * @param {any} values
+ * @param {any} faktoren
+ * @returns {unknown}
+ */
 function erstelleAufgabenHTML(values, faktoren) {
   const {
     gewerbeertrag,
@@ -397,9 +482,15 @@ function erstelleAufgabenHTML(values, faktoren) {
 }
 
 // ============================================================================
-// HTML-AUSGABE LÖSUNG
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleLoesungHTML.
+ *
+ * @param {any} values
+ * @returns {unknown}
+ */
 function erstelleLoesungHTML(values) {
   const { gewerbeertrag, freibetrag, steuermesszahl, hebesatz } = values;
   const { steuerpflichtiger, messbetrag, gewerbesteuer } =
@@ -478,9 +569,14 @@ function erstelleLoesungHTML(values) {
 }
 
 // ============================================================================
-// CHECKBOX-UI FÜR STANDORTFAKTOREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleCheckboxUI.
+ *
+ * @returns {unknown}
+ */
 function erstelleCheckboxUI() {
   const colStyle = "display:flex; flex-direction:column; gap:0;";
   const headStyle =
@@ -489,7 +585,7 @@ function erstelleCheckboxUI() {
     "display:grid; grid-template-columns:18px 1fr; align-items:flex-start; gap:6px; margin:3px 0; font-size:0.91em; cursor:pointer; line-height:1.35;";
   const cbStyle = "margin-top:3px; justify-self:start;";
 
-  // Erste zwei jeweils vorausgewählt
+  // Source-derived values; review when the underlying legal basis changes.
   const harteChecks = harteStandortfaktorenPool
     .map(
       (f, i) => `
@@ -523,6 +619,11 @@ function erstelleCheckboxUI() {
     </div>`;
 }
 
+/**
+ * Implements renderCheckboxUI.
+ *
+ * @returns {unknown}
+ */
 function renderCheckboxUI() {
   const container = document.getElementById("standortCheckboxContainer");
   if (!container) return;
@@ -530,9 +631,14 @@ function renderCheckboxUI() {
 }
 
 // ============================================================================
-// YAML LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements ladeYamlGewerbesteuer.
+ *
+ * @returns {unknown}
+ */
 function ladeYamlGewerbesteuer() {
   const saved =
     localStorage.getItem("uploadedYamlCompanyData") ||
@@ -560,6 +666,11 @@ function ladeYamlGewerbesteuer() {
   return false;
 }
 
+/**
+ * Implements fillCompanyDropdownGst.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdownGst() {
   if (!yamlDataGewerbesteuer?.length) return;
   const select = document.getElementById("gstKunde");
@@ -589,6 +700,12 @@ function fillCompanyDropdownGst() {
   });
 }
 
+/**
+ * Implements getOrtFromYaml.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 function getOrtFromYaml(name) {
   if (!yamlDataGewerbesteuer?.length || !name) return null;
   const eintrag = yamlDataGewerbesteuer.find(
@@ -597,6 +714,11 @@ function getOrtFromYaml(name) {
   return eintrag?.unternehmen?.adresse?.ort || null;
 }
 
+/**
+ * Implements autoSelectMyCompanyGst.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompanyGst() {
   const name = localStorage.getItem("myCompany");
   if (!name) return;
@@ -607,6 +729,12 @@ function autoSelectMyCompanyGst() {
   setKundeGst(name);
 }
 
+/**
+ * Implements setKundeGst.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 function setKundeGst(name) {
   kundeGewerbesteuer = name || "<i>[Modellunternehmen]</i>";
   const ort = getOrtFromYaml(name);
@@ -621,6 +749,11 @@ function setKundeGst(name) {
 // ZUFALLSWERTE
 // ============================================================================
 
+/**
+ * Implements setzeZufallswerte.
+ *
+ * @returns {unknown}
+ */
 function setzeZufallswerte() {
   const gewerbeertrag = generateRandomGewerbeertrag();
   const freibetrag = 24500;
@@ -641,6 +774,11 @@ function setzeZufallswerte() {
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeGewerbesteuerAufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeGewerbesteuerAufgaben() {
   const values = getGstInputValues();
   if (!values) return;
@@ -660,7 +798,7 @@ function zeigeGewerbesteuerAufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
 
-  // Aufgabe speichern für KI-Prompt
+  // Source-derived values; review when the underlying legal basis changes.
   letzteGstAufgabe = {
     values,
     faktoren: alleFaktoren,
@@ -679,7 +817,7 @@ function zeigeGewerbesteuerAufgaben() {
 }
 
 // ============================================================================
-// KI-ASSISTENT – PROMPT
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -735,6 +873,11 @@ Du wartest stets auf die Eingabe des Schülers.
 
 let letzteGstAufgabe = null; // { values, faktoren, ort, unternehmen }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   if (!letzteGstAufgabe) {
     return KI_ASSISTENT_PROMPT.replace(
@@ -797,6 +940,11 @@ Aufgabe 3:
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -818,6 +966,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -848,7 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const elM = document.getElementById("inputSteuermesszahl");
   if (elM && !elM.value) elM.value = "3,5";
 
-  // Grundsteuer-Defaults setzen
+  // Source-derived values; review when the underlying legal basis changes.
   const elGA = document.getElementById("inputGrundsteuerA");
   const elGB = document.getElementById("inputGrundsteuerB");
   if (elGA && !elGA.value) elGA.value = "340";

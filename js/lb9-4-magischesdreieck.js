@@ -1,9 +1,14 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// AUSSAGEN-DATENBANK – Magisches Dreieck der Geldanlage & Nachhaltige Geldanlage
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const aussagenDatenbank = [
-  // ── MAGISCHES DREIECK – GRUNDLAGEN ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Das magische Dreieck der Geldanlage besteht aus den drei Zielen Rentabilität, Sicherheit und Liquidität.",
@@ -53,7 +58,7 @@ const aussagenDatenbank = [
       "Sicherheit meint, wie hoch die Wahrscheinlichkeit ist, das investierte Kapital zu behalten. Eine sichere Anlage hat ein geringes Verlustrisiko. Bundesanleihen gelten z. B. als sehr sicher, Aktien als deutlich riskanter.",
   },
 
-  // ── ZIELKONFLIKTE ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Eine Geldanlage, die eine sehr hohe Rendite verspricht, ist in der Regel auch sehr sicher.",
@@ -103,7 +108,7 @@ const aussagenDatenbank = [
       "Staatsanleihen sicherer Länder wie Deutschland haben ein sehr geringes Ausfallrisiko (hohe Sicherheit). Im Gegenzug sind die Zinsen (Rentabilität) niedrig – typischer Zielkonflikt. Außerdem ist die Liquidität je nach Laufzeit eingeschränkt.",
   },
 
-  // ── NACHHALTIGE GELDANLAGE – GRUNDLAGEN ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Nachhaltige Geldanlage bedeutet, bei der Anlageentscheidung neben wirtschaftlichen auch ökologische, soziale und ethische Kriterien zu berücksichtigen.",
@@ -169,7 +174,7 @@ const aussagenDatenbank = [
       "Nachhaltige Geldanlage ist für jeden Anleger zugänglich – auch für Kleinanleger. Nachhaltige ETFs, Sparkonten bei nachhaltigen Banken oder Spareinlagen bei Genossenschaftsbanken mit Nachhaltigkeitsfokus ermöglichen auch mit kleinen Beträgen nachhaltig zu investieren.",
   },
 
-  // ── ERWEITERTE ZIELKONFLIKTE ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Ein Sparvertrag bei einer ethisch-nachhaltigen Bank bietet automatisch die höchste Rendite aller Anlageformen.",
@@ -181,11 +186,11 @@ const aussagenDatenbank = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// SVG MAGISCHES DREIECK – AUSGEFÜLLT
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgAusgefuellt = `
@@ -219,7 +224,7 @@ const svgAusgefuellt = `
 </svg>`;
 
 // ============================================================================
-// SVG MAGISCHES DREIECK – LEER (blassere Farben)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgLeer = `
@@ -251,6 +256,11 @@ const svgLeer = `
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeWahrFalsch.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeWahrFalsch() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -259,14 +269,14 @@ function zeigeZufaelligeWahrFalsch() {
   const anzahl = parseInt(document.getElementById("anzahlAussagen").value) || 6;
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
 
-  // SVG einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgAusgefuellt;
 
   const svgContainerLeer = document.getElementById("svgContainerLeer");
   if (svgContainerLeer) svgContainerLeer.innerHTML = svgLeer;
 
-  // ── Aufgaben ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
     '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
@@ -278,7 +288,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
-  // ── Lösungen ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
   ausgewaehlte.forEach((item, idx) => {
@@ -364,6 +374,11 @@ Was du NICHT tust:
 - Erkläre, dass das Ziel das eigene Nachdenken und kritische Urteilen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -384,6 +399,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");

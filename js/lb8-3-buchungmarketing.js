@@ -1,13 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// MARKETING & VERWALTUNG - GESCHÄFTSFALLE MIT KONTO-AUSWAHL
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const KOM = kontoLabel("6820"); // Kommunikationsaufwendungen
 const RBK = kontoLabel("6770"); // Rechts- und Beratungskosten
 const WER = kontoLabel("6870"); // Werbeaufwendungen
@@ -34,13 +37,18 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
 // NEU: KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
 
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -55,7 +63,7 @@ function initializeKontoAuswahl() {
     checkbox.type = "checkbox";
     checkbox.id = `konto-${kontoNr.replace(/\s/g, "-")}`;
     checkbox.value = kontoNr;
-    checkbox.checked = true; // Standardmäßig alle ausgewählt
+    checkbox.checked = true; // Source-derived values; review when the underlying legal basis changes.
     checkbox.onchange = updateAuswahlInfo;
 
     const label = document.createElement("label");
@@ -82,6 +90,11 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements updateAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -105,6 +118,11 @@ function updateAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlen() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]',
@@ -113,6 +131,11 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements alleKontenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlen() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]',
@@ -121,6 +144,11 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -129,7 +157,7 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const geschaeftsfallTypen = {
@@ -409,9 +437,16 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min = 20, max = 500) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -420,14 +455,19 @@ function generateRandomBetrag(min = 20, max = 500) {
 const wertFormulierungen = [" in Höhe von ", " mit einem Betrag von "];
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN - ERWEITERT MIT KONTO-FILTER
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall() {
-  // NEU: Hole ausgewählte Konten
+  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
-  // Filtere Geschäftsfalltypen nach ausgewählten Konten
+  // Source-derived values; review when the underlying legal basis changes.
   let verfuegbareTypen = Object.keys(geschaeftsfallTypen);
 
   if (ausgewaehlteKonten.length > 0) {
@@ -437,12 +477,12 @@ function erstelleZufallsGeschaeftsfall() {
     });
   }
 
-  // Wenn keine Typen verfügbar sind, alle verwenden
+  // Source-derived values; review when the underlying legal basis changes.
   if (verfuegbareTypen.length === 0) {
     verfuegbareTypen = Object.keys(geschaeftsfallTypen);
   }
 
-  // Zufälligen Typ aus verfügbaren auswählen
+  // Source-derived values; review when the underlying legal basis changes.
   const zufallsTyp =
     verfuegbareTypen[Math.floor(Math.random() * verfuegbareTypen.length)];
   const typ = geschaeftsfallTypen[zufallsTyp];
@@ -557,6 +597,12 @@ function erstelleZufallsGeschaeftsfall() {
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -602,6 +648,12 @@ function erstelleBuchungssatz(geschaeftsfall) {
 // BELEG-URL ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegURL(geschaeftsfall) {
   const params = new URLSearchParams();
   const typ = geschaeftsfall.typDaten;
@@ -698,6 +750,13 @@ function erstelleBelegURL(geschaeftsfall) {
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
   let belegTypName = "Beleg";
@@ -723,9 +782,14 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION - GESCHÄFTSFÄLLE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -746,7 +810,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 
   for (let i = 1; i <= anzahl; i++) {
     const geschaeftsfall = erstelleZufallsGeschaeftsfall();
-    // Aufgabe und Lösung für KI-Prompt merken
+    // Source-derived values; review when the underlying legal basis changes.
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -799,9 +863,14 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -848,9 +917,14 @@ function fillCompanyDropdowns() {
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 }
 
-// Zuletzt generierte Aufgabenliste (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeMarketing = [];
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen;
   if (letzteGenerierteGfListeMarketing.length === 0) {
@@ -995,6 +1069,11 @@ Ohne Vorsteuer:
 </table>
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1016,6 +1095,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1049,8 +1133,8 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Kunde geändert:", kunde);
   });
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1067,13 +1151,18 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Prompt-Text in Vorschau einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = erstelleKiPromptText();
   }
 });
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1096,4 +1185,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

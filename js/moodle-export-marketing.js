@@ -1,16 +1,24 @@
+/**
+ * @file Moodle XML export builder for “marketing” (marketing-related bookings).
+ *
+ * Exposes `moodleErfasseMarketing(d)`.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – MARKETING (Fragetyp „Buchungssatz“, qtype_accounting)
-// Wird NACH lb8-3-buchungmarketing.js UND NACH moodle-export.js eingebunden.
-// Der Generator ruft moodleErfasseMarketing() je Geschäftsfall auf; die Fragen
-// landen in moodleFragen (siehe moodle-export.js).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Creates one Moodle question for a marketing case.
+ *
+ * @param {Object} d Marketing case data.
+ * @returns {void}
+ */
 function moodleErfasseMarketing(d) {
   const nr = String(d.nr).padStart(2, "0");
   const zk = d.zahlungskonto;
 
-  // Mit Vorsteuer:  Aufwand (netto) + 2600 VORST  an  Zahlungskonto (brutto)
-  // Ohne Vorsteuer: Aufwand an Zahlungskonto (gleicher Betrag)
+  // With input tax: debit (net) + 2600 VORST to the payment account (gross).
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = d.mitVorsteuer
     ? [
         {

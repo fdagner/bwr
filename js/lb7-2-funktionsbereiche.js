@@ -1,11 +1,26 @@
+/**
+ * @file True/false exercise generator for company functions (Lernbereich 7.2).
+ *
+ * Provides a pool of statements about the functional areas of a manufacturing
+ * company, renders a randomly drawn true/false worksheet including the
+ * solutions and an organisation chart as SVG, exports the current statements
+ * as a Moodle matching question and builds the AI assistant prompt.
+ *
+ * Depends on: shuffle(), zeigeModal()
+ * Used by: see including page
+ */
+
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteFunktionsbereiche = [];
 
 // ============================================================================
-// AUSSAGEN-DATENBANK
+// STATEMENT DATABASE
 // ============================================================================
+// Each entry holds `aussage` (the statement), `korrekt` (whether it is true),
+// `bereich` (functional area) and `begruendung` (reasoning for the solution).
 
 const aussagenDatenbank = [
-  // ── UNTERNEHMENSLEITUNG ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Unternehmensleitung ist für die strategische Planung und Führung des gesamten Unternehmens zuständig.",
@@ -47,7 +62,7 @@ const aussagenDatenbank = [
       "Rechnungswesen und Verwaltung sind Teil der kaufmännischen Leitung. Die technische Leitung ist für Produktion und technische Prozesse zuständig – nicht für kaufmännische Aufgaben.",
   },
 
-  // ── BESCHAFFUNG ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Beschaffung (Einkauf) ist dafür verantwortlich, dass die notwendigen Werkstoffe für die Produktion rechtzeitig und kostengünstig eingekauft werden.",
@@ -81,7 +96,7 @@ const aussagenDatenbank = [
       "Die Preisgestaltung gegenüber Kunden ist Aufgabe des Absatzbereichs (Verkauf). Der Beschaffungsbereich verhandelt nur die Einkaufspreise für Werkstoffe bei Lieferanten.",
   },
 
-  // ── LAGER WERKSTOFFE ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Im Werkstofflager werden die eingekauften Werkstoffe aufbewahrt, bis sie von der Fertigung benötigt werden.",
@@ -99,7 +114,7 @@ const aussagenDatenbank = [
       "Es gibt zwei getrennte Lager: Das Werkstofflager kommt vor der Fertigung und enthält Materialien zur Verarbeitung. Das Lager für Fertigerzeugnisse kommt nach der Fertigung und enthält fertige Produkte, die an Kunden verkauft werden.",
   },
 
-  // ── FERTIGUNG / PRODUKTION ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "In der Fertigung werden Werkstoffe (z. B. Rohstoffe und Fremdbauteile) zu verkaufsfertigen Fertigerzeugnissen verarbeitet.",
@@ -133,7 +148,7 @@ const aussagenDatenbank = [
       "Was und wie viel produziert wird, richtet sich nach den Bestellungen und Absatzplänen des Verkaufs. Ohne diese Abstimmung würden entweder zu viele oder zu wenige Produkte hergestellt.",
   },
 
-  // ── LAGER FERTIGERZEUGNISSE ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die in der Fertigung hergestellten Fertigerzeugnisse werden zunächst ins Lager gebracht und von dort vom Absatz an Kunden geliefert.",
@@ -143,7 +158,7 @@ const aussagenDatenbank = [
       "Nach der Produktion wandern die fertigen Produkte ins Lager für Fertigerzeugnisse. Erst wenn ein Kunde bestellt, entnimmt der Absatz die Ware aus diesem Lager und veranlasst die Lieferung.",
   },
 
-  // ── ABSATZ / VERKAUF ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Der Absatzbereich (Verkauf) ist dafür zuständig, die Fertigerzeugnisse an Kunden zu verkaufen.",
@@ -168,7 +183,7 @@ const aussagenDatenbank = [
       "Der Einkauf von Werkstoffen ist Aufgabe der Beschaffung, nicht des Absatzes. Der Absatz kümmert sich ausschließlich um den Verkauf der fertigen Erzeugnisse an Kunden.",
   },
 
-  // ── ZUSAMMENSPIEL / ALLGEMEIN ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "In einem Fertigungsunternehmen läuft der Ablauf so: Lieferant → Beschaffung → Werkstofflager → Fertigung → Lager Fertigerzeugnisse → Absatz → Kunde.",
@@ -212,13 +227,22 @@ const aussagenDatenbank = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// HELPER FUNCTIONS
 // ============================================================================
 
 // ============================================================================
-// HAUPTFUNKTION
+// MAIN FUNCTION
 // ============================================================================
 
+/**
+ * Draws random statements and renders the worksheet together with the solution.
+ *
+ * Reads the requested statement count from `#anzahlAussagen` (default 6), fills
+ * the two chart containers `#svgContainer` and `#svgContainerLeer` and writes
+ * the task list and the solution list into `#Container`.
+ *
+ * @returns {void}
+ */
 function zeigeZufaelligeWahrFalsch() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -228,7 +252,7 @@ function zeigeZufaelligeWahrFalsch() {
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
   letzteGenerierteFunktionsbereiche = ausgewaehlte;
 
-  // ── SVG Übersicht ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const svgHTML = `
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" style="width:100%;height: auto;max-width:980px;display:block;margin-bottom:16px;font-family:Arial,sans-serif;">
 
@@ -385,7 +409,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   </svg>`;
 
-  // ── Aufgaben ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgHTML;
 
@@ -397,15 +421,17 @@ function zeigeZufaelligeWahrFalsch() {
     '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist, und begründe deine Entscheidung.</p>';
   aufgabenHTML += "<ol>";
 
+  // One numbered list item per drawn statement.
   ausgewaehlte.forEach((item) => {
     aufgabenHTML += `<li style="margin-bottom: 1.2em;display:">${item.aussage}</li>`;
   });
 
   aufgabenHTML += "</ol>";
 
-  // ── Lösungen ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
+  // One solution box per statement with area, verdict and reasoning.
   ausgewaehlte.forEach((item, idx) => {
     const badgeColor = item.korrekt ? "#2a7a2a" : "#a00;";
     const badgeLabel = item.korrekt ? "WAHR" : "FALSCH";
@@ -429,16 +455,22 @@ function zeigeZufaelligeWahrFalsch() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – ZUORDNUNG WAHR/FALSCH (matching)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Eine Frage pro Export: Aussagen werden den Antworten „wahr"/„falsch"
-// zugeordnet. Lösung + Hinweise für Mehrfachversuche wie bei
-// lb7-2-unternehmensziele.
+// Source-derived values; review when the underlying legal basis changes.
+// "wahr"/"falsch". Solution plus hints for multiple attempts, as in
+// Source-derived values; review when the underlying legal basis changes.
 
-const MOODLE_FB_PRAEFIX = "7.2-"; // Lernbereich 7.2
+const MOODLE_FB_PRAEFIX = "7.2-"; // Learning area 7.2
 const MOODLE_FB_TITELENDE = "meinBwR-Funktionsbereiche";
-const MOODLE_FB_PUNKTE = 1; // 1 Punkt je Aussage
+const MOODLE_FB_PUNKTE = 1; // 1 point per statement
 
+/**
+ * Escapes a value for use in XML text nodes.
+ *
+ * @param {any} s Value to escape; `null` and `undefined` become an empty string.
+ * @returns {string} Escaped string.
+ */
 function fbEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -446,12 +478,25 @@ function fbEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
+/**
+ * Wraps a value in a CDATA section safe for Moodle XML.
+ *
+ * @param {any} s Value to wrap; `null` and `undefined` become an empty string.
+ * @returns {string} CDATA block.
+ */
 function fbCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
+/**
+ * Builds the Moodle XML of a single matching question for the given statements.
+ *
+ * @param {Array<{aussage: string, korrekt: boolean}>} aufgaben Statements to
+ *   convert, one sub-question each.
+ * @returns {string} Complete quiz XML document.
+ */
 function fbBaueXml(aufgaben) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -473,17 +518,19 @@ function fbBaueXml(aufgaben) {
   xml += `    <incorrectfeedback format="html">\n      <text>${fbCdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
   xml += `    <shownumcorrect/>\n`;
 
-  // Hinweise (Mehrfachversuche): zwei gestufte Hinweise
+  // Hints (multiple attempts): two staged hints.
   const fbHintStil =
     "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
   const fbHinweise = [
     `<div style="${fbHintStil}"><strong>❌ Leider falsch!</strong></div>`,
     `<div style="${fbHintStil}"><strong>❌ Immer noch nicht richtig!</strong></div>`,
   ];
+  // Append one hint element per hint text.
   fbHinweise.forEach((h) => {
     xml += `    <hint format="html">\n      <text>${fbCdata(h)}</text>\n    </hint>\n`;
   });
 
+  // One sub-question per statement with "wahr"/"falsch" as the answer.
   aufgaben.forEach(({ aussage, korrekt }) => {
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${fbCdata(`<p>${fbEsc(aussage)}</p>`)}</text>\n`;
@@ -495,6 +542,13 @@ function fbBaueXml(aufgaben) {
   return xml;
 }
 
+/**
+ * Downloads the last generated statements as a Moodle quiz XML file.
+ *
+ * Shows a modal when no statements have been generated yet.
+ *
+ * @returns {void}
+ */
 function exportiereMoodle() {
   if (
     !Array.isArray(letzteGenerierteFunktionsbereiche) ||
@@ -506,6 +560,7 @@ function exportiereMoodle() {
   const xml = fbBaueXml(letzteGenerierteFunktionsbereiche);
 
   const d = new Date();
+  // Zero-pads a number to two digits for the file name.
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-funktionsbereiche-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -517,13 +572,15 @@ function exportiereMoodle() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  // Release the object URL once the download has started.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ============================================================================
-// KI-ASSISTENT
+// AI ASSISTANT
 // ============================================================================
 
+// Instruction text for the AI assistant, copied to the clipboard.
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschaftsassistent für Schüler der Realschule (BwR). Du hilfst beim Verständnis der Funktionsbereiche eines Fertigungsunternehmens.
 
@@ -577,9 +634,18 @@ Was du NICHT tust:
 - Erkläre, dass das Ziel das eigene Nachdenken und kritische Urteilen ist
 `;
 
+/**
+ * Copies the AI assistant prompt to the clipboard.
+ *
+ * Briefly switches the button `#kiPromptKopierenBtn` to a success state and
+ * shows a modal when copying is not possible.
+ *
+ * @returns {void}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
+    // Success feedback: swap the button label and reset it after 2.5 s.
     .then(() => {
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
@@ -597,6 +663,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Shows or hides the prompt preview `#kiPromptVorschau`.
+ *
+ * @returns {void}
+ */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -608,6 +679,7 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // INIT
 // ============================================================================
+// Fill the prompt preview and render the first worksheet on page load.
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("kiPromptVorschau").textContent = KI_ASSISTENT_PROMPT;
   zeigeZufaelligeWahrFalsch();

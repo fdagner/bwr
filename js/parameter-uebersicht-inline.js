@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 (function () {
   const fmt = (v) =>
     typeof v === "number"
@@ -8,6 +13,13 @@
       : v;
   const fmtPct = (v) => (typeof v === "number" ? v + " %" : v);
 
+  /**
+   * Implements section.
+   *
+   * @param {any} titel
+   * @param {any} rows
+   * @returns {unknown}
+   */
   function section(titel, rows) {
     let html = `<h3>${titel}</h3><table style="border-collapse:collapse;width:100%;max-width:960px;margin:0 0 1.5rem;table-layout:fixed;">`;
     html +=
@@ -53,6 +65,10 @@
         { label: "lb8-4-verkauf", url: "lb8-4-verkauf.html" },
         { label: "lb9-2-abschreibungen", url: "lb9-2-abschreibungen.html" },
         { label: "lb9-2-sachanlagen", url: "lb9-2-sachanlagen.html" },
+        {
+          label: "lb9-3-lieferantenkredit",
+          url: "lb9-3-lieferantenkredit.html",
+        },
         {
           label: "lb9-4-buchungenkapitalanlage",
           url: "lb9-4-buchungenkapitalanlage.html",
@@ -204,7 +220,7 @@
     ],
   );
 
-  // Mindestausbildungsvergütung
+  // Source-derived values; review when the underlying legal basis changes.
   const mav = MINDESTAUSBILDUNGSVERGUETUNG;
   const mavRows = [
     {

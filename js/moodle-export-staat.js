@@ -1,14 +1,33 @@
+/**
+ * @file Builds Moodle quiz questions for taxes and fees (Staat & Steuern).
+ *
+ * Exposes `moodleErfasseStaat(d)` which converts one accounting case into
+ * a Moodle question and appends it to the shared `moodleFragen` array.
+ *
+ * Depends on: `moodleFragen` and helpers like `moodleBetrag()`.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – STAAT & STEUERN (Fragetyp „Buchungssatz“, qtype_accounting)
-// Wird NACH dem Generator-Skript UND NACH moodle-export.js eingebunden.
-// Der Generator ruft moodleErfasseStaat() je Geschäftsfall auf; die Fragen
-// landen in moodleFragen (siehe moodle-export.js).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Creates one Moodle question for a tax/fee booking case.
+ *
+ * @param {Object} d Data object describing the booking case.
+ * @param {string|number} d.nr Sequence number used for question naming.
+ * @param {string} d.typName Question type label.
+ * @param {string} d.satz The booking string displayed in the question.
+ * @param {string} d.aufwandskonto Debit account number.
+ * @param {string} d.zahlungskonto Credit/payment account number.
+ * @param {number|string} d.betrag Amount.
+ * @param {number|string} [d.messbetrag] Property tax assessment base.
+ * @param {number|string} [d.hebesatz] Tax rate in percent.
+ * @returns {void}
+ */
 function moodleErfasseStaat(d) {
   const nr = String(d.nr).padStart(2, "0");
 
-  // Steuern/Gebühren: Aufwandskonto an Verbindlichkeiten, gleicher Betrag, keine Vorsteuer
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = [
     {
       d: d.aufwandskonto,

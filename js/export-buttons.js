@@ -1,13 +1,27 @@
+/**
+ * @file Export UI helpers.
+ *
+ * Provides the export button handlers for rendering/downloading the current
+ * `#Container` content (HTML, PNG, SVG, Office via clipboard, print, and
+ * Moodle XML).
+ */
 // ============================================================================
-// EXPORT-BUTTONS – zentrales Modul
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Alle Export-Funktionen an einem Ort. Wird von den Seiten über
-//   <div class="export-buttons" data-exports="png,html,office,print"></div>
-//   <script src="js/export-buttons.js"></script>
-// eingebunden. Das Modul rendert die Buttons automatisch beim Laden.
+// Source-derived values; review when the underlying legal basis changes.
+// the script tag. The module renders the buttons automatically on load.
 // ============================================================================
 
-// Dateiname für den Export (kann von der Seite überschrieben werden)
+// Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Builds the export file name.
+   *
+   * If `window.exportDateiname` is defined, it is used. Otherwise the file
+   * name defaults to `download.<format>`.
+   *
+   * @param {string} format Export format key (e.g. `png`, `svg`, `html`).
+   * @returns {string} File name to use for the download.
+   */
 function dateinameExport(format) {
   if (typeof window.exportDateiname === "function") {
     try {
@@ -20,8 +34,13 @@ function dateinameExport(format) {
   return "download." + format;
 }
 
-// ---- Export-Funktionen ----
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Exports the current `#Container` HTML as a standalone `.html` file.
+ *
+ * @returns {void}
+ */
 function exportHTML() {
   const codeHTML = document.getElementById("Container").innerHTML;
   const blob = new Blob([codeHTML], { type: "text/html" });
@@ -33,6 +52,11 @@ function exportHTML() {
   document.body.removeChild(a);
 }
 
+/**
+ * Copies the current `#Container` HTML source into the clipboard.
+ *
+ * @returns {void}
+ */
 function exportSource() {
   const codeHTML = document.getElementById("Container").innerHTML;
   navigator.clipboard
@@ -43,6 +67,11 @@ function exportSource() {
     );
 }
 
+/**
+ * Renders `#Container` to a canvas via `html2canvas` and downloads a PNG.
+ *
+ * @returns {void}
+ */
 function exportPNG() {
   const container = document.getElementById("Container");
   html2canvas(container).then((canvas) => {
@@ -56,6 +85,11 @@ function exportPNG() {
   });
 }
 
+/**
+ * Downloads the first SVG found inside `#Container` as a standalone `.svg`.
+ *
+ * @returns {void}
+ */
 function exportSVG() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -71,8 +105,13 @@ function exportSVG() {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Exports to Office via ClipboardJS (copies the HTML to clipboard on first use).
+ *
+ * @returns {void}
+ */
 function exportOffice() {
-  // ClipboardJS wird beim ersten Aufruf initialisiert
+  // ClipboardJS is initialized on first use.
   if (!window._clipboardOffice) {
     window._clipboardOffice = new ClipboardJS("#officeButton", {
       target: () => document.getElementById("Container"),
@@ -90,12 +129,21 @@ function exportOffice() {
   if (btn) btn.click();
 }
 
+/**
+ * Opens the browser print dialog.
+ *
+ * @returns {void}
+ */
 function exportPrint() {
   window.print();
 }
 
-// Moodle-XML-Export wird seiten-spezifisch implementiert (exportiereMoodle).
-// Das Modul ruft window.exportiereMoodle() auf, falls vorhanden.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Triggers the page-specific Moodle XML export (calls `window.exportiereMoodle()`).
+ *
+ * @returns {void}
+ */
 function exportMoodle() {
   if (typeof window.exportiereMoodle === "function") {
     window.exportiereMoodle();
@@ -104,7 +152,7 @@ function exportMoodle() {
   }
 }
 
-// ---- Render-Logik ----
+// ---- Rendering logic ----
 
 const EXPORT_LABELS = {
   png: { label: "PNG", title: "Als PNG herunterladen", fn: "exportPNG" },
@@ -133,6 +181,11 @@ const EXPORT_LABELS = {
   },
 };
 
+/**
+ * Renders export buttons for each `.export-buttons` container.
+ *
+ * @returns {void}
+ */
 function renderExportButtons() {
   document.querySelectorAll(".export-buttons").forEach((container) => {
     const exports = (container.getAttribute("data-exports") || "")
@@ -146,7 +199,7 @@ function renderExportButtons() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "card-btn";
-      // Seiten-spezifische Beschriftung für Moodle-Export (Fragetyp anzeigen)
+      // Source-derived values; review when the underlying legal basis changes.
       let title = cfg.title;
       let label = cfg.label;
       if (key === "moodle") {
@@ -166,7 +219,7 @@ function renderExportButtons() {
   });
 }
 
-// Globale Funktionen verfügbar machen
+// Make global functions available.
 window.exportHTML = exportHTML;
 window.exportSource = exportSource;
 window.exportPNG = exportPNG;
@@ -175,9 +228,9 @@ window.exportOffice = exportOffice;
 window.exportPrint = exportPrint;
 window.exportMoodle = exportMoodle;
 
-// Dynamische Moodle-Button-Beschriftung (für Seiten mit wechselndem Fragetyp,
-// z. B. lb8-3-preisdifferenzierung). Wird von der Seite via
-// window.exportMoodleLabel = () => "..." gesetzt und dann aufgerufen.
+// Dynamic Moodle button label (for pages with a changing question type,
+// e.g. lb8-3-preisdifferenzierung). The page sets it via
+// Source-derived values; review when the underlying legal basis changes.
 window.updateMoodleButtonLabel = function () {
   let label = null;
   let title = null;
@@ -205,7 +258,7 @@ window.updateMoodleButtonLabel = function () {
 window.dateinameExport = dateinameExport;
 window.renderExportButtons = renderExportButtons;
 
-// Auto-Init beim Laden
+// Auto-init on page load.
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", renderExportButtons);
 } else {

@@ -1,15 +1,18 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // js/bestand.js
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const werkstoffe = [
   {
     name: "Rohstoffe",
     aufwand: kontoLabel("6000"),
     bestand: kontoLabel("2000"),
     faktor: 2,
-  }, // Rohstoffe: größerer Zahlenbereich
+  }, // Source-derived values; review when the underlying legal basis changes.
   {
     name: "Fremdbauteile",
     aufwand: kontoLabel("6010"),
@@ -27,17 +30,28 @@ const werkstoffe = [
   },
 ];
 
-// Hilfsfunktion für zufällige Bestände
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generateRandomBestand.
+ *
+ * @param {any} faktor
+ * @returns {unknown}
+ */
 function generateRandomBestand(faktor = 1) {
-  // Basisbereich: 1.000 – 50.000
-  // Rohstoffe bekommen Faktor ~10 → 10.000 – 500.000
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const min = 1000 * faktor;
   const max = 50000 * faktor;
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
 
-// Formatierung (unverändert)
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements erstelleZufaelligeBestandsveraenderungen.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufaelligeBestandsveraenderungen() {
   const bestandsdaten = werkstoffe.map((w) => {
     // Rohstoffe bekommen explizit den 10-fachen Faktor
@@ -61,6 +75,11 @@ function erstelleZufaelligeBestandsveraenderungen() {
   return bestandsdaten;
 }
 
+/**
+ * Implements zeigeZufaelligeBestandsveraenderungen.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeBestandsveraenderungen() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -69,7 +88,7 @@ function zeigeZufaelligeBestandsveraenderungen() {
 
   const bestandsdaten = erstelleZufaelligeBestandsveraenderungen();
 
-  // ── AUFGABE ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Berechne die Bestandsveränderungen für die Werkstoffe:</p>`;
   html += `<table style="border-collapse: collapse; width: 100%; max-width: 900px; margin-bottom: 2em; font-family: courier;">`;
@@ -88,10 +107,10 @@ function zeigeZufaelligeBestandsveraenderungen() {
 
   html += `<p>Bilde die Buchungssätze zu den ermittelten Bestandsveränderungen.</p>`;
 
-  // ── LÖSUNG ────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += '<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>';
 
-  // Tabelle mit Veränderungen (wie in Aufgabe, aber jetzt ausgefüllt)
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<table style="border-collapse: collapse; width: 100%; max-width: 900px; margin-bottom: 2em; font-family: courier;">`;
   html += `<thead><tr style="background:#f0f0f0;"><th style="padding:8px; text-align:left;">Werkstoff</th><th style="padding:8px; text-align:right;">Anfangsbestand</th><th style="padding:8px; text-align:right;">Schlussbestand</th><th style="padding:8px; text-align:right;">Bestandsveränderung</th><th style="padding:8px; text-align:left;min-width: 200px">Art</th></tr></thead>`;
   html += `<tbody>`;
@@ -106,7 +125,7 @@ function zeigeZufaelligeBestandsveraenderungen() {
   });
   html += `</tbody></table>`;
 
-  // ── BUCHUNGSSÄTZE (separat darunter, im gewohnten Tabellen-Format) ───────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Buchungssätze:</strong>`;
   html += `
   <table style="white-space:nowrap; background-color:#fff; font-family:courier; min-width:700px; border-collapse:collapse; margin:1em 0 1.8em 0;">
@@ -135,7 +154,7 @@ function zeigeZufaelligeBestandsveraenderungen() {
   container.innerHTML = html;
 }
 
-// ── KI-ASSISTENT PROMPT ─────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis von Bestandsveränderungen bei Werkstoffen – speziell beim Berechnen von Mehrungen und Minderungen sowie beim Ableiten der richtigen Buchungssätze.
@@ -225,6 +244,11 @@ Was du NICHT tust:
 - Nicht vorrechnen, bevor der Schüler es versucht hat
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -245,6 +269,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

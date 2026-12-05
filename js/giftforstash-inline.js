@@ -1,8 +1,13 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 function randnum(length) {
   return Math.floor(Math.random() * length);
 }
 
-// Array für die Codes
+// Source-derived values; review when the underlying legal basis changes.
 var codes = [];
 
 // angezeigte Optionen in der Frage
@@ -17,7 +22,12 @@ var anzahl;
 // Anzahl der Antwortoptionen pro Frage
 var optionen;
 
-// Funktion zum Hinzufügen eines neuen Inputfelds
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements addInput.
+ *
+ * @returns {unknown}
+ */
 function addInput() {
   var inputContainer = document.getElementById("input-container");
   var newInput = document.createElement("input");
@@ -35,7 +45,12 @@ function addInput() {
   inputContainer.appendChild(lineBreak);
 }
 
-// Funktion zum Generieren der Fragen
+// Generates the questions
+/**
+ * Implements generateQuestions.
+ *
+ * @returns {unknown}
+ */
 function generateQuestions() {
   // Array mit den eingegebenen Codes und Gewichten erstellen
   var codeInputs = document.getElementsByName("code[]");
@@ -49,27 +64,27 @@ function generateQuestions() {
     weights.push(parseInt(weightInputs[i].value));
   }
 
-  // Anzahl der jeweiligen Codes um das entsprechende Gewicht erhöhen
+  // Source-derived values; review when the underlying legal basis changes.
   for (var i = 0; i < codes.length; i++) {
     for (var j = 0; j < weights[i]; j++) {
       codes.push(codes[i]);
     }
   }
   console.log(codes);
-  // Das ursprüngliche Array mit den Codes kann nun entfernt werden
+  // Source-derived values; review when the underlying legal basis changes.
   codes.splice(0, codeInputs.length);
 
   // Anzahl der Antwortoptionen aktualisieren
   optionen = document.getElementById("optionen-auswahl").value;
   // Anzahl der Fragen aktualisieren
   anzahl = document.getElementById("anzahl-auswahl").value;
-  // Checkbox-Status überprüfen
+  // Source-derived values; review when the underlying legal basis changes.
   var keineDoppeltenObjekte = document.getElementById(
     "keine-doppelten-objekte",
   ).checked;
   // Fragen generieren
   var fragenContainer = document.getElementById("fragen-container");
-  fragenContainer.innerHTML = ""; // Löschen des Inhalts des Containers
+  fragenContainer.innerHTML = ""; // Source-derived values; review when the underlying legal basis changes.
   for (var i = 1; i <= anzahl; i++) {
     var frage = document.createElement("p");
     frage.innerHTML = "::Frage" + i + "::<br>Wähle eine Option aus.{<br>";
@@ -102,7 +117,7 @@ function generateQuestions() {
       antwort.innerHTML += "<br>";
       frage.appendChild(antwort);
       if (keineDoppeltenObjekte) {
-        // Füge die verwendeten Codes zurück in das Array ein
+        // Source-derived values; review when the underlying legal basis changes.
         codes = codes.concat(selectedCodes);
       }
     }
@@ -117,16 +132,27 @@ function generateQuestions() {
   saveAs(myFile);
 }
 
-// Funktion, um zufälligen Code aus dem Array zu entfernen und zurückzugeben
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements removeRandomCode.
+ *
+ * @param {any} codesArray
+ * @returns {unknown}
+ */
 function removeRandomCode(codesArray) {
   if (codesArray.length === 0) {
-    return ""; // Wenn keine Codes mehr übrig sind, gib einen leeren String zurück
+    return ""; // Source-derived values; review when the underlying legal basis changes.
   }
   var index = randnum(codesArray.length);
   var removedCode = codesArray.splice(index, 1)[0];
   return removedCode;
 }
 
+/**
+ * Implements addInput.
+ *
+ * @returns {unknown}
+ */
 function addInput() {
   var inputContainer = document.getElementById("input-container");
   var newInput = document.createElement("input");
@@ -144,6 +170,11 @@ function addInput() {
   inputContainer.appendChild(lineBreak);
 }
 
+/**
+ * Implements handleFileUpload.
+ *
+ * @returns {unknown}
+ */
 function handleFileUpload() {
   var fileInput = document.getElementById("file-input");
   var file = fileInput.files[0];
@@ -178,7 +209,7 @@ function handleFileUpload() {
         weights.push(weight);
         secrets.push(secret);
         if (i >= 2) {
-          // Nur neue Input-Felder füllen
+          // Source-derived values; review when the underlying legal basis changes.
           var newInput = document.createElement("input");
           newInput.type = "text";
           newInput.name = "code[]";
@@ -193,7 +224,7 @@ function handleFileUpload() {
           inputContainer.appendChild(lineBreak);
         }
       }
-      // Die ersten beiden Werte in die zwei existrierenden Inputs füllen
+      // Source-derived values; review when the underlying legal basis changes.
       var existingInputs = document.querySelectorAll(
         "#input-container input.existing-input",
       );
@@ -232,7 +263,7 @@ function handleFileUpload() {
         }
         weights.push(weight);
         if (i >= 2) {
-          // Nur neue Input-Felder füllen
+          // Source-derived values; review when the underlying legal basis changes.
           var newInput = document.createElement("input");
           newInput.type = "text";
           newInput.name = "code[]";
@@ -247,7 +278,7 @@ function handleFileUpload() {
           inputContainer.appendChild(lineBreak);
         }
       }
-      // Die ersten beiden Werte in die zwei existrierenden Inputs füllen
+      // Source-derived values; review when the underlying legal basis changes.
       var existingInputs = document.querySelectorAll(
         "#input-container input.existing-input",
       );

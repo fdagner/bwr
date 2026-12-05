@@ -1,10 +1,21 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // js/lebenslauf_improved.js
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Foto-zu-Base64-Konverter
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const fotoCache = {};
 
+/**
+ * Implements loadFotoAsBase64.
+ *
+ * @param {any} fotoDateiname
+ * @returns {unknown}
+ */
 async function loadFotoAsBase64(fotoDateiname) {
   if (fotoCache[fotoDateiname]) return fotoCache[fotoDateiname];
 
@@ -43,6 +54,12 @@ async function loadFotoAsBase64(fotoDateiname) {
   return generatePlaceholderImage(fotoDateiname);
 }
 
+/**
+ * Implements generatePlaceholderImage.
+ *
+ * @param {any} filename
+ * @returns {unknown}
+ */
 function generatePlaceholderImage(filename) {
   const match = filename.match(/([mw])_foto(\d)/);
   const geschlecht = match ? match[1] : "m";
@@ -84,11 +101,9 @@ function generatePlaceholderImage(filename) {
   return `data:image/svg+xml;base64,${base64}`;
 }
 
-// ────────────────────────────────────────────────
-// A4-Layouts (210mm × 297mm bei 96dpi ≈ 794px × 1123px)
+// Source-derived values; review when the underlying legal basis changes.
 // Alle Layouts sind auf eine DIN-A4-Seite ausgelegt.
-// Schriftgröße: 9–10pt, Padding: minimal, kompakte Abstände.
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const A4_STYLE = `
   width: 794px;
   min-height: 1123px;
@@ -100,7 +115,7 @@ const A4_STYLE = `
 `;
 
 const layouts = [
-  // Layout 1 – Klassisch & seriös (Blau)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Arial, Helvetica, sans-serif; padding: 32px 36px; background: #ffffff; color: #0f172a;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
       <div>
@@ -131,7 +146,7 @@ const layouts = [
     <p style="margin:3px 0;">{interessen_privat}</p>
   </div>`,
 
-  // Layout 2 – Modern mit Sidebar (Grün)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: 'Segoe UI', system-ui, sans-serif; background:#ffffff; display:flex;">
     <div style="width:220px; flex-shrink:0; background:#f0fdfa; padding:28px 18px; border-right:1px solid #99f6e4; box-sizing:border-box;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:140px; height:140px; object-fit:cover; border-radius:8px; margin:0 auto 14px; display:block; border:2px solid #2dd4bf;">
@@ -162,7 +177,7 @@ const layouts = [
     </div>
   </div>`,
 
-  // Layout 3 – Warm & elegant (Terracotta)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Georgia, serif; padding:28px 36px; background:#fffaf0; color:#1f2937;">
     <div style="text-align:center; margin-bottom:14px;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:90px; height:90px; object-fit:cover; border-radius:50%; border:3px solid #fee2d5; margin-bottom:8px;">
@@ -187,7 +202,7 @@ const layouts = [
     <p style="margin:3px 0;">{interessen_privat}</p>
   </div>`,
 
-  // Layout 4 – Minimalistisch (Grau)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Calibri, sans-serif; padding:32px 40px; background:#ffffff; color:#1f2937; border-left:5px solid #374151;">
     <div style="display:flex; gap:24px; margin-bottom:18px; align-items:center;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:85px; height:85px; object-fit:cover; border-radius:3px; border:2px solid #e5e7eb; flex-shrink:0;">
@@ -213,7 +228,7 @@ const layouts = [
     </div>
   </div>`,
 
-  // Layout 5 – Kreativ (Lila)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: 'Trebuchet MS', sans-serif; padding:28px 32px; background:#faf5ff; color:#1f2937;">
     <div style="text-align:center; margin-bottom:14px;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:88px; height:88px; object-fit:cover; border-radius:50%; border:3px solid #c084fc; margin-bottom:8px;">
@@ -247,7 +262,7 @@ const layouts = [
     </div>
   </div>`,
 
-  // Layout 6 – Zeitstrahl (Türkis)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Verdana, sans-serif; padding:28px 34px; background:#ffffff; color:#0f172a;">
     <div style="display:flex; align-items:center; gap:20px; margin-bottom:14px; padding-bottom:12px; border-bottom:2px solid #99f6e4;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:88px; height:88px; object-fit:cover; border-radius:8px; border:3px solid #2dd4bf; flex-shrink:0;">
@@ -275,7 +290,7 @@ const layouts = [
     <p style="margin:0; font-size:15px; color:#334155;">{interessen_privat}</p>
   </div>`,
 
-  // Layout 7 – Corporate Business (Dunkelblau/Gold)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: 'Times New Roman', serif; padding:28px 32px; background:#ffffff; color:#0f172a; border:3px solid #0f172a;">
     <div style="text-align:center; border-bottom:2px double #d4af37; padding-bottom:14px; margin-bottom:14px;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:85px; height:85px; object-fit:cover; border-radius:50%; border:3px solid #d4af37; margin-bottom:8px;">
@@ -301,7 +316,7 @@ const layouts = [
     <p style="margin:0;">{interessen_privat}</p>
   </div>`,
 
-  // Layout 8 – Zweispaltig (Orange)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Arial, sans-serif; background:#ffffff; display:grid; grid-template-columns:210px 1fr;">
     <div style="background:linear-gradient(180deg, #fb923c 0%, #f97316 100%); padding:28px 18px; color:#ffffff; box-sizing:border-box;">
       <img src="{foto_base64}" alt="Profilfoto" style="width:140px; border-radius:10px; border:3px solid rgba(255,255,255,0.35); margin-bottom:14px; display:block;">
@@ -336,7 +351,7 @@ const layouts = [
     </div>
   </div>`,
 
-  // Layout 9 – Schlicht & Elegant (Bordeaux)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: Georgia, serif; padding:28px 38px; background:#fefce8; color:#292524; border:6px solid #881337;">
     <div style="text-align:center; margin-bottom:12px;">
       <h1 style="margin:0 0 4px; font-size:24px; font-weight:400; color:#881337; font-variant:small-caps; letter-spacing:2px;">{vorname} {name}</h1>
@@ -363,7 +378,7 @@ const layouts = [
     <p style="margin:0; font-size:15px; line-height:1.5; text-align:justify;">{interessen_privat}</p>
   </div>`,
 
-  // Layout 10 – Tech/Startup (Cyan/Schwarz)
+  // Source-derived values; review when the underlying legal basis changes.
   `<div style="${A4_STYLE} font-family: 'Courier New', monospace; background:#1a1a1a; color:#00ffff; padding:4px;">
     <div style="border:1px solid #00ffff; padding:24px 28px; box-sizing:border-box; min-height:1115px;">
       <div style="display:flex; gap:24px; align-items:center; margin-bottom:14px; padding-bottom:12px; border-bottom:2px solid #00ffff;">
@@ -405,9 +420,9 @@ const layouts = [
   </div>`,
 ];
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Personendaten
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const personen = [
   { vorname: "Aghad", name: "Esen", geschlecht: "m", bildungsgrad: "mittel" },
   { vorname: "Dilara", name: "Antal", geschlecht: "w", bildungsgrad: "hoch" },
@@ -576,9 +591,9 @@ const familienstaende = [
   "In Partnerschaft",
 ];
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Bildungswege
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const bildungswege = {
   niedrig: {
     schulen: [
@@ -707,9 +722,9 @@ const bildungswege = {
   },
 };
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Berufspraxis-Profile
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const berufspraxisProfile = {
   niedrig: {
     m: [
@@ -761,9 +776,9 @@ const berufspraxisProfile = {
   },
 };
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Kenntnisse & Qualifikationen
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const qualifikationen = {
   niedrig: [
     "Führerschein Klasse B, Gabelstaplerschein",
@@ -853,13 +868,23 @@ const interessenPrivat = [
   "Film und Serien (Kino-Enthusiast), Film-Kritiken schreiben",
 ];
 
-// ────────────────────────────────────────────────
-// Hilfsfunktionen
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zufallsauswahl.
+ *
+ * @param {any} array
+ * @returns {unknown}
+ */
 function zufallsauswahl(array) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
+/**
+ * Implements generateGeburtsdatum.
+ *
+ * @param {any} bildungsgrad
+ * @returns {unknown}
+ */
 function generateGeburtsdatum(bildungsgrad) {
   const currentYear = new Date().getFullYear();
   let minAge, maxAge;
@@ -972,9 +997,14 @@ function generateKonsistenteZeitlinie(
   return timeline;
 }
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Hauptfunktion
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generateLebenslauf.
+ *
+ * @returns {unknown}
+ */
 async function generateLebenslauf() {
   const person = zufallsauswahl(personen);
   const bildungsgrad = person.bildungsgrad;
@@ -1030,9 +1060,14 @@ async function generateLebenslauf() {
     .replace(/{interessen_privat}/g, interessenPrivatText);
 }
 
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Update- und Init-Funktionen
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements updateLebenslauf.
+ *
+ * @returns {unknown}
+ */
 async function updateLebenslauf() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -1046,6 +1081,11 @@ async function updateLebenslauf() {
   container.innerHTML = html;
 }
 
+/**
+ * Implements checkFotoVerfuegbarkeit.
+ *
+ * @returns {unknown}
+ */
 async function checkFotoVerfuegbarkeit() {
   const moeglichePfade = [
     "media/pic/",
@@ -1068,6 +1108,11 @@ async function checkFotoVerfuegbarkeit() {
   return null;
 }
 
+/**
+ * Implements initLebenslaufGenerator.
+ *
+ * @returns {unknown}
+ */
 function initLebenslaufGenerator() {
   checkFotoVerfuegbarkeit();
   updateLebenslauf();

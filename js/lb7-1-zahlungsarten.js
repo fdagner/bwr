@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -8,6 +13,11 @@ let letzteZahlungsAufgaben = [];
 // PREISVALIDIERUNG
 // ============================================================================
 
+/**
+ * Implements validierePreisEingabe.
+ *
+ * @returns {unknown}
+ */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -54,12 +64,24 @@ function validierePreisEingabe() {
   }
 }
 
+/**
+ * Implements getPreisBereich.
+ *
+ * @returns {unknown}
+ */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin")?.value) || 10;
   const max = parseInt(document.getElementById("preisMax")?.value) || 500;
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
+/**
+ * Implements zufallsPreisInBereich.
+ *
+ * @param {any} von
+ * @param {any} bis
+ * @returns {unknown}
+ */
 function zufallsPreisInBereich(von, bis) {
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
@@ -67,13 +89,18 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
+/**
+ * Implements einPreis.
+ *
+ * @returns {unknown}
+ */
 function einPreis() {
   const { min, max } = getPreisBereich();
   return zufallsPreisInBereich(min, max);
 }
 
 // ============================================================================
-// ZAHLUNGSARTEN – DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const zahlungsarten = {
@@ -252,7 +279,7 @@ const zahlungsarten = {
 };
 
 // ============================================================================
-// FALLBEISPIELE – FAMILIÄRE SITUATIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const familienSituationen = [
@@ -437,7 +464,7 @@ const familienSituationen = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const vornamen = [
@@ -477,9 +504,14 @@ const familienNamen = [
 ];
 
 // ============================================================================
-// HAUPTFUNKTION – ZAHLUNGSVERKEHR AUFGABEN ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeZahlungsaufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeZahlungsaufgaben() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -531,6 +563,11 @@ function zeigeZufaelligeZahlungsaufgaben() {
   container.innerHTML = aufgabenHTML + loesungenHTML;
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenBlock;
 
@@ -619,6 +656,11 @@ Die Musterlösungen sind nur für dich. Verrate sie nie, bevor der Schüler selb
 
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -640,6 +682,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -655,7 +702,7 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – Multiple Choice (eine Antwort), jede geeignete Zahlungsart = richtig
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ZAHL_PRAEFIX = "7.1-05#T";
@@ -663,19 +710,36 @@ const MOODLE_ZAHL_TITELENDE = "meinBwR-Auswaehlen";
 const MOODLE_ZAHL_ANWEISUNG =
   "Gib eine geeignete Zahlungsart an. Hinweis: Es können mehrere korrekt sein.";
 
+/**
+ * Implements zxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function zxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements zxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function zxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function zxIdBasis() {
   const SCHLUESSEL = "moodleZahlungLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -691,6 +755,12 @@ function zxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements zxBaueMultichoiceXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function zxBaueMultichoiceXml(aufgaben) {
   const basis = zxIdBasis();
   const alleArten = Object.keys(zahlungsarten);
@@ -735,6 +805,11 @@ function zxBaueMultichoiceXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (!letzteZahlungsAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -757,6 +832,11 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Implements startZahlungsaufgaben.
+ *
+ * @returns {unknown}
+ */
 function startZahlungsaufgaben() {
   zeigeZufaelligeZahlungsaufgaben();
 }

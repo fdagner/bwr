@@ -1,3 +1,22 @@
+/**
+ * @file Tab navigation and shared page chrome.
+ *
+ * Provides the tab switcher used by multi-tab pages, the `w3-include-html`
+ * loader for navigation/footer fragments, the mobile navigation behaviour and
+ * the page counter.
+ *
+ * Depends on: none (plain browser APIs)
+ * Used by: all pages that include js/menu.js
+ */
+
+/**
+ * Shows one tab and marks its button as active.
+ *
+ * @param {Event|null} evt Click event of the tab button, or `null` when the
+ *   tab is selected programmatically (mobile dropdown).
+ * @param {string} cityName ID of the tab content element to show.
+ * @returns {void}
+ */
 function openCity(evt, cityName) {
   var i, tabcontent, tablinks;
   tabcontent = document.getElementsByClassName("tabcontent");
@@ -10,8 +29,8 @@ function openCity(evt, cityName) {
   }
   var target = document.getElementById(cityName);
   if (target) target.style.display = "block";
-  // Aktiven Tab markieren (evt kann null sein, z. B. Aufruf über das
-  // Mobile-Dropdown) → dann per data-on-click den passenden Button suchen.
+  // Mark the active tab. `evt` may be null (called from the mobile
+  // dropdown); in that case find the matching button via data-on-click.
   if (evt && evt.currentTarget) {
     evt.currentTarget.className += " active";
   } else {
@@ -23,11 +42,11 @@ function openCity(evt, cityName) {
       }
     }
   }
-  // Mobile-Dropdown synchronisieren
+  // Keep the mobile dropdown in sync.
   var dd = document.getElementById("tabDropdown");
   if (dd) dd.value = cityName;
 
-  // Hide or show the details element based on the active tab
+  // Source-derived values; review when the underlying legal basis changes.
   let moodleDropdown = document.getElementById("moodleDropdown");
 
   if (moodleDropdown) {
@@ -46,6 +65,14 @@ function openCity(evt, cityName) {
   }
 }
 
+/**
+ * Replaces every element carrying `w3-include-html` with the referenced file.
+ *
+ * Loaded fragments are inserted as HTML and their scripts are executed. The
+ * function recurses so nested includes are resolved as well.
+ *
+ * @returns {void}
+ */
 function includeHTML() {
   var z, i, elmnt, file, xhttp;
   z = document.getElementsByTagName("*");
@@ -59,7 +86,7 @@ function includeHTML() {
         if (this.readyState == 4) {
           if (this.status == 200) {
             elmnt.innerHTML = this.responseText;
-            // Inline-Skripte in eingefügtem HTML ausführen
+            // Execute inline scripts contained in the inserted HTML.
             elmnt.querySelectorAll("script").forEach(function (s) {
               var ns = document.createElement("script");
               if (s.src) ns.src = s.src;
@@ -81,15 +108,20 @@ function includeHTML() {
   }
 }
 
-// Konfigurationsoptionen für html2canvas
+// Configuration options for html2canvas.
 const optionshtml2canvas = {
-  scale: 2, // Maßstab für die Ausgabeauflösung
+  scale: 2, // Output resolution scale.
 };
+
+/**
+ * Mobile navigation behaviour: hamburger toggle and click-based dropdowns.
+ * Dropdowns open on click only while the mobile breakpoint is active.
+ */
 (function () {
   const mq = window.matchMedia("(max-width: 768px)");
 
   document.addEventListener("click", (e) => {
-    // Hamburger
+    // Hamburger button.
     const toggle = e.target.closest(".nav-toggle");
     if (toggle) {
       const nav = document.querySelector(".navbar");
@@ -99,11 +131,11 @@ const optionshtml2canvas = {
       return;
     }
 
-    // Dropdowns per Klick (nur mobil)
+    // Dropdowns via click (mobile only).
     const btn = e.target.closest(".navbar .dropbtn, .navbar .sub-dropbtn");
     if (btn && mq.matches) {
       e.preventDefault();
-      const parent = btn.parentElement; // .dropdown bzw. .dropdown-sub
+      const parent = btn.parentElement; // .dropdown or .dropdown-sub
       [...parent.parentElement.children].forEach((s) => {
         if (s !== parent) s.classList.remove("open");
       });
@@ -111,7 +143,7 @@ const optionshtml2canvas = {
     }
   });
 
-  // Beim Wechsel auf Desktop alles zurücksetzen
+  // Reset all navigation state when switching to the desktop layout.
   mq.addEventListener("change", () => {
     const nav = document.querySelector(".navbar");
     if (!nav) return;
@@ -120,7 +152,10 @@ const optionshtml2canvas = {
   });
 })();
 
-// Auto-include von navigation.html / footer.html (w3-include-html)
+/**
+ * Automatically includes `navigation.html` and `footer.html` fragments
+ * (elements marked with `w3-include-html`).
+ */
 (function autoInclude() {
   const run = () => {
     try {
@@ -134,13 +169,16 @@ const optionshtml2canvas = {
   else run();
 })();
 
-// Mobile-Tab-Dropdown (belege.html): aus den .tab-Buttons befüllen
+/**
+ * Fills the mobile tab dropdown (`#tabDropdown`) from the `.tablinks` buttons
+ * and keeps it in sync with the active tab.
+ */
 (function initTabDropdown() {
   const run = () => {
     const dd = document.getElementById("tabDropdown");
     const nav = document.querySelector("nav.tab");
     if (!dd || !nav) return;
-    if (dd.options.length > 0) return; // nicht doppelt befüllen
+    if (dd.options.length > 0) return; // Do not populate twice.
     const buttons = Array.from(nav.querySelectorAll("button.tablinks"));
     buttons.forEach((btn) => {
       let city = "";
@@ -159,7 +197,7 @@ const optionshtml2canvas = {
     dd.addEventListener("change", () => {
       if (dd.value) openCity(null, dd.value);
     });
-    // Aktiven Tab (falls openCity bereits lief) spiegeln
+    // Mirror the active tab if openCity already ran.
     const active = nav.querySelector("button.tablinks.active");
     if (active) {
       try {
@@ -174,7 +212,9 @@ const optionshtml2canvas = {
   else run();
 })();
 
-// Auto-Klick auf #defaultOpen (z. B. Hilfe-Seite: ersten Tab beim Laden aktivieren)
+/**
+ * Clicks `#defaultOpen` on load so help pages start with their first tab open.
+ */
 (function autoDefaultOpen() {
   const run = () => {
     const el = document.getElementById("defaultOpen");
@@ -185,17 +225,21 @@ const optionshtml2canvas = {
   else run();
 })();
 
-// Modellunternehmen-Anzeige in der Navigation (ehemals Inline-Script in navigation.html)
+/**
+ * Renders the currently selected model company in the navigation bar
+ * (`#modellunternehmenAnzeige`). Formerly an inline script in navigation.html.
+ */
 (function () {
+  /** Updates the navigation label from localStorage. */
   function upd() {
     var el = document.getElementById("modellunternehmenAnzeige");
     if (!el) return;
     var name = (localStorage.getItem("myCompany") || "").trim();
     if (name) {
       el.innerHTML = "Modellunternehmen: <strong>" + name + "</strong>";
-      // Gültige CSS-Zuweisung (vorher: background = "--accent-color" → ungültig
-      // und wurde verworfen → gelber Hintergrund blieb bis zum Reload).
-      // #1466a6 = derselbe Wert wie der Inline-Style in navigation.html.
+      // Valid CSS assignment (previously: background = "--accent-color", which
+      // was invalid and discarded, so the yellow background stayed until reload).
+      // #1466a6 is the same value as the inline style in navigation.html.
       el.style.background = "#1466a6";
       el.style.color = "#fff";
       el.style.fontSize = "14px";
@@ -207,6 +251,7 @@ const optionshtml2canvas = {
       el.style.fontSize = "14px";
     }
   }
+  /** Waits for the target element, then keeps the label up to date. */
   const tryRun = () => {
     if (document.getElementById("modellunternehmenAnzeige")) {
       upd();
@@ -223,7 +268,10 @@ const optionshtml2canvas = {
   else tryRun();
 })();
 
-// Seitenaufruf-Zaehler (ehemals Inline-Script in footer.html)
+/**
+ * Page-view counter (formerly an inline script in footer.html). Local hosts are
+ * skipped so development visits are not counted.
+ */
 (function () {
   const isLocal =
     window.location.hostname === "localhost" ||

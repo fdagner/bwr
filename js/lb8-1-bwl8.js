@@ -1,5 +1,17 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Begin Marketing
 
+/**
+ * Implements updateChartPoint.
+ *
+ * @param {any} pointIndex
+ * @param {any} value
+ * @returns {unknown}
+ */
 function updateChartPoint(pointIndex, value) {
   const chartLine = document.getElementById("chartLine");
   let d = chartLine.getAttribute("d");
@@ -15,6 +27,11 @@ function updateChartPoint(pointIndex, value) {
 let labelsVisible = true;
 let colorlabelsVisible = true;
 
+/**
+ * Implements cycleToggleLabels.
+ *
+ * @returns {unknown}
+ */
 function cycleToggleLabels() {
   const labels = document.querySelectorAll(".label");
 
@@ -25,6 +42,11 @@ function cycleToggleLabels() {
   labelsVisible = !labelsVisible;
 }
 
+/**
+ * Implements cycleToggleColorlabels.
+ *
+ * @returns {unknown}
+ */
 function cycleToggleColorlabels() {
   const colorlabels = document.querySelectorAll(".colorlabel");
 
@@ -36,6 +58,11 @@ function cycleToggleColorlabels() {
   colorlabelsVisible = !colorlabelsVisible;
 }
 
+/**
+ * Implements produktlebenszyklusHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusHerunterladen() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -49,6 +76,11 @@ function produktlebenszyklusHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements produktlebenszyklusKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusKopiereInZwischenablage() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -61,6 +93,11 @@ function produktlebenszyklusKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements produktlebenszyklusHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function produktlebenszyklusHerunterladenAlsPNG() {
   const produktlebenszyklusContainer = document.getElementById(
     "produktlebenszyklusContainer",
@@ -79,6 +116,11 @@ function produktlebenszyklusHerunterladenAlsPNG() {
   );
 }
 
+/**
+ * Implements randomizePortfolios.
+ *
+ * @returns {unknown}
+ */
 function randomizePortfolios() {
   const portfolios = [
     document.getElementById("portfolioA").value,
@@ -87,6 +129,13 @@ function randomizePortfolios() {
     document.getElementById("portfolioD").value,
   ];
 
+  /**
+   * Implements getRandomNumber.
+   *
+   * @param {any} min
+   * @param {any} max
+   * @returns {unknown}
+   */
   function getRandomNumber(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -144,6 +193,11 @@ function randomizePortfolios() {
   });
 }
 
+/**
+ * Implements getRandomColor.
+ *
+ * @returns {unknown}
+ */
 function getRandomColor() {
   const letters = "0123456789ABCDEF";
   let color = "#";
@@ -156,6 +210,11 @@ function getRandomColor() {
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 
+/**
+ * Implements portfolioToggleText.
+ *
+ * @returns {unknown}
+ */
 function portfolioToggleText() {
   const textlabels = document.querySelectorAll(".text");
 
@@ -167,6 +226,11 @@ function portfolioToggleText() {
   textLabelsVisible = !textLabelsVisible;
 }
 
+/**
+ * Implements portfolioToggleCircle.
+ *
+ * @returns {unknown}
+ */
 function portfolioToggleCircle() {
   const circlelabels = document.querySelectorAll(".circle");
 
@@ -178,6 +242,11 @@ function portfolioToggleCircle() {
   circleLabelsVisible = !circleLabelsVisible;
 }
 
+/**
+ * Implements portfolioHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function portfolioHerunterladen() {
   const portfolioHTML = document.getElementById("portfolioContainer").innerHTML;
   const blob = new Blob([portfolioHTML], { type: "text/html" });
@@ -189,6 +258,11 @@ function portfolioHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements portfolioKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function portfolioKopiereInZwischenablage() {
   const portfolioHTML = document.getElementById("portfolioContainer").innerHTML;
   navigator.clipboard
@@ -199,6 +273,11 @@ function portfolioKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements portfolioHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function portfolioHerunterladenAlsPNG() {
   const portfolioContainer = document.getElementById("portfolioContainer");
 

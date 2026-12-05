@@ -1,5 +1,10 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// KAUF HOCHWERTIGER SACHANLAGEN – Aufgaben-Generator
+// Source-derived values; review when the underlying legal basis changes.
 // BwR Realschule Bayern, Klasse 9/10
 // ============================================================================
 
@@ -10,8 +15,7 @@ let letzteAufgabe = null;
 // AfA-TABELLEN-DATEN
 // ============================================================================
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
+// Source-derived values; review when the underlying legal basis changes.
 const VORST = kontoLabel("2600"); // Vorsteuer
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const ABSA = kontoLabel("6520"); // Abschreibungen auf Sachanlagen
@@ -20,7 +24,7 @@ const anlagenKonfig = {
   MA: {
     label: "Maschinen & Anlagen",
     konto: kontoLabel("0700"),
-    // Branche-Schlüssel für YAML-Filterung
+    // Source-derived values; review when the underlying legal basis changes.
     yamlBranche: ["Maschinen"],
     positionen: [
       { bezeichnung: "CNC-Fräsmaschine", nd: 7 },
@@ -103,14 +107,28 @@ const monatsnamen = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements rnd.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rnd(min, max, step = 100) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
+/**
+ * Implements formatEuro.
+ *
+ * @param {any} v
+ * @returns {unknown}
+ */
 function formatEuro(v) {
   return (
     v.toLocaleString("de-DE", {
@@ -120,18 +138,29 @@ function formatEuro(v) {
   );
 }
 
+/**
+ * Implements formatProzent.
+ *
+ * @param {any} p
+ * @returns {unknown}
+ */
 function formatProzent(p) {
   return p.toLocaleString("de-DE") + "\u00a0%";
 }
 
 // ============================================================================
-// YAML / UNTERNEHMEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -167,6 +196,11 @@ function fillCompanyDropdowns() {
   });
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -183,9 +217,15 @@ function autoSelectMyCompany() {
 }
 
 // ============================================================================
-// LIEFERANT JE NACH ANLAGENKATEGORIE – aus YAML nach Branche filtern
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements getLieferantFuer.
+ *
+ * @param {any} katKey
+ * @returns {unknown}
+ */
 function getLieferantFuer(katKey) {
   const conf = anlagenKonfig[katKey];
 
@@ -212,16 +252,22 @@ function getLieferantFuer(katKey) {
   const pool = passend.length > 0 ? passend : yamlData;
   const chosen = pick(pool);
   const u = chosen.unternehmen;
-  // Vollständiger Name inkl. Rechtsform
+  // Source-derived values; review when the underlying legal basis changes.
   return u?.rechtsform
     ? `${u.name} ${u.rechtsform}`.trim()
     : u?.name || fallbacks[katKey];
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-TEXT
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleGeschaeftsfallText.
+ *
+ * @param {any} d
+ * @returns {unknown}
+ */
 function erstelleGeschaeftsfallText(d) {
   const { conf, nd, anlage, ap, rbtProzent, nbk, monat, lieferant, kunde } = d;
   const monatName = monatsnamen[monat - 1];
@@ -248,6 +294,12 @@ function erstelleGeschaeftsfallText(d) {
   return satz;
 }
 
+/**
+ * Implements ermittleArtikel.
+ *
+ * @param {any} bezeichnung
+ * @returns {unknown}
+ */
 function ermittleArtikel(bezeichnung) {
   const bez = bezeichnung.toLowerCase();
   if (
@@ -261,9 +313,14 @@ function ermittleArtikel(bezeichnung) {
 }
 
 // ============================================================================
-// ZUFÄLLIGE WERTE IN INPUTS SCHREIBEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements schreibeZufaelligeWerteInInputs.
+ *
+ * @returns {unknown}
+ */
 function schreibeZufaelligeWerteInInputs() {
   const katKey = getSelectedKategorie();
   const conf = anlagenKonfig[katKey];
@@ -278,12 +335,12 @@ function schreibeZufaelligeWerteInInputs() {
   const monat = Math.ceil(Math.random() * 12);
   const nd = anlage.nd;
 
-  // AP so wählen, dass (ap - rbt + nbk) durch nd teilbar ist
-  // → ap muss Vielfaches von snapUnit UND von nd sein (wenn kein nbk, sonst trial & error)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let ap;
   if (rbtProzent > 0) {
     const snapUnit = Math.round(100 / rbtProzent);
-    // ap als Vielfaches von kgV(snapUnit, nd) → AK immer glatt durch nd teilbar
+    // Source-derived values; review when the underlying legal basis changes.
     const kgv = lcm(snapUnit, nd);
     const minSteps = Math.ceil(conf.preisRange.min / kgv);
     const maxSteps = Math.floor(conf.preisRange.max / kgv);
@@ -292,7 +349,7 @@ function schreibeZufaelligeWerteInInputs() {
     ap = step * kgv;
   } else {
     // Ohne Rabatt: (ap + nbk) muss durch nd teilbar sein
-    // → ap = nd*k - nbk, gerundet auf 500er
+    // Source-derived values; review when the underlying legal basis changes.
     ap = rnd(conf.preisRange.min, conf.preisRange.max, 500);
     const basis = ap + nbk;
     ap = Math.round(basis / nd) * nd - nbk;
@@ -306,10 +363,24 @@ function schreibeZufaelligeWerteInInputs() {
   document.getElementById("ndInput").value = nd;
 }
 
-// Hilfsfunktion: kleinstes gemeinsames Vielfaches
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements gcd.
+ *
+ * @param {any} a
+ * @param {any} b
+ * @returns {unknown}
+ */
 function gcd(a, b) {
   return b === 0 ? a : gcd(b, a % b);
 }
+/**
+ * Implements lcm.
+ *
+ * @param {any} a
+ * @param {any} b
+ * @returns {unknown}
+ */
 function lcm(a, b) {
   return (a * b) / gcd(a, b);
 }
@@ -318,6 +389,11 @@ function lcm(a, b) {
 // HAUPTGENERATOR
 // ============================================================================
 
+/**
+ * Implements getSelectedKategorie.
+ *
+ * @returns {unknown}
+ */
 function getSelectedKategorie() {
   const sel = document.getElementById("anlageSelect");
   const val = sel ? sel.value : "-1";
@@ -325,9 +401,9 @@ function getSelectedKategorie() {
 }
 
 /**
- * "Zufällige Werte" – generiert neue Zufallszahlen, trägt sie in die Inputs
- * ein und rendert sofort die Aufgabe.
- */
+  * “Random values” – generates new random numbers, writes them into the
+  * inputs and renders the task immediately.
+  */
 function zeigeZufaelligeAufgabe() {
   schreibeZufaelligeWerteInInputs();
   zeigeAufgabeMitInputs();
@@ -341,8 +417,8 @@ function zeigeAbschreibungMitManuellen() {
 }
 
 /**
- * Kernfunktion: liest Inputs, berechnet alle Werte, rendert Aufgabe + Lösung.
- */
+  * Core function: reads inputs, computes all values, and renders task + solution.
+  */
 function zeigeAufgabeMitInputs() {
   const akIn = document.getElementById("akInput").value.trim();
   const rbtIn = document.getElementById("rabattInput").value.trim();
@@ -375,19 +451,19 @@ function zeigeAufgabeMitInputs() {
   let rbt = 0;
 
   if (rbtProzent > 0) {
-    // snapUnit stellt sicher, dass ap × rbtProzent/100 immer ganzzahlig ist
-    // 10% → snap auf 10er | 5% → snap auf 20er | 20% → snap auf 5er | 15% → snap auf 20er
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const snapUnit = Math.round(100 / rbtProzent);
     ap = Math.round(ap / snapUnit) * snapUnit;
     rbt = (ap * rbtProzent) / 100; // garantiert ganzzahlig
   }
 
-  // AK direkt berechnen – kein zweites Runden mehr
+  // Source-derived values; review when the underlying legal basis changes.
   let ak = ap - rbt + nbk;
 
   // AK auf Vielfaches von nd runden NUR wenn kein Rabatt,
-  // weil sonst rbt wieder schief wird.
-  // Mit Rabatt: ap wurde bereits so gewählt, dass ak "schön" ist.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (rbtProzent === 0) {
     ak = Math.round(ak / nd) * nd;
   }
@@ -398,7 +474,7 @@ function zeigeAufgabeMitInputs() {
   const gesamtVorst = Math.round(((ak * UST_REGEL) / 100) * 100) / 100;
   const gesamtBrutto = Math.round((ak + gesamtVorst) * 100) / 100;
 
-  // Abschreibung zeitanteilig
+  // Time-proportional depreciation
   const monate = 13 - monat;
   const afaJahr = ak / nd; // jetzt immer ganzzahlig
   const afaErstesJahr = Math.round(((afaJahr * monate) / 12) * 100) / 100;
@@ -439,9 +515,14 @@ function zeigeAufgabeMitInputs() {
 }
 
 // ============================================================================
-// AUFGABEN & LÖSUNG RENDERN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements renderAufgaben.
+ *
+ * @returns {unknown}
+ */
 function renderAufgaben() {
   const d = letzteAufgabe;
   const container = document.getElementById("Container");
@@ -466,14 +547,14 @@ function renderAufgaben() {
 
   const monatName = monatsnamen[monat - 1];
 
-  // ── Aufgabentexte ─────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const aufgaben = [
     `Berechne die Anschaffungskosten (AK).`,
     `Bilde den Buchungssatz zum Geschäftsfall.`,
     `Bilde den Buchungssatz zur Abschreibung zum 31. Dezember.`,
   ];
 
-  // ── Lösung 1 – Nebenrechnung AK ───────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let l1 = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
 
   l1 += `<tr>
@@ -506,7 +587,7 @@ function renderAufgaben() {
   l1 += `</table>`;
   l1 += `</small>`;
 
-  // ── Lösung 2 – Buchungssatz Kauf ──────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let l2 = `
 <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
   <tr>
@@ -524,7 +605,7 @@ function renderAufgaben() {
     <td style="border-width:0;text-align:right;">${formatEuro(gesamtBrutto)}</td>
   </tr>
 </table>`;
-  // ── Lösung 3 – zeitanteilige Abschreibung + Buchungssatz AfA ─────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let l3 = `Kauf im <strong>${monatName}</strong>\u00a0(Monat\u00a0${monat})\u00a0→ verbleibende Monate im Geschäftsjahr: <strong>${monate}</strong><br><br>`;
   l3 += `Jahres-AfA\u00a0= ${formatEuro(ak)}\u00a0÷\u00a0${nd}\u00a0Jahre\u00a0=\u00a0<strong>${formatEuro(afaJahr)}</strong><br>`;
   l3 += `AfA\u00a01.\u00a0Jahr\u00a0=\u00a0${formatEuro(afaJahr)}\u00a0×\u00a0${monate}/12\u00a0=\u00a0<span class="val">${formatEuro(afaErstesJahr)}</span><br><br>`;
@@ -540,7 +621,7 @@ function renderAufgaben() {
 </table>`;
   const loesungen = [l1, l2, l3];
 
-  // ── HTML zusammenbauen ────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Aufgaben</h2>
@@ -574,6 +655,11 @@ function renderAufgaben() {
 // BELEG-BUTTONS
 // ============================================================================
 
+/**
+ * Implements renderBelegButtons.
+ *
+ * @returns {unknown}
+ */
 function renderBelegButtons() {
   const d = letzteAufgabe;
   const col = document.getElementById("button-column");
@@ -596,7 +682,7 @@ function renderBelegButtons() {
   const monatStr = monat.toString().padStart(2, "0");
   const jahr = new Date().getFullYear().toString();
 
-  // ── Rechnung ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const rParams = new URLSearchParams();
   rParams.set("beleg", "rechnung");
   rParams.set("artikel1", anlage.bezeichnung);
@@ -610,8 +696,8 @@ function renderBelegButtons() {
   rParams.set("zahlungsziel", "30");
   rParams.set("skonto", "2");
   rParams.set("skontofrist", "14");
-  rParams.set("lieferer", lieferant); // Lieferant aus YAML übergeben
-  // Rabatt als Prozentwert übergeben (statt absoluter Betrag)
+  rParams.set("lieferer", lieferant); // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (rbtProzent > 0) rParams.set("rabatt", rbtProzent.toString());
   if (nbk > 0) {
     rParams.set("bezugskosten", nbk.toString());
@@ -619,7 +705,7 @@ function renderBelegButtons() {
   }
   const rechnungURL = `belege.html?${rParams.toString()}`;
 
-  // ── Anlagenkarte ──────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const aParams = new URLSearchParams();
   aParams.set("beleg", "anlagenkarte");
   aParams.set("bezeichnung", anlage.bezeichnung);
@@ -629,7 +715,7 @@ function renderBelegButtons() {
   aParams.set("tag", "05");
   aParams.set("monat", monatStr);
   aParams.set("jahr", jahr);
-  aParams.set("lieferant", lieferant); // Lieferant aus YAML übergeben
+  aParams.set("lieferant", lieferant); // Source-derived values; review when the underlying legal basis changes.
   const karteURL = `belege.html?${aParams.toString()}`;
 
   const btnWrap1 = document.createElement("div");
@@ -701,6 +787,11 @@ Erinnerungswert: am Ende der Nutzungsdauer verbleiben 1,00 €.
 ###AUFGABEN###
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   if (!letzteAufgabe)
     return KI_BASE_PROMPT.replace(
@@ -757,6 +848,11 @@ Buchungssatz AfA:
   return KI_BASE_PROMPT.replace("###AUFGABEN###", kontext);
 }
 
+/**
+ * Implements kopiereKiPromptKauf.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPromptKauf() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -777,6 +873,11 @@ function kopiereKiPromptKauf() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschauKauf.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschauKauf() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -804,8 +905,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgabe rendern,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

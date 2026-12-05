@@ -1,10 +1,15 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // lb7-1-konsumgewohnheiten.js
-// BwR Klasse 7 · Lernbereich 1 · Konsumgewohnheiten
+// Source-derived values; review when the underlying legal basis changes.
 // meinbwr.de
 // ============================================================================
 
-// ── Globale Variable für KI-Prompt ──────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteKonsumaufgaben = [];
 
 // ============================================================================
@@ -343,7 +348,7 @@ const kaufSzenarienPool = [
 ];
 
 // ============================================================================
-// HILFSPOOLS
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const nebenjobPool = [
   "Babysitting",
@@ -364,7 +369,13 @@ const freundePool = [
   "Jan",
 ];
 
-// Elternpool ist geschlechtsabhängig: pick(elternPool(w)) gibt korrekte Formen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements elternPool.
+ *
+ * @param {any} weiblich
+ * @returns {unknown}
+ */
 function elternPool(weiblich) {
   // Dativ nach "von": von seinen Eltern / von seiner Mutter / von seinem Vater
   return weiblich
@@ -398,14 +409,28 @@ const kriterienLabel = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements rnd.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rnd(min, max, step = 5) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
+/**
+ * Implements fmt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -413,6 +438,12 @@ function fmt(n) {
   });
 }
 
+/**
+ * Implements gVars.
+ *
+ * @param {any} person
+ * @returns {unknown}
+ */
 function gVars(person) {
   const w = person.geschlecht === "w";
   return {
@@ -433,6 +464,12 @@ function gVars(person) {
 // ============================================================================
 // EINNAHMEN GENERIEREN
 // ============================================================================
+/**
+ * Implements genEinnahmen.
+ *
+ * @param {any} person
+ * @returns {unknown}
+ */
 function genEinnahmen(person) {
   const typ = person.typ.toLowerCase();
   const istStudent = typ.includes("student");
@@ -440,7 +477,7 @@ function genEinnahmen(person) {
   const posten = [];
 
   if (!istStudent && !istAzubi) {
-    // Schüler/in
+    // Source-derived values; review when the underlying legal basis changes.
     const tg = rnd(40, 120, 5);
     posten.push({ label: "Taschengeld (monatlich)", betrag: tg });
     if (Math.random() < 0.65) {
@@ -479,8 +516,14 @@ function genEinnahmen(person) {
 }
 
 // ============================================================================
-// AUSGABEN GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements genAusgaben.
+ *
+ * @param {any} person
+ * @returns {unknown}
+ */
 function genAusgaben(person) {
   const typ = person.typ.toLowerCase();
   const istStudent = typ.includes("student");
@@ -488,7 +531,7 @@ function genAusgaben(person) {
   const posten = [];
 
   if (!istStudent && !istAzubi) {
-    // Schüler/in – keine Miete, wenige Fixkosten
+    // Source-derived values; review when the underlying legal basis changes.
     posten.push({ label: "Handykosten (Prepaid)", betrag: rnd(10, 25, 5) });
     posten.push({ label: "Freizeit & Unternehmungen", betrag: rnd(10, 30, 5) });
     posten.push({ label: "Kleidung & Schulmaterial", betrag: rnd(10, 25, 5) });
@@ -522,6 +565,14 @@ function genAusgaben(person) {
 // ============================================================================
 // FLIESSTEXT AUFBAUEN
 // ============================================================================
+/**
+ * Implements buildEinnahmenSatz.
+ *
+ * @param {any} lfdEin
+ * @param {any} einmEin
+ * @param {any} vars
+ * @returns {unknown}
+ */
 function buildEinnahmenSatz(lfdEin, einmEin, vars) {
   const texte = lfdEin.map((e) => {
     if (e.label.includes("Taschengeld"))
@@ -553,6 +604,13 @@ function buildEinnahmenSatz(lfdEin, einmEin, vars) {
   return satz;
 }
 
+/**
+ * Implements buildAusgabenSatz.
+ *
+ * @param {any} ausPosten
+ * @param {any} vars
+ * @returns {unknown}
+ */
 function buildAusgabenSatz(ausPosten, vars) {
   const texte = ausPosten
     .map((e) => `${e.label} (<strong>${fmt(e.betrag)} Euro</strong>)`)
@@ -563,6 +621,12 @@ function buildAusgabenSatz(ausPosten, vars) {
 // ============================================================================
 // AUFGABE GENERIEREN
 // ============================================================================
+/**
+ * Implements erstelleKonsumaufgabe.
+ *
+ * @param {any} personaTyp
+ * @returns {unknown}
+ */
 function erstelleKonsumaufgabe(personaTyp) {
   let pool;
   if (personaTyp === "alle")
@@ -590,13 +654,13 @@ function erstelleKonsumaufgabe(personaTyp) {
   const gesamtAus = ausPosten.reduce((s, e) => s + e.betrag, 0);
   const freiVerfuegbar = gesamtEin - gesamtAus;
 
-  // Texte für Situationsbausteine
+  // Source-derived values; review when the underlying legal basis changes.
   const einnahmenTextSatz = `${person.name} ${buildEinnahmenSatz(lfdEin, einmEin, vars)}`;
   const ausgabenTextSatz = buildAusgabenSatz(ausPosten, vars);
   const ersparnisHinweis =
     ersparnisse > 0 ? `${fmt(ersparnisse)} Euro` : "kaum Ersparnisse";
 
-  // Szenario auswählen (Minderjährige: kein Ratenkauf / Kreditvertrag)
+  // Source-derived values; review when the underlying legal basis changes.
   let szPool = kaufSzenarienPool.filter(
     (s) => !person.minderjaehrig || s.minderjaehrigOk !== false,
   );
@@ -650,8 +714,16 @@ function erstelleKonsumaufgabe(personaTyp) {
 }
 
 // ============================================================================
-// RENDER-FUNKTION
+// Render function
 // ============================================================================
+/**
+ * Implements renderKonsumaufgabeBlock.
+ *
+ * @param {any} data
+ * @param {any} nr
+ * @param {any} gesamt
+ * @returns {unknown}
+ */
 function renderKonsumaufgabeBlock(data, nr, gesamt) {
   const {
     person,
@@ -684,10 +756,10 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 
   // Sparplan: einfache Rechnung, keine Tabelle mehr
 
-  // ── HTML aufbauen ────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = nr > 1 ? `<h2 style="margin-top:2.5em;">Aufgabe ${nr}</h2>` : "";
 
-  // ── A: Einnahmen und Ausgaben ─────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:${nr > 1 ? "1em" : "0"};">${aL} – Einnahmen und Ausgaben</h2>`;
   html += `<p style="font-style:italic; color:#555; font-size:0.95rem; max-width:680px;">
     Lies das folgende Fallbeispiel sorgfältig durch.
@@ -724,7 +796,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Ausgaben-Tabelle (leer)
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1em;">Ausgaben</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
     <thead><tr style="background:#fce4ec;">
@@ -744,7 +816,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   </tr>`;
   html += `</tbody></table>`;
 
-  // ── B: Kaufentscheidung ───────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${bL} – Kaufentscheidung analysieren und bewerten</h2>`;
 
   const wBg = bewLabel === "kritisch" ? "#fff8e1" : "#f1f8e9";
@@ -780,7 +852,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // ── C: Sparplan ───────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${cL} – Sparplan</h2>`;
   html += `<p>${person.name} entscheidet sich, den Kauf erst dann zu tätigen, wenn ${vars.vNom} genug Geld angespart hat. Dafür legt ${vars.vNom} jeden Monat einen festen Betrag zur Seite.</p>`;
 
@@ -791,7 +863,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 
   html += `<p style="font-size:0.9rem; max-width:680px; margin-top:4px;">Rechenweg: _______ Euro ÷ _______ Euro/Monat = _______ Monate</p>`;
 
-  // ── D: Eigene Reflexion ───────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${dL} – Eigene Konsumgewohnheiten reflektieren</h2>`;
   html += `<ol>
     <li>Nenne ein Produkt, das du im letzten Monat gekauft hast, und fülle die folgende Bewertungstabelle aus.</li>
@@ -819,10 +891,10 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // ══ LÖSUNG ════════════════════════════════════════════════════════════════
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2.5em;" class="loesung">${lL}</h2>`;
 
-  // Lösung A
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:0;">Lösung ${gesamt > 1 ? nr : ""}A – Einnahmen und Ausgaben</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
@@ -862,7 +934,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   </tr>`;
   html += `</tbody></table>`;
 
-  // Lösung B
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}B – Kaufentscheidung</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
@@ -894,7 +966,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
     <strong>Werbung und soziales Umfeld:</strong> Werbung erzeugt über Bilder von Zugehörigkeit, Status und Anerkennung künstliche Bedürfnisse. Das soziale Umfeld (Freundeskreis, Social Media) verstärkt diesen Druck – wer nicht mitzieht, fürchtet Ausgrenzung. Eine bewusste Kaufentscheidung hinterfragt, ob ein Wunsch wirklich aus eigenem Bedürfnis entsteht oder durch äußeren Druck.
   </div>`;
 
-  // Lösung C
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}C – Sparplan</h3>`;
   html += `<div style="background:#f0f5f0; border:1px solid #b8d0b8; border-radius:4px; padding:10px 16px; max-width:680px; font-size:0.88rem; line-height:1.9;">
     <strong>Rechenweg:</strong> ${fmt(sparZiel)} Euro ÷ ${fmt(sparrate)} Euro/Monat = <strong>${monate} Monat${monate !== 1 ? "e" : ""}</strong><br><br>
@@ -902,7 +974,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
     <strong>Konsequenz des Kaufs ohne Sparen:</strong> ${konsequenz}
   </div>`;
 
-  // Lösung D
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}D – Reflexion (Musterschema)</h3>`;
   html += `<div style="background:#f0f5f0; border:1px solid #b8d0b8; border-radius:4px; padding:10px 16px; max-width:680px; font-size:0.88rem; line-height:1.9;">
     <strong>Verantwortungsvoller Konsum</strong> bedeutet, Kaufentscheidungen bewusst, informiert und abwägend zu treffen. Dabei werden Notwendigkeit, finanzielle Möglichkeiten, Qualität und ökologische Auswirkungen berücksichtigt. Ziel ist ein Umgang mit dem eigenen Einkommen, der kurzfristige Impulse hinterfragt, Schulden vermeidet und langfristige Ziele nicht gefährdet.<br><br>
@@ -922,6 +994,11 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 // ============================================================================
 // HAUPTFUNKTION
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeKonsumaufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeKonsumaufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1014,6 +1091,11 @@ Alle Aufgaben mit Musterlösungen:
 ###AUFGABEN###
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   const klartext = (html) =>
     html
@@ -1067,6 +1149,11 @@ Konsequenz ohne Sparen: ${d.konsequenz}`;
   return KI_SYSTEM_PROMPT.replace("###AUFGABEN###", () => aufgabenBlock);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1088,6 +1175,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

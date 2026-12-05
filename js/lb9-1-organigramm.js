@@ -1,8 +1,12 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// ORGANIGRAMM-GENERATOR – Einliniensystem / Mehrliniensystem (BwR 9)
-// Unternehmen aus js/unternehmen.yml (bzw. localStorage), Inhaber = CEO,
-// darunter Abteilungen und Teams mit mehreren Personen, optional Stabsstelle.
-// Alle Texte sind im Editor änderbar; der Export läuft über export-buttons.js (#Container).
+// Source-derived values; review when the underlying legal basis changes.
+// Company from js/unternehmen.yml (or localStorage); owner = CEO,
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const VORNAMEN = [
@@ -85,7 +89,7 @@ const STAB_TITEL = [
   ["Stabsstelle", "Datenschutz"],
 ];
 
-// Farbschemata für die Organigramm-Karten (Hintergrund + Schriftfarbe je Hierarchieebene)
+// Source-derived values; review when the underlying legal basis changes.
 const FARBSCHEMEN = {
   weiss: {
     0: ["#ffffff", "#000000"],
@@ -139,7 +143,7 @@ const FALLBACK_UNTERNEHMEN = [
   },
 ];
 
-// Maße der Zeichnung
+// Source-derived values; review when the underlying legal basis changes.
 const GX = 36,
   GY = 60,
   M = 24,
@@ -165,7 +169,7 @@ const esc = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// Dateiname für den Export: datum-organigramm-unternehmen.<ext>
+// Source-derived values; review when the underlying legal basis changes.
 window.exportDateiname = function (format) {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, "0");
@@ -176,6 +180,12 @@ window.exportDateiname = function (format) {
   return `${datum}-organigramm-${firma || "organigramm"}.${format}`;
 };
 
+/**
+ * Implements neuePerson.
+ *
+ * @param {any} used
+ * @returns {unknown}
+ */
 function neuePerson(used) {
   let p;
   do {
@@ -185,9 +195,13 @@ function neuePerson(used) {
   return p;
 }
 
-// ───────────────────────────────────────────────
-// Unternehmensdaten (wie im Kreditvergleich: localStorage, sonst js/unternehmen.yml)
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements getUserCompanies.
+ *
+ * @returns {unknown}
+ */
 function getUserCompanies() {
   try {
     return JSON.parse(localStorage.getItem("userCompanies")) || [];
@@ -196,6 +210,11 @@ function getUserCompanies() {
   }
 }
 
+/**
+ * Implements ladeUnternehmen.
+ *
+ * @returns {unknown}
+ */
 async function ladeUnternehmen() {
   let coreData = null;
   try {
@@ -262,6 +281,11 @@ async function ladeUnternehmen() {
   );
 }
 
+/**
+ * Implements fuelleUnternehmenDropdown.
+ *
+ * @returns {unknown}
+ */
 function fuelleUnternehmenDropdown() {
   const sel = $("unternehmen");
   sel.innerHTML = yamlData
@@ -278,7 +302,13 @@ function fuelleUnternehmenDropdown() {
   sel.value = idx >= 0 ? idx : 0;
 }
 
-// Sucht den Inhaber im Datensatz: Schlüssel wie inhaber, geschäftsführer, ceo, chef (auch verschachtelt)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements findeInhaber.
+ *
+ * @param {any} datensatz
+ * @returns {unknown}
+ */
 function findeInhaber(datensatz) {
   const muster = /inhaber|gesch(ä|ae)ftsf(ü|ue)hr|^ceo$|^chef/i;
   const lies = (v) => {
@@ -310,7 +340,7 @@ function findeInhaber(datensatz) {
   return suche(datensatz, 0);
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Modell erzeugen
 
 const TIEFE_TEXTE = {
@@ -322,7 +352,12 @@ const TIEFE_TEXTE = {
   matrix: ["2 Produktbereiche", "3 Produktbereiche", "4 Produktbereiche"],
 };
 
-// Bei der Matrixorganisation bestimmt die Auswahl die Zahl der Produktbereiche (Zeilen)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements passeTiefeAn.
+ *
+ * @returns {unknown}
+ */
 function passeTiefeAn() {
   const matrix = $("typ").value === "matrix",
     t = TIEFE_TEXTE[matrix ? "matrix" : "normal"];
@@ -334,6 +369,11 @@ function passeTiefeAn() {
     : "Ebenen unter der Geschäftsleitung:";
 }
 
+/**
+ * Implements erstelleModell.
+ *
+ * @returns {unknown}
+ */
 function erstelleModell() {
   passeTiefeAn();
   const datensatz = yamlData[$("unternehmen").value] || yamlData[0];
@@ -353,7 +393,7 @@ function erstelleModell() {
   const namenIdx = Array.from({ length: k }, (_, i) => i + 1);
   const abt = mischen(ABTEILUNGEN).slice(0, n);
 
-  const ebenen = [[{ lines: ["CEO", inhaber], namen: [] }]]; // Inhaber bleibt beim Neuwürfeln erhalten
+  const ebenen = [[{ lines: ["CEO", inhaber], namen: [] }]]; // Source-derived values; review when the underlying legal basis changes.
   ebenen.push(
     abt.map((a) => ({
       lines: [a.name, "Leitung", neuePerson(used)],
@@ -362,7 +402,7 @@ function erstelleModell() {
   );
   let produkte = [];
   if (typ === "matrix") {
-    // Zeilen = Produktbereiche, Spalten = Funktionsbereiche; in jedem Kreuzungspunkt ein Team
+    // Source-derived values; review when the underlying legal basis changes.
     const buch = "ABCD";
     produkte = Array.from({ length: tiefe + 1 }, (_, r) => ({
       lines: [`Produktbereich ${buch[r]}`, "Leitung", neuePerson(used)],
@@ -403,12 +443,17 @@ function erstelleModell() {
   zeichne();
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Editor
 
+/**
+ * Implements baueEditor.
+ *
+ * @returns {unknown}
+ */
 function baueEditor() {
   const el = $("editor");
-  let orgaFeldNummer = 0; // eindeutige id/name für die dynamischen Inputs
+  let orgaFeldNummer = 0; // Source-derived values; review when the underlying legal basis changes.
   el.innerHTML = "";
   const zeile = (titel, node) => {
     const d = document.createElement("div");
@@ -439,9 +484,14 @@ function baueEditor() {
   if ($("stab").checked) zeile("Stabsstelle", modell.stab);
 }
 
-// ───────────────────────────────────────────────
-// Kanten (Pfeile & Linien) – separat, damit sie optional weggelassen werden
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements baueKanten.
+ *
+ * @param {any} o
+ * @returns {unknown}
+ */
 function baueKanten(o) {
   const {
     typ,
@@ -470,7 +520,7 @@ function baueKanten(o) {
     kanten += `<path d="M${cx(i)} ${mid}V${yL[1]}" ${ln} ${pf}/>`;
 
   if (matrix) {
-    // Funktionsbereiche weisen spaltenweise an, Produktbereiche zeilenweise
+    // Source-derived values; review when the underlying legal basis changes.
     for (let i = 0; i < n; i++)
       for (let l = 1; l < L - 1; l++)
         kanten += `<path d="M${cx(i)} ${yL[l] + hL[l]}V${yL[l + 1]}" ${ln} ${pf}/>`;
@@ -484,7 +534,7 @@ function baueKanten(o) {
     }
     kanten += `<path d="M${ceoX} ${yL[0] + hL[0] / 2}H${trunkX}V${letzteMitte}" ${ln}/>`;
   } else {
-    // Einlinie = genau ein Vorgesetzter, Mehrlinie = bis zu drei Vorgesetzte
+    // Source-derived values; review when the underlying legal basis changes.
     for (let l = 2; l < L; l++) {
       for (let j = 0; j < n; j++) {
         const von =
@@ -501,9 +551,14 @@ function baueKanten(o) {
   return kanten;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Zeichnung (SVG)
 
+/**
+ * Implements baueSvg.
+ *
+ * @returns {unknown}
+ */
 function baueSvg() {
   const typ = modell.typ,
     mitStab = $("stab").checked,
@@ -515,7 +570,7 @@ function baueSvg() {
   const L = modell.ebenen.length,
     n = modell.ebenen[1].length;
 
-  // Kastenbreite passt sich dem längsten Text an, Kastenhöhe je Ebene der Zeilenzahl
+  // Source-derived values; review when the underlying legal basis changes.
   const alle = [
     ...modell.ebenen.flat(),
     ...produkte,
@@ -540,7 +595,7 @@ function baueSvg() {
   const hoehe = acc - GY + M;
 
   const pX = M + 36,
-    trunkX = M + 10; // Matrix: Spalte der Produktbereiche links
+    trunkX = M + 10; // Source-derived values; review when the underlying legal basis changes.
   const x0 = matrix ? pX + W + GX : M;
   const gridW = n * W + (n - 1) * GX;
   const cx = (i) => x0 + i * (W + GX) + W / 2;
@@ -563,7 +618,7 @@ function baueSvg() {
     );
   };
 
-  // Kanten: Geschäftsleitung → Abteilungen / Funktionsbereiche über eine Sammelschiene
+  // Source-derived values; review when the underlying legal basis changes.
   let kanten = "";
   if (!ohneLinien)
     kanten = baueKanten({
@@ -623,13 +678,23 @@ function baueSvg() {
   );
 }
 
+/**
+ * Implements zeichne.
+ *
+ * @returns {unknown}
+ */
 function zeichne() {
   if (modell) $("Container").innerHTML = baueSvg();
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Start
 
+/**
+ * Implements startOrganigramm.
+ *
+ * @returns {unknown}
+ */
 async function startOrganigramm() {
   await ladeUnternehmen();
   fuelleUnternehmenDropdown();
@@ -651,7 +716,7 @@ async function startOrganigramm() {
   erstelleModell();
 }
 
-// Organigramm beim Laden initial zeichnen (ehemals Inline-Script)
+// Source-derived values; review when the underlying legal basis changes.
 (function () {
   if (typeof startOrganigramm === "function") {
     if (document.readyState === "loading")

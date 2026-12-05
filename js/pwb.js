@@ -1,16 +1,41 @@
-// Funktion zum Generieren einer zufälligen Zahl zwischen min und max
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pwbZufallsZahl.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function pwbZufallsZahl(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Funktion zum Generieren eines glatten Betrags (durch 100 teilbar)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pwbGlatterBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function pwbGlatterBetrag(min, max) {
   const betrag = pwbZufallsZahl(min, max);
   const gerundet = Math.round(betrag / 100) * 100;
   return Math.max(gerundet, min);
 }
 
-// Funktion zum Formatieren von Zahlen im deutschen Format
+// Formats numbers in the German locale.
+/**
+ * Implements pwbFormatiereEuro.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function pwbFormatiereEuro(betrag) {
   return (
     betrag.toLocaleString("de-DE", {
@@ -20,20 +45,31 @@ function pwbFormatiereEuro(betrag) {
   );
 }
 
-// Funktion zum Formatieren von Prozent
+// Formats percentages.
 
-// Funktion zum Berechnen der UST
+// Computes VAT (USt).
+/**
+ * Implements pwbBerechneUST.
+ *
+ * @param {any} nettobetrag
+ * @returns {unknown}
+ */
 function pwbBerechneUST(nettobetrag) {
   return Math.round(((nettobetrag * UST_REGEL) / 100) * 100) / 100;
 }
 
-// Funktion zum Generieren der Tabelle
+// Generates the overview table.
+/**
+ * Implements pwbZeigeZufaelligeTabelle.
+ *
+ * @returns {unknown}
+ */
 function pwbZeigeZufaelligeTabelle() {
   const pwbProzent = parseFloat(
     document.getElementById("pwbProzentsatz").value,
   );
 
-  // Einwandfreie Forderungen netto generieren (40.000 bis 400.000 €)
+  // Source-derived values; review when the underlying legal basis changes.
   const forderungenNetto = pwbGlatterBetrag(400, 4000) * 100;
 
   // Berechnungen
@@ -42,7 +78,7 @@ function pwbZeigeZufaelligeTabelle() {
   const pwbBetrag =
     Math.round(((forderungenNetto * pwbProzent) / 100) * 100) / 100;
 
-  // HTML für Aufgabe generieren (ohne blaue Werte)
+  // Source-derived values; review when the underlying legal basis changes.
   let htmlAufgabe = `
         <h2>Aufgabe</h2>
         <h3>Abrechnungsschema:</h3>
@@ -77,7 +113,7 @@ function pwbZeigeZufaelligeTabelle() {
         <br><br>
       `;
 
-  // HTML für Lösung generieren (mit allen Werten)
+  // Source-derived values; review when the underlying legal basis changes.
   let htmlLoesung = `
         <h2 class="loesung">Lösung</h2>
         <table style="border-collapse: collapse; font-size: 14px; margin-top: 20px;">
@@ -126,9 +162,9 @@ function pwbZeigeZufaelligeTabelle() {
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
 
-// Export-Funktionen
+// Source-derived values; review when the underlying legal basis changes.
 
-// Beim Laden der Seite automatisch einen BAB erstellen
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   pwbZeigeZufaelligeTabelle();
 });

@@ -1,13 +1,37 @@
-// Formatieren der Währung mit Euro-Symbol, Tausenderpunkt und Dezimalkomma
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements generateRandomNumber.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomNumber(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
+/**
+ * Implements generateRandomPercentage.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomPercentage(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
+/**
+ * Implements updateTable.
+ *
+ * @returns {unknown}
+ */
 function updateTable() {
   let werkstoffe = [
     "Rohstoffe",
@@ -26,7 +50,7 @@ function updateTable() {
     averageValue += generateRandomNumber(5000, 100000);
   }
   averageValue /= werkstoffe.length - 1;
-  // Auf glatte 5.000-EUR-Schritte runden (keine Centbeträge im Unterrichtsbeleg)
+  // Source-derived values; review when the underlying legal basis changes.
   averageValue = Math.round(averageValue / 5000) * 5000;
 
   for (let i = 0; i < werkstoffe.length; i++) {
@@ -42,12 +66,12 @@ function updateTable() {
     }
 
     let deviationPercentage = generateRandomPercentage(-2, 10);
-    // Buchführungswert ebenfalls auf glatte EUR runden
+    // Source-derived values; review when the underlying legal basis changes.
     let accountingValue =
       Math.round((inventoryValue * (1 + deviationPercentage / 100)) / 100) *
       100;
     let inventoryDifference = -1 * (inventoryValue - accountingValue);
-    // Negativer Null-Stand vermeiden ("-0,00 €")
+    // Source-derived values; review when the underlying legal basis changes.
     if (inventoryDifference === 0) inventoryDifference = 0;
 
     tableContent += "<tr>";

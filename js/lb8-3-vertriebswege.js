@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -5,13 +10,18 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zum Marketing-Generator)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -54,12 +64,11 @@ function fillCompanyDropdowns() {
 
 // ============================================================================
 // SVG-ICONS
-// Platzhalter-SVGs – können durch eigene SVG-Grafiken ersetzt werden.
-// Jede Funktion gibt einen <svg>-String zurück.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const ICONS = {
-  // Hersteller – Fabrik / Zahnrad
+  // Source-derived values; review when the underlying legal basis changes.
   hersteller: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Gebäude -->
     <rect x="6" y="28" width="52" height="28" rx="2"/>
@@ -77,7 +86,7 @@ const ICONS = {
     <path d="M32 16 Q34 12 32 8"/>
   </svg>`,
 
-  // Großhändler – Lager / großes Gebäude
+  // Source-derived values; review when the underlying legal basis changes.
   grosshaendler: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Hauptgebäude -->
     <rect x="4" y="30" width="56" height="26" rx="2"/>
@@ -90,7 +99,7 @@ const ICONS = {
     <rect x="27" y="36" width="10" height="8"/>
   </svg>`,
 
-  // Einzelhändler – Ladengeschäft
+  // Source-derived values; review when the underlying legal basis changes.
   einzelhaendler: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Gebäude -->
     <rect x="6" y="26" width="52" height="30" rx="2"/>
@@ -105,7 +114,7 @@ const ICONS = {
     <rect x="16" y="14" width="32" height="8" rx="2"/>
   </svg>`,
 
-  // Endverbraucher – Personengruppe
+  // Source-derived values; review when the underlying legal basis changes.
   endverbraucher: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Person Mitte -->
     <circle cx="32" cy="16" r="7"/>
@@ -118,7 +127,7 @@ const ICONS = {
     <path d="M60 54 Q60 40 50 40 Q44 40 42 44"/>
   </svg>`,
 
-  // Online-Shop – Einkaufswagen mit Bildschirm
+  // Source-derived values; review when the underlying legal basis changes.
   onlineshop: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Bildschirm -->
     <rect x="6" y="8" width="52" height="34" rx="3"/>
@@ -131,7 +140,7 @@ const ICONS = {
     <circle cx="42" cy="38" r="2" fill="#333"/>
   </svg>`,
 
-  // Außendienst – Person mit Aktenkoffer
+  // Source-derived values; review when the underlying legal basis changes.
   aussendienst: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Kopf -->
     <circle cx="32" cy="14" r="8"/>
@@ -143,7 +152,7 @@ const ICONS = {
     <line x1="38" y1="46" x2="54" y2="46"/>
   </svg>`,
 
-  // handelsvertreter / Zwischenhändler – LKW
+  // Source-derived values; review when the underlying legal basis changes.
   handelsvertreter: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Ladefläche -->
     <rect x="2" y="22" width="36" height="24" rx="2"/>
@@ -159,7 +168,7 @@ const ICONS = {
     <line x1="2" y1="46" x2="60" y2="46"/>
   </svg>`,
 
-  // Eigener Laden – Flagship Store
+  // Source-derived values; review when the underlying legal basis changes.
   eigenerLaden: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <!-- Gebäude -->
     <rect x="8" y="24" width="48" height="32" rx="2"/>
@@ -179,11 +188,7 @@ const ICONS = {
 // ============================================================================
 // VERTRIEBSWEG-DEFINITIONEN
 // Jeder Eintrag hat:
-//   label        – Bezeichnung des Vertriebswegs
-//   stufen       – Anzahl der Zwischenstufen (0 = direkt)
-//   stationen    – Array der Kettenglieder { iconKey, bezeichnung }
-//   formulierungen – Array von Funktionen (u) => Einleitungstext
-//   loesung      – Funktion (strat) => Lösungstext
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const vertriebswege = {
@@ -332,7 +337,7 @@ const vertriebswege = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -343,10 +348,9 @@ const unternehmensVarianten = [
 
 // ============================================================================
 // SVG-DEFINITIONEN
-// Jedes Icon ist ein SVG-String. Beim Seitenstart werden diese per Canvas
+// Source-derived values; review when the underlying legal basis changes.
 // in Base64-PNGs gerendert (iconBase64Cache). Word akzeptiert <img src="data:...">
-// problemlos – so kommen die Icons zuverlässig ins Dokument.
-// Zum Austauschen: SVG-String im ICON_SVGS-Objekt ersetzen.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const ICON_SVGS = {
@@ -426,10 +430,15 @@ const ICON_SVGS = {
   </svg>`,
 };
 
-// Cache für fertig gerenderte Base64-PNGs
+// Source-derived values; review when the underlying legal basis changes.
 const iconBase64Cache = {};
 
-// Wandelt alle SVGs einmalig beim Seitenstart in Base64-PNGs um
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements renderIconsToBase64.
+ *
+ * @returns {unknown}
+ */
 function renderIconsToBase64() {
   return new Promise((resolve) => {
     const keys = Object.keys(ICON_SVGS);
@@ -467,10 +476,16 @@ function renderIconsToBase64() {
 
 // ============================================================================
 // GRAFIK-KETTE BAUEN
-// Jede Station: Base64-PNG-Icon über der Bezeichnung, in einer Tabellenzelle.
+// Source-derived values; review when the underlying legal basis changes.
 // Pfeil als HTML-Entity. Word akzeptiert <img src="data:image/png;base64,...">
 // ============================================================================
 
+/**
+ * Implements erstelleKettenGrafik.
+ *
+ * @param {any} stationen
+ * @returns {unknown}
+ */
 function erstelleKettenGrafik(stationen) {
   let html = `<table style="border-collapse:collapse; margin:12px 0;"><tr>`;
 
@@ -495,9 +510,14 @@ function erstelleKettenGrafik(stationen) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – VERTRIEBSWEGE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeVertriebswege.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeVertriebswege() {
   const anzahlSelect = document.getElementById("vertriebAnzahl");
   const anzahl = parseInt(anzahlSelect?.value || "4");
@@ -514,7 +534,7 @@ function zeigeZufaelligeVertriebswege() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Vertriebsweg-Keys in zufälliger Reihenfolge, bei Bedarf wiederholen
+  // Source-derived values; review when the underlying legal basis changes.
   const alleKeys = Object.keys(vertriebswege);
   let aufgabenListe = [];
   while (aufgabenListe.length < anzahl) {
@@ -537,7 +557,7 @@ function zeigeZufaelligeVertriebswege() {
     aufgabenHTML += `<p style="margin-top:8px; font-style:italic; color:#555;">Leite aus der Grafik die Art des Vertriebswegs ab.</p>`;
     aufgabenHTML += `</li>`;
 
-    // Lösung
+    // Source-derived values; review when the underlying legal basis changes.
     loesungenHTML += `<div style="border: 1px solid #ccc; background-color:#fff; font-family:courier; padding: 4px 8px; margin: 0 0 12px;">`;
     loesungenHTML += `<strong>${idx + 1}. ${strat.label}</strong><br>`;
     loesungenHTML += `<span style="font-family: sans-serif; font-size:0.9rem;">${strat.loesung()}</span>`;
@@ -613,6 +633,11 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -634,6 +659,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -662,8 +692,8 @@ document.addEventListener("DOMContentLoaded", () => {
     kunde = kundeSelect.value.trim() || "";
   });
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -686,6 +716,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

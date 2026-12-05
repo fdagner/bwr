@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 const myList = [
   "0500 GR (Grundstücke)",
   "0530 BVG (Betriebs- und Verwaltungsgebäude)",
@@ -78,6 +83,13 @@ const myList = [
   "8020 GUV (Gewinn- und Verlustkonto)",
 ];
 
+/**
+ * Implements filterListByFirstDigit.
+ *
+ * @param {any} list
+ * @param {any} digit
+ * @returns {unknown}
+ */
 function filterListByFirstDigit(list, digit) {
   const filteredList = [];
   for (let i = 0; i < list.length; i++) {
@@ -88,6 +100,12 @@ function filterListByFirstDigit(list, digit) {
   return filteredList;
 }
 
+/**
+ * Implements filterListByDigit.
+ *
+ * @param {any} digit
+ * @returns {unknown}
+ */
 function filterListByDigit(digit) {
   const filteredList = filterListByFirstDigit(myList, digit);
   const listContainer = document.getElementById("list-container");
@@ -99,6 +117,11 @@ function filterListByDigit(digit) {
   }
 }
 
+/**
+ * Implements showAllAccounts.
+ *
+ * @returns {unknown}
+ */
 function showAllAccounts() {
   const listContainer = document.getElementById("list-container");
   listContainer.innerHTML = "";
@@ -109,6 +132,11 @@ function showAllAccounts() {
   }
 }
 
+/**
+ * Implements handleDropdownChange.
+ *
+ * @returns {unknown}
+ */
 function handleDropdownChange() {
   const selectedValue = document.getElementById("kontenplan-dropdown").value;
 
@@ -119,6 +147,11 @@ function handleDropdownChange() {
   }
 }
 
+/**
+ * Implements handleSearchInput.
+ *
+ * @returns {unknown}
+ */
 function handleSearchInput() {
   const searchValue = document
     .getElementById("search-input")
@@ -137,6 +170,13 @@ function handleSearchInput() {
 
 const myList2 = KONTENPLAN.map((k) => kontoLangBez(k.nr)); // zentrale Quelle: js/utils.js
 
+/**
+ * Implements filterListByFirstDigit.
+ *
+ * @param {any} list
+ * @param {any} digit
+ * @returns {unknown}
+ */
 function filterListByFirstDigit(list, digit) {
   const filteredList = [];
   for (let i = 0; i < list.length; i++) {
@@ -147,6 +187,12 @@ function filterListByFirstDigit(list, digit) {
   return filteredList;
 }
 
+/**
+ * Implements filterListByDigit.
+ *
+ * @param {any} digit
+ * @returns {unknown}
+ */
 function filterListByDigit(digit) {
   const filteredList = filterListByFirstDigit(myList2, digit);
   const listContainer = document.getElementById("list-container");
@@ -158,6 +204,11 @@ function filterListByDigit(digit) {
   }
 }
 
+/**
+ * Implements showAllAccounts.
+ *
+ * @returns {unknown}
+ */
 function showAllAccounts() {
   const listContainer = document.getElementById("list-container");
   listContainer.innerHTML = "";
@@ -168,6 +219,11 @@ function showAllAccounts() {
   }
 }
 
+/**
+ * Implements handleDropdownChange.
+ *
+ * @returns {unknown}
+ */
 function handleDropdownChange() {
   const selectedValue = document.getElementById("kontenplan-dropdown").value;
 
@@ -178,6 +234,11 @@ function handleDropdownChange() {
   }
 }
 
+/**
+ * Implements handleSearchInput.
+ *
+ * @returns {unknown}
+ */
 function handleSearchInput() {
   const searchValue = document
     .getElementById("search-input")

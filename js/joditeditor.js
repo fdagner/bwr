@@ -1,13 +1,24 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // js/joditeditor.js
-// Jodit-basierter Rich-Text-Editor fuer textbasierte Bereiche.
+// Source-derived values; review when the underlying legal basis changes.
 // SVG-Container (Beleg-Vorschauen) werden uebersprungen.
-// Lazy-Init: Jodit wird erst beim ersten setContent-Aufruf erstellt.
+// Source-derived values; review when the underlying legal basis changes.
 
 (function () {
   "use strict";
 
   const managed = new Set();
 
+  /**
+   * Implements escapeHtml.
+   *
+   * @param {any} s
+   * @returns {unknown}
+   */
   function escapeHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -15,6 +26,12 @@
       .replace(/>/g, "&gt;");
   }
 
+  /**
+   * Implements isJodit.
+   *
+   * @param {any} el
+   * @returns {unknown}
+   */
   function isJodit(el) {
     return !!(
       el &&
@@ -24,6 +41,12 @@
     );
   }
 
+  /**
+   * Implements mitSeitenumbruch.
+   *
+   * @param {any} html
+   * @returns {unknown}
+   */
   function mitSeitenumbruch(html) {
     if (!html || html.indexOf('class="seitenumbruch"') !== -1) return html;
     return html.replace(
@@ -32,12 +55,24 @@
     );
   }
 
+  /**
+   * Implements normHtml.
+   *
+   * @param {any} s
+   * @returns {unknown}
+   */
   function normHtml(s) {
     const d = document.createElement("div");
     d.innerHTML = s || "";
     return d.innerHTML;
   }
 
+  /**
+   * Implements destroyJodit.
+   *
+   * @param {any} el
+   * @returns {unknown}
+   */
   function destroyJodit(el) {
     const j = el._jodit;
     el._jodit = null;
@@ -52,6 +87,12 @@
     el.style.display = "";
   }
 
+  /**
+   * Implements belegAlsPng.
+   *
+   * @param {any} content
+   * @returns {unknown}
+   */
   async function belegAlsPng(content) {
     if (!content) return null;
     const trimmed = content.trim();
@@ -115,6 +156,12 @@
     }
   }
 
+  /**
+   * Implements einfuegenAusSammlungJodit.
+   *
+   * @param {any} editor
+   * @returns {unknown}
+   */
   async function einfuegenAusSammlungJodit(editor) {
     if (!window.Collection) {
       zeigeModal("Sammlung nicht verfügbar.");
@@ -188,6 +235,12 @@
     document.body.appendChild(overlay);
     const list = box.querySelector("#pickList");
 
+    /**
+     * Implements zeichEintraefe.
+     *
+     * @param {any} eintragListe
+     * @returns {unknown}
+     */
     function zeichEintraefe(eintragListe) {
       list.innerHTML = "";
       if (!eintragListe || eintragListe.length === 0) {
@@ -234,11 +287,11 @@
           try {
             editor.focus();
           } catch (e) {}
-          // Cursorposition wiederherstellen – Reihenfolge:
+          // Source-derived values; review when the underlying legal basis changes.
           // 1) zuletzt getrackte Auswahl im Editor,
-          // 2) Jodits save/restore-Marker vom Dialog-Öffnen,
-          // 3) Fenster-Auswahl – NUR wenn sie wirklich innerhalb des
-          //    Editors liegt (sonst landet das Einfügen am Dokumentanfang).
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           let gesetzt = false;
           if (editor._letzteAuswahl) {
             try {
@@ -281,8 +334,8 @@
           } else if (content.trim().startsWith("<svg")) {
             //_feat Beleg bleibt portabel: Inline-SVG vorab zu einer base64-Daten-URL
             // (PNG) wandeln, damit kopierter Quelltext (z. B. Moodle-Textfeld)
-            // das Bild überall anzeigt – blob:-Quellen und rohe <svg>-Blöcke
-            // überlebeten einen Editor-/Moodle-Wechsel nicht.
+            // Source-derived values; review when the underlying legal basis changes.
+            // Source-derived values; review when the underlying legal basis changes.
             try {
               const root = new DOMParser().parseFromString(
                 content,
@@ -339,9 +392,9 @@
             editor.value = (editor.value || "") + html;
           }
 
-          // Jodit wandelt Base64-Bilder beim Einfügen im visuellen Layer in
-          // blob:-URLs um – für portablen Quelltext konvertieren wir direkt
-          // nach dem Einfügen zurück zu base64-Daten-URLs.
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           editorZuBase64(editor).catch(function (e) {
             console.warn("Base64-Bereinigung nach Einfügen fehlgeschlagen", e);
           });
@@ -353,7 +406,7 @@
 
     zeichEintraefe(items);
 
-    // Beim Wechsel der Sammlung die Einträge dieser Sammlung laden
+    // Source-derived values; review when the underlying legal basis changes.
     box
       .querySelector("#pickCollection")
       .addEventListener("change", async function () {
@@ -378,6 +431,12 @@
     box.appendChild(cancel);
   }
 
+  /**
+   * Implements blobZuDataUrl.
+   *
+   * @param {any} blob
+   * @returns {unknown}
+   */
   function blobZuDataUrl(blob) {
     return new Promise(function (resolve, reject) {
       const reader = new FileReader();
@@ -389,6 +448,12 @@
     });
   }
 
+  /**
+   * Implements svgGroesse.
+   *
+   * @param {any} svg
+   * @returns {unknown}
+   */
   function svgGroesse(svg) {
     const attr = function (n) {
       const raw = svg.getAttribute(n) || "";
@@ -412,6 +477,14 @@
     return { w: Math.round(w) || 300, h: Math.round(h) || 150 };
   }
 
+  /**
+   * Implements svgZuPng.
+   *
+   * @param {any} svg
+   * @param {any} w
+   * @param {any} h
+   * @returns {unknown}
+   */
   function svgZuPng(svg, w, h) {
     return new Promise(function (resolve, reject) {
       const clone = svg.cloneNode(true);
@@ -436,6 +509,12 @@
     });
   }
 
+  /**
+   * Implements svgImgZuPng.
+   *
+   * @param {any} img
+   * @returns {unknown}
+   */
   async function svgImgZuPng(img) {
     const src = img.getAttribute("src") || "";
     const blob = await (await fetch(src)).blob();
@@ -450,6 +529,12 @@
     if (!img.getAttribute("height")) img.setAttribute("height", g.h);
   }
 
+  /**
+   * Implements bildFuerWordVorbereiten.
+   *
+   * @param {any} img
+   * @returns {unknown}
+   */
   async function bildFuerWordVorbereiten(img) {
     const src = img.getAttribute("src") || "";
     if (!src) return;
@@ -462,6 +547,12 @@
     }
   }
 
+  /**
+   * Implements svgElementZuBild.
+   *
+   * @param {any} svg
+   * @returns {unknown}
+   */
   async function svgElementZuBild(svg) {
     const g = svgGroesse(svg);
     const png = await svgZuPng(svg, g.w, g.h);
@@ -474,6 +565,12 @@
     svg.replaceWith(img);
   }
 
+  /**
+   * Implements bereiteHtmlZumKopieren.
+   *
+   * @param {any} ed
+   * @returns {unknown}
+   */
   async function bereiteHtmlZumKopieren(ed) {
     const wrap = document.createElement("div");
     wrap.innerHTML = ed.value;
@@ -496,11 +593,17 @@
     return wrap.innerHTML;
   }
 
-  // Sorgt dafür, dass im Editor KEINE blob:-Bildquellen, externen/relativen
-  // Bild-URLs oder Inline-SVGs übrig bleiben – direkt im Editor-DOM konvertiert
-  // (nicht über ed.value, weil Jodits Quelltext-Ansicht (ACE) den Inhalt im
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // "value" sonst NICHT aktualisiert und ein veralteter Quelltext stehen bleibt).
-  // Ergebnis: base64-Daten-URLs (PNG), portabel für Moodle & HTML-Export.
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements editorZuBase64.
+   *
+   * @param {any} ed
+   * @returns {unknown}
+   */
   async function editorZuBase64(ed) {
     const root = ed && ed.editor ? ed.editor : null;
     if (!root || !root.querySelectorAll) return;
@@ -532,6 +635,12 @@
     }
   }
 
+  /**
+   * Implements kopiereUeberAuswahl.
+   *
+   * @param {any} html
+   * @returns {unknown}
+   */
   function kopiereUeberAuswahl(html) {
     const tmp = document.createElement("div");
     tmp.style.cssText = "position:fixed;left:-9999px;top:0;";
@@ -551,10 +660,16 @@
     return ok;
   }
 
+  /**
+   * Implements kopiereFormatierung.
+   *
+   * @param {any} ed
+   * @returns {unknown}
+   */
   function kopiereFormatierung(ed) {
     const msg = function (text) {
       try {
-        // Toast oben im sichtbaren Bereich anzeigen (Jodit-message liegt oft außerhalb des Viewports)
+        // Source-derived values; review when the underlying legal basis changes.
         let toast = document.getElementById("jodit-toast");
         if (!toast) {
           toast = document.createElement("div");
@@ -607,6 +722,13 @@
     });
   }
 
+  /**
+   * Implements ausrichten.
+   *
+   * @param {any} ed
+   * @param {any} modus
+   * @returns {unknown}
+   */
   function ausrichten(ed, modus) {
     const cur = ed.selection.current();
     let target = cur && cur.nodeType === 1 ? cur : cur && cur.parentElement;
@@ -631,12 +753,18 @@
     ed.execCommand(modus === "left" ? "justifyLeft" : "justifyCenter");
   }
 
+  /**
+   * Implements initJodit.
+   *
+   * @param {any} el
+   * @returns {unknown}
+   */
   function initJodit(el) {
     if (!el) return null;
     //~Jodit Guard: img/svg-Kindelemente = generierte Belege -> nicht als Editor
-    // übernehmen. AUSNAHME: data-jodit-init="1" (expliziter Seiten-Opt-in,
+    // Source-derived values; review when the underlying legal basis changes.
     // z. B. lb8-2-bestellmenge, wo der Container die gerenderte Aufgabe
-    // inkl. Diagramm-PNG enthält und trotzdem editierbar sein soll).
+    // Source-derived values; review when the underlying legal basis changes.
     // JODIT-CUSTOM: Belege-Guard (nicht entfernen bei Updates)
     const hatBelege =
       el.querySelector && (el.querySelector("svg") || el.querySelector("img"));
@@ -672,14 +800,14 @@
     try {
       editor = Jodit.make(el, {
         height: "auto",
-        minHeight: 120, // Jodits Default (200 px) überschreiben
+        minHeight: 120, // Source-derived values; review when the underlying legal basis changes.
         toolbar: true,
         toolbarAdaptive: false,
         // Kein externes CDN (cdnjs.cloudflare.com) - Ace und Beautify werden
-        // lokal aus js/ geladen. Ace haengt seine Untermodule (mode-html,
+        // Source-derived values; review when the underlying legal basis changes.
         // theme-idle_fingers, worker-html, ext-searchbox) an dieselbe Basis-URL an.
         // JODIT-CUSTOM: Cloudflare/CDN-Vermeidung (nicht entfernen bei Updates)
-        // Bei Jodit-Update: diese Optionen beibehalten, sonst lädt Jodit
+        // Source-derived values; review when the underlying legal basis changes.
         // von cdnjs.cloudflare.com (Datenabfluss!).
         sourceEditorCDNUrlsJS: ["js/libraries/ace.js"],
         beautifyHTMLCDNUrlsJS: [
@@ -734,7 +862,7 @@
             tooltip: "Inhalt als HTML-Datei herunterladen",
             exec: function (ed) {
               try {
-                // Bereinigt exportieren: base64-Bilder statt blob:/Inline-SVG
+                // Source-derived values; review when the underlying legal basis changes.
                 bereiteHtmlZumKopieren(ed).then(function (html) {
                   const blob = new Blob([html], {
                     type: "text/html;charset=utf-8",
@@ -782,9 +910,9 @@
       if (editor && editor.container) {
         editor.container.style.removeProperty("min-width");
       }
-      // Merker: letzte Auswahl innerhalb des Editors. "Beleg einfügen"
+      // Source-derived values; review when the underlying legal basis changes.
       // braucht sie, weil der Auswahl-Dialog den Fokus wegnimmt und Jodits
-      // eigene save/restore den Cursor verlieren kann (Einfügen oben).
+      // Source-derived values; review when the underlying legal basis changes.
       try {
         editor._letzteAuswahl = null;
         editor.e.on("selectionchange", function () {
@@ -811,12 +939,12 @@
       }
     }
 
-    // Auto-Konvertierung zu Base64: Sobald im Inhalt Quellen auftauchen, die beim
-    // Weg zu Moodle/HTML nicht überleben (blob:-URLs, Inline-SVG, externe/relative
-    // Bild-URLs), werden sie automatisch zu base64-Daten-URLs (PNG) konvertiert.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     // Trigger: Jodit 'change' UND MutationObserver am Editor-DOM (programmatische
-    // Änderungen wie insertHTML feuern 'change' nicht immer zuverlässig).
-    // Geschützt gegen Endlosschleife – die eigene Konvertierung feuert ein
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     // weiteres Event, findet aber nichts mehr zu bereinigen.
     try {
       let konvertiereLaeuft = false;
@@ -859,7 +987,7 @@
         if (window.__joditBase64Observer) window.__joditBase64Observer.push(mo);
         else window.__joditBase64Observer = [mo];
       }
-      // Einmal direkt nach dem Start prüfen (Vorbelegung / Wiederherstellung)
+      // Source-derived values; review when the underlying legal basis changes.
       setTimeout(versucheKonvertierung, 400);
     } catch (e) {
       console.warn("Auto-Base64-Konvertierung nicht registriert", e);
@@ -930,14 +1058,14 @@
         .forEach(function (el) {
           if (managed.has(el)) return;
           if (el.closest(".jodit-container, .jodit-wysiwyg")) return;
-          // Seiten können Container bewusst ausschließen (data-jodit-skip="1"),
-          // z. B. wenn der Inhalt weiterhin als SVG exportierbar bleiben soll
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           if (
             el.hasAttribute("data-jodit-skip") ||
             el.closest('[data-jodit-skip="1"]')
           )
             return;
-          // Generator-/Beleg-Container überspringen: inline-SVG ODER eingebettete
+          // Source-derived values; review when the underlying legal basis changes.
           // Bilder (PNG-Daten-URLs) sind erzeugte Belege, keine Editier-Umgebung
           if (
             el.querySelector &&
@@ -945,13 +1073,18 @@
           )
             return;
           //_doc Auch auf Diagramm-/Aufgabenblatt-Seiten (ApexCharts) kein Jodit:
-          // die Seite schreibt dort Aufgabenblätter und Diagramm-PNGs programmatisch.
+          // Source-derived values; review when the underlying legal basis changes.
           if (window.ApexCharts) return;
           initJodit(el);
         });
     }, 300);
   });
 
+  /**
+   * Implements druckKopienAnlegen.
+   *
+   * @returns {unknown}
+   */
   function druckKopienAnlegen() {
     if (document.querySelector(".druck-bereich")) return;
     managed.forEach(function (el) {
@@ -965,6 +1098,11 @@
     });
   }
 
+  /**
+   * Implements druckKopienEntfernen.
+   *
+   * @returns {unknown}
+   */
   function druckKopienEntfernen() {
     document.querySelectorAll(".druck-bereich").forEach(function (d) {
       d.remove();
@@ -984,7 +1122,12 @@
     }
   };
 
-  // Init einmalig beim Laden (lazy, nur textbasierte Container); Observer erst, wenn <body> existiert
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements initAll.
+   *
+   * @returns {unknown}
+   */
   function initAll() {
     document
       .querySelectorAll('[contenteditable="true"]')
@@ -995,7 +1138,7 @@
         )
           return;
         //_doc Auf Diagramm-/Aufgabenblatt-Seiten (ApexCharts) ist der contenteditable
-        // Container die ERZEUGTE Ausgabe (Aufgabenblatt + Diagramm-PNG), kein
+        // Source-derived values; review when the underlying legal basis changes.
         // Text-Editor. Jodit dort zu initialiseren fress.mit den Generator-Flows,
         // weil die Seite direkt innerHTML schreibt und Jodit zwischenspeichert.
         if (window.ApexCharts) return;

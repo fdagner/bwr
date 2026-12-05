@@ -1,5 +1,10 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// KONTENPLAN – LÜCKENTEXT (BwR 8.1)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KONTENPLAN_AUSWAHL_NR = [
@@ -27,6 +32,12 @@ const KONTENPLAN_AUSWAHL_NR = [
   "5000",
 ];
 
+/**
+ * Implements getKonto.
+ *
+ * @param {any} nr
+ * @returns {unknown}
+ */
 function getKonto(nr) {
   return (
     (typeof KONTENPLAN_NACH_NR !== "undefined" && KONTENPLAN_NACH_NR[nr]) ||
@@ -39,6 +50,12 @@ const KONTEN = KONTENPLAN_AUSWAHL_NR.map((nr) => getKonto(nr)).filter(Boolean);
 let letzteZeilen = [];
 let letzteSchwierigkeit = 2;
 
+/**
+ * Implements shuffle.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -48,10 +65,22 @@ function shuffle(arr) {
   return a;
 }
 
+/**
+ * Implements pickRandom.
+ *
+ * @param {any} arr
+ * @param {any} n
+ * @returns {unknown}
+ */
 function pickRandom(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const sel = document.getElementById("schwierigkeit");
   const schw = sel ? parseInt(sel.value, 10) : 2;
@@ -72,10 +101,22 @@ function generiereAufgabe() {
   setzeAufgabeKiText(baueAufgabeKiText());
 }
 
+/**
+ * Implements istLuecke.
+ *
+ * @param {any} zeile
+ * @param {any} col
+ * @returns {unknown}
+ */
 function istLuecke(zeile, col) {
   return zeile.gaps.includes(col);
 }
 
+/**
+ * Implements baueAufgabeKiText.
+ *
+ * @returns {unknown}
+ */
 function baueAufgabeKiText() {
   const spaltenNamen = ["Kontennummer", "Kontenabkürzung", "Kontenbezeichnung"];
   let t = `Kontenplan – Lückentext (Schwierigkeitsgrad ${letzteSchwierigkeit}).\n`;
@@ -99,6 +140,11 @@ function baueAufgabeKiText() {
 const ZELLE =
   "padding:8px; border:1px solid #999; min-height:4.6em; height:4.6em; vertical-align:middle;";
 
+/**
+ * Implements renderAufgabe.
+ *
+ * @returns {unknown}
+ */
 function renderAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -119,7 +165,7 @@ function renderAufgabe() {
     const zellen = [z.konto.nr, z.konto.abk, z.konto.name]
       .map((val, ci) => {
         if (istLuecke(z, ci)) {
-          // Lücke: kein Eingabefeld, nur freier Raum (zwei Zeilen hoch)
+          // Source-derived values; review when the underlying legal basis changes.
           return `<td style="${ZELLE}">&nbsp;</td>`;
         }
         return `<td style="${ZELLE}">${val}</td>`;
@@ -144,6 +190,11 @@ function renderAufgabe() {
   `;
 }
 
+/**
+ * Implements baueLoesungsTabelle.
+ *
+ * @returns {unknown}
+ */
 function baueLoesungsTabelle() {
   let html = `<table style="border-collapse:collapse; font-size:16px; width:100%; max-width:760px;">
     <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
@@ -163,8 +214,14 @@ function baueLoesungsTabelle() {
 }
 
 // ============================================================================
-// MOODLE CLOZE EXPORT
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -172,11 +229,22 @@ function mxEsc(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleKontenplanLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -192,6 +260,11 @@ function mxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements baueKontenplanClozeXml.
+ *
+ * @returns {unknown}
+ */
 function baueKontenplanClozeXml() {
   if (!letzteZeilen.length) return null;
 
@@ -236,6 +309,11 @@ function baueKontenplanClozeXml() {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   const xml = baueKontenplanClozeXml();
   if (!xml) {
@@ -259,8 +337,7 @@ function exportiereMoodle() {
 // ============================================================================
 // KI-ASSISTENT
 // ============================================================================
-// Prompt-Vorlage mit Platzhalter „###AUFGABEN und LOESUNGEN###" – bei der
-// Übergabe wird dort die aktuell generierte Aufgabe inkl. Lösung eingesetzt.
+// Source-derived values; review when the underlying legal basis changes.
 const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für Schülerinnen und Schüler der Realschule (BwR). Du hilfst beim Verständnis des Kontenplans (Kontennummer, Abkürzung, Bezeichnung).
 
 Sprich die Schülerinnen und Schüler immer mit „du" an.
@@ -304,12 +381,23 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
 let letzteAufgabeKiText = null;
 
+/**
+ * Implements setzeAufgabeKiText.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = erstelleKiPromptText();
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LOESUNGEN###",
@@ -317,6 +405,11 @@ function erstelleKiPromptText() {
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -339,6 +432,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

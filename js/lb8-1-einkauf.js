@@ -1,18 +1,27 @@
-// Globale Variable – wird von einkauf.js benötigt
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 let kunde = "<i>[Modellunternehmen]</i>";
 
-// Zuletzt gewählte Werkstoff-Art im Dativ Plural (z. B. "Rohstoffen") –
-// für den Mail-Text bei der Rücksendung der Leihverpackung
+// Source-derived values; review when the underlying legal basis changes.
 let letzteWerkstoffArtEinkauf = "";
 let letzteWerkstoffKuerzelEinkauf = null;
 
-// ── Vermischte Aufgaben ──────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let modusUeberschreibung = null;
 const EINKAUF_MODI = [
   "buchungssatz",
   "einkaufskalkulation",
   "skontobuchungssatz",
 ];
+/**
+ * Implements getModus.
+ *
+ * @returns {unknown}
+ */
 function getModus() {
   return (
     modusUeberschreibung ||
@@ -21,25 +30,25 @@ function getModus() {
 }
 
 // ============================================================================
-// BENUTZERDEFINIERTE UNTERNEHMEN - Integration
+// User-defined companies - integration
 // ============================================================================
 
-// Funktion zum Abrufen der benutzerdefinierten Unternehmen aus dem Local Storage
+// Retrieves user-defined companies from `localStorage`
 
-// Funktion zum Zusammenführen der benutzerdefinierten Unternehmen mit den Standard-YAML-Daten
+// Source-derived values; review when the underlying legal basis changes.
 
-// Versuch 1: Aus localStorage laden (wenn User eigene Datei hochgeladen hat)
+// Source-derived values; review when the underlying legal basis changes.
 
-// Start: zuerst localStorage, sonst Standard
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufKaeufer");
 
-  // Initialwert setzen
+  // Source-derived values; review when the underlying legal basis changes.
   if (kaeuferSelect && kaeuferSelect.value) {
     kunde = kaeuferSelect.value.trim();
   }
 
-  // Bei jeder Änderung aktualisieren
+  // Source-derived values; review when the underlying legal basis changes.
   kaeuferSelect.addEventListener("change", () => {
     kunde = kaeuferSelect.value.trim() || "";
     leereBezeichnungsfelder();
@@ -49,9 +58,15 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// WERKSTOFF-BEZEICHNUNGEN AUS YAML LADEN UND FELDER BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillBezeichnungsfelderEinkauf.
+ *
+ * @param {any} unternehmensName
+ * @returns {unknown}
+ */
 function fillBezeichnungsfelderEinkauf(unternehmensName) {
   if (!unternehmensName || !yamlData?.length) return;
   const eintrag = yamlData.find(
@@ -77,6 +92,11 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
   });
 }
 
+/**
+ * Implements leereBezeichnungsfelder.
+ *
+ * @returns {unknown}
+ */
 function leereBezeichnungsfelder() {
   ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
     [0, 1, 2].forEach((i) => {
@@ -86,8 +106,14 @@ function leereBezeichnungsfelder() {
   });
 }
 
+/**
+ * Implements getBezeichnungFuerKonto.
+ *
+ * @param {any} kontoKuerzel
+ * @returns {unknown}
+ */
 function getBezeichnungFuerKonto(kontoKuerzel) {
-  // z. B. kontoKuerzel = "AWR" → liefert zufälligen nicht-leeren Wert oder null
+  // Source-derived values; review when the underlying legal basis changes.
   const kandidaten = [0, 1, 2]
     .map(
       (i) =>
@@ -101,8 +127,14 @@ function getBezeichnungFuerKonto(kontoKuerzel) {
   return null;
 }
 
+/**
+ * Implements getWerkstoffAnzeigeName.
+ *
+ * @param {any} werkstoffTyp
+ * @returns {unknown}
+ */
 function getWerkstoffAnzeigeName(werkstoffTyp) {
-  // werkstoffTyp = "Rohstoffe" | "Fremdbauteile" | "Hilfsstoffe" | "Betriebsstoffe"
+  // Source-derived values; review when the underlying legal basis changes.
   const kuerzelMap = {
     Rohstoffe: "AWR",
     Fremdbauteile: "AWF",
@@ -120,7 +152,13 @@ function getWerkstoffAnzeigeName(werkstoffTyp) {
   return benutzerdefiniert || werkstoffTyp;
 }
 
-// Liefert das Konto-Kürzel (AWR/AWF/AWH/AWB) zu einem Werkstoff-Typ
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getWerkstoffKuerzel.
+ *
+ * @param {any} werkstoffTyp
+ * @returns {unknown}
+ */
 function getWerkstoffKuerzel(werkstoffTyp) {
   const kuerzelMap = {
     Rohstoffe: "AWR",
@@ -155,6 +193,11 @@ document.addEventListener("DOMContentLoaded", function () {
     "buchungsoptionDropdown",
   );
 
+  /**
+   * Implements updateMitBezugskostenState.
+   *
+   * @returns {unknown}
+   */
   function updateMitBezugskostenState() {
     if (getModus() === "einkaufskalkulation") {
       mitRuecksendung.disabled = true;
@@ -175,8 +218,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (getModus() === "leihverpackung") {
-      // Geschäftsfall erzwingt Bezugskosten (Leihverpackung) und Rücksendung:
-      // Häkchen automatisch gesetzt und ausgegraut
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       mitBezugskosten.disabled = true;
       mitBezugskosten.checked = true;
       mitRuecksendung.disabled = true;
@@ -191,10 +234,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   buchungsoptionDropdown.addEventListener("change", updateMitBezugskostenState);
 
-  // Initialisiere den Zustand der "mitBezugskosten"-Checkbox beim Laden der Seite
+  // Source-derived values; review when the underlying legal basis changes.
   updateMitBezugskostenState();
-  // Dropdown befüllen → "Modellunternehmen" wählen → Felder befüllen → Aufgabe,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -202,13 +245,13 @@ document.addEventListener("DOMContentLoaded", function () {
     if (sel?.value) fillBezeichnungsfelderEinkauf(sel.value.trim());
     zeigeZufaelligenSatz();
   } else {
-    // Falls yamlData noch nicht geladen → auf Event warten oder fetch auslösen
+    // Source-derived values; review when the underlying legal basis changes.
     document.addEventListener(
       "yamlDataLoaded",
       () => {
         fillCompanyDropdowns();
         autoSelectMyCompany();
-        // ← NEU: Felder für vorausgewähltes Unternehmen befüllen
+        // Source-derived values; review when the underlying legal basis changes.
         const sel = document.getElementById("einkaufKaeufer");
         if (sel?.value) fillBezeichnungsfelderEinkauf(sel.value.trim());
         zeigeZufaelligenSatz();
@@ -220,37 +263,63 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Auf 2 Dezimalstellen runden
 
-// Funktion für zufällige Zahlen Rabatt und Bezugskosten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getRandomIntegerWithSteps.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
+/**
+ * Implements getrandom_Rabatt.
+ *
+ * @returns {unknown}
+ */
 function getrandom_Rabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
+/**
+ * Implements getRandomBezugskosten.
+ *
+ * @returns {unknown}
+ */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(10, 50, 5);
 }
 
+/**
+ * Implements getRandomRuecksendung.
+ *
+ * @returns {unknown}
+ */
 function getRandomRuecksendung() {
   return getRandomIntegerWithSteps(10, 75, 5);
 }
 
-// Funktion zur Generierung einer Zufallsganzzahl für den Nettowert
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generateRandomNettoWert.
+ *
+ * @returns {unknown}
+ */
 function generateRandomNettoWert() {
   return Math.round(Math.random() * 49 + 2) * 100;
 }
 
-// Währung nach DIN 5008
+// Source-derived values; review when the underlying legal basis changes.
 
 // Auf 2 Dezimalstellen runden
 
 // Kontenplan
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Im Generator wird nur die Kontonummer angegeben – Abkürzung und Label
-// liefert kontoLabel(). Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const KA = kontoLabel("2880"); // Kasse
 const BK = kontoLabel("2800"); // Bank
@@ -303,6 +372,11 @@ const kontenWerkstoffe_2 = {
 };
 
 let kontenZahlung;
+/**
+ * Implements inputChangeCategory.
+ *
+ * @returns {unknown}
+ */
 function inputChangeCategory() {
   if (
     getModus() === "einkaufskalkulation" ||
@@ -327,6 +401,11 @@ function inputChangeCategory() {
   }
 }
 
+/**
+ * Implements erstelleZufallssatz.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallssatz() {
   inputChangeCategory();
   let random_Rabatt = getrandom_Rabatt();
@@ -372,7 +451,7 @@ function erstelleZufallssatz() {
     " ",
   ];
   const array_Zahlung = Object.keys(kontenZahlung);
-  // Leihverpackung: Einkauf immer auf Ziel (Eingangsrechnung), damit Rechnung + Rücksende-Mail zusammenpassen
+  // Source-derived values; review when the underlying legal basis changes.
   const array_ZahlungLeihverpackung = array_Zahlung.filter(
     (k) => kontenZahlung[k] === VE,
   );
@@ -400,7 +479,7 @@ function erstelleZufallssatz() {
     `. Es werden noch netto ${random_Bezugskosten} an Versandkosten berechnet`,
   ];
 
-  // Zufällige Auswahl der Elemente und der alternativen Arrays
+  // Source-derived values; review when the underlying legal basis changes.
   const selectedarray_Subjekt =
     Math.random() < 0.5 ? array_Subjekt : array_Subjekt_2;
   const selectedarray_WerkstoffeBasis =
@@ -408,7 +487,7 @@ function erstelleZufallssatz() {
       ? array_Werkstoffe_2
       : array_Werkstoffe;
   let selectedarray_Werkstoffe = selectedarray_WerkstoffeBasis;
-  // Leihverpackung: nur Rohstoffe, Fremdbauteile und Hilfsstoffe (AWR/AWF/AWH) verwenden
+  // Source-derived values; review when the underlying legal basis changes.
   if (getModus() === "leihverpackung") {
     selectedarray_Werkstoffe = selectedarray_Werkstoffe.filter(
       (w) => !w.includes("Betriebsstoffe"),
@@ -418,7 +497,7 @@ function erstelleZufallssatz() {
     selectedarray_Werkstoffe === array_Werkstoffe
       ? array_Subjekt_3
       : array_Subjekt_4;
-  // Zufällige Auswahl der Elemente aus den ausgewählten Arrays
+  // Source-derived values; review when the underlying legal basis changes.
   const randomSubjekt =
     selectedarray_Subjekt[
       Math.floor(Math.random() * selectedarray_Subjekt.length)
@@ -431,8 +510,8 @@ function erstelleZufallssatz() {
     selectedarray_Werkstoffe[
       Math.floor(Math.random() * selectedarray_Werkstoffe.length)
     ];
-  // Werkstoff-Art merken ("von Rohstoffen" → "Rohstoffe") – für den Rücksende-Mail-Text;
-  // nach "von" steht Dativ Plural ("Rohstoffen", "Fremdbauteilen", "Hilfsstoffen")
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   letzteWerkstoffArtEinkauf = (randomWerkstoff || "").replace(/^von\s+/i, "");
   if (!letzteWerkstoffArtEinkauf.endsWith("n"))
     letzteWerkstoffArtEinkauf += "n";
@@ -526,7 +605,7 @@ function erstelleZufallssatz() {
   // Berechnung mit Bezugskosten
   if (mitBezugskosten.checked) {
     if (getModus() === "leihverpackung") {
-      // Geschäftsfall "Leihverpackung": immer diese Bezugskosten-Aussage
+      // Source-derived values; review when the underlying legal basis changes.
       randomSupply_Bezugskosten = `. Die Leihverpackung in Höhe von ${random_Bezugskosten} netto wird zusätzlich berechnet`;
     } else {
       randomSupply_Bezugskosten =
@@ -568,7 +647,7 @@ function erstelleZufallssatz() {
 
   let randomRuecksendungProzent = getRandomRuecksendung();
 
-  // Zusammenfügen der ausgewählten Elemente zu einem Satz
+  // Source-derived values; review when the underlying legal basis changes.
   const randomAngebotSatz = Math.random();
 
   let angebotSatz;
@@ -711,8 +790,13 @@ function erstelleZufallssatz() {
 }
 
 // ============================================================================
-// Dropdowns mit YAML-Unternehmen befüllen
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -729,7 +813,7 @@ function fillCompanyDropdowns() {
 
   const kaueferSelect = document.getElementById("einkaufKaeufer");
 
-  // Leeren + Option "Bitte auswählen" hinzufügen
+  // Source-derived values; review when the underlying legal basis changes.
   const clearAndAddPlaceholder = (select) => {
     if (!select) return;
     select.innerHTML = "";
@@ -743,7 +827,7 @@ function fillCompanyDropdowns() {
 
   clearAndAddPlaceholder(kaueferSelect);
 
-  // Alle Unternehmen einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -753,15 +837,15 @@ function fillCompanyDropdowns() {
       : `${u.name} ${u.rechtsform || ""}`.trim();
 
     const option = document.createElement("option");
-    option.value = u.name; // ← wichtig: value = Firmenname
+    option.value = u.name; // Source-derived values; review when the underlying legal basis changes.
     option.textContent = displayText;
 
-    // Optional: data-Attribute für spätere Verwendung
+    // Source-derived values; review when the underlying legal basis changes.
     option.dataset.id = u.id || "";
     option.dataset.rechtsform = u.rechtsform || "";
     option.dataset.branche = u.branche || "";
 
-    // Kopie für beide Dropdowns
+    // Source-derived values; review when the underlying legal basis changes.
     if (kaueferSelect) kaueferSelect.appendChild(option.cloneNode(true));
   });
 
@@ -769,18 +853,31 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// NEUE HILFSFUNKTIONEN FÜR BELEG-BUTTONS
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements getBelegtypAusKonto.
+ *
+ * @param {any} konto_2
+ * @returns {unknown}
+ */
 function getBelegtypAusKonto(konto_2) {
   if (konto_2 === KA) return "quittung";
   if (konto_2 === BK) return "kontoauszug";
-  return "rechnung"; // VE → Eingangsrechnung
+  return "rechnung"; // Source-derived values; review when the underlying legal basis changes.
 }
 
 // Mailtext des Angebots (Einkaufskalkulation): der Lieferer (Stammunternehmen)
 // versendet das Angebot an das Modellunternehmen mit Listenpreis, ggf. Rabatt
 // und Skonto (analog zur Verkaufskalkulation).
+/**
+ * Implements erzeugeEinkaufAngebotText.
+ *
+ * @param {any} daten
+ * @param {any} werkstoffOverride
+ * @returns {unknown}
+ */
 function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   const werkstoff = (
     werkstoffOverride ||
@@ -830,7 +927,13 @@ function erzeugeURLFuerGeschaeftsfall(
   const tag = now.getDate().toString().padStart(2, "0");
   const monat = (now.getMonth() + 1).toString().padStart(2, "0");
 
-  // Hilfsfunktion: Findet den Unternehmensnamen in den YAML-Daten anhand der ID
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements getUnternehmensNamePerId.
+   *
+   * @param {any} id
+   * @returns {unknown}
+   */
   function getUnternehmensNamePerId(id) {
     if (id === undefined || id === null || typeof yamlData === "undefined")
       return null;
@@ -841,7 +944,7 @@ function erzeugeURLFuerGeschaeftsfall(
     return eintrag?.unternehmen?.name || null;
   }
 
-  // 1. ID des Stammlieferanten automatisch über den Werkstoff ermitteln
+  // Source-derived values; review when the underlying legal basis changes.
   let lieferantenId = null;
 
   if (
@@ -877,7 +980,7 @@ function erzeugeURLFuerGeschaeftsfall(
     }
   }
 
-  // Fallback über alle Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   if (
     !lieferantenId &&
     typeof yamlData !== "undefined" &&
@@ -988,7 +1091,7 @@ function erzeugeURLFuerGeschaeftsfall(
     }
   }
 
-  // 2. Firmennamen über die ermittelte ID holen
+  // Source-derived values; review when the underlying legal basis changes.
   const lieferantenName = getUnternehmensNamePerId(lieferantenId);
 
   // Mail-Fall (Einkaufskalkulation): Angebot des Lieferers per E-Mail
@@ -996,7 +1099,7 @@ function erzeugeURLFuerGeschaeftsfall(
     params.set("beleg", "email");
     params.set("vorlage", "mail3.html");
     // Lieferant: Stammunternehmen des Werkstoffs; Fallback: deterministisch das
-    // erste Nicht-Käufer-Unternehmen (damit wiederholte Klicks denselben
+    // Source-derived values; review when the underlying legal basis changes.
     // Absender liefern)
     let lieferantMail = lieferantenName;
     if (
@@ -1013,7 +1116,7 @@ function erzeugeURLFuerGeschaeftsfall(
     if (lieferantMail) params.set("absender", lieferantMail);
     if (kaeuferSelect?.value)
       params.set("empfaenger", kaeuferSelect.value.trim());
-    // Werkstoff-Bezeichnung für Betreff/Text bereinigen ("von Hilfsstoffen" → "Hilfsstoffe")
+    // Source-derived values; review when the underlying legal basis changes.
     const werkstoffMail = (werkstoffName || "Werkstoffe").replace(
       /^von\s+/i,
       "",
@@ -1026,8 +1129,8 @@ function erzeugeURLFuerGeschaeftsfall(
     return `belege.html?${params.toString()}`;
   }
 
-  // Rücksende-Mail (Leihverpackung): der Lieferer schreibt dem Modellunternehmen,
-  // welchen Betrag er für die zurückgesendete Leihverpackung gutbringt
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (typ === "mailrueck") {
     params.set("beleg", "email");
     params.set("vorlage", "mail3.html");
@@ -1039,10 +1142,10 @@ function erzeugeURLFuerGeschaeftsfall(
     return `belege.html?${params.toString()}`;
   }
 
-  // 2. Firmennamen über die ermittelte ID holen
+  // Source-derived values; review when the underlying legal basis changes.
   const lieferantenName2 = lieferantenName;
 
-  // Generellen Kunden (Modellunternehmen) setzen
+  // Source-derived values; review when the underlying legal basis changes.
   if (kaeuferSelect?.value) {
     params.set("kunde", kaeuferSelect.value.trim());
   }
@@ -1057,7 +1160,7 @@ function erzeugeURLFuerGeschaeftsfall(
         `-${parseNumericValue(geschaeftsfallDaten.bruttoBetrag)}`,
       );
     }
-    // Falls der Kontoauszug ebenfalls den Empfänger nutzt:
+    // Source-derived values; review when the underlying legal basis changes.
     if (lieferantenName) {
       params.set("empfaenger", lieferantenName);
     }
@@ -1072,7 +1175,7 @@ function erzeugeURLFuerGeschaeftsfall(
       );
     }
 
-    // ---> HIER WIRD DER EMPFÄNGER FÜR DIE QUITTUNG GESETZT <---
+    // Source-derived values; review when the underlying legal basis changes.
     if (lieferantenName) {
       params.set("empfaenger", lieferantenName);
     }
@@ -1094,7 +1197,7 @@ function erzeugeURLFuerGeschaeftsfall(
         "bezugskosten",
         parseNumericValue(geschaeftsfallDaten.bezugskostenWert),
       );
-      // Geschäftsfall Leihverpackung: Bezeichnung auf der Rechnung statt "Versand"
+      // Source-derived values; review when the underlying legal basis changes.
       if (getModus() === "leihverpackung")
         params.set("bezugskostenart", "Leihverpackung");
     }
@@ -1115,6 +1218,14 @@ function erzeugeURLFuerGeschaeftsfall(
 
   return `belege.html?${params.toString()}`;
 }
+/**
+ * Implements erstelleGeschaeftsfallButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} isGutschrift
+ * @returns {unknown}
+ */
 function erstelleGeschaeftsfallButton(nummer, daten, isGutschrift = false) {
   const url = erzeugeURLFuerGeschaeftsfall(
     daten,
@@ -1140,6 +1251,14 @@ function erstelleGeschaeftsfallButton(nummer, daten, isGutschrift = false) {
   </button>`;
 }
 
+/**
+ * Implements erstelleAngebotButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function erstelleAngebotButton(nummer, daten, buchstabe = "a") {
   const url = erzeugeURLFuerGeschaeftsfall(daten, "angebot");
   return `
@@ -1154,14 +1273,25 @@ function erstelleAngebotButton(nummer, daten, buchstabe = "a") {
     `;
 }
 
-// Registrierung der Mail-Belege: Die URL wird erst beim KLICK aufgebaut, damit
-// die aktuellen Dropdown-Auswahlwerte (Modellunternehmen) zuverlässig übernommen
-// werden – auch wenn die Auswahl nach dem Generieren geändert wurde.
+// Source-derived values; review when the underlying legal basis changes.
 let einkaufMailRegistrierung = [];
+/**
+ * Implements einkaufMailQuelleAnlegen.
+ *
+ * @param {any} typ
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function einkaufMailQuelleAnlegen(typ, daten) {
   einkaufMailRegistrierung.push({ typ: typ, daten: daten });
   return einkaufMailRegistrierung.length - 1;
 }
+/**
+ * Implements einkaufMailUrlErzeugen.
+ *
+ * @param {any} quelleIdx
+ * @returns {unknown}
+ */
 function einkaufMailUrlErzeugen(quelleIdx) {
   const eintrag = einkaufMailRegistrierung[quelleIdx] || {};
   return erzeugeURLFuerGeschaeftsfall(
@@ -1173,6 +1303,13 @@ window.einkaufMailUrlErzeugen = einkaufMailUrlErzeugen;
 
 // Angebots-Mail (Einkaufskalkulation): der Lieferer (Stammunternehmen) versendet
 // das Angebot an das Modellunternehmen per E-Mail
+/**
+ * Implements erstelleAngebotMailButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function erstelleAngebotMailButton(nummer, daten) {
   const quelle = einkaufMailQuelleAnlegen("mail", daten);
   return `
@@ -1187,8 +1324,15 @@ function erstelleAngebotMailButton(nummer, daten) {
     `;
 }
 
-// Rücksende-Mail (Leihverpackung): der Lieferer schreibt, welchen Betrag er
-// für die zurückgesendete Leihverpackung brutto gutschreibt
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements erstelleMailRuecksendungButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function erstelleMailRuecksendungButton(nummer, daten, buchstabe = "b") {
   const quelle = einkaufMailQuelleAnlegen("mailrueck", daten);
   return `
@@ -1203,8 +1347,16 @@ function erstelleMailRuecksendungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
+/**
+ * Implements erstelleRechnungButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function erstelleRechnungButton(nummer, daten, buchstabe = "b") {
-  const url = erzeugeURLFuerGeschaeftsfall(daten, "rechnung"); // → KEIN vorlage-Parameter
+  const url = erzeugeURLFuerGeschaeftsfall(daten, "rechnung"); // Source-derived values; review when the underlying legal basis changes.
   return `
         <button
             class="geschaeftsfall-beleg-button rechnung-button"
@@ -1217,22 +1369,27 @@ function erstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
+/**
+ * Implements zeigeZufaelligenSatz.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenSatz() {
-  // Falls eine andere Funktion vorhanden ist → abbrechen
+  // Source-derived values; review when the underlying legal basis changes.
   if (typeof zeigeZufaelligenSatzMitUnternehmen === "function") {
     return zeigeZufaelligenSatzMitUnternehmen();
   }
 
   const anzahl = parseInt(anzahlDropdown.value);
   const container = document.getElementById("Container");
-  const buttonColumn = document.getElementById("button-column"); // ← muss im HTML existieren!
+  const buttonColumn = document.getElementById("button-column"); // Source-derived values; review when the underlying legal basis changes.
 
   if (!container || !buttonColumn) {
     console.error("Container oder Button-Column nicht gefunden");
     return;
   }
 
-  // Inhalte zurücksetzen
+  // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeEinkauf = [];
@@ -1248,7 +1405,7 @@ function zeigeZufaelligenSatz() {
 
   for (let i = 1; i <= anzahl; i++) {
     if (gemischt) {
-      // Leihverpackung nur einbeziehen, wenn der Nutzer Bezugskosten UND Rücksendungen angehakt hat
+      // Source-derived values; review when the underlying legal basis changes.
       const gemischtKandidaten =
         origBezug && origRueck
           ? [...EINKAUF_MODI, "leihverpackung"]
@@ -1258,11 +1415,11 @@ function zeigeZufaelligenSatz() {
           Math.floor(Math.random() * gemischtKandidaten.length)
         ];
       if (modusUeberschreibung === "leihverpackung") {
-        // Geschäftsfall erzwingt Bezugskosten (Leihverpackung) und Rücksendung
+        // Source-derived values; review when the underlying legal basis changes.
         mitBezugskosten.checked = true;
         mitRuecksendung.checked = true;
       } else {
-        // Nebenbedingungen je Typ: Skonto ohne Bezugskosten/Rücksendung, Kalkulation ohne Rücksendung
+        // Source-derived values; review when the underlying legal basis changes.
         mitBezugskosten.checked =
           origBezug && modusUeberschreibung !== "skontobuchungssatz";
         mitRuecksendung.checked =
@@ -1299,7 +1456,7 @@ function zeigeZufaelligenSatz() {
       werkstoffAnzeigeName,
     ] = erstelleZufallssatz();
 
-    // ── Leihverpackung: Beträge für die Rücksendung (anteilig zu den Bezugskosten) ──
+    // Source-derived values; review when the underlying legal basis changes.
     const bezugskostenNumLV =
       parseFloat(parseNumericValue(antwort_bezugskostenWert)) || 0;
     const vorsteuerRuecksendungLV = formatCurrency(
@@ -1311,7 +1468,7 @@ function zeigeZufaelligenSatz() {
     const mailTextRuecksendungLV = `Für die zurückgesendete Leihverpackung für die Lieferung von ${letzteWerkstoffArtEinkauf} schreiben wir Ihnen ${bruttoRuecksendungLV} brutto gut.`;
     const ruecksendungLVText = `${kunde} sendet die Leihverpackung an den Lieferer zurück`;
 
-    // Aufgabe und Lösung für KI-Prompt merken
+    // Source-derived values; review when the underlying legal basis changes.
     const aufgabeText = (() => {
       switch (getModus()) {
         case "einkaufskalkulation":
@@ -1407,7 +1564,7 @@ function zeigeZufaelligenSatz() {
       });
     }
 
-    // ── Aufgaben-Text (wird exportiert) ───────────────────────────────
+    // Source-derived values; review when the underlying legal basis changes.
     let aufgabeHtml = `<li>`;
 
     switch (getModus()) {
@@ -1418,7 +1575,7 @@ function zeigeZufaelligenSatz() {
       case "buchungssatz":
         aufgabeHtml += `<div>${formattedSatz}</div>`;
 
-        // ← Hier kommen die Rücksendungen – als bedingter Block innerhalb dieses Cases
+        // Source-derived values; review when the underlying legal basis changes.
         if (mitRuecksendung.checked && i > 0 && i < anzahl && konto_2 === VE) {
           aufgabeHtml += `<li>${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift.
         </div></li>
@@ -1443,7 +1600,7 @@ function zeigeZufaelligenSatz() {
 
     aufgabeHtml += `</li>`;
     satzOutput += aufgabeHtml;
-    // ── Button separat erzeugen (wird NICHT exportiert) ────────────────
+    // Source-derived values; review when the underlying legal basis changes.
 
     // Rechnungs-Button immer
     const geschaeftsfallDaten = {
@@ -1463,15 +1620,15 @@ function zeigeZufaelligenSatz() {
 
     if (getModus() === "leihverpackung") {
       // 1a: Eingangsrechnung (Wareneingang inkl. Leihverpackung)
-      // 1b: Mail vom Lieferer (Gutschrift für die zurückgesendete Leihverpackung)
+      // Source-derived values; review when the underlying legal basis changes.
       buttonDiv.innerHTML = `
         ${erstelleRechnungButton(currentI, geschaeftsfallDaten, "a")}
         <div style="margin-top:8px;"></div>
         ${erstelleMailRuecksendungButton(currentI, geschaeftsfallDaten, "b")}
     `;
     } else if (getModus() === "einkaufskalkulation") {
-      // Angebot per Mail (vom Lieferer) + Angebot als Beleg + Eingangsrechnung –
-      // beide Angebots-Belege gehören zu 1a
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       buttonDiv.innerHTML = `
         ${erstelleAngebotMailButton(currentI, geschaeftsfallDaten)}
         <div style="margin-top:8px;"></div>
@@ -1480,7 +1637,7 @@ function zeigeZufaelligenSatz() {
         ${erstelleRechnungButton(currentI, geschaeftsfallDaten, "b")}
     `;
     } else {
-      // Alle anderen Modi → nur eine Rechnung (wie bisher)
+      // Source-derived values; review when the underlying legal basis changes.
       const buttonHtml = erstelleGeschaeftsfallButton(
         currentI,
         geschaeftsfallDaten,
@@ -1489,7 +1646,7 @@ function zeigeZufaelligenSatz() {
       buttonDiv.innerHTML = buttonHtml;
     }
 
-    // Gutschrift-Button (Rücksendung) – bleibt wie bisher
+    // Source-derived values; review when the underlying legal basis changes.
     if (
       mitRuecksendung.checked &&
       currentI > 0 &&
@@ -1508,7 +1665,7 @@ function zeigeZufaelligenSatz() {
       gutschriftDiv.innerHTML = gutschriftButtonHtml;
       buttonColumn.appendChild(gutschriftDiv);
 
-      // Hinweis in Aufgabe
+      // Source-derived values; review when the underlying legal basis changes.
       aufgabeHtml += `<div style="font-size:0.9em; color:#d32f2f; margin-top:6px;">
         → Rücksendung → Gutschrift erstellen (siehe Button für Aufgabe ${gutschriftNummer} rechts)
     </div>`;
@@ -1516,8 +1673,8 @@ function zeigeZufaelligenSatz() {
 
     buttonColumn.appendChild(buttonDiv);
 
-    // ── Lösung / Antwort (wird exportiert) ─────────────────────────────
-    // Lösung 1a (Leihverpackung) bzw. 1 (andere Modi)
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const loesungsNummer =
       getModus() === "leihverpackung" ? `${parseInt(i)}a.` : `${parseInt(i)}.`;
     antwortOutput += `<div style="margin-top: 1.5em;"><strong>${loesungsNummer}</strong><br>`;
@@ -1616,9 +1773,9 @@ function zeigeZufaelligenSatz() {
 
     antwortOutput += `</div>`;
 
-    // ── Leihverpackung: Lösung 1b (Rücksendung nur der Verpackung) ───────
+    // Source-derived values; review when the underlying legal basis changes.
     if (getModus() === "leihverpackung") {
-      // KI-Prompt: Rücksendung als zweite Teilaufgabe erfassen
+      // Source-derived values; review when the underlying legal basis changes.
       letzteGenerierteGfListeEinkauf.push({
         aufgabe: `Bilde den Buchungssatz: ${ruecksendungLVText}.`,
         loesung: `Buchungssatz Rücksendung Leihverpackung:\n${konto_2} ${bruttoRuecksendungLV} an ${antwort_bezugskosten} ${antwort_bezugskostenWert} / ${VORST} ${vorsteuerRuecksendungLV}`,
@@ -1699,7 +1856,7 @@ function zeigeZufaelligenSatz() {
       }
 
       i++;
-      // ... rest des Rücksendungs-HTML-Blocks bleibt unverändert
+      // Source-derived values; review when the underlying legal basis changes.
       antwortOutput += `<strong>${parseInt(i)}.</strong>`;
       antwortOutput += `<table style="border: 1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;min-width:500px;margin:0 0;margin-bottom:6px;">`;
       antwortOutput += `<tbody>`;
@@ -1725,7 +1882,7 @@ function zeigeZufaelligenSatz() {
   modusUeberschreibung = null;
   mitBezugskosten.checked = origBezug;
   mitRuecksendung.checked = origRueck;
-  satzOutput += "</ol>"; // Ende der nummerierten Liste für Sätze
+  satzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
 
   container.innerHTML = satzOutput + antwortOutput;
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -1734,6 +1891,11 @@ function zeigeZufaelligenSatz() {
   }
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1760,9 +1922,14 @@ function autoSelectMyCompany() {
   });
 }
 
-// Zuletzt generierte Aufgabenliste (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeEinkauf = [];
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeEinkauf.length === 0) {
@@ -1770,8 +1937,8 @@ function erstelleKiPromptText() {
       "(Noch keine Aufgaben generiert. Bitte zuerst neue Aufgaben erstellen.)";
   } else {
     aufgabenUndLoesungen = (() => {
-      // Durchlaufende Geschäftsfall-Nummerierung: Teilaufgaben (label "a"/"b",
-      // z. B. Leihverpackung) teilen sich eine Nummer → 1a/1b, 2a/2b, …
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       let gfNummer = 0;
       let imPaar = false;
       const teile = [];
@@ -1804,7 +1971,7 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// KI-ASSISTENT PROMPT – EINKAUF (Buchungssatz, Einkaufskalkulation, Skontobuchungssatz)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -2108,6 +2275,11 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -2129,13 +2301,18 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
   const isHidden = getComputedStyle(vorschau).display === "none";
   if (isHidden) {
     vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText(); // ← NEU
+    vorschau.textContent = erstelleKiPromptText(); // Source-derived values; review when the underlying legal basis changes.
     btn.textContent = "Vorschau ausblenden ▲";
   } else {
     vorschau.style.display = "none";
@@ -2143,7 +2320,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Prompt-Text in Vorschau einfügen (Aufgaben werden event-basiert gestartet)
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {

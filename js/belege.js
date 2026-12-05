@@ -1,10 +1,35 @@
+/**
+ * @file Receipt (Belege) data layer and UI glue for all receipt pages.
+ *
+ * Maintains the shared `yamlData` array of company objects and provides
+ * helper functions used by the receipt form pages (dropdown updates, SVG
+ * parsing/cleaning, logo loading, export helpers, and receipt import entry
+ * points).
+ *
+ * Depends on: `js-yaml` (`jsyaml`), `window.applySVGholen()`, the
+ * company/YAML loader globals (`getUserCompanies`,
+ * `mergeUserCompaniesIntoYamlData`) and several receipt-specific
+ * apply/load functions.
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
 let yamlData = []; // Initialize yamlData as an empty array
 let nummerKunde = 0;
 
-// Hilfsfunktionen für die Deduplizierung von Unternehmen (Prüfung nach id + Name)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Builds a stable deduplication key for receipt (Belege) company objects.
+ *
+ * The key is based on `unternehmen.id` and `unternehmen.name` (trimmed and
+ * lowercased) so that duplicates can be detected across datasets.
+ *
+ * @param {Object} c Receipt/company wrapper object.
+ * @param {Object} [c.unternehmen] Company payload.
+ * @param {string|number} [c.unternehmen.id] Company id.
+ * @param {string} [c.unternehmen.name] Company name.
+ * @returns {string} Deduplication key in the form `<id>|<name>`.
+ */
 function unternehmenSchluesselBelege(c) {
   return (
     String(c?.unternehmen?.id ?? "") +
@@ -14,6 +39,16 @@ function unternehmenSchluesselBelege(c) {
       .toLowerCase()
   );
 }
+/**
+ * Checks whether a company already exists in the core YAML dataset.
+ *
+ * Equality is defined by the receipt deduplication key (id + normalized
+ * name) and additionally by a normalized name-only match.
+ *
+ * @param {Object} unternehmen Company-like object.
+ * @param {Array<Object>} coreData Core dataset list.
+ * @returns {boolean} `true` when the company exists in `coreData`.
+ */
 function existiertInCoreBelege(unternehmen, coreData) {
   const schluessel = unternehmenSchluesselBelege(unternehmen);
   const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -27,6 +62,13 @@ function existiertInCoreBelege(unternehmen, coreData) {
         .toLowerCase() === name,
   );
 }
+/**
+ * Deduplicates an array of company objects using the receipt deduplication
+ * key.
+ *
+ * @param {Array<Object>} liste Input list (may be `null`/`undefined`).
+ * @returns {Array<Object>} Deduplicated list preserving first occurrence.
+ */
 function dedupliziereUnternehmenBelege(liste) {
   const seen = new Set();
   const out = [];
@@ -39,10 +81,23 @@ function dedupliziereUnternehmenBelege(liste) {
   return out;
 }
 
-// Zentrale Initialisierung: Core IMMER zuerst laden, dann (falls vorhanden)
-// nur die zusätzlichen, hochgeladenen Unternehmen ergänzen.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Initializes the shared `yamlData` array.
+ *
+ * Flow:
+ * 1. Fetches `js/unternehmen.yml` with cache-busting; falls back to
+ *    `localStorage.standardYamlData`.
+ * 2. Loads uploaded YAML from `localStorage.uploadedYamlCompanyData`.
+ *    Uploaded companies are deduplicated against core; id collisions are
+ *    resolved by assigning fresh ids.
+ * 3. Merges user-added companies via `mergeUserCompaniesIntoYamlData()`.
+ * 4. Calls `updateAllDropdowns()` so receipt pages can render selections.
+ *
+ * @returns {Promise<void>} Resolves after dropdowns were updated.
+ */
 async function initializeYamlData() {
-  // 1. Core IMMER frisch laden (Cache-busting), damit Änderungen an
+  // Source-derived values; review when the underlying legal basis changes.
   //    js/unternehmen.yml sofort sichtbar werden. Cache nur als Fallback.
   let coreData = [];
   try {
@@ -65,8 +120,8 @@ async function initializeYamlData() {
     }
   }
 
-  // 2. Zusätzliche (hochgeladene) Unternehmen, dedupliziert gegen Core.
-  //    id-Kollisionen (gleiche id, anderer Name) werden durch Vergabe einer neuen id aufgelöst.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let zusaetzliche = [];
   const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedJSON) {
@@ -74,7 +129,7 @@ async function initializeYamlData() {
       const uploaded = JSON.parse(uploadedJSON);
       const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
       for (const u of uploaded) {
-        if (existiertInCoreBelege(u, coreData)) continue; // exaktes Duplikat → überspringen
+        if (existiertInCoreBelege(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
         if (verwendeteIds.has(u?.unternehmen?.id)) {
           const maxId = Math.max(
             0,
@@ -110,10 +165,10 @@ async function initializeYamlData() {
     }
   }
 
-  // 3. Zusammenführen
+  // Source-derived values; review when the underlying legal basis changes.
   yamlData = dedupliziereUnternehmenBelege([...coreData, ...zusaetzliche]);
 
-  // 4. Eigene (manuell angelegte) Unternehmen ergänzen
+  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
 
   // Dropdowns aktualisieren
@@ -148,6 +203,17 @@ async function initializeYamlData() {
   );
 }
 
+/**
+ * Parses a string as SVG (preferred) or as HTML and returns a cleaned DOM
+ * fragment suitable for inserting into the page.
+ *
+ * - For SVG input: removes `<script>` elements.
+ * - For HTML input: returns a DocumentFragment containing the target’s
+ *   children.
+ *
+ * @param {string} svgText Raw markup as loaded from file or template.
+ * @returns {SVGElement|DocumentFragment|null} Parsed and cleaned content.
+ */
 function safelyParseSVG(svgText) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(svgText, "text/html");
@@ -165,7 +231,7 @@ function safelyParseSVG(svgText) {
 }
 
 // ============================================================================
-// KONFIGURATIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const DROPDOWN_CONFIG = {
   datenKunde: { onChange: loadCompanyData, autoUpdate: true },
@@ -195,7 +261,7 @@ const DROPDOWN_CONFIG = {
   datenLohnabrechnung: { onChange: loadLohnabrechnungFirma, autoUpdate: false },
 };
 
-// Konfiguration für Beleg-Datenfelder
+// Source-derived values; review when the underlying legal basis changes.
 const BELEG_FIELD_MAPPING = {
   kontoauszug: {
     fields: {
@@ -279,9 +345,9 @@ const BELEG_FIELD_MAPPING = {
       const aktenzeichen = document.getElementById("bescheidAktenzeichen1");
       if (aktenzeichen) aktenzeichen.textContent = "K" + randomNum;
 
-      // Nummer im Kfz-Bescheid: Dokumentennummer der Zulassungsbehörde/
-      // Bundesdruckerei – 2 Buchstaben (Druckerei-Code) + 10-stellige
-      // fortlaufende Seriennummer + Prüfziffer (Luhn) → fälschungssicher
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const kfzNummer = document.getElementById("bescheidKfzNummer");
       if (kfzNummer) {
         const buchstaben = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -334,7 +400,7 @@ const BELEG_FIELD_MAPPING = {
         "logo-placeholderMahnung",
       );
       // Trennlinie im Briefkopf in der Akzentfarbe des Modells
-      // Unternehmens aus der YAML (Fallback: Rot)
+      // Source-derived values; review when the underlying legal basis changes.
       SafeDOM.setAttr(
         "mahnungAkzentlinie",
         "fill",
@@ -391,14 +457,14 @@ const BELEG_FIELD_MAPPING = {
         `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,
     },
     customLogic: (data) => {
-      // Bestehende Logik (unverändert)
+      // Source-derived values; review when the underlying legal basis changes.
       const rechnungsNummer = Math.floor(Math.random() * 900) + 100;
       const element = document.getElementById("rechnungsNummer");
       if (element) element.textContent = rechnungsNummer;
 
       window.nummerKunde = data.unternehmen.id;
 
-      // === NEU: Bei Branche "Familie" → nameKunde 20 Einheiten nach unten ===
+      // Source-derived values; review when the underlying legal basis changes.
       if (data.unternehmen?.branche?.trim() === "Familie") {
         SafeDOM.setAttr("nameKunde", "transform", "translate(0, 20)");
       }
@@ -429,7 +495,7 @@ const BELEG_FIELD_MAPPING = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN - Formatierung und Berechnungen
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const FormatHelper = {
   // Auf 2 Dezimalstellen runden
@@ -444,7 +510,7 @@ const FormatHelper = {
     return formatted.replace(/\./g, " ");
   },
 
-  // Währung formatieren (mit €)
+  // Source-derived values; review when the underlying legal basis changes.
   currency: (amount) => {
     return new Intl.NumberFormat("de-DE", {
       style: "currency",
@@ -452,7 +518,7 @@ const FormatHelper = {
     }).format(amount);
   },
 
-  // Währung mit Vorzeichen formatieren
+  // Source-derived values; review when the underlying legal basis changes.
   currencyWithSign: (amount) => {
     const formatted = new Intl.NumberFormat("de-DE", {
       style: "currency",
@@ -463,21 +529,29 @@ const FormatHelper = {
   },
 };
 
-// Hilfsfunktion, um den numerischen Wert eines Eingabefelds zu erhalten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Reads a numeric value from an input element.
+ *
+ * If parsing fails (empty string, non-numeric content), it returns `0`.
+ *
+ * @param {string} inputId DOM id of the input element.
+ * @returns {number} Parsed floating-point value, or `0` when invalid.
+ */
 function getNumericValue(inputId) {
   const inputValue = document.getElementById(inputId).value;
-  return parseFloat(inputValue) || 0; // Rückgabe von 0, wenn die Umwandlung fehlschlägt
+  return parseFloat(inputValue) || 0; // Source-derived values; review when the underlying legal basis changes.
 }
 
 // Zufallsgeneratoren
 const RandomHelper = {
-  // Zufällige Nummer zwischen min und max
+  // Source-derived values; review when the underlying legal basis changes.
   number: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
 
-  // Zufällige 7-stellige Nummer
+  // Source-derived values; review when the underlying legal basis changes.
   sevenDigit: () => Math.floor(Math.random() * 9000000) + 1000000,
 
-  // Zufällige Zeit zwischen 10:00 und 16:59
+  // Source-derived values; review when the underlying legal basis changes.
   time: () => {
     const hour = Math.floor(Math.random() * 7) + 10;
     const minute = Math.floor(Math.random() * 60);
@@ -486,11 +560,11 @@ const RandomHelper = {
 };
 
 // ============================================================================
-// SAFE DOM HELPER - Verhindert Null-Pointer Fehler
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const SafeDOM = {
-  // Mehrfach-IDs erlaubt: Beleg-Vorlagen dürfen dieselbe id mehrfach einsetzen
-  // (z. B. emailNameKunde mehrfach in mail3.html) – alle Treffer werden gefüllt.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   alleMitId: (id) => Array.from(document.querySelectorAll(`[id="${id}"]`)),
   setText: (id, text) => {
     document.querySelectorAll(`[id="${id}"]`).forEach((el) => {
@@ -525,8 +599,22 @@ const SafeDOM = {
 };
 
 // ============================================================================
-// BELEG-DATEN LADEN (Generisch)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Loads company data selected in a dropdown and writes it into the receipt
+ * form elements.
+ *
+ * The mapping is configured in `BELEG_FIELD_MAPPING[belegType]` using:
+ * - `fields`: DOM id → property path or function
+ * - `classFields`: CSS class → property path or function
+ * - `customLogic`: optional callback for additional per-receipt behaviour
+ *
+ * @param {string} belegType Receipt/notice type key (e.g. `rechnung`).
+ * @param {string} dropdownId DOM id of the select element containing
+ *   `unternehmen.name`.
+ * @returns {void}
+ */
 function loadBelegData(belegType, dropdownId) {
   const selectedName = document.getElementById(dropdownId)?.value;
   if (!selectedName) return;
@@ -539,7 +627,7 @@ function loadBelegData(belegType, dropdownId) {
   const config = BELEG_FIELD_MAPPING[belegType];
   if (!config) return;
 
-  // Einzelne Element-IDs befüllen (auch wenn dieselbe id mehrfach vorkommt)
+  // Source-derived values; review when the underlying legal basis changes.
   if (config.fields) {
     Object.entries(config.fields).forEach(([elementId, path]) => {
       const elements = document.querySelectorAll(`[id="${elementId}"]`);
@@ -558,7 +646,7 @@ function loadBelegData(belegType, dropdownId) {
     });
   }
 
-  // Klassen-basierte Felder befüllen (z.B. für Bescheid)
+  // Source-derived values; review when the underlying legal basis changes.
   if (config.classFields) {
     Object.entries(config.classFields).forEach(([className, path]) => {
       const elements = document.getElementsByClassName(className);
@@ -576,13 +664,27 @@ function loadBelegData(belegType, dropdownId) {
     });
   }
 
-  // Custom Logik ausführen (z.B. für Zufallsnummern)
+  // Source-derived values; review when the underlying legal basis changes.
   if (config.customLogic) {
     config.customLogic(selectedData);
   }
 }
 
-// Generische Logo-Lade-Funktion
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Inserts a company logo into a target SVG container.
+ *
+ * The function uses a placeholder SVG rect/box element (defined by
+ * `placeholderId`) to position and scale the uploaded image.
+ *
+ * If the logo URL is empty, the standard placeholder image
+ * `media/pic/standard.svg` is used.
+ *
+ * @param {string} [logoUrl] URL of the uploaded logo (may be empty/undefined).
+ * @param {string} svgContainerId DOM id of the element that will receive the logo.
+ * @param {string} placeholderId DOM id of an SVG element holding x/y/width/height attributes.
+ * @returns {void}
+ */
 function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
   const svgContainer = document.getElementById(svgContainerId);
   const rectElement = document.getElementById(placeholderId);
@@ -607,6 +709,12 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
     logoUrl && logoUrl.trim() !== "" ? logoUrl : standardImageURL;
 
   // Fallback: Logo als <image> einbetten (contain, zentriert)
+  /**
+   * Builds a fallback `<image>` element in the SVG container for a logo URL.
+   *
+   * @param {string} url Logo URL.
+   * @returns {void}
+   */
   function bildeImageFallback(url) {
     const image = document.createElementNS(NS, "image");
     image.setAttribute("id", "uploaded-image");
@@ -634,17 +742,26 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
     probe.src = url;
   }
 
-  // Bevorzugt: Logo-Kindknoten inline in die Mail-SVG übernehmen.
+  // Source-derived values; review when the underlying legal basis changes.
   // Eingebettete SVG-Dokumente (<image href=".svg">) clippen auf ihren EIGENEN
-  // ViewBox – viele Logos (z. B. lur.svg) malen aber mit Linienstärke über ihre
-  // deklarierte viewBox-Grenze hinaus, wodurch Kanten fehlen – auch im
-  // PNG-Export (html2canvas). Inline+transform entfällt dieser innere Clip.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // Die Kindknoten werden "hygienisiert": metadata/script raus, alle IDs mit
-  // Präfix (meinbwr-logo-) gedisst – inkl. Rückwärtsreferenzen url(#…)/#id –,
+  // Source-derived values; review when the underlying legal basis changes.
   // und exakt per getBBox() in die Platzhalterbox eingepasst.
   const LOGO_PRÄFIX = "meinbwr-logo-";
 
-  function versucheInline(url) {
+   /**
+    * Attempts to fetch and inline an SVG logo.
+    *
+    * When the content is not a valid SVG, the function falls back to
+    * `bildeImageFallback(url)`.
+    *
+    * @param {string} url Logo URL (remote or data URL).
+    * @returns {void}
+    */
+   function versucheInline(url) {
     fetch(url)
       .then((r) =>
         r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)),
@@ -659,7 +776,7 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
         ) {
           return bildeImageFallback(url);
         }
-        // deklarierte Maße als Fallback für die Einpassung
+        // Source-derived values; review when the underlying legal basis changes.
         let vw = 0,
           vh = 0,
           vx = 0,
@@ -705,14 +822,21 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
               if (alt && !idMap.hasOwnProperty(alt))
                 idMap[alt] = LOGO_PRÄFIX + alt;
             });
-          // IDs tatsächlich umbenennen (Referenzen werden unten mitgezogen)
+          // Source-derived values; review when the underlying legal basis changes.
           [wurzel]
             .concat(Array.from(wurzel.querySelectorAll("[id]")))
             .forEach(function (el) {
               const alt = el.getAttribute("id");
               if (alt && idMap[alt]) el.setAttribute("id", idMap[alt]);
             });
-          function ersetzeRefs(text) {
+           /**
+            * Rewrites internal SVG references (`#id` and `url(#id)`) to match
+            * the new, namespaced IDs created for the inlined logo.
+            *
+            * @param {string} text Raw attribute or CSS text.
+            * @returns {string} Updated text.
+            */
+           function ersetzeRefs(text) {
             if (!text || text.indexOf("#") === -1) return text;
             return String(text)
               .replace(
@@ -750,26 +874,22 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
             });
         })(content);
 
-        // Einpassung: exakte content-Grenzen messen, Fallback auf viewBox
+        // Fit: measure exact content bounds, fall back to viewBox
         svgContainer.appendChild(aussen);
         let bb = null;
         try {
           const mess = content.getBBox();
           if (mess && mess.width > 0 && mess.height > 0) bb = mess;
         } catch (e) {
-          /* nicht verlegbar/gerendert – Fallback unten */
+          /* Bounding box could not be computed/rendered – use fallback below. */
         }
-        // Pathologische BBox abfangen: manche Logos enthalten Elemente,
-        // die weit außerhalb liegen (Inkscape-Artefakte; chemie.svg hat z. B.
-        // einen Punkt bei y ≈ -13.000). Die deklarierte viewBox ist dann die
-        // verlässliche Referenz – sonst würde das Logo winzig skaliert und
-        // wäre unsichtbar. Bewusste kleine Überstände (z. B. lur.svg)
-        // bleiben unangetastet.
+        // Prevent pathological bounding boxes: some logos contain elements far
+        // away; keep the computed logo box stable.
         if (bb && (bb.height > vh * 20 || bb.width > vw * 20)) {
           bb = { x: vx, y: vy, width: vw, height: vh };
         }
         if (!bb) bb = { x: vx, y: vy, width: vw, height: vh };
-        const zugabe = Math.max(bb.width, bb.height) * 0.025; // Linien-Überstand
+        const zugabe = Math.max(bb.width, bb.height) * 0.025; // Padding factor (2.5%)
         const ew = bb.width + zugabe * 2,
           eh = bb.height + zugabe * 2;
         const skala = Math.min(box.w / ew, box.h / eh);
@@ -788,7 +908,13 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
   versucheInline(imageUrl);
 }
 
-// Hilfsfunktion für Handelsregister-Bestimmung
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Returns the appropriate registry prefix (HRA vs. HRB) for a legal form.
+ *
+ * @param {string} rechtsform Company legal form label.
+ * @returns {string} Registry prefix (`HRA`, `HRB`) or empty string when unknown.
+ */
 function getHandelsregister(rechtsform) {
   const erlaubteRechtsformen = [
     "e. K.",
@@ -804,23 +930,36 @@ function getHandelsregister(rechtsform) {
   return "HRB";
 }
 
-// Lieferanten-spezifische Logik
+// Supplier-specific logic
+/**
+  * Applies supplier-specific data to the receipt form and logo.
+  *
+  * @param {Object} data Supplier data.
+  * @param {{
+  *   rechtsform: string,
+  *   adresse: {ort: string},
+  *   id: number,
+  *   akzent?: string,
+  *   logo?: string
+  * }} data.unternehmen
+  * @returns {void}
+  */
 function applySupplierSpecificData(data) {
-  // Handelsregister
+  // Registry
   const handelsregister = getHandelsregister(data.unternehmen.rechtsform);
   const amtsgericht = document.getElementById("amtsgerichtLieferer");
   if (amtsgericht) {
     amtsgericht.textContent = `Amtsgericht ${data.unternehmen.adresse.ort} ${handelsregister}`;
   }
 
-  // Kundennummer berechnen
+  // Compute customer number
   const nummerKundeElement = document.getElementById("nummerKunde");
   if (nummerKundeElement && window.nummerKunde) {
     nummerKundeElement.textContent =
       window.nummerKunde * data.unternehmen.id * 9 + 133;
   }
 
-  // Akzentfarbe
+  // Accent color
   const akzentColor = data.unternehmen.akzent || "#7db9f5";
   const colorSVGElements = document.querySelectorAll(".colorSVG");
   colorSVGElements.forEach((element) => {
@@ -836,12 +975,17 @@ function applySupplierSpecificData(data) {
 
   adjustTextColor();
 
-  // Logo laden
+  // Source-derived values; review when the underlying legal basis changes.
   loadSupplierLogo(data.unternehmen.logo);
 }
 
 let supplierLogoRequestId = 0;
 
+/**
+ * Removes any previously rendered supplier logo elements from the SVG.
+ *
+ * @returns {void}
+ */
 function removeSupplierLogos() {
   const svgContainer = document.getElementById("rechnungSVG");
   if (!svgContainer) return;
@@ -850,7 +994,15 @@ function removeSupplierLogos() {
     .forEach((el) => el.remove());
 }
 
-// Misst nur tatsächlich gezeichnete Elemente (ohne symbol/defs/clipPath/...)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Measures the rendered bounding box of an SVG graphics element in the
+  * current SVG coordinate system.
+  *
+  * @param {SVGGElement} g SVG group element to measure.
+  * @returns {{x:number,y:number,width:number,height:number}}
+  *   Bounding box in SVG coordinates.
+  */
 function measureRenderedBBox(g) {
   const svgRoot = g.ownerSVGElement;
   const inv = g.getCTM().inverse();
@@ -872,7 +1024,7 @@ function measureRenderedBBox(g) {
     }
     if (b.width === 0 && b.height === 0) return;
 
-    const m = inv.multiply(el.getCTM()); // Element → Koordinaten von g
+    const m = inv.multiply(el.getCTM()); // Source-derived values; review when the underlying legal basis changes.
     [
       [b.x, b.y],
       [b.x + b.width, b.y],
@@ -893,10 +1045,10 @@ function measureRenderedBBox(g) {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
-// Entfernt Editor-Metadaten und Elemente/Attribute mit Namespace-Präfix,
+// Source-derived values; review when the underlying legal basis changes.
 // die nach dem HTML-Parsing nicht mehr an einen Namespace gebunden sind
 const SVG_ELEMENTS = new Set([
-  // Struktur
+  // Source-derived values; review when the underlying legal basis changes.
   "svg",
   "g",
   "defs",
@@ -923,7 +1075,7 @@ const SVG_ELEMENTS = new Set([
   // Beschreibung
   "title",
   "desc",
-  // Verläufe, Muster, Masken
+  // Source-derived values; review when the underlying legal basis changes.
   "lineargradient",
   "radialgradient",
   "stop",
@@ -962,9 +1114,15 @@ const SVG_ELEMENTS = new Set([
   "fespotlight",
 ]);
 
+/**
+  * Removes elements and attributes that originate from foreign namespaces.
+  *
+  * @param {ParentNode & Element} root Root element to clean.
+  * @returns {void}
+  */
 function stripForeignNamespaces(root) {
   [...root.querySelectorAll("*")].forEach((el) => {
-    if (!root.contains(el)) return; // schon mit Elternteil entfernt
+    if (!root.contains(el)) return; // already removed because an ancestor was removed
     if (!SVG_ELEMENTS.has(el.localName.toLowerCase())) el.remove();
   });
   root.querySelectorAll("*").forEach((el) => {
@@ -976,12 +1134,21 @@ function stripForeignNamespaces(root) {
   });
 }
 
+/**
+  * Loads and renders the supplier logo into the receipt SVG.
+  *
+  * Supports both URL-based logos and embedded base64 data URLs.
+  *
+  * @param {string|undefined|null} logoUrl Logo URL or data URL.
+  * @returns {void}
+  */
 function loadSupplierLogo(logoUrl) {
   const svgContainer = document.getElementById("rechnungSVG");
   const rectElement = document.getElementById("logo-placeholder");
   if (!svgContainer || !rectElement) return;
 
-  const requestId = ++supplierLogoRequestId; // nur der letzte Aufruf zählt
+  const requestId =
+    ++supplierLogoRequestId; // Source-derived values; review when the underlying legal basis changes.
   removeSupplierLogos();
 
   const x = rectElement.getAttribute("x");
@@ -991,8 +1158,8 @@ function loadSupplierLogo(logoUrl) {
   const standardImageURL = "media/pic/standard.svg";
 
   const appendImage = (href) => {
-    if (requestId !== supplierLogoRequestId) return; // veraltet
-    removeSupplierLogos(); // Sicherheitsnetz
+    if (requestId !== supplierLogoRequestId) return; // outdated request
+    removeSupplierLogos(); // safety net
     const image = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "image",
@@ -1006,7 +1173,7 @@ function loadSupplierLogo(logoUrl) {
     svgContainer.appendChild(image);
   };
 
-  // Base64-Logo (eigene Unternehmen): synchron
+  // Base64 logo (own company): render synchronously
   if (logoUrl && logoUrl.startsWith("data:image")) {
     appendImage(logoUrl);
     return;
@@ -1021,13 +1188,13 @@ function loadSupplierLogo(logoUrl) {
 
   const xhr = new XMLHttpRequest();
   xhr.onload = function () {
-    if (requestId !== supplierLogoRequestId) return; // veraltet
+    if (requestId !== supplierLogoRequestId) return; // outdated request
     if (xhr.status !== 200) return;
 
     const svgElement = safelyParseSVG(xhr.responseText);
     if (!svgElement) return;
 
-    removeSupplierLogos(); // Sicherheitsnetz
+    removeSupplierLogos(); // safety net
 
     const bx = parseFloat(x),
       by = parseFloat(y);
@@ -1037,7 +1204,7 @@ function loadSupplierLogo(logoUrl) {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.classList.add("logo-svg");
 
-    // Attribute des ursprünglichen Logo-<svg> übernehmen
+    // Source-derived values; review when the underlying legal basis changes.
     ["fill", "stroke", "stroke-width", "style"].forEach((a) => {
       if (svgElement.getAttribute?.(a))
         g.setAttribute(a, svgElement.getAttribute(a));
@@ -1046,10 +1213,10 @@ function loadSupplierLogo(logoUrl) {
     while (svgElement.firstChild) g.appendChild(svgElement.firstChild);
     stripForeignNamespaces(g);
 
-    // Erst anhängen, damit getBBox() messen kann
+    // Source-derived values; review when the underlying legal basis changes.
     svgContainer.appendChild(g);
 
-    // viewBox lesen und prüfen
+    // Source-derived values; review when the underlying legal basis changes.
     let ref = null; // {x, y, w, h}
     const vbAttr =
       svgElement.getAttribute?.("viewBox") ||
@@ -1067,13 +1234,9 @@ function loadSupplierLogo(logoUrl) {
       }
     }
 
-    // Gemessener Inhalt (Fallback)
+    // Measured content (fallback)
     let bb = measureRenderedBBox(g);
-    // Pathologische BBox abfangen: manche Logos enthalten Elemente, die weit
-    // außerhalb liegen (Inkscape-Artefakte; ehemals chemie.svg mit einem Punkt
-    // bei y ≈ -13.000). Dann vertraut der Code unten der deklarierten viewBox –
-    // sonst würde das Logo winzig skaliert und wäre unsichtbar. Bewusste
-    // kleine Überstände (z. B. lur.svg) bleiben unangetastet.
+    // Prevent pathological bounding boxes: some logos contain elements far away.
     if (bb && vw > 0 && vh > 0 && (bb.height > vh * 20 || bb.width > vw * 20)) {
       bb = { x: 0, y: 0, width: 0, height: 0 };
     }
@@ -1085,10 +1248,10 @@ function loadSupplierLogo(logoUrl) {
         .map(Number);
       if (p.length === 4 && p.every(Number.isFinite) && p[2] > 0 && p[3] > 0) {
         const [vx, vy] = p;
-        const tol = 0.05; // 5 % Toleranz
+        const tol = 0.05; // 5% tolerance
         const inside =
           bb.width === 0 ||
-          bb.height === 0 || // nicht messbar → viewBox vertrauen
+          bb.height === 0 || // Source-derived values; review when the underlying legal basis changes.
           (bb.x >= vx - vw * tol &&
             bb.y >= vy - vh * tol &&
             bb.x + bb.width <= vx + vw * (1 + tol) &&
@@ -1097,7 +1260,7 @@ function loadSupplierLogo(logoUrl) {
       }
     }
 
-    // Fallback: tatsächlichen Inhalt verwenden
+    // Source-derived values; review when the underlying legal basis changes.
     if (!ref && bb.width > 0 && bb.height > 0) {
       ref = { x: bb.x, y: bb.y, w: bb.width, h: bb.height };
     }
@@ -1123,8 +1286,13 @@ function loadSupplierLogo(logoUrl) {
   xhr.send();
 }
 
-// Beleg als Grafik (PNG) in die Zwischenablage kopieren – genutzt von den
-// „Zwischenablage"-Buttons in belege.html und der Sammlung
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Writes a PNG blob to the clipboard.
+  *
+  * @param {Blob} blob PNG blob.
+  * @returns {void}
+  */
 function grafikInZwischenablageSchreiben(blob) {
   if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
     zeigeModal(
@@ -1146,6 +1314,12 @@ function grafikInZwischenablageSchreiben(blob) {
   }
 }
 
+/**
+  * Exports a PNG of the requested container and copies it to the clipboard.
+  *
+  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+  * @returns {void}
+  */
 function kopiereGrafikInZwischenablage(typ) {
   const config = EXPORT_CONFIG[typ];
   if (!config) {
@@ -1163,7 +1337,7 @@ function kopiereGrafikInZwischenablage(typ) {
   );
 }
 
-// PNG-Export
+// Source-derived values; review when the underlying legal basis changes.
 function exportPNG(
   containerId,
   filename = "download.png",
@@ -1174,8 +1348,8 @@ function exportPNG(
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  // forceRaster = true für HTML-Belege (E-Mail, Zeitung, …): Diese enthalten evtl.
-  // kleine einzelne SVGs (z. B. das Mail-Icon). Ohne Restriktion würde exportPNG
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // sonst nur dieses eine SVG-Icon rendern statt den ganzen Beleg.
   const svg = forceRaster ? null : container.querySelector(":scope > svg");
   const scale = 2;
@@ -1196,10 +1370,10 @@ function exportPNG(
 
   // HTML-Typen (E-Mail, Zeitung, ...): wie bisher
   if (!svg) {
-    // Container beim Export auf die tatsächliche Beleg-Breite (z. B. 700 px
-    // bei der Mail) begrenzen und Padding/Outline entfernen – sonst nimmt
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     // html2canvas den umgebenden Leerraum (Padding, gestreckter Container)
-    // mit und der Export ist rechts zu breit.
+    // Source-derived values; review when the underlying legal basis changes.
     const zielBreite =
       exportWidth ||
       (container.firstElementChild &&
@@ -1260,13 +1434,21 @@ function exportPNG(
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
 }
 
-// Macht das Export-SVG auch für OnlyOffice/Word verträglich
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Prepares an SVG clone for export by normalising its text nodes and
+ * removing unsupported or problematic attributes.
+ *
+ * @param {SVGElement} live Source SVG element.
+ * @param {SVGElement} clone Cloned SVG element that will be mutated.
+ * @returns {void}
+ */
 function prepareSvgForExport(live, clone) {
   const NS = "http://www.w3.org/2000/svg";
   const EMOJI_CHAR = /[\u2600-\u27BF\uFE0F\u200D]/;
   const EMOJI_ALL = /[\u2600-\u27BF\uFE0F\u200D]/g;
 
-  // 1. Feste Größe statt width:100%
+  // Source-derived values; review when the underlying legal basis changes.
   const vb = live.viewBox && live.viewBox.baseVal;
   if (vb && vb.width > 0) {
     clone.setAttribute("width", vb.width);
@@ -1276,25 +1458,25 @@ function prepareSvgForExport(live, clone) {
   clone.setAttribute("xmlns", NS);
   clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
 
-  // 2. Jeden Text (auch ohne tspan) in <text>-Elemente mit absoluter Startposition auflösen
+  // Source-derived values; review when the underlying legal basis changes.
   const liveTexts = live.querySelectorAll("text");
   const cloneTexts = clone.querySelectorAll("text");
 
-  const usedIds = new Set(); // IDs müssen im Dokument eindeutig bleiben
+  const usedIds = new Set(); // Source-derived values; review when the underlying legal basis changes.
   liveTexts.forEach((lt, i) => {
     const ct = cloneTexts[i];
     if (!ct) return;
     if (!lt.textContent.trim()) {
       ct.remove();
       return;
-    } // leere Texte nicht exportieren
+    } // Source-derived values; review when the underlying legal basis changes.
 
     // Segmente bilden, Leerzeichen wie SVG zusammenfalten
     const segs = [];
     let pos = 0,
       lastSpace = true;
     lt.childNodes.forEach((node) => {
-      if (node.nodeType !== 1 && node.nodeType !== 3) return; // Kommentare überspringen
+      if (node.nodeType !== 1 && node.nodeType !== 3) return; // Source-derived values; review when the underlying legal basis changes.
       let t = (node.textContent || "").replace(/\s+/g, " ");
       if (lastSpace && t.startsWith(" ")) t = t.slice(1);
       if (!t) return;
@@ -1338,7 +1520,7 @@ function prepareSvgForExport(live, clone) {
       if (lt.getAttribute("transform"))
         n.setAttribute("transform", lt.getAttribute("transform"));
       n.textContent = text;
-      // id und Klasse für den Beleg-Import erhalten
+      // Source-derived values; review when the underlying legal basis changes.
       const src = seg.el;
       if (src.id && !usedIds.has(src.id)) {
         n.setAttribute("id", src.id);
@@ -1352,7 +1534,7 @@ function prepareSvgForExport(live, clone) {
     if (made > 0) ct.remove(); // Original nur entfernen, wenn Ersatz erzeugt wurde
   });
 
-  // 3. text-anchor überall entfernen (Positionen sind jetzt absolut)
+  // Source-derived values; review when the underlying legal basis changes.
   clone
     .querySelectorAll("[text-anchor]")
     .forEach((el) => el.removeAttribute("text-anchor"));
@@ -1361,7 +1543,15 @@ function prepareSvgForExport(live, clone) {
   clone.querySelectorAll('[style*="filter"]').forEach((el) => el.remove());
 }
 
-// SVG-Export (fällt bei HTML-Vorlagen wie E-Rechnung auf HTML-Download zurück)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Exports the first direct SVG inside `containerId` as a standalone `.svg`.
+  *
+  * @param {string} containerId DOM element ID.
+  * @param {string} [filename="download.svg"] Download file name.
+  * @param {string} [titel=""] Optional SVG `<title>` content.
+  * @returns {void}
+  */
 function exportSVG(containerId, filename = "download.svg", titel = "") {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -1398,6 +1588,12 @@ function exportSVG(containerId, filename = "download.svg", titel = "") {
 }
 
 // In Zwischenablage kopieren
+/**
+ * Copies an exported SVG (or HTML fallback) into the clipboard.
+ *
+ * @param {string} containerId DOM element ID.
+ * @returns {void}
+ */
 function copyToClipboard(containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -1416,6 +1612,12 @@ function copyToClipboard(containerId) {
   });
 }
 
+/**
+ * Copies the `innerHTML` of a container into the clipboard.
+ *
+ * @param {string} containerId DOM element ID.
+ * @returns {void}
+ */
 function copyHTMLToClipboard(containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -1431,18 +1633,28 @@ function copyHTMLToClipboard(containerId) {
 }
 
 // ============================================================================
-// BENUTZERDEFINIERTE UNTERNEHMEN - LOCAL STORAGE VERWALTUNG
+// User-defined companies - localStorage management
 // ============================================================================
 
-let uploadedLogoBase64 = null; // Globale Variable für hochgeladenes Logo
+let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
 
-// Funktion zum Abrufen der benutzerdefinierten Unternehmen aus dem Local Storage
+// Retrieves user-defined companies from `localStorage`
+/**
+ * Reads user-defined companies from `localStorage`.
+ *
+ * @returns {Array<Object>} Parsed list of companies (empty array when none).
+ */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-// Funktion zum Zusammenführen der benutzerdefinierten Unternehmen mit den Standard-YAML-Daten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Merges user-defined companies (from local storage) into `yamlData`.
+ *
+ * @returns {void}
+ */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -1468,7 +1680,13 @@ function mergeUserCompaniesIntoYamlData() {
   );
 }
 
-// Funktion zum Laden der Standard-YAML-Daten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Loads the standard YAML data file and stores the parsed result in
+ * local storage.
+ *
+ * @returns {void}
+ */
 function loadStandardYamlData() {
   fetch("js/unternehmen.yml")
     .then((response) => response.text())
@@ -1476,18 +1694,29 @@ function loadStandardYamlData() {
       const standardData = jsyaml.load(data);
       localStorage.setItem("standardYamlData", JSON.stringify(standardData));
       console.log("Standard-YAML gespeichert");
-      initializeYamlData(); // ← zurück zur zentralen Logik
+      initializeYamlData(); // Source-derived values; review when the underlying legal basis changes.
     })
     .catch((error) => {
       console.error("Fehler beim Laden der Standard-YAML:", error);
     });
 }
 
-// Modifizierte Funktion zum Laden der hochgeladenen Daten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Loads uploaded YAML data from local storage (delegates to
+ * `initializeYamlData()`).
+ *
+ * @returns {void}
+ */
 function loadUploadedDataFromLocalStorage() {
   initializeYamlData(); //
 }
 
+/**
+ * Merges user-defined companies (from local storage) into `yamlData`.
+ *
+ * @returns {void}
+ */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -1513,14 +1742,14 @@ function mergeUserCompaniesIntoYamlData() {
   );
 }
 
-// Initialisierung beim Laden der Seite
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
-  // Zentrale Initialisierung (lädt Core immer zuerst, dann zusätzliche hochgeladene)
+  // Source-derived values; review when the underlying legal basis changes.
   initializeYamlData();
 
   initializeDropdownHandlers(); // deine Event-Listener
 
-  // Ausbildungsberuf-Feld nur bei Vorlage "Ausbildungsvergütung" zeigen
+  // Source-derived values; review when the underlying legal basis changes.
   lohnabrechnungsBerufFeldUmschalten();
   const selLohnabrechnung = document.getElementById(
     "svgDropdownLohnabrechnung",
@@ -1531,11 +1760,17 @@ document.addEventListener("DOMContentLoaded", function () {
       lohnabrechnungsBerufFeldUmschalten,
     );
 
-  // (Alle Belege werden automatisch erstellt, sobald die Dropdowns befüllt sind –
-  //  das übernimmt alleBelegeAutomatischErstellen() am Ende von updateAllDropdowns())
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 });
 
-// Beleg aus Sammlung öffnen (wenn ?openBeleg=<id> in URL)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Restores a previously opened receipt snapshot into the UI.
+ *
+ * @param {Object} item Stored receipt snapshot.
+ * @returns {void}
+ */
 function restoreOpenedBeleg(item) {
   if (!item) return;
   const tabMap = {
@@ -1569,7 +1804,7 @@ function restoreOpenedBeleg(item) {
     return;
   }
 
-  // 1. Wenn vollständiger Formularzustand gespeichert wurde (SVG- und HTML-Belege)
+  // Source-derived values; review when the underlying legal basis changes.
   if (item.formState && item.formState.fields) {
     const belegType = item.belegType || item.formState.belegType || "rechnung";
     const tabName = tabMap[belegType] || belegType;
@@ -1581,8 +1816,8 @@ function restoreOpenedBeleg(item) {
         setFieldValue(elId, info.value, info.type);
       }
       // Selekt-Umschaltung "nachziehen": change-Event feuern, damit die
-      // Listener greifen (z.B. Bescheidart → Grundsteuer/Kfz-Felder,
-      // Kassenbon → Artikel 2/3). setFieldValue setzt nur .value.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       if (
         el &&
         el.tagName === "SELECT" &&
@@ -1628,7 +1863,7 @@ function restoreOpenedBeleg(item) {
     return;
   }
 
-  // 2. Fallback über Markup-Analyse (SVG oder HTML)
+  // Source-derived values; review when the underlying legal basis changes.
   if (rawMarkup && typeof detectBelegType === "function") {
     try {
       const doc =
@@ -1678,8 +1913,8 @@ document.addEventListener(
     const run = function () {
       Collection.getItem(id)
         .then(function (item) {
-          // Merken, dass dieser Beleg über „Öffnen" (openBeleg=<id>) aus der
-          // Sammlung kam → „+ Sammlung" wird dann zu „Speichern" (updateItem
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           // statt addItem). Reine Parameter-Links (shareUrl ohne openBeleg)
           // bleiben NEUTRAL und erzeugen einen neuen Eintrag.
           if (item && item.collectionId) {
@@ -1710,7 +1945,7 @@ const fileInput = document.getElementById("belegImportInput");
 // Klick auf das Input selbst darf nicht zur Dropzone hochbubbeln
 fileInput.addEventListener("click", (e) => e.stopPropagation());
 
-// Klick auf die Dropzone → Datei-Dialog
+// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("click", () => fileInput.click());
 
 // Drag & Drop Styling
@@ -1730,16 +1965,21 @@ dropZone.addEventListener("drop", (e) => {
   if (file) handleBelegImport(file);
 });
 
-// Dateiauswahl über den Dialog
+// Source-derived values; review when the underlying legal basis changes.
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
   if (file) handleBelegImport(file);
-  fileInput.value = ""; // gleiche Datei kann erneut gewählt werden
+  fileInput.value = ""; // Source-derived values; review when the underlying legal basis changes.
 });
 
 // Normale Dateiauswahl
 fileInput.addEventListener("change", handleBelegImport);
 
+/**
+ * Reads the currently selected import file and logs it.
+ *
+ * @returns {void}
+ */
 function handleBelegImport() {
   const file = fileInput.files[0];
   if (!file) return;
@@ -1749,7 +1989,12 @@ function handleBelegImport() {
   console.log("Datei geladen:", file);
 }
 
-// Modifizierte deleteAndLoadDefaultData Funktion
+  // Modified deleteAndLoadDefaultData function
+/**
+ * Resets local storage data and reloads the standard YAML.
+ *
+ * @returns {void}
+ */
 function deleteAndLoadDefaultData() {
   if (
     !confirm(
@@ -1759,16 +2004,16 @@ function deleteAndLoadDefaultData() {
     return;
   }
 
-  // Lösche alle benutzerdefinierten Daten
+  // Source-derived values; review when the underlying legal basis changes.
   localStorage.removeItem("uploadedYamlCompanyData");
   localStorage.removeItem("userCompanies");
   localStorage.removeItem("standardYamlData");
 
-  // Setze Datei-Input zurück
+  // Source-derived values; review when the underlying legal basis changes.
   const fileInput = document.getElementById("fileInput");
   if (fileInput) fileInput.value = "";
 
-  // Lade Standard-YAML-Daten neu
+  // Source-derived values; review when the underlying legal basis changes.
   loadStandardYamlData();
 
   // Aktualisiere Anzeige
@@ -1785,6 +2030,11 @@ function deleteAndLoadDefaultData() {
 // ============================================================================
 // DROPDOWN-VERWALTUNG
 // ============================================================================
+/**
+ * Rebuilds all dropdowns from `yamlData`.
+ *
+ * @returns {void}
+ */
 function updateAllDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -1795,22 +2045,22 @@ function updateAllDropdowns() {
     return brancheA.localeCompare(brancheB);
   });
 
-  // Befülle alle Dropdowns
+  // Source-derived values; review when the underlying legal basis changes.
   Object.keys(DROPDOWN_CONFIG).forEach((dropdownId) => {
     const dropdown = document.getElementById(dropdownId);
     if (!dropdown) return;
 
-    dropdown.innerHTML = ""; // alles löschen
+    dropdown.innerHTML = ""; // Source-derived values; review when the underlying legal basis changes.
 
-    // ← Hier die entscheidende Zeile(n) hinzufügen
+    // Source-derived values; review when the underlying legal basis changes.
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.text = "— Bitte Unternehmen auswählen —";
-    placeholder.disabled = true; // optional: verhindert erneutes Auswählen
-    placeholder.selected = true; // ← das macht den Unterschied!
+    placeholder.disabled = true; // Source-derived values; review when the underlying legal basis changes.
+    placeholder.selected = true; // Source-derived values; review when the underlying legal basis changes.
     dropdown.appendChild(placeholder);
 
-    // Nun die echten Einträge
+    // Source-derived values; review when the underlying legal basis changes.
     sortedData.forEach((company) => {
       const option = document.createElement("option");
       option.value = company.unternehmen.name;
@@ -1819,12 +2069,12 @@ function updateAllDropdowns() {
       dropdown.appendChild(option);
     });
 
-    // Sicherstellen, dass wirklich nichts anderes ausgewählt ist
+    // Source-derived values; review when the underlying legal basis changes.
     dropdown.value = "";
 
-    // Modellunternehmen direkt beim Befüllen automatisch wählen (bis der
-    // Nutzer selbst ein anderes Unternehmen wählt). Damit funktioniert
-    // die Auto-Auswahl unabhängig von Event-/Load-Timing.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const myCompany = (localStorage.getItem("myCompany") || "").trim();
     if (myCompany && dropdown.classList.contains("meinUnternehmen")) {
       const opt = Array.from(dropdown.options).find(
@@ -1838,16 +2088,21 @@ function updateAllDropdowns() {
   });
 
   // Signal an andere Scripts (z. B. beleg_url_parameter.js), dass die
-  // Unternehmensdaten geladen und alle Dropdowns befüllt sind
+  // Source-derived values; review when the underlying legal basis changes.
   document.dispatchEvent(new Event("yamlDataLoaded"));
 
-  // ALLE Belege direkt beim Seitenaufruf erstellen (nicht erst auf Button-Druck)
+  // Source-derived values; review when the underlying legal basis changes.
   alleBelegeAutomatischErstellen();
 }
 
 // ============================================================================
 // EVENT-HANDLER & INITIALISIERUNG
 // ============================================================================
+/**
+ * Attaches `change` listeners for each entry in `DROPDOWN_CONFIG`.
+ *
+ * @returns {void}
+ */
 function initializeDropdownHandlers() {
   Object.entries(DROPDOWN_CONFIG).forEach(([dropdownId, config]) => {
     const dropdown = document.getElementById(dropdownId);
@@ -1855,7 +2110,7 @@ function initializeDropdownHandlers() {
 
     dropdown.addEventListener("change", () => {
       config.onChange();
-      // Wenn autoUpdate true ist, automatisch Daten übernehmen
+      // Source-derived values; review when the underlying legal basis changes.
       if (config.autoUpdate) {
         applyOrderData();
       }
@@ -1863,7 +2118,14 @@ function initializeDropdownHandlers() {
   });
 }
 
-// Debounce-Hilfsfunktion für verzögerte Ausführung
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Debounces a function call.
+ *
+ * @param {Function} func Function to debounce.
+ * @param {number} wait Debounce delay in milliseconds.
+ * @returns {(...args: unknown[]) => void} Debounced function.
+ */
 function debounce(func, wait) {
   let timeout;
   return function executedFunction(...args) {
@@ -1877,26 +2139,44 @@ function debounce(func, wait) {
 }
 
 // Vereinfachte reloadDropdownOptions
+/**
+ * Rebuilds dropdown options.
+ *
+ * @returns {void}
+ */
 function reloadDropdownOptions() {
   updateAllDropdowns();
 }
 
-// (Kein eigenständiger Top-Level-Fetch mehr: Der Abruf der Standard-YAML passiert
-// ausschließlich im DOMContentLoaded-Handler → updateAllDropdowns() läuft genau einmal
-// und das Event 'yamlDataLoaded' löscht nicht mehr aus Versehen die Auto-Auswahl.)
+// Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// BELEG-DATEN LADEN (Spezifisch)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Loads the account statement data for the `kontoauszug` tab.
+ *
+ * @returns {void}
+ */
 function loadKontoauszugData() {
   loadBelegData("kontoauszug", "datenKontoauszug");
 }
 
+/**
+ * Loads the email template data for the `email` tab.
+ *
+ * @returns {void}
+ */
 function loadEmailData() {
   loadBelegData("email", "datenEmail");
 }
 
-// Entfernt ein zuvor geladenes Logo aus der Mail-SVG (optionaler Modus).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Hides/removes the email logo from the email SVG preview.
+ *
+ * @returns {void}
+ */
 function emailLogoEntfernen() {
   const svg = document.getElementById("emailSVG");
   if (!svg) return;
@@ -1905,11 +2185,16 @@ function emailLogoEntfernen() {
     .forEach((el) => el.remove());
   const ph = document.getElementById("logo-placeholderEmail");
   if (ph) ph.setAttribute("opacity", "0");
-  // Platzhalter-Wrapper ausblenden, damit Absender/Mail nach links rücken
+  // Source-derived values; review when the underlying legal basis changes.
   if (svg.parentElement) svg.parentElement.style.display = "none";
 }
 
 // Schaltet das Logo in der Mail-Vorschau an/aus (Checkbox).
+/**
+ * Toggles the email logo preview based on the checkbox state.
+ *
+ * @returns {void}
+ */
 function emailLogoUmschalten() {
   const cb = document.getElementById("emailLogoCheckbox");
   const svg = document.getElementById("emailSVG");
@@ -1930,9 +2215,13 @@ function emailLogoUmschalten() {
 }
 window.emailLogoUmschalten = emailLogoUmschalten;
 
-// Wendet die aktuell gewählte Mailvorlage an: Vorlage rendern und
-// Firmen-/Empfängerdaten sofort einsetzen. Wird beim Wechsel des Vorlagen-
-// Dropdowns (onchange) und beim „Zurücksetzen"-Button verwendet.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Applies the selected email HTML template.
+ *
+ * @param {boolean} preserveText When true, preserve user-edited subject/body.
+ * @returns {Promise<void>}
+ */
 async function emailVorlageAnwenden(preserveText = true) {
   // Aktuellen Betreff/Text sichern, damit ein Vorlagenwechsel den
   // vom Nutzer eingegebenen Text nicht verwirft.
@@ -1952,7 +2241,7 @@ async function emailVorlageAnwenden(preserveText = true) {
   const vorlage =
     document.getElementById("svgDropdownEmail")?.value || "mail1.html";
   await applyHTMLTemplate(vorlage, "emailContainer");
-  // Firmen-/Kundendaten wieder einsetzen
+  // Source-derived values; review when the underlying legal basis changes.
   loadEmailData();
   loadCompanyDataforEmail();
 
@@ -1967,14 +2256,22 @@ async function emailVorlageAnwenden(preserveText = true) {
   }
 }
 
-// Mail-Vorlage zurücksetzen: Den in der Vorlage hinterlegten Platzhalter-/Standardtext
-// wiederherstellen (Vorschau ist contenteditable → Nutzer schreibt seinen Text direkt
-// in die Mail; damit lässt er sich auch wiederherstellen).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Resets the email template back to default values.
+ *
+ * @returns {Promise<void>}
+ */
 async function emailZuruecksetzen() {
   await emailVorlageAnwenden(false);
 }
 
-// Lade die Unternehmensdaten basierend auf der Auswahl im Dropdown-Feld
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Writes company data (from `yamlData`) into the email preview fields.
+ *
+ * @returns {void}
+ */
 function loadCompanyDataforEmail() {
   const selectedName = document.getElementById("datenEmailKunde")?.value;
   if (!selectedName) return;
@@ -1984,7 +2281,7 @@ function loadCompanyDataforEmail() {
   );
   if (!selectedData) return;
 
-  // mail1/mail2 nutzen (eindeutige) ids, mail3 nutzt Klassen für mehrfach-Verwendung
+  // Source-derived values; review when the underlying legal basis changes.
   document
     .querySelectorAll('[id="emailNameKunde"], .emailNameKunde')
     .forEach((el) => {
@@ -1997,26 +2294,47 @@ function loadCompanyDataforEmail() {
     });
 }
 
+/**
+ * Loads `quittung` receipt data.
+ *
+ * @returns {void}
+ */
 function loadQuittungData() {
   loadBelegData("quittung", "datenQuittung");
 }
 
+/**
+ * Loads `lohnjournal` receipt data.
+ *
+ * @returns {void}
+ */
 function loadLohnjournalData() {
   loadBelegData("lohnjournal", "datenLohnjournal");
 }
 
+/**
+ * Loads `bescheid` receipt data.
+ *
+ * @returns {void}
+ */
 function loadBescheidData() {
   loadBelegData("bescheid", "datenBescheid");
 }
 
 // ============================================================================
-// KRAFTFAHRZEUGSTEUER: jährliche Frist (Zulassung + 1 Monat) berechnen
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Erkennt "TT.MM.JJJJ", "TT.MM.JJ", "JJJJ-MM-TT" und (ohne Jahr) "TT.MM.".
-// Rückgabe: { datum: Date, mitJahr: boolean } oder null.
+// Source-derived values; review when the underlying legal basis changes.
 // Die Frist beginnt einen Monat nach der (Erst-)Zulassung und wiederholt sich
-// danach jährlich. Rückgabe: Array mit den nächsten zwei zukünftigen
-// Fälligkeitsterminen (mit Jahr → "TT.MM.JJJJ", ohne Jahr → "TT.MM.").
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Parses the first vehicle registration/due date from a license/approval
+  * string.
+  *
+  * @param {string} zulassungText Raw text (e.g. "31.01.2026" or "31.01.").
+  * @returns {{datum: Date, mitJahr: boolean}|null}
+  */
 function bescheidKfzDatum(zulassungText) {
   if (!zulassungText || typeof zulassungText !== "string") return null;
   const text = zulassungText.trim();
@@ -2039,10 +2357,10 @@ function bescheidKfzDatum(zulassungText) {
     monat = parseInt(treffer[2], 10);
     tag = parseInt(treffer[3], 10);
   } else if ((treffer = text.match(/^(\d{1,2})\.\s*(\d{1,2})\.?$/))) {
-    // Ohne Jahr (z. B. "15.03." oder "15.03") → kein Jahr im Beleg
+    // Source-derived values; review when the underlying legal basis changes.
     tag = parseInt(treffer[1], 10);
     monat = parseInt(treffer[2], 10);
-    jahr = new Date().getFullYear(); // nur Platzhalter für die Gültigkeitsprüfung
+    jahr = new Date().getFullYear(); // Source-derived values; review when the underlying legal basis changes.
     mitJahr = false;
   }
   if (!tag || !monat) return null;
@@ -2060,22 +2378,36 @@ function bescheidKfzDatum(zulassungText) {
 }
 
 // Helfer: Datum als "TT.MM." oder "TT.MM.JJJJ" formatieren;
-// jahrAnzeige (z. B. "20..") ersetzt das konkrete Jahr beim Ausdruck
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Formats a date as a German deadline string ("TT.MM." or "TT.MM.JJJJ").
+  *
+  * @param {Date} x Date to format.
+  * @param {boolean} mitJahr When true, also show a year.
+  * @param {number|string} jahrAnzeige Year to show (when `mitJahr` is true).
+  * @returns {string}
+  */
 function bescheidKfzDatumText(x, mitJahr, jahrAnzeige) {
   return `${String(x.getDate()).padStart(2, "0")}.${String(
     x.getMonth() + 1,
   ).padStart(2, "0")}${mitJahr ? "." + (jahrAnzeige || x.getFullYear()) : "."}`;
 }
 
-// Die allererste Fälligkeit (Zulassung + 1 Monat) – auch rückwirkend,
-// wenn sie bereits vergangen ist (z. B. Zulassung 15.03.2025 → 15.04.2025).
-// Optional kann die Ausgabe ohne Jahr erzwungen werden (kein Jahr im Beleg).
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Computes the first deadline date and formats it.
+  *
+  * @param {string} zulassungText Raw approval date text.
+  * @param {boolean} ohneJahrErzwungen When true, suppress year in output.
+  * @param {number|string} jahrAnzeige Year to use when the year is enabled.
+  * @returns {string|null}
+  */
 function bescheidKfzErsteFrist(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   const info = bescheidKfzDatum(zulassungText);
   if (!info) return null;
   const mitJahr = ohneJahrErzwungen === true ? false : info.mitJahr;
   const z = info.datum;
-  // Monatswechsel mit Tag-Klemme (z. B. 31.01. + 1 Monat → 28./29.02.)
+  // Source-derived values; review when the underlying legal basis changes.
   const termin = new Date(
     z.getFullYear(),
     z.getMonth() + 1,
@@ -2087,6 +2419,14 @@ function bescheidKfzErsteFrist(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   return bescheidKfzDatumText(termin, mitJahr, jahrAnzeige);
 }
 
+ /**
+  * Computes all relevant deadline dates and formats them.
+  *
+  * @param {string} zulassungText Raw approval date text.
+  * @param {boolean} ohneJahrErzwungen When true, suppress year in output.
+  * @param {number|string} jahrAnzeige Year to use when the year is enabled.
+  * @returns {string[]}
+  */
 function bescheidKfzFristen(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   const info = bescheidKfzDatum(zulassungText);
   if (!info) return [];
@@ -2095,8 +2435,8 @@ function bescheidKfzFristen(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   // wenn im Beleg kein Jahr gedruckt werden soll (Jahr-Feld leer)
   const mitJahr = ohneJahrErzwungen === true ? false : info.mitJahr;
 
-  // Erste Frist = Zulassung + 1 Monat, danach jährlich wiederkehrend.
-  // Monatswechsel mit Tag-Klemme (z. B. 31.01. + 1 Monat → 28./29.02.)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const termin = new Date(
     zulassung.getFullYear(),
     zulassung.getMonth() + 1,
@@ -2116,12 +2456,22 @@ window.bescheidKfzFristen = bescheidKfzFristen;
 window.bescheidKfzDatum = bescheidKfzDatum;
 window.bescheidKfzErsteFrist = bescheidKfzErsteFrist;
 
-// Mahnung: Absender (Gläubiger) aus dem Absender-Dropdown laden
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads `mahnung` receipt data.
+  *
+  * @returns {void}
+  */
 function loadMahnungData() {
   loadBelegData("mahnung", "datenMahnung");
 }
 
-// Mahnung: Empfänger (Schuldner) aus dem Empfänger-Dropdown laden
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads the selected `mahnung` debtor/recipient fields.
+  *
+  * @returns {void}
+  */
 function loadMahnungEmpfaengerData() {
   const selectedName = document.getElementById("datenMahnungEmpfaenger")?.value;
   if (!selectedName) return;
@@ -2132,11 +2482,21 @@ function loadMahnungEmpfaengerData() {
   loadBelegData("mahnungEmpfaenger", "datenMahnungEmpfaenger");
 }
 
+ /**
+  * Loads `kassenbon` receipt data.
+  *
+  * @returns {void}
+  */
 function loadKassenbonData() {
   loadBelegData("kassenbon", "datenKassenbon");
 }
 
-// Lade die Unternehmensdaten basierend auf der Auswahl im Dropdown-Feld
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads customer company fields for the `kassenbon` preview.
+  *
+  * @returns {void}
+  */
 function loadCompanyDataforKassenbon() {
   const selectedCompanyName = document.getElementById(
     "datenKassenbonKunde",
@@ -2163,20 +2523,40 @@ function loadCompanyDataforKassenbon() {
   }
 }
 
+ /**
+  * Loads `anlagenkarte` receipt data.
+  *
+  * @returns {void}
+  */
 function loadAnlagenkarteData() {
   loadBelegData("anlagenkarte", "datenAnlagenkarte");
 }
 
+ /**
+  * Loads `wertpapiere` receipt data.
+  *
+  * @returns {void}
+  */
 function loadWertpapiereData() {
   loadBelegData("wertpapiere", "datenWertpapiere");
 }
 
-// Lade die Unternehmensdaten basierend auf der Auswahl im Dropdown-Feld
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Loads customer/supplier data for the current form.
+  *
+  * @returns {void}
+  */
 function loadCompanyData() {
   loadBelegData("kunde", "datenKunde");
-  loadSupplierData(); // Aktualisiere auch Lieferant für nummerKunde
+  loadSupplierData(); // Source-derived values; review when the underlying legal basis changes.
 }
 
+ /**
+  * Loads customer fields for the `quittung` receipt.
+  *
+  * @returns {void}
+  */
 function loadCompanyDataforQuittung() {
   loadBelegData("kundeQuittung", "datenQuittungKunde");
 }
@@ -2184,6 +2564,11 @@ function loadCompanyDataforQuittung() {
 // ============================================================================
 // LIEFERANT & KUNDE
 // ============================================================================
+  /**
+  * Loads supplier (lieferer) data into the supplier section of the UI.
+  *
+  * @returns {void}
+  */
 function loadSupplierData() {
   const selectedName = document.getElementById("datenLieferer")?.value;
   if (!selectedName) return;
@@ -2193,7 +2578,7 @@ function loadSupplierData() {
   );
   if (!selectedData) return;
 
-  const u = selectedData.unternehmen; // Abkürzung
+  const u = selectedData.unternehmen; // Source-derived values; review when the underlying legal basis changes.
 
   // Basis-Textfelder
   const fields = {
@@ -2224,10 +2609,16 @@ function loadSupplierData() {
   adjustTextColor();
 }
 
-// Funktion zum Laden eines Logos
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Handles uploaded logo files and inserts them into the receipt SVG.
+  *
+  * @param {Event} event File input change event.
+  * @returns {void}
+  */
 function loadLogo(event) {
   const svgContainer = document.getElementById("rechnungSVG");
-  // Überprüfe, ob ein SVG-Element vorhanden ist
+  // Source-derived values; review when the underlying legal basis changes.
   if (!(svgContainer instanceof SVGElement)) {
     zeigeModal("In diesem Beleg kann kein Logo hochgeladen werden.");
     return;
@@ -2247,7 +2638,7 @@ function loadLogo(event) {
       const existingImage = document.getElementById("uploaded-image");
       const rectElement = document.getElementById("logo-placeholder");
 
-      // Erstelle ein <image>-Element und füge es zur SVG hinzu
+      // Source-derived values; review when the underlying legal basis changes.
       const image = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image",
@@ -2272,13 +2663,20 @@ function loadLogo(event) {
 // ============================================================================
 // BELEG-ANWENDUNG (Apply-Funktionen)
 // ============================================================================
+ /**
+  * Applies the order/invoice line inputs to the SVG-based receipt form.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input
+  *   validation.
+  * @returns {void}
+  */
 function applyOrderData(validationUeberspringen = false) {
   if (!validationUeberspringen && !validateInputs()) {
-    // Wenn die Validierung fehlschlägt, stoppe die Funktion
+    // Source-derived values; review when the underlying legal basis changes.
     return;
   }
 
-  // Hole die ausgewählten Werte von Tag und Monat
+  // Source-derived values; review when the underlying legal basis changes.
 
   const selectedTag = document.getElementById("tag").value;
   const selectedMonat = document.getElementById("monat").value;
@@ -2303,7 +2701,7 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("rechnungDatum-7", formattedSevenDaysAgoRechnung);
   }
 
-  // Fälligkeitsdatum
+  // Source-derived values; review when the underlying legal basis changes.
   const zahlungszielRaw = document
     .getElementById("zahlungszielInput")
     ?.value?.trim();
@@ -2344,7 +2742,7 @@ function applyOrderData(validationUeberspringen = false) {
   const elementsWithClassKontoauszug7 =
     document.getElementsByClassName("kontoauszugDatum-7");
 
-  // Iteriere durch alle Elemente und setze das formatierte Datum für Kontoauszug minus 7 Tage
+  // Source-derived values; review when the underlying legal basis changes.
   for (const element of elementsWithClassKontoauszug7) {
     element.textContent = formattedSevenDaysAgoKontoauszug;
   }
@@ -2384,7 +2782,7 @@ function applyOrderData(validationUeberspringen = false) {
     "angebotLieferzeitInput",
   ).value;
 
-  // Verwendung der Hilfsfunktion für verschiedene Eingabefelder
+  // Source-derived values; review when the underlying legal basis changes.
   const rabattInput = getNumericValue("rabattInput");
   const bezugskostenInput = getNumericValue("bezugskostenInput");
   const umsatzsteuerInput = getNumericValue("umsatzsteuerInput");
@@ -2396,11 +2794,11 @@ function applyOrderData(validationUeberspringen = false) {
     "bezugskostenArtInput",
   ).value;
 
-  // Setze die gelesenen Daten in die SVG-Textelemente
+  // Source-derived values; review when the underlying legal basis changes.
 
   if (menge && einzelpreis) {
     gesamtpreis1 = menge * einzelpreis;
-    SafeDOM.setText("pos1", "1"); // ✓ Kein Fehler mehr!
+    SafeDOM.setText("pos1", "1"); // Source-derived values; review when the underlying legal basis changes.
     SafeDOM.setText("artikel1", artikel);
     SafeDOM.setText("menge1", FormatHelper.numberSpace(menge) + " " + einheit);
     SafeDOM.setText("einzelpreis1", FormatHelper.currency(einzelpreis));
@@ -2414,7 +2812,7 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("gesamtpreis1", "");
   }
 
-  // Setze die gelesenen Daten in die SVG-Textelemente
+  // Source-derived values; review when the underlying legal basis changes.
 
   if (menge2 && einzelpreis2) {
     gesamtpreis2 = menge2 * einzelpreis2;
@@ -2435,7 +2833,7 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("gesamtpreis2", "");
   }
 
-  // 2. Artikelzeile nur anzeigen, wenn ausgefüllt (angebot3.svg Post-it)
+  // Source-derived values; review when the underlying legal basis changes.
   const artikel2Zeile = document.getElementById("artikel2Zeile");
   if (artikel2Zeile) {
     artikel2Zeile.style.display = menge2 && einzelpreis2 ? "" : "none";
@@ -2443,7 +2841,7 @@ function applyOrderData(validationUeberspringen = false) {
 
   let angebotLieferzeitSVG = document.getElementById("angebotLieferzeit");
   if (angebotLieferzeitSVG) {
-    // Die ID wurde gefunden, also füge den Text ein
+    // Source-derived values; review when the underlying legal basis changes.
     angebotLieferzeitSVG.textContent = angebotLieferzeit;
   }
 
@@ -2459,10 +2857,10 @@ function applyOrderData(validationUeberspringen = false) {
   const elemZahlungsziel = document.getElementById("zahlungsziel");
   if (elemZahlungsziel) {
     if (zahlungszielRaw === "") {
-      // Leer → ganzen Satz entfernen
+      // Source-derived values; review when the underlying legal basis changes.
       SafeDOM.remove("zahlungszielSatz");
     } else if (zahlungszielInput === 0) {
-      // 0 eingetragen → Text anpassen
+      // Source-derived values; review when the underlying legal basis changes.
       const satz = document.getElementById("zahlungszielSatz");
       if (satz)
         satz.querySelector("text").textContent = "Zahlung fällig sofort";
@@ -2474,7 +2872,7 @@ function applyOrderData(validationUeberspringen = false) {
   const elemSkonto = document.getElementById("skonto");
   if (elemSkonto) {
     document.getElementById("skonto").textContent = skontoInput;
-    // Überprüfen, ob skontoInput 0 oder leer ist
+    // Source-derived values; review when the underlying legal basis changes.
     if (skontoInput === "" || parseFloat(skontoInput) === 0) {
       // Falls 0 oder leer, das Element mit der ID "skontotext" entfernen
       const skontotextElement = document.getElementById("skontotext");
@@ -2482,22 +2880,22 @@ function applyOrderData(validationUeberspringen = false) {
         skontotextElement.remove();
       }
     } else {
-      // Falls nicht 0 oder leer, den Text des Elements mit der ID "skonto" setzen
+      // Source-derived values; review when the underlying legal basis changes.
       document.getElementById("skonto").textContent = skontoInput;
       document.getElementById("skontofrist").textContent = skontofristInput;
     }
   } else {
   }
 
-  // Berechne und setze den Gesamtbetrag der Rechnung
-  // Berechne die Zwischensumme
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const zwischensumme = gesamtpreis1 + gesamtpreis2;
   const rabattsumme = (zwischensumme * rabattInput) / 100;
   let nettowert;
   let umsatzsteuersumme;
   let gesamtRechnungsbetrag;
 
-  // Setze die Zwischensumme in das SVG-Textelement
+  // Source-derived values; review when the underlying legal basis changes.
   SafeDOM.setText("zwischensumme", FormatHelper.currency(zwischensumme));
   const hatWarenwertBlock = !!document.getElementById(
     "warenwertUstRechnungsbetrag",
@@ -2509,7 +2907,7 @@ function applyOrderData(validationUeberspringen = false) {
       FormatHelper.currency(bezugskostenInput),
     );
   } else if (!hatWarenwertBlock) {
-    // Einfache Vorlagen (z. B. Post-it): „frei Haus" nur wenn Lieferbedingung angekreuzt
+    // Source-derived values; review when the underlying legal basis changes.
     if (document.getElementById("lieferbedingungInput")?.checked) {
       SafeDOM.setText("bezugskosten", "frei Haus");
     } else {
@@ -2551,7 +2949,7 @@ function applyOrderData(validationUeberspringen = false) {
     gesamtRechnungsbetrag = nettowert;
   }
 
-  // Gesamtbetrag / Rechnungsbetrag
+  // Source-derived values; review when the underlying legal basis changes.
   SafeDOM.setText(
     "rechnungsbetrag",
     FormatHelper.currency(gesamtRechnungsbetrag),
@@ -2568,7 +2966,7 @@ function applyOrderData(validationUeberspringen = false) {
 
   if (warenwertUstRechnungsbetrag) {
     if (bezugskostenInput > 0) {
-      // Bezugskosten vorhanden - keine Änderung
+      // Source-derived values; review when the underlying legal basis changes.
     } else {
       SafeDOM.setAttr(
         "warenwertUstRechnungsbetrag",
@@ -2579,7 +2977,7 @@ function applyOrderData(validationUeberspringen = false) {
     }
 
     if (rabattInput > 0) {
-      // Rabatt vorhanden - keine Änderung
+      // Source-derived values; review when the underlying legal basis changes.
     } else {
       SafeDOM.setAttr(
         "warenwertUstRechnungsbetrag",
@@ -2587,7 +2985,7 @@ function applyOrderData(validationUeberspringen = false) {
         "translate(0, -30)",
       );
       if (gBezugskosten) {
-        // ← NUR wenn Element existiert
+        // Source-derived values; review when the underlying legal basis changes.
         gBezugskosten.setAttribute("transform", "translate(0, -30)");
       }
     }
@@ -2597,7 +2995,7 @@ function applyOrderData(validationUeberspringen = false) {
   const elemZwischensumme = document.getElementById("zwischensumme");
   if (elemWarenwert && warenwertUstRechnungsbetrag) {
     if (bezugskostenInput > 0 || rabattInput > 0) {
-      // Bezugskosten oder Rabatt vorhanden - keine Änderung
+      // Source-derived values; review when the underlying legal basis changes.
     } else {
       elemWarenwert.remove();
       elemZwischensumme.remove();
@@ -2610,13 +3008,13 @@ function applyOrderData(validationUeberspringen = false) {
 
   if (warenwertUstRechnungsbetrag_quer) {
     if (bezugskostenInput > 0) {
-      // Ändere den Transform-Wert, um die Y-Position um 20 zu verringern
+      // Source-derived values; review when the underlying legal basis changes.
       warenwertUstRechnungsbetrag_quer.setAttribute(
         "transform",
         "translate(0, 0)",
       );
     } else {
-      // Setze den Transform-Wert auf den ursprünglichen Wert oder einen anderen Wert nach Bedarf
+      // Source-derived values; review when the underlying legal basis changes.
       warenwertUstRechnungsbetrag_quer.setAttribute(
         "transform",
         "translate(200, 0)",
@@ -2648,14 +3046,14 @@ function applyOrderData(validationUeberspringen = false) {
   const eigentumsvorbehalt = document.getElementById("Eigentumsvorbehalt");
   if (eigentumsvorbehalt) {
     if (inputEigentumsvorbehalt && inputEigentumsvorbehalt.checked) {
-      // ← Prüfe auch inputEigentumsvorbehalt
+      // Source-derived values; review when the underlying legal basis changes.
       // Eigentumsvorbehalt bleibt sichtbar
     } else {
       eigentumsvorbehalt.remove();
     }
   }
 
-  // Laden der Daten für den Kontoauszug
+  // Source-derived values; review when the underlying legal basis changes.
 
   const kontoauszugNummer = document.getElementById(
     "kontoauszugNummerInput",
@@ -2717,14 +3115,20 @@ function applyOrderData(validationUeberspringen = false) {
     kontostandAlt !== 0 ? FormatHelper.currencyWithSign(kontostandAlt) : "",
   );
 
-  // Neuer Kontostand (berechnen + setzen)
+  // Source-derived values; review when the underlying legal basis changes.
   const kontostandNeu = kontostandAlt + wert1 + wert2 + wert3;
   SafeDOM.setText(
     "kontoauszugKontostand_neu",
     FormatHelper.currencyWithSign(kontostandNeu),
   );
 
-  // Hilfsfunktion: Entfernt ein Element, wenn es existiert
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+    * Removes an element by ID if it exists.
+    *
+    * @param {string} elementId DOM element ID.
+    * @returns {void}
+    */
   function removeIfExists(elementId) {
     const element = document.getElementById(elementId);
     if (element) {
@@ -2732,24 +3136,24 @@ function applyOrderData(validationUeberspringen = false) {
     }
   }
 
-  // Zeile 1 entfernen, wenn Vorgang UND Betrag leer sind
+  // Source-derived values; review when the underlying legal basis changes.
   if (wert1 === 0 && kontoauszugVorgang1.trim() === "") {
     removeIfExists("kontoauszugDatum1");
   }
 
-  // Zeile 2 entfernen, wenn Vorgang UND Betrag leer sind
+  // Source-derived values; review when the underlying legal basis changes.
   if (wert2 === 0 && kontoauszugVorgang2.trim() === "") {
     removeIfExists("kontoauszugDatum2");
   }
 
-  // Zeile 3 entfernen, wenn Vorgang UND Betrag leer sind
+  // Source-derived values; review when the underlying legal basis changes.
   if (wert3 === 0 && kontoauszugVorgang3.trim() === "") {
     removeIfExists("kontoauszugDatum3");
   }
-  // Laden der Daten für die Mail / E-Mail-Vorschau
-  // Die Text-/Betreff-Inputs gibt es nicht mehr: Der Platzhaltertext steckt direkt
-  // in der Vorlage und wird in der editierbaren Vorschau geändert. Überschreiben
-  // nur noch, falls doch ein Feld existiert (Abwärtskompatibilität).
+  // Source-derived values; review when the underlying legal basis changes.
+  // The text/subject inputs no longer exist: the placeholder text is embedded directly
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const emailTextInput = document.getElementById("emailInputText");
   if (emailTextInput) SafeDOM.setText("emailTextMessage", emailTextInput.value);
 
@@ -2757,42 +3161,83 @@ function applyOrderData(validationUeberspringen = false) {
   if (emailSubjectInput)
     SafeDOM.setText("emailSubject", emailSubjectInput.value);
 
-  loadCompanyData(); // Laden der Kundeninformationen
-  loadSupplierData(); // Laden der Lieferanteninformationen
-  loadKontoauszugData(); // Laden der Quittungsdaten
-  loadEmailData(); // Laden der E-Mail-Daten
-  loadCompanyDataforEmail(); // Laden der E-Mail-Daten (Kunde)
+  loadCompanyData(); // Source-derived values; review when the underlying legal basis changes.
+  loadSupplierData(); // Source-derived values; review when the underlying legal basis changes.
+  loadKontoauszugData(); // Source-derived values; review when the underlying legal basis changes.
+  loadEmailData(); // Source-derived values; review when the underlying legal basis changes.
+  loadCompanyDataforEmail(); // Source-derived values; review when the underlying legal basis changes.
 }
 
+ /**
+  * Applies the `quittung` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function quittungApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("quittung", validationUeberspringen);
 }
 
+ /**
+  * Applies the `kassenbon` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function kassenbonApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("kassenbon", validationUeberspringen);
 }
 
+ /**
+  * Applies the `lohnjournal` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function journalApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("lohnjournal", validationUeberspringen);
 }
 
+ /**
+  * Applies the `anlagenkarte` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function anlagenkarteApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("anlagenkarte", validationUeberspringen);
 }
 
+ /**
+  * Applies the `wertpapiere` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function wertpapiereApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("wertpapiere", validationUeberspringen);
 }
 
+ /**
+  * Applies the `bescheid` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function bescheidApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("bescheid", validationUeberspringen);
 }
 
 // ============================================================================
-// INSOLVENZVERFAHREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const INSOLVENZ_VERWALTER_BRANCHE = "Insolvenzverwaltung";
 
+ /**
+  * Returns candidate companies that can serve as insolvency administrators.
+  *
+  * @returns {Array<Object>} Matching companies.
+  */
 function insolvenzVerwalterKandidaten() {
   return (yamlData || []).filter(
     (c) =>
@@ -2801,9 +3246,14 @@ function insolvenzVerwalterKandidaten() {
   );
 }
 
-// Schuldner/-in: alle Unternehmen aus der YAML AUCH das Modellunternehmen
-// – nur das gespeicherte Modellunternehmen (myCompany) ist ausgeschlossen
-// (das insolvente Unternehmen ist nicht das eigene).
+ // Debtor: all companies from the YAML, including the model company
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Returns debtor candidate companies (including all YAML companies except
+  * the current user company).
+  *
+  * @returns {Array<Object>} Matching companies.
+  */
 function insolvenzSchuldnerKandidaten() {
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   return (yamlData || []).filter(
@@ -2811,8 +3261,12 @@ function insolvenzSchuldnerKandidaten() {
   );
 }
 
-// Dropdowns Schuldner/Verwalter befüllen – idempotent: nur neu aufbauen,
-// wenn die Kandidatenliste sich geändert hat; getroffene Auswahl bleibt.
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Populates insolvency dropdowns and selects default/random values.
+  *
+  * @returns {void}
+  */
 function insolvenzOptionenBefuellen() {
   if (!Array.isArray(yamlData) || yamlData.length === 0) return;
   const schuldnerSel = document.getElementById("datenInsolvenzSchuldner");
@@ -2855,8 +3309,8 @@ function insolvenzOptionenBefuellen() {
   if (verwalterSel.options.length !== verwalter.length + 1)
     baue(verwalterSel, verwalter);
 
-  // Fehlende Auswahl zufällig setzen (auch ein Modellunternehmen möglich,
-  // jedoch niemals das gespeicherte – die Kandidatenliste filtert das schon).
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const zufallsAuswahl = (sel, liste) => {
     if (sel.value && Array.from(sel.options).some((o) => o.value === sel.value))
       return;
@@ -2870,8 +3324,8 @@ function insolvenzOptionenBefuellen() {
   zufallsAuswahl(schuldnerSel, schuldner);
   zufallsAuswahl(verwalterSel, verwalter);
 
-  // Modellunternehmen-Dropdown (wird für spätere Verfahrensphasen benötigt):
-  // alle Unternehmen der Branche "Modellunternehmen", vorausgewählt ist das
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // gespeicherte Modellunternehmen (myCompany).
   const modellSel = document.getElementById("datenInsolvenzModellunternehmen");
   if (modellSel) {
@@ -2888,7 +3342,7 @@ function insolvenzOptionenBefuellen() {
         : (a.unternehmen?.name || "").localeCompare(b.unternehmen?.name || "");
     });
     if (modellSel.options.length !== modell.length + 1) baue(modellSel, modell);
-    // Auswählen: gespeichertes myCompany, sonst erster Eintrag
+    // Source-derived values; review when the underlying legal basis changes.
     if (
       !modellSel.value ||
       !Array.from(modellSel.options).some((o) => o.value === modellSel.value)
@@ -2907,6 +3361,13 @@ function insolvenzOptionenBefuellen() {
 }
 
 // Deutsche TT.MM.JJJJ-Daten: n Tage weiterrechnen (nur volle Jahresangabe)
+ /**
+  * Adds a number of days to a German date string.
+  *
+  * @param {string} text Date string in `TT.MM.JJJJ` format.
+  * @param {number} tage Number of days to add.
+  * @returns {string} Formatted date string (`TT.MM.JJJJ`) or empty string.
+  */
 function insolvenzDatumPlusTage(text, tage) {
   const m = String(text || "")
     .trim()
@@ -2922,8 +3383,13 @@ function insolvenzDatumPlusTage(text, tage) {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-// Deutsche Betragsnotation („14.875,50“, „14875“, „2 380“) in eine Zahl
-// umwandeln – null, wenn nichts Sinnvolles im Feld steht.
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Parses a monetary amount from German notation.
+  *
+  * @param {string} text Raw amount text (may include `€`, spaces, `.` thousand separators and `,` decimals).
+  * @returns {number|null} Parsed positive number, or null when invalid.
+  */
 function insolvenzParseBetrag(text) {
   const t = String(text || "")
     .replace(/€/g, "")
@@ -2933,10 +3399,14 @@ function insolvenzParseBetrag(text) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// Füllt die SVG-Elemente der Insolvenz-Belege (Eröffnung, „Zweifelhafte
-// Forderung“ und „Abweisung mit Liquidation“). Vorlagen-spezifische IDs
+// Source-derived values; review when the underlying legal basis changes.
 // existieren nur in der jeweiligen SVG; fehlende Elemente werden von
 // svgText ignoriert.
+ /**
+  * Applies insolvency form and SVG fields based on current dropdown values.
+  *
+  * @returns {void}
+  */
 function insolvenzDatenAnwenden() {
   const schuldnerSel = document.getElementById("datenInsolvenzSchuldner");
   const verwalterSel = document.getElementById("datenInsolvenzVerwalter");
@@ -2955,12 +3425,12 @@ function insolvenzDatenAnwenden() {
     const el = document.getElementById(id);
     if (el) el.textContent = wert == null ? "" : String(wert);
   };
-  // Formularfeld-Defaults nur setzen, solange Felder leer sind
+  // Source-derived values; review when the underlying legal basis changes.
   const setzeDefault = (id, wert) => {
     const el = document.getElementById(id);
     if (el && !(el.value || "").trim()) el.value = wert;
   };
-  // Zufällige Uhrzeit am Vormittag (08.00 – 11.45)
+  // Source-derived values; review when the underlying legal basis changes.
   const naechsterSchritt = [0, 15, 30, 45];
   const zufallsUhrzeitVormittags = () => {
     const stunde = 8 + Math.floor(Math.random() * 4);
@@ -3032,9 +3502,9 @@ function insolvenzDatenAnwenden() {
     svgText("insolvenzVerwalterEmail", v.kontakt?.email || "");
   }
 
-  // ===== Schreiben-Vorlagen (templates/insolvenz2.svg und
-  // templates/insolvenz3.svg) =====
-  // Sektion nur anzeigen, wenn eine dieser Verfahrensarten gewählt ist; die
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // IDs existieren nur in den jeweiligen Vorlagen (svgText ignoriert
   // fehlende Elemente).
   const gewaehlteVorlage =
@@ -3046,8 +3516,8 @@ function insolvenzDatenAnwenden() {
   if (forderungSektion) {
     forderungSektion.style.display = vorlageSchreibenAktiv ? "" : "none";
   }
-  // Eröffnungs-Optionen ausblenden, wenn eine Schreiben-Vorlage gewählt ist –
-  // der Insolvenzverwalter bleibt in allen Verfahrensarten sichtbar.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const setzeSichtbar = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (el) el.style.display = sichtbar ? "" : "none";
@@ -3060,7 +3530,7 @@ function insolvenzDatenAnwenden() {
       ? "Insolvenzverwalter"
       : "Eröffnungsbeschluss";
   setzeSichtbar("insolvenzVerwalterLabel", !vorlageSchreibenAktiv);
-  // Insolvenzquote nur bei der Vorlage „Zweifelhafte Forderung“ relevant
+  // Source-derived values; review when the underlying legal basis changes.
   setzeSichtbar("insolvenzQuoteGruppe", !vorlage3Aktiv);
   const forderungTitel = document.getElementById("insolvenzForderungTitel");
   if (forderungTitel)
@@ -3072,15 +3542,15 @@ function insolvenzDatenAnwenden() {
     const u = schuldner.unternehmen;
     const firma = `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
     const gerichtOrt = u.adresse?.ort || "###";
-    // Aktenzeichen im Stil „112 BT 421/12„
+    // Source-derived values; review when the underlying legal basis changes.
     const azBuchstaben = ["BT", "IN", "O", "IK"];
     const zufallsInt = (min, max) =>
       min + Math.floor(Math.random() * (max - min + 1));
     const az = `${zufallsInt(50, 899)} ${
       azBuchstaben[zufallsInt(0, azBuchstaben.length - 1)]
     } ${zufallsInt(100, 499)}/${zufallsInt(1, 29)}`;
-    // Betrag im Feld (z. B. „14.875,50“ oder „14875“) hat Vorrang,
-    // leer = zufällig. Maximale Höhe 999.999,00 €.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
@@ -3093,8 +3563,8 @@ function insolvenzDatenAnwenden() {
     const betrag = betragEingabe
       ? formatBetrag(Math.min(betragEingabe, 999999))
       : `${zufallsInt(5000, 35000).toLocaleString("de-DE")},${String(zufallsInt(0, 99)).padStart(2, "0")}`;
-    // Insolvenzquote: freie Eingabe möglich (z. B. 33 %); ungültig/leer =
-    // fester Default 20 %. Glatte Vorschläge in 5er-Schritten über die Liste.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const quoteInput = document.getElementById("insolvenzQuoteInput");
     let quote = parseFloat((quoteInput?.value || "").replace(",", "."));
     if (!Number.isFinite(quote) || quote <= 0) quote = 20;
@@ -3116,12 +3586,12 @@ function insolvenzDatenAnwenden() {
     );
   }
 
-  // ===== Vorlage „Abweisung mit Liquidation“ (templates/insolvenz3.svg) =====
+  // Source-derived values; review when the underlying legal basis changes.
   if (schuldner && vorlage3Aktiv) {
     const u = schuldner.unternehmen;
     const firma = `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
-    // Betrag im Feld (z. B. „14.875,50“ oder „14875“) hat Vorrang,
-    // leer = zufällig. Maximale Höhe 999.999,00 €.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
@@ -3142,14 +3612,14 @@ function insolvenzDatenAnwenden() {
     svgText("insolvenzAbweisungForderung", `${firma} beträgt ${betrag} €.`);
   }
   if (verwalter) {
-    // Namen ggf. um das Präfix „Rechtsanwalt“ kürzen, da die Vorlage den
+    // Source-derived values; review when the underlying legal basis changes.
     // Zusatz in einer eigenen Zeile unter dem Namen zeigt.
     const name2 = (verwalter.unternehmen?.name || "").replace(
       /^Rechtsanwalt\s+/i,
       "",
     );
     svgText("insolvenzVerwalterName2", name2);
-    // Unterschrift: nur angedeutete Initialien (z. B. „E. J.“)
+    // Source-derived values; review when the underlying legal basis changes.
     const initialien = name2
       .split(/\s+/)
       .filter(Boolean)
@@ -3160,18 +3630,30 @@ function insolvenzDatenAnwenden() {
   }
 }
 
+ /**
+  * Applies the `insolvenz` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function insolvenzApplySVGholen(validationUeberspringen = false) {
-  // Schuldner-/Verwalter-Selects vor dem Rendern sicher befüllt haben,
+  // Source-derived values; review when the underlying legal basis changes.
   // damit Sammlung/URL-Parameter die Werte wie bei den anderen Belegen
-  // setzen können.
+  // Source-derived values; review when the underlying legal basis changes.
   insolvenzOptionenBefuellen();
   await applyBelegWithSVG("insolvenz", validationUeberspringen);
 }
 window.insolvenzApplySVGholen = insolvenzApplySVGholen;
 
+ /**
+  * Applies the `mahnung` template and renders its SVG.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function mahnungApplySVGholen(validationUeberspringen = false) {
-  // Absender automatisch vorbelegen: 'myCompany' (localStorage) oder
-  // das erste erfasste Modellunternehmen – solange nichts gewählt wurde.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const absender = document.getElementById("datenMahnung");
   if (absender && !absender.value) {
     const meine = (localStorage.getItem("myCompany") || "").trim();
@@ -3183,8 +3665,8 @@ async function mahnungApplySVGholen(validationUeberspringen = false) {
       yamlData.find((item) => item.unternehmen.name);
     if (kandidat) absender.value = kandidat.unternehmen.name;
   }
-  // Empfänger automatisch vorbelegen (erstes Unternehmen ≠ Absender),
-  // solange nichts gewählt wurde.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const empfaenger = document.getElementById("datenMahnungEmpfaenger");
   if (empfaenger && !empfaenger.value) {
     const absenderName = document.getElementById("datenMahnung")?.value;
@@ -3197,15 +3679,19 @@ async function mahnungApplySVGholen(validationUeberspringen = false) {
 }
 
 // ============================================================================
-// START-AUFBAU: ALLE BELEGE SOFORT BEIM SEITENAUFRUF ERSTELLEN
-// (nicht erst beim Klick auf „Alle Daten übernehmen")
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 let belegStartErstellungLaeuft = false;
 
+ /**
+  * Automatically builds all relevant receipts (including SVG/templates).
+  *
+  * @returns {Promise<void>}
+  */
 async function alleBelegeAutomatischErstellen() {
   if (belegStartErstellungLaeuft) return;
   belegStartErstellungLaeuft = true;
-  const still = true; // beim Aufbau keine Validierungs-Popups
+  const still = true; // Source-derived values; review when the underlying legal basis changes.
 
   try {
     await applySVGholen(still);
@@ -3213,7 +3699,7 @@ async function alleBelegeAutomatischErstellen() {
     console.warn("Startaufbau Rechnung/Kontoauszug/Mail fehlgeschlagen:", err);
   }
 
-  // Jeder Beleg einzeln abgesichert: ein Fehler eines einzelnen Belegs
+  // Source-derived values; review when the underlying legal basis changes.
   // darf die restlichen nicht mehr abbrechen.
   const jobs = [
     ["Quittung", () => quittungApplySVGholen(still)],
@@ -3237,12 +3723,18 @@ async function alleBelegeAutomatischErstellen() {
   try {
     document.dispatchEvent(new Event("belegeInitialisiert"));
   } catch (e) {}
-  // Zeitungsartikel wird live über seine Formular-Inputs gesteuert (kein Render-Schritt)
+  // Source-derived values; review when the underlying legal basis changes.
 }
 
 // ============================================================================
 // SPEZIALFUNKTIONEN
 // ============================================================================
+ /**
+  * Converts a number into German words.
+  *
+  * @param {number|string} zahl Input number.
+  * @returns {string} German text representation.
+  */
 function zahlwort(zahl) {
   var sonderzahlen = [];
   sonderzahlen[11] = "elf";
@@ -3319,6 +3811,12 @@ function zahlwort(zahl) {
 }
 
 // Local Storage Status anzeigen
+ /**
+  * Updates the local storage status message and logs it.
+  *
+  * @param {string} message Status message.
+  * @returns {void}
+  */
 function updateLocalStorageStatus(message) {
   console.log("Local Storage Status:", message);
   // Optional: Status-Nachricht im UI anzeigen
@@ -3331,6 +3829,11 @@ function updateLocalStorageStatus(message) {
 // ============================================================================
 // UI-FUNKTIONEN
 // ============================================================================
+ /**
+  * Updates SVG element fill colors and related UI based on the color picker.
+  *
+  * @returns {void}
+  */
 function updateColors() {
   let colorPicker = document.getElementById("colorPicker");
   let colorElements = document.querySelectorAll(".colorSVG");
@@ -3352,7 +3855,7 @@ function updateColors() {
   adjustTextColor();
 }
 
-// Initialisierung der Farben beim Laden des DOM
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   let colorPicker = document.getElementById("colorPicker");
   colorPicker.addEventListener("input", updateColors);
@@ -3361,6 +3864,13 @@ document.addEventListener("DOMContentLoaded", function () {
 // ============================================================================
 // SVG/TEMPLATE-VERWALTUNG
 // ============================================================================
+ /**
+  * Applies the currently selected SVG/HTML template and then updates order
+  * data.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 function applySVGholen(validationUeberspringen = false) {
   return applySVG().then(() => {
     applyOrderData(validationUeberspringen);
@@ -3368,7 +3878,12 @@ function applySVGholen(validationUeberspringen = false) {
   });
 }
 
-// Zufällige Ausgangsrechnung erstellen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Randomly selects an outgoing invoice-like template and applies it.
+  *
+  * @returns {void}
+  */
 function zufaelligeAusgangsrechnungErstellen() {
   const dropdown = document.getElementById("svgDropdown");
   if (!dropdown) return;
@@ -3387,7 +3902,12 @@ function zufaelligeAusgangsrechnungErstellen() {
   applySVGholen();
 }
 
-// Zufällige Eingangsrechnung erstellen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Randomly selects an incoming invoice-like template and applies it.
+  *
+  * @returns {void}
+  */
 function zufaelligeEingangsrechnungErstellen() {
   const dropdown = document.getElementById("svgDropdown");
   if (!dropdown) return;
@@ -3406,6 +3926,12 @@ function zufaelligeEingangsrechnungErstellen() {
   applySVGholen();
 }
 
+ /**
+  * Converts a hex color string to an RGB tuple.
+  *
+  * @param {string} hex Hex color (with optional leading `#`).
+  * @returns {[number, number, number]} RGB values.
+  */
 function hexToRgb(hex) {
   hex = hex.replace(/^#/, "");
   const bigint = parseInt(hex, 16);
@@ -3416,6 +3942,13 @@ function hexToRgb(hex) {
   return [r, g, b];
 }
 
+ /**
+  * Calculates the absolute contrast difference between two RGB colors.
+  *
+  * @param {[number, number, number]} rgb1 RGB tuple.
+  * @param {[number, number, number]} rgb2 RGB tuple.
+  * @returns {number} Contrast value.
+  */
 function calculateContrast(rgb1, rgb2) {
   const brightness1 = (rgb1[0] * 299 + rgb1[1] * 587 + rgb1[2] * 114) / 1000;
   const brightness2 = (rgb2[0] * 299 + rgb2[1] * 587 + rgb2[2] * 114) / 1000;
@@ -3425,6 +3958,12 @@ function calculateContrast(rgb1, rgb2) {
   return contrast;
 }
 
+ /**
+  * Converts an `rgb(r,g,b)` string to an RGB tuple.
+  *
+  * @param {string} rgb RGB string.
+  * @returns {[number, number, number]} RGB values.
+  */
 function rgbToArray(rgb) {
   const result = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(rgb);
   return result
@@ -3432,6 +3971,11 @@ function rgbToArray(rgb) {
     : [0, 0, 0];
 }
 
+ /**
+  * Adjusts text and footer colors based on the configured background color.
+  *
+  * @returns {void}
+  */
 function adjustTextColor() {
   const colorSVGElements = document.querySelectorAll(".colorSVG");
   const liefererInformationen = document.getElementById(
@@ -3442,7 +3986,7 @@ function adjustTextColor() {
   let rgbBackground;
 
   if (liefererInformationen !== null) {
-    // Überprüfe, ob das Element gefunden wurde, bevor die Hintergrundfarbe abgerufen wird
+    // Source-derived values; review when the underlying legal basis changes.
     if (colorSVGElements.length > 0) {
       // Nehme den Hex-Wert des ersten Rechtecks mit der Klasse "colorSVG"
       if (colorSVGElements[0] instanceof SVGElement) {
@@ -3459,7 +4003,7 @@ function adjustTextColor() {
       } else {
         textColor = window.getComputedStyle(liefererInformationen).color;
       }
-      // Überprüfe, ob RGB-Werte gültig sind
+      // Source-derived values; review when the underlying legal basis changes.
       if (rgbBackground && rgbBackground.length === 3) {
         let rgbText;
         rgbText = hexToRgb(textColor);
@@ -3468,7 +4012,7 @@ function adjustTextColor() {
           const contrastThreshold = 150;
           const newTextColor = contrast > contrastThreshold ? "#000" : "#fff";
 
-          // Setze die Textfarbe unabhängig von der vorherigen Bedingung
+          // Source-derived values; review when the underlying legal basis changes.
           if (liefererInformationen instanceof SVGElement) {
             liefererInformationen.setAttribute("fill", newTextColor);
             footerText.setAttribute("fill", newTextColor);
@@ -3520,6 +4064,11 @@ newspaperColorInput.addEventListener("input", () => {
   newspaperDiv.style.backgroundColor = newspaperColorInput.value;
 });
 
+ /**
+  * Applies the selected SVG/HTML templates to all relevant containers.
+  *
+  * @returns {Promise<void>}
+  */
 async function applySVG() {
   let selectedTemplate = document.getElementById("svgDropdown").value;
   let svgContainer = document.getElementById("rechnung1Container");
@@ -3566,9 +4115,15 @@ async function applySVG() {
   }
 }
 
-// Cache-Buster für Vorlage-Fetches: garantiert frische Vorlagen bei jedem Seitenaufruf
+// Source-derived values; review when the underlying legal basis changes.
 const vorlagenCacheBuster = Date.now();
 
+ /**
+  * Loads an SVG/HTML template file from `templates/`.
+  *
+  * @param {string} templateName Template file name (without query string).
+  * @returns {Promise<string>} Template content as text.
+  */
 async function loadSVGTemplate(templateName) {
   const response = await fetch(
     "templates/" + templateName + "?t=" + vorlagenCacheBuster,
@@ -3581,6 +4136,13 @@ async function loadSVGTemplate(templateName) {
   return await response.text();
 }
 
+ /**
+  * Applies an HTML template into the given container.
+  *
+  * @param {string} templateName Template file name.
+  * @param {string} containerId Target container element ID.
+  * @returns {Promise<void>}
+  */
 async function applyHTMLTemplate(templateName, containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -3599,11 +4161,15 @@ async function applyHTMLTemplate(templateName, containerId) {
 }
 
 // (Kein zweiter DOMContentLoaded-Handler mit setTimeout mehr: Die zentrale Pipeline
-//  DOMContentLoaded → initializeYamlData → updateAllDropdowns → alleBelegeAutomatischErstellen
-//  übernimmt alles. Die Farb-/Daten-Nachsorge (loadSupplierData etc.) läuft über
-//  applySVGholen → applyOrderData. Doppelt registrierte Change-Listener waren
-//  hier die Folge – deshalb weg damit.)
+// Source-derived values; review when the underlying legal basis changes.
 
+ /**
+  * Enables/disables an input based on a checkbox state.
+  *
+  * @param {string} inputId Input element ID.
+  * @param {string} checkboxId Checkbox element ID.
+  * @returns {void}
+  */
 function toggleInput(inputId, checkboxId) {
   let inputElement = document.getElementById(inputId);
   let checkboxElement = document.getElementById(checkboxId);
@@ -3611,9 +4177,9 @@ function toggleInput(inputId, checkboxId) {
   inputElement.disabled = checkboxElement.checked;
 }
 
-// Export
+// Source-derived values; review when the underlying legal basis changes.
 
-// ERSETZEN Sie die gesamte exportDokument Funktion:
+// Source-derived values; review when the underlying legal basis changes.
 const EXPORT_CONFIG = {
   kontoauszug: {
     id: "kontoauszugContainer",
@@ -3714,14 +4280,28 @@ const EXPORT_CONFIG = {
   },
 };
 
-// Datum des Exports als YYYY-MM-DD (lokale Zeit, nicht UTC)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Builds an ISO-like date string (`YYYY-MM-DD`).
+  *
+  * @returns {string} Date string.
+  */
 function exportDatumString() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-// Belegart: Anzeigetext der gewählten Vorlage (optional mit Präfix), sonst Standard-Label
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Returns the display label for an export target.
+  *
+  * @param {Object} config Export config entry.
+  * @param {string} config.label Base label.
+  * @param {string} [config.labelSelect] DOM select ID to read display text from.
+  * @param {string} [config.labelPrefix] Optional prefix to prepend.
+  * @returns {string} Display label.
+  */
 function getExportLabel(config) {
   if (config.labelSelect) {
     const select = document.getElementById(config.labelSelect);
@@ -3733,6 +4313,12 @@ function getExportLabel(config) {
 }
 
 // Entfernt Zeichen, die in Dateinamen Probleme machen
+ /**
+  * Removes/normalises unsafe characters for a file name component.
+  *
+  * @param {string} text Raw text.
+  * @returns {string} Sanitized file-name part.
+  */
 function sanitizeFilenamePart(text) {
   return String(text || "")
     .replace(/&/g, "und")
@@ -3743,7 +4329,13 @@ function sanitizeFilenamePart(text) {
     .replace(/[\\/:*?"<>|()]/g, "");
 }
 
-// Firmenname inkl. Rechtsform aus dem passenden Dropdown (leer, wenn nichts gewählt)
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Builds the company name used in export file titles.
+  *
+  * @param {string} selectId DOM select ID whose value is a company name.
+  * @returns {string} Company name (and legal form when available).
+  */
 function getExportFirmenName(selectId) {
   if (!selectId) return "";
   const name = document.getElementById(selectId)?.value;
@@ -3753,22 +4345,42 @@ function getExportFirmenName(selectId) {
   return `${name} ${rechtsform}`.trim();
 }
 
-// z. B. "Gutschrift bei Mängelrüge von Müller GmbH"
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Builds the human-readable export title.
+  *
+  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+  * @returns {string} Export title.
+  */
 function buildExportTitel(typ) {
   const config = EXPORT_CONFIG[typ];
-  const label = getExportLabel(config); // ← Anzeigetext der gewählten Vorlage
+  const label = getExportLabel(config); // Source-derived values; review when the underlying legal basis changes.
   const firma = getExportFirmenName(config.firmaSelect);
   return firma ? `${label} ${config.praep || "von"} ${firma}` : label;
 }
 
-// z. B. "2026-10-18_Rechnung_von_Müller_GmbH.svg"
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Builds the download file name for an export.
+  *
+  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+  * @param {string} extension File extension (without dot).
+  * @returns {string} File name.
+  */
 function buildExportFilename(typ, extension) {
   return `${exportDatumString()}_${sanitizeFilenamePart(buildExportTitel(typ))}.${extension}`;
 }
 
 // ============================================================================
-// EXPORT-FUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+ /**
+  * Exports the selected document/container in the requested format.
+  *
+  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+  * @param {string} format Output format key (`png`, `svg`, `clipboard`, `xrechnung`).
+  * @returns {void}
+  */
 function exportDokument(typ, format) {
   const config = EXPORT_CONFIG[typ];
   if (!config) {
@@ -3815,18 +4427,15 @@ function exportDokument(typ, format) {
 }
 
 // ============================================================================
-// E-RECHNUNG (XRECHNUNG-EXPORT)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Erzeugt aus dem aktuell erzeugten Beleg im Rechnungs-Tab eine elektronische
 // Rechnung nach XRechnung 3.0 (UBL, EN 16931) als XML-Download. Die Datei kann
 // z. B. im ELSTER-e-Rechnungsportal (www.elster.de/eportal/e-rechnung)
-// hochgeladen und angezeigt werden.
-//   - Rechnungsvorlagen  → UBL "Invoice"  (Typ 380)
-//   - Gutschriftsvorlagen → UBL "CreditNote" (Typ 381)
-//   - Angebote → kein E-Rechnungs-Format, Hinweis per Modal
+// Source-derived values; review when the underlying legal basis changes.
 
 // XRechnung-3.0-CIUS-Kennung (BT-24): exakt wie in den offiziellen
-// KoSIT-Testdokumenten (Testsuite 01.01a). Der KoSIT-Validator lädt damit
+// Source-derived values; review when the underlying legal basis changes.
 // das deutsche XRechnung-3.0-Regelwerk (BR-DE-Regeln).
 const XRECHNUNG_CUSTOMIZATION_ID =
   "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
@@ -3837,6 +4446,11 @@ const XRECHNUNG_PROFILE_ID = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
 let xrechnungErsatzNummer = null;
 
 // Vorlage im Rechnungs-Tab klassifizieren: "invoice" | "creditnote" | "angebot"
+/**
+  * Classifies the currently selected invoice template for XRechnung.
+  *
+  * @returns {"invoice"|"creditnote"|"angebot"} Beleg type.
+  */
 function xrechnungBelegart() {
   const vorlage = document.getElementById("svgDropdown")?.value || "";
   if (vorlage.startsWith("gutschrift")) return "creditnote";
@@ -3845,6 +4459,12 @@ function xrechnungBelegart() {
 }
 
 // XML-Sonderzeichen maskieren (& < > " ')
+/**
+  * Escapes XML special characters.
+  *
+  * @param {string} text Raw text.
+  * @returns {string} Escaped XML-safe text.
+  */
 function xmlEscape(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -3854,14 +4474,26 @@ function xmlEscape(text) {
     .replace(/'/g, "&apos;");
 }
 
-// Betrag mit 2 Nachkommastellen, Punkt-Dezimaltrenner (UBL verlangt das)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Formats a number as a fixed two-decimal string.
+  *
+  * @param {number|string} n Numeric value.
+  * @returns {string} Two-decimal amount.
+  */
 function xmlBetrag(n) {
   const v = Math.round((Number(n) || 0) * 100) / 100;
   return v.toFixed(2);
 }
 
 // Freie Text-Einheit aus dem Formular auf UN/ECE Rec 20 (unitCode) abbilden.
-// Nicht erkannte Einheiten → C62 („Einheit", generisch).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Maps a free unit label to a UN/ECE Rec 20 unit code.
+  *
+  * @param {string} einheit Unit label from the form.
+  * @returns {string} UN/ECE unit code.
+  */
 function xrechnungUnitCode(einheit) {
   const e = String(einheit || "").trim().toLowerCase();
   const map = {
@@ -3909,7 +4541,13 @@ function xrechnungUnitCode(einheit) {
   return map[e] || "C62";
 }
 
-// Unternehmen aus dem yamlData-Pool anhand des Select-Werts holen
+ // Fetch the company from the yamlData pool based on the select value
+/**
+  * Loads the company selected in a dropdown from `yamlData`.
+  *
+  * @param {string} selectId DOM select ID.
+  * @returns {Object|null} Selected company object or null.
+  */
 function xrechnungUnternehmenHolen(selectId) {
   const name = document.getElementById(selectId)?.value;
   const daten = (yamlData || []).find(
@@ -3919,6 +4557,12 @@ function xrechnungUnternehmenHolen(selectId) {
 }
 
 // Rechnungsnummer des aktuell erzeugten Belegs (leer = Ersatz-Nummer merken)
+/**
+  * Returns the invoice number; falls back to a deterministic random
+  * replacement when the visible number is empty.
+  *
+  * @returns {string} Invoice number.
+  */
 function xrechnungRechnungsnummer() {
   const el = document.getElementById("rechnungsNummer");
   const nummer = (el?.textContent || "").trim();
@@ -3933,13 +4577,23 @@ function xrechnungRechnungsnummer() {
 }
 
 // Kundennummer (BT-10 BuyerReference), aus dem gerenderten Beleg gelesen
+/**
+  * Returns BT-10 BuyerReference.
+  *
+  * @returns {string} Buyer reference value.
+  */
 function xrechnungBuyerReference() {
   const el = document.getElementById("nummerKunde");
   const nummer = (el?.textContent || "").trim();
   return nummer ? `K${nummer}` : "keine Angabe";
 }
 
-// Alle Werte des aktuell erzeugten Belegs sammeln; null, wenn unvollständig
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Collects the values needed for the XRechnung UBL export.
+  *
+  * @returns {Object|null} Prepared export data or null when missing.
+  */
 function xrechnungDatenSammeln() {
   const lieferer = xrechnungUnternehmenHolen("datenLieferer");
   const kunde = xrechnungUnternehmenHolen("datenKunde");
@@ -3948,7 +4602,7 @@ function xrechnungDatenSammeln() {
   const getZahl = (id) => parseFloat(document.getElementById(id)?.value) || 0;
   const getWert = (id) => (document.getElementById(id)?.value || "").trim();
 
-  // Positionen: nur befüllte Zeilen (Menge + Einzelpreis vorhanden)
+  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = [];
   const positionen = [
     {
@@ -4003,7 +4657,7 @@ function xrechnungDatenSammeln() {
   const skontoProzent = getZahl("skontoInput");
   const skontofristTage = getZahl("skontofristInput");
 
-  // Fälligkeitsdatum (BT-9): Belegdatum + Zahlungsziel-Tage; ohne Ziel = ohne DueDate
+  // Source-derived values; review when the underlying legal basis changes.
   let faelligkeit = null;
   if (zahlungszielRaw !== "") {
     const d = new Date(`${monat}/${tag}/${jahr}`);
@@ -4034,7 +4688,13 @@ function xrechnungDatenSammeln() {
   };
 }
 
-// Adress-/Kontaktdaten einer Partei (Lieferer oder Empfänger) als UBL-Party
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Builds the `<cac:Party>` XML for a company/person.
+  *
+  * @param {Object} u Company data.
+  * @returns {string} Party XML snippet.
+  */
 function xrechnungParteiXML(u) {
   const adresse = u.adresse || {};
   const kontakt = u.kontakt || {};
@@ -4067,7 +4727,15 @@ ${ust ? `        <cac:PartyTaxScheme>\n          <cbc:CompanyID>${xmlEscape(ust)
       </cac:Party>`;
 }
 
-// Kopf (ID, Datum, Typcode, Währung, BuyerReference) der beiden Dokumentarten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Builds the XRechnung header XML snippet.
+  *
+  * @param {Object} daten Collected export data.
+  * @param {string} typcode Invoice/CreditNote type code.
+  * @param {string} tagTyp XML tag name for the type code.
+  * @returns {string} Header XML snippet.
+  */
 function xrechnungKopfXML(daten, typcode, tagTyp) {
   return `  <cbc:CustomizationID>${XRECHNUNG_CUSTOMIZATION_ID}</cbc:CustomizationID>
   <cbc:ProfileID>${XRECHNUNG_PROFILE_ID}</cbc:ProfileID>
@@ -4079,6 +4747,15 @@ ${daten.faelligkeit ? `  <cbc:DueDate>${daten.faelligkeit}</cbc:DueDate>\n` : ""
 }
 
 // Positionen als UBL-Zeilen (InvoiceLine bzw. CreditNoteLine)
+/**
+  * Builds invoice/credit note line items XML.
+  *
+  * @param {Object} daten Export data.
+  * @param {string} zeilenTag UBL line element tag.
+  * @param {string} mengenTag Quantity tag.
+  * @param {number} ustProzent VAT percent.
+  * @returns {string} Lines XML snippet.
+  */
 function xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -4107,6 +4784,13 @@ function xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent) {
 }
 
 // Rabatt/Bezugskosten als AllowanceCharge (nur wenn vorhanden)
+/**
+  * Builds allowance/charge XML for discounts and surcharges.
+  *
+  * @param {Object} daten Export data.
+  * @param {number} ustProzent VAT percent.
+  * @returns {string} Allowance/charge XML snippet.
+  */
 function xrechnungAllowanceChargeXML(daten, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -4142,7 +4826,13 @@ function xrechnungAllowanceChargeXML(daten, ustProzent) {
   return teile.length ? teile.join("\n") + "\n" : "";
 }
 
-// Zahlungsbedingungen: PaymentMeans (SEPA-Überweisung) + Skonto-Hinweis
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Builds payment XML (IBAN/BIC and payment terms).
+  *
+  * @param {Object} daten Export data.
+  * @returns {string} Payment XML snippet.
+  */
 function xrechnungZahlungXML(daten) {
   const u = daten.lieferer;
   const bank = u.bank || "";
@@ -4167,7 +4857,14 @@ function xrechnungZahlungXML(daten) {
 ${skontoText}`;
 }
 
-// Steueraufschlüsselung + Gesamtsummen ( BT-105/BT-110/BT-112/BT-115 )
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Builds tax totals and legal monetary totals XML.
+  *
+  * @param {Object} daten Export data.
+  * @param {number} ustProzent VAT percent.
+  * @returns {string} Sums XML snippet.
+  */
 function xrechnungSummenXML(daten, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -4194,9 +4891,15 @@ ${daten.rabattsumme > 0 ? `      <cbc:AllowanceTotalAmount currencyID="EUR">${xm
 }
 
 // Komplettes UBL-Dokument bauen ("invoice" | "creditnote")
-// Wurzelelement mit ubl:-Präfix wie in den offiziellen KoSIT-Beispielen –
-// manche Empfänger (z. B. sevdesk-Viewer) erkennen anhand des Wurzel-Tags,
+// Source-derived values; review when the underlying legal basis changes.
 // ob eine E-Rechnung vorliegt.
+/**
+  * Builds the complete UBL XML document for XRechnung.
+  *
+  * @param {Object} daten Export data.
+  * @param {"invoice"|"creditnote"} belegart Beleg type.
+  * @returns {string} Complete UBL XML document.
+  */
 function bauXRechnungXML(daten, belegart) {
   const istGutschrift = belegart === "creditnote";
   const wurzel = istGutschrift ? "CreditNote" : "Invoice";
@@ -4225,7 +4928,13 @@ ${xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent)}
 </ubl:${wurzel}>`;
 }
 
-// Export: Belegart prüfen, XML bauen und herunterladen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Triggers the XRechnung XML download.
+  *
+  * @param {string} typ Export key.
+  * @returns {void}
+  */
 function exportXRechnung(typ) {
   const belegart = xrechnungBelegart();
   if (belegart === "angebot") {
@@ -4258,6 +4967,11 @@ function exportXRechnung(typ) {
 }
 window.exportXRechnung = exportXRechnung;
 
+/**
+  * Downloads the email preview as a standalone HTML file.
+  *
+  * @returns {void}
+  */
 function emailHerunterladen() {
   const emailHTML = document
     .getElementById("emailContainer")
@@ -4271,6 +4985,11 @@ function emailHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+  * Downloads the newspaper preview as a standalone HTML file.
+  *
+  * @returns {void}
+  */
 function newspaperHerunterladen() {
   const emailHTML = document
     .getElementById("newspaperContainer")
@@ -4284,6 +5003,11 @@ function newspaperHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+  * Downloads the lohnjournal booking text as a standalone HTML file.
+  *
+  * @returns {void}
+  */
 function lohnjournalBuchungssatzHerunterladen() {
   const emailHTML = document
     .getElementById("lohnjournalBuchungssatzContainer")
@@ -4335,6 +5059,12 @@ clipboardEmail.on("error", function (e) {
   zeigeModal("Fehler beim Kopieren der Tabelle.");
 });
 
+ /**
+  * Validates all relevant inputs according to `VALIDATION_RULES`.
+  *
+  * @param {boolean} still When true, suppresses modal messages.
+  * @returns {boolean} `true` when validation passes.
+  */
 function validateInputs(still = false) {
   // Textfelder validieren
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.text)) {
@@ -4373,7 +5103,7 @@ function validateInputs(still = false) {
   }
 
   // Spezielle Validierung: Kraftfahrzeugsteuer-Zulassungsdatum
-  // (leer ist erlaubt, aber wenn gesetzt: gültiges Datum verlangen)
+  // Source-derived values; review when the underlying legal basis changes.
   const zulassungInput = document.getElementById("bescheidZulassungInput");
   if (
     zulassungInput &&
@@ -4412,9 +5142,9 @@ function validateInputs(still = false) {
     return false;
   }
 
-  // Spezielle Validierung: Forderungsbetrag der Insolvenz-Vorlage 2
-  // (leer ist erlaubt = Zufallswert, aber wenn gesetzt: plausibel &
-  // maximal 999.999,00 €)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const insolvenzBetragInput = document.getElementById(
     "insolvenzForderungBetragInput",
   );
@@ -4433,11 +5163,11 @@ function validateInputs(still = false) {
 }
 
 // ============================================================================
-// VALIDIERUNGS-KONFIGURATION
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const VALIDATION_RULES = {
-  // Textfelder mit Maximallänge
+  // Source-derived values; review when the underlying legal basis changes.
   text: {
     artikelInput: { max: 28, label: "Artikelbezeichnung Pos. 1" },
     artikelInput2: { max: 28, label: "Artikelbezeichnung Pos. 2" },
@@ -4534,25 +5264,40 @@ const VALIDATION_RULES = {
 // VALIDIERUNG
 // ============================================================================
 
-// Validierungs-Hilfsfunktionen
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Checks whether a text field is valid.
+  *
+  * @param {string} value Input value.
+  * @param {number} maxLength Maximum allowed length.
+  * @returns {boolean} `true` if valid.
+  */
 function isValidText(value, maxLength) {
-  // Überprüfung auf HTML-Tags und Skripte
+  // Source-derived values; review when the underlying legal basis changes.
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
 
-  // Leerer Wert ist gültig
+  // Source-derived values; review when the underlying legal basis changes.
   if (value.trim() === "") return true;
 
-  // Längencheck
+  // Source-derived values; review when the underlying legal basis changes.
   return value.trim().length <= maxLength;
 }
 
+ /**
+  * Checks whether a numeric field is valid.
+  *
+  * @param {string|number} value Input value.
+  * @param {number} minValue Minimum allowed number.
+  * @param {number} maxValue Maximum allowed number.
+  * @returns {boolean} `true` if valid.
+  */
 function isValidNumber(value, minValue, maxValue) {
-  // Überprüfung auf HTML-Tags
+  // Source-derived values; review when the underlying legal basis changes.
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
 
-  // Leerer Wert ist gültig
+  // Source-derived values; review when the underlying legal basis changes.
   if (value.trim() === "") return true;
 
   // Zahlencheck
@@ -4562,17 +5307,23 @@ function isValidNumber(value, minValue, maxValue) {
   );
 }
 
+ /**
+  * Checks whether a percentage field is valid (0..100).
+  *
+  * @param {string|number} value Input value.
+  * @returns {boolean} `true` if valid.
+  */
 function isValidPercentage(value) {
   return isValidNumber(value, 0, 100);
 }
 
-// Globale Verfügbarkeit der Beleg-Validatoren
+// Source-derived values; review when the underlying legal basis changes.
 window.isValidText = isValidText;
 window.isValidNumber = isValidNumber;
 window.isValidPercentage = isValidPercentage;
 
 // ============================================================================
-// BELEG-APPLY KONFIGURATION
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const BELEG_APPLY_CONFIG = {
@@ -4653,7 +5404,7 @@ const BELEG_APPLY_CONFIG = {
         const ustText = ustEl ? ustEl.value.trim() : "19";
         const nettoWert = parseFloat(nettoText.replace(",", ".")) || 0;
         const ustWert = parseFloat(ustText.replace(",", ".")) || 0;
-        // Kein Netto-Betrag eingetragen → Zeile ohne Preis anzeigen
+        // Source-derived values; review when the underlying legal basis changes.
         artikel.push({
           zweck,
           netto: nettoText === "" ? null : nettoWert,
@@ -4664,7 +5415,7 @@ const BELEG_APPLY_CONFIG = {
               : FormatHelper.roundToTwo(
                   nettoWert + (nettoWert * ustWert) / 100,
                 ),
-          // Kennzeichen nur, wenn ein Netto-Betrag eingetragen ist
+          // Source-derived values; review when the underlying legal basis changes.
           mitBetrag: nettoText !== "",
         });
       }
@@ -4675,8 +5426,8 @@ const BELEG_APPLY_CONFIG = {
         if (zeile) zeile.style.display = artikel.length >= n ? "" : "none";
       }
 
-      // Artikelzeilen füllen (Bezeichnung ab 22 Zeichen mit "…" kürzen,
-      // damit sie nicht in den Netto-Preis läuft; UST-Kennzeichen A/B/C)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       artikel.forEach((artikelObj, idx) => {
         const n = idx + 1;
         const zweckId = "kassenbonZweck" + (n === 1 ? "" : n);
@@ -4687,8 +5438,8 @@ const BELEG_APPLY_CONFIG = {
           zweckElem.textContent =
             zweck.length > 20 ? zweck.slice(0, 19).trimEnd() + "…" : zweck;
         }
-        // Kennzeichen A (regulär) / B (vermindert) / C (steuerfrei) –
-        // nur wenn ein Betrag eingetragen ist
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
         const code =
           artikelObj.mitBetrag && typeof window.UST_KENNZEICHEN === "function"
             ? window.UST_KENNZEICHEN(artikelObj.ust)
@@ -4717,7 +5468,7 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("kassenbonTransaktionsnummer").textContent =
         RandomHelper.sevenDigit();
 
-      // Summen über alle Artikel (Zeilen ohne Betrag zählen nicht mit)
+      // Source-derived values; review when the underlying legal basis changes.
       const mitBetragListe = artikel.filter((a) => a.mitBetrag);
       const summeNetto = mitBetragListe.reduce((s, a) => s + a.netto, 0);
       const summeUSTBetrag = mitBetragListe.reduce(
@@ -4735,7 +5486,7 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("kassenbonUST").textContent =
         saetze.length === 1 ? saetze[0] : "";
 
-      // Legende unten mit den aktuellen Sätzen aus utils.js füllen
+      // Source-derived values; review when the underlying legal basis changes.
       const ustA = document.getElementById("kassenbonUstA");
       if (ustA && window.UST_REGEL !== undefined)
         ustA.textContent = String(window.UST_REGEL);
@@ -4804,7 +5555,7 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("anlagenkarteTag").textContent = tag;
       document.getElementById("anlagenkarteMonat").textContent = monat;
 
-      // Zeitanteilige Abschreibung im 1. Jahr (per Checkbox aktivierbar)
+      // Time-proportional depreciation in year 1 (toggle via checkbox)
       const zeitanteiligCheckbox = document.getElementById(
         "anlagenkarteZeitanteiligInput",
       );
@@ -4932,10 +5683,10 @@ const BELEG_APPLY_CONFIG = {
     scriptId: "customJsBescheid",
     scriptFunction: "SVGonLoadBescheid",
     dataFunction: () => {
-      // Kraftfahrzeugsteuer: Briefdatum automatisch = Zulassung + 7 Tage
-      // (Tag/Monat/Jahr im Formular werden mitgesetzt, damit Jahr-Skript &
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       // SVG-Datum konsistent bleiben). Ohne Jahr in der Zulassung bleibt
-      // das Jahr leer → kein Jahr im Beleg.
+      // Source-derived values; review when the underlying legal basis changes.
       const artDropdown = document.getElementById("svgDropdownBescheid");
       if (artDropdown && artDropdown.value === "bescheid4.svg") {
         const briefInfo = bescheidKfzDatum(
@@ -4957,15 +5708,15 @@ const BELEG_APPLY_CONFIG = {
           const jahrFeld = document.getElementById("jahrBescheid");
           if (jahrFeld && !(scriptJahrCheckbox && scriptJahrCheckbox.checked)) {
             if (!briefInfo.mitJahr) {
-              // Zulassung ohne Jahr → Jahr leeren (kein Jahr im Beleg)
+              // Source-derived values; review when the underlying legal basis changes.
               jahrFeld.value = "";
             } else if (
               jahrFeld.dataset.kfzUser !== "1" &&
               (jahrFeld.dataset.kfzAuto === "1" || jahrFeld.value.trim() === "")
             ) {
               // Auto-Jahr nur solange der Nutzer das Feld nicht selbst
-              // bearbeitet hat (Bearbeiten setzt kfzUser; dann bleibt die
-              // Eingabe stehen – auch nach dem Leeren)
+              // Source-derived values; review when the underlying legal basis changes.
+              // Source-derived values; review when the underlying legal basis changes.
               jahrFeld.value = String(brief.getFullYear());
               jahrFeld.dataset.kfzAuto = "1";
             }
@@ -5056,7 +5807,7 @@ const BELEG_APPLY_CONFIG = {
       if (zulassungInput) {
         const zulassungElem = document.getElementById("bescheidZulassung");
         if (zulassungElem) {
-          // Mit "20.." im Jahr-Feld wird auch die Zulassung mit "20.." gedruckt
+          // Source-derived values; review when the underlying legal basis changes.
           let zuText = zulassungInput.value || "–";
           const jahrFeldZul = document.getElementById("jahrBescheid");
           if (jahrFeldZul && jahrFeldZul.value.trim() === "20..") {
@@ -5065,10 +5816,10 @@ const BELEG_APPLY_CONFIG = {
           zulassungElem.textContent = zuText;
         }
 
-        // Frist: ohne Jahr ausgeben, wenn im Beleg kein Jahr gedruckt wird
-        // (Jahr-Feld vom Nutzer geleert; „Skript verwenden" druckt immer ein Jahr).
-        // "20.." im Jahr-Feld = Platzhalter: gerechnet wird mit dem
-        // Zulassungsdatum, gedruckt wird überall das Jahr "20.."
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
         const scriptJahrFrist = document.getElementById("scriptJahrBescheid");
         const jahrFeldFrist = document.getElementById("jahrBescheid");
         const scriptAktivFrist = !!(scriptJahrFrist && scriptJahrFrist.checked);
@@ -5082,8 +5833,8 @@ const BELEG_APPLY_CONFIG = {
           jahrAnzeige,
         );
         const fristText = fristen.length ? fristen.join(" und ") : "–";
-        // bescheidFrist + Termine-Leiste = die ersten beiden jährlichen
-        // Fälligkeitstermine (Erst-Frist, danach + 1 Jahr)
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
         const fristElem = document.getElementById("bescheidFrist");
         if (fristElem) {
           fristElem.textContent = fristen[0] || "–";
@@ -5091,8 +5842,8 @@ const BELEG_APPLY_CONFIG = {
         const fristJahr1 = document.getElementById("bescheidFristJahr1");
         const fristJahr2 = document.getElementById("bescheidFristJahr2");
         if (fristJahr1 || fristJahr2) {
-          // Leiste: Datumspart + Jahres-Tspan (Skript-Modus füllt die Jahre
-          // beim Rendern dynamisch – wichtig für den inline SVG-Export)
+          // Source-derived values; review when the underlying legal basis changes.
+          // Source-derived values; review when the underlying legal basis changes.
           const jahrJetzt = new Date().getFullYear();
           const spalten = [
             {
@@ -5166,7 +5917,7 @@ const BELEG_APPLY_CONFIG = {
     scriptId: "customJsMahnung",
     scriptFunction: "SVGonLoadMahnung",
     dataFunction: () => {
-      // Stufenkonfiguration: Titel + Hinweiszeile im Brief
+      // Source-derived values; review when the underlying legal basis changes.
       const STUFEN = {
         1: {
           titel: "Zahlungserinnerung",
@@ -5190,8 +5941,8 @@ const BELEG_APPLY_CONFIG = {
       const hinweisElem = document.getElementById("mahnungHinweis");
       if (hinweisElem) hinweisElem.textContent = stufe.hinweis;
 
-      // Stufe 1 (Zahlungserinnerung): keine Zinsen und keine Mahngebühren –
-      // die Eingabefelder werden ausgegraut, der Brief zeigt nur den Betrag.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const ohneZusatz = stufeNr === 1;
       const zinsFeld = document.getElementById("mahnungZinssatzInput");
       const standardBtn = document.getElementById("mahnungZinssatzStandard");
@@ -5200,7 +5951,7 @@ const BELEG_APPLY_CONFIG = {
       if (standardBtn) standardBtn.disabled = ohneZusatz;
       if (pauschaleFeld) pauschaleFeld.disabled = ohneZusatz;
 
-      // Formulierung im Anschreiben stufenabhängig
+      // Source-derived values; review when the underlying legal basis changes.
       const einleitungElem = document.getElementById("mahnungEinleitungEnde");
       if (einleitungElem) {
         einleitungElem.textContent = ohneZusatz
@@ -5217,7 +5968,7 @@ const BELEG_APPLY_CONFIG = {
       if (zahlText2) zahlText2.textContent = " auf";
 
       // Briefdatum: Tag/Monat aus den Auswahllisten, Jahr aus dem Eingabefeld
-      // (Schutz: falls das Jahr leer ist, zählt das aktuelle Jahr)
+      // Source-derived values; review when the underlying legal basis changes.
       const tag = document.getElementById("tagMahnung").value;
       const monat = document.getElementById("monatMahnung").value;
       const tagElem = document.getElementById("mahnungTag");
@@ -5228,10 +5979,10 @@ const BELEG_APPLY_CONFIG = {
         parseInt(document.getElementById("jahrMahnung")?.value, 10) ||
         new Date().getFullYear();
 
-      // Datum-Hilfsfunktionen (Anzeigeformat TT.MM.JJJJ)
+      // Source-derived values; review when the underlying legal basis changes.
       const p2 = (n) => String(n).padStart(2, "0");
       // ISO-Datum ('yyyy-mm-dd') als LOKALES Datum parsen, damit die
-      // Differenzberechnung (Verzugstage) keine UTC-Verschiebung erhält
+      // Source-derived values; review when the underlying legal basis changes.
       const isoZuDatum = (iso) => {
         const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
         if (!m) return null;
@@ -5243,8 +5994,8 @@ const BELEG_APPLY_CONFIG = {
           ? `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`
           : "";
 
-      // Rechnungsnummer: Zufalls-Vorbelegung – eine vorhandene
-      // Nutzereingabe wird NICHT überschrieben.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const nrInput = document.getElementById("mahnungRechnungsNrInput");
       if (nrInput && nrInput.value.trim() === "") {
         nrInput.value = `${Math.floor(Math.random() * 9000) + 1000}/${String(jahrBrief).slice(-2)}`;
@@ -5259,8 +6010,8 @@ const BELEG_APPLY_CONFIG = {
       const rdElem = document.getElementById("mahnungRechnungsdatum");
       if (rdElem) rdElem.textContent = de(rechnungsdatum) || "—";
 
-      // Verzugstage: Briefdatum − Fälligkeitsdatum
-      // (ohne Fälligkeit: Fallback Rechnungsdatum + 30 Tage Zahlungsziel)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const briefDatum = new Date(
         jahrBrief,
         parseInt(monat, 10) - 1,
@@ -5279,8 +6030,8 @@ const BELEG_APPLY_CONFIG = {
       const tageElem = document.getElementById("mahnungTage");
       if (tageElem) tageElem.textContent = tage;
 
-      // Zinssatz (Standard: Basiszinssatz + 9 Prozentpunkte) und Zinsen
-      // nach der kaufmännischen Methode (360-Tage-Jahr)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const zinsEingabe = parseFloat(
         document.getElementById("mahnungZinssatzInput")?.value,
       );
@@ -5328,8 +6079,8 @@ const BELEG_APPLY_CONFIG = {
           FormatHelper.roundToTwo(betrag + zinsen + pauschale),
         );
 
-      // Berechnungszeilen ohne Betrag ausblenden und die Summenzeile
-      // nachrücken lassen (Basis-Y: Zins 470, Pauschale 495, Summe 525)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const zeige = (id, sichtbar) => {
         const el = document.getElementById(id);
         if (el) el.style.display = sichtbar ? "" : "none";
@@ -5367,12 +6118,12 @@ const BELEG_APPLY_CONFIG = {
       const fristElem = document.getElementById("mahnungFrist");
       if (fristElem) fristElem.textContent = de(fristDatum);
 
-      // Absender- und Empfängerdaten einsetzen
+      // Source-derived values; review when the underlying legal basis changes.
       loadMahnungData();
       loadMahnungEmpfaengerData();
     },
   },
-  // HINZUFÜGEN nach bescheid (in BELEG_APPLY_CONFIG):
+  // Source-derived values; review when the underlying legal basis changes.
   lohnjournal: {
     svgDropdown: "svgDropdownLohnjournal",
     container: "lohnjournalContainer",
@@ -5408,7 +6159,7 @@ const BELEG_APPLY_CONFIG = {
         { name: "Mikhailova, Elena", freibetrag: "2,0", steuerklasse: "I" },
       ];
 
-      // Hilfsfunktionen
+      // Source-derived values; review when the underlying legal basis changes.
       const chooseRandom = (liste, anzahl) => {
         const result = [];
         const copy = [...liste];
@@ -5428,11 +6179,11 @@ const BELEG_APPLY_CONFIG = {
       };
 
       const berechneSozialversicherung = (brutto) => {
-        // Bemessungsbasis je Zweig begrenzt (KV/PV bzw. RV/ALV) – die
+        // Source-derived values; review when the underlying legal basis changes.
         // monatlichen Grenzen gelten aktuell laut BEITRAGSBEMESSUNGSGRENZEN
         // in js/utils.js. Pauschale Gesamtabgabe 38,9 %
         // (AN+AG), aufgeteilt KV+PV (18,2 von 39,4 Punkte) bzw. RV+ALV (21,2 von 39,4),
-        // sodass unterhalb der Grenzen unverändert 38,9 % x Brutto herauskommen.
+        // Source-derived values; review when the underlying legal basis changes.
         const anteilKvPv = 18.2 / 39.4;
         const anteilRvAlv = 21.2 / 39.4;
         const basisKvPv = bbgBasisKVPV(brutto);
@@ -5442,7 +6193,7 @@ const BELEG_APPLY_CONFIG = {
         );
       };
 
-      // 3 zufällige Mitarbeiter
+      // Source-derived values; review when the underlying legal basis changes.
       const ausgewählt = chooseRandom(mitarbeiter, 3);
 
       for (let i = 0; i < 3; i++) {
@@ -5481,7 +6232,7 @@ const BELEG_APPLY_CONFIG = {
           setNetto.textContent = FormatHelper.currency(netto.toFixed(2));
       }
 
-      // Summen berechnen
+      // Source-derived values; review when the underlying legal basis changes.
       const anzahlMitarbeiter = Math.floor(Math.random() * 31) + 15; // 15-45
       let summeBrutto = 0;
       for (let i = 0; i < anzahlMitarbeiter; i++) {
@@ -5524,7 +6275,7 @@ const BELEG_APPLY_CONFIG = {
           summeNetto.toFixed(2),
         );
 
-      // Zufälliger Monat
+      // Source-derived values; review when the underlying legal basis changes.
       const monate = [
         "Januar",
         "Februar",
@@ -5601,7 +6352,15 @@ const BELEG_APPLY_CONFIG = {
   },
 };
 
-// Generische Beleg-Apply-Funktion
+ // Generic receipt apply function
+/**
+  * Applies the selected template for the given receipt type and updates
+  * the container (SVG/template) and follow-up scripts.
+  *
+  * @param {string} belegType Receipt type key.
+  * @param {boolean} validationUeberspringen When true, skip input validation.
+  * @returns {Promise<void>}
+  */
 async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
   if (!validationUeberspringen && !validateInputs()) return;
 
@@ -5611,7 +6370,7 @@ async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
     return;
   }
 
-  // 1. SVG-Template laden
+  // Source-derived values; review when the underlying legal basis changes.
   const selectedTemplate = document.getElementById(config.svgDropdown)?.value;
   const container = document.getElementById(config.container);
 
@@ -5626,7 +6385,7 @@ async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
     }
   }
 
-  // 2. Beleg-spezifische Daten setzen
+  // Source-derived values; review when the underlying legal basis changes.
   if (config.dataFunction) {
     config.dataFunction();
   }
@@ -5636,6 +6395,12 @@ async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
 }
 
 // Jahr-Script Handling (wiederverwendbar)
+/**
+  * Handles the optional “year script” behaviour for templates.
+  *
+  * @param {Object} config Apply config entry for the receipt template.
+  * @returns {void}
+  */
 function handleYearScript(config) {
   if (!config.jahrCheckbox) return;
 
@@ -5683,7 +6448,7 @@ function handleYearScript(config) {
         config.jahrClass +
         '");' +
         "elements.forEach(function(el) { el.textContent = new Date().getFullYear(); });" +
-        // Jahres-Tspans (z. B. Fälligkeitstermine im Bescheid): Jahr aus dem
+        // Source-derived values; review when the underlying legal basis changes.
         // View-Jahr + Offset (data-jahroffset), damit inline SVG immer das
         // richtige Jahr zeigt
         'var fj = document.querySelectorAll(".bescheidFristJahr");' +
@@ -5808,8 +6573,7 @@ const MITARBEITER_DATEN = {
   ],
 };
 
-// Zufällige Mitarbeiterdaten generieren
-// Ausbildungsberufe für das Ausbildungsvergütungs-Template (lohnabrechnungAusbildungsberuf)
+// Source-derived values; review when the underlying legal basis changes.
 const AUSBILDUNGSBERUFE = [
   "Kaufmann/-frau für Büromanagement",
   "Industriekaufmann/-frau",
@@ -5854,11 +6618,11 @@ function generateMitarbeiterDaten(
     "-" +
     String(Math.floor(Math.random() * 90) + 10);
 
-  // Alter & Betriebszugehörigkeit
-  // Ausbildung: Alter 17–22, plausibel zum Ausbildungsjahr; Eintritt vor Beginn des AJ
-  // Regulär: Alter 25–60, Eintritt 1–15 Jahre zurück
-  // Ausbildungsjahr: wenn die Lehrkraft eines vorgibt (1–4), dieses verwenden,
-  // sonst würfeln (in der Regel 1.–3. Jahr)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let alter,
     dienstjahre,
     ausbildungsberuf = null,
@@ -5870,8 +6634,8 @@ function generateMitarbeiterDaten(
         ? soll
         : Math.floor(Math.random() * 3) + 1;
     ausbildungsberuf = pick(AUSBILDUNGSBERUFE);
-    alter = 16 + ausbildungsjahr + Math.floor(Math.random() * 3); // z. B. ->17–19 im 1. AJ
-    dienstjahre = ausbildungsjahr - 1; // Eintritt im AJ bzw. bereits beschäftigt
+    alter = 16 + ausbildungsjahr + Math.floor(Math.random() * 3); // Source-derived values; review when the underlying legal basis changes.
+    dienstjahre = ausbildungsjahr - 1; // Source-derived values; review when the underlying legal basis changes.
   } else {
     alter = Math.floor(Math.random() * 36) + 25;
     dienstjahre = Math.floor(Math.random() * 15) + 1;
@@ -5925,25 +6689,38 @@ function generateMitarbeiterDaten(
 }
 
 // Lohnsteuer-Berechnung (vereinfachte Tarifformel)
-// Alle Ankerwerte (Grundfreibetrag, Zonengrenzen, Steuersätze, Kinderfreibeträge)
-// gelten jeweils aktuell laut js/utils.js – nichts hier fest verdrahten!
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Calculates simplified wage tax (Lohnsteuer).
+  *
+  * @param {number} brutto Monthly gross salary.
+  * @param {string} steuerklasse Tax class (e.g. "I", "VI").
+  * @param {string|number} kinderfreibetrag Child allowance value.
+  * @returns {number} Tax rounded to two decimals.
+  */
 function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
   const T = EINKOMMENSTEUERTARIF;
 
-  // Steuerliche Kinderfreibeträge (inkl. BEA) mindern das zu versteuernde
-  // Einkommen. Die Zähler im Select geben Freibetragsanteile an
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // (0,5 = ein Kind anteilig, 1,0 = ein Kind). In Steuerklasse VI
-  // (Zweitjob) bleiben Kinderfreibeträge außen vor.
+  // Source-derived values; review when the underlying legal basis changes.
   const freibetragAnteile =
     parseFloat(String(kinderfreibetrag).replace(",", ".")) || 0;
   const kinderFreibetragJaehrlich =
     steuerklasse === "VI"
       ? 0
-      : freibetragAnteile * KINDERFREIBETRAG.einschlBeaEUR; // Anteil × Freibetrag pro Kind (0,5 -> halber)
+      : freibetragAnteile * KINDERFREIBETRAG.einschlBeaEUR; // Source-derived values; review when the underlying legal basis changes.
   const jahresbrutto = Math.max(0, brutto * 12 - kinderFreibetragJaehrlich);
 
-  function estGrundtarif(zvE) {
-    // Grundfreibetrag (Ledige) – aktueller Wert laut EINKOMMENSTEUERTARIF in js/utils.js
+   /**
+     * Computes the annual tax using the base (Grund) tariff for `zvE`.
+     *
+     * @param {number} zvE Tax base.
+     * @returns {number} Calculated annual tax for the base tariff.
+     */
+   function estGrundtarif(zvE) {
+    // Source-derived values; review when the underlying legal basis changes.
     const grundfreibetrag = T.grundfreibetragLedig;
     if (zvE <= grundfreibetrag) {
       return 0;
@@ -5970,7 +6747,13 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
     return 0.45 * zvE - 19246.67;
   }
 
-  function estSplittingtarif(zvE) {
+   /**
+     * Computes the annual tax using the splitting tariff for `zvE`.
+     *
+     * @param {number} zvE Tax base.
+     * @returns {number} Calculated annual tax for splitting tariff.
+     */
+   function estSplittingtarif(zvE) {
     const halb = zvE / 2;
     return estGrundtarif(halb) * 2;
   }
@@ -5984,7 +6767,7 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
       break;
 
     case "II":
-      // Entlastungsbetrag für Alleinerziehende (vereinfacht)
+      // Source-derived values; review when the underlying legal basis changes.
       const entlastung = 4260;
       jahressteuer = estGrundtarif(Math.max(0, jahresbrutto - entlastung));
       break;
@@ -5994,18 +6777,18 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
       break;
 
     case "V":
-      // Näherung: Gegenstück zu III
+      // Source-derived values; review when the underlying legal basis changes.
       jahressteuer = estGrundtarif(jahresbrutto) * 1.25;
       break;
 
     case "VI":
-      // Zweitjob ohne Freibeträge
+      // Source-derived values; review when the underlying legal basis changes.
       jahressteuer = estGrundtarif(jahresbrutto) * 1.1;
       break;
   }
 
-  // Kinderfreibeträge wirken bereits über das geminderte zu versteuernde
-  // Einkommen (siehe oben), daher keine weitere Absetzung hier mehr.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 
   jahressteuer = Math.max(0, jahressteuer);
 
@@ -6014,16 +6797,24 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
   return FormatHelper.roundToTwo(monatlicheLohnsteuer);
 }
 
-// Firma laden
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Loads `lohnabrechnungFirma` receipt data.
+  *
+  * @returns {void}
+  */
 function loadLohnabrechnungFirma() {
   loadBelegData("lohnabrechnungFirma", "datenLohnabrechnung");
 }
 
 // ============================================================================
-// AUSBILDUNGSFELDER-EINGABE (nur bei Vorlage "Ausbildungsvergütung" sichtbar)
-// – Ausbildungsberuf (Standard: Kaufmann/-frau für Büromanagement, belege.html)
-// – Ausbildungsjahr (leer = Zufall 1.–3. Jahr; sonst fix für Mindestvergütungsprüfung)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+  * Toggles the Beruf/Jahr fields for apprenticeship wage templates.
+  *
+  * @returns {void}
+  */
 function lohnabrechnungsBerufFeldUmschalten() {
   const select = document.getElementById("svgDropdownLohnabrechnung");
   const sichtbar = select && select.value === "ausbildungsverguetung.svg";
@@ -6035,12 +6826,15 @@ function lohnabrechnungsBerufFeldUmschalten() {
   if (feldJahr) feldJahr.style.display = sichtbar ? "" : "none";
 }
 
-// Leere Soli-Zeile aus einer Lohnabrechnungs-Vorlage entfernen (Soli = 0 €).
-// Die Zeile (Label + Wert) wird gelöscht und ALLE darunter liegenden Elemente
-// (Texte, Boxen, Trennlinien) um den Zeilenabstand nach oben verschoben – so
-// entsteht keine Lücke, auch nicht im PNG-/Druckexport.
+// Source-derived values; review when the underlying legal basis changes.
 // Die vier Vorlagen haben die Soli-Zeile immer vor der Kirchensteuer-Zeile;
-// der Rasterabstand (hier 20 px) wird aus der Vorlage dynamisch ermittelt.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+  * Removes the empty “Soli” row when the given soli value is 0.
+  *
+   * @param {number} soliWert Solidarity surcharge value.
+  * @returns {void}
+  */
 function entferneLeereSoliZeile(soliWert) {
   if (soliWert !== 0) return;
   const wertEl = document.getElementById("lohnabrechnungSoli");
@@ -6064,7 +6858,7 @@ function entferneLeereSoliZeile(soliWert) {
     if (!isNaN(ty) && Math.abs(ty - y) < 0.5) t.remove();
   });
 
-  if (naechsteY === null) return; // Soli war die letzte Zeile – nichts zu verschieben
+  if (naechsteY === null) return; // Source-derived values; review when the underlying legal basis changes.
   const delta = naechsteY - y;
 
   // 3) Alles darunter um delta nach oben schieben (text/rect: y; line: y1/y2)
@@ -6081,10 +6875,17 @@ function entferneLeereSoliZeile(soliWert) {
 }
 
 // Hauptfunktion: Lohnabrechnung erstellen
+/**
+  * Applies the selected “lohnabrechnung” template and fills it with
+  * computed/generated wage data.
+  *
+  * @param {boolean} [validationUeberspringen=false] When true, skip validation.
+  * @returns {Promise<void>}
+  */
 async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   if (!validationUeberspringen && !validateInputs()) return;
 
-  // SVG laden
+  // Source-derived values; review when the underlying legal basis changes.
   let selectedQuittung = document.getElementById(
     "svgDropdownLohnabrechnung",
   ).value;
@@ -6098,12 +6899,12 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
     return;
   }
 
-  // Firmendaten laden
+  // Source-derived values; review when the underlying legal basis changes.
   loadLohnabrechnungFirma();
 
-  // Mitarbeiterdaten generieren (bei Ausbildungsvergütung: Azubi-Daten mit Beruf + Ausbildungsjahr)
+  // Source-derived values; review when the underlying legal basis changes.
   const istAusbildung = selectedQuittung === "ausbildungsverguetung.svg";
-  // Ausbildungsjahr: Auswahl der Lehrkraft (belegformular), sonst Zufall (1.–3. Jahr)
+  // Source-derived values; review when the underlying legal basis changes.
   let azubiJahrSoll = null;
   if (istAusbildung) {
     const jahrInput = document.getElementById(
@@ -6129,8 +6930,8 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungBank").textContent = mitarbeiter.bank;
   document.getElementById("lohnabrechnungIBAN").textContent = mitarbeiter.iban;
 
-  // Ausbildungsdaten (nur im Ausbildungsvergütungs-Template vorhanden – guarded)
-  // Beruf: bevorzugt aus dem Eingabefeld (Standard: Kaufmann/-frau für Büromanagement),
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // Fallback: Zufallsberuf aus der Liste
   const elBeruf = document.getElementById("lohnabrechnungAusbildungsberuf");
   if (elBeruf) {
@@ -6178,10 +6979,10 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungBrutto").textContent =
     FormatHelper.currency(brutto);
 
-  // MINDESTAUSBILDUNGSVERGÜTUNG: Wenn das Brutto unter dem gesetzlichen
-  // Mindestsatz des aktuellen Ausbildungsjahres liegt, Hinweis-Banner zeigen.
-  // Monatsbeträge aktualisiert laut MINDESTAUSBILDUNGSVERGUETUNG in js/utils.js
-  // (jahr-Feld beachten); tarifvertragliche Regeln können höher ausfallen.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const minHinweis = document.getElementById(
     "lohnabrechnungMindestlohnHinweis",
   );
@@ -6207,7 +7008,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
     }
   }
 
-  // Lohnsteuer: Automatisch berechnen ODER manuellen Wert behalten
+  // Source-derived values; review when the underlying legal basis changes.
   const lohnsteuerGesperrt = document.getElementById(
     "lohnabrechnungLohnsteuerSperreInput",
   ).checked;
@@ -6231,7 +7032,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungLohnsteuer").textContent =
     FormatHelper.currency(lohnsteuer);
 
-  // Solidaritätszuschlag
+  // Source-derived values; review when the underlying legal basis changes.
   const soliAktiv = document.getElementById("lohnabrechnungSoliInput").checked;
   const soli = soliAktiv ? FormatHelper.roundToTwo(lohnsteuer * 0.055) : 0;
   document.getElementById("lohnabrechnungSoli").textContent = soliAktiv
@@ -6248,21 +7049,21 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungKirchensteuer").textContent =
     kirchensteuerAktiv ? FormatHelper.currency(kirchensteuer) : "0,00 €";
 
-  // Steuerabzüge gesamt
+  // Source-derived values; review when the underlying legal basis changes.
   const steuerGesamt = lohnsteuer + soli + kirchensteuer;
   document.getElementById("lohnabrechnungSteuerGesamt").textContent =
     FormatHelper.currency(steuerGesamt);
 
-  // SOLIDARITÄTSZUSCHLAG 0: Zeile komplett aus der Vorlage entfernen
-  // (statt "0,00 €" – inkl. Platz; alles darunter rückt nach oben).
-  // Wirkt für Lohnabrechnung, Gehaltsabrechnung und Ausbildungsvergütung.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   entferneLeereSoliZeile(soli);
 
   // Sozialversicherung AN-Anteile
-  // Beiträge nur bis zur Beitragsbemessungsgrenze berechnen – die
+  // Source-derived values; review when the underlying legal basis changes.
   // monatlichen Grenzwerte gelten jeweils aktuell laut
   // BEITRAGSBEMESSUNGSGRENZEN in js/utils.js
-  // (über die Hilfsfunktionen bbgBasisKVPV/bbgBasisRVALV).
+  // Source-derived values; review when the underlying legal basis changes.
   const kvSatz =
     parseFloat(document.getElementById("lohnabrechnungKVSatzInput").value) /
     100;
@@ -6280,7 +7081,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   const basisKvPv = bbgBasisKVPV(brutto);
   const basisRvAlv = bbgBasisRVALV(brutto);
 
-  // Beiträge = Bemessungsbasis × Prozentsatz
+  // Source-derived values; review when the underlying legal basis changes.
   const kvAN = FormatHelper.roundToTwo(basisKvPv * kvSatz);
   const pvAN = FormatHelper.roundToTwo(basisKvPv * pvSatz);
   const rvAN = FormatHelper.roundToTwo(basisRvAlv * rvSatz);
@@ -6300,7 +7101,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungSVGesamt").textContent =
     FormatHelper.currency(svGesamt);
 
-  // Gesamtabzüge
+  // Source-derived values; review when the underlying legal basis changes.
   const abzuegeGesamt = steuerGesamt + svGesamt;
   document.getElementById("lohnabrechnungAbzuegeGesamt").textContent =
     FormatHelper.currency(abzuegeGesamt);

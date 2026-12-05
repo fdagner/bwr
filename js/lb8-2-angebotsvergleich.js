@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -5,7 +10,7 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGfListeEinkauf = [];
 
 // ============================================================================
-// INLINE-STYLE-KONSTANTEN (für HTML-Export – kein externes CSS nötig)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const S = {
   kartenGrid:
@@ -70,7 +75,7 @@ const S = {
 };
 
 // ============================================================================
-// YAML-LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -84,8 +89,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// WERKSTOFF-BEZEICHNUNGEN
+// Material names
 // ============================================================================
+/**
+ * Implements fillBezeichnungsfelderEinkauf.
+ *
+ * @param {any} unternehmensName
+ * @returns {unknown}
+ */
 function fillBezeichnungsfelderEinkauf(unternehmensName) {
   if (!unternehmensName || !yamlData?.length) return;
   const eintrag = yamlData.find(
@@ -100,7 +111,7 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
       const el = document.getElementById(`bezeichnung${konto}_${i}`);
       if (!el) return;
       const eintragW = liste[i];
-      // neue Struktur: { name, stammlieferant } – alte Struktur: reiner String
+      // Source-derived values; review when the underlying legal basis changes.
       el.value =
         typeof eintragW === "object" && eintragW !== null
           ? (eintragW.name ?? "")
@@ -109,6 +120,12 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
   });
 }
 
+/**
+ * Implements getBezeichnungFuerKonto.
+ *
+ * @param {any} kuerzel
+ * @returns {unknown}
+ */
 function getBezeichnungFuerKonto(kuerzel) {
   const kandidaten = [0, 1, 2]
     .map(
@@ -154,6 +171,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
+/**
+ * Implements aktualisierAvWerkstoffName.
+ *
+ * @returns {unknown}
+ */
 function aktualisierAvWerkstoffName() {
   const avWerkstoffTyp = document.getElementById("avWerkstoffTyp");
   const avWerkstoffName = document.getElementById("avWerkstoffName");
@@ -163,16 +185,35 @@ function aktualisierAvWerkstoffName() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements rndInt.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function rndInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
+/**
+ * Implements rndOf.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function rndOf(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/**
+ * Implements bzk_anzeige.
+ *
+ * @param {any} bzk
+ * @returns {unknown}
+ */
 function bzk_anzeige(bzk) {
   return bzk > 0 ? formatCurrency(bzk) : "frei Haus";
 }
@@ -203,10 +244,21 @@ const AV_INPUT_RULES = {
   avBzkB: { label: "Bezugskosten B", min: 0, max: 500, integer: false },
 };
 
+/**
+ * Implements enthaeltUnsicherenInhalt.
+ *
+ * @param {any} str
+ * @returns {unknown}
+ */
 function enthaeltUnsicherenInhalt(str) {
   return /[<>"'`;&|{}()\[\]\\\/]/.test(str);
 }
 
+/**
+ * Implements validiereAlleInputs.
+ *
+ * @returns {unknown}
+ */
 function validiereAlleInputs() {
   const errors = [];
   for (const [id, rule] of Object.entries(AV_INPUT_RULES)) {
@@ -245,6 +297,12 @@ function validiereAlleInputs() {
   return { valid: errors.length === 0, errors };
 }
 
+/**
+ * Implements zeigeValidierungsFehler.
+ *
+ * @param {any} errors
+ * @returns {unknown}
+ */
 function zeigeValidierungsFehler(errors) {
   document.getElementById("av-validierungs-banner")?.remove();
   if (errors.length === 0) return;
@@ -268,8 +326,13 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
-// ÄHNLICHE ZUFALLSPREISE GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements genAehnlicheEinzelpreise.
+ *
+ * @returns {unknown}
+ */
 function genAehnlicheEinzelpreise() {
   const pool = [
     5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 75, 80, 90,
@@ -290,6 +353,11 @@ function genAehnlicheEinzelpreise() {
 // ============================================================================
 // ZUFALLSWERTE IN FELDER SCHREIBEN
 // ============================================================================
+/**
+ * Implements befuelleZufallswerte.
+ *
+ * @returns {unknown}
+ */
 function befuelleZufallswerte() {
   const menge = rndOf([100, 200, 250, 500, 600, 800, 1000, 2000]);
   const ep = genAehnlicheEinzelpreise();
@@ -312,14 +380,10 @@ function befuelleZufallswerte() {
 // ============================================================================
 // KONTENPLAN
 // ============================================================================
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Im Generator wird nur die Kontonummer angegeben – Abkürzung und Label
-// liefert kontoLabel()/getKonto(). Bei Änderungen nur KONTENPLAN (utils.js)
-// anpassen. AWR/AWF/AWH/AWB als Schlüssel = Werkstoffe-Schema der Nutzer-YAML
-// und bleibt davon unberührt.
+// Source-derived values; review when the underlying legal basis changes.
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const VORST = kontoLabel("2600"); // Vorsteuer
-const VORST_ABK = kontoLabel("2600", true); // nur 'VORST' (für Aufgaben ohne Kontonummern)
+const VORST_ABK = kontoLabel("2600", true); // Source-derived values; review when the underlying legal basis changes.
 
 const kuerzelZuKonto = {
   AWR: kontoLabel("6000"),
@@ -340,6 +404,13 @@ const kuerzelZuWerkstoff = {
   AWB: "Betriebsstoffe",
 };
 
+/**
+ * Implements formatKonto.
+ *
+ * @param {any} kontoStr
+ * @param {any} ohneNummern
+ * @returns {unknown}
+ */
 function formatKonto(kontoStr, ohneNummern) {
   return ohneNummern ? kontoStr.replace(/^\d+\s+/, "") : kontoStr;
 }
@@ -347,10 +418,21 @@ function formatKonto(kontoStr, ohneNummern) {
 // ============================================================================
 // DROPDOWNS
 // ============================================================================
+/**
+ * Implements istWerkstoffBranche.
+ *
+ * @param {any} b
+ * @returns {unknown}
+ */
 function istWerkstoffBranche(b) {
   return (b || "").toLowerCase().includes("werkstoff");
 }
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
   const sorted = [...yamlData].sort((a, b) => {
@@ -413,18 +495,24 @@ function fillCompanyDropdowns() {
 // BELEG-URL
 // ============================================================================
 
+/**
+ * Implements erzeugeURLFuerAngebotsvergleich.
+ *
+ * @param {any} d
+ * @returns {unknown}
+ */
 function erzeugeURLFuerAngebotsvergleich(d) {
   const p = new URLSearchParams();
   const now = new Date();
   p.set("beleg", "rechnung");
-  // Menge und Einheit aus dem jeweiligen Angebot übernehmen; als Einzelpreis den
-  // Preis je Einheit übergeben (die Rechnung rechnet: Menge × Einzelpreis = GEsamtpreis)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const menge =
     d.menge !== undefined && !isNaN(d.menge) ? String(d.menge) : "1";
   const einheit = (d.einheit || "Stk.").trim();
   if (d.einzelpreis) {
-    // Plain number übergeben (parseFloat im Beleg erwartet "105.5"),
-    // parseNumericValue würde den Punkt als Tausendertrenner entfernen!
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     p.set("einzelpreis1", String(d.einzelpreis));
   } else if (d.listeneinkaufspreis) {
     p.set("einzelpreis1", parseNumericValue(d.listeneinkaufspreis));
@@ -450,13 +538,25 @@ function erzeugeURLFuerAngebotsvergleich(d) {
   return `belege.html?${p.toString()}`;
 }
 
-// Registrierung der Angebots-Mail-Belege: URL erst beim Klick erzeugen, damit
-// die aktuellen Dropdown-Auswahlwerte zuverlässig übernommen werden
+// Source-derived values; review when the underlying legal basis changes.
 let avMailRegistrierung = [];
+/**
+ * Implements avMailQuelleAnlegen.
+ *
+ * @param {any} buchstabe
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function avMailQuelleAnlegen(buchstabe, daten) {
   avMailRegistrierung.push({ buchstabe: buchstabe, daten: daten });
   return avMailRegistrierung.length - 1;
 }
+/**
+ * Implements avMailUrlErzeugen.
+ *
+ * @param {any} quelleIdx
+ * @returns {unknown}
+ */
 function avMailUrlErzeugen(quelleIdx) {
   const eintrag = avMailRegistrierung[quelleIdx] || {};
   return erzeugeMailURLAngebotsvergleich(
@@ -466,10 +566,14 @@ function avMailUrlErzeugen(quelleIdx) {
 }
 window.avMailUrlErzeugen = avMailUrlErzeugen;
 
-// Mail-URL für ein einzelnes Angebot (A oder B) im Angebotsvergleich:
-// der Lieferer versendet das Angebot per E-Mail an den Käufer. Der Lieferer
-// wird ZUM KLICK-ZEITPUNKT aus dem Dropdown gelesen (zuverlässig bei
-// nachträglichen Änderungen).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements erzeugeMailURLAngebotsvergleich.
+ *
+ * @param {any} d
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function erzeugeMailURLAngebotsvergleich(d, buchstabe) {
   const p = new URLSearchParams();
   const ks = document.getElementById("einkaufKaeufer");
@@ -486,7 +590,13 @@ function erzeugeMailURLAngebotsvergleich(d, buchstabe) {
   return `belege.html?${p.toString()}`;
 }
 
-// Mailtext für ein Angebot (Angebotsvergleich) – vom Lieferer an den Käufer
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements erzeugeAngebotsvergleichMailText.
+ *
+ * @param {any} d
+ * @returns {unknown}
+ */
 function erzeugeAngebotsvergleichMailText(d) {
   const ep = formatCurrency(d.einzelpreis);
   const menge = d.menge;
@@ -512,6 +622,15 @@ function erzeugeAngebotsvergleichMailText(d) {
 // ============================================================================
 // KALKULATION
 // ============================================================================
+/**
+ * Implements berechneKalkulation.
+ *
+ * @param {any} listenpreis
+ * @param {any} rabatt
+ * @param {any} skonto
+ * @param {any} bezugskosten
+ * @returns {unknown}
+ */
 function berechneKalkulation(listenpreis, rabatt, skonto, bezugskosten) {
   const lep = roundToTwoDecimals(listenpreis);
   const rabattBetrag = roundToTwoDecimals((lep * rabatt) / 100);
@@ -539,11 +658,22 @@ function berechneKalkulation(listenpreis, rabatt, skonto, bezugskosten) {
 // ============================================================================
 // NM-FAKTOREN
 // ============================================================================
+/**
+ * Implements sterne.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function sterne(n) {
   const f = Math.max(0, Math.min(5, n));
   return `<span style="${S.sternGold}">${"★".repeat(f)}</span><span style="${S.sternGrau}">${"☆".repeat(5 - f)}</span>`;
 }
 
+/**
+ * Implements nmRand.
+ *
+ * @returns {unknown}
+ */
 function nmRand() {
   const q = rndInt(2, 5);
   const qt = [
@@ -566,6 +696,13 @@ function nmRand() {
   };
 }
 
+/**
+ * Implements renderNmParameterTabelle.
+ *
+ * @param {any} nm
+ * @param {any} einheit
+ * @returns {unknown}
+ */
 function renderNmParameterTabelle(nm, einheit) {
   const item = (l, w) =>
     `<div style="${S.nmItem}"><span style="${S.nmLabel}">${l}</span><span style="${S.nmWert}">${w}</span></div>`;
@@ -632,23 +769,60 @@ function renderBuchungssatzBlock(
 // ============================================================================
 // KALKULATIONS-ZEILEN HELPER
 // ============================================================================
+/**
+ * Implements kalkZeileNormal.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @returns {unknown}
+ */
 function kalkZeileNormal(label, wert) {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td></tr>`;
 }
-// Zeilen mit Prozent-Layout (wie Einkaufskalkulation): Betrag + zwei Prozent-Spalten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements kalkZeileNormalPct.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @param {any} pct1
+ * @param {any} pct2
+ * @returns {unknown}
+ */
 function kalkZeileNormalPct(label, wert, pct1 = "", pct2 = "") {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td><td style="${S.kalkPctTd}">${pct1}</td><td style="${S.kalkPctTd}">${pct2}</td></tr>`;
 }
+/**
+ * Implements kalkZeileErgebnis.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @returns {unknown}
+ */
 function kalkZeileErgebnis(label, wert) {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td></tr>`;
 }
+/**
+ * Implements kalkZeileErgebnisPct.
+ *
+ * @param {any} label
+ * @param {any} wert
+ * @param {any} pct1
+ * @param {any} pct2
+ * @returns {unknown}
+ */
 function kalkZeileErgebnisPct(label, wert, pct1 = "", pct2 = "") {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td><td style="${S.kalkPctResultTd}">${pct1}</td><td style="${S.kalkPctResultTd}">${pct2}</td></tr>`;
 }
 
 // ============================================================================
-// HAUPT-FUNKTION: ANGEBOTSVERGLEICH
+// Main function: offer comparison
 // ============================================================================
+/**
+ * Implements zeigeZufaelligenSatz.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenSatz() {
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
@@ -681,6 +855,13 @@ function zeigeZufaelligenSatz() {
     document.getElementById("avEinheit")?.value || "Stk."
   ).trim();
 
+  /**
+   * Implements leseInput.
+   *
+   * @param {any} id
+   * @param {any} def
+   * @returns {unknown}
+   */
   function leseInput(id, def) {
     const el = document.getElementById(id);
     if (!el || el.value === "") return def;
@@ -738,7 +919,7 @@ function zeigeZufaelligenSatz() {
   };
   const belegDaten = istAGuenstig ? belegDatenA : belegDatenB;
   const belegUrl = erzeugeURLFuerAngebotsvergleich(belegDaten);
-  // Mail-Belege: URL erst beim Klick erzeugen (Dropdown-Werte zuverlässig)
+  // Source-derived values; review when the underlying legal basis changes.
   const mailQuelleA = avMailQuelleAnlegen("A", belegDatenA);
   const mailQuelleB = avMailQuelleAnlegen("B", belegDatenB);
 
@@ -753,7 +934,7 @@ function zeigeZufaelligenSatz() {
   else
     nmHinweis = `Bei ähnlichen nichtmonetären Faktoren spricht der günstigere Preis klar für ${guenstigerName}.`;
 
-  // ── AUFGABE ──────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const karteA_aufgabe = `
 <div style="${S.aKarte}">
   <div style="${S.aKarteTitel}">Angebot A </div>
@@ -808,7 +989,7 @@ function zeigeZufaelligenSatz() {
     </button>
   </div>`;
 
-  // ── LÖSUNG ───────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const karteA_loesung = `
 <div style="${S.lKarte}">
   <div style="${S.lKarteTitel}">
@@ -912,8 +1093,13 @@ ${buchungssatzNichtGewaehlt_html}`;
 }
 
 // ============================================================================
-// AUTO-SELECT MEIN UNTERNEHMEN
+// Auto-select my company
 // ============================================================================
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -932,6 +1118,11 @@ function autoSelectMyCompany() {
 // ============================================================================
 // KI-PROMPT
 // ============================================================================
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   const al =
     letzteGenerierteGfListeEinkauf.length === 0
@@ -1012,6 +1203,11 @@ Gib die fertige Lösung erst, wenn der Schüler selbst darauf gekommen ist.
 Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Zeichen (z. B. 12.000,00 €).
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1032,6 +1228,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1050,7 +1251,7 @@ function toggleKiPromptVorschau() {
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", function () {
-  // "Neue Zufallswerte"-Button direkt vor "Aufgabe erstellen" einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',
   );

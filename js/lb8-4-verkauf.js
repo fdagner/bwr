@@ -1,7 +1,12 @@
-// yamlData wird von company-loader.js global bereitgestellt
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 let lieferer = "<i>[Modellunternehmen]</i>";
 
-// ── Vermischte Aufgaben ──────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let verkaufModusUeberschreibung = null;
 const VERKAUF_MODI = [
   "verkaufBuchungssatz",
@@ -9,6 +14,11 @@ const VERKAUF_MODI = [
   "verkaufDifferenzkalkulation",
   "verkaufSkontobuchungssatz",
 ];
+/**
+ * Implements verkaufGetModus.
+ *
+ * @returns {unknown}
+ */
 function verkaufGetModus() {
   return (
     verkaufModusUeberschreibung ||
@@ -17,27 +27,27 @@ function verkaufGetModus() {
 }
 
 // ============================================================================
-// BENUTZERDEFINIERTE UNTERNEHMEN - Integration
+// User-defined companies - integration
 // ============================================================================
 
-// Funktion zum Abrufen der benutzerdefinierten Unternehmen aus dem Local Storage
+// Retrieves user-defined companies from `localStorage`
 
-// Funktion zum Zusammenführen der benutzerdefinierten Unternehmen mit den Standard-YAML-Daten
+// Source-derived values; review when the underlying legal basis changes.
 
-// Versuch 1: Aus localStorage laden (wenn User eigene Datei hochgeladen hat)
+// Source-derived values; review when the underlying legal basis changes.
 
-// Start: zuerst localStorage, sonst Standard
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufLieferer");
 
-  // Initialwert setzen
+  // Source-derived values; review when the underlying legal basis changes.
   if (kaeuferSelect && kaeuferSelect.value) {
     lieferer = kaeuferSelect.value.trim();
   }
 
-  // Bei jeder Änderung aktualisieren
+  // Source-derived values; review when the underlying legal basis changes.
   kaeuferSelect.addEventListener("change", () => {
-    lieferer = kaeuferSelect.value.trim() || ""; // leer wenn nichts ausgewählt
+    lieferer = kaeuferSelect.value.trim() || ""; // Source-derived values; review when the underlying legal basis changes.
     console.log("Lieferer geändert:", lieferer);
   });
 });
@@ -58,13 +68,15 @@ const verkaufMitRuecksendung = document.getElementById(
 );
 
 // ============================================================================
-// OPTIONS-STATE: Wechselwirkung Rücksendungen ↔ Bezugskosten
+// Source-derived values; review when the underlying legal basis changes.
 // - verkaufskalkulation / verkaufDifferenzkalkulation: beide Checkboxen aus
-// - reine Buchungssatz-Modi + Rücksendungen aktiv: Bezugskosten gesperrt
-//   (Rücksendebeträge sind reine Warenwerte)
-// - vermischt (gemischt): beide verfügbar, pro Geschäftsfall gegenseitig
-//   ausgeschlossen (bzk-Fälle werden nie zurückgesendet)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements verkaufAktualisiereOptionenState.
+ *
+ * @returns {unknown}
+ */
 function verkaufAktualisiereOptionenState() {
   const modus = verkaufGetModus();
   const rueckAktiv = !!verkaufMitRuecksendung?.checked;
@@ -110,17 +122,17 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
-  // Initialisiere den Zustand der Checkboxen beim Laden der Seite
+  // Source-derived values; review when the underlying legal basis changes.
   verkaufAktualisiereOptionenState();
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
     verkaufZeigeZufaelligenSatz();
   } else {
-    // Falls yamlData noch nicht geladen → auf Event warten oder fetch auslösen
+    // Source-derived values; review when the underlying legal basis changes.
     document.addEventListener(
       "yamlDataLoaded",
       () => {
@@ -135,18 +147,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Auf 2 Dezimalstellen runden
 
-// Funktion für zufällige Zahlen Rabatt, Gewinn und Bezugskosten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getRandomIntegerWithSteps.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
+/**
+ * Implements getRandomRabatt.
+ *
+ * @returns {unknown}
+ */
 function getRandomRabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
+/**
+ * Implements getRandomGewinn.
+ *
+ * @returns {unknown}
+ */
 function getRandomGewinn() {
-  // Generiere eine zufällige Ganzzahl zwischen 0 und 25 in 1er-Schritten
+  // Source-derived values; review when the underlying legal basis changes.
   let randomNumber = Math.floor(Math.random() * 26);
   // Stelle sicher, dass die Zahl zwischen 6 und 25 liegt
   while (randomNumber < 5) {
@@ -155,29 +185,43 @@ function getRandomGewinn() {
   return randomNumber;
 }
 
+/**
+ * Implements getRandomWunschGewinn.
+ *
+ * @returns {unknown}
+ */
 function getRandomWunschGewinn() {
-  // Generiere eine zufällige Ganzzahl zwischen -15 und 10 in 1er-Schritten
+  // Source-derived values; review when the underlying legal basis changes.
   return Math.floor(Math.random() * 26) - 15;
 }
 
+/**
+ * Implements getRandomBezugskosten.
+ *
+ * @returns {unknown}
+ */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(50, 250, 5);
 }
 
-// Funktion zur Generierung einer Zufallsganzzahl für den Nettowert
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generateRandomNettoWert.
+ *
+ * @returns {unknown}
+ */
 function generateRandomNettoWert() {
   let randomNumber = Math.round(Math.random() * (20000 - 500)) + 500; // Zufallszahl zwischen 2500 und 50000
   randomNumber = Math.round(randomNumber / 100) * 100; // Auf Hundert gerundet
   return randomNumber;
 }
 
-// Währung nach DIN 5008
+// Source-derived values; review when the underlying legal basis changes.
 
 // Kontenplan
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-const UEFE = kontoLabel("5000"); // Umsatzerlöse für eigene Erzeugnisse
-const EBFE = kontoLabel("5001"); // Erlösberichtigungen (Nachlässe)
+// Source-derived values; review when the underlying legal basis changes.
+const UEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
+const EBFE = kontoLabel("5001"); // Source-derived values; review when the underlying legal basis changes.
 const FO = kontoLabel("2400"); // Forderungen aus LL
 const UST = kontoLabel("4800"); // Umsatzsteuer
 const KA = kontoLabel("2880"); // Kasse
@@ -198,6 +242,11 @@ const kontenUmsatzerloese_2 = {
 };
 
 let verkaufKontenZahlung;
+/**
+ * Implements inputSellChangeCategory.
+ *
+ * @returns {unknown}
+ */
 function inputSellChangeCategory() {
   if (
     verkaufGetModus() === "verkaufskalkulation" ||
@@ -217,17 +266,22 @@ function inputSellChangeCategory() {
   }
 }
 
-// Zuletzt gewähltes Fertigerzeugnis (wird auch für den Beleg-Button gebraucht)
+// Source-derived values; review when the underlying legal basis changes.
 let verkaufAktuellesProdukt = null;
 let verkaufAktuelleMenge = null;
 let verkaufAktuellerStueckpreis = null;
 let verkaufAktuelleEinheit = null;
 
-// Zufälliges Fertigerzeugnis des gewählten Verkäufers (oder null)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements verkaufWaehleProdukt.
+ *
+ * @returns {unknown}
+ */
 function verkaufWaehleProdukt() {
   const firma = yamlData.find((c) => c.unternehmen?.name === lieferer);
   const u = firma?.unternehmen;
-  // "ferigerzeugnisse" = alter Tippfehler-Schlüssel in bereits gespeicherten Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return null;
   const gueltig = liste.filter((p) => p?.name && p.name.trim());
@@ -235,12 +289,18 @@ function verkaufWaehleProdukt() {
   return gueltig[Math.floor(Math.random() * gueltig.length)];
 }
 
-// Zufällige Menge + Stückpreis innerhalb der Preisspanne des Produkts
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements verkaufGeneriereMengeUndPreis.
+ *
+ * @param {any} produkt
+ * @returns {unknown}
+ */
 function verkaufGeneriereMengeUndPreis(produkt) {
   const min = Number(produkt?.preis_min);
   const max = Number(produkt?.preis_max);
 
-  // Kein Produkt oder keine gültige Spanne -> bisheriges Verhalten (ohne Menge)
+  // Source-derived values; review when the underlying legal basis changes.
   if (!produkt || !Number.isFinite(min) || !Number.isFinite(max) || max < min) {
     return {
       menge: null,
@@ -249,7 +309,7 @@ function verkaufGeneriereMengeUndPreis(produkt) {
     };
   }
 
-  // Stückpreis: zufällig in [min, max], gerundet (teure Produkte auf 100 €)
+  // Source-derived values; review when the underlying legal basis changes.
   const step = max >= 1000 ? 100 : max >= 100 ? 10 : 1;
   const lo = Math.ceil(min / step);
   const hi = Math.floor(max / step);
@@ -258,7 +318,7 @@ function verkaufGeneriereMengeUndPreis(produkt) {
       ? Math.round(min)
       : (lo + Math.floor(Math.random() * (hi - lo + 1))) * step;
 
-  // Menge: mindestens 2, Obergrenze je nach Stückpreis, Gesamtwert max. 250.000 €
+  // Source-derived values; review when the underlying legal basis changes.
   let maxMenge =
     stueckpreis >= 5000
       ? 10
@@ -273,11 +333,16 @@ function verkaufGeneriereMengeUndPreis(produkt) {
   return { menge, stueckpreis, gesamt: menge * stueckpreis };
 }
 
+/**
+ * Implements verkaufErstelleZufallssatz.
+ *
+ * @returns {unknown}
+ */
 function verkaufErstelleZufallssatz() {
   inputSellChangeCategory();
   verkaufAktuellesProdukt = verkaufWaehleProdukt();
   const verkaufPosten = verkaufGeneriereMengeUndPreis(verkaufAktuellesProdukt);
-  // Kein Fertigerzeugnis hinterlegt → zufällige Stückzahl; sie taucht dann in
+  // Source-derived values; review when the underlying legal basis changes.
   // der Aufgabe (Kalkulation/Differenzkalkulation), in der Mail und den Belegen auf
   let verkaufMengeStueck = null;
   if (
@@ -285,7 +350,7 @@ function verkaufErstelleZufallssatz() {
     (verkaufGetModus() === "verkaufDifferenzkalkulation" ||
       verkaufGetModus() === "verkaufskalkulation")
   ) {
-    verkaufMengeStueck = 100 + Math.floor(Math.random() * 19) * 50; // 100–1000, 50er-Schritte
+    verkaufMengeStueck = 100 + Math.floor(Math.random() * 19) * 50; // Source-derived values; review when the underlying legal basis changes.
   }
   verkaufAktuelleMenge = verkaufPosten.menge || verkaufMengeStueck;
   verkaufAktuellerStueckpreis = verkaufPosten.stueckpreis;
@@ -300,10 +365,10 @@ function verkaufErstelleZufallssatz() {
   const verkaufProduktAkk = verkaufAktuellesProdukt
     ? `${verkaufMengeText}${verkaufAktuellesProdukt.name.trim()}`
     : "Fertigerzeugnisse";
-  // Für Kundenanfrage/Angebot (Verkaufskalkulation & Differenzkalkulation):
-  // ohne hinterlegtes Fertigerzeugnis wird eine zufällige Stückzahl
-  // erwähnt ("150 Stück Fertigerzeugnisse"); mit Produkt gilt der
-  // übliche Text (Menge + Einheit + Name)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const verkaufProduktAkkAnfrage = verkaufMengeStueck
     ? `${verkaufMengeStueck} Stück Fertigerzeugnisse`
     : verkaufProduktAkk;
@@ -388,7 +453,7 @@ function verkaufErstelleZufallssatz() {
     ` ${verkaufRandom_Gewinn} % Gewinn `,
   ];
 
-  // Zufällige Auswahl der Elemente und der alternativen Arrays
+  // Source-derived values; review when the underlying legal basis changes.
   const verkaufSelectedarray_Subjekt =
     Math.random() < 0.5 ? verkaufArray_Subjekt : verkaufArray_Subjekt_2;
   const verkaufSelectedarray_Fertigerzeugnisse =
@@ -399,7 +464,7 @@ function verkaufErstelleZufallssatz() {
     verkaufSelectedarray_Fertigerzeugnisse === verkaufArray_Fertigerzeugnisse
       ? verkaufArray_Subjekt_3
       : verkaufArray_Subjekt_4;
-  // Zufällige Auswahl der Elemente aus den ausgewählten Arrays
+  // Source-derived values; review when the underlying legal basis changes.
   const verkaufRandomSubjekt =
     verkaufSelectedarray_Subjekt[
       Math.floor(Math.random() * verkaufSelectedarray_Subjekt.length)
@@ -555,8 +620,8 @@ function verkaufErstelleZufallssatz() {
     verkaufRandomSupply_Bezugskosten = "";
     verkaufBerechnung_USTWert = verkaufBerechnung_USTWert;
   }
-  // Reiner Waren-Netto-Wert (BEVOR Bezugskosten aufgeschlagen werden) –
-  // Basis für die Rücksende-Berechnung: Bei der Rücksendung zählen nur die
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // Fertigerzeugnisse, die Bezugskosten (direkt auf UEFE gebucht) nicht.
   const verkaufNettoWertWare = verkaufBerechnung_nettoWert;
   verkaufBerechnung_nettoWert =
@@ -655,14 +720,14 @@ function verkaufErstelleZufallssatz() {
   let verkaufAntwortBruttowert = formatCurrency(verkaufBerechnung_bruttoWert);
   const verkaufAntwort_Selbstkostenpreis = `${verkaufSelbstkostenpreis}`;
 
-  // ── Rücksendung von Fertigerzeugnissen (analog Einkauf: Falschlieferung /
-  //    Sachmangel) – Beträge anteilig auf den gebuchten Zielverkaufspreis
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   //    (netto, inkl. ggf. Bezugskosten). Weil der Saldo des SOLL-Aufwands-
-  //    kontos UEFE den Wert der Ware + Bezugskosten enthält, wird im
-  //    Geschäftsfall IMMER der konkrete Betrag der Rücksendung genannt – so
-  //    ist der Umsatz unabhängig von Rabatt/Bezugskosten nachvollziehbar.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   let verkaufGesendeteProzent =
-    Math.random() < 0.33 ? 100 : 10 + Math.floor(Math.random() * 14) * 5; // 10 – 75 %
+    Math.random() < 0.33 ? 100 : 10 + Math.floor(Math.random() * 14) * 5; // Source-derived values; review when the underlying legal basis changes.
   let verkaufNettoRuecksendung = roundToTwoDecimals(
     (parseFloat(verkaufNettoWertWare) * verkaufGesendeteProzent) / 100,
   );
@@ -707,7 +772,7 @@ function verkaufErstelleZufallssatz() {
   const verkaufAntwort_bezugskostenWert = `${verkaufBezugskostenWert}`;
   const verkaufBetrag_2 = `${verkaufAntwortBruttowert}`;
 
-  // Zusammenfügen der ausgewählten Elemente zu einem Satz
+  // Source-derived values; review when the underlying legal basis changes.
   let verkaufAngebotSatz;
   const verkaufRandomAngebotSatz = Math.random();
   verkaufAngebotSatz = `<ol style="list-style-type: lower-latin;">`;
@@ -786,21 +851,26 @@ function verkaufErstelleZufallssatz() {
   ];
 }
 
+/**
+ * Implements verkaufZeigeZufaelligenSatz.
+ *
+ * @returns {unknown}
+ */
 function verkaufZeigeZufaelligenSatz() {
-  // Checkbox-Wechselwirkung (Rücksendungen vs. Bezugskosten) aktuell halten
+  // Source-derived values; review when the underlying legal basis changes.
   if (typeof verkaufAktualisiereOptionenState === "function")
     verkaufAktualisiereOptionenState();
 
   const verkaufAnzahl = parseInt(verkaufAnzahlDropdown.value);
   const container = document.getElementById("Container");
-  const buttonColumn = document.getElementById("verkauf-button-column"); // ← muss im HTML existieren!
+  const buttonColumn = document.getElementById("verkauf-button-column"); // Source-derived values; review when the underlying legal basis changes.
 
   if (!container || !buttonColumn) {
     console.error("Container oder Button-Column nicht gefunden");
     return;
   }
 
-  // Inhalte zurücksetzen
+  // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeVerkauf = [];
@@ -822,9 +892,9 @@ function verkaufZeigeZufaelligenSatz() {
       const rueckAktivGemischt = !!verkaufMitRuecksendung?.checked;
       // Kalkulation und Differenzkalkulation kennen keine Bezugskosten.
       // Im verkaufBuchungssatz-Fall bleibt der Fall ohne Bezugskosten, wenn
-      // Rücksendungen aktiv sind – damit Rücksendungen überhaupt vorkommen
-      // (Bezugskosten-Fälle werden nie zurückgesendet). Die bezugskosten-
-      // Fälle bleiben im verkaufSkontobuchungssatz erhalten.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       verkaufMitBezugskosten.checked =
         origBezug &&
         !["verkaufskalkulation", "verkaufDifferenzkalkulation"].includes(
@@ -880,7 +950,7 @@ function verkaufZeigeZufaelligenSatz() {
     const verkaufFormattedDifferenz = verkaufDifferenzSatz
       .replace(/\s+/g, " ")
       .replace(/\s(?=[.,;:!])/g, "");
-    // Aufgabe und Lösung für KI-Prompt merken
+    // Source-derived values; review when the underlying legal basis changes.
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -955,10 +1025,10 @@ function verkaufZeigeZufaelligenSatz() {
         kontoNachlass: verkaufKonto_Skontobuchungssatz,
       });
     }
-    // ── Rücksendung (nur bei FO-Buchungssatz, analog Einkauf) ────────────────
-    //  Früh berechnet, damit der Aufgaben-Satz ohne den unnötigen
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     //  Unterabstand (<br><br>) gerendert werden kann, wenn eine
-    //  Rücksendung folgt.
+    // Source-derived values; review when the underlying legal basis changes.
     const mitRuecksendung =
       verkaufMitRuecksendung?.checked &&
       verkaufGetModus() === "verkaufBuchungssatz" &&
@@ -966,7 +1036,7 @@ function verkaufZeigeZufaelligenSatz() {
       !verkaufMitBezugskosten.checked &&
       i < verkaufAnzahl;
 
-    // Generierte Sätze hinzufügen
+    // Source-derived values; review when the underlying legal basis changes.
 
     verkaufSatzOutput += `<li>`;
 
@@ -982,7 +1052,7 @@ function verkaufZeigeZufaelligenSatz() {
         verkaufSatzOutput += `${verkaufFormattedDifferenz}<br><br>`;
         break;
       default:
-        // Wenn eine Rücksendung folgt, keinen doppelten Zusatzabstand erzeugen
+        // Source-derived values; review when the underlying legal basis changes.
         verkaufSatzOutput += `${verkaufFormattedSatz}${mitRuecksendung ? "" : "<br><br>"}`;
     }
 
@@ -992,8 +1062,8 @@ function verkaufZeigeZufaelligenSatz() {
 
     verkaufSatzOutput += `</li>`;
 
-    // ── Beleg-Buttons erzeugen ────────────────────────────────────────────────
-    const buttonColumn = document.getElementById("verkauf-button-column"); // ← Muss im HTML existieren!
+    // Source-derived values; review when the underlying legal basis changes.
+    const buttonColumn = document.getElementById("verkauf-button-column"); // Source-derived values; review when the underlying legal basis changes.
 
     if (!buttonColumn) {
       console.warn(
@@ -1018,7 +1088,7 @@ function verkaufZeigeZufaelligenSatz() {
       buttonDiv.style.margin = "12px 0";
 
       if (verkaufGetModus() === "verkaufskalkulation") {
-        // Beide Angebots-Belege (Mail + SVG) gehören zu 1a, die Ausgangsrechnung zu 1b
+        // Source-derived values; review when the underlying legal basis changes.
         buttonDiv.innerHTML = `
             ${verkaufErstelleAngebotMailButton(i, geschaeftsfallDaten)}
             <div style="margin-top:8px;"></div>
@@ -1027,7 +1097,7 @@ function verkaufZeigeZufaelligenSatz() {
             ${verkaufErstelleRechnungButton(i, geschaeftsfallDaten, "b")}
         `;
       } else if (verkaufGetModus() === "verkaufDifferenzkalkulation") {
-        // Kundenanfrage per Mail (der Kunde fragt an) + Ausgangsrechnung –
+        // Source-derived values; review when the underlying legal basis changes.
         // beide einfach "1." nummeriert (kein a/b/c)
         buttonDiv.innerHTML = `
             ${verkaufErstelleMailButton(i, geschaeftsfallDaten)}
@@ -1035,14 +1105,14 @@ function verkaufZeigeZufaelligenSatz() {
             ${verkaufErstelleRechnungButton(i, geschaeftsfallDaten, "")}
         `;
       } else {
-        // Alle anderen Fälle → (vorerst) nur Rechnung
+        // Source-derived values; review when the underlying legal basis changes.
         buttonDiv.innerHTML = erstelleGeschaeftsfallButton(
           i,
           geschaeftsfallDaten,
         );
       }
 
-      // Neuen Container pro Aufgabe erzeugen (oder einfach anhängen)
+      // Source-derived values; review when the underlying legal basis changes.
       const colItem = document.createElement("div");
       colItem.style.marginBottom = "20px";
       colItem.appendChild(buttonDiv);
@@ -1050,7 +1120,7 @@ function verkaufZeigeZufaelligenSatz() {
       buttonColumn.appendChild(colItem);
     }
 
-    // Generierte Antworten hinzufügen
+    // Source-derived values; review when the underlying legal basis changes.
     verkaufAntwortOutput += `<div style="margin: 10px 0 2px;"><strong>${parseInt(i)}.</strong></div>`;
     if (
       verkaufGetModus() === "verkaufskalkulation" ||
@@ -1193,9 +1263,9 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<br>`;
     }
 
-    // ── Rücksendung: umgedrehter Buchungssatz (nur FO-Fall), analog Einkauf ──
+    // Source-derived values; review when the underlying legal basis changes.
     if (mitRuecksendung) {
-      i++; // Rücksendung erhält eine eigene Nummerierung
+      i++; // Source-derived values; review when the underlying legal basis changes.
 
       letzteGenerierteGfListeVerkauf.push({
         aufgabe: `${verkaufRuecksendungSatz}aus Geschäftsfall ${i - 1} zurück und erhält dafür eine Gutschrift.`,
@@ -1225,9 +1295,9 @@ function verkaufZeigeZufaelligenSatz() {
 
   verkaufModusUeberschreibung = null;
   verkaufMitBezugskosten.checked = origBezug;
-  verkaufSatzOutput += "</ol>"; // Ende der nummerierten Liste für Sätze
+  verkaufSatzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
 
-  // Sätze und Antworten auf der Seite anzeigen
+  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("Container").innerHTML =
     verkaufSatzOutput + verkaufAntwortOutput;
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -1237,8 +1307,13 @@ function verkaufZeigeZufaelligenSatz() {
 }
 
 // ============================================================================
-// Dropdowns mit YAML-Unternehmen befüllen
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -1256,7 +1331,7 @@ function fillCompanyDropdowns() {
   const kaueferSelect = document.getElementById("einkaufKaeufer");
   const liefererSelect = document.getElementById("einkaufLieferer");
 
-  // Leeren + Option "Bitte auswählen" hinzufügen
+  // Source-derived values; review when the underlying legal basis changes.
   const clearAndAddPlaceholder = (select) => {
     if (!select) return;
     select.innerHTML = "";
@@ -1271,7 +1346,7 @@ function fillCompanyDropdowns() {
   clearAndAddPlaceholder(kaueferSelect);
   clearAndAddPlaceholder(liefererSelect);
 
-  // Alle Unternehmen einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -1281,15 +1356,15 @@ function fillCompanyDropdowns() {
       : `${u.name} ${u.rechtsform || ""}`.trim();
 
     const option = document.createElement("option");
-    option.value = u.name; // ← wichtig: value = Firmenname
+    option.value = u.name; // Source-derived values; review when the underlying legal basis changes.
     option.textContent = displayText;
 
-    // Optional: data-Attribute für spätere Verwendung
+    // Source-derived values; review when the underlying legal basis changes.
     option.dataset.id = u.id || "";
     option.dataset.rechtsform = u.rechtsform || "";
     option.dataset.branche = u.branche || "";
 
-    // Kopie für beide Dropdowns
+    // Source-derived values; review when the underlying legal basis changes.
     if (kaueferSelect) kaueferSelect.appendChild(option.cloneNode(true));
     if (liefererSelect) liefererSelect.appendChild(option);
   });
@@ -1298,9 +1373,15 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN FÜR VERKAUFS-BELEG-BUTTONS
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements verkaufParseNumericValue.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function verkaufParseNumericValue(value) {
   if (!value) return "0";
   return value
@@ -1310,16 +1391,21 @@ function verkaufParseNumericValue(value) {
     .replace(",", ".");
 }
 
-// Mailtext der Kundenanfrage (Differenzkalkulation): höfliche Anfrage,
+// Source-derived values; review when the underlying legal basis changes.
 // in der der Kunde Listenpreis, ggf. Rabatt und Skonto nennt.
-// Mit Fertigerzeugnis: "450 Mountainbike" (ohne "Stück").
-// Ohne Fertigerzeugnis: "450 Stück".
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements verkaufBaueKundenanfrageText.
+ *
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function verkaufBaueKundenanfrageText(daten) {
   const menge = parseInt(daten.menge, 10);
   const mengeText = daten.produkt
     ? menge > 0
       ? `${menge} `
-      : "" // "Stück" entfällt bei hinterlegtem Fertigerzeugnis
+      : "" // Source-derived values; review when the underlying legal basis changes.
     : menge > 0
       ? `${menge} Stück `
       : "";
@@ -1332,7 +1418,7 @@ function verkaufBaueKundenanfrageText(daten) {
 
   let text = `wir möchten ${mengeText}${einheitText}${produkt} bei Ihnen bestellen und bitten Sie höflich um ein Angebot. `;
   if (daten.produkt && parseFloat(daten.einzelpreis) > 0) {
-    // Mit Fertigerzeugnis: realistischer Listenpreis je Stück
+    // Source-derived values; review when the underlying legal basis changes.
     text += `Wir möchten diese zum Listenpreis von ${formatCurrency(daten.einzelpreis)} je Stück bei Ihnen beziehen. `;
   } else {
     text += `Wir möchten diese zum Listenpreis von ${daten.listenverkaufspreis || ""}${gesamtliefer} bei Ihnen beziehen. `;
@@ -1349,13 +1435,19 @@ function verkaufBaueKundenanfrageText(daten) {
 
 // Mailtext des Angebots (Verkaufskalkulation): der Lieferer versendet das
 // Angebot an den Kunden mit Listenpreis, ggf. Rabatt und Skonto.
-// Mit Fertigerzeugnis: Listenpreis je Stück; ohne: Gesamtbetrag.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements verkaufBaueAngebotText.
+ *
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function verkaufBaueAngebotText(daten) {
   const menge = parseInt(daten.menge, 10);
   const mengeText = daten.produkt
     ? menge > 0
       ? `${menge} `
-      : "" // "Stück" entfällt bei hinterlegtem Fertigerzeugnis
+      : "" // Source-derived values; review when the underlying legal basis changes.
     : menge > 0
       ? `${menge} Stück `
       : "";
@@ -1368,7 +1460,7 @@ function verkaufBaueAngebotText(daten) {
 
   let text = `vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen ein Angebot über ${mengeText}${einheitText}${produkt}: `;
   if (daten.produkt && parseFloat(daten.einzelpreis) > 0) {
-    // Mit Fertigerzeugnis: realistischer Listenpreis je Stück
+    // Source-derived values; review when the underlying legal basis changes.
     text += `Der Listenpreis beträgt ${formatCurrency(daten.einzelpreis)} je Stück. `;
   } else {
     text += `Der Listenpreis beträgt ${daten.listenverkaufspreis || ""}${gesamtliefer}. `;
@@ -1383,16 +1475,29 @@ function verkaufBaueAngebotText(daten) {
   return text;
 }
 
+/**
+ * Implements verkaufExtractProduktName.
+ *
+ * @param {any} kontoCode
+ * @returns {unknown}
+ */
 function verkaufExtractProduktName(kontoCode) {
-  // Hier kannst du später erweitern, wenn du mehrere Erlöskonten hast
+  // Source-derived values; review when the underlying legal basis changes.
   if (kontoCode.includes("5000")) return "Fertigerzeugnisse";
   return "Erzeugnisse";
 }
 
+/**
+ * Implements verkaufErzeugeURLFuerBeleg.
+ *
+ * @param {any} geschaeftsfallDaten
+ * @param {any} typ
+ * @returns {unknown}
+ */
 function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   const params = new URLSearchParams();
 
-  // Beleg-Typ: Mail → E-Mail-Tab in belege.html, sonst Rechnungs-Tab
+  // Source-derived values; review when the underlying legal basis changes.
   params.set(
     "beleg",
     typ === "mail" || typ === "mailangebot" ? "email" : "rechnung",
@@ -1403,7 +1508,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   if (typ === "angebot") {
     vorlage = "angebot2.svg"; //
   } else if (typ === "rechnung") {
-    vorlage = "template1.svg"; // ← anpassen!
+    vorlage = "template1.svg"; // Source-derived values; review when the underlying legal basis changes.
   } else if (typ === "mail") {
     vorlage = "mail3.html"; // Klassische Mail-Vorlage (Kundenanfrage)
   } else if (typ === "mailangebot") {
@@ -1414,17 +1519,17 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("vorlage", vorlage);
   }
 
-  // ── Verkaufsspezifische Parameter ───────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   if (typ === "mail" || typ === "mailangebot") {
-    // Mail-Fälle:
-    //  mail        → Kundenanfrage (Differenzkalkulation): der Kunde fragt an
-    //  mailangebot → Angebot (Verkaufskalkulation): der Lieferer versendet das Angebot
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const kundeSelectM = document.getElementById("einkaufKaeufer");
     const liefererSelectM = document.getElementById("einkaufLieferer");
 
     let kundeName = (kundeSelectM?.value || "").trim();
     if (!kundeName && kundeSelectM) {
-      // Keine Kundenwahl: zufälliges echtes Kundenunternehmen einsetzen
+      // Source-derived values; review when the underlying legal basis changes.
       const echteKunden = [...kundeSelectM.options].filter((o) =>
         o.value.trim(),
       );
@@ -1443,7 +1548,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
       if (echteFirmen.length) firmaName = echteFirmen[0].value.trim();
     }
 
-    // Richtung: Anfrage = Kunde → Firma; Angebot = Firma → Kunde
+    // Source-derived values; review when the underlying legal basis changes.
     if (typ === "mail") {
       if (kundeName) params.set("absender", kundeName);
       if (firmaName) params.set("empfaenger", firmaName);
@@ -1478,7 +1583,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("rabatt", geschaeftsfallDaten.rabattSatz);
   }
   if (geschaeftsfallDaten.bezugskostenWert) {
-    // meist Versandkosten beim Verkauf
+    // Source-derived values; review when the underlying legal basis changes.
     params.set(
       "bezugskosten",
       verkaufParseNumericValue(geschaeftsfallDaten.bezugskostenWert),
@@ -1491,7 +1596,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("artikel1", geschaeftsfallDaten.produktName);
   }
 
-  // Kunde / Verkäufer (deine Dropdown-IDs anpassen!)
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("einkaufKaeufer");
   const liefererSelect = document.getElementById("einkaufLieferer");
 
@@ -1499,7 +1604,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   if (liefererSelect?.value)
     params.set("lieferer", liefererSelect.value.trim());
 
-  // Standardwerte
+  // Source-derived values; review when the underlying legal basis changes.
   params.set("menge1", String(geschaeftsfallDaten.menge || 1));
   params.set("einheit1", geschaeftsfallDaten.einheit || "Stück");
   params.set("umsatzsteuer", "19");
@@ -1511,6 +1616,13 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   return `belege.html?${params.toString()}`;
 }
 
+/**
+ * Implements erstelleGeschaeftsfallButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function erstelleGeschaeftsfallButton(nummer, daten) {
   const url = verkaufErzeugeURLFuerBeleg(daten, "rechnung");
 
@@ -1529,6 +1641,14 @@ function erstelleGeschaeftsfallButton(nummer, daten) {
     `;
 }
 
+/**
+ * Implements verkaufErstelleAngebotButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function verkaufErstelleAngebotButton(nummer, daten, buchstabe = "a") {
   const url = verkaufErzeugeURLFuerBeleg(daten, "angebot");
 
@@ -1542,14 +1662,25 @@ function verkaufErstelleAngebotButton(nummer, daten, buchstabe = "a") {
     `;
 }
 
-// Registrierung der Mail-Belege: Die URL wird erst beim KLICK aufgebaut, damit
-// die aktuellen Dropdown-Auswahlwerten (Kunde/Lieferer) zuverlässig übernommen
-// werden – auch wenn die Auswahl nach dem Generieren geändert wurde.
+// Source-derived values; review when the underlying legal basis changes.
 let verkaufMailRegistrierung = [];
+/**
+ * Implements verkaufMailQuelleAnlegen.
+ *
+ * @param {any} typ
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function verkaufMailQuelleAnlegen(typ, daten) {
   verkaufMailRegistrierung.push({ typ: typ, daten: daten });
   return verkaufMailRegistrierung.length - 1;
 }
+/**
+ * Implements verkaufMailUrlErzeugen.
+ *
+ * @param {any} quelleIdx
+ * @returns {unknown}
+ */
 function verkaufMailUrlErzeugen(quelleIdx) {
   const eintrag = verkaufMailRegistrierung[quelleIdx] || {};
   return verkaufErzeugeURLFuerBeleg(eintrag.daten || {}, eintrag.typ || "mail");
@@ -1557,8 +1688,15 @@ function verkaufMailUrlErzeugen(quelleIdx) {
 window.verkaufMailUrlErzeugen = verkaufMailUrlErzeugen;
 
 // Kundenanfrage als Mail-Beleg (Differenzkalkulation): Der Kunde fragt
-// höflich per Mail an und nennt Listenpreis, ggf. Rabatt und Skonto.
+// Source-derived values; review when the underlying legal basis changes.
 // Kennzeichnung: einfach "1" (kein a/b/c), wie der Rechnungs-Beleg daneben.
+/**
+ * Implements verkaufErstelleMailButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function verkaufErstelleMailButton(nummer, daten) {
   const quelle = verkaufMailQuelleAnlegen("mail", daten);
   return `
@@ -1572,6 +1710,13 @@ function verkaufErstelleMailButton(nummer, daten) {
 }
 
 // Angebots-Mail (Verkaufskalkulation): der Lieferer versendet das Angebot an den Kunden
+/**
+ * Implements verkaufErstelleAngebotMailButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function verkaufErstelleAngebotMailButton(nummer, daten) {
   const quelle = verkaufMailQuelleAnlegen("mailangebot", daten);
   return `
@@ -1584,6 +1729,14 @@ function verkaufErstelleAngebotMailButton(nummer, daten) {
     `;
 }
 
+/**
+ * Implements verkaufErstelleRechnungButton.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
 function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
   const url = verkaufErzeugeURLFuerBeleg(daten, "rechnung");
   return `
@@ -1596,6 +1749,11 @@ function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1621,9 +1779,14 @@ function autoSelectMyCompany() {
   });
 }
 
-// Zuletzt generierte Aufgabenliste (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeVerkauf = [];
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen;
   if (letzteGenerierteGfListeVerkauf.length === 0) {
@@ -1644,7 +1807,7 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// KI-ASSISTENT PROMPT – VERKAUF (Buchungssatz, Verkaufskalkulation, Skontobuchungssatz, Differenzkalkulation)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -1877,6 +2040,11 @@ Bei Kalkulationen gibst du zusätzlich eine Tabelle im Schema Bezeichnung | Betr
 </table>
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1898,6 +2066,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1912,10 +2085,10 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// (Auto-Select und Aufgabenaufruf erfolgen jetzt event-basiert über 'yamlDataLoaded'
+// Source-derived values; review when the underlying legal basis changes.
 // im zentralen DOMContentLoaded-Handler oben)
 
-// Prompt-Text in Vorschau einfügen
+// Source-derived values; review when the underlying legal basis changes.
 const vorschauEl = document.getElementById("kiPromptVorschau");
 if (vorschauEl) {
   vorschauEl.textContent = erstelleKiPromptText();

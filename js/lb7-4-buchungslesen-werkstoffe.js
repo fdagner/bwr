@@ -1,5 +1,15 @@
-// ── Unternehmen / Werkstoffbezeichnungen aus YAML ─────────────────────────
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements fillUnternehmenSelect.
+ *
+ * @returns {unknown}
+ */
 function fillUnternehmenSelect() {
   const select = document.getElementById("unternehmenSelect");
   if (!select || !yamlData.length) return;
@@ -7,7 +17,7 @@ function fillUnternehmenSelect() {
   select.innerHTML = "";
 
   // Platzhalter (wie auf den anderen Generator-Seiten):
-  // gesperrt, solange nichts gewählt ist → Standard-Werkstoffbezeichnungen
+  // Source-derived values; review when the underlying legal basis changes.
   const opt = document.createElement("option");
   opt.value = "";
   opt.text = "— bitte Unternehmen auswählen —";
@@ -35,14 +45,21 @@ function fillUnternehmenSelect() {
       select.appendChild(opt);
     });
 
-  // "Modellunternehmen" vorauswählen, falls vorhanden
+  // Source-derived values; review when the underlying legal basis changes.
   const mein = localStorage.getItem("myCompany");
   if (mein && [...select.options].some((o) => o.value === mein))
     select.value = mein;
 }
 
 // Liefert die Werkstoffnamen eines Kontos als Strings
-// (neue Struktur: { name, stammlieferant } – alte Struktur: reiner String)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getWerkstoffNamenListe.
+ *
+ * @param {any} eintrag
+ * @param {any} key
+ * @returns {unknown}
+ */
 function getWerkstoffNamenListe(eintrag, key) {
   const liste = eintrag?.unternehmen?.werkstoffe?.[key];
   if (!Array.isArray(liste)) return [];
@@ -52,7 +69,13 @@ function getWerkstoffNamenListe(eintrag, key) {
     .filter((v) => v.length > 0);
 }
 
-// Zufällige Bezeichnung aus YAML, sonst allgemeine Form (z. B. "Rohstoffen")
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getWerkstoffName.
+ *
+ * @param {any} key
+ * @returns {unknown}
+ */
 function getWerkstoffName(key) {
   const name = document.getElementById("unternehmenSelect")?.value;
   const eintrag = name
@@ -64,14 +87,27 @@ function getWerkstoffName(key) {
   return KONTEN_CONFIG[key].label;
 }
 
+/**
+ * Implements rnd.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rnd(min, max, step) {
   return Math.round((Math.random() * (max - min) + min) / step) * step;
 }
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────
-// Nr und Abkürzung (name) kommen aus KONTENPLAN – hier nicht mehr pflegen.
-// Die Schlüssel (AWR/AWF/AWH/AWB) sind die Werkstoffe-Schema-Schlüssel
-// der Nutzer-YAML und bleiben bewusst unverändert.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements kontoCfg.
+ *
+ * @param {any} nr
+ * @param {any} label
+ * @param {any} rahmen
+ * @returns {unknown}
+ */
 function kontoCfg(nr, label, rahmen) {
   const k = getKonto(nr);
   return { nr, name: k ? k.abk : nr, label, rahmen };
@@ -102,6 +138,13 @@ const KONTEN_CONFIG = {
 
 const POOL = ["VE", "VE", "VE", "BK", "BK", "KA"];
 
+/**
+ * Implements geschaeftsfall.
+ *
+ * @param {any} key
+ * @param {any} b
+ * @returns {unknown}
+ */
 function geschaeftsfall(key, b) {
   const cfg = KONTEN_CONFIG[key];
   const wst = b.werkstoff || cfg.label;
@@ -118,6 +161,13 @@ function geschaeftsfall(key, b) {
   return texte[b.typ];
 }
 
+/**
+ * Implements renderTKontoAufgabe.
+ *
+ * @param {any} titel
+ * @param {any} buchungen
+ * @returns {unknown}
+ */
 function renderTKontoAufgabe(titel, buchungen) {
   // Zeilenanzahl entspricht genau der Anzahl der Buchungen
   let rows = "";
@@ -140,9 +190,15 @@ function renderTKontoAufgabe(titel, buchungen) {
       </table>`;
 }
 
-// ── Moodle-Cloze-Export ───────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let letzteAufgabe = [];
 
+/**
+ * Implements shuffleArray.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function shuffleArray(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -152,11 +208,23 @@ function shuffleArray(arr) {
   return a;
 }
 
-// Sonderzeichen, die in Cloze-Antworten maskiert werden müssen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements clozeEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function clozeEsc(s) {
   return String(s).replace(/([\\}#~\/])/g, "\\$1");
 }
 
+/**
+ * Implements clozeSelect.
+ *
+ * @param {any} optionen
+ * @returns {unknown}
+ */
 function clozeSelect(optionen) {
   return (
     "{" +
@@ -168,6 +236,14 @@ function clozeSelect(optionen) {
 }
 
 // Falsche Werkstoffe: Bezeichnungen der ANDEREN Konten (YAML, sonst allgemeine Form)
+/**
+ * Implements getFalscheWerkstoffe.
+ *
+ * @param {any} key
+ * @param {any} richtig
+ * @param {any} n
+ * @returns {unknown}
+ */
 function getFalscheWerkstoffe(key, richtig, n = 3) {
   const name = document.getElementById("unternehmenSelect")?.value;
   const eintrag = name
@@ -186,25 +262,42 @@ function getFalscheWerkstoffe(key, richtig, n = 3) {
 }
 
 // ============================================================================
-// MOODLE-CLOZE-EXPORT – Titel, ID und Punkte
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const MOODLE_PREIS_PRAEFIX = "8.3-01#B";
 const MOODLE_PREIS_TITELENDE = "meinBwR-Buchungslesen";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1; // Gewicht pro Dropdown
 
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -219,11 +312,16 @@ function mxIdBasis() {
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   const container = document.getElementById("Container");
   if (!container) return;
 
-  // 1) Beschreibung: alles vor der Lösung (Aufgabenstellung + T-Konten), ohne die Überschrift "Aufgabe"
+  // Source-derived values; review when the underlying legal basis changes.
   let beschreibung = "";
   for (const el of container.children) {
     if (el.classList.contains("loesung")) break;
@@ -231,7 +329,7 @@ function exportiereMoodle() {
     beschreibung += el.outerHTML;
   }
 
-  // 2) Geschäftsfälle aus dem (bearbeiteten) Container
+  // Source-derived values; review when the underlying legal basis changes.
   const absaetze = [...container.querySelectorAll("p")]
     .map((p) =>
       p.textContent
@@ -271,7 +369,7 @@ function exportiereMoodle() {
       zahlung,
     ] = m;
 
-    // Konto der Buchung (nur um Werkstoffe desselben Kontos als Falschantwort auszuschließen)
+    // Source-derived values; review when the underlying legal basis changes.
     let key = null;
     letzteAufgabe.forEach((k) =>
       k.buchungen.forEach((b) => {
@@ -333,6 +431,11 @@ function exportiereMoodle() {
   a.remove();
   URL.revokeObjectURL(a.href);
 }
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -368,7 +471,7 @@ function generiereAufgabe() {
     return { key, buchungen };
   });
   letzteAufgabe = alleKonten;
-  // ── AUFGABE ──────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe zum Buchungslesen</h2>";
   html += `<h3>Formuliere für die Eintragungen in den T-Konten jeweils einen Geschäftsfall.</h3>`;
 
@@ -380,10 +483,10 @@ function generiereAufgabe() {
   });
   html += `</div>`;
 
-  // ── LÖSUNG ───────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>`;
 
-  // Geschäftsfälle
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Geschäftsfälle:</strong>`;
   let nr = 1;
   alleKonten.forEach(({ key, buchungen }) => {
@@ -401,8 +504,8 @@ document.addEventListener("DOMContentLoaded", () => {
     .getElementById("unternehmenSelect")
     ?.addEventListener("change", generiereAufgabe);
 
-  // Dropdown befüllen, sobald Unternehmensdaten da sind (Standard-Muster
-  // wie lb8-2/lb9-3: Daten schon da → sofort, sonst auf Event warten –
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // das Event kann VOR DOMContentLoaded feuern).
   if (yamlData && yamlData.length > 0) {
     fillUnternehmenSelect();

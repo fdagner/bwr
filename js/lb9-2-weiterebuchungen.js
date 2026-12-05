@@ -1,17 +1,20 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// BUCHUNGEN ANLAGEGÜTER – REPARATUREN, MIETE & VERSICHERUNGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 let verwendeteSchluessel = new Set();
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const FRI = kontoLabel("6160"); // Fremdinstandhaltung
 const AWMP = kontoLabel("6700"); // Mieten, Pachten
-const VBEI = kontoLabel("6900"); // Versicherungsbeiträge
+const VBEI = kontoLabel("6900"); // Source-derived values; review when the underlying legal basis changes.
 const VORST = kontoLabel("2600"); // Vorsteuer
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const BK = kontoLabel("2800"); // Bank
@@ -31,12 +34,17 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -78,6 +86,11 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements updateAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -101,6 +114,11 @@ function updateAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -108,6 +126,11 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements alleKontenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -115,6 +138,11 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -123,11 +151,11 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // 6160 FRI – Fremdinstandhaltung
+  // Source-derived values; review when the underlying legal basis changes.
   // (mit Vorsteuer, Zahlung per Rechnung oder Kasse)
   // --------------------------------------------------------------------------
   fri_bank: {
@@ -275,9 +303,9 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 6700 AWMP – Aufwendungen für Miete und Pacht
-  // (Kein Vorsteuer-Abzug Wohnraummiete, aber oft steuerpflichtig Gewerbeflächen)
-  // Hier: ohne Vorsteuer (vereinfacht für Unterricht), Zahlung per Bank
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
 
   awmp_bank: {
@@ -340,7 +368,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 6900 VBEI – Versicherungsbeiträge
+  // Source-derived values; review when the underlying legal basis changes.
   // (keine USt, keine VSt, Zahlung per Bank-Einzug)
   // --------------------------------------------------------------------------
   vbei: {
@@ -427,9 +455,16 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -438,8 +473,14 @@ function generateRandomBetrag(min = 100, max = 1000) {
 const wertFormulierungen = [" in Höhe von ", " über ", ", "];
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @param {any} verwendete
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall(verwendete = null) {
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
@@ -535,6 +576,12 @@ function erstelleZufallsGeschaeftsfall(verwendete = null) {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(gf) {
   const typ = gf.typDaten;
 
@@ -573,6 +620,12 @@ function erstelleBuchungssatz(gf) {
     </table><br>`;
 }
 
+/**
+ * Implements erstellePlainBuchungssatz.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstellePlainBuchungssatz(gf) {
   const typ = gf.typDaten;
 
@@ -586,6 +639,12 @@ function erstellePlainBuchungssatz(gf) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegURL(gf) {
   const typ = gf.typDaten;
   const belegArt = gf.belegArt || typ.belegtyp;
@@ -636,7 +695,7 @@ function erstelleBelegURL(gf) {
     params.set("netto", gf.nettoBetrag.toString());
     params.set("ust", typ.vstSatz ? typ.vstSatz.toString() : "19");
     params.set("zweck", gf.vorgang || "Dienstleistung");
-    if (liefererName) params.set("empfaenger", liefererName); // ← bei Quittung
+    if (liefererName) params.set("empfaenger", liefererName); // Source-derived values; review when the underlying legal basis changes.
     return `belege.html?${params.toString()}`;
   }
 
@@ -644,14 +703,14 @@ function erstelleBelegURL(gf) {
 }
 
 /**
- * Sucht einen zufälligen Lieferanten aus yamlData, dessen Branche passt.
- * Fallback: irgendein zufälliges Unternehmen, falls keine Branche matcht.
- */
+  * Picks a random supplier from `yamlData` whose industry matches.
+  * Fallback: any random company when no industry match exists.
+  */
 function findeLieferantFuerBranche(branche) {
   if (!yamlData || yamlData.length === 0) return null;
   if (!branche) return null;
 
-  // Alle Unternehmen mit passender Branche
+  // All companies with a matching industry
   const passende = yamlData.filter(
     (u) => u.unternehmen?.branche?.toLowerCase() === branche.toLowerCase(),
   );
@@ -664,6 +723,13 @@ function findeLieferantFuerBranche(branche) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, gf) {
   const url = erstelleBelegURL(gf);
 
@@ -701,8 +767,13 @@ function erstelleBelegButton(nummer, gf) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – GESCHÄFTSFÄLLE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -717,7 +788,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   buttonColumn.innerHTML = "";
   if (typeof moodleReset === "function") moodleReset();
 
-  verwendeteSchluessel = new Set(); // ← RESET – das fehlte!
+  verwendeteSchluessel = new Set(); // Source-derived values; review when the underlying legal basis changes.
 
   const testGf = erstelleZufallsGeschaeftsfall(verwendeteSchluessel);
   if (!testGf) {
@@ -777,8 +848,13 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -955,6 +1031,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -973,6 +1054,11 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -995,6 +1081,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1031,8 +1122,8 @@ document.addEventListener("DOMContentLoaded", () => {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1051,6 +1142,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1073,4 +1169,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

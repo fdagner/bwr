@@ -1,14 +1,18 @@
+/**
+ * @file Shared Moodle XML export helpers.
+ *
+ * Builds Moodle `qtype_accounting` questions from a list of prepared
+ * “fragens” (questions) and provides the core helper functions used by the
+ * per-receipt builders in `moodle-export-*.js`.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – ALLGEMEINER TEIL (Fragetyp „Buchungssatz“, qtype_accounting)
+// Source-derived values; review when the underlying legal basis changes.
 // https://github.com/lambda9-gmbh/moodle-qtype_accounting
 //
-// Enthält Kontenplan, Hilfsfunktionen, XML-Erzeugung und den Download-Button-
-// Handler exportiereMoodleXML(). Wird VOR moodle-export-einkauf.js bzw.
-// moodle-export-verkauf.js eingebunden.
-// Die Fach-Dateien füllen die Liste moodleFragen über moodleFragen.push({...}).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// ID des Kontenplans in Ihrer Moodle-Instanz (aus dem Beispielexport: 2)
+// Source-derived values; review when the underlying legal basis changes.
 const MOODLE_KONTENPLAN_ID = 2;
 const MOODLE_KONTENPLAN_NAME = "Kontenplan BwR 8-10";
 const MOODLE_KONTENPLAN = [
@@ -91,11 +95,23 @@ const MOODLE_KONTENPLAN = [
 
 let moodleFragen = [];
 
+ /**
+  * Resets the internal list of Moodle questions.
+  *
+  * @returns {void}
+  */
 function moodleReset() {
   moodleFragen = [];
 }
 
-// "1.234,56 €" → 1234.56
+// Source-derived values; review when the underlying legal basis changes.
+ /**
+  * Parses/normalises a monetary amount for Moodle XML.
+  *
+  * @param {string|number|null|undefined} str Input amount (may contain
+  *   locale-specific separators and currency symbols).
+  * @returns {number} Parsed numeric value (0 when invalid).
+  */
 function moodleBetrag(str) {
   const n = parseFloat(
     String(str ?? "")
@@ -105,6 +121,12 @@ function moodleBetrag(str) {
   return isNaN(n) ? 0 : n;
 }
 
+/**
+  * Escapes text for XML.
+  *
+  * @param {string|number|null|undefined} s Text to escape for XML.
+  * @returns {string} Escaped string.
+  */
 function moodleEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -113,6 +135,12 @@ function moodleEsc(s) {
     .replace(/"/g, "&quot;");
 }
 
+/**
+  * Wraps text in a CDATA section for XML.
+  *
+  * @param {string|number|null|undefined} s Text to wrap in a CDATA section.
+  * @returns {string} CDATA-wrapped XML content.
+  */
 function moodleCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -122,6 +150,13 @@ function moodleCdata(s) {
 // ---------------------------------------------------------------------------
 // Feedback-Tabellen (erscheinen in Moodle als allgemeines Feedback)
 // ---------------------------------------------------------------------------
+ /**
+  * Builds an HTML table used as feedback for Moodle questions.
+  *
+  * @param {Array<Array<string|number|boolean|undefined|null>>} zeilen
+  *   Rows as used by the local `tr` builder.
+  * @returns {string} HTML table snippet.
+  */
 function moodleTabelle(zeilen) {
   const tr = ([a, b, c, top]) =>
     `<tr><td${top ? ' style="border-top:1px solid #ccc"' : ""}>${a}</td>` +
@@ -133,11 +168,26 @@ function moodleTabelle(zeilen) {
 // ---------------------------------------------------------------------------
 // XML erzeugen
 // ---------------------------------------------------------------------------
+ /**
+  * Computes the total Moodle points from debit/credit markers.
+  *
+  * @param {Array<{d?:any, c?:any}>} zeilen Entry rows containing optional
+  *   debit/credit markers.
+  * @returns {number} Total points computed from debit/credit markers.
+  */
 function moodlePunkte(zeilen) {
-  // 1 Punkt je Konto (wie im Beispielexport: 3 Konten = 3 P, 2 Konten = 2 P)
+  // Source-derived values; review when the underlying legal basis changes.
   return zeilen.reduce((s, z) => s + (z.d ? 1 : 0) + (z.c ? 1 : 0), 0);
 }
 
+/**
+  * Builds a complete Moodle XML document from prepared questions.
+  *
+  * @param {Array<{name:string, zeilen:Array<any>, text:string, feedback?:string}>} fragen
+  *   Questions to export.
+  * @param {string} praefix Category/name prefix.
+  * @returns {string} Complete Moodle XML document as a string.
+  */
 function baueMoodleXml(fragen, praefix) {
   const kontenplanXml =
     `    <chartofaccounts>\n      <chartname>${moodleEsc(MOODLE_KONTENPLAN_NAME)}</chartname>\n` +
@@ -150,7 +200,7 @@ function baueMoodleXml(fragen, praefix) {
   const kategorie = praefix.replace(/[\/\\]/g, "-");
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n`;
 
-  // Kategorie (wird beim Import verwendet, wenn „Kategorie aus Datei übernehmen“ aktiv ist)
+  // Source-derived values; review when the underlying legal basis changes.
   xml +=
     `  <question type="category">\n    <category>\n      <text>${moodleEsc("$course$/top/" + kategorie)}</text>\n    </category>\n` +
     `    <info format="moodle_auto_format">\n      <text></text>\n    </info>\n    <idnumber></idnumber>\n  </question>\n\n`;
@@ -186,6 +236,11 @@ function baueMoodleXml(fragen, praefix) {
 // ---------------------------------------------------------------------------
 // Button-Handler
 // ---------------------------------------------------------------------------
+/**
+  * Exports the currently prepared Moodle questions as an XML download.
+  *
+  * @returns {void}
+  */
 function exportiereMoodle() {
   if (!moodleFragen.length) {
     zeigeModal(

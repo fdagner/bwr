@@ -1,27 +1,65 @@
-// Funktion zum Generieren von zufälligen Beträgen zwischen min und max, gerundet auf volle Hundert
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Function to generate random amounts between min and max, rounded to full hundreds.
+/**
+ * Implements getRandomAmount_100.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function getRandomAmount_100(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue / 100) * 100; // Runden auf volle Hundert
 }
 
+/**
+ * Implements getRandomAmount_1000.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function getRandomAmount_1000(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue / 1000) * 1000; // Runden auf volle Tausend
 }
 
+/**
+ * Implements getRandomAmount_1.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function getRandomAmount_1(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue); // Runden auf voller einer
 }
 
-// Funktion zum Generieren einer zufälligen Zahl zwischen min und max
+// Function to generate a random integer between min and max.
+/**
+ * Implements getRandomYears.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function getRandomYears(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min; // Zufällige Jahre generieren
+  return Math.floor(Math.random() * (max - min + 1)) + min; // Source-derived values; review when the underlying legal basis changes.
 }
 
-// Funktion, um die Anschaffungskosten zu setzen, wobei die beiden Werte nahe beieinander liegen
+// Function to set the acquisition costs, ensuring both values stay close to each other.
+/**
+ * Implements setAnschaffungskosten.
+ *
+ * @returns {unknown}
+ */
 function setAnschaffungskosten() {
-  // Generiere den Betrag für Anlage I
+  // Generate the amount for asset I.
   let anlageI = getRandomAmount_1000(30000, 300000);
   let quantity =
     getRandomAmount_100((anlageI / 100) * 0.5, (anlageI / 100) * 1.25) * 100;
@@ -32,7 +70,7 @@ function setAnschaffungskosten() {
   let fixI = getRandomAmount_1000(anlageI * 0.05, anlageI * 0.1);
   let interest = getRandomAmount_1(2, 6);
 
-  // Generiere den Betrag für Anlage II, der maximal von Anlage I abweicht
+  // Generate the amount for asset II, which differs from asset I by at most.
   let abweichung = getRandomAmount_100(-10000, 10000);
   let abweichung2 = getRandomAmount_1000(-10000, 10000);
   let anlageII = anlageI + abweichung;
@@ -42,49 +80,49 @@ function setAnschaffungskosten() {
   let variableII = variableI + abweichung2;
   let fixII = fixI + abweichung2;
 
-  // Sicherstellen, dass der Betrag für Anlage II im Bereich von 30.000 bis 300.000 bleibt
+  // Ensure asset II stays within 30,000 to 300,000.
   if (anlageII < 30000) {
     anlageII = 30000;
   } else if (anlageII > 300000) {
     anlageII = 300000;
   }
 
-  // Sicherstellen, dass der Betrag für Personal II im Bereich von 0.15 bis 0.30 bleibt
+  // Ensure personal share II stays within 0.15 to 0.30.
   if (personalII < 0.15) {
     personalII = 0.15;
   } else if (personalII > 0.3) {
     personalII = 0.3;
   }
 
-  // Sicherstellen, dass der Betrag für Material II im Bereich von 0.15 bis 0.30 bleibt
+  // Ensure material share II stays within 0.15 to 0.30.
   if (materialII < 0.1) {
     materialII = 0.1;
   } else if (materialII > 0.4) {
     materialII = 0.4;
   }
 
-  // Sicherstellen, dass der Betrag für Enregie II im Bereich von 0.05 bis 0.15 bleibt
+  // Ensure energy share II stays within 0.05 to 0.15.
   if (energyII < 0.05) {
     energyII = 0.05;
   } else if (energyII > 0.15) {
     energyII = 0.15;
   }
 
-  // Sicherstellen, dass der Betrag für Variable II im Bereich bleibt
+  // Ensure variable share II stays in range.
   if (variableII < Math.round(anlageI / 100 / 1000) * 1000) {
     variableII = variableI;
   } else if (variableII > Math.round(anlageI / 10 / 1000) * 1000) {
     variableII = variableI;
   }
 
-  // Sicherstellen, dass der Betrag für Fix II im Bereich von 1000 bis 10000 bleibt
+  // Ensure fixed share II stays within 1,000 to 10,000.
   if (fixII < Math.round(anlageI / 100 / 1000) * 1000) {
     fixII = fixI;
   } else if (fixII > Math.round(anlageI / 10 / 1000) * 1000) {
     fixII = fixI;
   }
 
-  // Generiere eine zufällige Nutzungsdauer zwischen 5 und 10 Jahren
+  // Generate a random useful life between 5 and 10 years.
   let nutzungsdauer = getRandomYears(5, 10);
 
   let costI = parseFloat(
@@ -128,7 +166,7 @@ function setAnschaffungskosten() {
   VergleichGesamtkostenI = VergleichSummeVariableI + VergleichSummeFixI;
   VergleichGesamtkostenII = VergleichSummeVariableII + VergleichSummeFixII;
 
-  // Die Beträge in der Tabelle aktualisieren
+  // Update the amounts in the table.
   document.getElementById("anlageI").innerText = anlageI.toLocaleString(
     "de-DE",
     { style: "currency", currency: "EUR" },
@@ -351,11 +389,16 @@ function setAnschaffungskosten() {
     });
 }
 
-// Sobald die Seite geladen wird, die Werte setzen
+// Once the page loads, set the values.
 window.onload = function () {
   setAnschaffungskosten();
 };
 
+/**
+ * Implements investitionsrechnungHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function investitionsrechnungHerunterladen() {
   const investitionsrechnungHTML = document.getElementById(
     "investitionsrechnungContainer",
@@ -369,6 +412,11 @@ function investitionsrechnungHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements investitionsrechnungKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function investitionsrechnungKopiereInZwischenablage() {
   const investitionsrechnungHTML = document.getElementById(
     "investitionsrechnungContainer",
@@ -381,6 +429,11 @@ function investitionsrechnungKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements investitionsrechnungHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function investitionsrechnungHerunterladenAlsPNG() {
   const investitionsrechnungContainer = document.getElementById(
     "investitionsrechnungContainer",

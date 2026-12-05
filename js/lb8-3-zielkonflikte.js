@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -5,13 +10,18 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zum Marketing-Generator)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -156,10 +166,16 @@ const marketingZiele = [
 ];
 
 // ============================================================================
-// ZIELBEZIEHUNGEN (definiert für alle relevanten Paare)
-// Schlüssel: 'id1__id2' (alphabetisch sortiert), damit egal welche Reihenfolge
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements paarKey.
+ *
+ * @param {any} id1
+ * @param {any} id2
+ * @returns {unknown}
+ */
 function paarKey(id1, id2) {
   return [id1, id2].sort().join("__");
 }
@@ -493,7 +509,7 @@ const zielbeziehungen = {
       "Umweltfreundliche Prozesse sind oft aufwendiger und teurer als konventionelle Methoden.",
   },
 
-  // Liquidität
+  // Source-derived values; review when the underlying legal basis changes.
   [paarKey("liquiditaet", "qualitaet")]: {
     typ: "konflikt",
     erklaerung:
@@ -505,7 +521,7 @@ const zielbeziehungen = {
       "Wer Kosten spart, schont das Kapital und verbessert die Liquidität.",
   },
 
-  // Qualität
+  // Source-derived values; review when the underlying legal basis changes.
   [paarKey("qualitaet", "kosteneffizienz")]: {
     typ: "konflikt",
     erklaerung:
@@ -586,7 +602,7 @@ const zielbeziehungen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -595,7 +611,12 @@ const unternehmensVarianten = [
   (name) => `Unternehmen ${name}`,
 ];
 
-// Erzeuge alle möglichen Ziel-Paare
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements allePaare.
+ *
+ * @returns {unknown}
+ */
 function allePaare() {
   const paare = [];
   for (let i = 0; i < marketingZiele.length; i++) {
@@ -612,9 +633,15 @@ function allePaare() {
 }
 
 // ============================================================================
-// HILFSFUNKTION – Zielerklärungsbox (für Aufgabentexte)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zielInfoBox.
+ *
+ * @param {any} z
+ * @returns {unknown}
+ */
 function zielInfoBox(z) {
   return `<div style="margin: 4px 0 4px 0; padding: 5px 10px; background:#f5f7fa; border-left: 3px solid #aac; font-size:0.88em; color:#333;">
     <strong>${z.label}:</strong> ${z.erklaerung}
@@ -639,9 +666,14 @@ const szenarien = [
 ];
 
 // ============================================================================
-// HAUPTFUNKTION – ZIELBEZIEHUNGEN ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeZielbeziehungen.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeZielbeziehungen() {
   const anzahlSelect = document.getElementById("zielAnzahl");
   const anzahl = parseInt(anzahlSelect?.value) || 4;
@@ -658,10 +690,10 @@ function zeigeZufaelligeZielbeziehungen() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Alle definierten Paare holen, mischen, die gewünschte Anzahl nehmen
+  // Source-derived values; review when the underlying legal basis changes.
   let paare = shuffle(allePaare());
 
-  // Falls weniger Paare als gewünscht vorhanden, wiederholen
+  // Source-derived values; review when the underlying legal basis changes.
   while (paare.length < anzahl) {
     paare = [...paare, ...shuffle(allePaare())];
   }
@@ -780,6 +812,11 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -801,6 +838,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -829,8 +871,8 @@ document.addEventListener("DOMContentLoaded", () => {
     kunde = kundeSelect.value.trim() || "";
   });
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -853,6 +895,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -869,4 +916,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

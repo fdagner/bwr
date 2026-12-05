@@ -1,21 +1,35 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// PROZENTRECHNEN – DIAGRAMM-AUFGABEN GENERATOR
-// Alle Prozentwerte ganzzahlig – rückwärts konstruiert
-// Familienname per Input änderbar
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// ── Familienname ─────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 let FAMILIENNAME = "Müller";
 
+/**
+ * Implements getFamilienname.
+ *
+ * @returns {unknown}
+ */
 function getFamilienname() {
   const inp = document.getElementById("familiennameInput");
   const sauber = inp ? inp.value.replace(/[<>]/g, "").trim().slice(0, 30) : "";
   return sauber || FAMILIENNAME;
 }
-// ── Hilfsfunktionen ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+/**
+ * Implements genJahresreihe.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function genJahresreihe(n) {
   return Array.from({ length: n }, (_, i) => CURRENT_YEAR - (n - 1 - i));
 }
@@ -36,7 +50,7 @@ const TOOLBAR = {
   },
 };
 
-// Achsentitel-Style (einheitlich für alle Diagramme)
+// Source-derived values; review when the underlying legal basis changes.
 const AXIS_TITLE_STYLE = {
   fontSize: "16px",
   fontFamily: "Helvetica, Arial, sans-serif",
@@ -54,14 +68,14 @@ const AXIS_LABEL_STYLE = {
   },
 };
 
-// Datenlabel-Style für Liniendiagramme
+// Source-derived values; review when the underlying legal basis changes.
 const DATALABEL_LINE_STYLE = {
   fontSize: "14px",
   fontFamily: "Helvetica, Arial, sans-serif",
   fontWeight: 600,
 };
 
-// Datenlabel-Style für Säulen-/Balkendiagramme (weiß auf farbigem Hintergrund)
+// Source-derived values; review when the underlying legal basis changes.
 const DATALABEL_BAR_STYLE = {
   fontSize: "16px",
   fontFamily: "Helvetica, Arial, sans-serif",
@@ -69,7 +83,7 @@ const DATALABEL_BAR_STYLE = {
   colors: ["#fff"],
 };
 
-// Grid-Einstellungen (einheitlich für alle Diagramme)
+// Source-derived values; review when the underlying legal basis changes.
 const GRID_CONFIG = {
   padding: {
     right: 50,
@@ -86,7 +100,7 @@ const GRID_CONFIG = {
   },
 };
 
-// Stroke für Liniendiagramme
+// Source-derived values; review when the underlying legal basis changes.
 const LINE_STROKE = { curve: "smooth", width: 3 };
 const LINE_MARKERS = { size: 6 };
 
@@ -614,11 +628,16 @@ const aufgabenThemen = [
 ];
 
 // ============================================================================
-// DIAGRAMM RENDERN – genau 1 Aufgabenblock
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let renderedCharts = [];
 
+/**
+ * Implements getSelectedGenerator.
+ *
+ * @returns {unknown}
+ */
 function getSelectedGenerator() {
   const sel = document.getElementById("themaSelect");
   const val = sel ? parseInt(sel.value) : -1;
@@ -628,12 +647,17 @@ function getSelectedGenerator() {
   return pick(aufgabenThemen);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Jodit-Integration in #Container – Hilfsfunktionen (Muster lb10-4-gewinnschwelle)
-// ─────────────────────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
-// HTML in #Container schreiben: läuft schon ein Jodit-Editor, über
+// Source-derived values; review when the underlying legal basis changes.
 // JoditEditor.setContent, damit Editor-Wert und Quelle synchron bleiben.
+/**
+ * Implements schreibeContainerHtml.
+ *
+ * @param {any} container
+ * @param {any} html
+ * @returns {unknown}
+ */
 function schreibeContainerHtml(container, html) {
   if (window.JoditEditor && container._jodit) {
     window.JoditEditor.setContent(container, html);
@@ -642,9 +666,13 @@ function schreibeContainerHtml(container, html) {
   }
 }
 
-// Jodit-Editor (einmalig) aktivieren, sobald das Aufgabenblatt vollständig steht.
-// data-jodit-init erlaubt den Adopt auch für Container mit generierten Bildern
-// (Diagramm-PNG) – joditeditor.js überspringt solche Container sonst (ApexCharts-Seite).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements aktiviereContainerEditor.
+ *
+ * @param {any} container
+ * @returns {unknown}
+ */
 function aktiviereContainerEditor(container) {
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
@@ -657,8 +685,13 @@ function aktiviereContainerEditor(container) {
 }
 
 let renderZaehler = 0;
-let letzteProzentDaten = null; // { aufgabe, imgURI, breite } für den Moodle-Export
+let letzteProzentDaten = null; // Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements zeigeZufaelligeProzentAufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeProzentAufgaben() {
   renderedCharts.forEach((c) => {
     try {
@@ -681,7 +714,7 @@ function zeigeZufaelligeProzentAufgaben() {
   const thema = getSelectedGenerator();
   const aufgabe = thema.gen();
 
-  // ── Aufgabenblatt im Container (das Diagramm kommt als PNG in den Platzhalter) ──
+  // Source-derived values; review when the underlying legal basis changes.
   let loesHtml = `<h2 style="margin-top:0;" class="loesung">Lösung</h2>`;
   aufgabe.aufgaben.forEach((a, i) => {
     loesHtml += `
@@ -701,11 +734,11 @@ function zeigeZufaelligeProzentAufgaben() {
     </div>
     <div style="padding:20px;">${loesHtml}</div>`;
 
-  // Ausgabe: läuft schon ein Editor, über JoditEditor.setContent schreiben,
+  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben (Muster lb10-4-gewinnschwelle).
   schreibeContainerHtml(container, aufgabeHtml);
 
-  // ── Diagramm rendern, danach als PNG in den Platzhalter ──
+  // Source-derived values; review when the underlying legal basis changes.
   const exportName = (aufgabe.chartOptions.title?.text || "prozentrechnung")
     .replace(/[^a-zA-Z0-9_äöüÄÖÜß-]/g, "_")
     .replace(/__+/g, "_");
@@ -715,7 +748,7 @@ function zeigeZufaelligeProzentAufgaben() {
     chart: {
       ...aufgabe.chartOptions.chart,
       background: "#ffffff",
-      animations: { enabled: false }, // sonst wird eine halb gezeichnete Animation fotografiert
+      animations: { enabled: false }, // Source-derived values; review when the underlying legal basis changes.
       toolbar: {
         ...TOOLBAR,
         export: {
@@ -740,7 +773,7 @@ function zeigeZufaelligeProzentAufgaben() {
         const alt = aufgabe.chartOptions.title?.text || "Diagramm";
         const breite = chart.w?.globals?.svgWidth || 700;
 
-        // Diagramm als PNG in das Aufgabenblatt schreiben (Platzhalter ersetzen)
+        // Source-derived values; review when the underlying legal basis changes.
         const imgHtml = `<img src="${imgURI}" alt="${alt}" style="display:block; max-width:100%; height:auto; width:${breite}px;">`;
         aufgabeHtml = aufgabeHtml.replace(
           '<div id="diagramm-platzhalter" style="margin:0 0 1.5rem 0; min-height:60px; color:#888;">Diagramm wird erstellt …</div>',
@@ -750,8 +783,8 @@ function zeigeZufaelligeProzentAufgaben() {
 
         letzteProzentDaten = { aufgabe, imgURI, breite };
 
-        // Aufgabenblatt steht vollständig (inkl. Diagramm-PNG): Jodit-Editor
-        // einmalig aktivieren. data-jodit-init erlaubt den Adopt auch für
+        // Source-derived values; review when the underlying legal basis changes.
+        // Source-derived values; review when the underlying legal basis changes.
         // Container mit generierten Bildern (Muster aus lb8-2-bestellmenge).
         aktiviereContainerEditor(container);
       })
@@ -816,6 +849,11 @@ Was du NICHT tust:
 - Vollständige Rechenwege vorgeben
 `;
 
+/**
+ * Implements kopiereKiPromptProz.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPromptProz() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT_PROZ)
@@ -834,6 +872,11 @@ function kopiereKiPromptProz() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschauProz.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschauProz() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -843,14 +886,12 @@ function toggleKiPromptVorschauProz() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – PROZENTDIAGRAMM (Fragetyp „Lückentext“ / cloze)
-// Wird NACH lb7-1-prozentdiagramm.js eingebunden.
-// Nutzt die globale Variable letzteProzentDaten. Button: data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// ── Einstellungen ───────────────────────────────────────────────────────────
-const MOODLE_PD_PRAEFIX = "7.1-00#T"; // ← an dein Schema anpassen
-const MOODLE_PD_TITELENDE = "meinBwR-Nennen-Berechnen"; // ← ggf. anpassen
+// Source-derived values; review when the underlying legal basis changes.
+const MOODLE_PD_PRAEFIX = "7.1-00#T"; // Source-derived values; review when the underlying legal basis changes.
+const MOODLE_PD_TITELENDE = "meinBwR-Nennen-Berechnen"; // Source-derived values; review when the underlying legal basis changes.
 const PD_DIAGRAMMARTEN = [
   "Liniendiagramm",
   "Säulendiagramm",
@@ -864,20 +905,37 @@ const PD_GRUENDE = [
   "einen Anteil an einem Ganzen",
 ];
 
-// ── Hilfsfunktionen ─────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pdEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function pdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements pdCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function pdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pdIdBasis.
+ *
+ * @returns {unknown}
+ */
 function pdIdBasis() {
   const SCHLUESSEL = "moodleProzentDiagrammLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -893,7 +951,13 @@ function pdIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Diagrammart und Begründung aus den Diagramm-Optionen ableiten
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pdDiagrammart.
+ *
+ * @param {any} chartOptions
+ * @returns {unknown}
+ */
 function pdDiagrammart(chartOptions) {
   if (chartOptions.chart?.type === "line")
     return { art: "Liniendiagramm", grund: "einen Verlauf" };
@@ -902,9 +966,14 @@ function pdDiagrammart(chartOptions) {
   return { art: "Säulendiagramm", grund: "einen Vergleich" };
 }
 
-// Schreibweisen einer Zahl. Musterlösung (erster Eintrag): mit zwei Dezimalstellen,
-// bei zweiDezMuster=false ohne Dezimalstellen. Zusätzlich ohne Tausenderpunkt und bei
-// positiven Werten mit „+“.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pdZahlVarianten.
+ *
+ * @param {any} wert
+ * @param {any} zweiDezMuster
+ * @returns {unknown}
+ */
 function pdZahlVarianten(wert, zweiDezMuster) {
   const zwei = wert.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -918,6 +987,13 @@ function pdZahlVarianten(wert, zweiDezMuster) {
   return liste;
 }
 
+/**
+ * Implements pdLueckeZahl.
+ *
+ * @param {any} wert
+ * @param {any} einheit
+ * @returns {unknown}
+ */
 function pdLueckeZahl(wert, einheit) {
   const zweiDez = einheit === "€" || einheit === "%";
   const antworten = pdZahlVarianten(wert, zweiDez).map(
@@ -926,11 +1002,24 @@ function pdLueckeZahl(wert, einheit) {
   return `{1:SHORTANSWER:${antworten.join("~")}}`;
 }
 
+/**
+ * Implements pdLueckeAuswahl.
+ *
+ * @param {any} optionen
+ * @param {any} richtig
+ * @returns {unknown}
+ */
 function pdLueckeAuswahl(optionen, richtig) {
   return `{1:MULTICHOICE_S:${optionen.map((o) => (o === richtig ? "=" : "") + o).join("~")}}`;
 }
 
-// ── XML aufbauen ────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements pdBaueClozeXml.
+ *
+ * @param {any} daten
+ * @returns {unknown}
+ */
 function pdBaueClozeXml(daten) {
   const { aufgabe, imgURI, breite } = daten;
   const a = aufgabe.aufgaben;
@@ -972,7 +1061,12 @@ function pdBaueClozeXml(daten) {
   return xml;
 }
 
-// ── Button-Handler ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (typeof letzteProzentDaten === "undefined" || !letzteProzentDaten) {
     zeigeModal(
@@ -997,7 +1091,7 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// ── Initialisierung ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = KI_ASSISTENT_PROMPT_PROZ;

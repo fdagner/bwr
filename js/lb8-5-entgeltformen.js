@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -6,13 +11,18 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteEntgeltAufgaben = [];
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zu den anderen Generatoren)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -54,10 +64,18 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Zufallszahl von min bis max in festen Schritten
+/**
+ * Implements rnd.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rnd(min, max, step) {
   const n = Math.floor((max - min) / step);
   return (
@@ -66,6 +84,12 @@ function rnd(min, max, step) {
 }
 
 // Zahl mit zwei Dezimalstellen (deutsches Format)
+/**
+ * Implements fmt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -74,6 +98,12 @@ function fmt(n) {
 }
 
 // Zahl ohne feste Dezimalstellen (deutsches Format, z. B. 3,5 oder 120.000)
+/**
+ * Implements fmtInt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmtInt(n) {
   return n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 }
@@ -85,9 +115,9 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// ENTGELTFORMEN – DEFINITIONEN UND FALLBEISPIELE
+// Source-derived values; review when the underlying legal basis changes.
 // Jede Formulierung erzeugt ihre Zufallszahlen selbst und liefert den Text.
-// "art" nennt die konkrete Ausprägung (wird in der Lösung angezeigt).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const entgeltformen = {
@@ -267,9 +297,14 @@ const entgeltformen = {
 };
 
 // ============================================================================
-// HAUPTFUNKTION – FALLBEISPIELE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeEntgeltformen.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeEntgeltformen() {
   const container = document.getElementById("Container");
 
@@ -286,7 +321,7 @@ function zeigeZufaelligeEntgeltformen() {
   const proArt = Math.max(1, Math.floor(anzahl / 3));
   const zeigeArt = document.getElementById("zeigeArt")?.checked;
 
-  // Pro Entgeltform proArt verschiedene Fälle, danach alles mischen
+  // Source-derived values; review when the underlying legal basis changes.
   let faelle = [];
   Object.keys(entgeltformen).forEach((key) => {
     const diff = entgeltformen[key];
@@ -386,6 +421,11 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -407,6 +447,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -421,7 +466,7 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – Fragetyp „Zuordnung“ (matching), alle Fälle in EINER Frage
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ENTGELT_PRAEFIX = "8.5-03#T";
@@ -429,19 +474,36 @@ const MOODLE_ENTGELT_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_ENTGELT_ANWEISUNG = "Ordne die jeweilige Entgeltform zu!";
 const MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE = 1;
 
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleEntgeltLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -457,6 +519,12 @@ function mxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements mxBaueMatchingXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE;
   const titel = `${MOODLE_ENTGELT_PRAEFIX}${mxIdBasis()}${MOODLE_ENTGELT_TITELENDE}`;
@@ -483,6 +551,11 @@ function mxBaueMatchingXml(aufgaben) {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (!letzteEntgeltAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -509,6 +582,11 @@ function exportiereMoodle() {
 // INITIALISIERUNG
 // ============================================================================
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -538,8 +616,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

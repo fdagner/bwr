@@ -1,3 +1,7 @@
+## 2026-12-05 | Dezember 2026
+
+- [neu] **Aufgabe Lieferantenkredit LB 9.3** - [Lieferantenkredit und Skonto](lb9-3-lieferantenkredit.html) mit Zeitstrahl, Kontokorrentzinsen, effektivem Jahreszins, Buchungssätzen sowie Eingangsrechnung und Kontoauszug als Beleg.
+
 ## 2026-11-28 | November 2026
 
 - [neu] **Aufgabe laufende Buchungen LB 8.1** - [Laufende Buchungen](lb8-1-laufende-buchung.html)

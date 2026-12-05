@@ -1,17 +1,20 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// STAAT & STEUERN - GESCHÄFTSFÄLLE MIT KONTO-AUSWAHL
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const GRST = kontoLabel("7020"); // Grundsteuer
 const GWST = kontoLabel("7000"); // Gewerbesteuer
 const KFZST = kontoLabel("7030"); // KFZ-Steuer
-const GEB = kontoLabel("6730"); // Gebühren
+const GEB = kontoLabel("6730"); // Source-derived values; review when the underlying legal basis changes.
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const BK = kontoLabel("2800"); // Bank
 
@@ -32,12 +35,17 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -79,6 +87,11 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements updateAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -102,6 +115,11 @@ function updateAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -109,6 +127,11 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements alleKontenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -116,6 +139,11 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -124,18 +152,18 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // 7020 GRST – Grundsteuer
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   grundsteuer: {
     name: "Grundsteuer",
     konto: GRST,
     behoerden: ["Stadtsteueramt", "Stadtkasse", "Gemeindekasse"],
     belegtyp: "bescheid",
-    bescheidArt: "bescheid1.svg", // → URL-Parameter art=bescheid1.svg
+    bescheidArt: "bescheid1.svg", // Source-derived values; review when the underlying legal basis changes.
     zahlungsarten: [
       { text: " geht ein ", konto: VE },
       { text: " liegt vor ", konto: VE },
@@ -152,7 +180,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 7000 GWST – Gewerbesteuer
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   gewerbesteuer: {
     name: "Gewerbesteuer",
@@ -164,7 +192,7 @@ const geschaeftsfallTypen = {
       "Gemeindekasse",
     ],
     belegtyp: "bescheid",
-    bescheidArt: null, // → URL-Parameter art=Gewerbesteuer
+    bescheidArt: null, // Source-derived values; review when the underlying legal basis changes.
     zahlungsarten: [
       { text: " geht ein ", konto: VE },
       { text: " liegt vor ", konto: VE },
@@ -179,14 +207,14 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 7030 KFZST – KFZ-Steuer
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   kfzsteuer: {
     name: "KFZ-Steuer",
     konto: KFZST,
     behoerden: ["Hauptzollamt", "Zollamt"],
     belegtyp: "kontoauszug",
-    kfzBescheid: true, // zusätzlich Beleg "Bescheid Kfz-Steuer" (bescheid4.svg) anbieten
+    kfzBescheid: true, // Source-derived values; review when the underlying legal basis changes.
     bescheidArt: null,
     zahlungsarten: [
       { text: " per Lastschrift abgebucht ", konto: BK },
@@ -203,7 +231,7 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // 6730 GEB – Gebühren (Abfall, IHK, Gewerbeamt …)
+  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   gebuehren_abfall: {
     name: "Abfallgebühren",
@@ -215,7 +243,7 @@ const geschaeftsfallTypen = {
       "Kreisbauhof",
     ],
     belegtyp: "bescheid",
-    bescheidArt: "bescheid2.svg", // → URL-Parameter art=Abfallentsorgung
+    bescheidArt: "bescheid2.svg", // Source-derived values; review when the underlying legal basis changes.
     bescheidBezeichnung: "Abfallentsorgungsgebühren",
     zahlungsarten: [
       { text: " liegt vor ", konto: VE },
@@ -240,7 +268,7 @@ const geschaeftsfallTypen = {
       "Klärwerk",
     ],
     belegtyp: "bescheid",
-    bescheidArt: "bescheid3.svg", // → URL-Parameter art=Abwasser
+    bescheidArt: "bescheid3.svg", // Source-derived values; review when the underlying legal basis changes.
     bescheidBezeichnung: "Abwassergebühren",
     zahlungsarten: [
       { text: " liegt vor ", konto: VE },
@@ -267,7 +295,7 @@ const geschaeftsfallTypen = {
       "Gemeindeverwaltung",
     ],
     belegtyp: "bescheid",
-    bescheidArt: null, // kein passender Bescheid
+    bescheidArt: null, // Source-derived values; review when the underlying legal basis changes.
     zahlungsarten: [
       { text: " liegt vor ", konto: VE },
       { text: " geht ein ", konto: VE },
@@ -285,9 +313,16 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -300,13 +335,18 @@ const wertFormulierungen = [
 ];
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall() {
-  // Hole ausgewählte Konten
+  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
-  // Filtere Typen nach ausgewählten Konten
+  // Source-derived values; review when the underlying legal basis changes.
   let verfuegbareTypen = Object.keys(geschaeftsfallTypen);
   if (ausgewaehlteKonten.length > 0) {
     verfuegbareTypen = verfuegbareTypen.filter((typKey) =>
@@ -330,8 +370,8 @@ function erstelleZufallsGeschaeftsfall() {
       Math.floor(Math.random() * typ.geschaeftsfaelle.length)
     ];
 
-  // Für Grundsteuer: Messbetrag + Hebesatz berechnen und als sauberen Betrag zurückgeben
-  // Typische Hebesätze Bayern: 300, 350, 400, 450, 500, 550, 600
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const grundsteuerHebesaetze = [300, 350, 400, 450, 500, 550, 600];
   let extraDaten = {};
 
@@ -340,15 +380,15 @@ function erstelleZufallsGeschaeftsfall() {
       grundsteuerHebesaetze[
         Math.floor(Math.random() * grundsteuerHebesaetze.length)
       ];
-    // Messbetrag in realistischem Bereich, gerundet auf glatte Werte
+    // Source-derived values; review when the underlying legal basis changes.
     const messbetraege = [
       50, 80, 100, 120, 150, 180, 200, 250, 400, 500, 750, 800, 1000,
     ];
     const messbetrag =
       messbetraege[Math.floor(Math.random() * messbetraege.length)];
-    // Jahressteuerbetrag berechnen → für Bescheid (wird dort in 4 Raten aufgeschlüsselt)
+    // Source-derived values; review when the underlying legal basis changes.
     const jahresbetrag = Math.round(messbetrag * hebesatz) / 100;
-    // Quartalsbetrag → für den Buchungssatz (nächste fällige Rate)
+    // Source-derived values; review when the underlying legal basis changes.
     const quartalsbetrag = Math.round(jahresbetrag * 100) / 100;
     extraDaten = {
       messbetrag,
@@ -384,7 +424,7 @@ function erstelleZufallsGeschaeftsfall() {
 
   let geschaeftsfallText;
   if (typ.belegtyp === "kontoauszug") {
-    // z. B. "Die KFZ-Steuer für den Firmenwagen wird bei der Firma X per Lastschrift abgebucht in Höhe von 250,00 €."
+    // Source-derived values; review when the underlying legal basis changes.
     geschaeftsfallText = `${geschaeftsfall.beschreibung.trim()} ${ausgabe} ${zText}${wertPhrase}${betragFormatted}.`;
   } else {
     geschaeftsfallText = `${geschaeftsfall.beschreibung}${ausgabe}${verbindung}${zText}${wertPhrase}${betragFormatted}.`;
@@ -404,10 +444,16 @@ function erstelleZufallsGeschaeftsfall() {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
-  // Steuern/Gebühren: immer ohne Vorsteuer, einfacher Buchungssatz
+  // Source-derived values; review when the underlying legal basis changes.
   const buchungssatzHTML = `
     <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
       <tbody>
@@ -424,15 +470,27 @@ function erstelleBuchungssatz(geschaeftsfall) {
   return buchungssatzHTML;
 }
 
+/**
+ * Implements erstellePlainBuchungssatz.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstellePlainBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
-  // Steuern/Gebühren: immer ohne Vorsteuer, einfacher Buchungssatz
+  // Source-derived values; review when the underlying legal basis changes.
   const buchungssatzPlain = `${typ.konto} an ${geschaeftsfall.zahlungsart.konto} ${geschaeftsfall.betragFormatted}`;
 
   return buchungssatzPlain;
 }
 
+/**
+ * Implements erstelleKontoauszugURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleKontoauszugURL(geschaeftsfall) {
   const params = new URLSearchParams();
   params.set("beleg", "kontoauszug");
@@ -445,14 +503,14 @@ function erstelleKontoauszugURL(geschaeftsfall) {
   params.set("monat", monat);
   params.set("jahr", jahr);
 
-  // Unternehmen (Dropdown "datenKontoauszug" → URL-Parameter "kontoinhaber")
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeValue = document.getElementById("staatKunde")?.value?.trim() || "";
   if (kundeValue) params.set("kontoinhaber", kundeValue);
 
-  // Vorgang: Lastschrift der Behörde
+  // Source-derived values; review when the underlying legal basis changes.
   params.set("vorgang1", `Lastschrift ${geschaeftsfall.behoerde} KFZ-Steuer`);
 
-  // wertstellung1 = Betrag, negativ (Abbuchung)
+  // Source-derived values; review when the underlying legal basis changes.
   const betrag = geschaeftsfall.betragFormatted.replace(/[€\s]/g, "").trim();
   params.set("wertstellung1", `-${betrag}`);
   // Beleg-Daten
@@ -467,32 +525,36 @@ function erstelleKontoauszugURL(geschaeftsfall) {
 }
 
 // ============================================================================
-// BELEG-URL: BESCHEID KRAFTFAHRZEUGSTEUER (bescheid4.svg)
-//   beleg=bescheid&art=bescheid4.svg&fahrzeug=…&zulassung=…&betrag=…
-// Zufälliges Fahrzeug / Zulassungsdatum, Betrag = KFZ-Steuer des Falls.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements erstelleKfzBescheidURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleKfzBescheidURL(geschaeftsfall) {
   const params = new URLSearchParams();
   params.set("beleg", "bescheid");
   params.set("art", "bescheid4.svg");
 
-  // Zufälliges, neutrales Fahrzeug
+  // Source-derived values; review when the underlying legal basis changes.
   const fahrzeuge = ["Pkw", "Lkw", "Transporter", "Lieferwagen"];
   params.set(
     "fahrzeug",
     fahrzeuge[Math.floor(Math.random() * fahrzeuge.length)],
   );
 
-  // Zulassung: immer im aktuellen Jahr, immer Januar (zufälliger Tag)
+  // Source-derived values; review when the underlying legal basis changes.
   const jahr = new Date().getFullYear();
   const tag = String(Math.floor(Math.random() * 31) + 1).padStart(2, "0");
   params.set("zulassung", `${tag}.01.${jahr}`);
 
-  // Betrag = KFZ-Steuer des Geschäftsfalls
+  // Source-derived values; review when the underlying legal basis changes.
   const betrag = geschaeftsfall.betragFormatted.replace(/[€\s]/g, "").trim();
   params.set("betrag", betrag);
 
-  // Unternehmen
+  // Company
   const kundeValue = document.getElementById("staatKunde")?.value?.trim() || "";
   if (kundeValue) params.set("unternehmen", kundeValue);
 
@@ -501,21 +563,22 @@ function erstelleKfzBescheidURL(geschaeftsfall) {
 
 // ============================================================================
 // BELEG-URL ERSTELLEN
-// URL-Parameter-Schema (bescheid):
-//   beleg=bescheid
-//   art=Gewerbesteuer | Abwasser | Abfallentsorgung   ← steuert svgDropdownBescheid
-//   messbetrag, hebesatz       → Gewerbesteuer
-//   abfallgebuehr              → Gebühren (Abwasser / Abfallentsorgung)
-//   abfallbezeichnung          → Gebühren (Bezeichnungszeile im Bescheid)
+// Source-derived values; review when the underlying legal basis changes.
 //   tag, monat, jahr
-//   unternehmen                → datenBescheid-Dropdown
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegURL(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
   if (typ.belegtyp === "kontoauszug")
     return erstelleKontoauszugURL(geschaeftsfall);
 
-  // Kein Bescheid-Art definiert → kein Button
+  // Source-derived values; review when the underlying legal basis changes.
   if (!typ.bescheidArt) return null;
 
   const params = new URLSearchParams();
@@ -528,7 +591,7 @@ function erstelleBelegURL(geschaeftsfall) {
   params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
   params.set("jahr", now.getFullYear().toString());
 
-  // Unternehmen
+  // Company
   const kundeSelect = document.getElementById("staatKunde");
   const kundeValue = kundeSelect?.value?.trim() || "";
   if (kundeValue) params.set("unternehmen", kundeValue);
@@ -541,7 +604,7 @@ function erstelleBelegURL(geschaeftsfall) {
   }
 
   if (typ.bescheidArt === "Gewerbesteuer") {
-    // Steuermessbetrag rückrechnen: typischer Hebesatz 400 %
+    // Source-derived values; review when the underlying legal basis changes.
     const hebesatz = 400;
     const messbetrag = Math.round(geschaeftsfall.betrag / (hebesatz / 100));
     params.set("messbetrag", messbetrag.toString());
@@ -556,7 +619,7 @@ function erstelleBelegURL(geschaeftsfall) {
       "abfallgebuehr",
       parseNumericValue(geschaeftsfall.betragFormatted),
     );
-    // abfallbezeichnung aus dem Typ übernehmen
+    // Source-derived values; review when the underlying legal basis changes.
     params.set("abfallbezeichnung", typ.bescheidBezeichnung || typ.bescheidArt);
   }
 
@@ -566,11 +629,18 @@ function erstelleBelegURL(geschaeftsfall) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} geschaeftsfall
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
   const typ = geschaeftsfall.typDaten;
 
-  // Kein Bescheid → leeren Platzhalter zurückgeben (damit Nummerierung stimmt)
+  // Source-derived values; review when the underlying legal basis changes.
   if (!url) {
     return `
       <div
@@ -599,7 +669,7 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
       📄 ${nummer}. ${belegTypName} erstellen
     </button>`;
 
-  // KFZ-Steuer: zusätzlich den Bescheid (Zollamt) anbieten
+  // Source-derived values; review when the underlying legal basis changes.
   if (typ.kfzBescheid) {
     const bescheidUrl = erstelleKfzBescheidURL(geschaeftsfall).replace(
       /"/g,
@@ -621,8 +691,13 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – GESCHÄFTSFÄLLE ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -691,8 +766,13 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -829,6 +909,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -847,6 +932,11 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -869,6 +959,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -899,8 +994,8 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Kunde geändert:", kunde);
   });
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -917,7 +1012,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Prompt-Text in Vorschau einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
@@ -925,6 +1020,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -947,4 +1047,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

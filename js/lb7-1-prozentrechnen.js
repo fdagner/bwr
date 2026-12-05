@@ -1,39 +1,58 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// PROZENTRECHNEN – ALLTAGSAUFGABEN GENERATOR
-// Alle Ergebnisse ganzzahlig (Vielfache von 5 oder 10, ergänzt um Vielfache
-// von 4 oder 8 bei p = 25) – rückwärts konstruiert
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 let letzteGenerierteAufgaben = [];
 
-// ── Hilfsfunktionen ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
-// Euro-Beträge: immer zwei Kommastellen (500,00 €), Tausenderpunkt nach
-// deutschem Standard (1.000 €)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fmtE.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmtE(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 }
-// Stückzahlen (Personen, Schüler, mAh usw.): schmales Leerzeichen als Tausendertrenner (1 000)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fmt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmt(n) {
   return n.toLocaleString("de-DE").replace(/\./g, "\u202F");
 }
 
-// Lösungs-Builder: je nach Einheit den richtigen Formatter wählen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fmtU.
+ *
+ * @param {any} n
+ * @param {any} einheit
+ * @returns {unknown}
+ */
 function fmtU(n, einheit) {
   return einheit === "€" ? fmtE(n) : fmt(n);
 }
 
 // ============================================================================
 // AUFGABEN-DATENBANK
-// Struktur: { sache, einheit, kategorie, emoji, daten[], textW, textG, textp, textGv, textGe }
-// daten[]: { G, p } – alle W = G×p÷100 sowie Gv, Ge sind ganzzahlig
-// Neue Einträge einfach am Ende des Arrays ergänzen.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const AUFGABEN_DB = [
-  // ── RABATT & PREISSENKUNGEN ───────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Winterjacke",
     einheit: "€",
@@ -194,8 +213,8 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Eine Spielekonsole kostet am Black Friday (${d.p} % Rabatt) nur ${fmtE(d.Gv)} €. Berechne den Originalpreis.`,
   },
-  // ── UMSATZSTEUER ─────────────────────────────────────────────────────────
-  // Regelsteuersatz 19 %: G × 19 ÷ 100 ganzzahlig → G Vielfaches von 100
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Laptop",
     einheit: "€",
@@ -254,7 +273,7 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Nach einem Preisnachlass von ${d.p} % beträgt eine Rechnung noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Rechnungsbetrag.`,
   },
-  // Ermäßigter Steuersatz 7 %: G × 7 ÷ 100 ganzzahlig → G Vielfaches von 100
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Lebensmitteleinkauf",
     einheit: "€",
@@ -284,7 +303,7 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Nach einem Rabatt von ${d.p} % kostet ein Lebensmitteleinkauf nur noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Preis.`,
   },
-  // ── KONSUM & HAUSHALT ─────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Monatliches Taschengeld",
     einheit: "€",
@@ -411,7 +430,7 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Ein Schulranzen kostet nach dem Schulanfangsrabatt (${d.p} %) nur noch ${fmtE(d.Gv)} €. Berechne den Originalpreis.`,
   },
-  // ── SUPERMARKT & LEBENSMITTEL ─────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Wocheneinkauf",
     einheit: "€",
@@ -508,7 +527,7 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Eine Kaffeemaschine kostet im Angebot (${d.p} % Rabatt) nur noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Preis.`,
   },
-  // ── BEVÖLKERUNG & ANTEILE ─────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Schüler einer Klasse",
     einheit: "Schüler",
@@ -701,7 +720,7 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Die Wahlbeteiligung sank um ${d.p} %. Es wählten nur noch ${fmt(d.Gv)} Personen. Berechne die Anzahl der Wähler bei der letzten Wahl.`,
   },
-  // ── TECHNIK ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Smartphone-Akku",
     einheit: "mAh",
@@ -821,10 +840,17 @@ const AUFGABEN_TYPEN_DEF = {
 };
 
 // ============================================================================
-// LÖSUNGS-BUILDER – Dreisatz + Überkreuz
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Prozentwert W gesucht: W = G × p ÷ 100
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungW.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungW(eintrag, d) {
   return `
     <strong>Gegeben:</strong> G = ${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}, p = ${d.p} %<br>
@@ -839,7 +865,14 @@ function buildLoesungW(eintrag, d) {
   `;
 }
 
-// Grundwert G gesucht: G = W × 100 ÷ p
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungG.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungG(eintrag, d) {
   return `
     <strong>Gegeben:</strong> W = ${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}, p = ${d.p} %<br>
@@ -854,7 +887,14 @@ function buildLoesungG(eintrag, d) {
   `;
 }
 
-// Prozentsatz p gesucht: p = W × 100 ÷ G
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungp.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungp(eintrag, d) {
   return `
     <strong>Gegeben:</strong> G = ${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}, W = ${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}<br>
@@ -869,7 +909,14 @@ function buildLoesungp(eintrag, d) {
   `;
 }
 
-// Verminderter Grundwert: Gv = G × (100 − p) ÷ 100
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungGv.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungGv(eintrag, d) {
   const faktor = 100 - d.p;
   return `
@@ -885,7 +932,14 @@ function buildLoesungGv(eintrag, d) {
   `;
 }
 
-// Vermehrter Grundwert: Ge = G × (100 + p) ÷ 100
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungGe.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungGe(eintrag, d) {
   const faktor = 100 + d.p;
   return `
@@ -901,7 +955,14 @@ function buildLoesungGe(eintrag, d) {
   `;
 }
 
-// Grundwert aus G+ berechnen: G = Ge × 100 ÷ (100 + p)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungGe_r.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungGe_r(eintrag, d) {
   const faktor = 100 + d.p;
   return `
@@ -917,7 +978,14 @@ function buildLoesungGe_r(eintrag, d) {
   `;
 }
 
-// Grundwert aus G− berechnen: G = Gv × 100 ÷ (100 − p)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements buildLoesungGv_r.
+ *
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function buildLoesungGv_r(eintrag, d) {
   const faktor = 100 - d.p;
   return `
@@ -934,9 +1002,15 @@ function buildLoesungGv_r(eintrag, d) {
 }
 
 // ============================================================================
-// DATEN ERGÄNZEN (W, Gv, Ge aus G und p berechnen)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements ergaenzeDaten.
+ *
+ * @param {any} d
+ * @returns {unknown}
+ */
 function ergaenzeDaten(d) {
   const r2 = (x) => Math.round(x * 100) / 100;
   return {
@@ -952,6 +1026,11 @@ function ergaenzeDaten(d) {
 // GENERATOR
 // ============================================================================
 
+/**
+ * Implements getAktiveTypen.
+ *
+ * @returns {unknown}
+ */
 function getAktiveTypen() {
   return Object.keys(AUFGABEN_TYPEN_DEF).filter((typ) => {
     const cb = document.getElementById(AUFGABEN_TYPEN_DEF[typ].cbId);
@@ -959,6 +1038,11 @@ function getAktiveTypen() {
   });
 }
 
+/**
+ * Implements generiereAufgaben.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgaben() {
   const aktiveTypen = getAktiveTypen();
   const container = document.getElementById("Container");
@@ -984,7 +1068,7 @@ function generiereAufgaben() {
   // Aufgaben global speichern
   letzteGenerierteAufgaben = aufgabenListe;
 
-  // ── Aufgaben-HTML ──
+  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHtml = `<h2>Aufgaben zur Prozentrechnung</h2><ol style="padding-left: 1.6rem; line-height: 1.8;">`;
   aufgabenListe.forEach(({ typ, eintrag, d }) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
@@ -993,7 +1077,7 @@ function generiereAufgaben() {
   });
   aufgabenHtml += `</ol>`;
 
-  // ── Lösungen-HTML ──
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHtml = `<h2 style="margin-top: 1.5rem;" class="loesung">Lösung</h2>`;
   aufgabenListe.forEach(({ typ, eintrag, d }, i) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
@@ -1091,6 +1175,11 @@ AUFGABEN MIT MUSTERLÖSUNGEN (nur zur Kontrolle, nie ungefragt oder vorab zeigen
 ###AUFGABEN###
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenBlock = "";
 
@@ -1131,6 +1220,11 @@ ${loesungKlartext}`;
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN###", aufgabenBlock);
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1149,6 +1243,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1159,20 +1258,25 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – PROZENTRECHNEN (Fragetyp „Kurzantwort“ / shortanswer)
-// Wird NACH lb7-1-prozentrechnen.js eingebunden (braucht keine weitere Datei).
+// Source-derived values; review when the underlying legal basis changes.
 // Nutzt die globalen Variablen letzteGenerierteAufgaben und AUFGABEN_TYPEN_DEF
-// des Generators. Button: data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// ── Einstellungen ───────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 const MOODLE_PROZENT_PRAEFIX_STANDARD = "7.1-07"; // Prozentwert, Grundwert, Prozentsatz
 const MOODLE_PROZENT_PRAEFIX_VERMEHRT = "7.1-08"; // vermehrter / verminderter Grundwert
-const MOODLE_PROZENT_TRENNER = "#R"; // Nach Präfix
+const MOODLE_PROZENT_TRENNER = "#R"; // Source-derived values; review when the underlying legal basis changes.
 const MOODLE_PROZENT_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_PROZENT_GRUPPE_08 = ["Gv", "Gv_r", "Ge", "Ge_r"];
 
-// ── Hilfsfunktionen ─────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mpEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -1181,14 +1285,24 @@ function mpEsc(s) {
     .replace(/"/g, "&quot;");
 }
 
+/**
+ * Implements mpCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mpCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID-Basis (yyMMddHHmmss). Pro Browser garantiert streng
-// aufsteigend: Wird innerhalb derselben Sekunde erneut exportiert, rückt sie um 1 Sekunde vor.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mpIdBasis() {
   const SCHLUESSEL = "moodleProzentLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -1204,8 +1318,14 @@ function mpIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Bei Umsatzsteuer-Aufgaben vom Typ „Gv“ steht im Text der Bruttopreis und der Nettopreis
-// ist gesucht – das ist rechnerisch „Grundwert aus vermehrtem Grundwert“ (Ge_r).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpEffektiverTyp.
+ *
+ * @param {any} typ
+ * @param {any} eintrag
+ * @returns {unknown}
+ */
 function mpEffektiverTyp(typ, eintrag) {
   if (
     typ === "Gv" &&
@@ -1216,6 +1336,13 @@ function mpEffektiverTyp(typ, eintrag) {
 }
 
 // Gesuchter Wert je Aufgabentyp
+/**
+ * Implements mpLoesungswert.
+ *
+ * @param {any} typ
+ * @param {any} d
+ * @returns {unknown}
+ */
 function mpLoesungswert(typ, d) {
   switch (typ) {
     case "W":
@@ -1238,6 +1365,12 @@ function mpLoesungswert(typ, d) {
 }
 
 // Alle Schreibweisen einer Zahl: 20 / 20,00 bzw. 20,5 / 20,50 (jeweils auch mit Punkt und ohne Tausenderpunkt)
+/**
+ * Implements mpZahlVarianten.
+ *
+ * @param {any} wert
+ * @returns {unknown}
+ */
 function mpZahlVarianten(wert) {
   const zwei = wert.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -1249,7 +1382,15 @@ function mpZahlVarianten(wert) {
   return [...new Set([...basis, ...ohneTausender])];
 }
 
-// Akzeptierte Schreibweisen der richtigen Antwort (die erste ist die Standardform)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpAntworten.
+ *
+ * @param {any} typ
+ * @param {any} eintrag
+ * @param {any} d
+ * @returns {unknown}
+ */
 function mpAntworten(typ, eintrag, d) {
   const wert = mpLoesungswert(typ, d);
   const liste = [];
@@ -1259,7 +1400,7 @@ function mpAntworten(typ, eintrag, d) {
   } else if (eintrag.einheit === "€") {
     mpZahlVarianten(wert).forEach((z) => liste.push(`${z} €`));
   } else {
-    // Stückzahlen/Einheiten (Schüler, mAh, Minuten …): mit und ohne Einheit, mit/ohne Tausenderpunkt
+    // Source-derived values; review when the underlying legal basis changes.
     const roh = String(wert);
     const punkt = wert.toLocaleString("de-DE");
     const leer = punkt.replace(/\./g, " ");
@@ -1270,7 +1411,13 @@ function mpAntworten(typ, eintrag, d) {
   return [...new Set(liste)];
 }
 
-// ── XML aufbauen ────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpBaueXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mpBaueXml(aufgaben) {
   const basis = mpIdBasis();
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -1293,9 +1440,9 @@ function mpBaueXml(aufgaben) {
     const rechenweg = `<p><strong>Rechenweg</strong></p>${effDef.buildLoesung(eintrag, d)}`;
     const antworten = mpAntworten(eff, eintrag, d);
 
-    // Lob-Grafik für diese Frage: zufällig eines der drei SVGs; alle
+    // Source-derived values; review when the underlying legal basis changes.
     // richtigen Antworten derselben Frage bekommen dasselbe Bild im
-    // Feedback (IDs pro Frage eindeutig, damit mehrere Fragen auf einer
+    // Source-derived values; review when the underlying legal basis changes.
     // Moodle-Seite sich keine Gradient-/Clip-IDs teilen).
     const lobGrafik = mpSvgEindeutig(
       MP_LOB_GRAPHIKEN[Math.floor(Math.random() * MP_LOB_GRAPHIKEN.length)],
@@ -1310,9 +1457,9 @@ function mpBaueXml(aufgaben) {
     antworten.forEach((a) => {
       xml += `    <answer fraction="100" format="moodle_auto_format">\n      <text>${mpEsc(a)}</text>\n      <feedback format="html">\n        <text>${mpCdata(`<div style="margin:8px 0;">${lobGrafik}</div>`)}</text>\n      </feedback>\n    </answer>\n`;
     });
-    // Hinweise (Mehrfachversuche, Fragetyp Kurzantwort):
-    // für beide Versuchsstufen einen hint ausgeben – ansprechend formatiert
-    // (farbiger Hinweis-Text), damit die Rückfrage in Moodle auffällt.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const hintStil =
       "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
     const hinweise = [
@@ -1328,7 +1475,12 @@ function mpBaueXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
-// ── Button-Handler ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (
     typeof letzteGenerierteAufgaben === "undefined" ||
@@ -1354,7 +1506,7 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// ── Initialisierung ──────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   setTimeout(() => {
@@ -1363,8 +1515,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }, 300);
 });
 
-// ── Lob-Grafiken für das Feedback richtiger Antworten (Moodle-Export) ───────
-// Pro Frage wird zufällig eines der drei SVGs gewählt; alle richtigen
+// Source-derived values; review when the underlying legal basis changes.
 // Antworten derselben Frage erhalten dasselbe SVG.
 const MP_LOB_GRAPHIKEN = [
   `<svg style="width: 250px; max-width: 100%; height: auto;" viewBox="30 205 724 770">
@@ -1612,7 +1763,14 @@ const MP_LOB_GRAPHIKEN = [
 ];
 
 // Erzeugt eine Variante des SVG mit frage-eindeutigen IDs (Moodle rendert
-// mehrere Fragen pro Seite – doppelte Gradient-/Clip-IDs würden kollidieren).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mpSvgEindeutig.
+ *
+ * @param {any} svg
+ * @param {any} suffix
+ * @returns {unknown}
+ */
 function mpSvgEindeutig(svg, suffix) {
   return String(svg)
     .replace(/id="([^"]+)"/g, (m, id) => `id="${id}-${suffix}"`)

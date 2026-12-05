@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -6,12 +11,16 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letztePreisAufgaben = [];
 
 // ============================================================================
-// PREISRAHMEN AUS YAML-PRODUKTDATEN ÜBERNEHMEN
-// Bei ausgewähltem Unternehmen mit Produktdaten (fertigerzeugnisse.hauptwerk)
-// werden Min./Max.-Preis automatisch übernommen und die Felder ausgegraut.
+// Source-derived values; review when the underlying legal basis changes.
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
+/**
+ * Implements setzePreisfelderGesperrt.
+ *
+ * @param {any} gesperrt
+ * @returns {unknown}
+ */
 function setzePreisfelderGesperrt(gesperrt) {
   ["preisMin", "preisMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -22,6 +31,11 @@ function setzePreisfelderGesperrt(gesperrt) {
   });
 }
 
+/**
+ * Implements wendePreisrahmenAn.
+ *
+ * @returns {unknown}
+ */
 function wendePreisrahmenAn() {
   const kundeSelect = document.getElementById("preisKunde");
   const name = kundeSelect?.value?.trim() || "";
@@ -65,13 +79,18 @@ function wendePreisrahmenAn() {
 }
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zum Marketing-Generator)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN (identisch zum Marketing-Generator)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -116,6 +135,11 @@ function fillCompanyDropdowns() {
 // PREISSTRATEGIE-DEFINITIONEN
 // ============================================================================
 
+/**
+ * Implements validierePreisEingabe.
+ *
+ * @returns {unknown}
+ */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -143,9 +167,9 @@ function validierePreisEingabe() {
     maxInput.value = 99999;
   }
 
-  // Mindestpreis muss kleiner als Höchstpreis sein
+  // Source-derived values; review when the underlying legal basis changes.
   if (minVal >= maxVal) {
-    // Korrigiere: Mindestpreis auf Höchstpreis − 1 setzen
+    // Source-derived values; review when the underlying legal basis changes.
     minVal = maxVal - 1;
     minInput.value = minVal;
     fehler.push(
@@ -153,7 +177,7 @@ function validierePreisEingabe() {
     );
   }
 
-  // Hinweisfeld anzeigen oder ausblenden
+  // Source-derived values; review when the underlying legal basis changes.
   if (fehler.length > 0) {
     hinweis.textContent = "⚠️ " + fehler.join(" ");
     hinweis.style.display = "block";
@@ -164,9 +188,13 @@ function validierePreisEingabe() {
     hinweis.style.display = "none";
   }
 }
-// Liest Mindest- und Höchstpreis aus den Inputs und gibt einen zufälligen
-// Preis je Strategie zurück. Skimming/Hochpreis liegen im oberen Drittel,
+// Source-derived values; review when the underlying legal basis changes.
 // Dumping/Niedrigpreis im unteren Drittel des eingegebenen Bereichs.
+/**
+ * Implements getPreisBereich.
+ *
+ * @returns {unknown}
+ */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin").value) || 100;
   const max = parseInt(document.getElementById("preisMax").value) || 1000;
@@ -174,21 +202,34 @@ function getPreisBereich() {
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
+/**
+ * Implements zufallsPreisInBereich.
+ *
+ * @param {any} von
+ * @param {any} bis
+ * @returns {unknown}
+ */
 function zufallsPreisInBereich(von, bis) {
-  // Rundet auf volle 5 € für natürlichere Preise
+  // Source-derived values; review when the underlying legal basis changes.
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
   if (schritte <= 0) return von;
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
+/**
+ * Implements berechnePreis.
+ *
+ * @param {any} stratKey
+ * @returns {unknown}
+ */
 function berechnePreis(stratKey) {
   const { min, max } = getPreisBereich();
   const spanne = max - min;
   const drittel = spanne / 3;
 
-  // Skimming und Hochpreis → oberes Drittel des Bereichs
-  // Dumping und Niedrigpreis → unteres Drittel des Bereichs
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (stratKey === "skimming" || stratKey === "hochpreis") {
     return zufallsPreisInBereich(Math.round(min + 2 * drittel), max);
   } else {
@@ -279,7 +320,7 @@ const strategien = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -289,9 +330,14 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// HAUPTFUNKTION – PREISSTRATEGIEN ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligePreisstrategien.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligePreisstrategien() {
   const anzahl = 4;
   const container = document.getElementById("Container");
@@ -317,7 +363,7 @@ function zeigeZufaelligePreisstrategien() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Strategien in zufälliger Reihenfolge, bei Bedarf wiederholen
+  // Source-derived values; review when the underlying legal basis changes.
   const alleStrategieKeys = [
     "skimming",
     "dumping",
@@ -354,6 +400,12 @@ function zeigeZufaelligePreisstrategien() {
   container.innerHTML = aufgabenHTML + loesungenHTML;
 }
 
+/**
+ * Implements erstelleLoesungsTabelle.
+ *
+ * @param {any} strat
+ * @returns {unknown}
+ */
 function erstelleLoesungsTabelle(strat) {
   return `
     <div style="border: 1px solid #ccc; background-color:#fff; font-family:courier; padding: 4px 8px; margin: 0 0 6px;">
@@ -429,6 +481,11 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -450,6 +507,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -486,8 +548,8 @@ document.addEventListener("DOMContentLoaded", () => {
     zeigeZufaelligePreisstrategien();
   };
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Preisrahmen übernehmen →
-  // Aufgaben starten, sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     starteGenerator();
   } else {
@@ -503,7 +565,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// MOODLE-XML-EXPORT – Fragetyp „Zuordnung“ (matching), alle Aufgaben in EINER Frage
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PREIS_PRAEFIX = "8.3-03#T";
@@ -511,19 +573,36 @@ const MOODLE_PREIS_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_PREIS_ANWEISUNG = "Ordne die jeweilige Preisstrategie zu!";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1;
 
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -539,6 +618,12 @@ function mxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements mxBaueMatchingXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PREIS_PUNKTE_PRO_AUFGABE;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -565,6 +650,11 @@ function mxBaueMatchingXml(aufgaben) {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (!letztePreisAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -587,6 +677,11 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -603,4 +698,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

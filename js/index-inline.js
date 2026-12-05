@@ -1,11 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 const dropZoneText = document.getElementById("dropZoneText");
 
-// Klick → Dateidialog öffnen
+// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("click", () => fileInput.click());
 
-// Drag-over → visuelles Feedback
+// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropZone.style.borderColor = "var(--accent-color)";
@@ -13,14 +18,14 @@ dropZone.addEventListener("dragover", (e) => {
   dropZoneText.textContent = "Loslassen zum Hochladen";
 });
 
-// Drag-leave → zurücksetzen
+// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("dragleave", () => {
   dropZone.style.borderColor = "#ccc";
   dropZone.style.background = "white";
   dropZoneText.textContent = "Datei hierher ziehen oder klicken";
 });
 
-// Drop → Datei übernehmen und verarbeiten
+// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropZone.style.borderColor = "#ccc";
@@ -35,17 +40,28 @@ dropZone.addEventListener("drop", (e) => {
   }
 });
 
+/**
+ * Implements updateLocalStorageStatus.
+ *
+ * @param {any} status
+ * @returns {unknown}
+ */
 function updateLocalStorageStatus(status) {
   document.getElementById("localStorageStatus").textContent = status;
 }
 
+/**
+ * Implements loadUploadedDataFromLocalStorage.
+ *
+ * @returns {unknown}
+ */
 function loadUploadedDataFromLocalStorage() {
   const uploadedDataJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedDataJSON) {
     updateLocalStorageStatus("Daten werden aus dem Browserspeicher verwendet.");
     try {
       const uploadedData = JSON.parse(uploadedDataJSON);
-      // Verarbeiten Sie die geladenen Daten
+      // Source-derived values; review when the underlying legal basis changes.
     } catch (error) {
       console.error("Error parsing uploaded data from Local Storage:", error);
     }
@@ -54,28 +70,46 @@ function loadUploadedDataFromLocalStorage() {
   }
 }
 
-// Rufen Sie die Funktion zum Laden der Daten aus dem Local Storage auf
+// Source-derived values; review when the underlying legal basis changes.
 loadUploadedDataFromLocalStorage();
 
 let slideIndex = 1;
-let autoTimer; // für das automatische Intervall
+let autoTimer; // Source-derived values; review when the underlying legal basis changes.
 
 showSlides(slideIndex);
 
-// Manuelle Weiter-/Zurück-Navigation
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements plusSlides.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function plusSlides(n) {
   clearTimeout(autoTimer); // Automatik stoppen
   showSlides((slideIndex += n));
-  startAuto(); // danach wieder automatisch starten
+  startAuto(); // Source-derived values; review when the underlying legal basis changes.
 }
 
-// Direkt zu einer bestimmten Folie springen (falls du Dots/Punkte hast – sonst ignorierbar)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements currentSlide.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function currentSlide(n) {
   clearTimeout(autoTimer);
   showSlides((slideIndex = n));
   startAuto();
 }
 
+/**
+ * Implements showSlides.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function showSlides(n) {
   let i;
   let slides = document.getElementsByClassName("mySlides");
@@ -95,10 +129,15 @@ function showSlides(n) {
 }
 
 // Automatik starten / neu starten
+/**
+ * Implements startAuto.
+ *
+ * @returns {unknown}
+ */
 function startAuto() {
   autoTimer = setTimeout(() => {
-    plusSlides(1); // nächste Folie
+    plusSlides(1); // Source-derived values; review when the underlying legal basis changes.
   }, 3000); // 3000 ms = 3 Sekunden
 }
 
-startAuto(); // beim Laden sofort starten
+startAuto(); // Source-derived values; review when the underlying legal basis changes.

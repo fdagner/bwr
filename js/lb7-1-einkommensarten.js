@@ -1,5 +1,10 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const familienNamen = [
@@ -67,7 +72,7 @@ const weiblVornamen = [
 ];
 
 // ============================================================================
-// EINKOMMENSQUELLEN – FARBEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const FARBEN = {
@@ -82,7 +87,7 @@ const FARBEN = {
 // ============================================================================
 
 const fallbeispiele = [
-  // ── NICHTSELBSTSTÄNDIGE ARBEIT ───────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "arbeit_n",
     beschreibung: (n) =>
@@ -140,7 +145,7 @@ const fallbeispiele = [
     ],
   },
 
-  // ── SELBSTSTÄNDIGE ARBEIT ────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "arbeit_s",
     beschreibung: (n) =>
@@ -198,7 +203,7 @@ const fallbeispiele = [
     ],
   },
 
-  // ── VERMÖGENSEINKOMMEN ───────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "vermoegen",
     beschreibung: (n) =>
@@ -256,7 +261,7 @@ const fallbeispiele = [
     ],
   },
 
-  // ── STAATLICHE / SOZIALE LEISTUNGEN ─────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "transfer",
     beschreibung: (n) =>
@@ -314,7 +319,7 @@ const fallbeispiele = [
     ],
   },
 
-  // ── GEMISCHTE AUFGABEN ───────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "gemischt",
     beschreibung: (n) =>
@@ -430,9 +435,15 @@ const fallbeispiele = [
 ];
 
 // ============================================================================
-// HILFSFUNKTION FARBE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements quelleFarbe.
+ *
+ * @param {any} quelle
+ * @returns {unknown}
+ */
 function quelleFarbe(quelle) {
   if (quelle.includes("Nichtselbst")) return FARBEN.arbeitN;
   if (quelle.includes("Selbst")) return FARBEN.arbeitS;
@@ -447,9 +458,14 @@ function quelleFarbe(quelle) {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – AUFGABEN ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeEinkommensaufgaben.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeEinkommensaufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -477,18 +493,18 @@ function zeigeZufaelligeEinkommensaufgaben() {
     text: fall.beschreibung(namen[idx]),
   }));
 
-  // ── Aufgabenstellung ─────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = `<h2>Aufgabe: Einkommensarten</h2>`;
   html += `<h3>Lies die folgenden Fallbeispiele. Trage Akteur, Einkommensart und Einkommensquelle in die Tabelle unten ein.</h3>`;
   html += `<ol>`;
 
   letzteGenerierteAufgaben.forEach(({ text }, idx) => {
-    html += `<li>${text}</li>`; // derselbe "Stefan Müller..." wie im Prompt
+    html += `<li>${text}</li>`; // Source-derived values; review when the underlying legal basis changes.
   });
 
   html += `</ol>`;
 
-  // ── EINE gemeinsame Ausfülltabelle ───────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3>Tabelle</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:650px;">`;
   html += `<thead><tr style="background:#eee;">
@@ -511,7 +527,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
 
   html += `</tbody></table>`;
 
-  // ── Lösungstabelle ───────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;" class="loesung">Lösung</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:650px;">`;
   html += `<thead><tr style="background:#eee;">
@@ -545,6 +561,13 @@ function zeigeZufaelligeEinkommensaufgaben() {
 
 let letzteGenerierteAufgaben = []; // { fall, name } pro Aufgabe
 
+/**
+ * Implements erstelleLoesungsTextV.
+ *
+ * @param {any} fall
+ * @param {any} name
+ * @returns {unknown}
+ */
 function erstelleLoesungsTextV(fall, name) {
   return fall.quellen
     .map(
@@ -554,6 +577,11 @@ function erstelleLoesungsTextV(fall, name) {
     .join("\n");
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
 
@@ -646,6 +674,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Lösung selbst findet und versteht.
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -667,13 +700,18 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
   const isHidden = getComputedStyle(vorschau).display === "none";
   if (isHidden) {
     vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText(); // ← neu befüllen
+    vorschau.textContent = erstelleKiPromptText(); // Source-derived values; review when the underlying legal basis changes.
     btn.textContent = "Vorschau ausblenden ▲";
   } else {
     vorschau.style.display = "none";

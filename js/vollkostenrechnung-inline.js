@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Initiale Werte
 let fertigungsmaterial = 500000;
 let zuschlagssatz = 10; // in Prozent
@@ -7,12 +12,19 @@ let sondereinzelkosten = 15000;
 let dataLabelsVisible = true;
 let tickAmount = 10; // Initialer Wert der Y-Achsen-Ticks
 
-// Funktion zur Berechnung der Materialgemeinkosten
+// Computes overhead costs for materials
+/**
+ * Implements berechneMaterialgemeinkosten.
+ *
+ * @param {any} fertigungsmaterial
+ * @param {any} zuschlagssatz
+ * @returns {unknown}
+ */
 function berechneMaterialgemeinkosten(fertigungsmaterial, zuschlagssatz) {
   return (fertigungsmaterial * zuschlagssatz) / 100;
 }
 
-// Funktion zur Berechnung der Fertigungsgemeinkosten
+// Computes overhead costs for production
 function berechneFertigungsgemeinkosten(
   fertigungslöhne,
   fertigungsgemeinkostenSatz,
@@ -20,7 +32,7 @@ function berechneFertigungsgemeinkosten(
   return (fertigungslöhne * fertigungsgemeinkostenSatz) / 100;
 }
 
-// Konfiguration des Diagramms
+// Source-derived values; review when the underlying legal basis changes.
 let options = {
   chart: {
     type: "bar",
@@ -123,7 +135,7 @@ let options = {
 let chart = new ApexCharts(document.querySelector("#chart"), options);
 chart.render();
 
-// Konfiguration des Kreisdiagramms
+// Source-derived values; review when the underlying legal basis changes.
 let pieOptions = {
   chart: {
     type: "pie",
@@ -159,20 +171,20 @@ let pieOptions = {
   labels: ["Fertigungslöhne", "Fertigungsgemeinkosten", "Sondereinzelkosten"],
   dataLabels: {
     formatter: (val, opts) => {
-      const name = opts.w.globals.labels[opts.seriesIndex]; // Hole das Label für die Serie
-      const euroWert = opts.w.config.series[opts.seriesIndex]; // Extrahiere den tatsächlichen Euro-Wert
-      // Gib den Label und den formatierten Betrag in zwei Zeilen zurück
+      const name = opts.w.globals.labels[opts.seriesIndex]; // Source-derived values; review when the underlying legal basis changes.
+      const euroWert = opts.w.config.series[opts.seriesIndex]; // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       return [
         name, // Label auf erster Zeile
         new Intl.NumberFormat("de-DE", {
           style: "currency",
           currency: "EUR",
-        }).format(euroWert), // Betrag auf der zweiten Zeile, formatiert als Euro (€)
+        }).format(euroWert), // Source-derived values; review when the underlying legal basis changes.
       ];
     },
     style: {
-      fontSize: "18px", // Schriftgröße
-      colors: ["#333"], // Schriftfarbe (hier weiß)
+      fontSize: "18px", // Source-derived values; review when the underlying legal basis changes.
+      colors: ["#333"], // Source-derived values; review when the underlying legal basis changes.
     },
   },
 
@@ -191,7 +203,12 @@ let pieOptions = {
 let pieChart = new ApexCharts(document.querySelector("#pieChart"), pieOptions);
 pieChart.render();
 
-// Funktion zum Aktualisieren des Diagramms
+// Updates the chart
+/**
+ * Implements updateChart.
+ *
+ * @returns {unknown}
+ */
 function updateChart() {
   let fertigungsmaterialInput =
     parseFloat(document.getElementById("fertigungsmaterial").value) || 0;
@@ -251,7 +268,12 @@ function updateChart() {
   });
 }
 
-// Funktion zum Ein-/Ausblenden der Werte auf den Säulen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements toggleDataLabels.
+ *
+ * @returns {unknown}
+ */
 function toggleDataLabels() {
   dataLabelsVisible = !dataLabelsVisible;
   chart.updateOptions({
@@ -261,7 +283,13 @@ function toggleDataLabels() {
   });
 }
 
-// Funktion zum Aktualisieren der Y-Achsen-Ticks
+// Updates the Y-axis tick label amount
+/**
+ * Implements updateTickAmount.
+ *
+ * @param {any} value
+ * @returns {unknown}
+ */
 function updateTickAmount(value) {
   tickAmount = parseInt(value, 10);
   document.getElementById("ticks-value").textContent = tickAmount;

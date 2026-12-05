@@ -1,6 +1,16 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
+/**
+ * Implements generiereBuchungssatz.
+ *
+ * @returns {unknown}
+ */
 function generiereBuchungssatz() {
   const anzahlZeilenBuchungssatz = document.getElementById(
     "anzahlZeilenBuchungssatz",
@@ -44,6 +54,11 @@ function generiereBuchungssatz() {
   buchungssatzButtonContainer.style.display = "block";
 }
 
+/**
+ * Implements buchungssatzHerunterladen.
+ *
+ * @returns {unknown}
+ */
 function buchungssatzHerunterladen() {
   const emailHTML = document
     .getElementById("buchungssatzContainer")
@@ -57,6 +72,11 @@ function buchungssatzHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements buchungssatzKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function buchungssatzKopiereInZwischenablage() {
   const buchungssatzHTML = document.getElementById(
     "buchungssatzContainer",
@@ -69,6 +89,11 @@ function buchungssatzKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements buchungssatzHerunterladenAlsPNG.
+ *
+ * @returns {unknown}
+ */
 function buchungssatzHerunterladenAlsPNG() {
   const buchungssatzContainer = document.getElementById(
     "buchungssatzContainer",

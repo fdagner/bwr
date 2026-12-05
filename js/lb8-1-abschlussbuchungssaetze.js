@@ -1,33 +1,37 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// LB8-1 ABSCHLUSSBUCHUNGSSÄTZE
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Gegeben: zufällige Konten mit Salden → gesucht: die passenden
-// Abschlussbuchungssätze ohne T-Konten (nur Konto + Saldo als Geschäftsfall).
+// Source-derived values; review when the underlying legal basis changes.
 //
 // Regeln (wie in lb8-1-guv.js / lb8-1-bestandskonten.js / lb8-1-erfolgskonten.js):
-//   Aufwandskonto  (Sollsaldo) → 8020 GUV an <Konto>        (GuV im Soll)
-//   Ertragskonto   (Habensaldo) → 5000 UEFE an 8020 GUV    (GuV im Haben)
-//   Unterkonto Bezugskosten (Sollsaldo) → <Hauptkonto> an <BZK>
-//   Unterkonto Nachlässe (Habensaldo) → <Nachlass> an <Hauptkonto>
-//   Bestandskonto aktiv (Sollsaldo) → 8010 SBK an <Konto>
-//   Bestandskonto passiv (Habensaldo) → <Konto> an 8010 SBK
+// Source-derived values; review when the underlying legal basis changes.
 //
-// Die Konten stehen zentral im KONTENPLAN (js/utils.js); Abkürzung und Langname
-// kommen aus kontoLabel()/kontoName(). Der Nutzer wählt per Häkchen, aus
-// welchen Konten zufällige Geschäftsfälle gezogen werden, und deren Anzahl.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const SBK_KONTO = kontoLabel("8010"); // Schlussbilanzkonto
 const GUV_KONTO = kontoLabel("8020"); // Gewinn- und Verlustkonto
-const UEFE_KONTO = kontoLabel("5000"); // Umsatzerlöse (Abschlusskonto für Erlösberichtigungen)
+const UEFE_KONTO = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
 
-// Zufällige Salden – wie in lb8-1-guv.js auf glatte 100 € gerundet
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zufallsSaldo.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function zufallsSaldo(min, max) {
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
 
 // ============================================================================
-// AUSWÄHLBARE KONTEN (Gruppen mit Häkchen im Formular)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const ABSCHLUSS_GRUPPEN = [
@@ -36,10 +40,10 @@ const ABSCHLUSS_GRUPPEN = [
     titel: "Erfolgskonten – Aufwand",
     hinweis: "Saldo im Soll → abgeschlossen über 8020 GUV (im Soll)",
     konten: [
-      { nr: "6000", typ: "aufwand", range: [80000, 250000] }, // Rohstoffe – groß
+      { nr: "6000", typ: "aufwand", range: [80000, 250000] }, // Source-derived values; review when the underlying legal basis changes.
       { nr: "6010", typ: "aufwand", range: [30000, 150000] }, // Fremdbauteile
-      { nr: "6020", typ: "aufwand", range: [5000, 30000] }, // Hilfsstoffe – klein
-      { nr: "6030", typ: "aufwand", range: [3000, 15000] }, // Betriebsstoffe – klein
+      { nr: "6020", typ: "aufwand", range: [5000, 30000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "6030", typ: "aufwand", range: [3000, 15000] }, // Source-derived values; review when the underlying legal basis changes.
     ],
   },
   {
@@ -47,7 +51,7 @@ const ABSCHLUSS_GRUPPEN = [
     titel: "Erfolgskonten – Ertrag",
     hinweis: "Saldo im Haben → abgeschlossen über 8020 GUV (im Haben)",
     konten: [
-      { nr: "5000", typ: "erloes", range: [150000, 600000] }, // Umsatzerlöse – viel
+      { nr: "5000", typ: "erloes", range: [150000, 600000] }, // Source-derived values; review when the underlying legal basis changes.
     ],
   },
   {
@@ -67,12 +71,12 @@ const ABSCHLUSS_GRUPPEN = [
     konten: [
       { nr: "6001", typ: "bzk", haupt: "6000", range: [3000, 25000] }, // BZK Rohstoffe
       { nr: "6011", typ: "bzk", haupt: "6010", range: [1500, 15000] }, // BZK Fremdbauteile
-      { nr: "6021", typ: "bzk", haupt: "6020", range: [500, 5000] }, // BZK Hilfsstoffe
+      { nr: "6021", typ: "bzk", haupt: "6020", range: [500, 5000] }, // Source-derived values; review when the underlying legal basis changes.
       { nr: "6031", typ: "bzk", haupt: "6030", range: [500, 4000] }, // BZK Betriebsstoffe
-      { nr: "6002", typ: "nachlass", haupt: "6000", range: [1000, 12000] }, // Nachlässe Rohstoffe
-      { nr: "6012", typ: "nachlass", haupt: "6010", range: [500, 6000] }, // Nachlässe Fremdbauteile
-      { nr: "6022", typ: "nachlass", haupt: "6020", range: [300, 3000] }, // Nachlässe Hilfsstoffe
-      { nr: "6032", typ: "nachlass", haupt: "6030", range: [300, 2500] }, // Nachlässe Betriebsstoffe
+      { nr: "6002", typ: "nachlass", haupt: "6000", range: [1000, 12000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "6012", typ: "nachlass", haupt: "6010", range: [500, 6000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "6022", typ: "nachlass", haupt: "6020", range: [300, 3000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "6032", typ: "nachlass", haupt: "6030", range: [300, 2500] }, // Source-derived values; review when the underlying legal basis changes.
     ],
   },
   {
@@ -81,14 +85,14 @@ const ABSCHLUSS_GRUPPEN = [
     hinweis:
       "Aktiv (Soll) → 8010 SBK an Konto · Passiv (Haben) → Konto an 8010 SBK",
     konten: [
-      { nr: "0500", typ: "bestandAktiv", range: [300000, 800000] }, // Grundstücke – viel
-      { nr: "0530", typ: "bestandAktiv", range: [250000, 600000] }, // GebBäude – viel
-      { nr: "0700", typ: "bestandAktiv", range: [150000, 500000] }, // Maschinen – viel
+      { nr: "0500", typ: "bestandAktiv", range: [300000, 800000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "0530", typ: "bestandAktiv", range: [250000, 600000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "0700", typ: "bestandAktiv", range: [150000, 500000] }, // Source-derived values; review when the underlying legal basis changes.
       { nr: "0840", typ: "bestandAktiv", range: [40000, 120000] }, // Fuhrpark
-      { nr: "0860", typ: "bestandAktiv", range: [8000, 30000] }, // Büromaschinen – wenig
-      { nr: "0870", typ: "bestandAktiv", range: [10000, 40000] }, // Büromöbel
-      { nr: "2800", typ: "bestandAktiv", range: [80000, 400000] }, // Bank – viel
-      { nr: "2880", typ: "bestandAktiv", range: [500, 5000] }, // Kasse – wenig
+      { nr: "0860", typ: "bestandAktiv", range: [8000, 30000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "0870", typ: "bestandAktiv", range: [10000, 40000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "2800", typ: "bestandAktiv", range: [80000, 400000] }, // Source-derived values; review when the underlying legal basis changes.
+      { nr: "2880", typ: "bestandAktiv", range: [500, 5000] }, // Source-derived values; review when the underlying legal basis changes.
       { nr: "2400", typ: "bestandAktiv", range: [20000, 150000] }, // Forderungen
       { nr: "4200", typ: "bestandPassiv", range: [50000, 300000] }, // kurzfr. Bankverbindlichkeiten
       { nr: "4250", typ: "bestandPassiv", range: [150000, 500000] }, // langfr. Bankverbindlichkeiten
@@ -97,7 +101,7 @@ const ABSCHLUSS_GRUPPEN = [
   },
 ];
 
-// Fallback-Betragsrahmen je Kontentyp (wenn kein `range` angegeben ist)
+// Source-derived values; review when the underlying legal basis changes.
 const SALDO_UMFANG = {
   aufwand: [10000, 300000],
   erloes: [10000, 300000],
@@ -108,13 +112,19 @@ const SALDO_UMFANG = {
   bestandPassiv: [5000, 250000],
 };
 
-// Ein- und zweistelliger Kontotyp-Titel (für die Merkhilfe in der Lösung)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements saldoTitel.
+ *
+ * @param {any} typ
+ * @returns {unknown}
+ */
 function saldoTitel(typ) {
   switch (typ) {
     case "aufwand":
       return "Soll"; // Aufwandskonto
     case "berichtigung":
-      return "Soll"; // Erlösberichtigungen
+      return "Soll"; // Source-derived values; review when the underlying legal basis changes.
     case "erloes":
       return "Haben"; // Ertragskonto
     case "bzk":
@@ -130,6 +140,12 @@ function saldoTitel(typ) {
 }
 
 // Er macht aus einem Auswahl-Eintrag {nr, typ, haupt?} den Abschlussbuchungssatz
+/**
+ * Implements abschlussSatz.
+ *
+ * @param {any} k
+ * @returns {unknown}
+ */
 function abschlussSatz(k) {
   const eigen = kontoLabel(k.nr);
   const haupt = k.haupt ? kontoLabel(k.haupt) : null;
@@ -184,6 +200,11 @@ function abschlussSatz(k) {
 // KONTEN-CHECKBOXEN (Formular) mit Speicherung der Auswahl
 // ============================================================================
 
+/**
+ * Implements erstelleKontoCheckboxes.
+ *
+ * @returns {unknown}
+ */
 function erstelleKontoCheckboxes() {
   const box = document.getElementById("kontoCheckboxes");
   if (!box) return;
@@ -231,6 +252,11 @@ function erstelleKontoCheckboxes() {
   });
 }
 
+/**
+ * Implements auswahlKonten.
+ *
+ * @returns {unknown}
+ */
 function auswahlKonten() {
   const box = document.getElementById("kontoCheckboxes");
   if (!box) return ABSCHLUSS_GRUPPEN.flatMap((g) => g.konten);
@@ -243,18 +269,23 @@ function auswahlKonten() {
 }
 
 // ============================================================================
-// GENERIERUNG DER GESCHÄFTSFÄLLE + RENDERN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-let letzteGefaehlle = []; // für den KI-Prompt
+let letzteGefaehlle = []; // Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const anzahlSel = document.getElementById("anzGefaehlle");
   const n = anzahlSel ? Math.max(1, parseInt(anzahlSel.value, 10) || 4) : 4;
 
   // Auswahl mischen; jedes Konto nur einmal (keine doppelten Zeilen in der Aufgabe).
-  // Wird mehr als vorhanden angefordert, wird auf die Anzahl ausgewählter Konten
-  // begrenzt — kein Konto wird doppelt gezogen.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const pool = auswahlKonten()
     .slice()
     .sort(() => Math.random() - 0.5);
@@ -272,7 +303,7 @@ function generiereAufgabe() {
   }
 
   const gefaehlle = ausgewaehlt.map((k) => {
-    const [min, max] = k.range || SALDO_UMFANG[k.typ]; // Kontospezifischer Betragsrahmen
+    const [min, max] = k.range || SALDO_UMFANG[k.typ]; // Source-derived values; review when the underlying legal basis changes.
     const saldo = zufallsSaldo(min, max);
     const satz = abschlussSatz(k);
     return {
@@ -296,8 +327,14 @@ function generiereAufgabe() {
   }
 }
 
+/**
+ * Implements renderAufgabeHtml.
+ *
+ * @param {any} gefaehlle
+ * @returns {unknown}
+ */
 function renderAufgabeHtml(gefaehlle) {
-  // ── AUFGABE: Konten mit Salden (keine T-Konten) ───────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe: Abschlussbuchungssätze</h2>";
   html += `<div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
               padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
@@ -321,7 +358,7 @@ function renderAufgabeHtml(gefaehlle) {
   });
   html += `</table>`;
 
-  // ── LÖSUNG: Abschlussbuchungssätze (Courier-Tabelle wie lb8-1-guv) ────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 class="loesung">Lösung</h2>`;
 
   html += `
@@ -406,9 +443,15 @@ Aufgabe mit Lösung:
 
 ###AUFGABEN und LOESUNGEN###`;
 
-// Zuletzt generierte Aufgabe (Geschäftsfälle + Musterlösung) als Plain-Text
+// Source-derived values; review when the underlying legal basis changes.
 let letzteAufgabeKiText = null;
 
+/**
+ * Implements setzeAufgabeKiText.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
@@ -417,6 +460,11 @@ function setzeAufgabeKiText(text) {
   }
 }
 
+/**
+ * Implements erstelleAufgabenText.
+ *
+ * @returns {unknown}
+ */
 function erstelleAufgabenText() {
   let text = "Gegeben sind folgende Konten mit Salden:\n\n";
   letzteGefaehlle.forEach((g, i) => {
@@ -431,6 +479,11 @@ function erstelleAufgabenText() {
   return text;
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LOESUNGEN###",
@@ -438,6 +491,11 @@ function erstelleKiPromptText() {
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -460,6 +518,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -474,7 +537,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Export-Dateiname (überschreibt download.'format')
+// Source-derived values; review when the underlying legal basis changes.
 window.exportDateiname = function (format) {
   return "abschlussbuchungssaetze." + format;
 };

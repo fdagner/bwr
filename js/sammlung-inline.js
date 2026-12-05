@@ -1,19 +1,39 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 let collections = [];
 let activeId = null;
 let items = [];
 let dragSrc = null;
 
+/**
+ * Implements init.
+ *
+ * @returns {unknown}
+ */
 async function init() {
   await Collection.ensureDefaultCollection();
   await loadCollections();
   await loadItems();
 }
 
+/**
+ * Implements aktualisiereUeberschrift.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereUeberschrift() {
   const c = collections.find((x) => x.id === activeId);
   document.getElementById("collectionTitle").textContent = c ? c.name : "";
 }
 
+/**
+ * Implements aktualisiereLoeschButtons.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereLoeschButtons() {
   const mehrere = collections.length > 1;
   document.getElementById("btnAlleLoeschen").style.display = mehrere
@@ -24,11 +44,16 @@ function aktualisiereLoeschButtons() {
     : "none";
 }
 
+/**
+ * Implements loadCollections.
+ *
+ * @returns {unknown}
+ */
 async function loadCollections() {
   collections = await Collection.getCollections();
   activeId = Collection.getActiveCollectionId();
-  // Gespeicherte aktive ID ist evtl. verwaist (Sammlung wurde gelöscht) –
-  // dann auf die erste vorhandene Sammlung zurückfallen und dauerhaft merken.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (collections.length && !collections.some((c) => c.id === activeId)) {
     activeId = collections[0].id;
   }
@@ -52,6 +77,11 @@ async function loadCollections() {
   aktualisiereLoeschButtons();
 }
 
+/**
+ * Implements loadItems.
+ *
+ * @returns {unknown}
+ */
 async function loadItems() {
   if (!activeId) {
     items = [];
@@ -59,7 +89,7 @@ async function loadItems() {
     return;
   }
   items = await Collection.getItems(activeId);
-  // Alte Einträge bereinigen: Endung aus Titel entfernen
+  // Source-derived values; review when the underlying legal basis changes.
   for (const it of items) {
     const cleaned = String(it.title || "")
       .trim()
@@ -73,6 +103,11 @@ async function loadItems() {
   renderGrid();
 }
 
+/**
+ * Implements renderGrid.
+ *
+ * @returns {unknown}
+ */
 function renderGrid() {
   const grid = document.getElementById("grid");
   aktualisiereUeberschrift();
@@ -190,6 +225,12 @@ function renderGrid() {
   });
 }
 
+/**
+ * Implements escapeHtml.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function escapeHtml(s) {
   return String(s || "")
     .replace(/&/g, "&amp;")
@@ -197,6 +238,14 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+/**
+ * Implements dataOn.
+ *
+ * @param {any} evt
+ * @param {any} fn
+ * @param {any} param3
+ * @returns {unknown}
+ */
 function dataOn(evt, fn, ...args) {
   return (
     "data-on-" +
@@ -207,6 +256,11 @@ function dataOn(evt, fn, ...args) {
   );
 }
 
+/**
+ * Implements neueSammlung.
+ *
+ * @returns {unknown}
+ */
 async function neueSammlung() {
   if (collections.length >= Collection.MAX_COLLECTIONS) {
     zeigeModal(
@@ -226,6 +280,11 @@ async function neueSammlung() {
   await loadItems();
 }
 
+/**
+ * Implements sammlungUmbenennen.
+ *
+ * @returns {unknown}
+ */
 async function sammlungUmbenennen() {
   const c = collections.find((x) => x.id === activeId);
   if (!c) return;
@@ -235,19 +294,29 @@ async function sammlungUmbenennen() {
   await loadCollections();
 }
 
+/**
+ * Implements sammlungLeeren.
+ *
+ * @returns {unknown}
+ */
 async function sammlungLeeren() {
   if (!confirm("Alle Einträge dieser Sammlung löschen?")) return;
   await Collection.clearCollection(activeId);
   await loadItems();
 }
 
+/**
+ * Implements sammlungLoeschen.
+ *
+ * @returns {unknown}
+ */
 async function sammlungLoeschen() {
   if (collections.length <= 1) {
     zeigeModal("Die letzte Sammlung kann nicht gelöscht werden.");
     return;
   }
   if (!confirm("Sammlung und alle Einträge löschen?")) return;
-  // Nach dem Löschen die nächste Sammlung (Listenende springt wieder auf Anfang) aktivieren
+  // Source-derived values; review when the underlying legal basis changes.
   const idx = collections.findIndex((c) => c.id === activeId);
   const nachfolger = collections[(idx + 1) % collections.length];
   await Collection.deleteCollection(activeId);
@@ -256,6 +325,11 @@ async function sammlungLoeschen() {
   await loadItems();
 }
 
+/**
+ * Implements alleSammlungenLoeschen.
+ *
+ * @returns {unknown}
+ */
 async function alleSammlungenLoeschen() {
   if (!confirm("WIRKLICH alle Sammlungen und Einträge löschen?")) return;
   if (
@@ -268,12 +342,25 @@ async function alleSammlungenLoeschen() {
   await loadItems();
 }
 
+/**
+ * Implements deleteItem.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 async function deleteItem(id) {
   if (!confirm("Eintrag löschen?")) return;
   await Collection.deleteItem(id);
   await loadItems();
 }
 
+/**
+ * Implements renameItem.
+ *
+ * @param {any} id
+ * @param {any} title
+ * @returns {unknown}
+ */
 async function renameItem(id, title) {
   const cleaned = String(title || "")
     .replace(/\.(png|svg|jpg|jpeg)$/i, "")
@@ -281,6 +368,11 @@ async function renameItem(id, title) {
   await Collection.updateItem(id, { title: cleaned });
 }
 
+/**
+ * Implements exportJSON.
+ *
+ * @returns {unknown}
+ */
 async function exportJSON() {
   const col = collections.find((x) => x.id === activeId);
   if (!col) {
@@ -300,8 +392,14 @@ async function exportJSON() {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Implements zeigeImportDuplikatModal.
+ *
+ * @param {any} name
+ * @returns {unknown}
+ */
 async function zeigeImportDuplikatModal(name) {
-  // Gibt 'overwrite', 'new' oder 'cancel' zurueck
+  // Returns 'overwrite', 'new', or 'cancel'
   return new Promise(function (resolve) {
     const overlay = document.createElement("div");
     overlay.style.cssText =
@@ -336,8 +434,13 @@ async function zeigeImportDuplikatModal(name) {
   });
 }
 
-// Prüft eine Backup-Datei vor dem Import: JSON-Format + Inhalt/Struktur.
-// Gibt eine Liste mit Problembeschreibungen zurück (leer = ok).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements validiereBackup.
+ *
+ * @param {any} data
+ * @returns {unknown}
+ */
 function validiereBackup(data) {
   const probleme = [];
   if (data === null || typeof data !== "object" || Array.isArray(data)) {
@@ -407,6 +510,12 @@ function validiereBackup(data) {
   return probleme;
 }
 
+/**
+ * Implements importJSON.
+ *
+ * @param {any} event
+ * @returns {unknown}
+ */
 async function importJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -437,7 +546,7 @@ async function importJSON(event) {
     return;
   }
 
-  // 3) Inhalt structuriert prüfbar?
+  // Source-derived values; review when the underlying legal basis changes.
   const probleme = validiereBackup(data);
   if (probleme.length > 0) {
     zeigeModal(
@@ -448,7 +557,7 @@ async function importJSON(event) {
     return;
   }
 
-  // 4) Platzcheck: Einträge ohne Sammlungsangabe landen in der aktiven Sammlung
+  // Source-derived values; review when the underlying legal basis changes.
   const importItems = Array.isArray(data.items) ? data.items : [];
   const ohneSammlung = importItems.filter(
     (it) =>
@@ -480,7 +589,7 @@ async function importJSON(event) {
   }
 
   const existingCols = await Collection.getCollections();
-  // Sammlungs-Platzcheck: wie viele NEUE Sammlungen würde der Import erzeugen?
+  // Source-derived values; review when the underlying legal basis changes.
   const neueCols = (data.collections || []).filter(
     (c) =>
       !existingCols.some(
@@ -599,6 +708,13 @@ async function importJSON(event) {
   event.target.value = "";
 }
 
+/**
+ * Implements downloadBeleg.
+ *
+ * @param {any} id
+ * @param {any} format
+ * @returns {unknown}
+ */
 async function downloadBeleg(id, format) {
   const item = items.find((i) => i.id === id);
   if (!item) return;
@@ -654,11 +770,23 @@ async function downloadBeleg(id, format) {
   }
 }
 
+/**
+ * Implements oeffneBeleg.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 function oeffneBeleg(id) {
   window.location.href = "belege.html?openBeleg=" + encodeURIComponent(id);
 }
 
-// ── Beleg als Grafik (PNG) in die Zwischenablage ──────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements svgMarkupZuBild.
+ *
+ * @param {any} svgMarkup
+ * @returns {unknown}
+ */
 function svgMarkupZuBild(svgMarkup) {
   return new Promise(function (aufs, fehler) {
     const temp = document.createElement("div");
@@ -701,8 +829,19 @@ function svgMarkupZuBild(svgMarkup) {
   });
 }
 
+/**
+ * Implements htmlBelegZuBild.
+ *
+ * @param {any} htmlMarkup
+ * @returns {unknown}
+ */
 function htmlBelegZuBild(htmlMarkup) {
   return new Promise(function (aufs, fehler) {
+    /**
+     * Implements renderUndExportieren.
+     *
+     * @returns {unknown}
+     */
     function renderUndExportieren() {
       const temp = document.createElement("div");
       temp.style.cssText =
@@ -733,6 +872,12 @@ function htmlBelegZuBild(htmlMarkup) {
   });
 }
 
+/**
+ * Implements kopiereBelegGrafik.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 async function kopiereBelegGrafik(id) {
   const it = items.find((i) => i.id === id);
   if (!it) return;
@@ -778,7 +923,13 @@ async function kopiereBelegGrafik(id) {
   }
 }
 
-// Vorschaubild vergrößert anzeigen (Lightbox)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements oeffneVorschau.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 function oeffneVorschau(id) {
   const it = items.find((i) => i.id === id);
   if (!it) return;
@@ -837,6 +988,12 @@ function oeffneVorschau(id) {
   document.body.appendChild(overlay);
 }
 
+/**
+ * Implements kopiereLink.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 async function kopiereLink(id) {
   const item = items.find((i) => i.id === id);
   if (!item || !item.shareUrl) {

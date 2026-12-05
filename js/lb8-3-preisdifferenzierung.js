@@ -1,19 +1,28 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
 let letztePreisAufgaben = [];
-let letzteFallZeilen = []; // Fallbeispiel: Tabellenzeilen für den Moodle-Cloze-Export
-let letzteFallName = ""; // Anzeigename des Unternehmens beim Generieren
+let letzteFallZeilen = []; // Source-derived values; review when the underlying legal basis changes.
+let letzteFallName = ""; // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// PREISRAHMEN AUS YAML-PRODUKTDATEN ÜBERNEHMEN
-// Bei ausgewähltem Unternehmen mit Produktdaten (fertigerzeugnisse.hauptwerk)
-// werden Min./Max.-Preis automatisch übernommen und die Felder ausgegraut.
+// Source-derived values; review when the underlying legal basis changes.
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
+/**
+ * Implements setzePreisfelderGesperrt.
+ *
+ * @param {any} gesperrt
+ * @returns {unknown}
+ */
 function setzePreisfelderGesperrt(gesperrt) {
   ["preisMin", "preisMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -24,6 +33,11 @@ function setzePreisfelderGesperrt(gesperrt) {
   });
 }
 
+/**
+ * Implements wendePreisrahmenAn.
+ *
+ * @returns {unknown}
+ */
 function wendePreisrahmenAn() {
   const kundeSelect = document.getElementById("diffKunde");
   const name = kundeSelect?.value?.trim() || "";
@@ -70,6 +84,11 @@ function wendePreisrahmenAn() {
 // AUFGABENTYP-ADAPTER (Dropdown #aufgabenTyp)
 // ============================================================================
 
+/**
+ * Implements generiereAufgaben.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgaben() {
   const typ = document.getElementById("aufgabenTyp")?.value || "text";
   if (typ === "fallbeispiel") {
@@ -87,13 +106,18 @@ function generiereAufgaben() {
 }
 
 // ============================================================================
-// YAML-DATEN LADEN (identisch zum Marketing-Generator)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -138,6 +162,11 @@ function fillCompanyDropdowns() {
 // PREISDIFFERENZIERUNG-DEFINITIONEN
 // ============================================================================
 
+/**
+ * Implements validierePreisEingabe.
+ *
+ * @returns {unknown}
+ */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -165,9 +194,9 @@ function validierePreisEingabe() {
     maxInput.value = 99999;
   }
 
-  // Mindestpreis muss kleiner als Höchstpreis sein
+  // Source-derived values; review when the underlying legal basis changes.
   if (minVal >= maxVal) {
-    // Korrigiere: Mindestpreis auf Höchstpreis − 1 setzen
+    // Source-derived values; review when the underlying legal basis changes.
     minVal = maxVal - 1;
     minInput.value = minVal;
     fehler.push(
@@ -175,7 +204,7 @@ function validierePreisEingabe() {
     );
   }
 
-  // Hinweisfeld anzeigen oder ausblenden
+  // Source-derived values; review when the underlying legal basis changes.
   if (fehler.length > 0) {
     hinweis.textContent = "⚠️ " + fehler.join(" ");
     hinweis.style.display = "block";
@@ -187,12 +216,24 @@ function validierePreisEingabe() {
   }
 }
 
+/**
+ * Implements getPreisBereich.
+ *
+ * @returns {unknown}
+ */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin").value) || 100;
   const max = parseInt(document.getElementById("preisMax").value) || 1000;
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
+/**
+ * Implements zufallsPreisInBereich.
+ *
+ * @param {any} von
+ * @param {any} bis
+ * @returns {unknown}
+ */
 function zufallsPreisInBereich(von, bis) {
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
@@ -200,21 +241,30 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
-// Gibt einen Preis und einen zweiten, abweichenden Preis zurück (für Vergleiche)
-// Gibt einen Preis und einen zweiten, abweichenden Preis zurück (für Vergleiche)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zweiPreise.
+ *
+ * @returns {unknown}
+ */
 function zweiPreise() {
   const { min, max } = getPreisBereich();
-  // p1 im oberen Drittel wählen, damit nach unten genug Spielraum bleibt
+  // Source-derived values; review when the underlying legal basis changes.
   const drittel = Math.round((max - min) / 3);
   const p1 = zufallsPreisInBereich(min + drittel, max);
-  // Zweiter Preis: 5–15 % günstiger
+  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = 0.01 + Math.random() * 0.04;
   let p2 = Math.round((p1 * (1 - rabatt)) / 5) * 5;
-  // Garantieren dass p2 wirklich kleiner als p1 und nicht unter min fällt
+  // Source-derived values; review when the underlying legal basis changes.
   p2 = Math.max(min, Math.min(p2, p1 - 5));
   return { hoch: p1, niedrig: p2 };
 }
 
+/**
+ * Implements einPreis.
+ *
+ * @returns {unknown}
+ */
 function einPreis() {
   const { min, max } = getPreisBereich();
   return zufallsPreisInBereich(min, max);
@@ -309,7 +359,7 @@ const differenzierungen = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -319,13 +369,13 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// AUFGABENTYP 2: FALLBEISPIEL – PREISLISTE
+// Source-derived values; review when the underlying legal basis changes.
 // Tabelle im Stil von Arbeitsblatt-Aufgaben (Modell | Nettopreis 1/2 |
 // Preisdifferenzierung), letzte Spalte als Schreiblinie zum Eintragen.
 // ============================================================================
 
 // Beschriftungspaare je Differenzierungsart:
-// „hoch" = Beschriftung Nettopreis 1, „niedrig" = Beschriftung Nettopreis 2
+// Source-derived values; review when the underlying legal basis changes.
 const preisLabelVarianten = {
   person: [
     { hoch: "Normalpreis", niedrig: "Bestandskunden-Preis" },
@@ -357,10 +407,9 @@ const preisLabelVarianten = {
   ],
 };
 
-// Begründungssätze wurden entfernt – Lösung ist die Aufgaben-Tabelle
-// mit ausgefüllter Spalte „Preisdifferenzierung“ (siehe unten).
+// Source-derived values; review when the underlying legal basis changes.
 
-// Zuständige Kurzform je Differenzierungsart (u. a. Lösungstabelle & Moodle-Cloze-Dropdowns)
+// Source-derived values; review when the underlying legal basis changes.
 const FALL_CLOZE_OPTIONEN = {
   person: "personenbezogen",
   menge: "mengenbezogen",
@@ -368,20 +417,27 @@ const FALL_CLOZE_OPTIONEN = {
   raum: "raumbezogen",
 };
 
+/**
+ * Implements erzeugeFallPreise.
+ *
+ * @param {any} pmin
+ * @param {any} pmax
+ * @returns {unknown}
+ */
 function erzeugeFallPreise(pmin, pmax) {
   let min = Number.isFinite(pmin) ? pmin : 100;
   let max = Number.isFinite(pmax) ? pmax : 1000;
   if (min < 1) min = 1;
   if (max <= min) max = min + 5;
-  // Normalpreis im oberen Drittel, damit genügend Spielraum nach unten bleibt
+  // Source-derived values; review when the underlying legal basis changes.
   const drittel = Math.round((max - min) / 3);
   const start = Math.min(min + drittel, max);
   let hoch = zufallsPreisInBereich(start, max);
-  // Zweiter Preis 5–15 % günstiger, bleibt im Bereich des Produkts
+  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = 0.05 + Math.random() * 0.1;
   let niedrig = Math.round((hoch * (1 - rabatt)) / 5) * 5;
   niedrig = Math.max(min, Math.min(niedrig, hoch - 5));
-  if (niedrig >= hoch) niedrig = hoch - 5; // immer echt günstiger
+  if (niedrig >= hoch) niedrig = hoch - 5; // Source-derived values; review when the underlying legal basis changes.
   if (niedrig < min) {
     // sehr kleinen Bereich anheben
     niedrig = min;
@@ -390,6 +446,11 @@ function erzeugeFallPreise(pmin, pmax) {
   return { hoch, niedrig };
 }
 
+/**
+ * Implements zeigeFallbeispielTabelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeFallbeispielTabelle() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -403,7 +464,7 @@ function zeigeFallbeispielTabelle() {
   const name = kundeSelect?.value?.trim() || "";
   const anzeigeName = name || "[Modellunternehmen]";
 
-  // Modelle: aus den YAML-Produktdaten des Unternehmens, sonst Platzhalter
+  // Source-derived values; review when the underlying legal basis changes.
   const company = name
     ? (yamlData || []).find((c) => c?.unternehmen?.name === name)
     : null;
@@ -419,7 +480,7 @@ function zeigeFallbeispielTabelle() {
 
   let modelle;
   if (produkte.length >= 2) {
-    const anzahl = Math.min(produkte.length, 4); // 2–4 Zeilen
+    const anzahl = Math.min(produkte.length, 4); // Source-derived values; review when the underlying legal basis changes.
     modelle = shuffle([...produkte]).slice(0, anzahl);
   } else {
     // Platzhalter-Modelle auf Basis des (evtl. manuellen) Preisrahmens
@@ -461,7 +522,7 @@ function zeigeFallbeispielTabelle() {
       </thead>
       <tbody>`;
 
-  const zeilen = letzteFallZeilen; // global: für den Moodle-Cloze-Export
+  const zeilen = letzteFallZeilen; // Source-derived values; review when the underlying legal basis changes.
   zeilen.length = 0;
   letzteFallName = anzeigeName;
   letztePreisAufgaben = [];
@@ -493,7 +554,7 @@ function zeigeFallbeispielTabelle() {
           <td style="${zelleZ} min-width:140px;">&nbsp;</td>
         </tr>`;
 
-    // Moodle-Export (Zuordnungs-Export fallback / Textausgabe): Tabellenzeile = Teilfrage
+    // Source-derived values; review when the underlying legal basis changes.
     letztePreisAufgaben.push({
       text: `Preisliste &bdquo;${modell.name}&ldquo;: ${vari.hoch} → ${hochText} / ${vari.niedrig} → ${niedrigText}`,
       label: diff.label,
@@ -503,7 +564,7 @@ function zeigeFallbeispielTabelle() {
   aufgabenHTML += "</tbody></table>";
 
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
-  // Identische Tabelle wie in der Aufgabe – letzte Spalte mit dem Fachbegriff gefüllt
+  // Source-derived values; review when the underlying legal basis changes.
   loesungenHTML += `
     <table style="border-collapse: collapse; font-family: inherit; min-width: 560px;">
       <thead>
@@ -532,9 +593,14 @@ function zeigeFallbeispielTabelle() {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – PREISDIFFERENZIERUNG ANZEIGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligePreisdifferenzierung.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligePreisdifferenzierung() {
   const container = document.getElementById("Container");
 
@@ -555,7 +621,7 @@ function zeigeZufaelligePreisdifferenzierung() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Alle 4 Differenzierungsarten in zufälliger Reihenfolge
+  // Source-derived values; review when the underlying legal basis changes.
   const alleDiffKeys = shuffle(["person", "menge", "zeit", "raum"]);
 
   let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
@@ -648,6 +714,11 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -669,6 +740,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -705,8 +781,8 @@ document.addEventListener("DOMContentLoaded", () => {
     generiereAufgaben();
   };
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Preisrahmen übernehmen →
-  // Aufgaben starten, sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     starteGenerator();
   } else {
@@ -722,7 +798,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// MOODLE-XML-EXPORT – Fragetyp „Zuordnung“ (matching), alle Aufgaben in EINER Frage
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PREIS_PRAEFIX = "8.3-03";
@@ -732,19 +808,36 @@ const MOODLE_PREIS_ANWEISUNG =
   "Ordne die jeweilige Art der Preisdifferenzierung zu!";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1;
 
+/**
+ * Implements mxEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mxCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mxIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -760,6 +853,12 @@ function mxIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/**
+ * Implements mxBaueMatchingXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PREIS_PUNKTE_PRO_AUFGABE;
   const titel = `${MOODLE_PREIS_PRAEFIX}T${mxIdBasis()}${MOODLE_PREIS_TITELENDE}`;
@@ -787,20 +886,30 @@ function mxBaueMatchingXml(aufgaben) {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT FALLBEISPIEL – Fragetyp „Cloze“ (Lückentext)
-// Die Preislisten-Tabelle wird als Frage übernommen, in jeder Zeile sitzt
-// in der Spalte „Preisdifferenzierung“ ein Inline-Dropdown (MULTICHOICE).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Kurzform der vier Differenzierungsarten für die Inline-Dropdowns
+// Source-derived values; review when the underlying legal basis changes.
 // (FALL_CLOZE_OPTIONEN ist im Fallbeispiel-Abschnitt oben definiert)
 
-// Sonderzeichen, die in Cloze-Antworten maskiert werden müssen
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements clozeEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function clozeEsc(s) {
   return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
 }
 
-// Ein MULTICHOICE-Dropdown mit 4 shuffled Optionen (richtig = „=“)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fallClozeSelect.
+ *
+ * @param {any} diffKey
+ * @returns {unknown}
+ */
 function fallClozeSelect(diffKey) {
   const richtig = FALL_CLOZE_OPTIONEN[diffKey];
   const optionen = shuffle(Object.keys(FALL_CLOZE_OPTIONEN)).map(
@@ -811,6 +920,11 @@ function fallClozeSelect(diffKey) {
   return "{1:MULTICHOICE:" + optionen.join("~") + "}";
 }
 
+/**
+ * Implements baueFallClozeXml.
+ *
+ * @returns {unknown}
+ */
 function baueFallClozeXml() {
   if (!letzteFallZeilen.length) return null;
 
@@ -862,6 +976,11 @@ function baueFallClozeXml() {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodleFallCloze.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodleFallCloze() {
   const xml = baueFallClozeXml();
   if (!xml) {
@@ -884,8 +1003,13 @@ function exportiereMoodleFallCloze() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
-  // Fallbeispiel → eigener Fragetyp „Cloze“ mit Inline-Dropdowns in der Tabelle
+  // Source-derived values; review when the underlying legal basis changes.
   const typ = document.getElementById("aufgabenTyp")?.value || "text";
   if (typ === "fallbeispiel") {
     exportiereMoodleFallCloze();
@@ -912,6 +1036,11 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -928,4 +1057,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

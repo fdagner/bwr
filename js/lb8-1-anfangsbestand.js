@@ -1,17 +1,20 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// ANFANGSBESTAND INS T-KONTO EINTRAGEN – Aufgaben-Generator
+// Source-derived values; review when the underlying legal basis changes.
 // BwR Realschule Bayern, Klasse 8
 //
 // Ablauf:
-//  1. Zufällige Bilanz (wie lb7-3-bilanz7.html, OHNE Vorräte) erzeugen
-//  2. Zufällig EIN Aktivkonto und EIN Passivkonto auswählen
+// Source-derived values; review when the underlying legal basis changes.
 //  3. Aufgabe: zwei leere T-Kontos mit Kontobezeichnung (Layout wie
 //     lb8-1-erfolgskonten.html: .tkonto / .tkonto-grid / Druck-CSS)
-//  4. Lösung: AB + Betrag im SOLL (Aktivkonto) bzw. im HABEN (Passivkonto)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// ── Konten: zentral aus dem Kontenplan (js/utils.js) bezogen ────────────────
-// Nur Kontonummern angeben – Abkürzung und Langname übernimmt der Kontenplan.
+// Source-derived values; review when the underlying legal basis changes.
 const AKTIV_KONTEN = [
   "0500",
   "0530",
@@ -25,7 +28,7 @@ const AKTIV_KONTEN = [
 ];
 const PASSIV_KONTEN = ["4200", "4250", "4400"];
 
-// ── Bilanz-Generierung (ohne Vorräte, wie lb7-3-bilanz7.html) ───────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const BILANZ_RANGEBEN = {
   "0500": { min: 200000, max: 550000 }, // GR
@@ -42,12 +45,24 @@ const BILANZ_RANGEBEN = {
   4400: { min: 5000, max: 50000 }, // VE
 };
 
+/**
+ * Implements generateRandomBestand.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBestand(min, max) {
   // Wie bilanz7: auf glatte 5.000er runden
   const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
   return Math.ceil(randomValue / 5000) * 5000;
 }
 
+/**
+ * Implements erstelleZufaelligeBilanz.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufaelligeBilanz() {
   const salden = {};
   for (const [nr, { min, max }] of Object.entries(BILANZ_RANGEBEN)) {
@@ -58,7 +73,7 @@ function erstelleZufaelligeBilanz() {
   const summeFremdkapital = PASSIV_KONTEN.reduce((s, nr) => s + salden[nr], 0);
   const eigenkapital = summeAktiv - summeFremdkapital;
 
-  salden["3000"] = eigenkapital; // 3000 EK als Restgröße (nur im Bilanz-Kontext gezeigt)
+  salden["3000"] = eigenkapital; // Source-derived values; review when the underlying legal basis changes.
 
   return {
     salden,
@@ -68,16 +83,21 @@ function erstelleZufaelligeBilanz() {
   };
 }
 
-// ── Kontenauswahl ───────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements waehleZufallsKonten.
+ *
+ * @returns {unknown}
+ */
 function waehleZufallsKonten() {
   const aktivNr = pick(AKTIV_KONTEN);
   let passivNr = pick(PASSIV_KONTEN);
-  // optionally: Konten dürfen gleich häufig erscheinen; nothing to force
+  // Source-derived values; review when the underlying legal basis changes.
   return { aktivNr, passivNr };
 }
 
-// ── T-Konto Renderer (Layout aus lb8-1-erfolgskonten.html) ─────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const formatBetrag2 = (v) =>
   v.toLocaleString("de-DE", {
@@ -85,6 +105,12 @@ const formatBetrag2 = (v) =>
     maximumFractionDigits: 2,
   });
 
+/**
+ * Implements tkKopf.
+ *
+ * @param {any} kontoLabelTitel
+ * @returns {unknown}
+ */
 function tkKopf(kontoLabelTitel) {
   return `<table class="tkonto" style="border-collapse:collapse;width:100%;min-width:470px;background:#fff;font-size:1.0em;table-layout:fixed;">
     <thead><tr>
@@ -94,6 +120,15 @@ function tkKopf(kontoLabelTitel) {
     </tr></thead><tbody>`;
 }
 
+/**
+ * Implements tkZeile.
+ *
+ * @param {any} sLabel
+ * @param {any} sBetrag
+ * @param {any} hLabel
+ * @param {any} hBetrag
+ * @returns {unknown}
+ */
 function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
   const fmt = (b) =>
     b === null || b === undefined || b === "" ? "&nbsp;" : formatBetrag2(b);
@@ -106,6 +141,13 @@ function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
   </tr>`;
 }
 
+/**
+ * Implements tkSumme.
+ *
+ * @param {any} sSumme
+ * @param {any} hSumme
+ * @returns {unknown}
+ */
 function tkSumme(sSumme, hSumme) {
   return `<tr style="border-top:2px solid #888;border-bottom:4px double #888;">
     <td style="padding:3px 2px;"></td>
@@ -115,6 +157,12 @@ function tkSumme(sSumme, hSumme) {
   </tr></tbody></table>`;
 }
 
+/**
+ * Implements tkLeerzeilen.
+ *
+ * @param {any} anz
+ * @returns {unknown}
+ */
 function tkLeerzeilen(anz) {
   let z = "";
   for (let i = 0; i < anz; i++) {
@@ -123,8 +171,14 @@ function tkLeerzeilen(anz) {
   return z;
 }
 
-// ── Bilanz-Tabelle (exakt im Layout von lb7-3-bilanz7.html, ohne Vorräte) ───
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements renderBilanzTabelle.
+ *
+ * @param {any} bilanz
+ * @returns {unknown}
+ */
 function renderBilanzTabelle(bilanz) {
   const cellLabel = 'style="width:25%;"';
   const cellWert = 'style="width:25%;text-align:right;padding-right: 4px;"';
@@ -230,8 +284,13 @@ function renderBilanzTabelle(bilanz) {
 </table>`;
 }
 
-// ── HAUPTFUNKTION ───────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements zeigeZufaelligenAnfangsbestand.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligenAnfangsbestand() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -245,7 +304,7 @@ function zeigeZufaelligenAnfangsbestand() {
 
   letzteAnfangsbestandAufgabe = { bilanz, aktivNr, passivNr };
 
-  // ── Aufgabe ───────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Es liegt die folgende Bilanz vor</h2>";
   html += `<h3>Eröffne die T-Konten <strong>${kontoLabel(aktivNr)}</strong> und <strong>${kontoLabel(passivNr)}</strong>.</h3>`;
 
@@ -262,7 +321,7 @@ function zeigeZufaelligenAnfangsbestand() {
 
   html += `</div>`;
 
-  // ── Lösung ────────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 class="loesung" style="margin-top:2.5em">Lösung</h2>`;
 
   html += `<div class="tkonto-grid">`;
@@ -278,10 +337,16 @@ function zeigeZufaelligenAnfangsbestand() {
   }
 }
 
-// ── KI-PROMPT ───────────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 let letzteAnfangsbestandAufgabe = null;
 
+/**
+ * Implements plainBilanzText.
+ *
+ * @param {any} bilanz
+ * @returns {unknown}
+ */
 function plainBilanzText(bilanz) {
   const zeile = (bez, betrag) =>
     `  ${bez.padEnd(45, " ")} ${formatBetrag2(betrag)} €`;
@@ -334,6 +399,11 @@ Regeln für den AB im T-Konto (nur für dich, nicht verraten):
 ###AUFGABEN und LÖSUNGEN###
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   if (!letzteAnfangsbestandAufgabe) {
     return KI_ASSISTENT_PROMPT_TEMPLATE.replace(
@@ -351,6 +421,11 @@ Passivkonto für AB: ${kontoLabel(passivNr)} → AB ${formatBetrag2(bilanz.salde
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -371,6 +446,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -385,8 +465,13 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// ── DRUCK-CSS (Muster aus lb8-1-erfolgskonten.html) ─────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements addPrintCSS.
+ *
+ * @returns {unknown}
+ */
 function addPrintCSS() {
   const style = document.createElement("style");
   style.innerHTML = `
@@ -439,7 +524,7 @@ function addPrintCSS() {
   document.head.appendChild(style);
 }
 
-// ── INITIALISIERUNG ─────────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligenAnfangsbestand();

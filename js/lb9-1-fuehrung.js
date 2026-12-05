@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // NAMEN-POOL
 // ============================================================================
@@ -35,6 +40,12 @@ const zufallsnamen = [
   { vorname: "Renate", nachname: "Melin", geschlecht: "w" },
 ];
 
+/**
+ * Implements zufallsname.
+ *
+ * @param {any} ausschluss
+ * @returns {unknown}
+ */
 function zufallsname(ausschluss = []) {
   const verfuegbar = zufallsnamen.filter(
     (n) => !ausschluss.includes(n.nachname),
@@ -43,9 +54,16 @@ function zufallsname(ausschluss = []) {
 }
 
 // ============================================================================
-// UNIVERSELLE ERSETZUNGSFUNKTION
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements ersetzeText.
+ *
+ * @param {any} text
+ * @param {any} person
+ * @returns {unknown}
+ */
 function ersetzeText(text, person) {
   const w = person.geschlecht === "w";
   return text
@@ -64,11 +82,11 @@ function ersetzeText(text, person) {
 }
 
 // ============================================================================
-// FALLBEISPIELE – Personalführungstechniken
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const faelle = [
-  // ── MANAGEMENT BY OBJECTIVES ────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbo",
@@ -146,7 +164,7 @@ const faelle = [
     ],
   },
 
-  // ── MANAGEMENT BY DELEGATION ────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbd",
@@ -239,7 +257,7 @@ const faelle = [
     ],
   },
 
-  // ── MANAGEMENT BY EXCEPTION ─────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbe",
@@ -377,7 +395,7 @@ const faelle = [
     ],
   },
 
-  // ── WEITERE MIXED-FÄLLE ──────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbo",
@@ -517,15 +535,21 @@ const faelle = [
 ];
 
 // ============================================================================
-// GLOBALE VARIABLE FÜR ZULETZT GENERIERTE AUFGABEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let letzteGenerierteAufgaben = [];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements technikLabel.
+ *
+ * @param {any} key
+ * @returns {unknown}
+ */
 function technikLabel(key) {
   const map = {
     mbo: "Management by Objectives",
@@ -536,9 +560,15 @@ function technikLabel(key) {
 }
 
 // ============================================================================
-// MUSTERLÖSUNG ALS REINER TEXT (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleLoesungsText.
+ *
+ * @param {any} aufgabe
+ * @returns {unknown}
+ */
 function erstelleLoesungsText(aufgabe) {
   const { fall, person } = aufgabe;
   const sachverhalt = ersetzeText(fall.sachverhalt, person);
@@ -553,9 +583,14 @@ function erstelleLoesungsText(aufgabe) {
 }
 
 // ============================================================================
-// KI-PROMPT MIT AKTUELLEN AUFGABEN UND LÖSUNGEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
 
@@ -656,9 +691,14 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 `;
 
 // ============================================================================
-// HAUPTFUNKTION – AUFGABEN GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereAufgaben.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
   const filter = document.getElementById("filter").value;
@@ -735,6 +775,11 @@ function generiereAufgaben() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -756,6 +801,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

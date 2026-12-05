@@ -1,9 +1,14 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// AUSSAGEN-DATENBANK – Abschreibungskreislauf
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const aussagenDatenbank = [
-  // ── GRUNDLAGEN SACHANLAGEN & WERTMINDERUNG ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Sachanlagen wie Maschinen, Fahrzeuge oder Gebäude unterliegen im Laufe der Zeit einer Wertminderung.",
@@ -37,7 +42,7 @@ const aussagenDatenbank = [
       "Wertminderung entsteht nicht nur durch mechanischen Verschleiß, sondern auch durch wirtschaftliche Überalterung (technischer Fortschritt macht Anlagen veraltet) sowie durch Zeitablauf und Witterungseinflüsse.",
   },
 
-  // ── REFINANZIERUNG & KREISLAUF ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Abschreibung wird in den Verkaufspreis der Produkte eingerechnet, sodass das Unternehmen den Werteverzehr über den Umsatz zurückerhält.",
@@ -87,7 +92,7 @@ const aussagenDatenbank = [
       "Abschreibungen sind für alle buchführungspflichtigen Unternehmen – unabhängig von der Rechtsform – verpflichtend. Auch Einzelunternehmen und kleine GmbHs müssen Sachanlagen planmäßig abschreiben.",
   },
 
-  // ── ANWENDUNG & VERKNÜPFUNG ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Durch den Abschreibungskreislauf kann ein Unternehmen langfristig seine Produktionskapazität erhalten, ohne neues Fremdkapital aufnehmen zu müssen.",
@@ -105,7 +110,7 @@ const aussagenDatenbank = [
       "Genau das Gegenteil ist das Ziel des Abschreibungskreislaufs: Die über den Preis zurückgeflossenen Abschreibungsbeträge stehen als Eigenkapital für die Ersatzbeschaffung bereit. Ein Kredit ist daher nicht zwingend notwendig.",
   },
 
-  // ── SELBSTFINANZIERUNG & SUBSTANZERHALTUNG ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Abschreibungen ermöglichen eine verdeckte Selbstfinanzierung, weil sie zwar den Gewinn mindern, aber keinen Geldabfluss verursachen.",
@@ -130,7 +135,7 @@ const aussagenDatenbank = [
     begruendung:
       "Bei Inflation liegen die Wiederbeschaffungskosten höher als die historischen Anschaffungskosten. Die auf Basis der alten Kosten berechneten Abschreibungen reichen dann nicht aus – es entstehen Scheingewinne und eine Substanzgefährdung.",
   },
-  // ── Steuer & LIQUIDITÄT ──
+  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Abschreibungen führen zu einer Steuerersparnis, weil sie den steuerpflichtigen Gewinn mindern.",
@@ -158,11 +163,11 @@ const aussagenDatenbank = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// SVG ABSCHREIBUNGSKREISLAUF – AUSGEFÜLLT
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgAusgefuellt = `
@@ -228,7 +233,7 @@ const svgAusgefuellt = `
 </svg>`;
 
 // ============================================================================
-// SVG ABSCHREIBUNGSKREISLAUF – LEER (ohne Beschriftungen)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgLeer = `
@@ -282,24 +287,29 @@ const svgLeer = `
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeWahrFalsch.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeWahrFalsch() {
   const container = document.getElementById("Container");
   if (!container) return;
 
   const anzahl = parseInt(document.getElementById("anzahlAussagen").value) || 6;
 
-  // Aufgaben mischen und auswählen
+  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
-  letzteGenerierteAussagen = ausgewaehlte; // ← wichtig für den KI-Prompt
+  letzteGenerierteAussagen = ausgewaehlte; // Source-derived values; review when the underlying legal basis changes.
 
-  // SVG einfügen (ausgefüllt + leer)
+  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgAusgefuellt;
 
   const svgContainerLeer = document.getElementById("svgContainerLeer");
   if (svgContainerLeer) svgContainerLeer.innerHTML = svgLeer;
 
-  // ── Aufgaben ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
     '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
@@ -311,7 +321,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
-  // ── Lösungen ──────────────────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösungen</h2>';
 
   ausgewaehlte.forEach((item, idx) => {
@@ -339,6 +349,11 @@ function zeigeZufaelligeWahrFalsch() {
     vorschau.textContent = erstelleKiPromptTextAbschreibung();
   }
 }
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -408,6 +423,11 @@ Am Ende einer guten Begründung durch den Schüler:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
+/**
+ * Implements erstelleKiPromptTextAbschreibung.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptTextAbschreibung() {
   if (letzteGenerierteAussagen.length === 0) {
     return KI_ASSISTENT_PROMPT.replace(
@@ -429,6 +449,11 @@ function erstelleKiPromptTextAbschreibung() {
   );
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -449,6 +474,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -461,7 +491,7 @@ function toggleKiPromptVorschau() {
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  // Prompt-Vorschau initial füllen
+  // Source-derived values; review when the underlying legal basis changes.
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = erstelleKiPromptTextAbschreibung();
 

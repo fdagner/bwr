@@ -1,25 +1,38 @@
+/**
+ * @file Data source for the chart-of-accounts widget (kontoAuswahlYAML).
+ *
+ * IMPORTANT: the chart of accounts is no longer maintained here but centrally
+ * in js/utils.js (constant KONTENPLAN, with long names). This file only derives
+ * the YAML string that buchungssatz.js, t-konto.js and vorkontierung.js read
+ * via `jsyaml.load()`.
+ *
+ * The derivation happens lazily on first access, so the load order of
+ * kontenplan.js and utils.js does not matter and pages that never use the data
+ * do not raise an error.
+ *
+ * Depends on: KONTENPLAN from js/utils.js (optional), jsyaml (in the consumers)
+ * Used by: buchungssatz.js, t-konto.js, vorkontierung.js
+ */
 // ============================================================================
-// KONTENPLAN-WIDGET-DATENQUELLE (kontoAuswahlYAML)
+// CHART-OF-ACCOUNTS WIDGET DATA SOURCE (kontoAuswahlYAML)
 // --------------------------------------------------------------------------
-// WICHTIG: Der Kontenplan selbst wird nicht mehr hier gepflegt, sondern
-// zentral in js/utils.js (Konstante KONTENPLAN, mit Langnamen).
-//
-// Diese Datei leitet daraus den YAML-String ab, den buchungssatz.js,
-// t-konto.js und vorkontierung.js per jsyaml.load() einlesen.
-//
-// Aufbau (kompatibel zur früheren handgepflegten Version):
+// Structure (compatible with the former hand-maintained version):
 //   konten:
 //     - value_number: "0500"
 //       value_account: "GR"
 //       label: "0500 GR"
-//
-// Die Ableitung erfolgt LAZY (beim ersten Zugriff), damit es keine Rolle
-// spielt, ob kontenplan.js vor oder nach utils.js geladen wird, und damit
-// Seiten, die die Daten gar nicht nutzen, keinen Fehler erzeugen.
 // ============================================================================
 
 let _kontoAuswahlYAMLCache = null;
 
+/**
+ * Build (and cache) the `kontoAuswahlYAML` string from `KONTENPLAN`.
+ *
+ * Warns on the console when utils.js was not loaded, in which case the widget
+ * stays empty.
+ *
+ * @returns {string} YAML document with one `konten` list entry per account.
+ */
 function baueKontoAuswahlYAML() {
   if (_kontoAuswahlYAMLCache !== null) return _kontoAuswahlYAMLCache;
 
@@ -31,6 +44,7 @@ function baueKontoAuswahlYAML() {
   }
 
   const eintraege = konten
+    // One YAML list entry (value_number, value_account, label) per account.
     .map(
       (k) =>
         '  - value_number: "' +
@@ -51,9 +65,9 @@ function baueKontoAuswahlYAML() {
   return _kontoAuswahlYAMLCache;
 }
 
-// Unter dem bisherigen Namen global lesbar machen (Getter statt const),
-// damit Abfragen wie const parsedData = jsyaml.load(kontoAuswahlYAML);
-// unverändert funktionieren.
+// Expose it globally under the previous name (getter instead of const) so that
+// accesses like const parsedData = jsyaml.load(kontoAuswahlYAML);
+// keep working unchanged.
 Object.defineProperty(window, "kontoAuswahlYAML", {
   get: baueKontoAuswahlYAML,
 });

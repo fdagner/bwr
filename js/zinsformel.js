@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 function zinsformelHerunterladen() {
   const zinsformelHTML = document.getElementById(
     "zinsformelContainer",
@@ -11,6 +16,11 @@ function zinsformelHerunterladen() {
   document.body.removeChild(a);
 }
 
+/**
+ * Implements zinsformelKopiereInZwischenablage.
+ *
+ * @returns {unknown}
+ */
 function zinsformelKopiereInZwischenablage() {
   const zinsformelHTML = document.getElementById(
     "zinsformelContainer",
@@ -23,11 +33,16 @@ function zinsformelKopiereInZwischenablage() {
     );
 }
 
+/**
+ * Implements umstellen.
+ *
+ * @returns {unknown}
+ */
 function umstellen() {
-  const variable = document.getElementById("variable").value; // Die aktuell ausgewählte Variable aus dem Dropdown
+  const variable = document.getElementById("variable").value; // Source-derived values; review when the underlying legal basis changes.
   const formelDiv = document.getElementById("zinsformelContainer");
 
-  // Formel umstellen basierend auf der ausgewählten Variable
+  // Source-derived values; review when the underlying legal basis changes.
   let formel = "";
 
   switch (variable) {
@@ -73,19 +88,26 @@ function umstellen() {
       break;
   }
 
-  // Formel in den div einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   formelDiv.innerHTML = formel;
 
-  // Zustand der Checkbox prüfen und die Folgezeile anzeigen oder entfernen
+  // Source-derived values; review when the underlying legal basis changes.
   const isChecked = document.getElementById("toggleSecondLine").checked;
   if (isChecked) {
-    addOrRemoveSecondLine(true, variable); // Folgezeile hinzufügen mit der Variable
+    addOrRemoveSecondLine(true, variable); // Source-derived values; review when the underlying legal basis changes.
   } else {
     addOrRemoveSecondLine(false); // Folgezeile entfernen
   }
 }
 
-// Funktion für das Hinzufügen oder Entfernen der zweiten Zeile
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements addOrRemoveSecondLine.
+ *
+ * @param {any} show
+ * @param {any} variable
+ * @returns {unknown}
+ */
 function addOrRemoveSecondLine(show, variable) {
   const mathElement = document.getElementById("zinsformelContainer");
 
@@ -94,11 +116,11 @@ function addOrRemoveSecondLine(show, variable) {
     return;
   }
 
-  // Prüfen, ob bereits ein MathML-Element für die zweite Zeile existiert
+  // Source-derived values; review when the underlying legal basis changes.
   const existingSecondMath = mathElement.querySelector(".second-math");
 
   if (show && !existingSecondMath) {
-    // Neues MathML-Element für die zweite Zeile erstellen
+    // Source-derived values; review when the underlying legal basis changes.
     const breakline = document.createElement("br");
     const newMathElement = document.createElementNS(
       "http://www.w3.org/1998/Math/MathML",
@@ -108,7 +130,7 @@ function addOrRemoveSecondLine(show, variable) {
     newMathElement.setAttribute(
       "style",
       "font-size: 1.5rem; color: darkblue; margin-top: 10px;overflow: hidden;",
-    ); // Optionales Styling für die zweite Zeile
+    ); // Source-derived values; review when the underlying legal basis changes.
     // Erstellen der zweiten Zeile
     const mrow = document.createElementNS(
       "http://www.w3.org/1998/Math/MathML",
@@ -119,7 +141,7 @@ function addOrRemoveSecondLine(show, variable) {
       "http://www.w3.org/1998/Math/MathML",
       "mi",
     );
-    variableElement.textContent = variable; // Die Variable hier einfügen
+    variableElement.textContent = variable; // Source-derived values; review when the underlying legal basis changes.
 
     const equalSign = document.createElementNS(
       "http://www.w3.org/1998/Math/MathML",
@@ -133,13 +155,13 @@ function addOrRemoveSecondLine(show, variable) {
     );
     multiplySign.textContent = "...";
 
-    mrow.appendChild(variableElement); // Füge die Variable vor dem '=' hinzu
+    mrow.appendChild(variableElement); // Source-derived values; review when the underlying legal basis changes.
     mrow.appendChild(equalSign);
     mrow.appendChild(multiplySign);
 
     newMathElement.appendChild(mrow);
 
-    // Das neue Math-Element für die zweite Zeile in den Container einfügen
+    // Source-derived values; review when the underlying legal basis changes.
     mathElement.appendChild(breakline);
     mathElement.appendChild(newMathElement);
   } else if (!show && existingSecondMath) {

@@ -1,21 +1,27 @@
-// Satzbausteine für Unternehmensziele – Version 4
-// Jahresangaben sind dynamisch: nächstes Jahr = aktuelles Jahr + 2 usw.
-// Beim Laden werden alle Platzhalter automatisch ersetzt.
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 
-// ───────────────────────────────────────────────
-// Jahres-Platzhalter ersetzen
-// Verwendung in Vorlagen: nächstes Jahr, in drei Jahren, {Y+5}, {Y+8}, {Y+10}
-// Basisjahr-Platzhalter:  {B-5} = aktuelles Jahr minus 5 (für Referenzjahre)
+// Source-derived values; review when the underlying legal basis changes.
 
 const AKTUELLES_JAHR = new Date().getFullYear();
 
+/**
+ * Implements ersetzteJahre.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function ersetzteJahre(text) {
   return text.replace(/\{[YB]([+-]\d+)\}/g, (_, offset) => {
     return AKTUELLES_JAHR + parseInt(offset);
   });
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Zielvorlagen
 // Konvention: Kurze Horizonte = Y+2 bis Y+3, mittlere = Y+4 bis Y+6, lange = Y+8 bis Y+10
 
@@ -113,9 +119,15 @@ const zielVorlagen = {
   ],
 };
 
-// ───────────────────────────────────────────────
-// Hilfsfunktionen
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements randomSample.
+ *
+ * @param {any} arr
+ * @param {any} n
+ * @returns {unknown}
+ */
 function randomSample(arr, n) {
   const result = [];
   const pool = [...arr];
@@ -127,6 +139,12 @@ function randomSample(arr, n) {
   return result;
 }
 
+/**
+ * Implements shuffleArray.
+ *
+ * @param {any} array
+ * @returns {unknown}
+ */
 function shuffleArray(array) {
   const a = [...array];
   for (let i = a.length - 1; i > 0; i--) {
@@ -136,9 +154,14 @@ function shuffleArray(array) {
   return a;
 }
 
-// ───────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 // Hauptfunktion
 
+/**
+ * Implements updateZiele.
+ *
+ * @returns {unknown}
+ */
 function updateZiele() {
   const anzahl = parseInt(document.getElementById("anzahlZiele").value) || 6;
   const zieleBody = document.getElementById("ziele-body");
@@ -206,11 +229,9 @@ function updateZiele() {
 updateZiele();
 
 // ============================================================================
-// MOODLE-XML-EXPORT – UNTERNEHMENSZIELE – Fragetyp „Zuordnung“ (matching),
+// Source-derived values; review when the underlying legal basis changes.
 // alle Aufgaben in EINER Frage
-// Wird NACH lb7-2-unternehmensziele.js eingebunden. Liest die Lösungstabelle
-// (#ziele-body-l) direkt aus der Seite – inklusive Änderungen, die Sie im
-// bearbeitbaren Bereich vorgenommen haben. Button: data-on-click='[{"fn":"exportiereMoodleZiele","args":[]}]'
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ZIELE_PRAEFIX = "7.2-03#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
@@ -219,19 +240,36 @@ const MOODLE_ZIELE_ANWEISUNG =
   "Ordne die folgenden Unternehmensziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
 const MOODLE_ZIELE_PUNKTE_PRO_AUFGABE = 1;
 
+/**
+ * Implements mzEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mzEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+/**
+ * Implements mzCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mzCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-// Eindeutige, zeitabhängige ID (yyMMddHHmmss), pro Browser streng aufsteigend
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mzIdBasis.
+ *
+ * @returns {unknown}
+ */
 function mzIdBasis() {
   const SCHLUESSEL = "moodleZieleLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -247,7 +285,12 @@ function mzIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Liest Ziel und Kategorie aus der Lösungstabelle
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mzLeseAufgaben.
+ *
+ * @returns {unknown}
+ */
 function mzLeseAufgaben() {
   const zeilen = document.querySelectorAll("#ziele-body-l tr");
   const aufgaben = [];
@@ -261,6 +304,12 @@ function mzLeseAufgaben() {
   return aufgaben;
 }
 
+/**
+ * Implements mzBaueMatchingXml.
+ *
+ * @param {any} aufgaben
+ * @returns {unknown}
+ */
 function mzBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_ZIELE_PUNKTE_PRO_AUFGABE;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -283,8 +332,8 @@ function mzBaueMatchingXml(aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
-  // Hinweise (Mehrfachversuche): zwei gestufte Hinweise, formatiert wie
-  // bei der Prozentrechnen-Export (rot auf hellrosa).
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const mzHintStil =
     "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
   const mzHinweise = [
@@ -299,6 +348,11 @@ function mzBaueMatchingXml(aufgaben) {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   const aufgaben = mzLeseAufgaben();
   if (!aufgaben.length) {

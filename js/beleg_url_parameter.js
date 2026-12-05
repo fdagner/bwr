@@ -1,36 +1,48 @@
+/**
+ * @file Central configuration of URL parameters for all receipts (Belege).
+ *
+ * Maps URL parameter names to DOM element IDs and setter types, maps receipt
+ * names to tab IDs and to their "apply" functions, and applies the parameters
+ * of the current page URL to the matching receipt form.
+ *
+ * Depends on: UST_REGEL, cleanValueForInput() (beleg_import.js), yamlData,
+ *   window.applySVGholen() and the receipt-specific apply functions
+ * Used by: belege.html (included together with js/belege.js)
+ */
+
 // ============================================================================
-// URL-PARAMETER KONFIGURATION
+// URL PARAMETER CONFIGURATION
 // ============================================================================
 
 /**
- * Zentrale Konfiguration für URL-Parameter aller Belege
- * Struktur:
- * - key: Parameter-Name in der URL
- * - elementId: ID des Input-Elements im HTML
- * - type: 'input' oder 'select' (für verschiedene Setzmethoden)
+ * Central configuration of the URL parameters of all receipts.
+ * Structure:
+ * - key: parameter name in the URL
+ * - elementId: ID of the input element in the HTML
+ * - type: 'input' or 'select' (for the different setter methods)
  */
 
 const URL_PARAM_CONFIG = {
-  // ========== RECHNUNG/ANGEBOT/GUTSCHRIFT ==========
+  // ========== INVOICE / QUOTATION / CREDIT NOTE ==========
   rechnung: {
-    // Artikel 1
+    // Item 1
     artikel1: { elementId: "artikelInput", type: "input" },
     menge1: { elementId: "mengeInput", type: "input" },
     einheit1: { elementId: "einheitInput", type: "input" },
     einzelpreis1: { elementId: "einzelpreisInput", type: "input" },
 
-    // Artikel 2
+    // Item 2
     artikel2: { elementId: "artikelInput2", type: "input" },
     menge2: { elementId: "mengeInput2", type: "input" },
     einheit2: { elementId: "einheitInput2", type: "input" },
     einzelpreis2: { elementId: "einzelpreisInput2", type: "input" },
 
-    // Rabatt & Bezugskosten
+    // Discount and incidental costs
     rabatt: { elementId: "rabattInput", type: "input" },
     bezugskosten: { elementId: "bezugskostenInput", type: "input" },
     bezugskostenart: { elementId: "bezugskostenArtInput", type: "input" },
 
-    // Steuer & Zahlung
+    // Tax and payment
     umsatzsteuer: {
       elementId: "umsatzsteuerInput",
       type: "input",
@@ -48,26 +60,26 @@ const URL_PARAM_CONFIG = {
       default: "20",
     },
 
-    // Sonstige
+    // Miscellaneous
     lieferzeit: { elementId: "angebotLieferzeitInput", type: "input" },
     vorlage: { elementId: "svgDropdown", type: "select" },
 
-    // Datum
+    // Date
     tag: { elementId: "tag", type: "select" },
     monat: { elementId: "monat", type: "select" },
     jahr: { elementId: "jahr", type: "input" },
 
-    // Farbe
+    // Colour
     farbe: { elementId: "colorPicker", type: "input" },
 
-    // Unternehmen
+    // Company
     lieferer: { elementId: "datenLieferer", type: "select" },
     kunde: { elementId: "datenKunde", type: "select" },
   },
 
-  // ========== KONTOAUSZUG ==========
+  // ========== BANK STATEMENT ==========
   kontoauszug: {
-    // Vorgänge
+    // Transactions
     vorgang1: { elementId: "kontoauszugVorgang1Input", type: "input" },
     wertstellung1: {
       elementId: "kontoauszugWertstellung1Input",
@@ -84,28 +96,28 @@ const URL_PARAM_CONFIG = {
       type: "input",
     },
 
-    // Beleg-Daten
+    // Receipt data
     nummer: { elementId: "kontoauszugNummerInput", type: "input" },
     kontostand_alt: {
       elementId: "kontoauszugKontostand_altInput",
       type: "input",
     },
 
-    // Datum
+    // Date
     tag: { elementId: "tagKontoauszug", type: "select" },
     monat: { elementId: "monatKontoauszug", type: "select" },
     jahr: { elementId: "jahrKontoauszug", type: "input" },
 
-    // ➔ HIER MUSS DIE VORLAGE ERGÄNZT WERDEN:
+    // Source-derived values; review when the underlying legal basis changes.
     vorlage: { elementId: "svgDropdownKontoauszug", type: "select" },
 
-    // Unternehmen
+    // Company
     kontoinhaber: { elementId: "datenKontoauszug", type: "select" },
   },
 
-  // ========== QUITTUNG ==========
+  // ========== RECEIPT ==========
   quittung: {
-    // Beträge
+    // Amounts
     netto: { elementId: "quittungNettoInput", type: "input" },
     ust: {
       elementId: "quittungUSTInput",
@@ -113,27 +125,27 @@ const URL_PARAM_CONFIG = {
       default: String(UST_REGEL),
     },
 
-    // Weitere Daten
+    // Other data
     zweck: { elementId: "quittungZweckInput", type: "input" },
 
-    // Datum
+    // Date
     tag: { elementId: "tagQuittung", type: "select" },
     monat: { elementId: "monatQuittung", type: "select" },
     jahr: { elementId: "jahrQuittung", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownQuittung", type: "select" },
 
-    // Unternehmen
+    // Company
     empfaenger: { elementId: "datenQuittung", type: "select" },
     kunde: { elementId: "datenQuittungKunde", type: "select" },
   },
 
-  // ========== KASSENBON ==========
+  // ========== CASH REGISTER SLIP ==========
   kassenbon: {
-    // Vorlage (Klassisch / eBon / Taxi)
+    // Template (classic / eBon / taxi)
     art: { elementId: "svgDropdownKassenbon", type: "select" },
-    // Beträge
+    // Amounts
     netto: { elementId: "kassenbonNettoInput", type: "input" },
     ust: {
       elementId: "kassenbonUSTInput",
@@ -141,11 +153,11 @@ const URL_PARAM_CONFIG = {
       default: String(UST_REGEL),
     },
 
-    // Weitere Daten
+    // Other data
     bezeichnung: { elementId: "kassenbonZweckInput", type: "input" },
     zahlungsart: { elementId: "kassenbonDropdownZahlungsart", type: "select" },
 
-    // Artikel 2 / 3 (nur Kassenbon/eBon, nicht Taxi)
+    // Item 2 / 3 (only cash register slip/eBon, not taxi)
     bezeichnung2: { elementId: "kassenbonZweckInput2", type: "input" },
     netto2: { elementId: "kassenbonNettoInput2", type: "input" },
     ust2: { elementId: "kassenbonUSTInput2", type: "input" },
@@ -153,36 +165,37 @@ const URL_PARAM_CONFIG = {
     netto3: { elementId: "kassenbonNettoInput3", type: "input" },
     ust3: { elementId: "kassenbonUSTInput3", type: "input" },
 
-    // Datum
+    // Date
     tag: { elementId: "tagKassenbon", type: "select" },
     monat: { elementId: "monatKassenbon", type: "select" },
     jahr: { elementId: "jahrKassenbon", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownKassenbon", type: "select" },
 
-    // Unternehmen
+    // Company
     iceer: { elementId: "datenKassenbon", type: "select" },
     kunde: { elementId: "datenKassenbonKunde", type: "select" },
   },
 
-  // ========== EMAIL ==========
+  // ========== E-MAIL ==========
   email: {
-    // Betreff/Text werden direkt in der editierbaren Mailvorschau geändert
-    // (Platzhaltertext kommt aus der Vorlage, "Zurücksetzen"-Button stellt ihn wieder her)
+    // Subject/body are changed directly in the editable mail preview
+    // (the placeholder text comes from the template, the "reset" button
+    // restores it)
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownEmail", type: "select" },
 
-    // Unternehmen
+    // Company
     absender: { elementId: "datenEmail", type: "select" },
     empfaenger: { elementId: "datenEmailKunde", type: "select" },
 
-    // Optionales Logo
+    // Optional logo
     logo: { elementId: "emailLogoCheckbox", type: "checkbox" },
   },
 
-  // ========== ZEITUNGSARTIKEL ==========
+  // ========== NEWSPAPER ARTICLE ==========
   newspaper: {
     ueberschrift: { elementId: "newspaperHeadlineInput", type: "input" },
     text: { elementId: "newspaperTextInput", type: "textarea" },
@@ -191,7 +204,7 @@ const URL_PARAM_CONFIG = {
     spalten: { elementId: "newspaperColumnRange", type: "input" },
   },
 
-  // ========== LOHNABRECHNUNG ==========
+  // ========== PAYSLIP ==========
   lohnabrechnung: {
     monat: { elementId: "lohnabrechnungMonatInput", type: "select" },
     brutto: { elementId: "lohnabrechnungBruttoInput", type: "input" },
@@ -208,72 +221,72 @@ const URL_PARAM_CONFIG = {
     rvsatz: { elementId: "lohnabrechnungRVSatzInput", type: "input" },
     alvsatz: { elementId: "lohnabrechnungALVSatzInput", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownLohnabrechnung", type: "select" },
 
-    // Unternehmen
+    // Company
     unternehmen: { elementId: "datenLohnabrechnung", type: "select" },
   },
 
-  // ========== LOHNJOURNAL ==========
+  // ========== PAYROLL JOURNAL ==========
   lohnjournal: {
     vorlage: { elementId: "svgDropdownLohnjournal", type: "select" },
     unternehmen: { elementId: "datenLohnjournal", type: "select" },
   },
 
-  // ========== BESCHEID ==========
+  // ========== OFFICIAL NOTICE ==========
   bescheid: {
-    // Grundsteuer
+    // Property tax
     messbetrag: { elementId: "bescheidMessbetragInput", type: "input" },
     hebesatz: { elementId: "bescheidHebesatzInput", type: "input" },
 
-    // Abfall
+    // Waste
     abfallgebuehr: { elementId: "bescheidAbfallgebuehrInput", type: "input" },
     abfallbezeichnung: {
       elementId: "bescheidAbfallbezeichnungInput",
       type: "input",
     },
 
-    // Kraftfahrzeugsteuer
-    // type "text"/"date": verhindert die Zahlen-Konvertierung von
-    // cleanValueForInput (sonst würde "15.03.2025" zu "15.03" verkürzt)
+    // Motor vehicle tax
+    // type "text"/"date": prevents the number conversion of
+    // cleanValueForInput (otherwise "15.03.2025" would be shortened to "15.03")
     fahrzeug: { elementId: "bescheidFahrzeugInput", type: "text" },
     zulassung: { elementId: "bescheidZulassungInput", type: "date" },
     betrag: { elementId: "bescheidBetragInput", type: "text" },
 
-    // Datum
+    // Date
     tag: { elementId: "tagBescheid", type: "select" },
     monat: { elementId: "monatBescheid", type: "select" },
     jahr: { elementId: "jahrBescheid", type: "input" },
 
-    // Vorlage
+    // Template
     art: { elementId: "svgDropdownBescheid", type: "select" },
 
-    // Unternehmen
+    // Company
     unternehmen: { elementId: "datenBescheid", type: "select" },
   },
 
-  // ========== INSOLVENZVERFAHREN ==========
+  // Source-derived values; review when the underlying legal basis changes.
   insolvenz: {
     verfahren: { elementId: "svgDropdownInsolvenz", type: "select" },
     schuldner: { elementId: "datenInsolvenzSchuldner", type: "select" },
     verwalter: { elementId: "datenInsolvenzVerwalter", type: "select" },
     grund: { elementId: "insolvenzGrundInput", type: "select" },
-    // type "text": verhindert die Zahlen-Konvertierung von
-    // cleanValueForInput (sonst würde "01.07.2026" zu "1.07" verkürzt)
+    // type "text": prevents the number conversion of
+    // cleanValueForInput (otherwise "01.07.2026" would be shortened to "1.07")
     datum: { elementId: "insolvenzOeffnungDateInput", type: "text" },
     frist: { elementId: "insolvenzFristInput", type: "text" },
-    // Vorlage 2 „Zweifelhafte Forderung“
+    // Template 2 "Zweifelhafte Forderung" (doubtful claim)
     betrag: { elementId: "insolvenzForderungBetragInput", type: "text" },
     quote: { elementId: "insolvenzQuoteInput", type: "text" },
   },
 
-  // ========== MAHNUNG ==========
+  // ========== DUNNING LETTER ==========
   mahnung: {
-    // Mahnstufe
+    // Dunning level
     stufe: { elementId: "mahnungStufeInput", type: "select" },
 
-    // Rechnungs- und Verzugsdaten
+    // Invoice and default data
     rechnungsnr: { elementId: "mahnungRechnungsNrInput", type: "input" },
     betrag: { elementId: "mahnungBetragInput", type: "input" },
     zinssatz: { elementId: "mahnungZinssatzInput", type: "input" },
@@ -282,20 +295,20 @@ const URL_PARAM_CONFIG = {
     rechnungsdatum: { elementId: "mahnungRechnungsdatumInput", type: "input" },
     faelligkeit: { elementId: "mahnungFaelligkeitInput", type: "input" },
 
-    // Briefdatum
+    // Letter date
     tag: { elementId: "tagMahnung", type: "select" },
     monat: { elementId: "monatMahnung", type: "select" },
     jahr: { elementId: "jahrMahnung", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownMahnung", type: "select" },
 
-    // Unternehmen
+    // Company
     unternehmen: { elementId: "datenMahnung", type: "select" },
     empfaenger: { elementId: "datenMahnungEmpfaenger", type: "select" },
   },
 
-  // ========== ANLAGENKARTE ==========
+  // ========== ASSET CARD ==========
   anlagenkarte: {
     bezeichnung: { elementId: "anlagenkarteBezeichnungInput", type: "input" },
     anlagenkonto: { elementId: "anlagenkarteAnlagenkontoInput", type: "input" },
@@ -308,19 +321,19 @@ const URL_PARAM_CONFIG = {
       type: "input",
     },
 
-    // Datum
+    // Date
     tag: { elementId: "tagAnlagenkarte", type: "select" },
     monat: { elementId: "monatAnlagenkarte", type: "select" },
     jahr: { elementId: "jahrAnlagenkarte", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownAnlagenkarte", type: "select" },
 
-    // Unternehmen
+    // Company
     unternehmen: { elementId: "datenAnlagenkarte", type: "select" },
   },
 
-  // ========== WERTPAPIERE ==========
+  // ========== SECURITIES ==========
   wertpapiere: {
     art: { elementId: "wertpapiereArtInput", type: "select" },
     bezeichnung: { elementId: "wertpapiereBezeichnungInput", type: "input" },
@@ -328,26 +341,26 @@ const URL_PARAM_CONFIG = {
     stueckkurs: { elementId: "wertpapiereStueckkursInput", type: "input" },
     anzahl: { elementId: "wertpapiereAnzahlInput", type: "input" },
 
-    // Datum
+    // Date
     tag: { elementId: "tagWertpapiereInput", type: "select" },
     monat: { elementId: "monatWertpapiereInput", type: "select" },
     jahr: { elementId: "jahrWertpapiere", type: "input" },
 
-    // Vorlage
+    // Template
     vorlage: { elementId: "svgDropdownWertpapiere", type: "select" },
 
-    // Unternehmen
+    // Company
     unternehmen: { elementId: "datenWertpapiere", type: "select" },
   },
 };
 
 // ============================================================================
-// TAB-MAPPING
+// TAB MAPPING
 // ============================================================================
 
 /**
- * Mapping von URL-Parametern zu Tab-IDs
- * Unterstützt mehrere Schreibweisen für denselben Beleg
+ * Maps URL parameters to tab IDs.
+ * Several spellings are supported for the same receipt.
  */
 const TAB_MAPPING = {
   rechnung: "rechnung",
@@ -379,11 +392,11 @@ const TAB_MAPPING = {
 };
 
 // ============================================================================
-// APPLY-FUNKTIONEN MAPPING
+// APPLY FUNCTION MAPPING
 // ============================================================================
 
 /**
- * Mapping von Beleg-Typen zu ihren Apply-Funktionen
+ * Maps receipt types to the name of their apply function.
  */
 const APPLY_FUNCTIONS = {
   rechnung: "applyOrderData",
@@ -391,7 +404,7 @@ const APPLY_FUNCTIONS = {
   quittung: "quittungApplySVGholen",
   kassenbon: "kassenbonApplySVGholen",
   email: "applyOrderData",
-  newspaper: null, // Verwendet speziellen Button
+  newspaper: null, // Uses a dedicated button
   lohnabrechnung: "lohnabrechnungApplySVGholen",
   lohnjournal: "journalApplySVGholen",
   bescheid: "bescheidApplySVGholen",
@@ -402,15 +415,22 @@ const APPLY_FUNCTIONS = {
 };
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// HELPER FUNCTIONS
 // ============================================================================
 
 // ============================================================================
-// HAUPTFUNKTIONEN
+// MAIN FUNCTIONS
 // ============================================================================
 
 /**
- * Setzt einen einzelnen Wert in ein Formularfeld
+ * Writes a single value into a form field.
+ *
+ * @param {string} elementId ID of the target element.
+ * @param {string} value Value to write (HTML tags are removed first).
+ * @param {string} type Field type: `select`, `input`, `textarea`, `checkbox`
+ *   or anything else (treated as `input`).
+ * @returns {boolean} `true` when the value was written, `false` when the element
+ *   does not exist or a select has no matching option.
  */
 function setFieldValue(elementId, value, type) {
   const element = document.getElementById(elementId);
@@ -442,7 +462,15 @@ function setFieldValue(elementId, value, type) {
 }
 
 /**
- * Lädt URL-Parameter für einen spezifischen Beleg-Typ
+ * Loads URL parameters for a specific receipt type and writes them into the
+ * corresponding form fields.
+ *
+ * Uses `URL_PARAM_CONFIG[belegType]` to map URL keys to DOM element IDs and
+ * field setter types.
+ *
+ * @param {string} belegType Receipt/notice type key (e.g. `rechnung`).
+ * @param {URLSearchParams} params Parsed URL query parameters.
+ * @returns {boolean} `true` when at least one field was set.
  */
 function loadURLParametersForBeleg(belegType, params) {
   const config = URL_PARAM_CONFIG[belegType];
@@ -466,7 +494,7 @@ function loadURLParametersForBeleg(belegType, params) {
         setCount++;
         console.log(`  ✓ ${paramName} = ${value}`);
         // Kassenbon-Vorlage: change feuern, damit die Artikel-2/3-Sichtbarkeit
-        // (Taxi ⇒ versteckt) sofort stimmt
+        // Source-derived values; review when the underlying legal basis changes.
         if (paramConfig.elementId === "svgDropdownKassenbon") {
           document
             .getElementById("svgDropdownKassenbon")
@@ -474,7 +502,7 @@ function loadURLParametersForBeleg(belegType, params) {
         }
       }
     } else if (paramConfig.default) {
-      // Setze Standardwert, falls kein Parameter übergeben wurde
+      // Set the default value when no parameter was provided.
       setFieldValue(
         paramConfig.elementId,
         paramConfig.default,
@@ -483,8 +511,8 @@ function loadURLParametersForBeleg(belegType, params) {
     }
   }
 
-  // E-Mail: Betreff/Text aus URL wiederherstellen (contenteditable) –
-  // verzögert, weil die Vorlage erst später (belegeInitialisiert) gerendert wird.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (belegType === "email") {
     window._pendingEmailParams = {
       subject: params.has("betreff") ? params.get("betreff") : null,
@@ -513,13 +541,20 @@ function loadURLParametersForBeleg(belegType, params) {
 }
 
 /**
- * Öffnet den Tab basierend auf URL-Parameter
+ * Opens the correct receipt tab based on a tab key.
+ *
+ * Hides all `.tabcontent` elements, shows the chosen tab content and marks
+ * the matching `.tablinks` button as active. It also toggles
+ * `#moodleDropdown` visibility to match the selected tab.
+ *
+ * @param {string} tabName Tab key (may be a `TAB_MAPPING` key).
+ * @returns {boolean} `true` when the tab was opened.
  */
 function openTabFromURL(tabName) {
   const tabId = TAB_MAPPING[tabName] || tabName;
   if (!tabId) return false;
 
-  // Tab-Inhalte umschalten (robust, unabhängig von Inline-onclick-Handler-Delegation)
+  // Source-derived values; review when the underlying legal basis changes.
   const tabcontents = document.getElementsByClassName("tabcontent");
   for (let i = 0; i < tabcontents.length; i++)
     tabcontents[i].style.display = "none";
@@ -558,8 +593,14 @@ function openTabFromURL(tabName) {
 }
 
 /**
- * Führt die Apply-Funktion für einen Beleg aus
- * Mit Retry-Logik falls SVG noch nicht geladen ist
+ * Executes the receipt-specific “apply” function.
+ *
+ * The apply function is selected via `APPLY_FUNCTIONS[belegType]` and is
+ * retried a few times when the SVG/template is not ready yet.
+ *
+ * @param {string} belegType Receipt type key.
+ * @param {number} [retryCount=0] Current retry attempt.
+ * @returns {boolean} `true` when the apply function succeeded.
  */
 function executeApplyFunction(belegType, retryCount = 0) {
   const functionName = APPLY_FUNCTIONS[belegType];
@@ -590,7 +631,14 @@ function executeApplyFunction(belegType, retryCount = 0) {
 }
 
 /**
- * Verarbeitet spezielle Datum-Parameter (kombiniert Tag/Monat/Jahr)
+ * Processes special combined date parameters from the URL.
+ *
+ * When the query includes `datum=<tag>.<monat>.<jahr>` it updates the
+ * target date fields depending on `belegType`.
+ *
+ * @param {URLSearchParams} params Parsed URL query parameters.
+ * @param {string} belegType Receipt type key.
+ * @returns {void}
  */
 function processDatumParameter(params, belegType) {
   if (!params.has("datum")) return;
@@ -657,18 +705,23 @@ function processDatumParameter(params, belegType) {
 }
 
 /**
- * Hauptinitialisierung - wird beim DOMContentLoaded aufgerufen
+ * Main initialization routine executed on `DOMContentLoaded`.
+ *
+ * Detects the receipt type from URL parameters, opens the matching tab,
+ * applies form values and triggers SVG/apply logic when required.
+ *
+ * @returns {void}
  */
 function initializeURLParameters() {
   const params = new URLSearchParams(window.location.search);
 
-  // Prüfe, ob überhaupt Parameter vorhanden sind
+  // Source-derived values; review when the underlying legal basis changes.
   if (params.toString() === "") return;
 
   // 1. Bestimme den Beleg-Typ
   let belegType = null;
 
-  // Prüfe verschiedene Parameter-Namen für Beleg-Typ
+  // Source-derived values; review when the underlying legal basis changes.
   for (const paramName of ["beleg", "tab", "type"]) {
     if (params.has(paramName)) {
       const value = params.get(paramName).toLowerCase().trim();
@@ -679,7 +732,7 @@ function initializeURLParameters() {
 
   // Wenn kein Beleg-Typ angegeben, versuche zu erraten
   if (!belegType) {
-    // Schaue, welche Parameter gesetzt sind und leite daraus den Typ ab
+    // Source-derived values; review when the underlying legal basis changes.
     if (params.has("artikel1") || params.has("menge1")) {
       belegType = "rechnung";
     } else if (params.has("vorgang1") || params.has("kontostand_alt")) {
@@ -687,7 +740,7 @@ function initializeURLParameters() {
     } else if (params.has("zweck") && params.has("netto")) {
       belegType = "quittung";
     }
-    // ... weitere Heuristiken können hier hinzugefügt werden
+    // Source-derived values; review when the underlying legal basis changes.
   }
 
   if (!belegType) {
@@ -697,7 +750,7 @@ function initializeURLParameters() {
 
   console.log(`📋 Initialisiere Beleg: ${belegType}`);
 
-  // 2. Öffne den richtigen Tab
+  // Source-derived values; review when the underlying legal basis changes.
   const tabOpened = openTabFromURL(belegType);
   if (!tabOpened) {
     console.error(`✗ Tab für ${belegType} konnte nicht geöffnet werden`);
@@ -707,7 +760,7 @@ function initializeURLParameters() {
   console.log(`✓ Tab geöffnet: ${belegType}`);
 
   // E-Mail-Inhalte (Betreff/Text) sofort vormerken, damit sie nach dem
-  // Beleg-Aufbau (belegeInitialisiert) gesetzt werden können.
+  // Source-derived values; review when the underlying legal basis changes.
   if (belegType === "email") {
     const p = new URLSearchParams(window.location.search);
     window._pendingEmailParams = {
@@ -716,9 +769,9 @@ function initializeURLParameters() {
     };
   }
 
-  // 3. Warte, bis Tab vollständig geladen ist
+  // Source-derived values; review when the underlying legal basis changes.
   setTimeout(() => {
-    // 4. Lade Parameter für diesen Beleg
+    // 4. Load parameters for this receipt.
     const parametersSet = loadURLParametersForBeleg(belegType, params);
 
     if (parametersSet) {
@@ -728,9 +781,9 @@ function initializeURLParameters() {
     // 5. Verarbeite spezielle Datum-Parameter
     processDatumParameter(params, belegType);
 
-    // 6. Warte nochmal kurz, dann SVG laden (falls nötig)
+    // Source-derived values; review when the underlying legal basis changes.
     setTimeout(() => {
-      // Für Belege, die SVG-Templates laden müssen
+      // Source-derived values; review when the underlying legal basis changes.
       const needsSVGLoad = [
         "rechnung",
         "kontoauszug",
@@ -746,21 +799,21 @@ function initializeURLParameters() {
       ];
 
       if (needsSVGLoad.includes(belegType)) {
-        // Lade SVG zuerst (falls applySVGholen existiert)
+        // Load the SVG template first (if applySVGholen exists).
         if (typeof window.applySVGholen === "function") {
           console.log("⏳ Lade SVG-Template...");
           window.applySVGholen();
 
-          // Warte bis SVG geladen ist
+          // Source-derived values; review when the underlying legal basis changes.
           setTimeout(() => {
             executeApplyFunction(belegType);
           }, 1000);
         } else {
-          // Kein SVG-Laden nötig, direkt Apply
+          // No SVG loading needed; apply immediately.
           executeApplyFunction(belegType);
         }
       } else {
-        // Direkt Apply für Belege ohne SVG
+        // Source-derived values; review when the underlying legal basis changes.
         if (parametersSet) {
           executeApplyFunction(belegType);
         }
@@ -773,14 +826,14 @@ function initializeURLParameters() {
 // EVENT LISTENER
 // ============================================================================
 
-// Initialisierung beim Laden der Seite
+// Initialization on page load.
 
 function autoSelectMyCompanyOnlyIfNeeded() {
   const company = localStorage.getItem("myCompany");
   if (!company) return;
 
   document.querySelectorAll("select.meinUnternehmen").forEach((select) => {
-    // Nur setzen, wenn leer oder Placeholder
+    // Source-derived values; review when the underlying legal basis changes.
     if (
       !select.value ||
       select.value.trim() === "" ||
@@ -799,8 +852,8 @@ function autoSelectMyCompanyOnlyIfNeeded() {
 
 document.addEventListener("DOMContentLoaded", () => {
   // URL-Parameter (insbesondere Selects wie lieferer/kunde) erst anwenden, nachdem
-  // die YAML-Unternehmensdaten geladen sind – sonst sind die Dropdown-Optionen
-  // noch leer und Select-Parameter gehen verloren.
+  // Source-derived values; review when the underlying legal basis changes.
+  // options are still empty and URL select parameters would be lost.
   function runInit() {
     initializeURLParameters(); // zuerst!
   }
@@ -823,12 +876,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Nach vollständigem Beleg-Aufbau (applySVG etc.) ausstehende E-Mail-Inhalte setzen
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener(
   "belegeInitialisiert",
   function () {
     const p = window._pendingEmailParams;
-    // E-Mail-Daten (Absendername etc.) nachladen
+    // Source-derived values; review when the underlying legal basis changes.
     try {
       if (typeof loadEmailData === "function") loadEmailData();
     } catch (e) {}

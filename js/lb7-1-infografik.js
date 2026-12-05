@@ -1,9 +1,20 @@
-// ═══════════════════════════════════════════
-// INFOGRAFIK-GENERATOR – infografik.js
-// ═══════════════════════════════════════════
+/**
+ * @file Infographic chart generator.
+ *
+ * Provides an interactive editor for building bar, column, line, pie and donut
+ * charts from manual data or templates, including CSV import and PNG/SVG export.
+ *
+ * Depends on: ApexCharts, html2canvas, zeigeModal(), KINDERGELD global, browser DOM
+ * Used by: see including page
+ */
 
+// ============================================================================
+// COLOR SCHEMES
+// ============================================================================
+
+/** Available color schemes for chart series and segments. */
 const COLOR_SCHEMES = {
-  // ── Kräftige Mehrfarben ──
+  // Source-derived values; review when the underlying legal basis changes.
   vivid: {
     name: "Bunt",
     colors: ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#e9c46a", "#6d2b8f"],
@@ -20,7 +31,7 @@ const COLOR_SCHEMES = {
     name: "Frisch",
     colors: ["#52b788", "#f4a261", "#4895ef", "#f72585", "#fee440", "#3a0ca3"],
   },
-  // ── Helle / Pastelltöne ──
+  // Source-derived values; review when the underlying legal basis changes.
   pastel: {
     name: "Pastell",
     colors: ["#a8dadc", "#ffd6a5", "#caffbf", "#fdffb6", "#ffafcc", "#bde0fe"],
@@ -29,7 +40,7 @@ const COLOR_SCHEMES = {
     name: "Weich",
     colors: ["#cdb4db", "#ffc8dd", "#ffafcc", "#bde0fe", "#a2d2ff", "#b5e48c"],
   },
-  // ── Abgestufte Einfarben ──
+  // Source-derived values; review when the underlying legal basis changes.
   classic: {
     name: "Blau",
     colors: ["#03045e", "#0077b6", "#00b4d8", "#48cae4", "#90e0ef", "#caf0f8"],
@@ -46,7 +57,7 @@ const COLOR_SCHEMES = {
     name: "Gold",
     colors: ["#7f4f24", "#b5621c", "#c8a96e", "#e8c98e", "#f5e2bc", "#fdf6e3"],
   },
-  // ── Spezial ──
+  // Source-derived values; review when the underlying legal basis changes.
   press: {
     name: "Presse",
     colors: ["#111111", "#444444", "#777777", "#aaaaaa", "#cccccc", "#eeeeee"],
@@ -57,21 +68,36 @@ const COLOR_SCHEMES = {
   },
 };
 
-// ═══════════════════════════════════════════
-// EINGABE-VALIDIERUNG & SANITISIERUNG
-// ═══════════════════════════════════════════
+// ============================================================================
+// INPUT VALIDATION & SANITIZATION
+// ============================================================================
 
-// HTML-Tags und gefährliche Zeichen entfernen
+/**
+ * Removes angle brackets from a string and trims surrounding whitespace.
+ *
+ * @param {any} str Value to sanitize.
+ * @returns {string} Sanitized plain text.
+ */
 function sanitizeText(str) {
   return String(str).replace(/[<>]/g, "").trim();
 }
 
-// Prüft ob ein String HTML-Tags enthält
+/**
+ * Checks whether a string contains HTML tags or a JavaScript URL.
+ *
+ * @param {string} str Value to inspect.
+ * @returns {boolean} `true` when potentially unsafe markup is present.
+ */
 function containsHtml(str) {
   return /<[^>]+>/.test(str) || /javascript:/i.test(str);
 }
 
-// Zahl-Validierung: erlaubt ganze Zahlen und Dezimalzahlen (auch negativ)
+/**
+ * Validates a numeric input string, allowing integers and decimals.
+ *
+ * @param {string} val Input value to validate.
+ * @returns {boolean} `true` when the value is an accepted number format.
+ */
 function isValidNumber(val) {
   return (
     /^-?\d{0,12}([.,]\d{0,6})?$/.test(val.trim()) &&
@@ -80,15 +106,34 @@ function isValidNumber(val) {
   );
 }
 
+/**
+ * Parses a localized number string that may use a comma as decimal separator.
+ *
+ * @param {string|number} s Value to parse.
+ * @returns {number} Parsed floating-point number.
+ */
 function parseNum(s) {
   return parseFloat(String(s).replace(",", "."));
 }
-// Text-Validierung: kein HTML, Längenbegrenzung
+
+/**
+ * Validates plain text input against length and HTML constraints.
+ *
+ * @param {string} val Input value to validate.
+ * @param {number} [maxLen=80] Maximum allowed length.
+ * @returns {boolean} `true` when the text is acceptable.
+ */
 function isValidText(val, maxLen = 80) {
   return val.trim().length > 0 && val.length <= maxLen && !containsHtml(val);
 }
 
-// Verhindert das Einfügen von HTML in Textfelder (paste-Event)
+/**
+ * Sanitizes pasted text into a plain-text field.
+ *
+ * @param {ClipboardEvent} e Paste event.
+ * @param {number} maxLen Maximum number of characters to insert.
+ * @returns {void}
+ */
 function sanitizePaste(e, maxLen) {
   e.preventDefault();
   const text = (e.clipboardData || window.clipboardData).getData("text/plain");
@@ -99,7 +144,12 @@ function sanitizePaste(e, maxLen) {
   document.execCommand("insertText", false, clean);
 }
 
-// Nur Zahlen erlauben beim Tippen (keydown-Guard)
+/**
+ * Restricts keyboard input to characters allowed in numeric fields.
+ *
+ * @param {KeyboardEvent} e Keydown event.
+ * @returns {void}
+ */
 function numericKeyGuard(e) {
   const allowed = [
     "Backspace",
@@ -112,26 +162,31 @@ function numericKeyGuard(e) {
     "End",
   ];
   if (allowed.includes(e.key)) return;
-  // Minus nur am Anfang
+  // Allow minus only at the start.
   if (
     e.key === "-" &&
     e.target.selectionStart === 0 &&
     !e.target.value.includes("-")
   )
     return;
-  // Komma oder Punkt als Dezimalzeichen (nur einmal)
+  // Allow comma or period as decimal separator (only once).
   if ((e.key === "," || e.key === ".") && !/[,.]/.test(e.target.value)) return;
-  // Strg/Cmd + A/C/V/X erlauben
+  // Allow Ctrl/Cmd + A/C/V/X/Z.
   if (
     (e.ctrlKey || e.metaKey) &&
     ["a", "c", "v", "x", "z"].includes(e.key.toLowerCase())
   )
     return;
-  // Ziffern
+  // Digits only.
   if (!/^\d$/.test(e.key)) e.preventDefault();
 }
 
-// Sanitize-Handler fuer das Label-Input (ersetzt inline oninput)
+/**
+ * Sanitizes a label input element and updates its character counter.
+ *
+ * @param {HTMLInputElement} el Label input element.
+ * @returns {void}
+ */
 function sanitizeLabelInput(el) {
   el.value = el.value.replace(/<[^>]+>/g, "").replace(/[<>']/g, "");
   el.classList.remove("invalid");
@@ -144,14 +199,24 @@ function sanitizeLabelInput(el) {
   }
 }
 
-// Validierungs-Handler fuer das Wert-Input (ersetzt inline oninput)
+/**
+ * Validates a numeric value input element and toggles its invalid state.
+ *
+ * @param {HTMLInputElement} el Value input element.
+ * @returns {void}
+ */
 function validateValueInput(el) {
   el.classList.remove("invalid");
   const v = el.value.trim();
   el.classList.toggle("invalid", v !== "" && !isValidNumber(v));
 }
 
-// Paste-Handler fuer numerische Felder (ersetzt inline onpaste)
+/**
+ * Sanitizes pasted content for numeric input fields.
+ *
+ * @param {ClipboardEvent} e Paste event.
+ * @returns {void}
+ */
 function sanitizeNumberPaste(e) {
   e.preventDefault();
   const t = (e.clipboardData || window.clipboardData)
@@ -161,7 +226,12 @@ function sanitizeNumberPaste(e) {
   document.execCommand("insertText", false, t);
 }
 
-// Relative Luminanz eines Hex-Farbwerts (WCAG-Formel)
+/**
+ * Calculates the relative luminance of a hex color using the WCAG formula.
+ *
+ * @param {string} hex Color value in `#rrggbb` format.
+ * @returns {number} Relative luminance.
+ */
 function luminance(hex) {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
   const g = parseInt(hex.slice(3, 5), 16) / 255;
@@ -171,18 +241,29 @@ function luminance(hex) {
   return 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
 }
 
-// Gibt "#ffffff" oder "#111111" zurück je nach Kontrast zur Hintergrundfarbe
+/**
+ * Returns a readable text color for a given background color.
+ *
+ * @param {string} hex Background color in `#rrggbb` format.
+ * @returns {string} Either `#ffffff` or `#111111`.
+ */
 function contrastColor(hex) {
   if (!hex || hex.length < 7) return "#111111";
   const l = luminance(hex);
   return l > 0.35 ? "#111111" : "#ffffff";
 }
 
-// Gibt ein Array mit passenden Schriftfarben für ein Array von Hintergrundfarben zurück
+/**
+ * Maps background colors to readable label colors.
+ *
+ * @param {string[]} bgColors Background colors in `#rrggbb` format.
+ * @returns {string[]} Text colors matching each background.
+ */
 function autoLabelColors(bgColors) {
   return bgColors.map((c) => contrastColor(c));
 }
 
+/** Label position options per chart type, stored as `[value, label]` pairs. */
 const LABEL_POSITIONS = {
   bar: [
     ["bottom", "Am Start (innen)"],
@@ -201,15 +282,24 @@ const LABEL_POSITIONS = {
   donut: [["inside", "Innerhalb"]],
 };
 
+/** Currently selected color scheme key. */
 let activeScheme = "classic";
+/** ApexCharts instance currently rendered in the preview. */
 let currentChart = null;
+/** Monotonic counter used to assign unique data-row IDs. */
 let rowCount = 0;
 
-// ═══════════════════════════════════════════
+// ============================================================================
 // INIT
-// ═══════════════════════════════════════════
+// ============================================================================
+
+/**
+ * Initializes the infographic UI, color scheme picker and default template.
+ *
+ * @returns {void}
+ */
 function infografik_init() {
-  // Farbschema-Buttons
+  // Render color scheme buttons.
   const container = document.getElementById("color-schemes");
   Object.entries(COLOR_SCHEMES).forEach(([key, scheme]) => {
     const btn = document.createElement("div");
@@ -237,14 +327,20 @@ function infografik_init() {
       document.getElementById("inp-label-color-hex").value = this.value;
     });
 
-  // Standardvorlage laden und sofort rendern
+  // Load and render the default template.
   populateTemplateDropdown();
   loadTemplate("bip");
 }
 
-// ═══════════════════════════════════════════
-// POSITION-OPTIONEN & FARBSCHEMA
-// ═══════════════════════════════════════════
+// ============================================================================
+// POSITION OPTIONS & COLOR SCHEME
+// ============================================================================
+
+/**
+ * Updates label position options and related controls for the selected chart type.
+ *
+ * @returns {void}
+ */
 function updatePositionOptions() {
   const type = document.getElementById("inp-charttype").value;
   const sel = document.getElementById("inp-label-position");
@@ -253,7 +349,7 @@ function updatePositionOptions() {
     .join("");
   document.getElementById("ig-xaxis-wrap").style.display =
     type === "bar" ? "" : "none";
-  // Auto-Schriftfarbe nur bei Balken, Pie und Donut anzeigen
+  // Show automatic label color only for bar, pie and donut charts.
   const autoCheckbox = document.getElementById("inp-label-auto");
   if (autoCheckbox) {
     const autoRow = autoCheckbox.closest("label");
@@ -261,7 +357,7 @@ function updatePositionOptions() {
       autoRow.style.display =
         type === "bar" || type === "pie" || type === "donut" ? "" : "none";
   }
-  // Farbwähler für Linien/Säulen immer aktiv (kein Auto → color-wrap nie ausgeblendet)
+  // Keep the color picker active for line/column charts (no auto mode hides it).
   if (type === "line" || type === "column") {
     const colorWrap = document.getElementById("inp-label-color-wrap");
     if (colorWrap) {
@@ -271,6 +367,11 @@ function updatePositionOptions() {
   }
 }
 
+/**
+ * Enables or disables the manual label color picker based on auto-color mode.
+ *
+ * @returns {void}
+ */
 function toggleLabelColorAuto() {
   const isAuto = document.getElementById("inp-label-auto").checked;
   const wrap = document.getElementById("inp-label-color-wrap");
@@ -278,6 +379,11 @@ function toggleLabelColorAuto() {
   wrap.style.pointerEvents = isAuto ? "none" : "auto";
 }
 
+/**
+ * Syncs the color picker when a valid hex value is entered manually.
+ *
+ * @returns {void}
+ */
 function syncColorFromHex() {
   const hex = document.getElementById("inp-label-color-hex").value.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
@@ -285,6 +391,12 @@ function syncColorFromHex() {
   }
 }
 
+/**
+ * Selects the active color scheme and updates the scheme button state.
+ *
+ * @param {string} key Color scheme key from `COLOR_SCHEMES`.
+ * @returns {void}
+ */
 function selectScheme(key) {
   activeScheme = key;
   document.querySelectorAll(".scheme-btn").forEach((btn, i) => {
@@ -292,9 +404,17 @@ function selectScheme(key) {
   });
 }
 
-// ═══════════════════════════════════════════
-// DATENPUNKTE
-// ═══════════════════════════════════════════
+// ============================================================================
+// DATA POINTS
+// ============================================================================
+
+/**
+ * Adds a data row to the chart input table.
+ *
+ * @param {string} [label=""] Initial label value.
+ * @param {string|number} [value=""] Initial numeric value.
+ * @returns {void}
+ */
 function addRow(label = "", value = "") {
   rowCount++;
   const id = rowCount;
@@ -303,7 +423,7 @@ function addRow(label = "", value = "") {
   div.id = "row-" + id;
   div.draggable = true;
 
-  // Label: HTML entfernen
+  // Remove HTML from the label before inserting it into the input.
   const safeLabel = String(label)
     .replace(/<[^>]+>/g, "")
     .replace(/[<>"'`]/g, "")
@@ -329,11 +449,22 @@ function addRow(label = "", value = "") {
   initDragRow(div);
 }
 
+/**
+ * Removes a data row by its numeric row ID.
+ *
+ * @param {number} id Row identifier suffix.
+ * @returns {void}
+ */
 function removeRow(id) {
   const el = document.getElementById("row-" + id);
   if (el) el.remove();
 }
 
+/**
+ * Collects valid data rows as parallel label and value arrays.
+ *
+ * @returns {{labels: string[], values: number[]}} Parsed chart data points.
+ */
 function getDataPoints() {
   const rows = document.querySelectorAll("#data-rows .ig-data-row");
   const labels = [],
@@ -350,9 +481,16 @@ function getDataPoints() {
   return { labels, values };
 }
 
-// ═══════════════════════════════════════════
-// SORTIERUNG
-// ═══════════════════════════════════════════
+// ============================================================================
+// SORTING
+// ============================================================================
+
+/**
+ * Sorts data rows by value, label, or re-enables manual ordering.
+ *
+ * @param {"asc"|"desc"|"alpha"|"manual"} mode Sort mode to apply.
+ * @returns {void}
+ */
 function sortRows(mode) {
   document
     .querySelectorAll(".ig-sort-btn")
@@ -379,23 +517,34 @@ function sortRows(mode) {
   rows.forEach((r) => container.appendChild(r));
 }
 
-// ═══════════════════════════════════════════
+// ============================================================================
 // DRAG & DROP
-// ═══════════════════════════════════════════
+// ============================================================================
+
+/** Row currently being dragged during manual reordering. */
 let dragSrc = null;
 
+/**
+ * Attaches drag-and-drop handlers to a data row.
+ *
+ * @param {HTMLElement} div Data row element.
+ * @returns {void}
+ */
 function initDragRow(div) {
+  // Start dragging this row.
   div.addEventListener("dragstart", (e) => {
     dragSrc = div;
     div.classList.add("dragging");
     e.dataTransfer.effectAllowed = "move";
   });
+  // Clear drag state when dragging ends.
   div.addEventListener("dragend", () => {
     div.classList.remove("dragging");
     document
       .querySelectorAll(".ig-data-row")
       .forEach((r) => r.classList.remove("drag-over"));
   });
+  // Mark the potential drop target while dragging over it.
   div.addEventListener("dragover", (e) => {
     e.preventDefault();
     document
@@ -403,6 +552,7 @@ function initDragRow(div) {
       .forEach((r) => r.classList.remove("drag-over"));
     if (div !== dragSrc) div.classList.add("drag-over");
   });
+  // Reorder rows when the dragged row is dropped.
   div.addEventListener("drop", (e) => {
     e.preventDefault();
     if (dragSrc && dragSrc !== div) {
@@ -420,14 +570,27 @@ function initDragRow(div) {
   });
 }
 
-// ═══════════════════════════════════════════
+// ============================================================================
 // CSV IMPORT
-// ═══════════════════════════════════════════
+// ============================================================================
+
+/** Parsed CSV lines waiting to be imported. */
 let csvLines = [];
 
+/**
+ * Opens the CSV import modal.
+ *
+ * @returns {void}
+ */
 function openCsvModal() {
   document.getElementById("csv-modal").classList.add("open");
 }
+
+/**
+ * Closes the CSV import modal and resets its state.
+ *
+ * @returns {void}
+ */
 function closeCsvModal() {
   document.getElementById("csv-modal").classList.remove("open");
   csvLines = [];
@@ -436,6 +599,11 @@ function closeCsvModal() {
   document.getElementById("csv-file").value = "";
 }
 
+/**
+ * Reads the selected CSV file and shows a short preview.
+ *
+ * @returns {void}
+ */
 function previewCsv() {
   const file = document.getElementById("csv-file").files[0];
   if (!file) return;
@@ -445,6 +613,7 @@ function previewCsv() {
     return;
   }
   const reader = new FileReader();
+  // Populate the preview after the file has been read.
   reader.onload = (e) => {
     csvLines = e.target.result.split(/\r?\n/).filter((l) => l.trim());
     document.getElementById("csv-preview").textContent =
@@ -453,6 +622,11 @@ function previewCsv() {
   reader.readAsText(file, "UTF-8");
 }
 
+/**
+ * Imports the previewed CSV lines into the data row editor.
+ *
+ * @returns {void}
+ */
 function importCsv() {
   if (!csvLines.length) {
     zeigeModal("Bitte erst eine CSV-Datei wählen.");
@@ -471,9 +645,15 @@ function importCsv() {
   closeCsvModal();
 }
 
-// ═══════════════════════════════════════════
-// PNG EXPORT (gesamte Chart-Card inkl. Titel)
-// ═══════════════════════════════════════════
+// ============================================================================
+// Source-derived values; review when the underlying legal basis changes.
+// ============================================================================
+
+/**
+ * Exports the chart card as a PNG image download.
+ *
+ * @returns {void}
+ */
 function exportPng() {
   const card = document.getElementById("ig-chart-card");
   html2canvas(card, {
@@ -489,9 +669,15 @@ function exportPng() {
   });
 }
 
-// ═══════════════════════════════════════════
-// SVG EXPORT – echtes SVG mit nativen Elementen
-// ═══════════════════════════════════════════
+// ============================================================================
+// Source-derived values; review when the underlying legal basis changes.
+// ============================================================================
+
+/**
+ * Exports the current chart and its metadata as a standalone SVG file.
+ *
+ * @returns {void}
+ */
 function exportSvg() {
   const card = document.getElementById("ig-chart-card");
   const origSvg = card.querySelector("svg");
@@ -504,7 +690,15 @@ function exportSvg() {
   const PAD = 32;
   const svgNS = "http://www.w3.org/2000/svg";
 
-  // Hilfsfunktion: SVG-Text-Element erstellen
+  /**
+   * Creates an SVG text element with the given attributes.
+   *
+   * @param {string} txt Text content.
+   * @param {number} x X coordinate.
+   * @param {number} y Y coordinate.
+   * @param {Object<string, string|number>} [attrs={}] Additional SVG attributes.
+   * @returns {SVGTextElement} Created text element.
+   */
   const svgText = (txt, x, y, attrs = {}) => {
     const el = document.createElementNS(svgNS, "text");
     el.setAttribute("x", x);
@@ -515,7 +709,7 @@ function exportSvg() {
     return el;
   };
 
-  // Elemente und ihre Höhen ermitteln
+  // Determine output elements and their visibility.
   const titleEl = document.getElementById("ig-out-title");
   const subtitleEl = document.getElementById("ig-out-subtitle");
   const sourceEl = document.getElementById("ig-out-source");
@@ -528,7 +722,7 @@ function exportSvg() {
     subtitleEl.style.display !== "none" && subtitleEl.textContent.trim();
   const hasFooter = footerEl.style.display !== "none";
 
-  // Y-Cursor für Textelemente
+  // Y cursor for text elements.
   let curY = PAD;
   const elements = [];
 
@@ -554,11 +748,11 @@ function exportSvg() {
     curY += 4;
   }
 
-  // Abstand vor Chart
+  // Spacing before the chart.
   curY += 12;
   const chartY = curY;
 
-  // ApexCharts-SVG klonen und bereinigen
+  // Clone and clean up the ApexCharts SVG.
   const chartSvg = origSvg.cloneNode(true);
   const chartW =
     parseFloat(origSvg.getAttribute("width")) ||
@@ -576,7 +770,7 @@ function exportSvg() {
 
   curY += chartH + 12;
 
-  // Footer
+  // Footer.
   if (hasFooter) {
     curY += 8;
     const sep = document.createElementNS(svgNS, "line");
@@ -601,21 +795,21 @@ function exportSvg() {
 
   const totalH = curY + PAD;
 
-  // Wrapper-SVG zusammenbauen
+  // Assemble the wrapper SVG.
   const wrapper = document.createElementNS(svgNS, "svg");
   wrapper.setAttribute("xmlns", svgNS);
   wrapper.setAttribute("width", W);
   wrapper.setAttribute("height", totalH);
   wrapper.setAttribute("viewBox", `0 0 ${W} ${totalH}`);
 
-  // Weißer Hintergrund
+  // White background.
   const bg = document.createElementNS(svgNS, "rect");
   bg.setAttribute("width", "100%");
   bg.setAttribute("height", "100%");
   bg.setAttribute("fill", "#fff");
   wrapper.appendChild(bg);
 
-  // Blauer Balken oben (wie border-top)
+  // Blue top bar (like border-top).
   const topBar = document.createElementNS(svgNS, "rect");
   topBar.setAttribute("x", 0);
   topBar.setAttribute("y", 0);
@@ -627,7 +821,7 @@ function exportSvg() {
   elements.forEach((el) => wrapper.appendChild(el));
   wrapper.appendChild(chartSvg);
 
-  // Serialisieren & herunterladen
+  // Serialize and download.
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(wrapper);
   const b64 = btoa(unescape(encodeURIComponent(svgStr)));
@@ -637,11 +831,23 @@ function exportSvg() {
   a.click();
 }
 
-// ═══════════════════════════════════════════
-// CSV EXPORT
-// ═══════════════════════════════════════════
+// ============================================================================
+// Source-derived values; review when the underlying legal basis changes.
+// ============================================================================
+
+/**
+ * Downloads the current data points as a semicolon-separated CSV file.
+ *
+ * @returns {void}
+ */
 function downloadCsv() {
   const { labels, values } = getDataPoints();
+  /**
+   * Escapes a CSV cell value for semicolon-separated output.
+   *
+   * @param {any} s Cell value.
+   * @returns {string} Escaped CSV cell.
+   */
   const csvCell = (s) => {
     s = String(s).replace(/[\r\n;]+/g, " ");
     return /^[=+\-@\t]/.test(s) ? "'" + s : s;
@@ -655,13 +861,18 @@ function downloadCsv() {
   a.download = "daten.csv";
   a.click();
 }
-// ═══════════════════════════════════════════
-// VORLAGEN
-// ═══════════════════════════════════════════
-const CY = new Date().getFullYear(); // aktuelles Jahr
-const PY = CY - 1; // Vorjahr
-const SY = `${PY}/${String(CY).slice(-2)}`; // Schuljahr z.B. 2025/26
+// ============================================================================
+// TEMPLATES
+// ============================================================================
 
+/** Current calendar year used by template placeholders. */
+const CY = new Date().getFullYear(); // Current year
+/** Previous calendar year used by template placeholders. */
+const PY = CY - 1; // Previous year
+/** School year label derived from the previous and current year. */
+const SY = `${PY}/${String(CY).slice(-2)}`; // School year, e.g. 2025/26
+
+/** Predefined infographic templates keyed by template ID. */
 const TEMPLATES = {
   bip: {
     title: "BIP ausgewählter Volkswirtschaften",
@@ -1014,7 +1225,7 @@ const TEMPLATES = {
       ["Sonstiges", 95],
     ],
   },
-  // ── Einkommen ──
+  // Source-derived values; review when the underlying legal basis changes.
   einkommen_netto: {
     title: "Nettoeinkommen nach Berufsgruppe",
     subtitle: `Durchschnittliches monatliches Nettoeinkommen in Euro, Deutschland ${PY}`,
@@ -1082,7 +1293,7 @@ const TEMPLATES = {
     ],
   },
 
-  // ── Ausgaben ──
+  // Source-derived values; review when the underlying legal basis changes.
   ausgaben_kategorien: {
     title: "Ausgabenkategorien im Überblick",
     subtitle: "Monatliche Ausgaben nach Kategorie, Beispielhaushalt 2 Personen",
@@ -1177,7 +1388,7 @@ const TEMPLATES = {
     ],
   },
 
-  // ── Haushaltsplan ──
+  // Source-derived values; review when the underlying legal basis changes.
   haushaltsplan_monat: {
     title: "Monatlicher Haushaltsplan",
     subtitle: "Gegenüberstellung Einnahmen und Ausgaben, Beispielhaushalt",
@@ -1224,7 +1435,7 @@ const TEMPLATES = {
     ],
   },
 
-  // ── Sparen ──
+  // Source-derived values; review when the underlying legal basis changes.
   sparanteil_einkommen: {
     title: "Sparquote nach Einkommensklasse",
     subtitle: `Anteil des Einkommens der gespart wird, in Prozent, Deutschland ${PY}`,
@@ -1290,7 +1501,7 @@ const TEMPLATES = {
     ],
   },
 
-  // ── Verschuldung ──
+  // Source-derived values; review when the underlying legal basis changes.
   verschuldung_tilgung: {
     title: "Tilgungsplan Konsumkredit",
     subtitle: "Restschuld bei 5.000 € Kredit, 5 % Zinsen, 24 Monate Laufzeit",
@@ -1479,31 +1690,33 @@ const TEMPLATES = {
   },
 };
 
-// ═══════════════════════════════════════════
-// VORLAGEN-GRUPPEN (automatischer Dropdown)
-// ═══════════════════════════════════════════
+// ============================================================================
+// TEMPLATE GROUPS (automatic dropdown)
+// ============================================================================
+
+/** Maps template IDs to the display group used in the template dropdown. */
 const TEMPLATE_GROUPS = {
-  // Volkswirtschaft
+  // Economics
   bip: "Volkswirtschaft",
   inflation: "Volkswirtschaft",
   arbeitslosigkeit: "Volkswirtschaft",
   rechtsformen_deutschland: "Volkswirtschaft",
 
-  // Unternehmen
+  // Businesses
   umsatz: "Unternehmen",
   marktanteile: "Unternehmen",
   kosten: "Unternehmen",
   gewinn_unternehmen: "Unternehmen",
   beschaeftigte_unternehmen: "Unternehmen",
 
-  // Controlling & Produktion
+  // Controlling & production
   abschreibung_maschine: "Unternehmen",
   werkstoffverbrauch: "Unternehmen",
 
-  // Finanzmärkte
+  // Financial markets
   preisentwicklung_gold: "Finanzmärkte",
 
-  // Privathaushalte
+  // Private households
   haushalt: "Privathaushalte",
   haushalt_familie: "Privathaushalte",
   haushalt_student: "Privathaushalte",
@@ -1513,46 +1726,52 @@ const TEMPLATE_GROUPS = {
   haushalt_schulden: "Privathaushalte",
   vermoegen: "Privathaushalte",
 
-  // Schule & Verein
+  // School & club
   noten: "Schule & Verein",
   mitglieder: "Schule & Verein",
   schulbuero: "Schule & Verein",
 
-  // Einkommen
+  // Income
   einkommen_netto: "Einkommen",
   einkommen_quellen: "Einkommen",
   einkommen_entwicklung: "Einkommen",
 
-  // Ausgaben
+  // Expenses
   ausgaben_kategorien: "Ausgaben",
   ausgaben_regelmaessig: "Ausgaben",
   ausgaben_unregelmaessig: "Ausgaben",
   ausgaben_jahresvergleich: "Ausgaben",
 
-  // Haushaltsplan
+  // Household budget
   haushaltsplan_monat: "Haushaltsplan",
   haushaltsplan_anteil: "Haushaltsplan",
 
-  // Sparen
+  // Saving
   sparanteil_einkommen: "Sparen",
   sparanteil_ziel: "Sparen",
   sparentwicklung: "Sparen",
 
-  // Verschuldung
+  // Debt
   verschuldung_arten: "Verschuldung",
   verschuldung_tilgung: "Verschuldung",
   verschuldung_haushalt: "Verschuldung",
   verschuldung_kosten: "Verschuldung",
 };
 
-// ═══════════════════════════════════════════
-// DYNAMISCHEN DROPDOWN BEFÜLLEN
-// ═══════════════════════════════════════════
+// ============================================================================
+// POPULATE DYNAMIC DROPDOWN
+// ============================================================================
+
+/**
+ * Populates the template dropdown from `TEMPLATES` and `TEMPLATE_GROUPS`.
+ *
+ * @returns {void}
+ */
 function populateTemplateDropdown() {
   const select = document.getElementById("inp-template");
   if (!select) return;
 
-  // Gruppen sammeln und sortieren
+  // Collect and sort groups.
   const groups = {};
   Object.keys(TEMPLATES).forEach((key) => {
     const groupName = TEMPLATE_GROUPS[key] || "Sonstige";
@@ -1560,7 +1779,7 @@ function populateTemplateDropdown() {
     groups[groupName].push(key);
   });
 
-  // Optgroups erstellen
+  // Create optgroups.
   Object.keys(groups)
     .sort()
     .forEach((groupName) => {
@@ -1571,7 +1790,7 @@ function populateTemplateDropdown() {
         const t = TEMPLATES[key];
         const option = document.createElement("option");
         option.value = key;
-        option.textContent = t.title; // schöner Titel aus der Vorlage
+        option.textContent = t.title; // Use the template title as display label.
         optgroup.appendChild(option);
       });
 
@@ -1579,12 +1798,18 @@ function populateTemplateDropdown() {
     });
 }
 
+/**
+ * Loads a predefined template into the editor and renders it.
+ *
+ * @param {string} key Template ID from `TEMPLATES`.
+ * @returns {void}
+ */
 function loadTemplate(key) {
   if (!key) return;
   const t = TEMPLATES[key];
   if (!t) return;
 
-  // Felder befüllen
+  // Populate fields.
   document.getElementById("inp-title").value = t.title;
   document.getElementById("inp-subtitle").value = t.subtitle;
   document.getElementById("inp-source").value = t.source;
@@ -1594,7 +1819,7 @@ function loadTemplate(key) {
   document.getElementById("inp-datalabel-show").value = t.showLabels;
   document.getElementById("inp-xaxis-show").value = t.xaxis;
 
-  // Zeichenzähler aktualisieren
+  // Update character counters.
   [
     ["inp-title", 80],
     ["inp-subtitle", 120],
@@ -1602,24 +1827,31 @@ function loadTemplate(key) {
     ["inp-unit", 30],
   ].forEach(([id, max]) => updateCharCounter(id, max));
 
-  // Positionsoptionen und X-Achse-Sichtbarkeit aktualisieren
+  // Update position options and x-axis visibility.
   updatePositionOptions();
   document.getElementById("inp-label-position").value = t.labelPos;
 
-  // Datenpunkte neu setzen
+  // Replace data points.
   document.getElementById("data-rows").innerHTML = "";
   rowCount = 0;
   t.data.forEach(([l, v]) => addRow(l, v));
 
   document.getElementById("inp-thousand-sep").value = t.thousandSep || "point";
 
-  // Sofort rendern
+  // Render immediately.
   generate();
 
-  // Dropdown zurücksetzen
+  // Reset the dropdown selection.
   document.getElementById("inp-template").value = "";
 }
 
+/**
+ * Validates a required or minimum-length text field and toggles its error state.
+ *
+ * @param {HTMLInputElement|HTMLTextAreaElement} input Input element to validate.
+ * @param {number} [minLen=0] Minimum required trimmed length.
+ * @returns {boolean} `true` when the field is valid.
+ */
 function validateField(input, minLen = 0) {
   const val = input.value.trim();
   const errEl = document.getElementById("err-" + input.id.replace("inp-", ""));
@@ -1629,6 +1861,13 @@ function validateField(input, minLen = 0) {
   return ok;
 }
 
+/**
+ * Updates the visible character counter for an input element.
+ *
+ * @param {string|HTMLInputElement|HTMLTextAreaElement} inputOrId Input element or its ID.
+ * @param {number} max Maximum allowed character count.
+ * @returns {void}
+ */
 function updateCharCounter(inputOrId, max) {
   const el =
     typeof inputOrId === "string"
@@ -1644,6 +1883,12 @@ function updateCharCounter(inputOrId, max) {
     (len >= max ? " over" : len >= max * 0.85 ? " warn" : "");
 }
 
+/**
+ * Validates one data row's label and numeric value inputs.
+ *
+ * @param {HTMLElement} row Data row element.
+ * @returns {boolean} `true` when the row is valid.
+ */
 function validateDataRow(row) {
   const inputs = row.querySelectorAll("input");
   const labelIn = inputs[0];
@@ -1652,13 +1897,13 @@ function validateDataRow(row) {
   const val = valueIn.value.trim();
   let ok = true;
 
-  // Bezeichnung: max 40 Zeichen, kein HTML, nicht leer wenn Wert gesetzt
+  // Label: max 40 characters, no HTML, not empty when a value is present.
   const labelOk =
     label.length > 0 && label.length <= 40 && !containsHtml(label);
   labelIn.classList.toggle("invalid", !labelOk);
   if (!labelOk) ok = false;
 
-  // Wert: gültige Zahl wenn Bezeichnung gesetzt
+  // Value: valid number when a label is present.
   const valOk = label === "" || isValidNumber(val);
   valueIn.classList.toggle("invalid", !valOk);
   if (!valOk) ok = false;
@@ -1666,14 +1911,19 @@ function validateDataRow(row) {
   return ok;
 }
 
+/**
+ * Validates all required chart inputs and data rows before rendering.
+ *
+ * @returns {boolean} `true` when the current form state can be rendered.
+ */
 function validateAll() {
   let ok = true;
 
-  // Titel Pflichtfeld
+  // Title is a required field.
   const titleInput = document.getElementById("inp-title");
   if (!validateField(titleInput, 1)) ok = false;
 
-  // Datenpunkte
+  // Data points.
   const rows = document.querySelectorAll("#data-rows .ig-data-row");
   if (rows.length === 0) {
     zeigeModal("Bitte mindestens einen Datenpunkt eingeben.");
@@ -1690,6 +1940,14 @@ function validateAll() {
   return ok && validRows > 0;
 }
 
+/**
+ * Calculates a rounded axis scale with a pleasant tick interval.
+ *
+ * @param {number} maxVal Maximum data value.
+ * @param {number} [headroomFactor=1.0] Multiplier for extra headroom above the max value.
+ * @param {number} [targetTicks=5] Desired approximate number of ticks.
+ * @returns {{niceMax: number, tickAmount: number, step: number}} Scale configuration.
+ */
 function niceScale(maxVal, headroomFactor = 1.0, targetTicks = 5) {
   const raw = Math.max(maxVal, 1) * headroomFactor;
   const mag = Math.pow(10, Math.floor(Math.log10(raw / targetTicks)));
@@ -1706,14 +1964,17 @@ function niceScale(maxVal, headroomFactor = 1.0, targetTicks = 5) {
   return { niceMax, tickAmount, step };
 }
 
-// ═══════════════════════════════════════════
-// HILFSFUNKTION: Bar-Labels manuell außen rechts zeichnen
-// ═══════════════════════════════════════════
-// ═══════════════════════════════════════════
-// CHART GENERIEREN
-// ═══════════════════════════════════════════
+// ============================================================================
+// CHART GENERATION
+// ============================================================================
+
+/**
+ * Validates inputs, builds the chart configuration and renders the infographic.
+ *
+ * @returns {void}
+ */
 function generate() {
-  // Texteingaben sanitisieren (HTML entfernen)
+  // Sanitize text inputs (remove HTML).
   const title = sanitizeText(document.getElementById("inp-title").value);
   const subtitle = sanitizeText(document.getElementById("inp-subtitle").value);
   const source = sanitizeText(document.getElementById("inp-source").value);
@@ -1730,6 +1991,13 @@ function generate() {
   const { labels, values } = getDataPoints();
   if (!labels.length) return;
 
+  /**
+   * Sets an output element's text and visibility.
+   *
+   * @param {string} id Element ID.
+   * @param {string} val Text value to display.
+   * @returns {void}
+   */
   const setEl = (id, val) => {
     const el = document.getElementById(id);
     el.style.display = val ? "" : "none";
@@ -1751,33 +2019,45 @@ function generate() {
 
   const colors = COLOR_SCHEMES[activeScheme].colors;
   const isPie = chartType === "pie" || chartType === "donut";
+  /**
+   * Formats a numeric value according to the selected thousand separator.
+   *
+   * @param {number|string} v Value to format.
+   * @returns {string} Formatted number string.
+   */
   const formatNum = (v) => {
     const n = Number(v);
     if (thousandSep === "none") {
-      // Keine Tausendertrennung, aber Dezimalkomma beibehalten
+      // No thousand separator, but keep the decimal comma.
       return n % 1 === 0
         ? String(Math.round(n))
         : n.toLocaleString("de-DE", { useGrouping: false });
     }
-    const base = n.toLocaleString("de-DE"); // z.B. "25.463" oder "1.234,5"
+    const base = n.toLocaleString("de-DE"); // e.g. "25.463" or "1.234,5"
     if (thousandSep === "space") {
-      // Punkt → Leerzeichen als Tausendertrennzeichen
-      return base.replace(/\./g, " "); // schmales geschütztes Leerzeichen
+      // Replace period with a narrow non-breaking space as thousand separator.
+      return base.replace(/\./g, " "); // narrow non-breaking space
     }
-    return base; // "point" = Standard de-DE mit Punkt
+    return base; // "point" = default de-DE with period
   };
+  /**
+   * Formats a chart value with the optional unit suffix.
+   *
+   * @param {number|string} v Value to format.
+   * @returns {string} Formatted value label.
+   */
   const fmtVal = (v) => (unit ? `${formatNum(v)} ${unit}` : formatNum(v));
 
-  // Auto-Schriftfarbe nur bei Balken, Pie und Donut
+  // Automatic label color only for bar, pie and donut charts.
   const isAutoColor = document.getElementById("inp-label-auto").checked;
   const labelColorManual = document.getElementById("inp-label-color").value;
   const supportsAuto =
     chartType === "bar" || chartType === "pie" || chartType === "donut";
 
-  // Für Linien/Säulen: immer manuelle Farbe (Standard #333), kein Auto
+  // For line/column charts: always use the manual color (default #333), no auto mode.
   const singleLabelColor =
     isAutoColor && supportsAuto ? contrastColor(colors[0]) : labelColorManual;
-  // multi-color (pie, donut, column distributed): Kontrast je Farbe oder manuell
+  // Multi-color (pie, donut, distributed column): contrast per color or manual.
   const multiLabelColors =
     isAutoColor && supportsAuto
       ? autoLabelColors(colors.slice(0, values.length))
@@ -1806,7 +2086,7 @@ function generate() {
   };
   let opts;
 
-  // ── PIE / DONUT ──
+  // Source-derived values; review when the underlying legal basis changes.
   if (isPie) {
     opts = {
       chart: {
@@ -1839,11 +2119,11 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // ── BALKEN (horizontal) ──
+    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "bar") {
     const showXAxis = xAxisShowSel === "yes";
 
-    // labelPos: "bottom"=Am Start (innen), "center"=Mitte (innen)
+    // labelPos: "bottom" = start (inside), "center" = middle (inside)
     const dlOffsetX = labelPos === "bottom" ? 8 : 0;
     const dlTextAnchor = labelPos === "bottom" ? "start" : "middle";
     const barLabelColor =
@@ -1895,7 +2175,7 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // ── SÄULEN (vertikal) ──
+    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "column") {
     const apexColPos =
       labelPos === "top" ? "top" : labelPos === "center" ? "center" : "bottom";
@@ -1943,7 +2223,7 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // ── LINIE ──
+    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "line") {
     const { niceMax: lineMax, tickAmount: lineTicks } = niceScale(
       Math.max(...values),

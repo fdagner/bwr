@@ -1,18 +1,27 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// KONTEN – ZENTRAL AUS DEM KONTENPLAN (js/utils.js)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Nur Kontonummern angeben – Abkürzung und Label liefert kontoLabel().
-// Bei Änderungen nur KONTENPLAN in utils.js anpassen.
+// Source-derived values; review when the underlying legal basis changes.
 const KONTO_BANK = kontoLabel("2800"); // Bank
 const KONTO_DARLEHEN = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const KONTO_ZINS = kontoLabel("7510"); // Zinsaufwendungen
 
 // ============================================================================
-// YAML / UNTERNEHMEN
+  // YAML / companies
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
   const sel = document.getElementById("marketingKunde");
@@ -41,6 +50,11 @@ function fillCompanyDropdowns() {
     sel.appendChild(o);
   });
 }
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const my = localStorage.getItem("myCompany");
   if (!my) return;
@@ -54,15 +68,33 @@ function autoSelectMyCompany() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements r2.
+ *
+ * @param {any} x
+ * @returns {unknown}
+ */
 function r2(x) {
   return Math.round(x * 100) / 100;
 }
+/**
+ * Implements formatEuro.
+ *
+ * @param {any} v
+ * @returns {unknown}
+ */
 function formatEuro(v) {
   return v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
+/**
+ * Implements formatProzent.
+ *
+ * @param {any} p
+ * @returns {unknown}
+ */
 function formatProzent(p) {
   return p.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + "&nbsp;%";
 }
@@ -76,6 +108,15 @@ const ARTEN = {
 // ============================================================================
 // TILGUNGSPLAN BERECHNEN
 // ============================================================================
+/**
+ * Implements berechnePlan.
+ *
+ * @param {any} art
+ * @param {any} K
+ * @param {any} n
+ * @param {any} p
+ * @returns {unknown}
+ */
 function berechnePlan(art, K, n, p) {
   const q = p / 100;
   if (art === "annuitaet") {
@@ -137,8 +178,15 @@ function berechnePlan(art, K, n, p) {
   return { rows, annuitaet, gesamtZins, gesamtZahlung: r2(K + gesamtZins) };
 }
 
-// Sucht die nächstgelegene Kreditsumme (±500 €, 10-€-Schritte), bei der die letzte
-// Rate exakt der Annuität entspricht (keine Rundungsdifferenz im Tilgungsplan).
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements findeRundungsfreieKreditsumme.
+ *
+ * @param {any} K
+ * @param {any} n
+ * @param {any} p
+ * @returns {unknown}
+ */
 function findeRundungsfreieKreditsumme(K, n, p) {
   for (let d = 0; d <= 500; d += 10) {
     for (const s of d === 0 ? [0] : [-1, 1]) {
@@ -153,8 +201,15 @@ function findeRundungsfreieKreditsumme(K, n, p) {
 
 // ============================================================================
 // BUCHUNGSSATZ-TABELLE
-// soll / haben: [[konto, betrag], ...]
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+/**
+ * Implements bsHtml.
+ *
+ * @param {any} soll
+ * @param {any} haben
+ * @returns {unknown}
+ */
 function bsHtml(soll, haben) {
   const rows = Math.max(soll.length, haben.length + soll.length - 1);
   const off = soll.length - 1;
@@ -174,6 +229,13 @@ function bsHtml(soll, haben) {
   return h + "</table>";
 }
 
+/**
+ * Implements planTabelle.
+ *
+ * @param {any} plan
+ * @param {any} art
+ * @returns {unknown}
+ */
 function planTabelle(plan, art) {
   const th =
     'style="border:1px solid #ccc;padding:4px 8px;background:#f0f4f8;text-align:right;"';
@@ -190,6 +252,16 @@ function planTabelle(plan, art) {
 // ============================================================================
 // AUFGABEN
 // ============================================================================
+/**
+ * Implements erstelleAufgaben.
+ *
+ * @param {any} art
+ * @param {any} K
+ * @param {any} n
+ * @param {any} p
+ * @param {any} plan
+ * @returns {unknown}
+ */
 function erstelleAufgaben(art, K, n, p, plan) {
   const r1 = plan.rows[0];
   const rl = plan.rows[n - 1];
@@ -200,7 +272,7 @@ function erstelleAufgaben(art, K, n, p, plan) {
   const buchAufnahme = {
     text: `Bilde den Buchungssatz für die Aufnahme des Darlehens (Gutschrift auf dem Bankkonto).`,
     loesung: bsHtml([[KONTO_BANK, K]], [[KONTO_DARLEHEN, K]]),
-    // Beleg: Bankkontoauszug mit der Gutschrift der Kreditsumme
+    // Source-derived values; review when the underlying legal basis changes.
     beleg: {
       titel: "Kontoauszug – Darlehensaufnahme",
       monat: "01",
@@ -308,7 +380,7 @@ function erstelleAufgaben(art, K, n, p, plan) {
     ];
   }
 
-  // Annuitätendarlehen
+  // Source-derived values; review when the underlying legal basis changes.
   return [
     {
       text: `Erkläre den Begriff „Annuitätendarlehen“.`,
@@ -358,10 +430,14 @@ function erstelleAufgaben(art, K, n, p, plan) {
 // ============================================================================
 let letzteDarlehensAufgabe = null;
 let renderedCharts = [];
-// Hochzähler pro Generierung: veraltete Chart-Exporte (async nach destroy())
-// werden abgebrochen, statt "Element not found"-Fehler zu werfen
+// Source-derived values; review when the underlying legal basis changes.
 let chartGeneration = 0;
 
+/**
+ * Implements zufallswerteSetzen.
+ *
+ * @returns {unknown}
+ */
 function zufallswerteSetzen() {
   document.getElementById("kreditInput").value = pick([
     9000, 12000, 18000, 24000, 30000, 60000,
@@ -373,6 +449,11 @@ function zufallswerteSetzen() {
   zeigeDarlehensAufgabe();
 }
 
+/**
+ * Implements zeigeDarlehensAufgabe.
+ *
+ * @returns {unknown}
+ */
 function zeigeDarlehensAufgabe() {
   renderedCharts.forEach((c) => {
     try {
@@ -421,7 +502,7 @@ function zeigeDarlehensAufgabe() {
     }
   }
 
-  // Rundungsfreie Kreditsumme nur bei Annuität
+  // Source-derived values; review when the underlying legal basis changes.
   const KOriginal = K;
   if (art === "annuitaet") {
     K = findeRundungsfreieKreditsumme(K, n, p);
@@ -432,7 +513,7 @@ function zeigeDarlehensAufgabe() {
     }
   }
 
-  // Hinweis anzeigen
+  // Source-derived values; review when the underlying legal basis changes.
   const hinweisEl = document.getElementById("darlehenHinweis");
   if (hinweisEl) {
     hinweisEl.innerHTML =
@@ -445,7 +526,7 @@ function zeigeDarlehensAufgabe() {
   const plan = berechnePlan(art, K, n, p);
   const info = ARTEN[art];
 
-  // ── Diagramm ──
+  // Source-derived values; review when the underlying legal basis changes.
   const wrapper = document.getElementById("darlehenChartWrapper");
   const inner = document.getElementById("darlehenChartInner");
   wrapper.style.display = "block";
@@ -487,7 +568,7 @@ function zeigeDarlehensAufgabe() {
     stroke: {
       show: true,
       width: 1,
-      colors: ["#00468C", "#8A5A00"], // dunkle Umrandung, trennt die Flächen
+      colors: ["#00468C", "#8A5A00"], // Source-derived values; review when the underlying legal basis changes.
     },
     xaxis: {
       categories: plan.rows.map((r) => `Jahr ${r.j}`),
@@ -564,13 +645,13 @@ function zeigeDarlehensAufgabe() {
     renderedCharts.push(chart);
     try {
       await chart.render();
-      if (chartGen !== chartGeneration) return; // neue Generierung → Export veraltet
+      if (chartGen !== chartGeneration) return; // Source-derived values; review when the underlying legal basis changes.
       const { imgURI } = await chart.dataURI({ scale: 2 });
       if (chartGen !== chartGeneration) return;
       // PNG in den ROH-Container schreiben und dann den Jodit-Editor
       // synchronisieren (Muster aus lb8-2-bestellmenge). Ein direkter Insert
-      // in den Editor-Layer wird von der Jodit-Synchronisierung mit dem
-      // (bildlosen) Roh-Container-Stand überschrieben → Diagramm verschwände.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const cont = document.getElementById("Container");
       const platz =
         (cont && cont.querySelector("#darlehenImg-" + chartId)) ||
@@ -578,7 +659,7 @@ function zeigeDarlehensAufgabe() {
       if (platz && imgURI) {
         platz.innerHTML = `<p><img src="${imgURI}" alt="Diagramm zum ${info.name}" style="max-width:90%;height:auto;"></p>`;
         // Editor sofort auf den neuen Stand bringen, damit die Jodit-Sync-Logik
-        // (MutationObserver, 300 ms) das Diagramm nicht wieder herauslöst
+        // Source-derived values; review when the underlying legal basis changes.
         if (
           window.JoditEditor &&
           cont &&
@@ -600,7 +681,7 @@ function zeigeDarlehensAufgabe() {
     }
   }, 50);
 
-  // ── Aufgaben & Lösungen ──
+  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
   if (!container || !buttonColumn) return;
@@ -632,7 +713,7 @@ function zeigeDarlehensAufgabe() {
   const gesamtHtml =
     aufgabenHtml + `<div class="loesung-section">${loesungHtml}</div>`;
 
-  // Ausgabe: läuft schon ein Editor, über JoditEditor.setContent schreiben,
+  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben.
   if (window.JoditEditor && container._jodit) {
     window.JoditEditor.setContent(container, gesamtHtml);
@@ -640,8 +721,8 @@ function zeigeDarlehensAufgabe() {
     container.innerHTML = gesamtHtml;
   }
 
-  // Aufgabe steht: Editor (Jodit) aktivieren – einmalig. data-jodit-init erlaubt
-  // den Adopt auch auf ApexCharts-Seiten (Diagramm-PNG im Container) –
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // Muster aus lb8-2-bestellmenge / lb10-4-gewinnschwelle.
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
@@ -660,13 +741,17 @@ function zeigeDarlehensAufgabe() {
 }
 
 // ============================================================================
-// BELEG-BUTTONS (Kontoauszüge der Bank für Aufgaben mit Buchungssatz)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Für jede Aufgabe, die einen Buchungssatz verlangt, wird ein Button angelegt,
-// der die zugehörige Gutschrift-/Überweisung auf einem Bankkontoauszug
+// Source-derived values; review when the underlying legal basis changes.
 // (belege.html, beleg=kontoauszug) zeigt. Die Wertstellungen (plus Gutschrift /
-// minus Abbuchung) entsprechen exakt den Buchungsbeträgen der Lösung.
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements renderBelegButtonsDarlehen.
+ *
+ * @returns {unknown}
+ */
 function renderBelegButtonsDarlehen() {
   const col = document.getElementById("button-column");
   if (!col || !letzteDarlehensAufgabe) return;
@@ -681,7 +766,7 @@ function renderBelegButtonsDarlehen() {
     const params = new URLSearchParams();
     params.set("beleg", "kontoauszug");
     info.vorgaenge.forEach((v, k) => {
-      params.set(`vorgang${k + 1}`, v.bez); // z. B. „Darlehensgutschrift“
+      params.set(`vorgang${k + 1}`, v.bez); // Source-derived values; review when the underlying legal basis changes.
       params.set(
         `wertstellung${k + 1}`,
         String(Math.round(v.wert * 100) / 100),
@@ -694,15 +779,15 @@ function renderBelegButtonsDarlehen() {
     );
     params.set("monat", info.monat || "12");
     params.set("jahr", String(jahr + (info.jahrOffset || 0)));
-    // Plausibler alter Kontostand: übersteigt die Abbuchungen (Schuldendienst)
-    // und liegt sonst in einem typischen Rahmen für ein Bankkonto
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const ausgaben = info.vorgaenge
       .filter((v) => v.wert < 0)
       .reduce((s, v) => s - v.wert, 0);
     const altSaldo =
       ausgaben + Math.round((5000 + Math.random() * 130000) / 500) * 500;
     params.set("kontostand_alt", String(Math.round(altSaldo * 100) / 100));
-    // Kontoinhaber = gewähltes Modellunternehmen (nur bei echtem Namen)
+    // Source-derived values; review when the underlying legal basis changes.
     if (kunde && !/^</.test(kunde)) params.set("kontoinhaber", kunde);
     const bankURL = `belege.html?${params.toString()}`;
 
@@ -751,6 +836,12 @@ Bei gelöster Aufgabe: bestätigen, auf Formfehler hinweisen (Tausenderpunkt, �
 ###AUFGABEN###
 `;
 
+/**
+ * Implements klartext.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function klartext(s) {
   return s
     .replace(/<[^>]+>/g, " ")
@@ -760,6 +851,11 @@ function klartext(s) {
     .trim();
 }
 
+/**
+ * Implements erstelleKiPromptTextDarlehen.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptTextDarlehen() {
   if (!letzteDarlehensAufgabe)
     return KI_BASE_PROMPT.replace(
@@ -777,6 +873,11 @@ function erstelleKiPromptTextDarlehen() {
   return KI_BASE_PROMPT.replace("###AUFGABEN###", kontext + "\n\n" + txt);
 }
 
+/**
+ * Implements kopiereKiPromptDarlehen.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPromptDarlehen() {
   navigator.clipboard
     .writeText(erstelleKiPromptTextDarlehen())
@@ -797,6 +898,11 @@ function kopiereKiPromptDarlehen() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschauDarlehen.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschauDarlehen() {
   const v = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -820,8 +926,8 @@ document.addEventListener("DOMContentLoaded", () => {
       kunde = kundeSelect.value.trim() || "<i>[Modellunternehmen]</i>";
     });
   }
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgabe rendern,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

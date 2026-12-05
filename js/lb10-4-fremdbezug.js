@@ -1,13 +1,22 @@
-// Globale Registrierung für den Window-Scope
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Source-derived values; review when the underlying legal basis changes.
 window.generateProblem = generateProblem;
 window.zeigeZufaelligeAufgabe = zeigeZufaelligeAufgabe;
 window.kopiereKiPrompt = kopiereKiPrompt;
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
-// ────────────────────────────────────────────────
-// YAML / UNTERNEHMEN LADEN
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements unternehmenSchluesselFD.
+ *
+ * @param {any} c
+ * @returns {unknown}
+ */
 function unternehmenSchluesselFD(c) {
   return (
     String(c?.unternehmen?.id ?? "") +
@@ -17,6 +26,13 @@ function unternehmenSchluesselFD(c) {
       .toLowerCase()
   );
 }
+/**
+ * Implements existiertInCoreFD.
+ *
+ * @param {any} unternehmen
+ * @param {any} coreData
+ * @returns {unknown}
+ */
 function existiertInCoreFD(unternehmen, coreData) {
   const s = unternehmenSchluesselFD(unternehmen);
   const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -31,6 +47,11 @@ function existiertInCoreFD(unternehmen, coreData) {
   );
 }
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -65,6 +86,11 @@ function fillCompanyDropdowns() {
   autoSelectMyCompany();
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -79,26 +105,58 @@ function autoSelectMyCompany() {
   }
 }
 
-// Hilfsfunktionen
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements getRandomIntegerWithSteps.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
+/**
+ * Implements roundToNearest50.
+ *
+ * @param {any} number
+ * @returns {unknown}
+ */
 function roundToNearest50(number) {
   return Math.ceil(number / 50) * 50;
 }
 
+/**
+ * Implements formatiereMenge.
+ *
+ * @param {any} menge
+ * @returns {unknown}
+ */
 function formatiereMenge(menge) {
   return menge.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
+/**
+ * Implements rundeAufZehntausender.
+ *
+ * @param {any} zahl
+ * @returns {unknown}
+ */
 function rundeAufZehntausender(zahl) {
   return Math.ceil(zahl / 10000) * 10000;
 }
 
-// HTML-Escaping für Namen aus der YAML
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements escFD.
+ *
+ * @param {any} text
+ * @returns {unknown}
+ */
 function escFD(text) {
   return String(text === null || text === undefined ? "" : text)
     .replace(/&/g, "&amp;")
@@ -106,7 +164,13 @@ function escFD(text) {
     .replace(/>/g, "&gt;");
 }
 
-// Konkretes Fremdbauteil des gewählten Modellunternehmens (werkstoffe.AWF), z. B. "Schaltwerke"
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements waehleFremdbauteil.
+ *
+ * @param {any} unternehmensName
+ * @returns {unknown}
+ */
 function waehleFremdbauteil(unternehmensName) {
   let teile = [];
   try {
@@ -133,7 +197,12 @@ function waehleFremdbauteil(unternehmensName) {
   return teile[Math.floor(Math.random() * teile.length)];
 }
 
-// Zufällige Werte in die Inputs schreiben und Aufgabe generieren
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zeigeZufaelligeAufgabe.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeAufgabe() {
   let listeneinkaufspreis = getRandomIntegerWithSteps(20, 100, 10);
   let rabatt = getRandomIntegerWithSteps(5, 25, 5);
@@ -161,14 +230,17 @@ function zeigeZufaelligeAufgabe() {
   generateProblem();
 }
 
-// ────────────────────────────────────────────────
-// Hauptfunktion – liest Inputs aus und berechnet alles
-// ────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements generateProblem.
+ *
+ * @returns {unknown}
+ */
 function generateProblem() {
   const problemType =
     parseInt(document.getElementById("problemType").value) || 1;
 
-  // Ausgewähltes Unternehmen aus dem Dropdown ermitteln
+  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("marketingKunde");
   const unternehmensName =
     kundeSelect && kundeSelect.value
@@ -214,7 +286,7 @@ function generateProblem() {
   let random_variableKosten_gesamt_aufgabe =
     random_menge * random_variableKosten;
 
-  // Kritische Menge fürs Diagramm ermitteln (Schnittpunkt)
+  // Source-derived values; review when the underlying legal basis changes.
   let einstandspreisTemp = random_einstandspreis;
   let kritischeMengeCalc =
     einstandspreisTemp - random_variableKosten > 0
@@ -230,11 +302,11 @@ function generateProblem() {
   let random_einstandspreis_gesamt_chart = maxMenge * random_einstandspreis;
   let random_fixeKostenGesamt_chart = random_fixeKostenGesamt_aufgabe;
 
-  // ────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   // ApexCharts-Diagramm
-  // ────────────────────────────────────────────────
-  const colorFremd = "#E11D48"; // gestrichelte Linie – dunkler für mehr Kontrast
-  const colorEigen = "#1D5FBF"; // durchgezogene Linie – dunkler für mehr Kontrast
+  // Source-derived values; review when the underlying legal basis changes.
+  const colorFremd = "#E11D48"; // Source-derived values; review when the underlying legal basis changes.
+  const colorEigen = "#1D5FBF"; // Source-derived values; review when the underlying legal basis changes.
 
   const options = {
     chart: {
@@ -304,7 +376,7 @@ function generateProblem() {
       show: false,
     },
     annotations: {
-      // Bezeichnung direkt am Linienende – weißlich-hellgelber Hintergrund,
+      // Source-derived values; review when the underlying legal basis changes.
       // damit keine Linie den Text durchbricht; Position auseinanderziehen,
       // wenn beide Linien nah beieinander enden
       points: (() => {
@@ -367,7 +439,7 @@ function generateProblem() {
 
   let chartBereit = null;
   if (window.fremdbezugApexChart) {
-    // Promise festhalten – wird für Typ 4 (Grafik als Bild im Editor) benötigt
+    // Source-derived values; review when the underlying legal basis changes.
     chartBereit = window.fremdbezugApexChart.updateOptions(options, true, true);
   } else {
     window.fremdbezugApexChart = new ApexCharts(
@@ -377,9 +449,9 @@ function generateProblem() {
     chartBereit = window.fremdbezugApexChart.render();
   }
 
-  // ────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   // Antwort-Logik
-  // ────────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let fremdbezug_Antwort;
   if (random_einstandspreis_gesamt_aufgabe < random_gesamtkosten_aufgabe) {
     fremdbezug_Antwort = "Der Fremdbezug ist wirtschaftlicher.";
@@ -401,7 +473,7 @@ function generateProblem() {
   const raw_variableKosten_gesamt = random_variableKosten_gesamt_aufgabe;
   const raw_menge = random_menge;
 
-  // Formatierung für Ausgabe
+  // Source-derived values; review when the underlying legal basis changes.
   let f_einstandspreis = formatCurrency(raw_einstandspreis);
   let f_einstandspreis_gesamt_aufgabe = formatCurrency(
     raw_einstandspreis_gesamt,
@@ -503,8 +575,8 @@ function generateProblem() {
     );
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   } else if (problemType === 4) {
-    // Typ 4: Entscheidung anhand der Grafik – Aufgabe + Grafik-Bild,
-    // Lösung mit Ablesen aus der Grafik, Berechnungen und Antwort.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     const fremdteil = escFD(waehleFremdbauteil(unternehmensName));
     aufgabeSatz += `
             <p>Für die Ausweitung der Produktion benötigt „${unternehmensName}“ ${f_menge} ${fremdteil}.<br>
@@ -520,7 +592,7 @@ function generateProblem() {
                   : `Bei ${f_menge} ${fremdteil} liegt die Kostenlinie der Eigenfertigung (${f_gesamtkosten_aufgabe}) unter der des Fremdbezugs (${f_einstandspreis_gesamt_aufgabe}).`
             }</p>`;
 
-    // Keine Berechnung bei diesem Falltyp – die Entscheidung laut
+    // Source-derived values; review when the underlying legal basis changes.
     // Aufgabenstellung soll allein anhand der Grafik getroffen werden.
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   } else {
@@ -567,16 +639,28 @@ function generateProblem() {
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   }
 
-  // Diagramm als Bild unter die Aufgabe einfügen (nur Typ 4):
-  // dazu wird nur das fertige Diagramm als PNG in den Editor gesetzt
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  /**
+   * Implements diagrammBildAlsHtml.
+   *
+   * @param {any} pngURI
+   * @returns {unknown}
+   */
   function diagrammBildAlsHtml(pngURI) {
     return `<p style="text-align:center;margin:10px 0 0;"><img src="${pngURI}" alt="Grafik Eigenfertigung vs. Fremdbezug" style="display:block;max-width:100%;height:auto;margin:0 auto;"></p>`;
   }
 
   const container = document.getElementById("Container");
 
+  /**
+   * Implements editorInhaltSetzen.
+   *
+   * @param {any} html
+   * @returns {unknown}
+   */
   function editorInhaltSetzen(html) {
-    // läuft schon ein Editor, über JoditEditor.setContent schreiben,
+    // Source-derived values; review when the underlying legal basis changes.
     // damit Editor-Wert und Quelle synchron bleiben
     if (window.JoditEditor && container._jodit) {
       window.JoditEditor.setContent(container, html);
@@ -584,7 +668,7 @@ function generateProblem() {
       container.innerHTML = html;
     }
 
-    // Aufgabe steht: Editor (Jodit) aktivieren – einmalig. data-jodit-init erlaubt
+    // Source-derived values; review when the underlying legal basis changes.
     // den Adopt auch auf ApexCharts-Seiten (Muster aus lb10-4-gewinnschwelle).
     if (window.JoditEditor && !container._jodit) {
       container.setAttribute("data-jodit-init", "1");
@@ -617,9 +701,9 @@ function generateProblem() {
       }
     };
     if (chartBereit && typeof chartBereit.then === "function") {
-      // Kleine Verzögerung: ApexCharts zeichnet die Annotation-Labels erst
-      // nach dem Auflösen des render()-Promises – sonst fehlen die
-      // Bezeichnungen im exportierten Diagramm-Bild
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       chartBereit
         .then(() => new Promise((warten) => setTimeout(warten, 1200)))
         .then(bildEinfuegen)
@@ -637,7 +721,7 @@ function generateProblem() {
   return [aufgabeSatz, loesungSatz];
 }
 
-// Hilfs-Funktionen für HTML-Tabellen
+// Source-derived values; review when the underlying legal basis changes.
 function tabelleEigenfertigung(
   f_variableKosten,
   raw_menge,
@@ -699,6 +783,11 @@ const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschafts-Assistent für Schüler der Realschule (BwR), 10. Klasse. Du hilfst beim Verständnis der Kosten- und Entscheidungsrechnung im Bereich Fremdbezug und Eigenfertigung.
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -720,6 +809,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -733,7 +827,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Initialisierung beim Laden der Seite
+// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();

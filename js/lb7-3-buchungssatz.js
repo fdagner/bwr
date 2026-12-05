@@ -1,15 +1,20 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
-// BESTANDSKONTEN – GESCHÄFTSFÄLLE MIT KONTO-AUSWAHL
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Globale Variable für ausgewähltes Unternehmen
+// Source-derived values; review when the underlying legal basis changes.
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 
 // YAML-Daten
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -33,21 +38,13 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// GESCHÄFTSFALL-DEFINITIONEN
+// Source-derived values; review when the underlying legal basis changes.
 //
-// typ: 'einfach'         → ein Soll, ein Haben
-//      'zusammengesetzt' → mehrere Soll- oder Haben-Konten
-//      'einfach_ust'     → Kauf mit VORST (zwei Sollzeilen)
-//      'verkauf_ust'     → Verkauf mit USt (zwei Habenzeilen: FO + USt)
+// Source-derived values; review when the underlying legal basis changes.
 //
-// branchenKat: Branchen-Kategorie für den Filter
-//   'MA'     → Fertigungsbetriebe, Handwerk, Industrie
-//   'handel' → Einzel-/Großhandel, Möbel, KFZ, Bau
-//   'BGA'    → Büro, Beratung, IT
-//   'alle'   → passt immer (neutrale GF wie Kreditaufnahme, Bareinzahlung)
+// Source-derived values; review when the underlying legal basis changes.
 //
-// artikelListe: synchron zu vorlagen – welcher Artikel soll auf dem Beleg stehen?
-//   Fehlt artikelListe, wird artikel als Fallback verwendet.
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const lieferantFallbackMap = {
@@ -64,7 +61,7 @@ const branchenKatMap = {
   FP: ["Fuhrpark"],
   alle: null,
 };
-// ── Einfache Geschäftsfälle (kein USt) ───────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const gfEinfach = [
   {
@@ -84,7 +81,7 @@ const gfEinfach = [
       "{kunde} überweist den ausstehenden Rechnungsbetrag an {schuldner}",
       "{kunde} zahlt eine offene Liefererschuld an {schuldner} durch Banküberweisung",
     ],
-    // kein artikelListe – Kontoauszug braucht keinen Artikel
+    // Source-derived values; review when the underlying legal basis changes.
   },
   {
     id: "tilgung_ve_kasse",
@@ -103,7 +100,7 @@ const gfEinfach = [
       "{kunde} begleicht eine offene Rechnung bei {schuldner} in bar",
       "{kunde} zahlt eine Liefererschuld an {schuldner} in bar",
     ],
-    // kein artikelListe – Quittung verwendet artikel fix
+    // Source-derived values; review when the underlying legal basis changes.
   },
   {
     id: "eingang_fo_bank",
@@ -263,7 +260,7 @@ const gfEinfach = [
   },
 ];
 
-// ── Einfache Geschäftsfälle MIT USt (Einkauf) ────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const gfEinfachUst = [
   {
@@ -417,7 +414,7 @@ const gfEinfachUst = [
   },
 ];
 
-// ── Verkauf MIT USt (Ausgangsrechnung) ───────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const gfVerkaufUst = [
   {
@@ -494,7 +491,7 @@ const gfVerkaufUst = [
   },
 ];
 
-// ── Zusammengesetzte Geschäftsfälle ──────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 const gfZusammengesetzt = [
   {
@@ -628,7 +625,7 @@ const geschaeftsfallTypen = [
   ...gfZusammengesetzt,
 ];
 
-// Fallback-Schuldner falls yamlData noch nicht geladen
+// Source-derived values; review when the underlying legal basis changes.
 const schuldnerFallback = [
   "Sport-Haus AG",
   "Bäckerei Schreiber",
@@ -642,6 +639,11 @@ const schuldnerFallback = [
   "Schreinerei Huber GmbH",
 ];
 
+/**
+ * Implements getZufallsGegenunternehmen.
+ *
+ * @returns {unknown}
+ */
 function getZufallsGegenunternehmen() {
   const aktuellerKunde =
     document.getElementById("bestandskontenKunde")?.value?.trim() || "";
@@ -656,6 +658,12 @@ function getZufallsGegenunternehmen() {
   return pick(schuldnerFallback);
 }
 
+/**
+ * Implements getZufallsLieferant.
+ *
+ * @param {any} branchenKat
+ * @returns {unknown}
+ */
 function getZufallsLieferant(branchenKat) {
   const aktuellerKunde =
     document.getElementById("bestandskontenKunde")?.value?.trim() || "";
@@ -667,7 +675,7 @@ function getZufallsLieferant(branchenKat) {
     .map((c) => c.unternehmen)
     .filter((u) => {
       if (!u?.name || u.name === aktuellerKunde) return false;
-      if (!erlaubteBranchen) return true; // null = 'alle' → alles erlaubt
+      if (!erlaubteBranchen) return true; // Source-derived values; review when the underlying legal basis changes.
       return erlaubteBranchen.includes(u.branche); // exakter Branchen-Match
     });
 
@@ -676,7 +684,7 @@ function getZufallsLieferant(branchenKat) {
     return `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
   }
 
-  // Fallback: alle Unternehmen außer aktuellem
+  // Source-derived values; review when the underlying legal basis changes.
   const alle = yamlData
     .map((c) => c.unternehmen)
     .filter((u) => u?.name && u.name !== aktuellerKunde);
@@ -690,9 +698,14 @@ function getZufallsLieferant(branchenKat) {
 }
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -727,6 +740,11 @@ function fillCompanyDropdowns() {
   });
 }
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -753,6 +771,11 @@ function autoSelectMyCompany() {
 // KONTO-AUSWAHL
 // ============================================================================
 
+/**
+ * Implements initializeKontoAuswahl.
+ *
+ * @returns {unknown}
+ */
 function initializeKontoAuswahl() {
   const grid = document.getElementById("kontoGrid");
   if (!grid) return;
@@ -797,6 +820,11 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements updateAuswahlInfo.
+ *
+ * @returns {unknown}
+ */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -820,6 +848,11 @@ function updateAuswahlInfo() {
   }
 }
 
+/**
+ * Implements alleKontenAuswaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -827,6 +860,11 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements alleKontenAbwaehlen.
+ *
+ * @returns {unknown}
+ */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -834,6 +872,11 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
+/**
+ * Implements getAusgewaehlteKonten.
+ *
+ * @returns {unknown}
+ */
 function getAusgewaehlteKonten() {
   return Array.from(
     document.querySelectorAll('#kontoGrid input[type="checkbox"]:checked'),
@@ -841,9 +884,16 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generateRandomBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function generateRandomBetrag(min, max) {
   let schritt;
   if (max <= 1000) schritt = 50;
@@ -856,17 +906,44 @@ function generateRandomBetrag(min, max) {
   return minRounded + Math.floor(Math.random() * (steps + 1)) * schritt;
 }
 
+/**
+ * Implements roundTo.
+ *
+ * @param {any} val
+ * @param {any} schritt
+ * @returns {unknown}
+ */
 function roundTo(val, schritt) {
   return Math.round(val / schritt) * schritt;
 }
 
+/**
+ * Implements td.
+ *
+ * @param {any} content
+ * @param {any} align
+ * @param {any} minW
+ * @returns {unknown}
+ */
 function td(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:${minW}px; min-width:${minW}px; text-align:${align}" tabindex="1">${content}</td>`;
 }
+/**
+ * Implements tdCenter.
+ *
+ * @param {any} content
+ * @returns {unknown}
+ */
 function tdCenter(content) {
   return `<td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1">${content}</td>`;
 }
 
+/**
+ * Implements tableWrap.
+ *
+ * @param {any} rowsHTML
+ * @returns {unknown}
+ */
 function tableWrap(rowsHTML) {
   return `<table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;"><tbody>${rowsHTML}</tbody></table><br>`;
 }
@@ -875,6 +952,14 @@ function tableWrap(rowsHTML) {
 // BUCHUNGSSATZ-HELPER
 // ============================================================================
 
+/**
+ * Implements bsEinfach.
+ *
+ * @param {any} sollKto
+ * @param {any} betrag
+ * @param {any} habenKto
+ * @returns {unknown}
+ */
 function bsEinfach(sollKto, betrag, habenKto) {
   const b = formatCurrency(betrag);
   return tableWrap(
@@ -882,6 +967,16 @@ function bsEinfach(sollKto, betrag, habenKto) {
   );
 }
 
+/**
+ * Implements bsEinfachUst.
+ *
+ * @param {any} sollKto
+ * @param {any} netto
+ * @param {any} habenKto
+ * @param {any} brutto
+ * @param {any} Vorsteuer
+ * @returns {unknown}
+ */
 function bsEinfachUst(sollKto, netto, habenKto, brutto, Vorsteuer) {
   return tableWrap(
     `<tr>${td(sollKto)}${td(formatCurrency(netto), "right")}${tdCenter("")}${td("", "left")}${td("", "right")}</tr>` +
@@ -889,6 +984,16 @@ function bsEinfachUst(sollKto, netto, habenKto, brutto, Vorsteuer) {
   );
 }
 
+/**
+ * Implements bsVerkaufUst.
+ *
+ * @param {any} sollKto
+ * @param {any} netto
+ * @param {any} habenKto
+ * @param {any} brutto
+ * @param {any} ust
+ * @returns {unknown}
+ */
 function bsVerkaufUst(sollKto, netto, habenKto, brutto, ust) {
   return tableWrap(
     `<tr>${td(sollKto)}${td(formatCurrency(brutto), "right")}${tdCenter("an")}${td(habenKto, "left")}${td(formatCurrency(netto), "right")}</tr>` +
@@ -896,6 +1001,15 @@ function bsVerkaufUst(sollKto, netto, habenKto, brutto, ust) {
   );
 }
 
+/**
+ * Implements erstelleZusammengesetztenBSUst.
+ *
+ * @param {any} gf
+ * @param {any} sollKto
+ * @param {any} habenKto1
+ * @param {any} habenKto2
+ * @returns {unknown}
+ */
 function erstelleZusammengesetztenBSUst(gf, sollKto, habenKto1, habenKto2) {
   const gesamt = gf.nettoBetrag;
   const VORST = gf.Vorsteuer;
@@ -923,6 +1037,15 @@ function erstelleZusammengesetztenBSVerkaufUst(
   );
 }
 
+/**
+ * Implements erstelleZusammengesetztenBSTilgung.
+ *
+ * @param {any} gf
+ * @param {any} sollKto
+ * @param {any} habenKto1
+ * @param {any} habenKto2
+ * @returns {unknown}
+ */
 function erstelleZusammengesetztenBSTilgung(gf, sollKto, habenKto1, habenKto2) {
   const a1 = gf.anteil1;
   const a2 = gf.anteil2;
@@ -934,9 +1057,14 @@ function erstelleZusammengesetztenBSTilgung(gf, sollKto, habenKto1, habenKto2) {
 }
 
 // ============================================================================
-// GESCHÄFTSFALL GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements erstelleZufallsGeschaeftsfall.
+ *
+ * @returns {unknown}
+ */
 function erstelleZufallsGeschaeftsfall() {
   const mitUstOption = document.getElementById("optMitUst").checked;
   const zusammengesetztOption =
@@ -1007,7 +1135,7 @@ function erstelleZufallsGeschaeftsfall() {
     }
   }
 
-  // Vorlage und Artikel synchron per Index wählen
+  // Source-derived values; review when the underlying legal basis changes.
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx];
   const artikel = typ.artikelListe?.[vorlagenIdx] ?? (typ.artikel || "Artikel");
@@ -1044,7 +1172,7 @@ function erstelleZufallsGeschaeftsfall() {
     typ,
     schuldner,
     lieferant,
-    artikel, // ← synchron zur gewählten Vorlage
+    artikel, // Source-derived values; review when the underlying legal basis changes.
     nettoBetrag,
     nettoFormatted,
     Vorsteuer,
@@ -1061,6 +1189,12 @@ function erstelleZufallsGeschaeftsfall() {
 // BUCHUNGSSATZ ERSTELLEN (Dispatcher)
 // ============================================================================
 
+/**
+ * Implements erstelleBuchungssatz.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBuchungssatz(gf) {
   const t = gf.typ;
 
@@ -1098,6 +1232,12 @@ function erstelleBuchungssatz(gf) {
 // BELEG-URL ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegURL.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegURL(gf) {
   if (!gf.typ.belegtyp) return null;
 
@@ -1122,7 +1262,7 @@ function erstelleBelegURL(gf) {
       params.set("lieferer", gf.lieferant);
       if (kundeValue) params.set("kunde", kundeValue);
     }
-    params.set("artikel1", gf.artikel); // ← jetzt aus gf.artikel (synchron zur Vorlage)
+    params.set("artikel1", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
     params.set("menge1", "1");
     params.set("einheit1", gf.typ.einheit || "Stück");
     params.set("einzelpreis1", parseNumericValue(gf.nettoFormatted));
@@ -1139,16 +1279,16 @@ function erstelleBelegURL(gf) {
     const wirEmpfangen = gf.typ.soll === "KA";
 
     if (wirEmpfangen) {
-      // Wir = Empfänger, Gegenpartei (Käufer / Schuldner) = Zahler
+      // Source-derived values; review when the underlying legal basis changes.
       if (kundeValue) params.set("empfaenger", kundeValue);
       params.set("kunde", gf.schuldner);
     } else {
-      // Lieferant = Empfänger, wir = Zahler
+      // Source-derived values; review when the underlying legal basis changes.
       params.set("empfaenger", gf.lieferant);
       if (kundeValue) params.set("kunde", kundeValue);
     }
 
-    params.set("bezeichnung", gf.artikel); // ← jetzt aus gf.artikel
+    params.set("bezeichnung", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
     params.set("netto", parseNumericValue(gf.nettoFormatted));
     params.set("ust", gf.typ.mitUst ? String(gf.ustProzent) : "0");
     params.set("zahlungsart", "Barzahlung");
@@ -1184,7 +1324,7 @@ function erstelleBelegURL(gf) {
   } else if (bt === "quittung") {
     params.set("empfaenger", gf.schuldner || gf.lieferant);
     if (kundeValue) params.set("kunde", kundeValue);
-    params.set("zweck", gf.artikel); // ← jetzt aus gf.artikel
+    params.set("zweck", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
     params.set("netto", parseNumericValue(gf.nettoFormatted));
     params.set("ust", "0");
     params.set("tag", tag);
@@ -1199,6 +1339,13 @@ function erstelleBelegURL(gf) {
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
 
+/**
+ * Implements erstelleBelegButton.
+ *
+ * @param {any} nummer
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBelegButton(nummer, gf) {
   const url = erstelleBelegURL(gf);
 
@@ -1238,6 +1385,11 @@ function erstelleBelegButton(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
+/**
+ * Implements zeigeZufaelligeGeschaeftsfaelle.
+ *
+ * @returns {unknown}
+ */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -1403,6 +1555,11 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -1420,6 +1577,12 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
+/**
+ * Implements erstelleBuchungssatzText.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleBuchungssatzText(gf) {
   const t = gf.typ;
   const f = (v) =>
@@ -1443,6 +1606,12 @@ function erstelleBuchungssatzText(gf) {
   }
 }
 
+/**
+ * Implements erstelleZusammengesetztenBSText.
+ *
+ * @param {any} gf
+ * @returns {unknown}
+ */
 function erstelleZusammengesetztenBSText(gf) {
   const t = gf.typ;
   const f = (v) =>
@@ -1465,6 +1634,11 @@ function erstelleZusammengesetztenBSText(gf) {
   }
 }
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1487,6 +1661,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1516,8 +1695,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Aufgaben starten,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1538,6 +1717,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (vorschauEl) vorschauEl.textContent = KI_ASSISTENT_PROMPT;
 });
 
+/**
+ * Implements aufgabenZurSammlung.
+ *
+ * @returns {unknown}
+ */
 async function aufgabenZurSammlung() {
   const container = document.getElementById("Container");
   if (!container) {

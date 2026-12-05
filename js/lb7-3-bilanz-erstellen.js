@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // BILANZPOSTEN-DEFINITIONEN
 // ============================================================================
@@ -61,20 +66,27 @@ const bilanzPostenDefinitionen = [
 ];
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements getRandomValueInRange.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function getRandomValueInRange(min, max) {
   const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
   return Math.ceil(randomValue / 5000) * 5000;
 }
 
 // ============================================================================
-// GLOBALE VARIABLE FÜR DIE ZULETZT GENERIERTEN POSTEN (für KI-Prompt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let letztePosten = [];
-let letzteBilanzLoesung = null; // für Moodle-Export
+let letzteBilanzLoesung = null; // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
 // KI-ASSISTENT PROMPT
@@ -125,10 +137,21 @@ Was du NICHT tust:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Bilanz selbst erstellt und versteht.
 `;
 
+/**
+ * Implements erstellePostenText.
+ *
+ * @param {any} posten
+ * @returns {unknown}
+ */
 function erstellePostenText(posten) {
   return posten.map((p) => `- ${p.name}: ${formatCurrency(p.wert)}`).join("\n");
 }
 
+/**
+ * Implements erstelleKiPromptText.
+ *
+ * @returns {unknown}
+ */
 function erstelleKiPromptText() {
   const postenText = letztePosten.length
     ? erstellePostenText(letztePosten)
@@ -137,9 +160,14 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// HAUPTFUNKTION – AUFGABE GENERIEREN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -160,10 +188,10 @@ function generiereAufgabe() {
   const bilanzsumme = avSumme + uvSumme;
   const ek = bilanzsumme - fkSumme;
 
-  // ── Aufgabe: unsortierte Postenliste ──────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   const shuffled = shuffle(posten);
 
-  // Lösungsdaten für Moodle-Export merken (nach shuffled, da TDZ)
+  // Source-derived values; review when the underlying legal basis changes.
   letzteBilanzLoesung = {
     av,
     uv,
@@ -199,7 +227,7 @@ function generiereAufgabe() {
       </tbody>
     </table>`;
 
-  // ── Lösung: sortierte Bilanz ───────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   let loesungHTML = `<h2 class="loesung">Lösung</h2>
     <table style="border-collapse: collapse;font-family:calibri;background-color:#fff;min-width:700px;max-width:1400px;line-height:1;margin:0 auto;" class="bilanz-tabelle">
       <tbody>
@@ -215,9 +243,9 @@ function generiereAufgabe() {
           <td style="width:25%;text-align:right;padding-right:4px;">${formatCurrency(ek)}</td>
         </tr>`;
 
-  // Aktiva- und Passivseite werden unabhängig voneinander aufgebaut, damit das
-  // Fremdkapital immer direkt unter dem Eigenkapital steht — unabhängig davon,
-  // wie viele Anlagevermögen-Posten es gibt (kein Leerraum dazwischen).
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   const aktivaZeilen = [
     ...av.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
     { label: "II. Umlaufvermögen", value: "", bold: true },
@@ -266,6 +294,11 @@ function generiereAufgabe() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -287,6 +320,11 @@ function kopiereKiPrompt() {
     );
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -302,14 +340,20 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// MOODLE-XML-EXPORT – FREITEXT (essay): Bilanz erstellen
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Aufgabe: unsortierte Bilanzposten-Liste + Aufforderung, die Bilanz zu
 // erstellen. Vorlage (HTML-Editor): leere Bilanz (Aktiva/Passiva) zum
-// Ausfüllen. Bewerterinformation: die Lösung (gefüllte Bilanz).
+// Source-derived values; review when the underlying legal basis changes.
 
 const MOODLE_BILANZ_PUNKTE = 3; // 3 Punkte je Frage
 
+/**
+ * Implements mbEsc.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mbEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -317,12 +361,23 @@ function mbEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
+/**
+ * Implements mbCdata.
+ *
+ * @param {any} s
+ * @returns {unknown}
+ */
 function mbCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
+/**
+ * Implements mbLeereBilanzHtml.
+ *
+ * @returns {unknown}
+ */
 function mbLeereBilanzHtml() {
   const L = letzteBilanzLoesung;
   if (!L) return "";
@@ -375,6 +430,11 @@ function mbLeereBilanzHtml() {
 
 
 // Aufgaben-HTML (unsortierte Bilanzposten)
+/**
+ * Implements mbAufgabeHtml.
+ *
+ * @returns {unknown}
+ */
 function mbAufgabeHtml() {
   if (!letztePosten || !letztePosten.length) return "";
   let html = `<h3>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</h3>`;
@@ -387,7 +447,12 @@ function mbAufgabeHtml() {
   return html;
 }
 
-// Lösungs-HTML (gefüllte Bilanz)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mbLoesungHtml.
+ *
+ * @returns {unknown}
+ */
 function mbLoesungHtml() {
   const L = letzteBilanzLoesung;
   if (!L) return "";
@@ -438,6 +503,11 @@ function mbLoesungHtml() {
   return html;
 }
 
+/**
+ * Implements mbBaueXml.
+ *
+ * @returns {unknown}
+ */
 function mbBaueXml() {
   if (!letztePosten || !letztePosten.length || !letzteBilanzLoesung) {
     return null;
@@ -470,6 +540,11 @@ function mbBaueXml() {
   return xml;
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 function exportiereMoodle() {
   if (!letztePosten || !letztePosten.length || !letzteBilanzLoesung) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");

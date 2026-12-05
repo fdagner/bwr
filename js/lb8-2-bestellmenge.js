@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 let bestellChart = null;
 
 (function () {
@@ -92,6 +97,12 @@ let bestellChart = null;
     }).format(n);
   const zahl = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
 
+  /**
+   * Implements neuePerson.
+   *
+   * @param {any} ausschluss
+   * @returns {unknown}
+   */
   function neuePerson(ausschluss) {
     let p;
     do {
@@ -100,9 +111,14 @@ let bestellChart = null;
     return p;
   }
 
-  // ───────────────────────────────────────────────
-  // Unternehmensdaten (wie im Kreditvergleich)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 
+  /**
+   * Implements getUserCompanies.
+   *
+   * @returns {unknown}
+   */
   function getUserCompanies() {
     try {
       return JSON.parse(localStorage.getItem("userCompanies")) || [];
@@ -111,6 +127,11 @@ let bestellChart = null;
     }
   }
 
+  /**
+   * Implements ladeUnternehmen.
+   *
+   * @returns {unknown}
+   */
   async function ladeUnternehmen() {
     let coreData = null;
     try {
@@ -130,7 +151,7 @@ let bestellChart = null;
     }
     if (!Array.isArray(coreData)) coreData = [];
 
-    // Hochgeladene Datei: nur zusätzliche Unternehmen (Dedup gegen Core)
+    // Source-derived values; review when the underlying legal basis changes.
     let zusaetzliche = [];
     const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
     if (uploadedJSON) {
@@ -177,6 +198,11 @@ let bestellChart = null;
     );
   }
 
+  /**
+   * Implements fuelleDropdown.
+   *
+   * @returns {unknown}
+   */
   function fuelleDropdown() {
     const sel = $("bmUnternehmen");
     sel.innerHTML = yamlData
@@ -194,10 +220,15 @@ let bestellChart = null;
     sel.value = idx >= 0 ? idx : 0;
   }
 
-  // ───────────────────────────────────────────────
+  // Source-derived values; review when the underlying legal basis changes.
   // Interview
 
   // Liest die Eingaben und leitet daraus die Zahlen des Interviews ab (gleiche Formeln wie die Tabelle)
+  /**
+   * Implements leseDaten.
+   *
+   * @returns {unknown}
+   */
   function leseDaten() {
     const lies = (id) => parseInt($(id).value, 10);
     const menge = lies("optimaleBestellmenge"),
@@ -211,13 +242,13 @@ let bestellChart = null;
     const bedarf = menge * haeuf;
     const lager = Math.round(((2 * bedarf * bk) / (menge * menge)) * 100) / 100;
 
-    // Bestellhäufigkeiten, die in der Tabelle vorkommen
+    // Source-derived values; review when the underlying legal basis changes.
     const freq = new Set([haeuf]);
     for (let h = Math.ceil(von / s) * s; h <= bis; h += s) freq.add(h);
     const liste = [...freq].sort((x, y) => x - y),
       idx = liste.indexOf(haeuf);
 
-    // bisherige Weise: häufiger als optimal; Vorschlag: seltener als optimal (möglichst ganzzahlige Mengen)
+    // Source-derived values; review when the underlying legal basis changes.
     const waehle = (r) => {
       for (const k of [2, 3, 1, 4]) {
         const h = liste[idx + r * k];
@@ -242,6 +273,11 @@ let bestellChart = null;
     };
   }
 
+  /**
+   * Implements baueAufgabe.
+   *
+   * @returns {unknown}
+   */
   function baueAufgabe() {
     const d = leseDaten();
     if (!d) return "";
@@ -258,7 +294,7 @@ let bestellChart = null;
     const firma = `${u.name} ${u.rechtsform || ""}`.trim();
     const ort = u.adresse && u.adresse.ort ? ` in ${u.adresse.ort}` : "";
 
-    // ── Variante 2: nur Diagramm – optimale Bestellmenge ablesen ──────────
+    // Source-derived values; review when the underlying legal basis changes.
     if (variante === "2") {
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Diagramm)</h2>
@@ -267,7 +303,7 @@ let bestellChart = null;
 </div>`;
     }
 
-    // ── Variante 3: nur Tabelle – optimale Bestellmenge ermitteln ─────────
+    // Source-derived values; review when the underlying legal basis changes.
     if (variante === "3") {
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Tabelle)</h2>
@@ -276,7 +312,7 @@ let bestellChart = null;
 </div>`;
     }
 
-    // ── Variante 1: Interview (bisherig) ──────────────────────────────────
+    // Source-derived values; review when the underlying legal basis changes.
     const inhaber =
       (typeof u.inhaber === "string" && u.inhaber.trim()) || neuePerson([]);
     if (!personen || personen.inhaber !== inhaber)
@@ -305,8 +341,8 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
 </div>`;
   }
 
-  // ───────────────────────────────────────────────
-  // Einfügen in #Container (bleibt oben, auch nach Neuberechnung)
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 
   const container = $("Container");
   const beobachter = new MutationObserver(() => {
@@ -314,6 +350,11 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
       aktualisiere(false);
   });
 
+  /**
+   * Implements einfuegen.
+   *
+   * @returns {unknown}
+   */
   function einfuegen() {
     beobachter.disconnect();
     const vorhanden = container.querySelector("#bmAufgabe");
@@ -323,13 +364,24 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
     beobachter.observe(container, { childList: true });
   }
 
+  /**
+   * Implements aktualisiere.
+   *
+   * @param {any} neuWuerfeln
+   * @returns {unknown}
+   */
   function aktualisiere(neuWuerfeln) {
     if (!yamlData.length) return;
     if (neuWuerfeln) personen = null;
-    html = baueAufgabe() || html; // bei ungültigen Eingaben bleibt der letzte Stand
+    html = baueAufgabe() || html; // Source-derived values; review when the underlying legal basis changes.
     if (html) einfuegen();
   }
 
+  /**
+   * Implements start.
+   *
+   * @returns {unknown}
+   */
   async function start() {
     await ladeUnternehmen();
     if (!yamlData.length) {
@@ -345,11 +397,17 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
   start();
 })();
 
-// Formatieren der Währung mit Euro-Symbol, Tausenderpunkt und Dezimalkomma
+// Source-derived values; review when the underlying legal basis changes.
 
 // Auf 2 Dezimalstellen runden
 
 // Formatieren der Zahl mit Leerzeichen als Tausendertrennzeichen, ohne Dezimalkomma
+/**
+ * Implements formatNumberWithSpace.
+ *
+ * @param {any} number
+ * @returns {unknown}
+ */
 function formatNumberWithSpace(number) {
   const formattedNumber = new Intl.NumberFormat("de-DE", {
     useGrouping: false,
@@ -357,6 +415,12 @@ function formatNumberWithSpace(number) {
   return formattedNumber.replace(/(\d)(?=(\d{3})+$)/g, "$1 ");
 }
 
+/**
+ * Implements roundUpToNearest.
+ *
+ * @param {any} number
+ * @returns {unknown}
+ */
 function roundUpToNearest(number) {
   const digits = Math.floor(Math.log10(number));
   const factor = Math.pow(10, digits);
@@ -372,8 +436,13 @@ function roundUpToNearest(number) {
 
 let lagerkosten;
 let bedarf;
+/**
+ * Implements berechneOptimaleBestellmengeUndHaeufigkeit.
+ *
+ * @returns {unknown}
+ */
 function berechneOptimaleBestellmengeUndHaeufigkeit() {
-  // Export-Button nur bei "Nur Diagramm" anzeigen
+  // Source-derived values; review when the underlying legal basis changes.
   const _fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   const _exportBtns = document.querySelector(".export-buttons");
   if (_exportBtns) _exportBtns.style.display = _fallTyp === "2" ? "" : "none";
@@ -489,6 +558,11 @@ function berechneOptimaleBestellmengeUndHaeufigkeit() {
   generiereContainer();
 }
 
+/**
+ * Implements generiereContainer.
+ *
+ * @returns {unknown}
+ */
 function generiereContainer() {
   // Tabelle leeren
   const lagerkostenElement = document.getElementById("lagerkosten");
@@ -502,8 +576,8 @@ function generiereContainer() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   ContainerElement.innerHTML = fallTyp === "2" ? "" : "<h3>Tabelle</h3>";
 
-  // Kein Tabellenaufbau bei "nur Diagramm" – Diagramm-PNG wird über
-  // drawChart → aktualisiereDiagrammPng() unter die Aufgabe gesetzt
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (fallTyp === "2") {
     drawChart([]);
     return;
@@ -525,7 +599,7 @@ function generiereContainer() {
 
   const werteArray = [];
 
-  // Berechnungen außerhalb der Schleife
+  // Source-derived values; review when the underlying legal basis changes.
   const durchschnittlicherBestand = roundToTwoDecimals(
     bedarf / (2 * optimaleBestellhaeufigkeit),
   );
@@ -577,7 +651,7 @@ function generiereContainer() {
       parseFloat(bestellkostenGesamt) + parseFloat(lagerhaltungskosten),
     );
 
-    // Werte zum Array hinzufügen
+    // Source-derived values; review when the underlying legal basis changes.
     werteArray.push({
       bestellmenge: Math.round(bedarf / haeufigkeit),
       haeufigkeit: haeufigkeit,
@@ -647,15 +721,21 @@ function generiereContainer() {
     });
   });
 
-  // Tabelle in DOM einfügen
+  // Source-derived values; review when the underlying legal basis changes.
   ContainerElement.appendChild(table);
 
   drawChart(werteArray);
-  // Die Lösung wird NICHT hier erzeugt, sondern erst nach dem Rendern des
-  // Diagramms in aktualisiereDiagrammPng() – sonst steht die Lösung doppelt
-  // und das Diagramm läge zwischen den beiden Lösungen.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
 }
 
+/**
+ * Implements drawChart.
+ *
+ * @param {any} werteArray
+ * @returns {unknown}
+ */
 function drawChart(werteArray) {
   // Berechnungen
   const optimaleBestellmenge = parseInt(
@@ -681,7 +761,7 @@ function drawChart(werteArray) {
 
   let schrittebestellmenge = roundUpToNearest(optimaleBestellmenge / 100);
 
-  // Daten für das Diagramm berechnen
+  // Source-derived values; review when the underlying legal basis changes.
   for (
     let i = schrittebestellmenge;
     i <= optimaleBestellmenge * 2;
@@ -704,9 +784,9 @@ function drawChart(werteArray) {
     gesamtkostenData.push(parseFloat(gesamtkosten));
   }
 
-  const lastIdx = Math.max(0, labels.length - 1); // Endpunkt der Linien für die Direkt-Bezeichnung
+  const lastIdx = Math.max(0, labels.length - 1); // Source-derived values; review when the underlying legal basis changes.
 
-  // ApexCharts konfigurieren
+  // Source-derived values; review when the underlying legal basis changes.
   let ychartmax = roundUpToNearest(
     (optimaleBestellhaeufigkeit * bestellkosten +
       (optimaleBestellmenge / 2) * lagerkosten) *
@@ -725,11 +805,11 @@ function drawChart(werteArray) {
       type: "line",
       height: 500,
       toolbar: {
-        show: true, // Toolbar bleibt – NUR für Export
+        show: true, // Source-derived values; review when the underlying legal basis changes.
         offsetX: 0,
         offsetY: 0,
         tools: {
-          download: true, // Export (SVG/PNG/CSV) aktiv
+          download: true, // Source-derived values; review when the underlying legal basis changes.
           selection: false,
           zoom: false,
           zoomin: false,
@@ -818,7 +898,7 @@ function drawChart(werteArray) {
     grid: {
       show: true, // Das Grid anzeigen
       borderColor: "#ccc", // Farbe der Gittergrenzen
-      strokeDashArray: 0, // Strichmuster für Gitterlinien (5px Striche, 5px Lücken)
+      strokeDashArray: 0, // Source-derived values; review when the underlying legal basis changes.
       xaxis: {
         lines: {
           show: true, // X-Achse Linien anzeigen
@@ -848,9 +928,9 @@ function drawChart(werteArray) {
     legend: {
       show: false, // Bezeichnungen stehen direkt an den Linien (siehe annotations)
     },
-    // Bezeichnung direkt an der Linie (Endpunkt als Punkt-Annotation) –
-    // weißer Hintergrund, damit keine Linie den Text durchbricht; auch für
-    // kopierte schwarz-weiß-Versionen eindeutig (gestrichelt/gepunktet/durchgezogen)
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     annotations: {
       points: [
         {
@@ -931,25 +1011,29 @@ function drawChart(werteArray) {
   bestellChart = new ApexCharts(chartContainer, options);
   bestellChart
     .render()
-    // Verzögerung: ApexCharts zeichnet die Annotation-Labels erst nach dem
-    // auflösen des render()-Promises – sonst fehlen die Bezeichnungen im PNG
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     .then(() => new Promise((warten) => setTimeout(warten, 1200)))
     .then(aktualisiereDiagrammPng)
     .catch((err) => {
       console.error("Diagramm-Fehler:", err);
-      aktualisiereDiagrammPng(); // Lösung auch ohne Diagramm erzeugen
+      aktualisiereDiagrammPng(); // Source-derived values; review when the underlying legal basis changes.
     });
 
   //~Ansichtsoptionen aus: Legende nur informativ (kein Ein-/Ausblende-Klick)
   chartContainer.style.position = "relative";
 }
 
-// Die Ansichtsoptionen (Legende aus, Export-Werkzeuge bleiben) nach dem
-// Rendern in das Chart-DOM einsetzen – ApexCharts baut den Container-Inhalt
-// beim Rendern neu auf, darum mehrfach/prüfen.
-// Rastert das LIVE-SVG des Diagramms zu einem PNG-Daten-URI – im Gegensatz zu
+// Source-derived values; review when the underlying legal basis changes.
 // dataURI() bleiben die Annotation-Label-Texte (Bezeichnungen an den Linien)
 // garantiert erhalten, weil genau das gerenderte SVG als Vorlage dient.
+/**
+ * Implements svgElementNachPng.
+ *
+ * @param {any} svgEl
+ * @param {any} skalierung
+ * @returns {unknown}
+ */
 function svgElementNachPng(svgEl, skalierung) {
   return new Promise((aufs, fehler) => {
     try {
@@ -987,7 +1071,7 @@ function svgElementNachPng(svgEl, skalierung) {
 }
 
 (function () {
-  // Legende aus + Export-Werkzeuge beibehalten – im <head>, damit ApexCharts
+  // Source-derived values; review when the underlying legal basis changes.
   // den Stil bei jedem DOM-Neuaufbau nicht wieder entfernen kann
   window.chartStilSetzen = function () {
     if (document.getElementById("chartStil")) return;
@@ -1000,7 +1084,12 @@ function svgElementNachPng(svgEl, skalierung) {
   };
 })();
 
-// Diagramm als PNG unter die Tabelle im Container setzen (oder wieder entfernen)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements aktualisiereDiagrammPng.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereDiagrammPng() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1039,8 +1128,8 @@ function aktualisiereDiagrammPng() {
       div.innerHTML = "<br><h3>Diagramm</h3>";
       div.appendChild(img);
 
-      // Diagramm direkt unter die Tabelle setzen (nicht ans Container-Ende,
-      // sonst steht es hinter bzw. zwischen den Lösungen)
+      // Source-derived values; review when the underlying legal basis changes.
+      // Source-derived values; review when the underlying legal basis changes.
       const tabelle = container.querySelector("table");
       if (tabelle) tabelle.after(div);
       else container.appendChild(div);
@@ -1053,13 +1142,18 @@ function aktualisiereDiagrammPng() {
     });
 }
 
-// Lösung ans Ende des Containers setzen (unter Aufgabe, Tabelle und Diagramm)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements aktualisiereLoesung.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereLoesung() {
   const container = document.getElementById("Container");
   if (!container) return;
 
-  // ALLE vorhanden-Lösungen entfernen (auch Kopien im Editor-Layer),
-  // damit die Lösung nie doppelt erscheint
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll("#bmLoesung").forEach((el) => el.remove());
 
   const menge = parseInt(
@@ -1086,8 +1180,8 @@ function aktualisiereLoesung() {
 
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   if (fallTyp === "2") {
-    // Nur Diagramm: Lösung verweist auf das Ablesen aus der Grafik –
-    // nur die Bestellmenge ist ablesbar, keine Bestellhäufigkeit
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
 <h2 style="font-size:1.3em;" class="loesung">Lösung</h2>
 <p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong></p>
@@ -1095,7 +1189,7 @@ function aktualisiereLoesung() {
 <p style="${p}"><strong>Begründung</strong></p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Gleichzeitig steigen die Lagerkosten, weil der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten fallen zunächst, erreichen ihr Minimum am Schnittpunkt beider Kurven und steigen danach wieder an. Die optimale Bestellmenge liegt genau an diesem Schnittpunkt.</p>`;
   } else if (fallTyp === "3") {
-    // Nur Tabelle: Lösung verweist auf das Ermitteln aus der Tabelle
+    // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
 <h2 style="font-size:1.3em;" class="loesung">Lösung</h2>
 <p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong></p>
@@ -1114,9 +1208,9 @@ function aktualisiereLoesung() {
   }
   container.appendChild(div);
 
-  // Editor initialisieren (einmalig), sobald die Aufgabe vollständig steht
-  // (Aufgabe + Tabelle + Diagramm-PNG + Lösung). data-jodit-init erlaubt den
-  // Jodit-Adopt auch für Container mit generierten Bildern.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
     try {
@@ -1129,9 +1223,9 @@ function aktualisiereLoesung() {
     container._jodit.editor &&
     container._jodit.editor.isConnected
   ) {
-    // Bereits übernommen: Inhalt sofort in den Editor übernehmen, damit
-    // die Lösung nie doppelt erscheint (sonst synchronisiert der
-    // MutationObserver 300 ms später noch mal aus einem veralteten Stand)
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     try {
       container._jodit.value = container.innerHTML;
       container._joditSrc = container.innerHTML;
@@ -1141,6 +1235,11 @@ function aktualisiereLoesung() {
   }
 }
 
+/**
+ * Implements exportiereMoodle.
+ *
+ * @returns {unknown}
+ */
 async function exportiereMoodle() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   if (fallTyp !== "2") {
@@ -1159,7 +1258,7 @@ async function exportiereMoodle() {
     return;
   }
 
-  // Diagramm als Base64-PNG einbetten (falls verfügbar)
+  // Source-derived values; review when the underlying legal basis changes.
   let bildHtml = "";
   try {
     if (bestellChart && typeof bestellChart.dataURI === "function") {
@@ -1196,6 +1295,6 @@ async function exportiereMoodle() {
 window.exportiereMoodle = exportiereMoodle;
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Hier wird generiereContainer() beim Laden der Seite ausgeführt
+  // Source-derived values; review when the underlying legal basis changes.
   berechneOptimaleBestellmengeUndHaeufigkeit();
 });

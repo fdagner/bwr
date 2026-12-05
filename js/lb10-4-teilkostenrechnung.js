@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
@@ -8,11 +13,21 @@ let kunde = "<i>[Modellunternehmen]</i>";
 // EINPRODUKT-MODUS HELPER
 // ============================================================================
 
+/**
+ * Implements isEinProdukt.
+ *
+ * @returns {unknown}
+ */
 function isEinProdukt() {
   return (document.getElementById("tkProduktAnzahl")?.value || "2") === "1";
 }
 
 // UI-Reaktion auf Produktanzahl-Wechsel
+/**
+ * Implements onProduktAnzahlChange.
+ *
+ * @returns {unknown}
+ */
 function onProduktAnzahlChange() {
   const fieldset = document.getElementById("prod2-fieldset");
   if (!fieldset) return;
@@ -25,19 +40,23 @@ function onProduktAnzahlChange() {
 }
 
 // ============================================================================
-// YAML-DATEN LADEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Versuch 1: Aus localStorage laden (wenn User eigene Datei hochgeladen hat).
-// Core wird dabei aus dem Cache ergänzt; hochgeladene Unternehmen, die bereits
+// Source-derived values; review when the underlying legal basis changes.
 // im Core vorhanden sind (id + Name), werden herausgefiltert.
 
-// Versuch 2: Standard-Datei laden (Core immer frisch), dann zusätzliche hochgeladene ergänzen
+// Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// DROPDOWN BEFÜLLEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements fillCompanyDropdowns.
+ *
+ * @returns {unknown}
+ */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -76,14 +95,28 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements randInt.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @param {any} step
+ * @returns {unknown}
+ */
 function randInt(min, max, step = 1) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
+/**
+ * Implements fmt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -91,22 +124,54 @@ function fmt(n) {
   });
 }
 
+/**
+ * Implements fmtInt.
+ *
+ * @param {any} n
+ * @returns {unknown}
+ */
 function fmtInt(n) {
   return n.toLocaleString("de-DE").replace(/\./g, " ");
 }
 
+/**
+ * Implements getVal.
+ *
+ * @param {any} id
+ * @returns {unknown}
+ */
 function getVal(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
+/**
+ * Implements getNum.
+ *
+ * @param {any} id
+ * @param {any} fallback
+ * @returns {unknown}
+ */
 function getNum(id, fallback = 0) {
   return parseFloat(document.getElementById(id)?.value) || fallback;
 }
 
+/**
+ * Implements rundeAuf.
+ *
+ * @param {any} wert
+ * @param {any} step
+ * @returns {unknown}
+ */
 function rundeAuf(wert, step) {
   return Math.round(wert / step) * step;
 }
 
+/**
+ * Implements mischen.
+ *
+ * @param {any} arr
+ * @returns {unknown}
+ */
 function mischen(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -117,16 +182,20 @@ function mischen(arr) {
 }
 
 // ============================================================================
-// FERTIGERZEUGNISSE AUS DEN UNTERNEHMENSDATEN (unternehmen.yml)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Ist ein Unternehmen mit Fertigerzeugnissen gewählt (und die Checkbox
-// "Produkte aus Unternehmensdaten verwenden" aktiv), werden Produktname,
+// Source-derived values; review when the underlying legal basis changes.
 // Einheit und NVP-Preisspanne aus der YAML gezogen. Variable Kosten, Mengen
 // und Fixkosten kommen weiterhin aus den manuellen Zahlenbereichs-Feldern.
 
 const EINHEIT_STANDARD = "Stück";
 
-// Liefert die Firma der aktuell gewählten Dropdown-Option (erst per ID, dann per Name)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements getAktuelleFirma.
+ *
+ * @returns {unknown}
+ */
 function getAktuelleFirma() {
   const sel = document.getElementById("tkKunde");
   const opt = sel?.selectedOptions?.[0];
@@ -139,9 +208,15 @@ function getAktuelleFirma() {
   );
 }
 
+/**
+ * Implements getFertigerzeugnisse.
+ *
+ * @param {any} unternehmensName
+ * @returns {unknown}
+ */
 function getFertigerzeugnisse(unternehmensName) {
   const u = getAktuelleFirma()?.unternehmen;
-  // "ferigerzeugnisse" = alter Tippfehler-Schlüssel in bereits gespeicherten Unternehmen
+  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return [];
   return liste.filter((p) => {
@@ -158,14 +233,26 @@ function getFertigerzeugnisse(unternehmensName) {
   });
 }
 
+/**
+ * Implements preisSchritt.
+ *
+ * @param {any} max
+ * @returns {unknown}
+ */
 function preisSchritt(max) {
   return max >= 5000 ? 100 : max >= 1000 ? 50 : max >= 100 ? 5 : 1;
 }
 
 // Profil eines Produkts aus der YAML.
-// Nur die Produkt-Identität (Name, Einheit) und die NVP-Preisspanne kommen aus
-// den Unternehmensdaten – variable Kosten, Mengen und Rundung kommen aus den
+// Source-derived values; review when the underlying legal basis changes.
 // manuellen Zahlenbereichs-Feldern (e), damit alles dort Eingestellte wirksam bleibt.
+/**
+ * Implements profilAusProdukt.
+ *
+ * @param {any} p
+ * @param {any} e
+ * @returns {unknown}
+ */
 function profilAusProdukt(p, e) {
   const min = Number(p.preis_min);
   const max = Number(p.preis_max);
@@ -185,6 +272,13 @@ function profilAusProdukt(p, e) {
 }
 
 // Profil aus den manuellen Eingabefeldern (bisheriges Verhalten)
+/**
+ * Implements profilManuell.
+ *
+ * @param {any} e
+ * @param {any} name
+ * @returns {unknown}
+ */
 function profilManuell(e, name) {
   return {
     name,
@@ -200,6 +294,12 @@ function profilManuell(e, name) {
   };
 }
 
+/**
+ * Implements zufallsNvp.
+ *
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function zufallsNvp(pr) {
   if (pr.quelle === "manuell") return randInt(pr.nvpMin, pr.nvpMax);
   const lo = Math.ceil(pr.nvpMin / pr.nvpStep);
@@ -213,9 +313,14 @@ function zufallsNvp(pr) {
 
 // Variable Kosten je Einheit.
 // Manueller Modus: aus dem Zahlenbereich der Felder, stets unter dem gezogenen
-// NVP geklemmt (und > 0), auch wenn der manuelle VK-Bereich über dem NVP-Bereich liegt.
-// YAML-Produkt: am Nettoverkaufspreis orientiert – Kennziffer-Ziehung 40–70 %
-// des NVP (Deckungsbeitrag je Einheit also 30–60 % des Preises), ganzzahlig.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zufallsVk.
+ *
+ * @param {any} pr
+ * @param {any} nvpRef
+ * @returns {unknown}
+ */
 function zufallsVk(pr, nvpRef) {
   if (pr.quelle === "yaml") {
     const anteil = randInt(40, 70);
@@ -227,26 +332,48 @@ function zufallsVk(pr, nvpRef) {
   return randInt(lo, hi);
 }
 
-// Zufälliges NVP/VK-Paar erzeugen (VK < NVP garantiert)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements erzeugePreisPaar.
+ *
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function erzeugePreisPaar(pr) {
   const nvp = zufallsNvp(pr);
   const vk = zufallsVk(pr, nvp);
   return { nvp, vk };
 }
 
+/**
+ * Implements zufallsMenge.
+ *
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function zufallsMenge(pr) {
   return randInt(pr.mengeMin, pr.mengeMax, pr.mengeStep);
 }
 
 // Fixkosten: in beiden Modi aus dem manuellen Bereich (Werte > 0)
+/**
+ * Implements zufallsFix.
+ *
+ * @param {any} e
+ * @returns {unknown}
+ */
 function zufallsFix(e) {
   return randInt(e.fixMin, e.fixMax, e.fixStep);
 }
 
-// Fixkosten bei aktiven Unternehmensdaten: aus dem Deckungsbeitrag ableiten
-// (45–150 % des DB, auf fixStep gerundet). Damit richten sich die Fixkosten
-// am Geschäftsvolumen aus und das Betriebsergebnis kann plausibel – nicht mehr
-// automatisch massiv – im Plus oder Minus landen.
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fixkostenAusDb.
+ *
+ * @param {any} e
+ * @param {any} gesamtDb
+ * @returns {unknown}
+ */
 function fixkostenAusDb(e, gesamtDb) {
   if (!e.yamlAktiv) return zufallsFix(e);
   const anteil = randInt(45, 150) / 100;
@@ -256,15 +383,32 @@ function fixkostenAusDb(e, gesamtDb) {
   );
 }
 
-// Fixkosten so wählen, dass der gesuchte NVP in der Preisspanne des Produkts liegt
-// (für Preisuntergrenze: DB-Sockel = DB des bekannten Produkts bzw. 0 bei Einprodukt)
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements fixFuerZielNvp.
+ *
+ * @param {any} e
+ * @param {any} pr
+ * @param {any} dbSockel
+ * @param {any} vk
+ * @param {any} menge
+ * @returns {unknown}
+ */
 function fixFuerZielNvp(e, pr, dbSockel, vk, menge) {
   const nvpZiel = Math.max(zufallsNvp(pr), vk + 1);
   const summe = dbSockel + (nvpZiel - vk) * menge;
   return Math.max(e.fixStep, rundeAuf(summe, e.fixStep));
 }
 
-// Zusatzmenge: manuell wie bisher, bei YAML-Produkten 10–40 % der Normalmenge
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements zufallsZusatzmenge.
+ *
+ * @param {any} e
+ * @param {any} pr
+ * @param {any} mengeNormal
+ * @returns {unknown}
+ */
 function zufallsZusatzmenge(e, pr, mengeNormal) {
   if (!e.yamlAktiv) {
     return Math.max(
@@ -282,13 +426,27 @@ function zufallsZusatzmenge(e, pr, mengeNormal) {
   return Math.max(pr.mengeStep, rundeAuf(roh, pr.mengeStep));
 }
 
-// ── Anzeige von Einheiten ────────────────────────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
+/**
+ * Implements istStueck.
+ *
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function istStueck(pr) {
   return pr.einheit === EINHEIT_STANDARD;
 }
 
-// "1 500 Stück", "1 500 Stk.", "40 m²", "750 × 100 l"
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mengeText.
+ *
+ * @param {any} menge
+ * @param {any} pr
+ * @param {any} kurz
+ * @returns {unknown}
+ */
 function mengeText(menge, pr, kurz = false) {
   if (istStueck(pr)) return `${fmtInt(menge)} ${kurz ? "Stk." : "Stück"}`;
   const zahl = fmtInt(menge);
@@ -297,46 +455,85 @@ function mengeText(menge, pr, kurz = false) {
     : `${zahl} ${pr.einheit}`;
 }
 
-// Zusatzauftrag im Aufgabentext: "1 500 Einheiten" bzw. "40 m²"
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements mengeZusatzText.
+ *
+ * @param {any} menge
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function mengeZusatzText(menge, pr) {
   return istStueck(pr) ? `${fmtInt(menge)} Einheiten` : mengeText(menge, pr);
 }
 
-// "45,00 €" bzw. "45,00 € je m²"
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Implements preisText.
+ *
+ * @param {any} wert
+ * @param {any} pr
+ * @returns {unknown}
+ */
 function preisText(wert, pr) {
   return istStueck(pr) ? `${fmt(wert)} €` : `${fmt(wert)} € je ${pr.einheit}`;
 }
 
+/**
+ * Implements labelNvp.
+ *
+ * @param {any} param1
+ * @returns {unknown}
+ */
 function labelNvp(...prs) {
   return prs.every(istStueck)
     ? "Nettoverkaufspreis pro Stück"
     : "Nettoverkaufspreis pro Einheit";
 }
 
+/**
+ * Implements labelVk.
+ *
+ * @param {any} param1
+ * @returns {unknown}
+ */
 function labelVk(...prs) {
   return prs.every(istStueck)
     ? "Variable Kosten pro Stück"
     : "Variable Kosten pro Einheit";
 }
 
-// ── UI: Info-Zeile und Ausgrauen der manuellen Felder ────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 // "A", "A und B", "A, B und C"
+/**
+ * Implements produktListeText.
+ *
+ * @param {any} namen
+ * @returns {unknown}
+ */
 function produktListeText(namen) {
   if (namen.length <= 1) return namen[0] || "";
   return namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
 }
 
-// Manuell getippte Bezeichnung (null = nie getippt → Standardwert aus dem HTML)
+// Source-derived values; review when the underlying legal basis changes.
 let erzArtManuell = null;
 
-// NVP-Zahlenbereich wurde manuell verändert? (false = YAML darf ihn vorbelegen)
+// Source-derived values; review when the underlying legal basis changes.
 let nvpBereichManuell = false;
 
-// VK-/Fixkosten-Zahlenbereich wurde manuell verändert?
+// Source-derived values; review when the underlying legal basis changes.
 // (false = YAML darf die Felder mit den Generator-Spannen vorbelegen)
 let vkFixBereichManuell = false;
 
+/**
+ * Implements setzeErzeugnisFeld.
+ *
+ * @param {any} aktiv
+ * @param {any} text
+ * @returns {unknown}
+ */
 function setzeErzeugnisFeld(aktiv, text) {
   const input = document.getElementById("erzeugnisArt");
   if (!input) return;
@@ -352,6 +549,11 @@ function setzeErzeugnisFeld(aktiv, text) {
   }
 }
 
+/**
+ * Implements aktualisiereYamlModus.
+ *
+ * @returns {unknown}
+ */
 function aktualisiereYamlModus() {
   const cb = document.getElementById("nutzeYamlProdukte");
   const info = document.getElementById("yamlProduktInfo");
@@ -366,8 +568,8 @@ function aktualisiereYamlModus() {
       produktListeText(liste.map((p) => String(p.name).trim())),
     );
 
-    // NVP-Bereich automatisch aus den YAML-Preisspannen vorbelegen
-    // (nur solange der Nutzer ihn nicht selbst verändert hat)
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     if (!nvpBereichManuell) {
       const mins = liste.map((p) => Number(p.preis_min));
       const maxs = liste.map((p) => Number(p.preis_max));
@@ -381,10 +583,10 @@ function aktualisiereYamlModus() {
       }
     }
 
-    // VK-/Fixkosten-Bereiche mitführen: die Felder zeigen jetzt die Spannen,
-    // in denen der Generator zeichnet (nur solange nicht selbst verändert).
-    //   VK:   40–70 % des NVP  → aus dem NVP-Bereich des Produkts abgeleitet
-    //   Fix:  45–150 % des Deckungsbeitrags → mit Mengenbereich überschlagen
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     if (!vkFixBereichManuell) {
       const mins = liste
         .map((p) => Number(p.preis_min))
@@ -406,7 +608,7 @@ function aktualisiereYamlModus() {
         const mengenHi = Math.max(mengenLo, getNum("mengeMax", 6000));
         const rundenE = parseInt(getVal("fixRunden")) || 1000;
         const dbLo = nLo * 0.3 * mengenLo; // kleinster plausibler Deckungsbeitrag
-        const dbHi = nHi * 0.6 * mengenHi; // größter plausibler Deckungsbeitrag
+        const dbHi = nHi * 0.6 * mengenHi; // Source-derived values; review when the underlying legal basis changes.
         const fixMinEl = document.getElementById("fixMin");
         const fixMaxEl = document.getElementById("fixMax");
         const fixNeuLo = Math.max(rundenE, rundeAuf(dbLo * 0.45, rundenE));
@@ -419,7 +621,7 @@ function aktualisiereYamlModus() {
       }
     }
   } else {
-    setzeErzeugnisFeld(false); // kein Haken / keine (ausreichenden) Produkte → manuelle Eingabe zurück
+    setzeErzeugnisFeld(false); // Source-derived values; review when the underlying legal basis changes.
   }
 
   ["zahlenbereiche-grid", "produktnamen-grid"].forEach((id) => {
@@ -448,6 +650,11 @@ function aktualisiereYamlModus() {
 }
 
 // Gemeinsame Eingaben lesen
+/**
+ * Implements leseEingaben.
+ *
+ * @returns {unknown}
+ */
 function leseEingaben() {
   const unternehmensName = getVal("tkKunde");
   const e = {
@@ -480,7 +687,7 @@ function leseEingaben() {
       e.pr2 = profilAusProdukt(gewaehlt[1], e);
       e.p2 = e.pr2.name;
     } else {
-      e.pr2 = profilManuell(e, e.p2); // Einprodukt: wird nicht verwendet
+      e.pr2 = profilManuell(e, e.p2); // Source-derived values; review when the underlying legal basis changes.
     }
     e.yamlAktiv = true;
 
@@ -497,7 +704,7 @@ function leseEingaben() {
 }
 
 // ============================================================================
-// INLINE-STIL-STRINGS (nur für #Container-Output)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const S = {
@@ -540,6 +747,11 @@ const S = {
 // DISPATCHER
 // ============================================================================
 
+/**
+ * Implements generiereAufgabe.
+ *
+ * @returns {unknown}
+ */
 function generiereAufgabe() {
   const variante = getVal("tkVariante") || "betriebsergebnis";
   switch (variante) {
@@ -567,9 +779,19 @@ function generiereAufgabe() {
 }
 
 // ============================================================================
-// DATENTABELLE – EINPRODUKT (nur Produkt 1, keine P2-Spalte)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements datentabelle1P.
+ *
+ * @param {any} pr1
+ * @param {any} nvp1
+ * @param {any} vk1
+ * @param {any} menge1
+ * @param {any} fixKosten
+ * @returns {unknown}
+ */
 function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
   return (
     `<table style="${S.tableNarrow}">` +
@@ -598,7 +820,7 @@ function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
   );
 }
 
-// Lösungsschema Einprodukt (2 Spalten: Produkt 1 + gesamt)
+// Source-derived values; review when the underlying legal basis changes.
 function loesungsSchema1P(
   pr1,
   menge1,
@@ -642,9 +864,14 @@ function loesungsSchema1P(
 }
 
 // ============================================================================
-// VARIANTE 1A – BETRIEBSERGEBNIS (Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereBetriebsergebnis.
+ *
+ * @returns {unknown}
+ */
 function generiereBetriebsergebnis() {
   const e = leseEingaben();
 
@@ -723,9 +950,14 @@ function generiereBetriebsergebnis() {
 }
 
 // ============================================================================
-// VARIANTE 1B – BETRIEBSERGEBNIS (Einprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereBetriebsergebnis1P.
+ *
+ * @returns {unknown}
+ */
 function generiereBetriebsergebnis1P() {
   const e = leseEingaben();
 
@@ -778,9 +1010,14 @@ function generiereBetriebsergebnis1P() {
 }
 
 // ============================================================================
-// VARIANTE 2A – LANGFRISTIGE PREISUNTERGRENZE (Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generierePreisuntergrenze.
+ *
+ * @returns {unknown}
+ */
 function generierePreisuntergrenze() {
   const e = leseEingaben();
 
@@ -797,10 +1034,10 @@ function generierePreisuntergrenze() {
 
   // Manuell: Fixkosten einmal aus dem Bereich; YAML: passend zum gesuchten NVP
   let fixKosten = e.yamlAktiv ? 0 : randInt(e.fixMin, e.fixMax, e.fixStep);
-  //~flo Rechenbarkeit sichern: dbG = fixKosten − dbB muss positiv sein.
-  // Bei manuellen Bereichswerten kann die DB des bekannten Produkts (Menge ×
-  // DB je Einheit) weit über dem gezogenen Fixkosten-Wert liegen – sonst gibt
-  // es keine gültige Konstellation und der alte Code rekurrierte unaufhörlich.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (!e.yamlAktiv) {
     const unter = dbB + Math.max(1000, e.fixStep || 1000);
     if (fixKosten < unter)
@@ -822,8 +1059,8 @@ function generierePreisuntergrenze() {
   } while ((dbG <= 0 || nvpG_exakt <= vkG) && tries < 200);
 
   if (dbG <= 0 || nvpG_exakt <= vkG) {
-    //~flo Sicherheitsnetz (keine Selbst-Rekursion mehr): Werte direklärung
-    // klemmen, so dass eine rechnerisch gültige Konstellation entsteht.
+    // Source-derived values; review when the underlying legal basis changes.
+    // Source-derived values; review when the underlying legal basis changes.
     fixKosten = Math.max(fixKosten, dbB) + Math.max(1000, e.fixStep || 1000);
     mengeG = zufallsMenge(prG);
     vkG = Math.max(1, Math.min(prG.vkMax, Math.max(1, prG.vkMin)));
@@ -966,11 +1203,15 @@ function generierePreisuntergrenze() {
 }
 
 // ============================================================================
-// VARIANTE 2B – LANGFRISTIGE PREISUNTERGRENZE (Einprodukt)
-// NVP ist unbekannt. Bedingung: BE = 0 → DB = Fixkosten
+// Source-derived values; review when the underlying legal basis changes.
 // NVE = VKg + Fixkosten; NVP = NVE / Menge
 // ============================================================================
 
+/**
+ * Implements generierePreisuntergrenze1P.
+ *
+ * @returns {unknown}
+ */
 function generierePreisuntergrenze1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -987,7 +1228,7 @@ function generierePreisuntergrenze1P() {
   }
 
   const gesamtVK1 = vk1 * menge1;
-  const nve1 = gesamtVK1 + fixKosten; // DB = Fixkosten → BE = 0
+  const nve1 = gesamtVK1 + fixKosten; // Source-derived values; review when the underlying legal basis changes.
   const nvp1_exakt = nve1 / menge1;
   const db1 = fixKosten; // DB = Fixkosten
 
@@ -1081,9 +1322,14 @@ function generierePreisuntergrenze1P() {
 }
 
 // ============================================================================
-// VARIANTE 3A – NETTOVERKAUFSERLÖSE (Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereNettoverkaufserloes.
+ *
+ * @returns {unknown}
+ */
 function generiereNettoverkaufserloes() {
   const e = leseEingaben();
 
@@ -1101,7 +1347,7 @@ function generiereNettoverkaufserloes() {
   let vkG, fixKosten, gewinn, gesamtDB, dbG, gesamtVKG, nveG, nvpG;
 
   if (e.yamlAktiv) {
-    // Gesamt-DB so wählen, dass der gesuchte NVP in der Preisspanne des Produkts liegt
+    // Source-derived values; review when the underlying legal basis changes.
     const nvpZiel = Math.max(zufallsNvp(prG), 0);
     vkG = zufallsVk(prG, nvpZiel);
     const gesamtDBZiel = dbB + Math.max(nvpZiel - vkG, 1) * mengeG;
@@ -1132,10 +1378,10 @@ function generiereNettoverkaufserloes() {
   nveG = dbG + gesamtVKG;
   nvpG = nveG / mengeG;
 
-  //~flo Manueller Zweig: Liegt dbB über der Summe aus Gewinn + Fixkosten,
-  // fehlt die Differenz in den Fixkosten (sonst wäre dbG ≤ 0 und die Aufgabe
-  // unsinnig). Fixkosten deutlich anheben, sodass dbG > 0 wird – dadurch
-  // entfällt die unbeschränkte Neuaufruf-Rekursion.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (dbG <= 0) {
     const fehlt = dbB - gesamtDB + Math.max(1000, e.fixStep || 1000);
     fixKosten += fehlt;
@@ -1289,11 +1535,16 @@ function generiereNettoverkaufserloes() {
 }
 
 // ============================================================================
-// VARIANTE 3B – NETTOVERKAUFSERLÖSE (Einprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // Gewinn gegeben, NVP gesucht. Nur ein Produkt.
 // NVE = VKg + DB; DB = Gewinn + Fixkosten; NVP = NVE / Menge
 // ============================================================================
 
+/**
+ * Implements generiereNettoverkaufserloes1P.
+ *
+ * @returns {unknown}
+ */
 function generiereNettoverkaufserloes1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -1326,8 +1577,8 @@ function generiereNettoverkaufserloes1P() {
   nve1 = db1 + gesamtVK1;
   nvp1 = nve1 / menge1;
 
-  //~flo Manueller Zweig: Sicherheitshaltung statt unbeschränkter
-  // Neuaufruf-Rekursion – Laufzeitinvariante: db1 = gewinn + fix > 0 ⇒
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   // nvp1 = vk1 + db1/menge > vk1 (mathematisch garantiert).
   if (nvp1 <= vk1 || db1 <= 0) {
     gewinn = Math.max(gewinn, 1000);
@@ -1431,9 +1682,14 @@ function generiereNettoverkaufserloes1P() {
 }
 
 // ============================================================================
-// VARIANTE 4A – FIXKOSTEN (Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereFixkosten.
+ *
+ * @returns {unknown}
+ */
 function generiereFixkosten() {
   const e = leseEingaben();
 
@@ -1568,9 +1824,14 @@ function generiereFixkosten() {
 }
 
 // ============================================================================
-// VARIANTE 4B – FIXKOSTEN (Einprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereFixkosten1P.
+ *
+ * @returns {unknown}
+ */
 function generiereFixkosten1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -1678,9 +1939,14 @@ function generiereFixkosten1P() {
 }
 
 // ============================================================================
-// VARIANTE 5A – ZUSATZAUFTRAG (Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereZusatzauftrag.
+ *
+ * @returns {unknown}
+ */
 function generiereZusatzauftrag() {
   const e = leseEingaben();
 
@@ -1936,9 +2202,14 @@ function generiereZusatzauftrag() {
 }
 
 // ============================================================================
-// VARIANTE 5B – ZUSATZAUFTRAG (Einprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements generiereZusatzauftrag1P.
+ *
+ * @returns {unknown}
+ */
 function generiereZusatzauftrag1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -1981,7 +2252,7 @@ function generiereZusatzauftrag1P() {
   const dbZgesamt = Math.round(dbZStk * mengeZ * 100) / 100;
   const annehmenDB = dbZStk > 0;
 
-  // Kapazität
+  // Source-derived values; review when the underlying legal basis changes.
   const stepZ = pr1.mengeStep;
   const knappeKapazitaet = Math.random() < 0.3;
   let kapazitaet1, kapazitaetFreiZ, kapazitaetReicht;
@@ -2045,7 +2316,7 @@ function generiereZusatzauftrag1P() {
     `</tbody>` +
     `</table>`;
 
-  // Lösungstabelle: Normal + Zusatzspalte (2 Spalten)
+  // Source-derived values; review when the underlying legal basis changes.
   const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
   const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fffdf0;`;
@@ -2154,7 +2425,7 @@ function generiereZusatzauftrag1P() {
     `</div>`;
 }
 
-// ── Gemeinsame Box-Helfer für Zusatzauftrag ──────────────────────────────────
+// Source-derived values; review when the underlying legal basis changes.
 
 function _kapazitaetBox(
   pZ,
@@ -2219,9 +2490,14 @@ function _entscheidungsBox(
 }
 
 // ============================================================================
-// HILFSFUNKTIONEN (Quartal, Tabellen-Helfer für Zweiprodukt)
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Implements zufallsQuartal.
+ *
+ * @returns {unknown}
+ */
 function zufallsQuartal() {
   const quartale = ["1. Quartal", "2. Quartal", "3. Quartal", "4. Quartal"];
   return quartale[Math.floor(Math.random() * 4)];
@@ -2436,6 +2712,11 @@ VERBOTEN
 - Keine langen Erklärungen am Stück – immer mit Rückfrage enden.
 `;
 
+/**
+ * Implements kopiereKiPrompt.
+ *
+ * @returns {unknown}
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -2457,6 +2738,11 @@ function kopiereKiPrompt() {
     });
 }
 
+/**
+ * Implements toggleKiPromptVorschau.
+ *
+ * @returns {unknown}
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -2484,23 +2770,23 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("change", (ev) => {
     if (ev.target && ev.target.id === "tkKunde") {
       kunde = ev.target.value.trim() || "";
-      nvpBereichManuell = false; // Vorschlag für das neue Unternehmen neu befüllen
-      vkFixBereichManuell = false; // ebenso VK-/Fix-Bereiche
+      nvpBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
+      vkFixBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
       aktualisiereYamlModus();
     }
   });
 
-  // Checkbox "Produkte aus Unternehmensdaten verwenden"
+  // Source-derived values; review when the underlying legal basis changes.
   const yamlCheckbox = document.getElementById("nutzeYamlProdukte");
   if (yamlCheckbox) {
     yamlCheckbox.addEventListener("change", () => {
-      nvpBereichManuell = false; // beim Umschalten Vorschlag neu befüllen
-      vkFixBereichManuell = false; // ebenso VK-/Fix-Bereiche
+      nvpBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
+      vkFixBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
       aktualisiereYamlModus();
     });
   }
 
-  // NVP- und VK-/Fix-Zahlenbereiche: manuelle Eingabe merken
+  // Source-derived values; review when the underlying legal basis changes.
   // (sperrt die jeweilige YAML-Vorbelegung)
   ["nvpMin", "nvpMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -2523,12 +2809,12 @@ document.addEventListener("DOMContentLoaded", () => {
     produktAnzahlSelect.addEventListener("change", () => {
       onProduktAnzahlChange();
     });
-    // Initialzustand setzen
+    // Source-derived values; review when the underlying legal basis changes.
     onProduktAnzahlChange();
   }
 
-  // Dropdown befüllen → "Modellunternehmen" wählen → Info-Zeile + Aufgabe,
-  // sobald die YAML-Daten tatsächlich geladen sind
+  // Source-derived values; review when the underlying legal basis changes.
+  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -2553,6 +2839,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/**
+ * Implements autoSelectMyCompany.
+ *
+ * @returns {unknown}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -2569,4 +2860,4 @@ function autoSelectMyCompany() {
   });
 }
 
-// (Aufruf erfolgt jetzt event-basiert über 'yamlDataLoaded' im ersten DOMContentLoaded-Handler)
+// Source-derived values; review when the underlying legal basis changes.

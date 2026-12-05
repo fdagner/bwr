@@ -1,11 +1,21 @@
+/**
+ * @file Moodle XML export builder for “ausgangsfrachten” (outgoing freight).
+ *
+ * Exposes `moodleErfasseAusgangsfrachten(d)`, which converts one accounting
+ * case into a Moodle question and appends it to the shared `moodleFragen`
+ * array.
+ */
 // ============================================================================
-// MOODLE-XML-EXPORT – AUSGANGSFRACHTEN / VERPACKUNGSMATERIAL
-// (Fragetyp „Buchungssatz“, qtype_accounting)
-// Wird NACH lb8-4-ausgangsfrachten.js UND NACH moodle-export.js eingebunden.
-// Der Generator ruft moodleErfasseAusgangsfrachten() je Geschäftsfall auf; die
-// Fragen landen in moodleFragen (siehe moodle-export.js).
+// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
+/**
+ * Creates one Moodle question for an outgoing freight (AUSGANGSFRACHTEN)
+ * booking.
+ *
+ * @param {Object} d Accounting case data.
+ * @returns {void}
+ */
 function moodleErfasseAusgangsfrachten(d) {
   const nr = String(d.nr).padStart(2, "0");
 

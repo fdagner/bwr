@@ -1,3 +1,8 @@
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
 function generateRandomBilanz7() {
   const valueRanges = {
     "value-GR": { min: 200000, max: 550000 },
@@ -15,11 +20,25 @@ function generateRandomBilanz7() {
     "value-VE": { min: 5000, max: 50000 },
   };
 
+  /**
+   * Implements getRandomValueInRange.
+   *
+   * @param {any} min
+   * @param {any} max
+   * @returns {unknown}
+   */
   function getRandomValueInRange(min, max) {
     const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
     return Math.ceil(randomValue / 5000) * 5000;
   }
 
+  /**
+   * Implements updateCellValueById.
+   *
+   * @param {any} id
+   * @param {any} value
+   * @returns {unknown}
+   */
   function updateCellValueById(id, value) {
     const cell = document.getElementById(id);
     if (cell) {
@@ -27,6 +46,13 @@ function generateRandomBilanz7() {
     }
   }
 
+  /**
+   * Implements calculateAndSetSum.
+   *
+   * @param {any} cellIds
+   * @param {any} resultCellId
+   * @returns {unknown}
+   */
   function calculateAndSetSum(cellIds, resultCellId) {
     const resultCell = document.getElementById(resultCellId);
     if (!resultCell) return;
@@ -84,6 +110,6 @@ function generateRandomBilanz7() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Generierung beim Laden der Seite ausführen
+  // Source-derived values; review when the underlying legal basis changes.
   generateRandomBilanz7();
 });

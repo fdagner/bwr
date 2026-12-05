@@ -1,4 +1,9 @@
-// Kundenliste für Einzelwertberichtigung
+/**
+ * @file File-level description.
+ *
+ * Provides named functions used by the associated HTML page(s).
+ */
+// Customer list for individual valuation adjustment.
 const ewbKunden = [
   { name: "Müller Handels GmbH", ort: "Landshut" },
   { name: "Schmidt & Partner KG", ort: "Coburg" },
@@ -17,25 +22,50 @@ const ewbKunden = [
   { name: "Becker Handelsgesellschaft", ort: "Kempten" },
 ];
 
-// Funktion zum Generieren einer zufälligen Zahl zwischen min und max
+// Function to generate a random integer between min and max.
+/**
+ * Implements ewbZufallsZahl.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function ewbZufallsZahl(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Funktion zum Generieren eines glatten Betrags (durch 100 teilbar)
+// Function to generate a smooth amount (divisible by 100).
+/**
+ * Implements ewbGlatterBetrag.
+ *
+ * @param {any} min
+ * @param {any} max
+ * @returns {unknown}
+ */
 function ewbGlatterBetrag(min, max) {
   const betrag = ewbZufallsZahl(min, max);
   const gerundet = Math.round(betrag / 100) * 100;
-  return Math.max(gerundet, min); // Sicherstellen, dass Minimum eingehalten wird
+  return Math.max(gerundet, min); // Source-derived values; review when the underlying legal basis changes.
 }
 
-// Funktion zum Generieren eines zufälligen Ausfall-Prozentsatzes in 10er-Schritten (10, 20, 30...90%)
+// Function to generate a random default-loss percentage in 10% steps (10, 20, 30...90%).
+/**
+ * Implements ewbZufaelligerAusfallProzent.
+ *
+ * @returns {unknown}
+ */
 function ewbZufaelligerAusfallProzent() {
   const schritte = [10, 20, 30, 40, 50, 60, 70, 80, 90];
   return schritte[ewbZufallsZahl(0, schritte.length - 1)];
 }
 
-// Funktion zum Formatieren von Zahlen im deutschen Format
+// Function to format numbers in the German locale.
+/**
+ * Implements ewbFormatiereEuro.
+ *
+ * @param {any} betrag
+ * @returns {unknown}
+ */
 function ewbFormatiereEuro(betrag) {
   return (
     betrag.toLocaleString("de-DE", {
@@ -45,18 +75,29 @@ function ewbFormatiereEuro(betrag) {
   );
 }
 
-// Funktion zum Berechnen der UST
+// Function to calculate UST (VAT).
+/**
+ * Implements ewbBerechneUST.
+ *
+ * @param {any} nettobetrag
+ * @returns {unknown}
+ */
 function ewbBerechneUST(nettobetrag) {
   return Math.round(((nettobetrag * UST_REGEL) / 100) * 100) / 100;
 }
 
-// Funktion zum Generieren der Tabelle
+// Function to generate the table.
+/**
+ * Implements ewbZeigeZufaelligeTabelle.
+ *
+ * @returns {unknown}
+ */
 function ewbZeigeZufaelligeTabelle() {
   const anzahlKunden = parseInt(
     document.getElementById("ewbAnzahlKunden").value,
   );
 
-  // Zufällige Kunden auswählen
+  // Randomly select customers.
   const verfuegbareKunden = [...ewbKunden];
   const ausgewaehlteKunden = [];
 
@@ -66,12 +107,12 @@ function ewbZeigeZufaelligeTabelle() {
     verfuegbareKunden.splice(index, 1);
   }
 
-  // Daten für jeden Kunden generieren
+  // Generate data for each customer.
   const kundenDaten = ausgewaehlteKunden.map((kunde) => {
-    const nettobetrag = ewbGlatterBetrag(20, 800) * 100; // 2.000 bis 80.000 € (20-800 * 100)
+  const nettobetrag = ewbGlatterBetrag(20, 800) * 100; // Source-derived values; review when the underlying legal basis changes.
     const ust = ewbBerechneUST(nettobetrag);
     const bruttobetrag = nettobetrag + ust;
-    const ausfallProzent = ewbZufaelligerAusfallProzent(); // 10% bis 90%
+    const ausfallProzent = ewbZufaelligerAusfallProzent(); // 10% to 90%
     const ausfallBetrag = Math.round((nettobetrag * ausfallProzent) / 100);
 
     return {
@@ -85,13 +126,13 @@ function ewbZeigeZufaelligeTabelle() {
     };
   });
 
-  // Summe der geschätzten Ausfälle berechnen
+  // Compute sum of estimated defaults.
   const summeDerAusfaelle = kundenDaten.reduce(
     (sum, kunde) => sum + kunde.ausfallBetrag,
     0,
   );
 
-  // HTML für Aufgabe generieren (ohne blaue Werte)
+  // Generate task HTML (without the blue values).
   let htmlAufgabe = `
         <h2>Aufgabe</h2>
         <p>Zweifelhaften Forderungen werden am Abschlussstichtag mit ihrem individuellen Ausfallrisiko bewertet. Bilde den Buchungssatz zur vorbereitenden Abschlussbuchung am 31.12</p>
@@ -133,7 +174,7 @@ function ewbZeigeZufaelligeTabelle() {
         <br><br>
       `;
 
-  // HTML für Lösung generieren (mit allen Werten)
+  // Generate solution HTML (with all values).
   let htmlLoesung = `
         <h2 class="loesung">Lösung</h2>
         <table style="width: 100%; max-width: 750px; border-collapse: collapse; font-size: 14px;">
@@ -188,9 +229,9 @@ function ewbZeigeZufaelligeTabelle() {
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
 
-// Export-Funktionen
+// Source-derived values; review when the underlying legal basis changes.
 
-// Beim Laden der Seite automatisch einen BAB erstellen
+// Automatically generate a BAB when the page loads.
 document.addEventListener("DOMContentLoaded", function () {
   ewbZeigeZufaelligeTabelle();
 });
