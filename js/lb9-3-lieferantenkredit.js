@@ -875,7 +875,7 @@ function zeigeLieferantenkreditAufgabe() {
     <li style="${LK_STYLES.aufgabeLi}">Bilde den Buchungssatz für die Eingangsrechnung.</li>
     <li style="${LK_STYLES.aufgabeLi}">Bilde den Buchungssatz für die Zahlung unter Ausnutzung des Skontos.</li>
     <li style="${LK_STYLES.aufgabeLi}">${escapeHtml(kundeName)} hat derzeit nicht genügend flüssige Mittel. Um Skonto auszunutzen, müsste ein Kontokorrentkredit zu ${lkFmtProzent(info.zins)} p.&nbsp;a. aufgenommen werden. Berechne die Kreditkosten.</li>
-    <li style="${LK_STYLES.aufgabeLi}">Entscheide rechnerisch, ob ${escapeHtml(kundeName)} das Skonto nutzen sollte.</li>
+    <li style="${LK_STYLES.aufgabeLi}">Entscheide rechnerisch, ob ${escapeHtml(kundeName)} den Skonto nutzen sollte.</li>
     <li style="${LK_STYLES.aufgabeLi}">Berechne den effektiven Jahreszins des Lieferantenkredits.</li>
   </ol>
 </div>`;
