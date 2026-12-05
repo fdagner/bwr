@@ -1,5 +1,6 @@
 ## 2026-12-05 | Dezember 2026
 
+- [neu] **Unternehmensüberblick auf der Startseite** - Beim Auswählen eines Unternehmens wird ein formatierter Überblick mit Logo, Unternehmensdaten, Fertigerzeugnissen und Werkstoffen angezeigt. Export als HTML-Datei, formatiert für Office/Word oder als Quelltext. [Startseite](index.html)
 - [neu] **Aufgabe Lieferantenkredit LB 9.3** - [Lieferantenkredit und Skonto](lb9-3-lieferantenkredit.html) mit Zeitstrahl, Kontokorrentzinsen, effektivem Jahreszins, Buchungssätzen sowie Eingangsrechnung und Kontoauszug als Beleg.
 
 ## 2026-11-28 | November 2026

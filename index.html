@@ -272,6 +272,42 @@
             Wählen Sie ein Unternehmen aus, um Details zu sehen.
           </div>
           <div
+            id="companyOverviewExport"
+            class="export-buttons"
+            style="display: none"
+          >
+            <button
+              class="card-btn"
+              type="button"
+              data-on-click='[{"fn":"downloadCompanyOverview","args":[]}]'
+              data-tooltip="Als HTML-Datei herunterladen"
+              aria-label="Als HTML-Datei herunterladen"
+              title="Als HTML-Datei herunterladen"
+            >
+              HTML
+            </button>
+            <button
+              class="card-btn"
+              type="button"
+              data-on-click='[{"fn":"copyCompanyOverviewForOffice","args":[]}]'
+              data-tooltip="Formatiert in Zwischenablage für Office/Word kopieren"
+              aria-label="Formatiert in Zwischenablage für Office/Word kopieren"
+              title="Formatiert in Zwischenablage für Office/Word kopieren"
+            >
+              Zwischenablage
+            </button>
+            <button
+              class="card-btn"
+              type="button"
+              data-on-click='[{"fn":"copyCompanyOverviewSource","args":["__THIS__"]}]'
+              data-tooltip="HTML-Quelltext in die Zwischenablage kopieren"
+              aria-label="HTML-Quelltext in die Zwischenablage kopieren"
+              title="HTML-Quelltext in die Zwischenablage kopieren"
+            >
+              Quelltext
+            </button>
+          </div>
+          <div
             id="myCompanyStatus"
             style="
               margin-top: 8px;
@@ -875,7 +911,7 @@
         <br />
       </section>
     </main>
-    <script src="js/index.js?v=5"></script>
+    <script src="js/index.js?v=14"></script>
     <div w3-include-html="footer.html"></div>
 
     <script src="js/index-inline.js"></script>

@@ -103,22 +103,22 @@
     const next = () => goTo((index() + 1) % count);
     const prev = () => goTo((index() - 1 + count) % count);
 
-      /**
-       * Updates the container height to match the currently visible card.
-       *
-       * @returns {void}
-       */
-     function updateHeight() {
+    /**
+     * Updates the container height to match the currently visible card.
+     *
+     * @returns {void}
+     */
+    function updateHeight() {
       const card = track.children[Math.min(index(), count - 1)];
       if (card) track.style.height = card.offsetHeight + "px";
     }
 
-      /**
-       * Updates the active dot and container height for the current card.
-       *
-       * @returns {void}
-       */
-     function updateDots() {
+    /**
+     * Updates the active dot and container height for the current card.
+     *
+     * @returns {void}
+     */
+    function updateDots() {
       const i = Math.min(index(), count - 1);
       dots.forEach((d, k) => d.classList.toggle("active", k === i));
       updateHeight();
@@ -172,12 +172,12 @@ let yamlData = []; // Initialize yamlData as an empty array
 // ============================================================================
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Builds a stable key used for deduplicating company entries.
-  *
-  * @param {Object} c Company-like object.
-  * @returns {string} Deduplication key of the form `<id>|<lowercased-name>`.
-  */
+/**
+ * Builds a stable key used for deduplicating company entries.
+ *
+ * @param {Object} c Company-like object.
+ * @returns {string} Deduplication key of the form `<id>|<lowercased-name>`.
+ */
 function unternehmenSchluessel(c) {
   return (
     String(c?.unternehmen?.id ?? "") +
@@ -187,13 +187,13 @@ function unternehmenSchluessel(c) {
       .toLowerCase()
   );
 }
- /**
-  * Checks whether a company already exists in the core YAML dataset.
-  *
-  * @param {Object} unternehmen Company-like object.
-  * @param {Array<Object>} coreData Core company list.
-  * @returns {boolean} `true` when the company is already present.
-  */
+/**
+ * Checks whether a company already exists in the core YAML dataset.
+ *
+ * @param {Object} unternehmen Company-like object.
+ * @param {Array<Object>} coreData Core company list.
+ * @returns {boolean} `true` when the company is already present.
+ */
 function existiertInCore(unternehmen, coreData) {
   const schluessel = unternehmenSchluessel(unternehmen);
   const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -207,12 +207,12 @@ function existiertInCore(unternehmen, coreData) {
         .toLowerCase() === name,
   );
 }
- /**
-  * Deduplicates an array of companies using the deduplication key.
-  *
-  * @param {Array<Object>} liste Companies to deduplicate.
-  * @returns {Array<Object>} Deduplicated list.
-  */
+/**
+ * Deduplicates an array of companies using the deduplication key.
+ *
+ * @param {Array<Object>} liste Companies to deduplicate.
+ * @returns {Array<Object>} Deduplicated list.
+ */
 function dedupliziereUnternehmen(liste) {
   const seen = new Set();
   const out = [];
@@ -226,12 +226,12 @@ function dedupliziereUnternehmen(liste) {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Loads core YAML companies, merges uploaded + user-defined companies,
-  * deduplicates entries and populates UI dropdowns.
-  *
-  * @returns {Promise<void>}
-  */
+/**
+ * Loads core YAML companies, merges uploaded + user-defined companies,
+ * deduplicates entries and populates UI dropdowns.
+ *
+ * @returns {Promise<void>}
+ */
 async function initializeYamlData() {
   // Source-derived values; review when the underlying legal basis changes.
   let coreData = [];
@@ -351,71 +351,11 @@ async function initializeYamlData() {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
-document
-  .getElementById("allCompaniesDropdown")
-  ?.addEventListener("change", function () {
-    const selectedName = this.value;
-    const setButton = document.getElementById("setMyCompanyButton");
-    const myCompanyName = localStorage.getItem("myCompany");
-
-    // Button aktivieren/deaktivieren
-    if (setButton) {
-      setButton.disabled = !selectedName || selectedName === myCompanyName;
-    }
-
-    if (!selectedName) return;
-
-    const company = yamlData.find((c) => c.unternehmen.name === selectedName);
-    if (!company) return;
-
-    const previewDiv = document.getElementById("companyPreview");
-    if (previewDiv) {
-      previewDiv.innerHTML = "";
-      const isMyCompany = selectedName === myCompanyName;
-
-      const strong = document.createElement("strong");
-      strong.textContent =
-        company.unternehmen.name + " " + (company.unternehmen.rechtsform || "");
-      previewDiv.appendChild(strong);
-
-      if (isMyCompany) {
-        const badge = document.createElement("span");
-        badge.style.cssText =
-          "background: #28a745; color: white; padding: 2px 8px; border-radius: 3px; font-size: 0.85em; margin-left: 8px;";
-        badge.textContent = "★ Modellunternehmen";
-        previewDiv.appendChild(badge);
-      }
-
-      previewDiv.appendChild(document.createElement("br"));
-      previewDiv.appendChild(
-        document.createTextNode(
-          "Branche: " + (company.unternehmen.branche || ""),
-        ),
-      );
-      previewDiv.appendChild(document.createElement("br"));
-      previewDiv.appendChild(
-        document.createTextNode(
-          "Ort: " +
-            (company.unternehmen.adresse.plz || "") +
-            " " +
-            (company.unternehmen.adresse.ort || ""),
-        ),
-      );
-      previewDiv.appendChild(document.createElement("br"));
-      previewDiv.appendChild(
-        document.createTextNode(
-          "E-Mail: " + (company.unternehmen.kontakt.email || "–"),
-        ),
-      );
-    }
-  });
-
-// Source-derived values; review when the underlying legal basis changes.
- /**
-  * Populates the `#allCompaniesDropdown` options based on `yamlData`.
-  *
-  * @returns {void}
-  */
+/**
+ * Populates the `#allCompaniesDropdown` options based on `yamlData`.
+ *
+ * @returns {void}
+ */
 function populateAllCompaniesDropdown() {
   const dropdown = document.getElementById("allCompaniesDropdown");
   if (!dropdown) return; // Sicherheitsabfrage
@@ -459,187 +399,650 @@ function populateAllCompaniesDropdown() {
 
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 
+  // Das im localStorage gespeicherte Modellunternehmen vorauswählen.
+  const savedCompanyName = (localStorage.getItem("myCompany") || "").trim();
+  if (
+    savedCompanyName &&
+    Array.from(dropdown.options).some(
+      (option) => option.value === savedCompanyName,
+    )
+  ) {
+    dropdown.value = savedCompanyName;
+  }
+
   // Source-derived values; review when the underlying legal basis changes.
   updateMyCompanyStatus();
 
   // NEU: Auto-select in Dropdowns mit class="meinUnternehmen"
   autoSelectMyCompany();
+
+  // Überblick für die Vorauswahl direkt anzeigen.
+  renderCompanyOverview(dropdown.value);
+}
+
+// ============================================================================
+// Unternehmensüberblick
+// ============================================================================
+
+/**
+ * Returns the company currently selected in the dropdown.
+ *
+ * @returns {Object|null} Selected company entry or `null`.
+ */
+function getOverviewSelectedCompany() {
+  const dropdown = document.getElementById("allCompaniesDropdown");
+  const selectedName = dropdown ? dropdown.value : "";
+  if (!selectedName) return null;
+  return yamlData.find((c) => c?.unternehmen?.name === selectedName) || null;
+}
+
+/**
+ * Resolves a possibly relative logo path to an absolute URL.
+ *
+ * @param {string} src Logo path.
+ * @returns {string} Absolute URL or the original value.
+ */
+function resolveOverviewLogoUrl(src) {
+  const value = String(src || "").trim();
+  if (!value) return "";
+  try {
+    return new URL(value, window.location.href).href;
+  } catch (err) {
+    return value;
+  }
+}
+
+/**
+ * Loads a logo and returns it as a data URL so a downloaded HTML file is
+ * self-contained.
+ *
+ * @param {string} src Logo path.
+ * @returns {Promise<string>} Data URL, absolute URL or empty string.
+ */
+async function loadOverviewLogoDataUrl(src) {
+  const value = String(src || "").trim();
+  if (!value) return "";
+  try {
+    const response = await fetch(value);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const blob = await response.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  } catch (err) {
+    console.warn("Logo konnte nicht eingebettet werden:", err);
+    return resolveOverviewLogoUrl(value);
+  }
+}
+
+/**
+ * Derives a short abbreviation from a company name.
+ *
+ * @param {string} name Company name.
+ * @returns {string} Abbreviation such as `TSE` or `LA`.
+ */
+function deriveOverviewAbbreviation(name) {
+  const value = String(name || "").trim();
+  if (!value) return "";
+
+  // Names like "TSE-Gabelstapler" or "ABC-Bikes" already contain their
+  // abbreviation before the hyphen.
+  const prefix = value.match(/^([A-ZÄÖÜ][A-ZÄÖÜ0-9&]{1,6})\s*-\s*/);
+  if (prefix) return prefix[1];
+
+  const cleaned = value
+    .replace(
+      /\b(e\.\s*Kfr\.?|e\.\s*K\.?|GmbH\s*&\s*Co\.\s*KG|GmbH|UG|AG|OHG|KG)/gi,
+      " ",
+    )
+    .trim();
+  const words = cleaned.split(/[^A-Za-zÄÖÜäöüß0-9]+/).filter(Boolean);
+  if (words.length === 0) return "";
+  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+  if (words.length > 1 && /^[A-ZÄÖÜ0-9&]{2,5}$/.test(words[0])) {
+    return words[0];
+  }
+  return words
+    .slice(0, 4)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
+
+/**
+ * Returns the long and short company name used by the overview.
+ *
+ * @param {Object} u Company data (`unternehmen` object).
+ * @returns {{fullName: string, shortName: string}} Name parts.
+ */
+function getOverviewNames(u) {
+  const rawName = String(u?.name || "").trim();
+  const inhaber = String(u?.inhaber || "").trim();
+  const motto = String(u?.motto || "").trim();
+  const explicitLong = String(
+    u?.langname || u?.langName || u?.vollname || "",
+  ).trim();
+  const explicitShort = String(
+    u?.kurz || u?.kurzname || u?.abkuerzung || u?.abk || "",
+  ).trim();
+
+  let fullName = explicitLong;
+  if (!fullName) {
+    // For companies such as TSE the motto contains the full company name
+    // including the owner ("Tobias Steinbach Elektrogabelstapler").
+    if (
+      motto &&
+      inhaber &&
+      motto.toLocaleLowerCase("de").includes(inhaber.toLocaleLowerCase("de"))
+    ) {
+      fullName = motto;
+    } else {
+      fullName = rawName;
+    }
+  }
+
+  const shortName =
+    explicitShort || deriveOverviewAbbreviation(rawName || fullName);
+  return {
+    fullName: fullName || rawName || "Unternehmen",
+    shortName: shortName || "U",
+  };
+}
+
+/**
+ * Maps a stored legal form to a readable label.
+ *
+ * @param {string} rechtsform Stored legal form.
+ * @returns {string} Readable legal form.
+ */
+function getOverviewLegalForm(rechtsform) {
+  const raw = String(rechtsform || "").trim();
+  if (!raw) return "–";
+  const key = raw.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
+  const labels = {
+    "e k": "Einzelunternehmen",
+    "e kfr": "Einzelunternehmen",
+    gmbh: "GmbH",
+    ug: "UG (haftungsbeschränkt)",
+    ag: "Aktiengesellschaft",
+    ohg: "OHG",
+    kg: "KG",
+    "gmbh & co kg": "GmbH & Co. KG",
+  };
+  return labels[key] || raw;
+}
+
+/**
+ * Builds the "Zweck des Unternehmens" text.
+ *
+ * The purpose is intentionally kept short: only the main plant with its
+ * location and a plain list of the finished products.
+ *
+ * @param {Object} u Company data (`unternehmen` object).
+ * @returns {string} Main plant and finished products.
+ */
+function getOverviewPurpose(u) {
+  const ort = String(u?.adresse?.ort || "").trim();
+  const produkte = (u?.fertigerzeugnisse?.hauptwerk || [])
+    .map((product) =>
+      product && typeof product === "object" ? product.name : product,
+    )
+    .filter(Boolean);
+
+  const hauptwerk = ort ? `Hauptwerk ${ort}` : "Hauptwerk";
+  return produkte.length ? `${hauptwerk}: ${produkte.join(", ")}` : hauptwerk;
+}
+
+/**
+ * Returns the names of one material category.
+ *
+ * @param {Object} u Company data (`unternehmen` object).
+ * @param {string} key Category key (AWR, AWF, AWH or AWB).
+ * @returns {string[]} Material names.
+ */
+function getOverviewWerkstoffNames(u, key) {
+  const list = u?.werkstoffe?.[key];
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((item) => (item && typeof item === "object" ? item.name : item))
+    .filter(Boolean);
+}
+
+/**
+ * Formats one material category for the overview.
+ *
+ * @param {string[]} names Material names.
+ * @returns {string} Comma-separated list.
+ */
+function formatOverviewWerkstoffLine(names) {
+  if (!names.length) return "–";
+  return names.join(", ") + " …";
+}
+
+/**
+ * Builds the HTML fragment for a company overview.
+ *
+ * The fragment intentionally uses inline styles so it can be copied into
+ * Moodle or another HTML editor without additional CSS.
+ *
+ * @param {Object} company Company entry.
+ * @param {string} logoSrc Logo URL or data URL.
+ * @returns {string} HTML fragment.
+ */
+function buildOverviewFragment(company, logoSrc) {
+  const u = company?.unternehmen || {};
+  const { fullName, shortName } = getOverviewNames(u);
+  const displayName = `${fullName}${u.rechtsform ? " " + u.rechtsform : ""}`;
+  const inhaber = u.inhaber || "–";
+  const rechtsform = getOverviewLegalForm(u.rechtsform);
+  const geschaeftsjahr =
+    u.geschaeftsjahr || u.geschäftsjahr || "1. Januar - 31. Dezember";
+  const zweck = getOverviewPurpose(u);
+  const logo = String(logoSrc || "").trim();
+  const logoTag = logo
+    ? `<img class="img-fluid" src="${escapeHtml(logo)}" alt="Logo ${escapeHtml(
+        shortName,
+      )}" width="150" height="97">`
+    : "";
+
+  const werkstoffe = [
+    ["Rohstoffe", "AWR"],
+    ["Fremdbauteile", "AWF"],
+    ["Hilfsstoffe", "AWH"],
+    ["Betriebsstoffe", "AWB"],
+  ]
+    .map(([label, key]) => {
+      const names = getOverviewWerkstoffNames(u, key);
+      return `<strong>${label}</strong> <br>${escapeHtml(
+        formatOverviewWerkstoffLine(names),
+      )}`;
+    })
+    .join("<br>");
+
+  return `<p>Als Mitarbeiterin bzw. Mitarbeiter im Unternehmen "${escapeHtml(
+    fullName,
+  )}", kurz "${escapeHtml(
+    shortName,
+  )}", bearbeitest du verschiedene betriebswirtschaftliche Aufgaben.</p>
+<p><strong>Informationen zum Unternehmen:</strong></p>
+<div style="width: 100%; border: 1px solid #8EC7FF; background-color: #f7fbff;">
+  <p style="font-size: x-large;padding: 8px;">${logoTag} ${escapeHtml(displayName)}</p>
+  <table style="width: 77.0412%;">
+    <tbody>
+      <tr>
+        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Inhaber:</th>
+        <td style="width: 55.2744%;">${escapeHtml(inhaber)}</td>
+      </tr>
+      <tr>
+        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Rechtsform:</th>
+        <td style="width: 55.2744%;">${escapeHtml(rechtsform)}</td>
+      </tr>
+      <tr>
+        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Geschäftsjahr:</th>
+        <td style="width: 55.2744%;">${escapeHtml(geschaeftsjahr)}</td>
+      </tr>
+      <tr>
+        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Zweck des Unternehmens:</th>
+        <td style="width: 55.2744%;">${escapeHtml(zweck)}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<br>
+<div style="text-align: center; width: 48%; border: 0px solid rgb(0,0,0); float: right;"></div>
+<div style="width: 48%; border: 1px solid #FE769F; padding: 10px; background-color: #fff7fb;">
+  <strong>Werkstoffe</strong> <br><br>${werkstoffe}</div>
+<p></p>`;
+}
+
+/**
+ * Wraps the overview fragment in a standalone HTML document.
+ *
+ * @param {Object} company Company entry.
+ * @param {string} logoSrc Logo URL or data URL.
+ * @returns {string} Complete HTML document.
+ */
+function buildOverviewDocument(company, logoSrc) {
+  const u = company?.unternehmen || {};
+  const { fullName } = getOverviewNames(u);
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unternehmensüberblick – ${escapeHtml(fullName)}</title>
+<style>
+  body {
+    margin: 24px auto;
+    max-width: 900px;
+    padding: 0 16px;
+    color: #222;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+  }
+  table { border-collapse: collapse; }
+  th, td { padding: 4px 6px; }
+  .img-fluid { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+${buildOverviewFragment(company, logoSrc)}
+</body>
+</html>
+`;
+}
+
+/**
+ * Renders the company overview in `#companyPreview`.
+ *
+ * @param {string} selectedName Name of the selected company.
+ * @returns {void}
+ */
+function renderCompanyOverview(selectedName) {
+  const previewDiv = document.getElementById("companyPreview");
+  if (!previewDiv) return;
+
+  const exportBox = document.getElementById("companyOverviewExport");
+  const setButton = document.getElementById("setMyCompanyButton");
+  const myCompanyName = localStorage.getItem("myCompany");
+  if (setButton) {
+    setButton.disabled = !selectedName || selectedName === myCompanyName;
+  }
+
+  if (!selectedName) {
+    previewDiv.innerHTML =
+      '<p style="margin: 0; color: #666;">Wählen Sie ein Unternehmen aus, um den Unternehmensüberblick zu sehen.</p>';
+    if (exportBox) exportBox.style.display = "none";
+    return;
+  }
+
+  const company = yamlData.find((c) => c?.unternehmen?.name === selectedName);
+  if (!company) {
+    previewDiv.innerHTML =
+      '<p style="margin: 0; color: #dc3545;">Das ausgewählte Unternehmen wurde nicht gefunden.</p>';
+    if (exportBox) exportBox.style.display = "none";
+    return;
+  }
+
+  const u = company.unternehmen || {};
+  const isMyCompany = selectedName === myCompanyName;
+  const badge = isMyCompany
+    ? '<div style="margin-bottom: 10px;"><span style="background: #28a745; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 0.85em;">★ Modellunternehmen</span></div>'
+    : "";
+  const logo = resolveOverviewLogoUrl(u.logo);
+  const fragment = buildOverviewFragment(company, logo);
+
+  previewDiv.innerHTML =
+    badge + `<div id="companyOverviewContainer">${fragment}</div>`;
+  if (exportBox) exportBox.style.display = "flex";
+
+  // Embed the logo as a data URL after rendering. This makes the Office/Word
+  // clipboard export self-contained and keeps working when the page is
+  // offline or the logo URL is not reachable from Word.
+  const container = document.getElementById("companyOverviewContainer");
+  if (container && u.logo) {
+    loadOverviewLogoDataUrl(u.logo)
+      .then((dataUrl) => {
+        if (!dataUrl || !dataUrl.startsWith("data:")) return;
+        if (!container.isConnected) return;
+        if (document.getElementById("companyOverviewContainer") !== container) {
+          return;
+        }
+        const img = container.querySelector("img");
+        if (img) img.src = dataUrl;
+      })
+      .catch(() => {
+        /* Keep the regular URL if embedding fails. */
+      });
+  }
+}
+
+/**
+ * Converts an SVG data URL into a PNG data URL using a canvas.
+ *
+ * @param {string} svgDataUrl SVG data URL.
+ * @param {number} width Target width in pixels.
+ * @param {number} height Target height in pixels.
+ * @returns {Promise<string>} PNG data URL or the original SVG data URL.
+ */
+function svgDataUrlToPngDataUrl(svgDataUrl, width, height) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(svgDataUrl);
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/png"));
+      } catch (err) {
+        resolve(svgDataUrl);
+      }
+    };
+    img.onerror = () => resolve(svgDataUrl);
+    img.src = svgDataUrl;
+  });
+}
+
+/**
+ * Prepares the company logo for Word/Office.
+ *
+ * Word does not reliably paste SVG data URLs, so SVG logos are converted to
+ * PNG before they are put on the clipboard.
+ *
+ * @param {string} src Logo path.
+ * @returns {Promise<string>} Data URL suitable for the clipboard.
+ */
+async function prepareOverviewLogoForOffice(src) {
+  const dataUrl = await loadOverviewLogoDataUrl(src);
+  if (!dataUrl) return "";
+  if (!dataUrl.startsWith("data:image/svg+xml")) return dataUrl;
+  return svgDataUrlToPngDataUrl(dataUrl, 300, 194);
+}
+
+/**
+ * Copies the formatted overview into the clipboard for Office/Word.
+ *
+ * Uses the Clipboard API with an explicit `text/html` entry so Word keeps
+ * colors, borders and the embedded PNG logo. Falls back to `execCommand`.
+ *
+ * @returns {Promise<void>}
+ */
+async function copyCompanyOverviewForOffice() {
+  const company = getOverviewSelectedCompany();
+  if (!company) {
+    zeigeModal(
+      "Bitte wählen Sie zuerst ein Unternehmen aus.",
+      "Unternehmensüberblick",
+    );
+    return;
+  }
+
+  const u = company.unternehmen || {};
+  const logo = await prepareOverviewLogoForOffice(u.logo);
+  const fragment = buildOverviewFragment(company, logo);
+  const html = `<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="utf-8"></head>
+<body>${fragment}</body>
+</html>`;
+
+  const temp = document.createElement("div");
+  temp.style.cssText = "position: fixed; left: -9999px; top: 0;";
+  temp.innerHTML = fragment;
+  document.body.appendChild(temp);
+  const plain = temp.innerText || temp.textContent || "";
+  temp.remove();
+
+  let copied = false;
+  try {
+    if (navigator.clipboard && typeof ClipboardItem !== "undefined") {
+      const item = new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([plain], { type: "text/plain" }),
+      });
+      await navigator.clipboard.write([item]);
+      copied = true;
+    }
+  } catch (err) {
+    console.warn("Clipboard-API nicht verfügbar, verwende Fallback:", err);
+  }
+
+  if (!copied) {
+    const div = document.createElement("div");
+    div.contentEditable = "true";
+    // Keep the temporary container in the viewport but invisible. Browsers
+    // are much more reliable at copying a selection from a laid-out element
+    // than from one positioned far off-screen.
+    div.style.cssText =
+      "position: fixed; left: 0; top: 0; width: 700px; opacity: 0; pointer-events: none; z-index: -1;";
+    div.innerHTML = fragment;
+    document.body.appendChild(div);
+    div.focus();
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    try {
+      copied = document.execCommand("copy");
+    } catch (err) {
+      copied = false;
+    }
+    selection.removeAllRanges();
+    div.remove();
+  }
+
+  if (copied) {
+    zeigeModal(
+      "Der Unternehmensüberblick wurde formatiert für Office/Word in die Zwischenablage kopiert.",
+    );
+  } else {
+    zeigeModal(
+      "Der Unternehmensüberblick konnte nicht in die Zwischenablage kopiert werden.",
+    );
+  }
+}
+
+/**
+ * Creates a filename-safe slug.
+ *
+ * @param {string} value Raw value.
+ * @returns {string} Slug.
+ */
+function slugifyOverviewFilename(value) {
+  const slug = String(value || "unternehmen")
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return slug || "unternehmen";
+}
+
+/**
+ * Downloads the current company overview as a standalone HTML file.
+ *
+ * @returns {Promise<void>}
+ */
+async function downloadCompanyOverview() {
+  const company = getOverviewSelectedCompany();
+  if (!company) {
+    zeigeModal(
+      "Bitte wählen Sie zuerst ein Unternehmen aus.",
+      "Unternehmensüberblick",
+    );
+    return;
+  }
+
+  const u = company.unternehmen || {};
+  const logoDataUrl = await loadOverviewLogoDataUrl(u.logo);
+  const html = buildOverviewDocument(company, logoDataUrl);
+  const filename =
+    "unternehmensueberblick-" +
+    slugifyOverviewFilename(u.name || getOverviewNames(u).fullName) +
+    ".html";
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Copies the generated HTML source directly into the clipboard.
+ *
+ * Shows the same success/error modal as the Office/Word clipboard export.
+ *
+ * @param {HTMLElement} [button] The clicked Quelltext button.
+ * @returns {Promise<void>}
+ */
+async function copyCompanyOverviewSource(button) {
+  const company = getOverviewSelectedCompany();
+  if (!company) {
+    zeigeModal(
+      "Bitte wählen Sie zuerst ein Unternehmen aus.",
+      "Unternehmensüberblick",
+    );
+    return;
+  }
+
+  const u = company.unternehmen || {};
+  // Embed the logo as a base64 data URL so the copied source is
+  // self-contained and does not depend on the current page URL.
+  const logo = await loadOverviewLogoDataUrl(u.logo);
+  const source = buildOverviewFragment(company, logo);
+
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(source);
+    copied = true;
+  } catch (err) {
+    const textarea = document.createElement("textarea");
+    textarea.value = source;
+    textarea.style.cssText = "position: fixed; opacity: 0;";
+    document.body.appendChild(textarea);
+    textarea.select();
+    copied = document.execCommand("copy");
+    textarea.remove();
+  }
+
+  if (copied) {
+    zeigeModal("Der HTML-Quelltext wurde in die Zwischenablage kopiert.");
+  } else {
+    zeigeModal(
+      "Der HTML-Quelltext konnte nicht in die Zwischenablage kopiert werden.",
+    );
+  }
 }
 
 document
   .getElementById("allCompaniesDropdown")
   ?.addEventListener("change", function () {
-    const selectedName = this.value;
-    const setButton = document.getElementById("setMyCompanyButton");
-    const myCompanyName = localStorage.getItem("myCompany");
-
-    // Button aktivieren/deaktivieren
-    if (setButton) {
-      setButton.disabled = !selectedName || selectedName === myCompanyName;
-    }
-
-    if (!selectedName) return;
-
-    const company = yamlData.find((c) => c.unternehmen.name === selectedName);
-    if (!company) return;
-
-    const previewDiv = document.getElementById("companyPreview");
-    if (previewDiv) {
-      previewDiv.innerHTML = "";
-
-       /**
-        * Creates a text node (falls back to `–` when falsy).
-        *
-        * @param {string|number|null|undefined} v Text value.
-        * @returns {Text} Text node.
-        */
-       function txt(v) {
-         return document.createTextNode(v || "–");
-       }
-       /**
-        * Creates a `<b>` element.
-        *
-        * @param {string} v Text content.
-        * @returns {HTMLElement} `<b>` element.
-        */
-       function bold(v) {
-         const b = document.createElement("b");
-         b.textContent = v;
-         return b;
-       }
-       /**
-        * Creates a `<br>` element.
-        *
-        * @returns {HTMLBRElement} `<br>` element.
-        */
-       function br() {
-         return document.createElement("br");
-       }
-
-      const isMyCompany = selectedName === myCompanyName;
-      if (isMyCompany) {
-        const badge = document.createElement("span");
-        badge.style.cssText =
-          "background: #28a745; color: white; padding: 2px 8px; border-radius: 3px; font-size: 0.85em; margin-left: 8px;";
-        badge.textContent = "★ Modellunternehmen";
-        previewDiv.appendChild(badge);
-        previewDiv.appendChild(br());
-      }
-
-      const h4 = document.createElement("h4");
-      const img = document.createElement("img");
-      img.src = company.unternehmen.logo || "";
-      img.style.cssText = "width: 50px;vertical-align: middle";
-      h4.appendChild(img);
-      h4.appendChild(
-        txt(
-          " " +
-            (company.unternehmen.name || "") +
-            " " +
-            (company.unternehmen.rechtsform || ""),
-        ),
-      );
-      previewDiv.appendChild(h4);
-
-      previewDiv.appendChild(bold("Motto: "));
-      previewDiv.appendChild(txt(company.unternehmen.motto));
-      previewDiv.appendChild(br());
-      previewDiv.appendChild(bold("Branche: "));
-      previewDiv.appendChild(txt(company.unternehmen.branche));
-      previewDiv.appendChild(br());
-      previewDiv.appendChild(bold("Inhaber/Verantwortlicher: "));
-      previewDiv.appendChild(txt(company.unternehmen.inhaber));
-      previewDiv.appendChild(br());
-      previewDiv.appendChild(bold("Adresse: "));
-      previewDiv.appendChild(
-        txt(
-          (company.unternehmen.adresse?.strasse || "") +
-            ", " +
-            (company.unternehmen.adresse?.plz || "") +
-            " " +
-            (company.unternehmen.adresse?.ort || ""),
-        ),
-      );
-      previewDiv.appendChild(br());
-      previewDiv.appendChild(bold("E-Mail: "));
-      previewDiv.appendChild(txt(company.unternehmen.kontakt?.email));
-      previewDiv.appendChild(br());
-      previewDiv.appendChild(bold("Werkstoffe: "));
-      previewDiv.appendChild(br());
-
-      if (
-        company.unternehmen.werkstoffe &&
-        typeof company.unternehmen.werkstoffe === "object"
-      ) {
-        Object.entries(company.unternehmen.werkstoffe).forEach(
-          ([kategorie, liste]) => {
-            if (Array.isArray(liste) && liste.length > 0) {
-              previewDiv.appendChild(bold(kategorie + ": "));
-
-              // Source-derived values; review when the underlying legal basis changes.
-              const werkstoffNamen = liste
-                .map((item) =>
-                  item && typeof item === "object" ? item.name : item,
-                )
-                .filter(Boolean)
-                .join(", ");
-
-              previewDiv.appendChild(txt(werkstoffNamen));
-              previewDiv.appendChild(br());
-            }
-          },
-        );
-      } else {
-        previewDiv.appendChild(txt("–"));
-        previewDiv.appendChild(br());
-      }
-
-      // Fertigerzeugnisse anzeigen
-      previewDiv.appendChild(bold("Fertigerzeugnisse: "));
-      previewDiv.appendChild(br());
-
-      const fertigerzeugnisse =
-        company.unternehmen.fertigerzeugnisse?.hauptwerk || [];
-
-      if (fertigerzeugnisse.length > 0) {
-        fertigerzeugnisse.forEach((produkt) => {
-          const zeile = document.createElement("div");
-          zeile.style.marginLeft = "15px";
-
-          const name = document.createElement("strong");
-          name.textContent = produkt.name || "Unbenanntes Produkt";
-
-          zeile.appendChild(name);
-
-          const preis = document.createTextNode(
-            ` – Preis: ${Number(produkt.preis_min).toLocaleString("de-DE", {
-              style: "currency",
-              currency: "EUR",
-            })} bis ${Number(produkt.preis_max).toLocaleString("de-DE", {
-              style: "currency",
-              currency: "EUR",
-            })}`,
-          );
-
-          zeile.appendChild(preis);
-          previewDiv.appendChild(zeile);
-        });
-      } else {
-        previewDiv.appendChild(txt("Keine Fertigerzeugnisse hinterlegt."));
-        previewDiv.appendChild(br());
-      }
-      previewDiv.appendChild(bold("Bank: "));
-      previewDiv.appendChild(txt(company.unternehmen.bank));
-      previewDiv.appendChild(br());
-    }
+    renderCompanyOverview(this.value);
   });
 
- /**
-  * Handles YAML file upload and persists additional companies into
-  * `localStorage` after deduplication.
-  *
-  * @returns {void}
-  */
+/**
+ * Handles YAML file upload and persists additional companies into
+ * `localStorage` after deduplication.
+ *
+ * @returns {void}
+ */
 function handleFileUpload() {
   const fileInput = document.getElementById("fileInput");
   const uploadedFile = fileInput.files[0];
@@ -748,12 +1151,12 @@ function handleFileUpload() {
 let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
 
 // Logo-Upload-Handler
- /**
-  * Handles uploaded logo files and stores their Base64 content in memory.
-  *
-  * @param {Event} event File input change event.
-  * @returns {void}
-  */
+/**
+ * Handles uploaded logo files and stores their Base64 content in memory.
+ *
+ * @param {Event} event File input change event.
+ * @returns {void}
+ */
 function handleLogoUpload(event) {
   const file = event.target.files[0];
   const preview = document.getElementById("logoPreview");
@@ -812,33 +1215,33 @@ function handleLogoUpload(event) {
 }
 
 // Retrieves user-defined companies from `localStorage`
- /**
-  * Reads user-defined companies stored in `localStorage`.
-  *
-  * @returns {Array<Object>} Stored companies (empty array on errors).
-  */
+/**
+ * Reads user-defined companies stored in `localStorage`.
+ *
+ * @returns {Array<Object>} Stored companies (empty array on errors).
+ */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
 // Persists user-defined companies into `localStorage`
- /**
-  * Persists the given companies into `localStorage`.
-  *
-  * @param {Array<Object>} companies Companies to store.
-  * @returns {void}
-  */
+/**
+ * Persists the given companies into `localStorage`.
+ *
+ * @param {Array<Object>} companies Companies to store.
+ * @returns {void}
+ */
 function saveUserCompanies(companies) {
   localStorage.setItem("userCompanies", JSON.stringify(companies));
 }
 
 // Generates a unique ID
- /**
-  * Generates a random ID that is unique among user-defined companies.
-  *
-  * @returns {number} Newly generated ID.
-  */
+/**
+ * Generates a random ID that is unique among user-defined companies.
+ *
+ * @returns {number} Newly generated ID.
+ */
 function generateCompanyId() {
   const userCompanies = getUserCompanies();
   const existingIds = userCompanies.map((c) => c.unternehmen.id);
@@ -938,13 +1341,13 @@ const CompanyValidation = {
 };
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Checks whether a string contains characters/patterns that must be
-  * rejected to avoid HTML/script injection.
-  *
-  * @param {string} value Input string.
-  * @returns {boolean} `true` when dangerous patterns are detected.
-  */
+/**
+ * Checks whether a string contains characters/patterns that must be
+ * rejected to avoid HTML/script injection.
+ *
+ * @param {string} value Input string.
+ * @returns {boolean} `true` when dangerous patterns are detected.
+ */
 function containsDangerousChars(value) {
   if (!value) return false;
   // Source-derived values; review when the underlying legal basis changes.
@@ -953,12 +1356,12 @@ function containsDangerousChars(value) {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Handles the “add/edit company” form submission.
-  *
-  * @param {Event} event Form submit event.
-  * @returns {void}
-  */
+/**
+ * Handles the “add/edit company” form submission.
+ *
+ * @param {Event} event Form submit event.
+ * @returns {void}
+ */
 function handleAddCompanyForm(event) {
   event.preventDefault();
 
@@ -1327,7 +1730,7 @@ function handleAddCompanyForm(event) {
       updateLocalStorageStatus("Unternehmen aktualisiert.");
     }
   } else {
-     // New company
+    // New company
     userCompanies.push(newCompany);
     saveUserCompanies(userCompanies);
     zeigeModal("Unternehmen erfolgreich hinzugefügt!");
@@ -1358,13 +1761,13 @@ function handleAddCompanyForm(event) {
   if (hint) hint.style.display = "none";
 }
 
- // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Merges user-defined companies from `localStorage` into the in-memory
-  * `yamlData` array.
-  *
-  * @returns {void}
-  */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Merges user-defined companies from `localStorage` into the in-memory
+ * `yamlData` array.
+ *
+ * @returns {void}
+ */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -1373,7 +1776,7 @@ function mergeUserCompaniesIntoYamlData() {
     return;
   }
 
-     // Sort base data by industry; user companies always at the end
+  // Sort base data by industry; user companies always at the end
   const baseData = yamlData
     .filter((c) => !c._isUserCompany)
     .sort((a, b) => {
@@ -1395,12 +1798,12 @@ function mergeUserCompaniesIntoYamlData() {
     yamlData.length,
   );
 }
- // Displays user-defined companies
- /**
-  * Renders user-defined companies into `#userCompanyList`.
-  *
-  * @returns {void}
-  */
+// Displays user-defined companies
+/**
+ * Renders user-defined companies into `#userCompanyList`.
+ *
+ * @returns {void}
+ */
 function displayUserCompanies() {
   const userCompanies = getUserCompanies();
   const container = document.getElementById("userCompanyList");
@@ -1502,13 +1905,13 @@ function displayUserCompanies() {
   container.appendChild(grid);
 }
 
- // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Deletes a user-defined company at the given index and updates storage.
-  *
-  * @param {number} index Index into the user companies list.
-  * @returns {void}
-  */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Deletes a user-defined company at the given index and updates storage.
+ *
+ * @param {number} index Index into the user companies list.
+ * @returns {void}
+ */
 function deleteUserCompany(index) {
   if (!confirm("Möchten Sie dieses Unternehmen wirklich löschen?")) {
     return;
@@ -1534,13 +1937,13 @@ function deleteUserCompany(index) {
   populateAllCompaniesDropdown();
 }
 
- // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Loads a user-defined company into the add/edit form.
-  *
-  * @param {number} index Index into the user companies list.
-  * @returns {void}
-  */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Loads a user-defined company into the add/edit form.
+ *
+ * @param {number} index Index into the user companies list.
+ * @returns {void}
+ */
 function editUserCompany(index) {
   const userCompanies = getUserCompanies();
   const company = userCompanies[index];
@@ -1567,16 +1970,16 @@ function editUserCompany(index) {
   document.getElementById("newCompanyAkzent").value = u.akzent;
 
   // Source-derived values; review when the underlying legal basis changes.
-   /**
-    * Applies a structured textarea/list value into the form field.
-    *
-    * @param {string} id Target form field id.
-    * @param {Array<Object>} arr Values to set.
-    * @returns {void}
-    */
-   function arrayToTextarea(id, arr) {
-     setWerkstoffeInForm(id, arr);
-   }
+  /**
+   * Applies a structured textarea/list value into the form field.
+   *
+   * @param {string} id Target form field id.
+   * @param {Array<Object>} arr Values to set.
+   * @returns {void}
+   */
+  function arrayToTextarea(id, arr) {
+    setWerkstoffeInForm(id, arr);
+  }
   const w = u.werkstoffe || {};
 
   arrayToTextarea("newCompanyAWR", w.AWR);
@@ -1648,12 +2051,12 @@ function editUserCompany(index) {
   form.scrollIntoView({ behavior: "smooth" });
 }
 
- // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Loads the core YAML dataset from `js/unternehmen.yml` and refreshes the UI.
-  *
-  * @returns {void}
-  */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Loads the core YAML dataset from `js/unternehmen.yml` and refreshes the UI.
+ *
+ * @returns {void}
+ */
 function loadStandardYamlData() {
   fetch("js/unternehmen.yml?v=" + Date.now()) // Source-derived values; review when the underlying legal basis changes.
     .then((response) => {
@@ -1709,11 +2112,11 @@ function loadStandardYamlData() {
     });
 }
 
- /**
-  * Exports the current (merged) company list as downloadable YAML.
-  *
-  * @returns {void}
-  */
+/**
+ * Exports the current (merged) company list as downloadable YAML.
+ *
+ * @returns {void}
+ */
 function exportCurrentYamlData() {
   try {
     // Source-derived values; review when the underlying legal basis changes.
@@ -1733,7 +2136,7 @@ function exportCurrentYamlData() {
       // flache Kopie des gesamten Objekts erstellen
       const clean = { ...company };
 
-       // Clean up the company object
+      // Clean up the company object
       if (clean.unternehmen) {
         clean.unternehmen = { ...clean.unternehmen };
       }
@@ -1745,7 +2148,7 @@ function exportCurrentYamlData() {
         }
       });
 
-       // If flags are deep inside the company object (rare, but better safe)
+      // If flags are deep inside the company object (rare, but better safe)
       if (clean.unternehmen) {
         Object.keys(clean.unternehmen).forEach((key) => {
           if (key.startsWith("_")) {
@@ -1776,12 +2179,12 @@ function exportCurrentYamlData() {
   }
 }
 
- // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Reloads `yamlData` from the currently stored user data.
-  *
-  * @returns {void}
-  */
+// Source-derived values; review when the underlying legal basis changes.
+/**
+ * Reloads `yamlData` from the currently stored user data.
+ *
+ * @returns {void}
+ */
 function loadUploadedDataFromLocalStorage() {
   initializeYamlData(); //
 }
@@ -1814,12 +2217,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-  // Modified deleteAndLoadDefaultData function
- /**
-  * Resets local user data and reloads the standard YAML dataset.
-  *
-  * @returns {void}
-  */
+// Modified deleteAndLoadDefaultData function
+/**
+ * Resets local user data and reloads the standard YAML dataset.
+ *
+ * @returns {void}
+ */
 function deleteAndLoadDefaultData() {
   if (
     !confirm(
@@ -1851,11 +2254,11 @@ function deleteAndLoadDefaultData() {
   );
 }
 
- /**
-  * Marks user companies that are no longer present in the current core dataset.
-  *
-  * @returns {void}
-  */
+/**
+ * Marks user companies that are no longer present in the current core dataset.
+ *
+ * @returns {void}
+ */
 function markObsoleteUserCompanies() {
   const userCompanies = getUserCompanies();
   if (userCompanies.length === 0) return;
@@ -1905,11 +2308,11 @@ function markObsoleteUserCompanies() {
 // ============================================================================
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Sets the currently selected company as the user’s default (`myCompany`).
-  *
-  * @returns {void}
-  */
+/**
+ * Sets the currently selected company as the user’s default (`myCompany`).
+ *
+ * @returns {void}
+ */
 function setAsMyCompany() {
   const dropdown = document.getElementById("allCompaniesDropdown");
   const selectedName = dropdown.value;
@@ -1938,11 +2341,11 @@ function setAsMyCompany() {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Clears the user’s default company (`myCompany`).
-  *
-  * @returns {void}
-  */
+/**
+ * Clears the user’s default company (`myCompany`).
+ *
+ * @returns {void}
+ */
 function clearMyCompany() {
   if (!confirm("Möchten Sie Ihr Standard-Unternehmen wirklich entfernen?")) {
     return;
@@ -1956,11 +2359,11 @@ function clearMyCompany() {
 }
 
 // Updates the `myCompany` status indicator
- /**
-  * Updates the `myCompany` status UI based on local storage.
-  *
-  * @returns {void}
-  */
+/**
+ * Updates the `myCompany` status UI based on local storage.
+ *
+ * @returns {void}
+ */
 function updateMyCompanyStatus() {
   const myCompanyName = localStorage.getItem("myCompany");
   const statusDiv = document.getElementById("myCompanyStatus");
@@ -1984,11 +2387,11 @@ function updateMyCompanyStatus() {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Automatically selects `myCompany` in all `<select class="meinUnternehmen">` elements.
-  *
-  * @returns {void}
-  */
+/**
+ * Automatically selects `myCompany` in all `<select class="meinUnternehmen">` elements.
+ *
+ * @returns {void}
+ */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -2015,12 +2418,12 @@ function autoSelectMyCompany() {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.
-  *
-  * @param {"iban"|"bic"|"ustid"|"steuernummer"} type Field type.
-  * @returns {void}
-  */
+/**
+ * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.
+ *
+ * @param {"iban"|"bic"|"ustid"|"steuernummer"} type Field type.
+ * @returns {void}
+ */
 function generateRandomField(type) {
   switch (type) {
     case "iban":
@@ -2061,13 +2464,13 @@ function generateRandomField(type) {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Adds one “finished product” row to the form.
-  *
-  * @param {{name?:string, preis_min?:number|string, preis_max?:number|string}} [produkt]
-  *   Optional row data.
-  * @returns {void}
-  */
+/**
+ * Adds one “finished product” row to the form.
+ *
+ * @param {{name?:string, preis_min?:number|string, preis_max?:number|string}} [produkt]
+ *   Optional row data.
+ * @returns {void}
+ */
 function addFertigerzeugnisRow(produkt = {}) {
   const container = document.getElementById("newCompanyFertigerzeugnisse");
   if (!container) return;
@@ -2118,11 +2521,11 @@ function addFertigerzeugnisRow(produkt = {}) {
 }
 
 // Fertigerzeugnisse aus dem Formular auslesen
- /**
-  * Reads all finished product rows from the form.
-  *
-  * @returns {Array<{name:string, preis_min:number, preis_max:number}>} Parsed finished products.
-  */
+/**
+ * Reads all finished product rows from the form.
+ *
+ * @returns {Array<{name:string, preis_min:number, preis_max:number}>} Parsed finished products.
+ */
 function getFertigerzeugnisseFromForm() {
   const rows = document.querySelectorAll(
     "#newCompanyFertigerzeugnisse .fertigerzeugnis-row",
@@ -2169,12 +2572,12 @@ function getFertigerzeugnisseFromForm() {
 }
 
 // Fertigerzeugnisse im Formular anzeigen
- /**
-  * Writes finished product rows into the form.
-  *
-  * @param {Array<{name:string, preis_min:number|string, preis_max:number|string}>} produkte Finished products.
-  * @returns {void}
-  */
+/**
+ * Writes finished product rows into the form.
+ *
+ * @param {Array<{name:string, preis_min:number|string, preis_max:number|string}>} produkte Finished products.
+ * @returns {void}
+ */
 function setFertigerzeugnisseInForm(produkte) {
   const container = document.getElementById("newCompanyFertigerzeugnisse");
   if (!container) return;
@@ -2205,23 +2608,23 @@ const WERKSTOFF_STAMMLIEFERANT = {
 };
 
 // Formular-ID -> Kategorie (newCompanyAWR -> AWR)
- /**
-  * Maps a form field id (e.g. `newCompanyAWR`) to its category code (`AWR`).
-  *
-  * @param {string} id Form field id.
-  * @returns {string} Category code.
-  */
+/**
+ * Maps a form field id (e.g. `newCompanyAWR`) to its category code (`AWR`).
+ *
+ * @param {string} id Form field id.
+ * @returns {string} Category code.
+ */
 function werkstoffKategorie(id) {
   return id.replace("newCompany", "");
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Synchronises the textarea value for a given Werkstoffe category.
-  *
-  * @param {string} id Base id of the category fields.
-  * @returns {void}
-  */
+/**
+ * Synchronises the textarea value for a given Werkstoffe category.
+ *
+ * @param {string} id Base id of the category fields.
+ * @returns {void}
+ */
 function syncWerkstoffTextarea(id) {
   const ta = document.getElementById(id);
   const list = document.getElementById(id + "Rows");
@@ -2234,14 +2637,14 @@ function syncWerkstoffTextarea(id) {
 
 // value: alter Bestandswert (reiner String) oder neues Objekt
 // { name, einheit, preis_min, preis_max }
- /**
-  * Adds one “Werkstoff” input row to the dynamic list.
-  *
-  * @param {string} id Target list base id.
-  * @param {string|{name?:string, einheit?:string, preis_min?:number|string, preis_max?:number|string}} [value]
-  *   Row value.
-  * @returns {void}
-  */
+/**
+ * Adds one “Werkstoff” input row to the dynamic list.
+ *
+ * @param {string} id Target list base id.
+ * @param {string|{name?:string, einheit?:string, preis_min?:number|string, preis_max?:number|string}} [value]
+ *   Row value.
+ * @returns {void}
+ */
 function addWerkstoffRow(id, value = "") {
   const list = document.getElementById(id + "Rows");
   if (!list) return;
@@ -2322,13 +2725,13 @@ function addWerkstoffRow(id, value = "") {
 
 // Werkstoffe inkl. Einheit und Preisspanne aus dem Formular auslesen.
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Reads all Werkstoff rows from the form.
-  *
-  * @param {string} id Base id of the category fields.
-  * @returns {Array<{name:string, stammlieferant:string|null, einheit:string, preis_min:number, preis_max:number}>}
-  *   Parsed Werkstoffe.
-  */
+/**
+ * Reads all Werkstoff rows from the form.
+ *
+ * @param {string} id Base id of the category fields.
+ * @returns {Array<{name:string, stammlieferant:string|null, einheit:string, preis_min:number, preis_max:number}>}
+ *   Parsed Werkstoffe.
+ */
 function getWerkstoffeFromForm(id) {
   const list = document.getElementById(id + "Rows");
   const kategorie = werkstoffKategorie(id);
@@ -2390,13 +2793,13 @@ function getWerkstoffeFromForm(id) {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Writes Werkstoffe rows into the form.
-  *
-  * @param {string} id Base id of the category fields.
-  * @param {Array<Object>} werte Werkstoffe to set.
-  * @returns {void}
-  */
+/**
+ * Writes Werkstoffe rows into the form.
+ *
+ * @param {string} id Base id of the category fields.
+ * @param {Array<Object>} werte Werkstoffe to set.
+ * @returns {void}
+ */
 function setWerkstoffeInForm(id, werte) {
   initWerkstoffUI();
   const list = document.getElementById(id + "Rows");
@@ -2409,11 +2812,11 @@ function setWerkstoffeInForm(id, werte) {
 }
 
 // Source-derived values; review when the underlying legal basis changes.
- /**
-  * Initialises the dynamic Werkstoffe UI blocks for all categories.
-  *
-  * @returns {void}
-  */
+/**
+ * Initialises the dynamic Werkstoffe UI blocks for all categories.
+ *
+ * @returns {void}
+ */
 function initWerkstoffUI() {
   WERKSTOFF_FELDER.forEach((id) => {
     const ta = document.getElementById(id);

@@ -4432,6 +4432,9 @@
     iban: "DE22700712000012847895"
     bic: "BAYADEF1BXX"
     inhaber: "Tobias Steinbach"
+    langname: "Tobias Steinbach Elektrogabelstapler"
+    kurz: "TSE"
+    geschaeftsjahr: "1. Januar - 31. Dezember"
     akzent: "#87CEFA"
     werkstoffe:
       AWR:
