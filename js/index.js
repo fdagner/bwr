@@ -479,76 +479,30 @@ async function loadOverviewLogoDataUrl(src) {
 }
 
 /**
- * Derives a short abbreviation from a company name.
- *
- * @param {string} name Company name.
- * @returns {string} Abbreviation such as `TSE` or `LA`.
- */
-function deriveOverviewAbbreviation(name) {
-  const value = String(name || "").trim();
-  if (!value) return "";
-
-  // Names like "TSE-Gabelstapler" or "ABC-Bikes" already contain their
-  // abbreviation before the hyphen.
-  const prefix = value.match(/^([A-ZÄÖÜ][A-ZÄÖÜ0-9&]{1,6})\s*-\s*/);
-  if (prefix) return prefix[1];
-
-  const cleaned = value
-    .replace(
-      /\b(e\.\s*Kfr\.?|e\.\s*K\.?|GmbH\s*&\s*Co\.\s*KG|GmbH|UG|AG|OHG|KG)/gi,
-      " ",
-    )
-    .trim();
-  const words = cleaned.split(/[^A-Za-zÄÖÜäöüß0-9]+/).filter(Boolean);
-  if (words.length === 0) return "";
-  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  if (words.length > 1 && /^[A-ZÄÖÜ0-9&]{2,5}$/.test(words[0])) {
-    return words[0];
-  }
-  return words
-    .slice(0, 4)
-    .map((word) => word[0].toUpperCase())
-    .join("");
-}
-
-/**
- * Returns the long and short company name used by the overview.
+ * Returns the long company name used by the overview.
  *
  * @param {Object} u Company data (`unternehmen` object).
- * @returns {{fullName: string, shortName: string}} Name parts.
+ * @returns {string} Full company name.
  */
-function getOverviewNames(u) {
+function getOverviewFullName(u) {
   const rawName = String(u?.name || "").trim();
   const inhaber = String(u?.inhaber || "").trim();
   const motto = String(u?.motto || "").trim();
   const explicitLong = String(
     u?.langname || u?.langName || u?.vollname || "",
   ).trim();
-  const explicitShort = String(
-    u?.kurz || u?.kurzname || u?.abkuerzung || u?.abk || "",
-  ).trim();
 
-  let fullName = explicitLong;
-  if (!fullName) {
-    // For companies such as TSE the motto contains the full company name
-    // including the owner ("Tobias Steinbach Elektrogabelstapler").
-    if (
-      motto &&
-      inhaber &&
-      motto.toLocaleLowerCase("de").includes(inhaber.toLocaleLowerCase("de"))
-    ) {
-      fullName = motto;
-    } else {
-      fullName = rawName;
-    }
+  if (explicitLong) return explicitLong;
+  // For companies such as TSE the motto contains the full company name
+  // including the owner ("Tobias Steinbach Elektrogabelstapler").
+  if (
+    motto &&
+    inhaber &&
+    motto.toLocaleLowerCase("de").includes(inhaber.toLocaleLowerCase("de"))
+  ) {
+    return motto;
   }
-
-  const shortName =
-    explicitShort || deriveOverviewAbbreviation(rawName || fullName);
-  return {
-    fullName: fullName || rawName || "Unternehmen",
-    shortName: shortName || "U",
-  };
+  return rawName || "Unternehmen";
 }
 
 /**
@@ -633,7 +587,7 @@ function formatOverviewWerkstoffLine(names) {
  */
 function buildOverviewFragment(company, logoSrc) {
   const u = company?.unternehmen || {};
-  const { fullName, shortName } = getOverviewNames(u);
+  const fullName = getOverviewFullName(u);
   const displayName = `${fullName}${u.rechtsform ? " " + u.rechtsform : ""}`;
   const inhaber = u.inhaber || "–";
   const rechtsform = getOverviewLegalForm(u.rechtsform);
@@ -643,7 +597,7 @@ function buildOverviewFragment(company, logoSrc) {
   const logo = String(logoSrc || "").trim();
   const logoTag = logo
     ? `<img class="img-fluid" src="${escapeHtml(logo)}" alt="Logo ${escapeHtml(
-        shortName,
+        fullName,
       )}" width="150" height="97">`
     : "";
 
@@ -663,9 +617,7 @@ function buildOverviewFragment(company, logoSrc) {
 
   return `<p>Als Mitarbeiterin bzw. Mitarbeiter im Unternehmen "${escapeHtml(
     fullName,
-  )}", kurz "${escapeHtml(
-    shortName,
-  )}", bearbeitest du verschiedene betriebswirtschaftliche Aufgaben.</p>
+  )}" bearbeitest du verschiedene betriebswirtschaftliche Aufgaben.</p>
 <p><strong>Informationen zum Unternehmen:</strong></p>
 <div style="width: 100%; border: 1px solid #8EC7FF; background-color: #f7fbff;">
   <p style="font-size: x-large;padding: 8px;">${logoTag} ${escapeHtml(displayName)}</p>
@@ -706,7 +658,7 @@ function buildOverviewFragment(company, logoSrc) {
  */
 function buildOverviewDocument(company, logoSrc) {
   const u = company?.unternehmen || {};
-  const { fullName } = getOverviewNames(u);
+  const fullName = getOverviewFullName(u);
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -971,7 +923,7 @@ async function downloadCompanyOverview() {
   const html = buildOverviewDocument(company, logoDataUrl);
   const filename =
     "unternehmensueberblick-" +
-    slugifyOverviewFilename(u.name || getOverviewNames(u).fullName) +
+    slugifyOverviewFilename(u.name || getOverviewFullName(u)) +
     ".html";
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
