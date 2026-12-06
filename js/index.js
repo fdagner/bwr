@@ -531,11 +531,12 @@ function getOverviewLegalForm(rechtsform) {
 /**
  * Builds the "Zweck des Unternehmens" text.
  *
- * The purpose is intentionally kept short: only the main plant with its
- * location and a plain list of the finished products.
+ * Returns an empty string when the company has no finished products, so the
+ * overview can omit the row entirely. Otherwise the text names the main
+ * plant with its location and lists the finished products.
  *
  * @param {Object} u Company data (`unternehmen` object).
- * @returns {string} Main plant and finished products.
+ * @returns {string} Main plant and finished products, or an empty string.
  */
 function getOverviewPurpose(u) {
   const ort = String(u?.adresse?.ort || "").trim();
@@ -545,8 +546,11 @@ function getOverviewPurpose(u) {
     )
     .filter(Boolean);
 
-  const hauptwerk = ort ? `Hauptwerk ${ort}` : "Hauptwerk";
-  return produkte.length ? `${hauptwerk}: ${produkte.join(", ")}` : hauptwerk;
+  if (!produkte.length) return "";
+  const hauptwerk = ort
+    ? `Fertigung im Hauptwerk ${ort}`
+    : "Fertigung im Hauptwerk";
+  return `${hauptwerk}: ${produkte.join(", ")}`;
 }
 
 /**
@@ -581,6 +585,11 @@ function formatOverviewWerkstoffLine(names) {
  * The fragment intentionally uses inline styles so it can be copied into
  * Moodle or another HTML editor without additional CSS.
  *
+ * Layout uses flexbox with wrapping instead of fixed percentage widths, so
+ * the cards sit side by side on wide screens and stack on narrow ones.
+ * Programs that ignore flexbox (e.g. Word) still get readable content: the
+ * label and value of each row are inline elements and stay on one line.
+ *
  * @param {Object} company Company entry.
  * @param {string} logoSrc Logo URL or data URL.
  * @returns {string} HTML fragment.
@@ -596,57 +605,76 @@ function buildOverviewFragment(company, logoSrc) {
   const zweck = getOverviewPurpose(u);
   const logo = String(logoSrc || "").trim();
   const logoTag = logo
-    ? `<img class="img-fluid" src="${escapeHtml(logo)}" alt="Logo ${escapeHtml(
+    ? `<img src="${escapeHtml(logo)}" alt="Logo ${escapeHtml(
         fullName,
-      )}" width="150" height="97">`
+      )}" width="150" height="97" style="flex: 0 0 auto; width: 140px; max-width: 38%; height: auto;">`
     : "";
 
-  const werkstoffe = [
+  const factRow = (label, value) =>
+    `<div style="display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 0; border-top: 1px solid #e2eefb;">
+      <strong style="flex: 0 0 9.5rem; box-sizing: border-box; color: #1c3d5a;">${label}</strong>
+      <span style="flex: 1 1 12rem; min-width: 0;">${value}</span>
+    </div>`;
+
+  const factList = [
+    ["Inhaber:", escapeHtml(inhaber)],
+    ["Rechtsform:", escapeHtml(rechtsform)],
+    ["Geschäftsjahr:", escapeHtml(geschaeftsjahr)],
+  ];
+  // Ohne Fertigerzeugnisse gibt es keinen Zweck-Text und damit keine Zeile.
+  if (zweck) factList.push(["Zweck des Unternehmens:", escapeHtml(zweck)]);
+
+  const facts = factList
+    .map(([label, value]) => factRow(label, value))
+    .join("");
+
+  const werkstoffKategorien = [
     ["Rohstoffe", "AWR"],
     ["Fremdbauteile", "AWF"],
     ["Hilfsstoffe", "AWH"],
     ["Betriebsstoffe", "AWB"],
-  ]
-    .map(([label, key]) => {
-      const names = getOverviewWerkstoffNames(u, key);
-      return `<strong>${label}</strong> <br>${escapeHtml(
-        formatOverviewWerkstoffLine(names),
-      )}`;
-    })
-    .join("<br>");
+  ].map(([label, key]) => ({ label, names: getOverviewWerkstoffNames(u, key) }));
+
+  const hatWerkstoffe = werkstoffKategorien.some(
+    (kategorie) => kategorie.names.length > 0,
+  );
+
+  const werkstoffe = werkstoffKategorien
+    .map(
+      ({ label, names }) =>
+        `<div style="min-width: 0; background: #fff; border: 1px solid #f6c9da; border-radius: 6px; padding: 8px 10px;">
+        <div style="font-weight: 600; font-size: 0.9em; color: #a3234f; margin-bottom: 2px;">${label}</div>
+        <div style="font-size: 0.95em;">${escapeHtml(
+          formatOverviewWerkstoffLine(names),
+        )}</div>
+      </div>`,
+    )
+    .join("");
+
+  // Unternehmen ohne Werkstoffdaten bekommen keine leere Werkstoff-Karte.
+  const werkstoffKarte = hatWerkstoffe
+    ? `<div style="flex: 2 1 280px; min-width: 0; box-sizing: border-box; border: 1px solid #FE769F; background-color: #fff7fb; border-radius: 8px; padding: 16px;">
+    <div style="font-weight: 700; font-size: 1.05em; color: #a3234f; margin-bottom: 10px;">Werkstoffe</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px;">${werkstoffe}</div>
+  </div>`
+    : "";
 
   return `<p>Als Mitarbeiterin bzw. Mitarbeiter im Unternehmen "${escapeHtml(
     fullName,
   )}" bearbeitest du verschiedene betriebswirtschaftliche Aufgaben.</p>
 <p><strong>Informationen zum Unternehmen:</strong></p>
-<div style="width: 100%; border: 1px solid #8EC7FF; background-color: #f7fbff;">
-  <p style="font-size: x-large;padding: 8px;">${logoTag} ${escapeHtml(displayName)}</p>
-  <table style="width: 77.0412%;">
-    <tbody>
-      <tr>
-        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Inhaber:</th>
-        <td style="width: 55.2744%;">${escapeHtml(inhaber)}</td>
-      </tr>
-      <tr>
-        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Rechtsform:</th>
-        <td style="width: 55.2744%;">${escapeHtml(rechtsform)}</td>
-      </tr>
-      <tr>
-        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Geschäftsjahr:</th>
-        <td style="width: 55.2744%;">${escapeHtml(geschaeftsjahr)}</td>
-      </tr>
-      <tr>
-        <th style="text-align: left; vertical-align: top; width: 45.0806%;">Zweck des Unternehmens:</th>
-        <td style="width: 55.2744%;">${escapeHtml(zweck)}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-<br>
-<div style="text-align: center; width: 48%; border: 0px solid rgb(0,0,0); float: right;"></div>
-<div style="width: 48%; border: 1px solid #FE769F; padding: 10px; background-color: #fff7fb;">
-  <strong>Werkstoffe</strong> <br><br>${werkstoffe}</div>
-<p></p>`;
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px;">
+  <div style="flex: 3 1 420px; min-width: 0; box-sizing: border-box; border: 1px solid #8EC7FF; background-color: #f7fbff; border-radius: 8px; padding: 16px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 10px;">
+      ${logoTag}
+      <div style="flex: 1 1 240px; min-width: 0; font-size: clamp(1.1rem, 2.2vw, 1.45rem); font-weight: 600; line-height: 1.3; color: #1c3d5a;">${escapeHtml(
+        displayName,
+      )}</div>
+    </div>
+    ${facts}
+  </div>
+  ${werkstoffKarte}
+</div>`;
 }
 
 /**
@@ -674,9 +702,8 @@ function buildOverviewDocument(company, logoSrc) {
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.5;
   }
-  table { border-collapse: collapse; }
-  th, td { padding: 4px 6px; }
-  .img-fluid { max-width: 100%; height: auto; }
+  p { margin: 0 0 12px; }
+  img { max-width: 100%; }
 </style>
 </head>
 <body>
@@ -721,7 +748,7 @@ function renderCompanyOverview(selectedName) {
   const u = company.unternehmen || {};
   const isMyCompany = selectedName === myCompanyName;
   const badge = isMyCompany
-    ? '<div style="margin-bottom: 10px;"><span style="background: #28a745; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 0.85em;">★ Modellunternehmen</span></div>'
+    ? '<div style="margin-bottom: 12px;"><span style="display: inline-block; background: #28a745; color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 0.8em; font-weight: 600;">★ Modellunternehmen</span></div>'
     : "";
   const logo = resolveOverviewLogoUrl(u.logo);
   const fragment = buildOverviewFragment(company, logo);
