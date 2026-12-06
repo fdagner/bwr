@@ -819,32 +819,34 @@
       }
     };
     const erfolg = "Formatierter Text wurde in die Zwischenablage kopiert.";
-    const htmlPromise = bereiteHtmlZumKopieren(ed);
-    const text = ed.editor.innerText;
-    if (navigator.clipboard && window.ClipboardItem) {
-      const item = new ClipboardItem({
-        "text/html": htmlPromise.then(function (html) {
-          return new Blob([html], { type: "text/html" });
-        }),
-        "text/plain": new Blob([text], { type: "text/plain" }),
-      });
-      navigator.clipboard.write([item]).then(
-        function () {
-          msg(erfolg);
-        },
-        function (e) {
-          console.warn("Clipboard API fehlgeschlagen, nutze Fallback", e);
-          htmlPromise.then(function (html) {
-            msg(
-              kopiereUeberAuswahl(html) ? erfolg : "Kopieren fehlgeschlagen.",
-            );
-          });
-        },
-      );
-      return;
-    }
-    htmlPromise.then(function (html) {
-      msg(kopiereUeberAuswahl(html) ? erfolg : "Kopieren fehlgeschlagen.");
+    bereiteHtmlZumKopieren(ed).then(function (html) {
+      // Word (Windows) liest das CF_HTML-Format. Die Async-Clipboard-API
+      // verpackt HTML zusätzlich in <html>/<body>; dabei gehen in Word
+      // Schriftfarben verloren. Der native Kopierweg über eine Auswahl
+      // liefert Word-kompatibles HTML (LibreOffice funktioniert weiterhin).
+      if (kopiereUeberAuswahl(html)) {
+        msg(erfolg);
+        return;
+      }
+      if (navigator.clipboard && window.ClipboardItem) {
+        const item = new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([ed.editor.innerText], {
+            type: "text/plain",
+          }),
+        });
+        navigator.clipboard.write([item]).then(
+          function () {
+            msg(erfolg);
+          },
+          function (e) {
+            console.warn("Clipboard API fehlgeschlagen", e);
+            msg("Kopieren fehlgeschlagen.");
+          },
+        );
+        return;
+      }
+      msg("Kopieren fehlgeschlagen.");
     });
   }
 
@@ -929,6 +931,8 @@
         minHeight: 120, // Source-derived values; review when the underlying legal basis changes.
         toolbar: true,
         toolbarAdaptive: false,
+        // JODIT-CUSTOM: Schriftfarbe als erster Tab im Farb-Popup (statt Hintergrund)
+        colorPickerDefaultTab: "color",
         // Kein externes CDN (cdnjs.cloudflare.com) - Ace und Beautify werden
         // Source-derived values; review when the underlying legal basis changes.
         // theme-idle_fingers, worker-html, ext-searchbox) an dieselbe Basis-URL an.
@@ -946,6 +950,7 @@
           "underline",
           "|",
           "fontsize",
+          "brush",
           "paragraph",
           "|",
           "ul",
@@ -967,6 +972,10 @@
           "redo",
         ],
         controls: {
+          // JODIT-CUSTOM: Quelltext-Button im Hover als "Quelltext" beschriften
+          source: {
+            tooltip: "Quelltext",
+          },
           // JODIT-CUSTOM: Lösung aus-/einblenden (nicht entfernen bei Updates)
           loesungToggle: {
             name: "Lösung aus-/einblenden",
