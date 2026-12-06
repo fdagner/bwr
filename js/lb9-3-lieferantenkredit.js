@@ -53,11 +53,11 @@ const LK_STYLES = {
   h2: "font-size:1.3em;",
   h3: "font-size:1.1em;",
   aufgabeBox:
-    "background:#fff;border:1px solid #ddd;border-radius:6px;padding:14px 18px;margin-bottom:16px;line-height:1.7;",
+    "color: #000;padding:14px 18px;margin-bottom:16px;line-height:1.7;",
   aufgabeOl: "margin:6px 0 0 18px;padding:0;",
   aufgabeLi: "margin-bottom:5px;",
   kartenGrid:
-    "display:grid;grid-template-columns:1fr;gap:18px;margin:14px 0 20px;",
+    "display:grid;grid-template-columns:1fr;gap:14px;margin:10px 0 14px;",
   karte:
     "border:1px solid #ccc;border-radius:8px;padding:16px 18px;background:#fff;font-size:0.93em;font-family:inherit;",
   karteTitel:
