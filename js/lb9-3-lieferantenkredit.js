@@ -856,15 +856,19 @@ function lkBuchungsKonten(artikel) {
  * @returns {string} Booking table markup.
  */
 function lkBuchungHtml(links, rechts) {
+  // Die Haben-Seite steht unten: Gibt es weniger Haben- als Soll-Zeilen,
+  // rutscht „an" mit der Buchung eine Zeile nach unten.
+  const versatz = Math.max(0, links.length - rechts.length);
   const zeilen = Math.max(links.length, rechts.length);
   const rows = [];
   for (let i = 0; i < zeilen; i++) {
     const l = links[i] || ["", ""];
-    const r = rechts[i] || ["", ""];
+    const r = rechts[i - versatz] || ["", ""];
+    const an = rechts.length > 0 && i === versatz ? "an" : "";
     rows.push(`<tr>
       <td style="padding:2px 6px;white-space:nowrap;">${escapeHtml(l[0])}</td>
       <td style="padding:2px 6px;text-align:right;white-space:nowrap;">${l[1]}</td>
-      <td style="padding:2px 6px;text-align:center;width:48px;">${i === 0 && rechts.length > 0 ? "an" : ""}</td>
+      <td style="padding:2px 6px;text-align:center;width:48px;">${an}</td>
       <td style="padding:2px 6px;white-space:nowrap;">${escapeHtml(r[0])}</td>
       <td style="padding:2px 6px;text-align:right;white-space:nowrap;">${r[1]}</td>
     </tr>`);
