@@ -655,14 +655,14 @@ function buildOverviewFragment(company, logoSrc) {
   const werkstoffKarte = hatWerkstoffe
     ? `<div style="flex: 2 1 280px; min-width: 0; box-sizing: border-box; border: 1px solid #FE769F; background-color: #fff7fb; border-radius: 8px; padding: 16px;">
     <div style="font-weight: 700; font-size: 1.05em; color: #a3234f; margin-bottom: 10px;">Werkstoffe</div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px;">${werkstoffe}</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">${werkstoffe}</div>
   </div>`
     : "";
 
-  return `<p>Als Mitarbeiterin bzw. Mitarbeiter im Unternehmen "${escapeHtml(
+  return `<p style="margin: 0 0 12px;">Als Mitarbeiterin bzw. Mitarbeiter im Unternehmen "${escapeHtml(
     fullName,
   )}" bearbeitest du verschiedene betriebswirtschaftliche Aufgaben.</p>
-<p><strong>Informationen zum Unternehmen:</strong></p>
+<p style="margin: 0 0 12px;"><strong>Informationen zum Unternehmen:</strong></p>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px;">
   <div style="flex: 3 1 420px; min-width: 0; box-sizing: border-box; border: 1px solid #8EC7FF; background-color: #f7fbff; border-radius: 8px; padding: 16px;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 10px;">
@@ -693,20 +693,8 @@ function buildOverviewDocument(company, logoSrc) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unternehmensüberblick – ${escapeHtml(fullName)}</title>
-<style>
-  body {
-    margin: 24px auto;
-    max-width: 900px;
-    padding: 0 16px;
-    color: #222;
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.5;
-  }
-  p { margin: 0 0 12px; }
-  img { max-width: 100%; }
-</style>
 </head>
-<body>
+<body style="margin: 24px auto; max-width: 900px; padding: 0 16px; color: #222; font-family: Arial, Helvetica, sans-serif; line-height: 1.5;">
 ${buildOverviewFragment(company, logoSrc)}
 </body>
 </html>
