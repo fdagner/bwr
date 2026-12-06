@@ -124,6 +124,51 @@ function lkLeseInput(id, fallback) {
   return isNaN(value) ? fallback : value;
 }
 
+/**
+ * Reads the purchase date from the date input.
+ *
+ * Falls back to today when the field is empty or contains an invalid value.
+ *
+ * @returns {Date} Purchase date at local midnight.
+ */
+function lkLeseKaufdatum() {
+  const el = document.getElementById("lkKaufdatum");
+  const raw = el ? String(el.value || "").trim() : "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/**
+ * Formats a date as `TT.MM.` for the task text.
+ *
+ * The year is intentionally omitted in the Geschäftsfall; the receipts keep it.
+ *
+ * @param {Date} datum Date to format.
+ * @returns {string} Short date.
+ */
+function lkFormatiereDatumKurz(datum) {
+  const tag = String(datum.getDate()).padStart(2, "0");
+  const monat = String(datum.getMonth() + 1).padStart(2, "0");
+  return `${tag}.${monat}.`;
+}
+
+/**
+ * Returns today's date as value for `<input type="date">` (`JJJJ-MM-TT`).
+ *
+ * @returns {string} ISO date without time.
+ */
+function lkHeutigesDatumIso() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+    2,
+    "0",
+  )}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 // ============================================================================
 // UNTERNEHMEN UND ARTIKEL
 // ============================================================================
@@ -334,7 +379,8 @@ function lkWaehleArtikelUndLieferant(zufaellig) {
  */
 function lkErstelleBelegUrl(daten) {
   const params = new URLSearchParams();
-  const now = new Date();
+  const kaufdatum =
+    daten.kaufdatum instanceof Date ? daten.kaufdatum : new Date();
 
   params.set("beleg", "rechnung");
   params.set("lieferer", daten.lieferant);
@@ -347,9 +393,9 @@ function lkErstelleBelegUrl(daten) {
   params.set("zahlungsziel", String(daten.ziel));
   params.set("skonto", String(daten.skonto));
   params.set("skontofrist", String(daten.frist));
-  params.set("tag", String(now.getDate()).padStart(2, "0"));
-  params.set("monat", String(now.getMonth() + 1).padStart(2, "0"));
-  params.set("jahr", String(now.getFullYear()));
+  params.set("tag", String(kaufdatum.getDate()).padStart(2, "0"));
+  params.set("monat", String(kaufdatum.getMonth() + 1).padStart(2, "0"));
+  params.set("jahr", String(kaufdatum.getFullYear()));
 
   return `belege.html?${params.toString()}`;
 }
@@ -363,8 +409,9 @@ function lkErstelleBelegUrl(daten) {
 function lkErstelleKontoauszugUrl(daten) {
   const params = new URLSearchParams();
 
-  // Die Überweisung erfolgt innerhalb der Skontofrist.
-  const zahlungsDatum = new Date();
+  // Die Überweisung erfolgt innerhalb der Skontofrist, gerechnet ab Kaufdatum.
+  const zahlungsDatum =
+    daten.kaufdatum instanceof Date ? new Date(daten.kaufdatum) : new Date();
   zahlungsDatum.setDate(zahlungsDatum.getDate() + daten.frist);
 
   // Vorgangstext auf das Beleg-Limit (45 Zeichen) begrenzen.
@@ -856,10 +903,8 @@ function zeigeLieferantenkreditAufgabe() {
   const { artikel, lieferant } = lkWaehleArtikelUndLieferant(false);
   const info = lkBerechne(netto, skonto, frist, ziel, zins);
 
-  const now = new Date();
-  const datum = `${String(now.getDate()).padStart(2, "0")}.${String(
-    now.getMonth() + 1,
-  ).padStart(2, "0")}.${now.getFullYear()}`;
+  const kaufdatum = lkLeseKaufdatum();
+  const datum = lkFormatiereDatumKurz(kaufdatum);
 
   const artikelSatz = artikel.fallback
     ? `${escapeHtml(artikel.name)}`
@@ -1022,10 +1067,11 @@ ${fazitHtml}`;
     frist: info.frist,
     ziel: info.ziel,
     ueberweisung: info.ueberweisung,
+    kaufdatum: kaufdatum,
   });
 
   letzteLieferantenkreditAufgabe = {
-    aufgabe: `${kundeName} kauft bei ${lieferant} ${artikel.fallback ? artikel.name : `den Artikel ${artikel.name}`} auf Rechnung. Rechnungsbetrag: ${formatCurrency(
+    aufgabe: `${kundeName} kauft am ${datum} bei ${lieferant} ${artikel.fallback ? artikel.name : `den Artikel ${artikel.name}`} auf Rechnung. Rechnungsbetrag: ${formatCurrency(
       info.netto,
     )} netto, ${formatCurrency(info.brutto)} brutto. Zahlungsbedingungen: ${formatNumber(
       info.skonto,
@@ -1076,6 +1122,12 @@ function zufallswerteSetzenLieferantenkredit() {
   document.getElementById("lkSkontofrist").value = kondition.frist;
   document.getElementById("lkZahlungsziel").value = kondition.ziel;
   document.getElementById("lkZins").value = zins;
+
+  // Kaufdatum nur vorbelegen; eine bewusste Eingabe bleibt erhalten.
+  const datumInput = document.getElementById("lkKaufdatum");
+  if (datumInput && !datumInput.value) {
+    datumInput.value = lkHeutigesDatumIso();
+  }
 
   lkWaehleArtikelUndLieferant(true);
   zeigeLieferantenkreditAufgabe();
