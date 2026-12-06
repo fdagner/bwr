@@ -882,6 +882,88 @@
   }
 
   /**
+   * Applies an inline text/background color to the current selection.
+   *
+   * Only the selected text nodes are wrapped in `<span style="…">`; block
+   * elements are never cloned or split. Jodit's own `commitStyle` path clones
+   * styled block containers (for example `<div><p>…</p></div>`), which pulls
+   * the text apart.
+   *
+   * @param {any} ed Jodit editor instance.
+   * @param {string} farbe CSS color value.
+   * @param {string} eigenschaft CSS property (`color` or `backgroundColor`).
+   * @returns {boolean} `true` when the selection was changed.
+   */
+  function farbeInlineAnwenden(ed, farbe, eigenschaft) {
+    const root = ed && ed.editor;
+    if (!root || !farbe || farbe === "transparent") return false;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return false;
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.commonAncestorContainer)) return false;
+
+    const spanErzeugen = function () {
+      const span = document.createElement("span");
+      span.style[eigenschaft] = farbe;
+      return span;
+    };
+
+    // Cursor ohne Auswahl: leeres farbiges Span als Startpunkt einfügen.
+    if (range.collapsed) {
+      const span = spanErzeugen();
+      span.appendChild(document.createTextNode("\uFEFF"));
+      range.insertNode(span);
+      const neu = document.createRange();
+      neu.setStart(span.firstChild, span.firstChild.length);
+      neu.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(neu);
+      return true;
+    }
+
+    const teile = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.nodeValue) continue;
+      if (!range.intersectsNode(node)) continue;
+      let start = 0;
+      let end = node.nodeValue.length;
+      if (node === range.startContainer) start = range.startOffset;
+      if (node === range.endContainer) end = range.endOffset;
+      if (end <= start) continue;
+      teile.push({ node: node, start: start, end: end });
+    }
+    if (!teile.length) return false;
+
+    const spans = [];
+    teile.forEach(function (teil) {
+      const span = spanErzeugen();
+      let node = teil.node;
+      if (teil.end < node.nodeValue.length) node.splitText(teil.end);
+      if (teil.start > 0) node = node.splitText(teil.start);
+      node.parentNode.insertBefore(span, node);
+      span.appendChild(node);
+      spans.push(span);
+    });
+
+    // Auswahl über die neuen Spans wiederherstellen.
+    const erstes = spans[0];
+    const letztes = spans[spans.length - 1];
+    const neu = document.createRange();
+    if (erstes.firstChild) neu.setStart(erstes.firstChild, 0);
+    else neu.setStartBefore(erstes);
+    if (letztes.lastChild) {
+      neu.setEnd(letztes.lastChild, letztes.lastChild.nodeValue.length);
+    } else {
+      neu.setEndAfter(letztes);
+    }
+    sel.removeAllRanges();
+    sel.addRange(neu);
+    return true;
+  }
+
+  /**
    * Implements initJodit.
    *
    * @param {any} el
@@ -1056,6 +1138,27 @@
       // Jodits inline min-width:200px entfernen, damit CSS (330px / 0 mobil) greift
       if (editor && editor.container) {
         editor.container.style.removeProperty("min-width");
+      }
+      // JODIT-CUSTOM: Text-/Hintergrundfarbe nur auf die Auswahl anwenden
+      // (nicht entfernen bei Updates). Jodits eingebaute Farbbefehle nutzen
+      // commitStyle, das bei verschachtelten, gestylten Blöcken (z. B.
+      // <div><p>…</p></div>) das umgebende <div> klont und den Text auseinander
+      // zieht. Deshalb die Befehle ersetzen und nur Textknoten umschließen.
+      try {
+        if (editor.commands && typeof editor.commands.delete === "function") {
+          editor.commands.delete("forecolor");
+          editor.commands.delete("background");
+        }
+        editor.registerCommand("forecolor", function (command, second, value) {
+          farbeInlineAnwenden(editor, value, "color");
+          return false;
+        });
+        editor.registerCommand("background", function (command, second, value) {
+          farbeInlineAnwenden(editor, value, "backgroundColor");
+          return false;
+        });
+      } catch (e) {
+        console.warn("Farbbefehle konnten nicht ersetzt werden", e);
       }
       // Source-derived values; review when the underlying legal basis changes.
       // braucht sie, weil der Auswahl-Dialog den Fokus wegnimmt und Jodits
