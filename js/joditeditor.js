@@ -692,6 +692,36 @@
   }
 
   /**
+   * Replaces `rgb(r, g, b)` in inline styles with `#RRGGBB`.
+   *
+   * Word importiert Hex-Farben zuverlässiger als die rgb()-Schreibweise;
+   * die Browser-Serialisierung würde sonst wieder rgb() erzeugen.
+   *
+   * @param {any} root
+   * @returns {void}
+   */
+  function farbenAlsHex(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("[style]").forEach(function (el) {
+      const stil = el.getAttribute("style");
+      if (!stil || stil.indexOf("rgb") === -1) return;
+      const hex = function (n) {
+        const v = Math.max(0, Math.min(255, Number(n) || 0));
+        return ("0" + v.toString(16)).slice(-2);
+      };
+      el.setAttribute(
+        "style",
+        stil.replace(
+          /rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)/gi,
+          function (treffer, r, g, b) {
+            return "#" + hex(r) + hex(g) + hex(b);
+          },
+        ),
+      );
+    });
+  }
+
+  /**
    * Implements bereiteHtmlZumKopieren.
    *
    * @param {any} ed
@@ -716,6 +746,7 @@
         });
       }),
     ]);
+    farbenAlsHex(wrap);
     return wrap.innerHTML;
   }
 
@@ -762,7 +793,13 @@
   }
 
   /**
-   * Implements kopiereUeberAuswahl.
+   * Copies prepared HTML natively via a selection so Word/LibreOffice receive
+   * the CF_HTML clipboard format.
+   *
+   * The `copy` event is filled with the prepared HTML explicitly. Otherwise
+   * Chromium serialises the hidden container with computed page styles (page
+   * background, page font, rgb() colors); Word then pastes an unwanted page
+   * background and may drop the intended text color.
    *
    * @param {any} html
    * @returns {unknown}
@@ -777,13 +814,28 @@
     range.selectNodeContents(tmp);
     sel.removeAllRanges();
     sel.addRange(range);
+    let gesetzt = false;
+    const setzen = function (e) {
+      try {
+        if (!e.clipboardData) return;
+        e.clipboardData.setData("text/html", html);
+        e.clipboardData.setData(
+          "text/plain",
+          tmp.innerText || tmp.textContent || "",
+        );
+        e.preventDefault();
+        gesetzt = true;
+      } catch (err) {}
+    };
+    document.addEventListener("copy", setzen, true);
     let ok = false;
     try {
       ok = document.execCommand("copy");
     } catch (e) {}
+    document.removeEventListener("copy", setzen, true);
     sel.removeAllRanges();
     tmp.remove();
-    return ok;
+    return ok || gesetzt;
   }
 
   /**
