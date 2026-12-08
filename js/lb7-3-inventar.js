@@ -124,3 +124,10 @@ function generateRandomInventar() {
   const ekValue = avuvValue - fkValue;
   updateCellValueById("EK-Value", ekValue);
 }
+
+// Beim Seitenaufruf sofort ein Zufallsinventar mit Zahlen anzeigen.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", generateRandomInventar);
+} else {
+  generateRandomInventar();
+}
