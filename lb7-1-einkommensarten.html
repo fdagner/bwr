@@ -162,7 +162,6 @@
               <option value="arbeit_s">Nur selbstständige Arbeit</option>
               <option value="vermoegen">Nur Vermögen</option>
               <option value="transfer">Nur staatl. / soziale Leistungen</option>
-              <option value="gemischt">Nur gemischte Aufgaben</option>
             </select>
           </div>
         </div>
@@ -191,6 +190,19 @@
           style="min-width: 780px; flex: 1"
           contenteditable="true"
         ></div>
+      </div>
+
+      <div class="export-buttons">
+        <button
+          type="button"
+          class="card-btn"
+          data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+          data-tooltip="Moodle-Fragetyp (Zuordnung)"
+          aria-label="Moodle-Fragetyp (Zuordnung)"
+          title="Moodle-Fragetyp (Zuordnung)"
+        >
+          Moodle-Fragetyp (Zuordnung, XML)
+        </button>
       </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
@@ -275,7 +287,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb7-1-einkommensarten.js"></script>
+    <script src="js/lb7-1-einkommensarten.js?v=1"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

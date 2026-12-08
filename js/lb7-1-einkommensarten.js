@@ -320,118 +320,6 @@ const fallbeispiele = [
   },
 
   // Source-derived values; review when the underlying legal basis changes.
-  {
-    typ: "gemischt",
-    beschreibung: (n) =>
-      `Familie ${n}: ${pick(maennlVornamen)} ${n} ist als Ingenieur bei einem Automobilhersteller angestellt und bezieht ein monatliches Gehalt. Seine Frau ${pick(weiblVornamen)} ${n} betreibt eine eigene Yogaschule und erzielt daraus Gewinn. Außerdem besitzen sie eine vermietete Wohnung.`,
-    quellen: [
-      {
-        akteur: "Automobilhersteller",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Gehalt",
-        quelle: "Nichtselbstständige Arbeit",
-        einkommensart: "Gehalt",
-      },
-      {
-        akteur: "Eigene Yogaschule",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Gewinn",
-        quelle: "Selbstständige Arbeit",
-        einkommensart: "Gewinn",
-      },
-      {
-        akteur: "Mieter",
-        pfeilRechts: "Faktor Kapital",
-        pfeilLinks: "Mieteinkünfte",
-        quelle: "Vermögen",
-        einkommensart: "Mieteinkünfte",
-      },
-    ],
-  },
-  {
-    typ: "gemischt",
-    beschreibung: (n) =>
-      `Familie ${n}: ${pick(weiblVornamen)} ${n} arbeitet als Bankkauffrau und erhält monatlich ihr Gehalt. Ihr Mann ${pick(maennlVornamen)} ${n} ist Rentner und bezieht Altersrente. Für ihre zwei Kinder erhalten sie Kindergeld.`,
-    quellen: [
-      {
-        akteur: "Bank",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Gehalt",
-        quelle: "Nichtselbstständige Arbeit",
-        einkommensart: "Gehalt",
-      },
-      {
-        akteur: "Deutsche Rentenversicherung",
-        pfeilRechts: "—",
-        pfeilLinks: "Altersrente",
-        quelle: "Staatliche Leistungen",
-        einkommensart: "Altersrente",
-      },
-      {
-        akteur: "Familienkasse / Staat",
-        pfeilRechts: "—",
-        pfeilLinks: "Kindergeld",
-        quelle: "Staatliche Leistungen",
-        einkommensart: "Kindergeld",
-      },
-    ],
-  },
-  {
-    typ: "gemischt",
-    beschreibung: (n) =>
-      `Familie ${n}: ${pick(maennlVornamen)} ${n} ist selbstständiger Steuerberater. Seine Frau ${pick(weiblVornamen)} ${n} ist als Sekretärin angestellt. Zusätzlich haben sie Ersparnisse bei der Bank angelegt, auf die sie jährlich Zinsen erhalten.`,
-    quellen: [
-      {
-        akteur: "Eigene Steuerberaterkanzlei",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Honorar / Gewinn",
-        quelle: "Selbstständige Arbeit",
-        einkommensart: "Honorar / Gewinn",
-      },
-      {
-        akteur: "Arbeitgeber (Büro)",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Gehalt",
-        quelle: "Nichtselbstständige Arbeit",
-        einkommensart: "Gehalt",
-      },
-      {
-        akteur: "Bank",
-        pfeilRechts: "Faktor Kapital",
-        pfeilLinks: "Zinseinkünfte",
-        quelle: "Vermögen",
-        einkommensart: "Zinseinkünfte",
-      },
-    ],
-  },
-  {
-    typ: "gemischt",
-    beschreibung: (n) =>
-      `Familie ${n}: ${pick(maennlVornamen)} ${n} ist Soldat bei der Bundeswehr und erhält Sold. Seine Frau ${pick(weiblVornamen)} ${n} ist freiberufliche Fotografin und stellt ihren Kunden Honorare in Rechnung. Das Paar vermietet außerdem eine Einliegerwohnung.`,
-    quellen: [
-      {
-        akteur: "Bundeswehr / Staat",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Sold",
-        quelle: "Staatliche Leistungen",
-        einkommensart: "Sold",
-      },
-      {
-        akteur: "Auftraggeber / Kunden",
-        pfeilRechts: "Faktor Arbeit",
-        pfeilLinks: "Honorar",
-        quelle: "Selbstständige Arbeit",
-        einkommensart: "Honorar",
-      },
-      {
-        akteur: "Mieter (Einliegerwohnung)",
-        pfeilRechts: "Faktor Boden/Kapital",
-        pfeilLinks: "Mieteinkünfte",
-        quelle: "Vermögen",
-        einkommensart: "Mieteinkünfte",
-      },
-    ],
-  },
 ];
 
 // ============================================================================
@@ -495,7 +383,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
 
   // Source-derived values; review when the underlying legal basis changes.
   let html = `<h2>Aufgabe: Einkommensarten</h2>`;
-  html += `<h3>Lies die folgenden Fallbeispiele. Trage Akteur, Einkommensart und Einkommensquelle in die Tabelle unten ein.</h3>`;
+  html += `<h3>Lies die folgenden Fallbeispiele. Trage für jedes Fallbeispiel genau einen Akteur, eine Einkommensart und eine Einkommensquelle in die Tabelle unten ein.</h3>`;
   html += `<ol>`;
 
   letzteGenerierteAufgaben.forEach(({ text }, idx) => {
@@ -515,14 +403,12 @@ function zeigeZufaelligeEinkommensaufgaben() {
   </tr></thead><tbody>`;
 
   ausgewaehlte.forEach((fall, idx) => {
-    fall.quellen.forEach((q, qi) => {
-      html += `<tr>
-        <td style="border:1px solid #ccc; padding:6px 10px; text-align:center; color:#888; font-size:0.85rem; vertical-align:top;">${qi === 0 ? idx + 1 : ""}</td>
+    html += `<tr>
+        <td style="border:1px solid #ccc; padding:6px 10px; text-align:center; color:#888; font-size:0.85rem; vertical-align:top;">${idx + 1}</td>
         <td style="border:1px solid #ccc; padding:6px 10px; height:32px;">&nbsp;</td>
         <td style="border:1px solid #ccc; padding:6px 10px; height:32px;">&nbsp;</td>
         <td style="border:1px solid #ccc; padding:6px 10px; height:32px;">&nbsp;</td>
       </tr>`;
-    });
   });
 
   html += `</tbody></table>`;
@@ -538,17 +424,16 @@ function zeigeZufaelligeEinkommensaufgaben() {
   </tr></thead><tbody>`;
 
   ausgewaehlte.forEach((fall, idx) => {
-    fall.quellen.forEach((q, qi) => {
-      const farbe = quelleFarbe(q.quelle);
-      html += `<tr>
-        <td style="border:1px solid #ccc; padding:5px 9px; text-align:center; color:#888; font-size:0.85rem; vertical-align:top;">${qi === 0 ? idx + 1 : ""}</td>
+    const q = fall.quellen[0];
+    const farbe = quelleFarbe(q.quelle);
+    html += `<tr>
+        <td style="border:1px solid #ccc; padding:5px 9px; text-align:center; color:#888; font-size:0.85rem; vertical-align:top;">${idx + 1}</td>
         <td style="border:1px solid #ccc; padding:5px 9px;">${q.akteur}</td>
         <td style="border:1px solid #ccc; padding:5px 9px;">${q.einkommensart}</td>
         <td style="border:1px solid #ccc; padding:5px 9px;">
           <span style="background:${farbe.bg}; color:${farbe.text}; padding:2px 8px; border-radius:3px; font-size:0.85rem; font-weight:bold;">${q.quelle}</span>
         </td>
       </tr>`;
-    });
   });
 
   html += `</tbody></table>`;
@@ -718,6 +603,129 @@ function toggleKiPromptVorschau() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT (Fragetyp Zuordnung / matching)
+// ============================================================================
+
+const MOODLE_EINKOMMEN_PRAEFIX = "7.1-01#T";
+const MOODLE_EINKOMMEN_TITELENDE = "meinBwR-Zuordnen";
+const MOODLE_EINKOMMEN_ANWEISUNG =
+  "Ordne jedem Fallbeispiel die passende Einkommensquelle zu!";
+const MOODLE_EINKOMMEN_PUNKTE_PRO_AUFGABE = 1;
+
+/**
+ * Escapes text for XML.
+ *
+ * @param {any} s
+ * @returns {string}
+ */
+function mxEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps text in a CDATA section for XML.
+ *
+ * @param {any} s
+ * @returns {string}
+ */
+function mxCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Builds a timestamp-based, strictly increasing question id basis.
+ *
+ * @returns {string}
+ */
+function mxIdBasis() {
+  const SCHLUESSEL = "moodleEinkommenLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Builds a Moodle matching question: each case text is matched to its
+ * Einkommensquelle.
+ *
+ * @param {Array<{text: string, label: string}>} aufgaben
+ * @returns {string} Complete Moodle XML document.
+ */
+function mxBaueMatchingXml(aufgaben) {
+  const punkte = aufgaben.length * MOODLE_EINKOMMEN_PUNKTE_PRO_AUFGABE;
+  const titel = `${MOODLE_EINKOMMEN_PRAEFIX}${mxIdBasis()}${MOODLE_EINKOMMEN_TITELENDE}`;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  xml += `    <name>\n      <text>${mxEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mxCdata(`<p>${MOODLE_EINKOMMEN_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${mxCdata("<p>Die Antwort ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${mxCdata("<p>Die Antwort ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${mxCdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+  xml += `    <shownumcorrect/>\n`;
+
+  aufgaben.forEach(({ text, label }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${mxCdata(`<p>${text}</p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${mxEsc(label)}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Exports the currently generated cases as a Moodle matching question.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteGenerierteAufgaben.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+
+  const aufgaben = letzteGenerierteAufgaben.map(({ fall, text }) => ({
+    text,
+    label: fall.quellen[0].quelle,
+  }));
+  const xml = mxBaueMatchingXml(aufgaben);
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-einkommensarten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Make the export handler available for the data-on-click button in the HTML.
+window.exportiereMoodle = exportiereMoodle;
 
 // ============================================================================
 // INITIALISIERUNG
