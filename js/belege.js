@@ -1005,7 +1005,13 @@ function removeSupplierLogos() {
   */
 function measureRenderedBBox(g) {
   const svgRoot = g.ownerSVGElement;
-  const inv = g.getCTM().inverse();
+  // In älteren Firefox-Versionen liefert getCTM() für ein SVG in einem
+  // ausgeblendeten (display:none) Tab null. Ohne diese Prüfung würde der
+  // gesamte Aufbau abbrechen, bevor das Logo transformiert wird → Logo
+  // riesig oben links. Hier sauber als "nicht messbar" melden.
+  const ctm = g.getCTM();
+  if (!svgRoot || !ctm) return { x: 0, y: 0, width: 0, height: 0 };
+  const inv = ctm.inverse();
   const pt = svgRoot.createSVGPoint();
   let minX = Infinity,
     minY = Infinity,
@@ -1024,7 +1030,9 @@ function measureRenderedBBox(g) {
     }
     if (b.width === 0 && b.height === 0) return;
 
-    const m = inv.multiply(el.getCTM()); // Source-derived values; review when the underlying legal basis changes.
+    const elCtm = el.getCTM();
+    if (!elCtm) return;
+    const m = inv.multiply(elCtm); // Source-derived values; review when the underlying legal basis changes.
     [
       [b.x, b.y],
       [b.x + b.width, b.y],
@@ -1234,8 +1242,15 @@ function loadSupplierLogo(logoUrl) {
       }
     }
 
-    // Measured content (fallback)
-    let bb = measureRenderedBBox(g);
+    // Measured content (fallback). In älteren Firefox-Versionen kann die
+    // Messung in einem noch ausgeblendeten Tab fehlschlagen (getCTM() → null).
+    // Dann nicht abbrechen, sondern die deklarierte viewBox als Bezug nehmen.
+    let bb = { x: 0, y: 0, width: 0, height: 0 };
+    try {
+      bb = measureRenderedBBox(g) || bb;
+    } catch (e) {
+      /* nicht gerendert/messbar → viewBox-Fallback unten */
+    }
     // Prevent pathological bounding boxes: some logos contain elements far away.
     if (bb && vw > 0 && vh > 0 && (bb.height > vh * 20 || bb.width > vw * 20)) {
       bb = { x: 0, y: 0, width: 0, height: 0 };
@@ -1270,6 +1285,12 @@ function loadSupplierLogo(logoUrl) {
       const tx = bx + (bw - ref.w * s) / 2 - ref.x * s;
       const ty = by + (bh - ref.h * s) / 2 - ref.y * s;
       g.setAttribute("transform", `translate(${tx} ${ty}) scale(${s})`);
+    } else {
+      // Letzter Ausweg: weder Messung noch viewBox liefern eine Geometrie.
+      // Als <image> mit Platzhaltergröße einbetten, damit die Gruppe nicht
+      // unskaliert oben links über der Rechnung landet.
+      g.remove();
+      appendImage(imageUrl);
     }
   };
   xhr.onerror = function () {
