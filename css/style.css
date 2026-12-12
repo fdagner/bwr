@@ -1744,6 +1744,24 @@ select:focus {
   padding: 16px 18px;
 }
 
+/* Export-Kasten „Export für Aktivitäten in ByCS"
+   Einheitliche Abstände auf allen Aufgabenseiten (ersetzt Inline-Styles). */
+.ki-assistent-box.export-aktivitaeten {
+  margin-top: 24px;
+}
+
+.ki-assistent-box.export-aktivitaeten .ki-hinweis {
+  margin: 0 0 14px;
+}
+
+.ki-assistent-box.export-aktivitaeten .ki-actions {
+  margin: 14px 0 16px;
+  padding: 0;
+  background: transparent;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
 .ki-hinweis {
   display: flex;
   gap: 10px;
