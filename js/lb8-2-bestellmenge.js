@@ -1249,13 +1249,16 @@ function aktualisiereLoesung() {
 /**
  * Implements exportiereMoodle.
  *
+ * Exportiert die aktuelle Aufgabe als Moodle-Kurzantwort (`shortanswer`):
+ * ein Punkt für die optimale Bestellmenge, mehrere zulässige Schreibweisen.
+ *
  * @returns {unknown}
  */
 async function exportiereMoodle() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   if (fallTyp !== "2" && fallTyp !== "3") {
     zeigeModal(
-      "Der Lückentext-Export ist für die Varianten „Nur Diagramm“ und „Nur Tabelle“ verfügbar. Bitte eine dieser Varianten wählen und neu generieren.",
+      "Der Kurzantwort-Export ist für die Varianten „Nur Diagramm“ und „Nur Tabelle“ verfügbar. Bitte eine dieser Varianten wählen und neu generieren.",
     );
     return;
   }
@@ -1291,24 +1294,41 @@ async function exportiereMoodle() {
   }
 
   const basis = Math.floor(Math.random() * 900000) + 100000;
-  let frageText;
-  let name;
-  let dateiTeil;
-  if (fallTyp === "2") {
-    frageText = bildHtml
-      ? `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>${bildHtml}<br>{1:NUMERICAL:=${menge}#0}`
-      : `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>{1:NUMERICAL:=${menge}#0}`;
-    name = `8.2-01#T${basis}-Ermitteln`;
-    dateiTeil = "diagramm";
-  } else {
-    frageText =
-      `Ermittle aus der Tabelle die optimale Bestellmenge.<br>${tabelleHtml}<br>` +
-      `Optimale Bestellmenge: {1:NUMERICAL:=${menge}#0} Stück`;
-    name = `8.2-02#T${basis}-Ermitteln`;
-    dateiTeil = "tabelle";
-  }
+  const frageText =
+    fallTyp === "2"
+      ? `Ermittle aus dem Diagramm die optimale Bestellmenge.${bildHtml ? "<br>" + bildHtml : ""}<br>Antwort:`
+      : `Ermittle aus der Tabelle die optimale Bestellmenge.<br>${tabelleHtml}<br>Antwort:`;
+  const name =
+    fallTyp === "2"
+      ? `8.2-01#T${basis}-Ermitteln`
+      : `8.2-02#T${basis}-Ermitteln`;
+  const dateiTeil = fallTyp === "2" ? "diagramm" : "tabelle";
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n  <question type="cloze">\n    <name><text>${name}</text></name>\n    <questiontext format="html"><text><![CDATA[${frageText}]]></text></questiontext>\n    <generalfeedback format="html"><text></text></generalfeedback>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n  </question>\n</quiz>\n`;
+  // Zulässige Schreibweisen der optimalen Bestellmenge (je 100 %).
+  const roh = String(menge);
+  const kandidaten = [
+    roh,
+    roh.replace(/\B(?=(\d{3})+(?!\d))/g, "."),
+    roh.replace(/\B(?=(\d{3})+(?!\d))/g, " "),
+    roh + " Stück",
+    roh.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " Stück",
+  ];
+  const antworten = Array.from(new Set(kandidaten));
+  const antwortXml = antworten
+    .map(
+      (a) =>
+        `    <answer fraction="100" format="moodle_auto_format">\n      <text>${a}</text>\n      <feedback format="html"><text></text></feedback>\n    </answer>\n`,
+    )
+    .join("");
+
+  const xml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n  <question type="shortanswer">\n` +
+    `    <name><text>${name}</text></name>\n` +
+    `    <questiontext format="html"><text><![CDATA[${frageText}]]></text></questiontext>\n` +
+    `    <generalfeedback format="html"><text><![CDATA[Optimale Bestellmenge: ${roh} Stück]]></text></generalfeedback>\n` +
+    `    <defaultgrade>1</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n` +
+    antwortXml +
+    `  </question>\n</quiz>\n`;
 
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
