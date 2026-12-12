@@ -108,6 +108,7 @@
     <script src="js/joditeditor.js?v=87"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/export-buttons.js?v=5"></script>
+    <script src="js/moodle-aitext.js?v=4"></script>
   </head>
 
   <body>
@@ -186,6 +187,51 @@
           style="max-width: 900px; margin: 0 auto"
           contenteditable="true"
         ></div>
+      </div>
+
+      <!-- ── EXPORT ────────────────────────────────────────────────────── -->
+      <div class="ki-assistent-box" style="margin-top: 24px;">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetypen und KI-Feedback zum Import in die ByCS Lernplattform
+            </p>
+          </div>
+        </div>
+      
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
+            sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
+            oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
+            Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
+            automatisch.
+          </span>
+        </div>
+      
+        <div class="ki-actions" style="margin: 14px 0 16px;">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema kopieren"
+            aria-label="Prompt und Bepunktungsschema kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
       </div>
 
       <!-- ── KI-ASSISTENT ───────────────────────────────────────────────── -->
@@ -269,7 +315,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb8-1-abschlussbuchungssaetze.js?v=3"></script>
+    <script src="js/lb8-1-abschlussbuchungssaetze.js?v=4"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

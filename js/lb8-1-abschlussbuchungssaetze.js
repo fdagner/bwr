@@ -375,10 +375,6 @@ function renderAufgabeHtml(gefaehlle) {
       <td style="border:0;text-align:center;white-space:nowrap;width:60px;${bold}" tabindex="1">an</td>
       <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}" tabindex="1">${g.satz.haben}</td>
       <td style="border:0;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
-    </tr>
-    <tr>
-      <td colspan="5" style="border:0; font-family:sans-serif; font-size:12px; color:#555;
-          padding:2px 0 10px 2px; border-bottom:1px solid #eee;">${g.satz.merk}</td>
     </tr>`;
   });
   html += `
@@ -490,6 +486,127 @@ function erstelleKiPromptText() {
     letzteAufgabeKiText || "(Noch keine Aufgabe generiert.)",
   );
 }
+
+// ============================================================================
+// MOODLE-EXPORT (Fragetyp KI-Freitext / aitext)
+// ============================================================================
+
+/**
+ * Baut den Namen der Moodle-Frage: `8.1-05#B<id>meinBwR.de-Buchungssatz`.
+ *
+ * @returns {string} Fragename.
+ */
+function moodleFrageName() {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  return `8.1-05#B${basis}meinBwR.de-Buchungssatz`;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema (ein Punkt je Buchungssatz).
+ *
+ * @returns {string} Bepunktungsschema.
+ */
+function erstelleMarkschemeAbschluss() {
+  if (!letzteGefaehlle || letzteGefaehlle.length === 0) return "";
+
+  let ms = "ABSCHLUSSBUCHUNGSSÄTZE\n";
+  ms += "Je Konto ist der Vorabschluss- bzw. Abschlussbuchungssatz zu bilden.\n\n";
+  ms +=
+    "Die hier genannten Konten und Beträge sind verbindlich. Sie sind mit den\n";
+  ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+
+  letzteGefaehlle.forEach((g, i) => {
+    if (!g.satz) return;
+    ms += `TEILAUFGABE ${i + 1} (1 Punkt)\n`;
+    ms += `Aufgabenstellung: Bilde den Buchungssatz für ${g.label} (${g.name}) bei einem Saldo von ${formatBetrag(g.saldo)} €.\n`;
+    ms += `Musterlösung: ${g.satz.soll} an ${g.satz.haben} ${formatBetrag(g.saldo)}\n\n`;
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(letzteGefaehlle.length)} (${letzteGefaehlle.length})\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Buchungssatz und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Ein Buchungssatz ist richtig, wenn Sollkonto, Habenkonto und Betrag stimmen.\n";
+  ms +=
+    "- Falsches oder fehlendes Konto bzw. falscher Betrag: kein Punkt für diesen Satz.\n";
+  ms +=
+    "- Drehfehler (Soll und Haben vertauscht): kein Punkt für diesen Satz.\n";
+  ms += "- Geringfügige Abweichung (Rundung, Kontoabkürzung): minus 0,5 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Exportiert die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext).
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteGefaehlle || letzteGefaehlle.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const container = document.getElementById("Container");
+  const html = container ? container.innerHTML : "";
+  const marke = html.indexOf('class="loesung"');
+  let frageHtml = html;
+  let graderHtml = "";
+  if (marke > 0) {
+    const schnitt = html.lastIndexOf("<h2", marke);
+    if (schnitt > 0) {
+      frageHtml = html.slice(0, schnitt);
+      graderHtml = html.slice(schnitt);
+    }
+  }
+  if (!graderHtml) {
+    zeigeModal("Lösung noch nicht bereit – bitte die Aufgabe neu erzeugen.");
+    return;
+  }
+  // Seitenumbruch-Platzhalter des Editors entfernen (nur für den Druck gedacht).
+  const ohneUmbruch = function (s) {
+    return s.replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "");
+  };
+  frageHtml = ohneUmbruch(frageHtml);
+  graderHtml = ohneUmbruch(graderHtml);
+
+  const anzahl = letzteGefaehlle.length;
+  const xml = MoodleAiText.erstelleXml({
+    titel: moodleFrageName(),
+    frageHtml: frageHtml,
+    graderHtml: graderHtml,
+    aiprompt: MoodleAiText.basisPrompt(anzahl),
+    markscheme: erstelleMarkschemeAbschluss(),
+    punkte: anzahl,
+    dateiPraefix: "abschluss",
+  });
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschlussbuchungen"));
+}
+window.exportiereMoodle = exportiereMoodle;
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteGefaehlle || letzteGefaehlle.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(letzteGefaehlle.length),
+    erstelleMarkschemeAbschluss(),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 /**
  * Implements kopiereKiPrompt.
