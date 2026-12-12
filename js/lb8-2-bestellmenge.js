@@ -5,6 +5,9 @@
  */
 let bestellChart = null;
 
+// Titel-Bausteine der Moodle-Exporte: <Kapitel>-<Nr>#T<id>meinBwR.de-<Thema>
+const MOODLE_TITEL_MARKE = "meinBwR.de";
+
 /**
  * Baut das graue Punkte-Tag für die Lösungsanzeige.
  *
@@ -1300,8 +1303,8 @@ async function exportiereMoodle() {
       : `Ermittle aus der Tabelle die optimale Bestellmenge.<br>${tabelleHtml}<br>Antwort:`;
   const name =
     fallTyp === "2"
-      ? `8.2-01#T${basis}-Ermitteln`
-      : `8.2-02#T${basis}-Ermitteln`;
+      ? `8.2-02#T${basis}${MOODLE_TITEL_MARKE}-Ermitteln`
+      : `8.2-03#T${basis}${MOODLE_TITEL_MARKE}-Ermitteln`;
   const dateiTeil = fallTyp === "2" ? "diagramm" : "tabelle";
 
   // Zulässige Schreibweisen der optimalen Bestellmenge (je 100 %).
@@ -1508,12 +1511,19 @@ function exportiereMoodleKi() {
   }
   const punkte = fallTyp === "1" ? 8 : 3;
   const anzahl = fallTyp === "1" ? 3 : 2;
+  // Titel-Codierung wie beim Kurzantwort-Export:
+  // 8.2-01#T<id>-Beschreiben-Erläutern-Ermitteln
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const nummer = fallTyp === "1" ? "01" : fallTyp === "2" ? "02" : "03";
+  const teile =
+    fallTyp === "1" ? "Beschreiben-Erläutern-Ermitteln" : "Ermitteln-Begründen";
+  const titel = `8.2-${nummer}#T${basis}${MOODLE_TITEL_MARKE}-${teile}`;
 
   const xml = MoodleAiText.erstelleXml({
-    titel: "Optimale Bestellmenge",
+    titel: titel,
     frageHtml: frageHtml,
     graderHtml: graderHtml,
-    aiprompt: MoodleAiText.basisPrompt(anzahl),
+    aiprompt: MoodleAiText.basisPrompt(anzahl, { buchungen: false }),
     markscheme: erstelleMarkschemeBestellmenge(fallTyp),
     punkte: punkte,
     dateiPraefix: "bestellmenge",
