@@ -620,6 +620,7 @@ function renderAufgaben() {
   </tr>
 </table>`;
   const loesungen = [l1, l2, l3];
+  const punkte = moodleAiPunkte(d);
 
   // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = `
@@ -642,7 +643,10 @@ function renderAufgaben() {
           (l, i) => `
         <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                     padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
-          <strong>Aufgabe\u00a0${i + 1}:</strong><br>${l}
+          <strong>Aufgabe\u00a0${i + 1}:</strong>
+          <span style="font-size:13px; color:#666; font-weight:400;">
+            (${moodleAiPunkteText([punkte.a1, punkte.a2, punkte.a3][i] || 0)})
+          </span><br>${l}
         </div>
       `,
         )
