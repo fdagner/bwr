@@ -770,7 +770,7 @@ const AUFGABEN_DB = [
       { G: 152, p: 25 },
     ],
     textW: (d) =>
-      `Ein Tablet braucht ${fmt(d.G)} Minuten zum vollständigen Aufladen. Der Akku ist bereits zu ${d.p} % geladen. Berechne die bisherige Ladezeit in Minuten.`,
+      `Ein Tablet braucht ${fmt(d.G)} Minuten zum vollständigen Aufladen. Der Akku ist bereits zu ${d.p} % geladen. Berechne die bisherige Ladezeit in Minuten – vereinfachend wird dabei eine gleichmäßige Ladung angenommen.`,
     textG: (d) =>
       `Ein Schnellladegerät verkürzt die Ladezeit um ${d.p} %. Es spart ${fmt(d.W)} Minuten. Berechne die Ladezeit ohne Schnellladung.`,
     textp: (d) =>
