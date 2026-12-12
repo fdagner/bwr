@@ -1073,6 +1073,166 @@ REGELN FÜR DAS FEEDBACK
 `;
 
 /**
+ * Encodes a UTF-8 string as Base64.
+ *
+ * `btoa` handles only Latin-1 and throws for characters such as „…" or –,
+ * which occur in the beleg templates. The bytes are therefore encoded first.
+ *
+ * @param {string} text UTF-8 text.
+ * @returns {string} Base64 string.
+ */
+function moodleBase64(text) {
+  const bytes = new TextEncoder().encode(String(text ?? ""));
+  let binaer = "";
+  const block = 0x8000;
+  for (let i = 0; i < bytes.length; i += block) {
+    binaer += String.fromCharCode.apply(null, bytes.subarray(i, i + block));
+  }
+  return btoa(binaer);
+}
+
+/**
+ * Returns the pixel size of an SVG element for an `img` tag.
+ *
+ * @param {Element} svg SVG element.
+ * @returns {{w: number, h: number}} Width and height (0 when unknown).
+ */
+function moodleSvgMasse(svg) {
+  const zahl = function (name) {
+    const roh = svg.getAttribute(name) || "";
+    if (roh.indexOf("%") >= 0) return 0;
+    const wert = parseFloat(roh);
+    return wert > 0 ? Math.round(wert) : 0;
+  };
+  let w = zahl("width");
+  let h = zahl("height");
+  const vb = (svg.getAttribute("viewBox") || "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+    if (!w && !h) {
+      w = Math.round(vb[2]);
+      h = Math.round(vb[3]);
+    } else if (!w) {
+      w = Math.round((h * vb[2]) / vb[3]);
+    } else if (!h) {
+      h = Math.round((w * vb[3]) / vb[2]);
+    }
+  }
+  return { w: w, h: h };
+}
+
+/**
+ * Builds a Moodle-safe file name for an embedded graphic.
+ *
+ * Moodle uses the `<file name="…">` attribute as the stored file name, so the
+ * name can be chosen freely. It is derived from the SVG id (e.g.
+ * `rechnungSVG` → `rechnung`) and reduced to ASCII letters, digits, dot,
+ * dash and underscore — other characters are replaced by `-`.
+ *
+ * @param {Element} svg SVG element.
+ * @param {string} ersatz Fallback base name.
+ * @returns {string} Sanitised base name without extension.
+ */
+function moodleDateiBasis(svg, ersatz) {
+  const titelEl = svg.querySelector("title");
+  const roh =
+    (svg.getAttribute("id") || "").replace(/SVG$/i, "") ||
+    (titelEl && titelEl.textContent ? titelEl.textContent : "") ||
+    ersatz;
+  const basis = String(roh)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ß/g, "ss")
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  return basis || ersatz;
+}
+
+/**
+ * Turns graphics embedded in HTML into Moodle question files.
+ *
+ * Inline `<svg>` elements and `data:` images are replaced by
+ * `<img src="@@PLUGINFILE@@/name">`; the file content is returned separately
+ * so it can be written as `<file … encoding="base64">` into the XML. On import
+ * Moodle then stores the graphics in the question's file area instead of
+ * keeping them inline in the (often sanitised) text.
+ *
+ * @param {string} html Question text HTML.
+ * @param {string} praefix File name prefix, e.g. "beleg".
+ * @returns {{html: string, dateien: Array<{name: string, base64: string}>}}
+ *   Rewritten HTML and the files to embed.
+ */
+function moodleGrafikenAlsDateien(html, praefix) {
+  const halter = document.createElement("div");
+  halter.innerHTML = String(html ?? "");
+  const dateien = [];
+  const vergeben = Object.create(null);
+  let nr = 0;
+  /**
+   * Returns a unique file name for the given base name and extension.
+   *
+   * @param {string} basis Base name without extension.
+   * @param {string} endung File extension.
+   * @returns {string} Unique file name.
+   */
+  const nameFuer = function (basis, endung) {
+    nr += 1;
+    let name = (basis || praefix + "-" + nr) + "." + endung;
+    let zaehler = 2;
+    while (vergeben[name]) {
+      name = (basis || praefix + "-" + nr) + "-" + zaehler + "." + endung;
+      zaehler += 1;
+    }
+    vergeben[name] = true;
+    return name;
+  };
+
+  Array.from(halter.querySelectorAll("svg")).forEach(function (svg) {
+    if (svg.parentElement && svg.parentElement.closest("svg")) return;
+    const masse = moodleSvgMasse(svg);
+    const name = nameFuer(moodleDateiBasis(svg, praefix), "svg");
+    const kopie = svg.cloneNode(true);
+    kopie.removeAttribute("data-beleg-vektor");
+    if (!kopie.getAttribute("xmlns")) {
+      kopie.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    }
+    if (!kopie.getAttribute("xmlns:xlink")) {
+      kopie.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    }
+    const markup =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      new XMLSerializer().serializeToString(kopie);
+    const img = document.createElement("img");
+    img.setAttribute("src", "@@PLUGINFILE@@/" + name);
+    if (masse.w) img.setAttribute("width", masse.w);
+    if (masse.h) img.setAttribute("height", masse.h);
+    img.setAttribute("alt", "");
+    const style = svg.getAttribute("style");
+    if (style) img.setAttribute("style", style);
+    svg.replaceWith(img);
+    dateien.push({ name: name, base64: moodleBase64(markup) });
+  });
+
+  Array.from(halter.querySelectorAll("img")).forEach(function (img) {
+    const treffer = /^data:image\/([a-z0-9.+-]+);base64,(.*)$/i.exec(
+      img.getAttribute("src") || "",
+    );
+    if (!treffer) return;
+    let endung = treffer[1].toLowerCase();
+    if (endung === "jpeg") endung = "jpg";
+    if (endung === "svg+xml") endung = "svg";
+    const name = nameFuer(praefix, endung);
+    img.setAttribute("src", "@@PLUGINFILE@@/" + name);
+    dateien.push({ name: name, base64: treffer[2] });
+  });
+
+  return { html: halter.innerHTML, dateien: dateien };
+}
+
+/**
  * Escapes a value for use in XML text nodes.
  *
  * @param {any} s Value to escape.
@@ -1255,6 +1415,19 @@ function erstelleMoodleAiXml(d) {
   const graderInfo = (loesungEl ? loesungEl.innerHTML : "")
     .replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "")
     .trim();
+  // Grafiken (z. B. eingefuegter Beleg) als echte Moodle-Dateien ausliefern:
+  // Moodle legt sie beim Import in der Dateiablage der Frage ab, statt das
+  // SVG inline im (bereinigten) Fragetext zu behalten.
+  const frage = moodleGrafikenAlsDateien(frageText, "beleg");
+  const loesung = moodleGrafikenAlsDateien(graderInfo, "loesung");
+  const dateienXml = function (liste) {
+    return liste
+      .map(
+        (d) =>
+          `      <file name="${moodleAiEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+      )
+      .join("");
+  };
   const p = moodleAiPunkte(d);
   const titel = `Abschreibung – ${d.anlage.bezeichnung}`;
   const markscheme = erstelleMoodleMarkscheme(d);
@@ -1262,7 +1435,7 @@ function erstelleMoodleAiXml(d) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="aitext">\n`;
   xml += `    <name>\n      <text>${moodleAiEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${moodleAiCdata(frageText)}</text>\n    </questiontext>\n`;
+  xml += `    <questiontext format="html">\n      <text>${moodleAiCdata(frage.html)}</text>\n${dateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${p.gesamt}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;
@@ -1272,7 +1445,7 @@ function erstelleMoodleAiXml(d) {
   xml += `    <responsefieldlines>10</responsefieldlines>\n`;
   xml += `    <minwordlimit></minwordlimit>\n`;
   xml += `    <maxwordlimit></maxwordlimit>\n`;
-  xml += `    <graderinfo format="html">\n      <text>${moodleAiCdata(graderInfo)}</text>\n    </graderinfo>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${moodleAiCdata(loesung.html)}</text>\n${dateienXml(loesung.dateien)}    </graderinfo>\n`;
   xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
   xml += `    <aiprompt>${moodleAiCdata(MOODLE_AI_AIPROMPT)}</aiprompt>\n`;
   xml += `    <markscheme>${moodleAiCdata(markscheme)}</markscheme>\n`;
