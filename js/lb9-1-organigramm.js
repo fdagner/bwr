@@ -5,7 +5,9 @@
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
-// Company from js/unternehmen.yml (or localStorage); owner = CEO,
+// Company from js/unternehmen.yml (or localStorage). Die Spitze des Organigramms
+// richtet sich nach der Rechtsform (Inhaber/-in, Gesellschafter →
+// Geschäftsführer/-in, Hauptversammlung → Aufsichtsrat → Vorstand …).
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
@@ -148,6 +150,32 @@ const GX = 36,
   GY = 60,
   M = 24,
   ZH = 16;
+
+/**
+ * Liefert die Hierarchie über den Abteilungen passend zur Rechtsform.
+ *
+ * Der letzte Eintrag ist die Geschäftsleitung; sie erhält den Namen der Person.
+ * Alle Ebenen darüber sind Organe (ohne Personennamen), z. B. Gesellschafter
+ * oder Aufsichtsrat – analog zum hierarchischen Organigramm.
+ *
+ * @param {string} rechtsform
+ * @returns {string[]}
+ */
+function spitzeFuerRechtsform(rechtsform) {
+  const r = String(rechtsform ?? "")
+    .toLowerCase()
+    .replace(/[\s.]/g, "");
+  if (r.startsWith("ag"))
+    return ["Hauptversammlung", "Aufsichtsrat", "Vorstand"];
+  if (r.startsWith("ev")) return ["Mitgliederversammlung", "Vorstand"];
+  if (r.startsWith("kg") || r.includes("&co"))
+    return ["Komplementäre", "Geschäftsführer/-in"];
+  if (r.startsWith("ohg")) return ["Gesellschafter", "Geschäftsführer/-in"];
+  if (r.includes("gmbh") || r.startsWith("ug"))
+    return ["Gesellschafter", "Geschäftsführer/-in"];
+  // Einzelunternehmen (e. K., e. Kfr., e. Kfm.) und Datensätze ohne Angabe
+  return ["Inhaber/-in"];
+}
 
 let yamlData = [];
 let modell = null;
@@ -386,20 +414,30 @@ function erstelleModell() {
   let inhaber = findeInhaber(datensatz);
   $("inhaberHinweis").textContent = inhaber
     ? ""
-    : "Im Datensatz wurde kein Inhaber gefunden. Für den CEO wurde ein Zufallsname eingesetzt, Sie können ihn unten ändern.";
+    : "Im Datensatz wurde kein Inhaber gefunden. Für die Geschäftsleitung wurde ein Zufallsname eingesetzt, Sie können ihn unten ändern.";
   if (!inhaber) inhaber = neuePerson(used);
   used.add(inhaber);
   const personen = () => Array.from({ length: k }, () => neuePerson(used));
   const namenIdx = Array.from({ length: k }, (_, i) => i + 1);
   const abt = mischen(ABTEILUNGEN).slice(0, n);
 
-  const ebenen = [[{ lines: ["CEO", inhaber], namen: [] }]]; // Source-derived values; review when the underlying legal basis changes.
-  ebenen.push(
+  // Spitze nach Rechtsform: letzte Ebene = Geschäftsleitung mit Person,
+  // darüber die Organe (Gesellschafter, Aufsichtsrat, …) ohne Personennamen.
+  const rollen = spitzeFuerRechtsform(u.rechtsform);
+  const spitze = rollen.map((rolle, i) => {
+    const leitung = i === rollen.length - 1;
+    return {
+      lines: leitung ? [rolle, inhaber] : [rolle],
+      namen: leitung ? [1] : [],
+    };
+  });
+
+  const ebenen = [
     abt.map((a) => ({
       lines: [a.name, "Leitung", neuePerson(used)],
       namen: [2],
     })),
-  );
+  ];
   let produkte = [];
   if (typ === "matrix") {
     // Source-derived values; review when the underlying legal basis changes.
@@ -435,6 +473,7 @@ function erstelleModell() {
     typ,
     produkte,
     firma: `${u.name} ${u.rechtsform || ""}`.trim(),
+    spitze,
     ebenen,
     stab: { lines: [...st, neuePerson(used)], namen: [2] },
   };
@@ -475,10 +514,14 @@ function baueEditor() {
     });
     el.appendChild(d);
   };
-  modell.ebenen.forEach((eb, l) =>
-    eb.forEach((nd, i) =>
-      zeile(l === 0 ? "Geschäftsleitung" : `Ebene ${l}, Stelle ${i + 1}`, nd),
+  modell.spitze.forEach((nd, i) =>
+    zeile(
+      i === modell.spitze.length - 1 ? "Geschäftsleitung" : "Übergeordnet",
+      nd,
     ),
+  );
+  modell.ebenen.forEach((eb, l) =>
+    eb.forEach((nd, i) => zeile(`Ebene ${l + 1}, Stelle ${i + 1}`, nd)),
   );
   modell.produkte.forEach((nd, r) => zeile(`Produktbereich ${r + 1}`, nd));
   if ($("stab").checked) zeile("Stabsstelle", modell.stab);
@@ -496,11 +539,11 @@ function baueKanten(o) {
   const {
     typ,
     matrix,
-    produkte,
     mitStab,
     yL,
     hL,
-    L,
+    S,
+    E,
     n,
     cx,
     x0,
@@ -512,30 +555,37 @@ function baueKanten(o) {
     pf,
     W,
   } = o;
+  const leitung = S - 1; // Index der Geschäftsleitung (letzte Ebene der Spitze)
   let kanten = "";
-  const mid = yL[0] + hL[0] + GY / 2,
-    c0 = ceoX + W / 2;
-  kanten += `<path d="M${c0} ${yL[0] + hL[0]}V${mid}" ${ln}/><path d="M${cx(0)} ${mid}H${cx(n - 1)}" ${ln}/>`;
+
+  // Organe über der Geschäftsleitung (z. B. Gesellschafter → Geschäftsführer)
+  const c0 = ceoX + W / 2;
+  for (let i = 0; i < leitung; i++)
+    kanten += `<path d="M${c0} ${yL[i] + hL[i]}V${yL[i + 1]}" ${ln} ${pf}/>`;
+
+  // Geschäftsleitung → Abteilungen
+  const mid = yL[leitung] + hL[leitung] + GY / 2;
+  kanten += `<path d="M${c0} ${yL[leitung] + hL[leitung]}V${mid}" ${ln}/><path d="M${cx(0)} ${mid}H${cx(n - 1)}" ${ln}/>`;
   for (let i = 0; i < n; i++)
-    kanten += `<path d="M${cx(i)} ${mid}V${yL[1]}" ${ln} ${pf}/>`;
+    kanten += `<path d="M${cx(i)} ${mid}V${yL[S]}" ${ln} ${pf}/>`;
 
   if (matrix) {
     // Source-derived values; review when the underlying legal basis changes.
     for (let i = 0; i < n; i++)
-      for (let l = 1; l < L - 1; l++)
+      for (let l = S; l < S + E - 1; l++)
         kanten += `<path d="M${cx(i)} ${yL[l] + hL[l]}V${yL[l + 1]}" ${ln} ${pf}/>`;
     let letzteMitte = 0;
-    for (let l = 2; l < L; l++) {
+    for (let l = S + 1; l < S + E; l++) {
       const my = yL[l] + hL[l] / 2;
       letzteMitte = my;
       kanten += `<path d="M${trunkX} ${my}H${pX}" ${ln} ${pf}/><path d="M${pX + W} ${my}H${x0}" ${ln} ${pf}/>`;
       for (let i = 0; i < n - 1; i++)
         kanten += `<path d="M${x0 + i * (W + GX) + W} ${my}H${x0 + (i + 1) * (W + GX)}" ${ln} ${pf}/>`;
     }
-    kanten += `<path d="M${ceoX} ${yL[0] + hL[0] / 2}H${trunkX}V${letzteMitte}" ${ln}/>`;
+    kanten += `<path d="M${ceoX} ${yL[leitung] + hL[leitung] / 2}H${trunkX}V${letzteMitte}" ${ln}/>`;
   } else {
     // Source-derived values; review when the underlying legal basis changes.
-    for (let l = 2; l < L; l++) {
+    for (let l = S + 1; l < S + E; l++) {
       for (let j = 0; j < n; j++) {
         const von =
           typ === "mehr"
@@ -547,7 +597,7 @@ function baueKanten(o) {
     }
   }
   if (mitStab)
-    kanten += `<path d="M${ceoX + W} ${yL[0] + hL[0] / 2}H${stabX}" ${ln}/>`;
+    kanten += `<path d="M${ceoX + W} ${yL[leitung] + hL[leitung] / 2}H${stabX}" ${ln}/>`;
   return kanten;
 }
 
@@ -567,11 +617,15 @@ function baueSvg() {
   const schema = $("farbschema")?.value || "weiss";
   const matrix = typ === "matrix",
     produkte = matrix ? modell.produkte : [];
-  const L = modell.ebenen.length,
-    n = modell.ebenen[1].length;
+  const spitze = modell.spitze,
+    S = spitze.length,
+    E = modell.ebenen.length,
+    n = modell.ebenen[0].length;
+  const leitung = S - 1; // letzte Ebene der Spitze = Geschäftsleitung
 
   // Source-derived values; review when the underlying legal basis changes.
   const alle = [
+    ...spitze,
     ...modell.ebenen.flat(),
     ...produkte,
     ...(mitStab ? [modell.stab] : []),
@@ -580,10 +634,14 @@ function baueSvg() {
     ...alle.flatMap((nd) => nd.lines.map((z) => z.length)),
   );
   const W = Math.max(160, Math.ceil(maxLen * 7.6) + 24);
-  const hL = modell.ebenen.map((eb) =>
-    Math.max(64, Math.max(...eb.map((nd) => nd.lines.length)) * ZH + 24),
-  );
-  if (mitStab) hL[0] = Math.max(hL[0], modell.stab.lines.length * ZH + 24);
+  const hL = [
+    ...spitze.map((nd) => Math.max(64, nd.lines.length * ZH + 24)),
+    ...modell.ebenen.map((eb) =>
+      Math.max(64, Math.max(...eb.map((nd) => nd.lines.length)) * ZH + 24),
+    ),
+  ];
+  if (mitStab)
+    hL[leitung] = Math.max(hL[leitung], modell.stab.lines.length * ZH + 24);
 
   const top = mitTitel ? 48 : M;
   const yL = [];
@@ -624,11 +682,11 @@ function baueSvg() {
     kanten = baueKanten({
       typ,
       matrix,
-      produkte,
       mitStab,
       yL,
       hL,
-      L,
+      S,
+      E,
       n,
       cx,
       x0,
@@ -641,28 +699,25 @@ function baueSvg() {
       W,
     });
 
-  let boxen = box(
-    ceoX,
-    yL[0],
-    hL[0],
-    modell.ebenen[0][0].lines,
-    farbeEbene(schema, 0)[0],
-    farbeEbene(schema, 0)[1],
-  );
-  modell.ebenen.slice(1).forEach((eb, i) =>
+  let boxen = "";
+  spitze.forEach((nd, i) => {
+    const [f, t] = farbeEbene(schema, 0);
+    boxen += box(ceoX, yL[i], hL[i], nd.lines, f, t);
+  });
+  modell.ebenen.forEach((eb, i) =>
     eb.forEach((nd, j) => {
       const lvl = Math.min(i + 1, 2);
       const [f, t] = farbeEbene(schema, lvl);
-      boxen += box(cx(j) - W / 2, yL[i + 1], hL[i + 1], nd.lines, f, t);
+      boxen += box(cx(j) - W / 2, yL[S + i], hL[S + i], nd.lines, f, t);
     }),
   );
   produkte.forEach((nd, r) => {
     const [f, t] = farbeEbene(schema, "produkt");
-    boxen += box(pX, yL[r + 2], hL[r + 2], nd.lines, f, t);
+    boxen += box(pX, yL[r + S + 1], hL[r + S + 1], nd.lines, f, t);
   });
   if (mitStab) {
     const [f, t] = farbeEbene(schema, "stab");
-    boxen += box(stabX, yL[0], hL[0], modell.stab.lines, f, t);
+    boxen += box(stabX, yL[leitung], hL[leitung], modell.stab.lines, f, t);
   }
 
   const titel = mitTitel
