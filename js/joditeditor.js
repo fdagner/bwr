@@ -347,11 +347,10 @@
       optionen +
       "</select>" +
       '<label style="display:block;margin-bottom:6px;font-weight:600;">Format</label>' +
-      '<div style="display:flex;gap:8px;margin-bottom:4px;">' +
+      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
       '<button type="button" id="pickFormatPng" style="flex:1;padding:6px;border:1px solid #2c5f2d;border-radius:4px;background:#2c5f2d;color:#fff;cursor:pointer;">PNG</button>' +
       '<button type="button" id="pickFormatSvg" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;color:#222;cursor:pointer;">SVG (vektor)</button>' +
       "</div>" +
-      '<p style="margin:0 0 10px;font-size:.75rem;color:#666;">SVG: scharf und klein (ideal zum Drucken). PNG: wird von Moodle/Word beim Einfügen zuverlässiger übernommen.</p>' +
       '<label style="display:block;margin-bottom:6px;font-weight:600;">Größe</label>' +
       '<select id="pickSize" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
       '<option value="200">200 px</option>' +
