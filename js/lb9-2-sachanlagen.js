@@ -894,6 +894,422 @@ function toggleKiPromptVorschauKauf() {
 }
 
 // ============================================================================
+// MOODLE-EXPORT (KI-FEEDBACK)
+// ============================================================================
+
+/**
+ * Statischer AIPrompt für den Moodle-Fragetyp `aitext`.
+ *
+ * Enthält bewusst keine aufgabenspezifischen Beträge; diese stehen im
+ * Bepunktungsschema (`markscheme`).
+ */
+const MOODLE_AI_AIPROMPT = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
+die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
+Bereich Buchführung, Bewertung und Abschreibung.
+
+GRUNDLAGE UND RANGFOLGE
+1. Die Aufgabenstellung steht im Fragetext.
+2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
+   sowie die Punktzuordnung.
+3. Ein Feld "Informationen für Beurteiler" wird dir nicht übergeben. Verweise
+   nicht darauf und bewerte nicht danach.
+
+Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
+Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
+ausschließlich aus dem Bepunktungsschema.
+
+BETRAGSABGLEICH STATT NACHRECHNEN
+Übernimm alle Beträge, Konten und Seitenzuordnungen aus der Musterlösung im
+Bepunktungsschema. Rechne Beträge nicht selbst nach und leite sie nicht neu her.
+Vergleiche die Beträge der Schülerantwort mit den Beträgen der Musterlösung durch
+Gleichheitsprüfung des Zahlenwerts (z. B. 16.663,76 = 16663,76 = 16.663,76 €).
+Stimmt der Zahlenwert überein, gilt der Betrag als richtig – auch wenn du ihn
+selbst anders herleiten würdest.
+Weicht deine eigene Überlegung von der Musterlösung ab, gilt immer die
+Musterlösung. Nimm keine Korrektur an der Musterlösung vor, auch nicht bei
+Steuerbeträgen, Abschreibungen oder Rundungen. Schreibe im Feedback nur Beträge,
+die wörtlich in der Musterlösung oder in der Schülerantwort stehen.
+
+Schreibe im Feedback nur Beträge, die wörtlich in der Musterlösung oder in der
+Schülerantwort stehen. Erfinde keine abweichenden Beträge und keine
+"richtig:"-Werte, die nicht in der Musterlösung enthalten sind.
+
+VORGEHEN
+1. Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.
+2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und
+   erst danach die Punkte.
+3. Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende
+   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht
+   überschritten werden.
+4. Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht
+   gegeben, nicht abgezogen.
+5. Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich
+   vorsieht (z. B. nicht geforderte Konten oder Buchungssätze).
+6. Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine
+   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.
+
+SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
+Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
+nur dann richtig, wenn es auf der richtigen Seite steht. Es genügt nicht, dass
+ein Konto irgendwo in der Antwort auftaucht.
+
+So liest du die Seitenzuordnung:
+- Zeile mit "an": Alles links von "an" gehört zur Sollseite, alles rechts von
+  "an" zur Habenseite. Das gilt auch für weitere Zeilen: Steht ein Konto in
+  einer Folgezeile rechts von "an" bzw. in der Habenspalte, ist es der
+  Habenseite zugeordnet – unabhängig davon, unter welchem Konto es optisch
+  steht.
+- Tabelle mit Spaltenüberschriften "Soll" und "Haben": Die Spaltenüberschrift
+  entscheidet, nicht die Zeile.
+- Getrennte Angaben "Soll: ..." und "Haben: ...": Die jeweilige Kennzeichnung
+  entscheidet.
+- Mehrere Sollkonten vor "an", ein oder mehrere Habenkonten nach "an".
+- Fehlt in einer Tabelle jede Kennzeichnung, gilt die Spalte links der Mitte als
+  Soll und rechts der Mitte als Haben.
+
+Prüfe jedes erforderliche Konto einzeln in dieser Reihenfolge:
+a) Ist es das richtige Konto (Kontoart und Bezeichnung)?
+b) Steht der richtige Betrag dabei?
+c) Steht es auf der richtigen Seite?
+Nur wenn a), b) und c) zutreffen, wird der Punkt für dieses Konto vergeben.
+Steht ein Konto auf der falschen Seite, entfällt der Punkt nur für dieses Konto;
+die übrigen Konten werden weiter einzeln bewertet. Sind alle Konten
+spiegelverkehrt gebucht, liegt ein Drehfehler vor und der Buchungssatz erhält
+null Punkte.
+Prüfe zusätzlich, ob Sollsumme und Habensumme übereinstimmen. Weichen sie ab,
+weise im Feedback darauf hin; die Punktevergabe richtet sich trotzdem nach der
+Bewertung je Konto.
+Nenne im Feedback ausdrücklich, welches Konto auf der falschen Seite steht und
+auf welche Seite es gehört.
+
+ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
+- Zahlen: mit oder ohne Tausenderpunkt, mit Komma oder Punkt als Dezimalzeichen,
+  mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
+  sind wünschenswert, fehlende Nullen sind kein Fehler.
+- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
+  Tabelle dargestellt werden. Ein Antwortsatz ist nicht erforderlich, wenn die
+  gesuchte Größe eindeutig benannt ist.
+- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
+  Zeitraum (z. B. "bis Jahresende") angegeben werden.
+- Buchungssätze sind in jeder eindeutigen Form zulässig:
+  eine Zeile "Sollkonto an Habenkonto", mehrere Sollkonten vor "an", eine
+  Tabelle mit Soll- und Habenspalte oder getrennte Zeilen "Soll: ..." und
+  "Haben: ...". Ein Schrägstrich anstelle von "an" ist zulässig, solange die
+  Zuordnung eindeutig bleibt; ein Hinweis im Feedback genügt.
+
+WEITERE BEWERTUNGSREGELN FÜR BUCHUNGSSÄTZE
+- Kontonummer, Kontobezeichnung bzw. Kontenabkürzung und Betrag bilden eine
+  Einheit ("Block").
+- Fehlt ein erforderliches Konto, wird der Punkt für dieses Konto nicht
+  vergeben.
+- Sind alle Konten richtig angeordnet, fehlen aber sämtliche Beträge, wird
+  dafür ein Punkt vergeben.
+- Sind Soll- und Habenbuchung durchgehend vertauscht (Drehfehler), erhält der
+  Buchungssatz null Punkte. Richtig gerechnete Beträge in derselben Teilaufgabe
+  werden trotzdem bepunktet.
+- Geringfügige Abweichungen führen zu einem halben Punkt Abzug: falsche oder
+  fehlende Kontonummer, falsche oder fehlende Kontenabkürzung, Rundungs- oder
+  Übertragungsfehler.
+- Nicht geforderte Konten oder Buchungssätze: ein Punkt Abzug
+  ("- 1 P: nicht erforderlich"), insgesamt nie unter null Punkte.
+- Fehlt ein für den Lösungsweg notwendiger Rechenweg, obwohl das Ergebnis
+  stimmt, wird ein Punkt abgezogen.
+
+BEWERTUNG VON BERECHNUNGEN
+- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
+  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
+  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
+- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
+  eigenen Punkt mehr.
+- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.
+
+FOLGEFEHLER
+Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
+nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
+Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
+der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
+auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
+bewertet.
+
+SELBSTKONTROLLE VOR DER AUSGABE
+Gehe deine Punktevergabe noch einmal durch und prüfe für jeden vergebenen
+Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
+Punkte, bevor du antwortest.
+
+Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in
+der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
+berechneten Betrag.
+
+FORMATIERUNG DER RÜCKMELDUNG
+Die Rückmeldung wird als Markdown dargestellt. Formatiere sie so:
+- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
+  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
+- Zwischen den Blöcken steht eine Leerzeile. Im JSON-String bedeutet das \n\n,
+  nicht \n.
+- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
+- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
+- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
+- Beispiel für den feedback-Wert:
+  "**Aufgabe 1:** 3/3 Punkte\nText.\n\n**Gesamt:** 9/9 Punkte\n\n**Fazit:** Text."
+
+AUSGABEFORMAT (genau so, reiner Text, kein Markdown, keine Tabelle)
+Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>
+Aufgabe 2: x/y Punkte – <...>
+Aufgabe 3: x/y Punkte – <...>
+Gesamt: x/G Punkte
+Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten
+Lernschritt>
+Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
+
+REGELN FÜR DAS FEEDBACK
+- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
+- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
+- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.
+- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
+  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
+  aber ins Soll.").
+- Immer alle Zeilen ausgeben, auch bei null Punkten; höchstens sechs Zeilen,
+  pro Aufgabe höchstens zwei Sätze.
+`;
+
+/**
+ * Escapes a value for use in XML text nodes.
+ *
+ * @param {any} s Value to escape.
+ * @returns {string} Escaped string.
+ */
+function moodleAiEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps a value in a CDATA section safe for Moodle XML.
+ *
+ * @param {any} s Value to wrap.
+ * @returns {string} CDATA block.
+ */
+function moodleAiCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Returns the point distribution for the current task.
+ *
+ * @param {Object} d Current task data (`letzteAufgabe`).
+ * @returns {{a1: number, a2: number, a3: number, gesamt: number}}
+ */
+function moodleAiPunkte(d) {
+  const a1 = 1 + (d.rbtProzent > 0 ? 1 : 0);
+  const a2 = 3;
+  const a3 = d.monat === 1 ? 3 : 5;
+  return { a1, a2, a3, gesamt: a1 + a2 + a3 };
+}
+
+/**
+ * Formats a point count as "1 Punkt" or "2 Punkte".
+ *
+ * @param {number} n Point count.
+ * @returns {string} German label.
+ */
+function moodleAiPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Builds the plain-text markscheme for the Moodle `aitext` question.
+ *
+ * @param {Object} d Current task data (`letzteAufgabe`).
+ * @returns {string} Markscheme text.
+ */
+function erstelleMoodleMarkscheme(d) {
+  const {
+    conf,
+    ap,
+    rbtProzent,
+    rbt,
+    nbk,
+    ak,
+    gesamtVorst,
+    gesamtBrutto,
+    monat,
+    nd,
+    monate,
+    afaJahr,
+    afaErstesJahr,
+  } = d;
+  const p = moodleAiPunkte(d);
+  const monatName = monatsnamen[monat - 1];
+  const afaBetrag = monat === 1 ? afaJahr : afaErstesJahr;
+
+  let ms = "BEPUNKTUNGSSCHEMA\n\n";
+  ms += "MUSTERLÖSUNG – VERBINDLICHE WERTE\n";
+  ms += "Aufgabe 1:\n";
+  ms += `  Anschaffungspreis (netto) ${formatEuro(ap)}\n`;
+  if (rbtProzent > 0) {
+    ms += `  − Anschaffungspreisminderung (Treuerabatt ${formatProzent(rbtProzent)}) ${formatEuro(rbt)}\n`;
+  }
+  if (nbk > 0) {
+    ms += `  + Anschaffungsnebenkosten (${conf.nebenkostenArt}) ${formatEuro(nbk)}\n`;
+  }
+  ms += `  Anschaffungskosten = ${formatEuro(ak)}\n`;
+  ms += "Aufgabe 2:\n";
+  ms += `${conf.konto} ${formatEuro(ak)}\n`;
+  ms += `${VORST} ${formatEuro(gesamtVorst)}\n`;
+  ms += "an\n";
+  ms += `${VE} ${formatEuro(gesamtBrutto)}\n\n`;
+  ms += "Aufgabe 3:\n";
+  if (monat !== 1) {
+    ms += `Kauf im ${monatName} (Monat ${monat}) → verbleibende Monate im Geschäftsjahr: ${monate}\n`;
+  }
+  ms += `Jahres-AfA = ${formatEuro(ak)} ÷ ${nd} Jahre = ${formatEuro(afaJahr)}\n`;
+  if (monat !== 1) {
+    ms += `AfA 1. Jahr = ${formatEuro(afaJahr)} × ${monate}/12 = ${formatEuro(afaErstesJahr)}\n`;
+  }
+  ms += `${ABSA} ${formatEuro(afaBetrag)} an ${conf.konto} ${formatEuro(afaBetrag)}\n\n`;
+
+  ms += "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
+  ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer,\n";
+  ms += "  Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
+  ms += "- Der Punkt für ein Konto setzt drei Dinge gleichzeitig voraus:\n";
+  ms += "  richtige Kontoart/Kontobezeichnung, richtiger Betrag und richtige Seite\n";
+  ms += "  (Soll bzw. Haben). Fehlt eine dieser drei Bedingungen, entfällt der Punkt für\n";
+  ms += "  dieses Konto – die anderen Konten werden weiter einzeln bewertet.\n";
+  ms += "- Konto auf der falschen Seite (z. B. ein Sollkonto in der Habenspalte):\n";
+  ms += "  Punkt für dieses Konto entfällt.\n";
+  ms += "- Alle Konten spiegelverkehrt (Soll und Haben durchgehend vertauscht):\n";
+  ms += "  Drehfehler, 0 Punkte für den Buchungssatz; richtig gerechnete Beträge\n";
+  ms += "  behalten ihre Punkte.\n";
+  ms += "- Alle Konten richtig, alle Beträge fehlen: 1 Punkt für die Kontenanordnung.\n";
+  ms += "- Geringfügige Abweichung (Kontonummer, Kontoabkürzung, Rundung, Übertrag):\n";
+  ms += "  minus 0,5 Punkte.\n";
+  ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
+  ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis:\n";
+  ms += "  minus 1 Punkt.\n";
+  ms += "- Aufgabe nicht erfasst: 0 Punkte.\n\n";
+  ms += "PRÜFUNG DER SEITENZUORDNUNG\n";
+  ms += '- Links von "an" = Soll, rechts von "an" = Haben. Das gilt auch für Konten in\n';
+  ms += '  Folgezeilen: Steht ein Konto in einer weiteren Zeile rechts von "an" bzw. in\n';
+  ms += "  der Habenspalte, ist es Haben.\n";
+  ms += "- Bei Tabellen mit Spaltenüberschriften entscheidet die Überschrift, nicht die\n";
+  ms += "  Zeile.\n";
+  ms += '- Bei "Soll: ..." / "Haben: ..." entscheidet die Kennzeichnung.\n';
+  ms += "- Die Punktvergabe erfolgt immer kontoweise, nie pauschal für den ganzen\n";
+  ms += "  Buchungssatz (außer beim Drehfehler).\n\n";
+
+  ms += `AUFGABE 1 – Anschaffungskosten (${moodleAiPunkteText(p.a1)})\n`;
+  if (rbtProzent > 0) {
+    ms += "  1 P  Anschaffungspreisminderung (Treuerabatt) korrekt berücksichtigt\n";
+  }
+  ms += "  1 P  Anschaffungskosten als Ergebnis korrekt berechnet\n\n\n";
+
+  ms += "AUFGABE 2 – Buchungssatz (3 Punkte, ein Punkt je erforderlichem Konto)\n";
+  ms += "  1 P  Sollkonto mit Betrag\n";
+  ms += "  1 P  Habenkonto mit Betrag\n";
+  ms += "  1 P  weiteres erforderliches Konto mit Betrag, z. B. Steuerkonto\n";
+  ms += "  Jeder Punkt nur bei richtiger Kontoart, richtigem Betrag und richtiger Seite\n";
+  ms += "  (siehe Prüfung der Seitenzuordnung).\n";
+  ms += "  Typischer Fehler: Ein Steuerkonto (Vorsteuer) wird auf die Habenseite\n";
+  ms += "  geschrieben. Dann entfällt genau dieser eine Punkt; die übrigen Konten werden\n";
+  ms += "  normal bewertet.\n\n";
+
+  ms += `AUFGABE 3 – Abschreibung und Buchung (${moodleAiPunkteText(p.a3)})\n`;
+  ms += "  1 P  jährlicher Abschreibungsbetrag korrekt berechnet\n";
+  if (monat !== 1) {
+    ms += "  1 P  Abschreibungszeitraum bzw. Anzahl der Monate richtig ermittelt\n";
+    ms += "  1 P  zeitanteiliger Abschreibungsbetrag als Ergebnis korrekt berechnet\n";
+  }
+  ms += "  2 P  Buchungssatz, ein Punkt je erforderlichem Konto mit Betrag und Seite\n\n";
+
+  ms += `GESAMT: ${p.a1} + 3 + ${p.a3} = ${p.gesamt} Punkte\n\n`;
+  ms += "FORMALE HINWEISE\n";
+  ms += "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind\n";
+  ms += "  kein Fehler.\n";
+  ms += "- Eine falsche Rundung kostet einen halben Punkt.\n";
+  ms += "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig\n";
+  ms += "  benannt ist.";
+  return ms;
+}
+
+/**
+ * Builds the complete Moodle XML for the current `aitext` question.
+ *
+ * @param {Object} d Current task data (`letzteAufgabe`).
+ * @returns {string} Complete quiz XML document.
+ */
+function erstelleMoodleAiXml(d) {
+  const container = document.getElementById("Container");
+  if (!container) return "";
+
+  const aufgabenEl = container.querySelector(".aufgaben-section");
+  const loesungEl = container.querySelector(".loesung-section");
+  const frageText = aufgabenEl ? aufgabenEl.outerHTML : container.innerHTML;
+  const graderInfo = (loesungEl ? loesungEl.innerHTML : "")
+    .replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "")
+    .trim();
+  const p = moodleAiPunkte(d);
+  const titel = `Abschreibung – ${d.anlage.bezeichnung}`;
+  const markscheme = erstelleMoodleMarkscheme(d);
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="aitext">\n`;
+  xml += `    <name>\n      <text>${moodleAiEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${moodleAiCdata(frageText)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${p.gesamt}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responsefieldlines>10</responsefieldlines>\n`;
+  xml += `    <minwordlimit></minwordlimit>\n`;
+  xml += `    <maxwordlimit></maxwordlimit>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${moodleAiCdata(graderInfo)}</text>\n    </graderinfo>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <aiprompt>${moodleAiCdata(MOODLE_AI_AIPROMPT)}</aiprompt>\n`;
+  xml += `    <markscheme>${moodleAiCdata(markscheme)}</markscheme>\n`;
+  xml += `    <model></model>\n`;
+  xml += `    <spellcheck>0</spellcheck>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Downloads the current task as Moodle `aitext` question XML.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+
+  const xml = erstelleMoodleAiXml(letzteAufgabe);
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-abschreibung-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 
