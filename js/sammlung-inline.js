@@ -222,6 +222,36 @@ function renderGrid() {
       ' title="Löschen">Löschen</button>' +
       "</div>";
     grid.appendChild(card);
+
+    // Vorschau neu aus dem SVG rastern: Ältere Einträge enthalten ein
+    // gestauchtes PNG (Firefox hat den responsiven Inline-Style
+    // `width:100%` beim Rastern als echte Breite verwendet). Das SVG
+    // selbst ist maßhaltig, daher ist die Neuberechnung korrekt.
+    const svgQuelle = hasSvg
+      ? it.svgContent && String(it.svgContent).includes("<svg")
+        ? it.svgContent
+        : it.content
+      : null;
+    if (svgQuelle && typeof svgMarkupZuBild === "function") {
+      svgMarkupZuBild(String(svgQuelle))
+        .then((datenUrl) => {
+          if (!card.isConnected || !datenUrl) return;
+          const vorhanden = card.querySelector(".preview img");
+          if (vorhanden) {
+            vorhanden.src = datenUrl;
+            return;
+          }
+          const vorschau = card.querySelector(".preview");
+          if (!vorschau) return;
+          vorschau.innerHTML = "";
+          const bild = document.createElement("img");
+          bild.src = datenUrl;
+          bild.style.cssText =
+            "max-width:100%;max-height:100%;object-fit:contain;";
+          vorschau.appendChild(bild);
+        })
+        .catch(() => {});
+    }
   });
 }
 
@@ -724,6 +754,24 @@ async function downloadBeleg(id, format) {
       : format === "html"
         ? item.htmlContent || item.content || ""
         : item.svgContent || item.content || "";
+  // PNG aus dem SVG neu rastern: gespeicherte PNGs älterer Einträge sind
+  // in Firefox gestaucht (responsiver Inline-Style wurde als Breite
+  // interpretiert). Das SVG liefert das korrekte Seitenverhältnis.
+  if (format === "png" && typeof svgMarkupZuBild === "function") {
+    const svgQuelle =
+      item.svgContent && String(item.svgContent).includes("<svg")
+        ? item.svgContent
+        : String(item.content || "").trim().startsWith("<svg")
+          ? item.content
+          : "";
+    if (svgQuelle) {
+      try {
+        content = await svgMarkupZuBild(String(svgQuelle));
+      } catch (e) {
+        console.warn("PNG aus SVG fehlgeschlagen", e);
+      }
+    }
+  }
   if (!content) {
     zeigeModal("Keine Daten für diesen Beleg.");
     return;
@@ -753,7 +801,25 @@ async function downloadBeleg(id, format) {
     a.remove();
     URL.revokeObjectURL(url);
   } else {
-    const cleaned = String(content)
+    let svgText = String(content);
+    // Feste Maße aus der viewBox setzen; ältere Einträge tragen noch den
+    // responsiven Inline-Style, der die Maße sonst überschreibt.
+    const halter = document.createElement("div");
+    halter.innerHTML = svgText;
+    const svgEl = halter.querySelector("svg");
+    if (svgEl) {
+      svgEl.removeAttribute("style");
+      const vb = (svgEl.getAttribute("viewBox") || "")
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        svgEl.setAttribute("width", vb[2]);
+        svgEl.setAttribute("height", vb[3]);
+      }
+      svgText = halter.innerHTML;
+    }
+    const cleaned = svgText
       .replace(/&nbsp;/g, "&#160;")
       .replace(/&copy;/g, "&#169;")
       .replace(/&reg;/g, "&#174;")
@@ -797,6 +863,9 @@ function svgMarkupZuBild(svgMarkup) {
       return;
     }
     svgEl.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    // Responsiven Inline-Style entfernen, sonst überschreibt er die festen
+    // Maße und das gerasterte Bild bekommt das falsche Seitenverhältnis.
+    svgEl.removeAttribute("style");
     let breite = parseFloat(svgEl.getAttribute("width")) || 0;
     let hoehe = parseFloat(svgEl.getAttribute("height")) || 0;
     const vb = (svgEl.getAttribute("viewBox") || "").match(
@@ -883,18 +952,26 @@ async function kopiereBelegGrafik(id) {
   if (!it) return;
   try {
     let dataUrl = null;
-    if (it.pngContent && String(it.pngContent).startsWith("data:image/png")) {
+    // SVG zuerst: ältere gespeicherte PNGs können in Firefox gestaucht
+    // sein, aus dem SVG entsteht immer das korrekte Seitenverhältnis.
+    const svgKopie =
+      it.svgContent && String(it.svgContent).includes("<svg")
+        ? it.svgContent
+        : String(it.content || "").trim().startsWith("<svg")
+          ? it.content
+          : null;
+    if (svgKopie) {
+      dataUrl = await svgMarkupZuBild(String(svgKopie));
+    } else if (
+      it.pngContent &&
+      String(it.pngContent).startsWith("data:image/png")
+    ) {
       dataUrl = it.pngContent;
     } else if (
       it.thumbnail &&
       String(it.thumbnail).startsWith("data:image/png")
     ) {
       dataUrl = it.thumbnail;
-    } else if (
-      it.svgContent ||
-      (it.content && String(it.content).trim().startsWith("<svg"))
-    ) {
-      dataUrl = await svgMarkupZuBild(it.svgContent || it.content);
     } else if (
       it.htmlContent ||
       (it.content && String(it.content).trim().startsWith("<"))
@@ -933,7 +1010,13 @@ async function kopiereBelegGrafik(id) {
 function oeffneVorschau(id) {
   const it = items.find((i) => i.id === id);
   if (!it) return;
-  const inhalt = it.thumbnail || it.content || "";
+  // Für SVG-Belege die Vektordaten bevorzugen: gespeicherte PNGs älterer
+  // Einträge können in Firefox gestaucht sein, das SVG ist immer maßhaltig.
+  const svgVorschau =
+    it.svgContent && String(it.svgContent).includes("<svg")
+      ? it.svgContent
+      : null;
+  const inhalt = svgVorschau || it.thumbnail || it.content || "";
   if (!inhalt) return;
   const overlay = document.createElement("div");
   overlay.style.cssText =

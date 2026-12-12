@@ -1430,6 +1430,15 @@ legend {
   min-height: 200px;
 }
 
+/* SVG-Belege in der Vorschau bleiben responsiv, auch wenn sie mit festen
+   Maßen gespeichert sind (width/height aus der viewBox). */
+.preview-section > div > svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
 #rechnung1Container {
   margin: 0 auto;
   width: 100%;

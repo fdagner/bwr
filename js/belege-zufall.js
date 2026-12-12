@@ -184,6 +184,51 @@ function zufaelligeEingangsrechnungErstellen() {
 
 // Explizit global exponieren
 /**
+ * Erzeugt aus einem Live-SVG eine eigenständige, maßhaltige Kopie.
+ *
+ * Das Live-SVG trägt einen responsiven Inline-Style
+ * (`width:100%;max-width:720px;height:auto`). Wird es so serialisiert,
+ * kann es beim Rastern (Image/Canvas) oder in einem Export-Dokument auf
+ * seine Standardgröße zurückfallen und dadurch das Seitenverhältnis
+ * verfälschen. Deshalb wird der Style entfernt und `width`/`height` fest
+ * aus der `viewBox` gesetzt.
+ *
+ * @param {SVGSVGElement} svg Lebendes SVG-Element.
+ * @returns {{markup: string, width: number, height: number}} Kopie mit
+ *   expliziten Maßen und ohne responsiven Style.
+ */
+function normalisiereSvg(svg) {
+  const clone = svg.cloneNode(true);
+  if (clone.querySelectorAll) {
+    clone.querySelectorAll("script").forEach(function (s) {
+      s.remove();
+    });
+  }
+  clone.removeAttribute("style");
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  let width =
+    vb && vb.width > 0 ? vb.width : parseFloat(svg.getAttribute("width")) || 0;
+  let height =
+    vb && vb.height > 0
+      ? vb.height
+      : parseFloat(svg.getAttribute("height")) || 0;
+  if (!width || !height) {
+    const rect = svg.getBoundingClientRect();
+    width = Math.round(rect.width) || 800;
+    height = Math.round(rect.height) || 600;
+  }
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+  clone.setAttribute("width", width);
+  clone.setAttribute("height", height);
+  return {
+    markup: new XMLSerializer().serializeToString(clone),
+    width: width,
+    height: height,
+  };
+}
+
+/**
  * Implements svgContainerToPng.
  *
  * @param {any} container
@@ -202,28 +247,18 @@ async function svgContainerToPng(container) {
     });
     return canvas.toDataURL("image/png");
   }
-  const serializer = new XMLSerializer();
-  const svgStr = serializer.serializeToString(svg);
-  const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const norm = normalisiereSvg(svg);
+  const svgBlob = new Blob([norm.markup], {
+    type: "image/svg+xml;charset=utf-8",
+  });
   const url = URL.createObjectURL(svgBlob);
   return new Promise(function (resolve, reject) {
     const img = new Image();
     img.onload = function () {
       const canvas = document.createElement("canvas");
-      const vb = svg.viewBox && svg.viewBox.baseVal;
-      const w =
-        vb && vb.width
-          ? vb.width
-          : svg.width.baseVal.value || svg.getBoundingClientRect().width || 800;
-      const h =
-        vb && vb.height
-          ? vb.height
-          : svg.height.baseVal.value ||
-            svg.getBoundingClientRect().height ||
-            600;
       const scale = 2;
-      canvas.width = w * scale;
-      canvas.height = h * scale;
+      canvas.width = Math.round(norm.width * scale);
+      canvas.height = Math.round(norm.height * scale);
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -442,12 +477,15 @@ async function belegZurSammlung(containerId) {
   });
   if (!res) return;
   try {
-    const isSvg = !!container.querySelector(":scope > svg");
+    const svgEl = container.querySelector(":scope > svg");
+    const isSvg = !!svgEl;
     const pngContent = await svgContainerToPng(container);
     const rawInner = container.innerHTML || "";
-    const svgContent = isSvg
-      ? rawInner
-          .replace(/&nbsp;/g, "&#160;")
+    // SVG-Markup mit festen Maßen speichern (Style entfernt), damit
+    // Anzeige, Export und erneutes Rastern das Seitenverhältnis behalten.
+    const svgContent = svgEl
+      ? normalisiereSvg(svgEl)
+          .markup.replace(/&nbsp;/g, "&#160;")
           .replace(/&copy;/g, "&#169;")
           .replace(/&reg;/g, "&#174;")
           .replace(/&trade;/g, "&#8482;")

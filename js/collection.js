@@ -811,6 +811,35 @@
 
   // Source-derived values; review when the underlying legal basis changes.
   /**
+   * Setzt bei gespeicherten SVG-Belegen feste Maße aus der `viewBox` und
+   * entfernt den responsiven Inline-Style
+   * (`width:100%;max-width:720px;height:auto`). Ältere Einträge tragen den
+   * Style noch; beim Export/Druck würde das Seitenverhältnis sonst je nach
+   * Browser anders berechnet.
+   *
+   * @param {any} markup Gespeichertes Markup (`it.content`).
+   * @returns {any} Markup mit festen Maßen (unverändert, wenn kein SVG).
+   */
+  function svgMitFestenMassen(markup) {
+    const text = String(markup || "");
+    if (!/^\s*<svg[\s>]/i.test(text)) return markup;
+    const halter = document.createElement("div");
+    halter.innerHTML = text;
+    const svg = halter.querySelector("svg");
+    if (!svg) return markup;
+    svg.removeAttribute("style");
+    const vb = (svg.getAttribute("viewBox") || "")
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+      svg.setAttribute("width", vb[2]);
+      svg.setAttribute("height", vb[3]);
+    }
+    return halter.innerHTML;
+  }
+
+  /**
    * Implements buildExportHTML.
    *
    * @param {any} items
@@ -837,7 +866,7 @@
           escapeHtml(it.title) +
           "</h2>" +
           '<div class="content">' +
-          it.content +
+          svgMitFestenMassen(it.content) +
           "</div>" +
           "</section>"
         );
