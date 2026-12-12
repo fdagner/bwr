@@ -1120,7 +1120,7 @@ function erstelleMoodleAiXml(d) {
     .trim();
   const p = moodleAiPunkte(d);
   return MoodleAiText.erstelleXml({
-    titel: `Abschreibung – ${d.anlage.bezeichnung}`,
+    titel: `Kauf hochwertiger Sachanlagen – ${d.anlage.bezeichnung}`,
     frageHtml: frageText,
     graderHtml: graderInfo,
     aiprompt: MOODLE_AI_AIPROMPT,
@@ -1165,7 +1165,7 @@ function exportiereMoodle() {
   }
 
   const xml = erstelleMoodleAiXml(letzteAufgabe);
-  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschreibung"));
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("sachanlagen"));
 }
 
 // ============================================================================
