@@ -728,7 +728,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
   html += `<h2 style="margin-top:${nr > 1 ? "2.5em" : "0"};">${titel}</h2>`;
   html += `<h3>
     Lies das folgende Unternehmens-Leitbild sorgfältig durch.
-    Leite daraus in Stichworten die
+    Leite daraus in Stichworten alle
     <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong>
     Ziele des Unternehmens ab.
   </h3>`;
@@ -771,7 +771,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 
   // Solution table
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
-  html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel}</h2>`;
+  html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
   html += `<thead><tr style="background:#eee;">
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left; width:33%;">Ökonomische Ziele</th>
@@ -981,7 +981,27 @@ function toggleKiPromptVorschau() {
 
 const MOODLE_LEITBILD_PRAEFIX = "7.2-"; // Learning area 7.2
 const MOODLE_LEITBILD_TITELENDE = "meinBwR-Leitbild";
-const MOODLE_LEITBILD_PUNKTE = 3; // 3 points per question
+
+/**
+ * Anzahl der Ziele eines Leitbilds. Jedes Ziel der Musterlösung zählt 1 Punkt.
+ *
+ * @param {Object} lb Leitbild aus `erstelleLeitbild()`.
+ * @returns {number} Anzahl der Stichpunkte (ökonomisch + ökologisch + sozial).
+ */
+function mlAnzahlZiele(lb) {
+  const l = (lb && lb.loesung) || {};
+  return (l.okon || []).length + (l.oeko || []).length + (l.soz || []).length;
+}
+
+/**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function mlPunkteTag(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
 
 /**
  * Escapes a value for use in XML text nodes.
@@ -1021,7 +1041,7 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
   let html = `<h2>${titel}</h2>`;
-  html += `<h3>Lies das folgende Unternehmens-Leitbild sorgfältig durch. Leite daraus in Stichworten die <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.</h3>`;
+  html += `<h3>Lies das folgende Unternehmens-Leitbild sorgfältig durch. Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.</h3>`;
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
   html += `<h3 style="margin-bottom:4px; color:#1a237e;">${mlEsc(lb.firma)}</h3>`;
   html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${mlEsc(lb.branche)}</p>`;
@@ -1041,7 +1061,7 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
  * Aufgabenstellung der Druckseite (mit Tabelle).
  */
 const ML_AUFGABE_TABELLE =
-  "Leite daraus in Stichworten die <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.";
+  "Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.";
 
 /**
  * Baut das Fallbeispiel mit einer eigenen Aufgabenstellung (ohne Tabellen-
@@ -1100,7 +1120,7 @@ function mlLeereTabelleHtml(nr, gesamt) {
  */
 function mlLoesungHtml(lb, nr, gesamt) {
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
-  let html = `<h3>${loesungTitel}</h3>`;
+  let html = `<h3>${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
   html += `<thead><tr style="background:#eee;">
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left; width:33%;">Ökonomische Ziele</th>
@@ -1143,7 +1163,7 @@ function mlBaueXml(aufgaben) {
     xml += `  <question type="essay">\n`;
     xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${mlCdata(frageText)}</text>\n    </questiontext>\n`;
-    xml += `    <defaultgrade>${MOODLE_LEITBILD_PUNKTE}</defaultgrade>\n`;
+    xml += `    <defaultgrade>${mlAnzahlZiele(lb)}</defaultgrade>\n`;
     xml += `    <penalty>0</penalty>\n`;
     xml += `    <hidden>0</hidden>\n`;
     xml += `    <idnumber></idnumber>\n`;
@@ -1326,15 +1346,15 @@ function mlErstelleMarkscheme() {
       lb,
       1,
       1,
-      "Leite daraus in Stichworten die <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab.",
+      "Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab.",
     ),
   );
 
-  const liste = (arr) => (arr || []).join(" / ");
+  const liste = (arr) => (arr || []).map((kw) => "- " + kw).join("\n");
 
   let ms = "LEITBILD – UNTERNEHMENSZIELE HERAUSARBEITEN\n";
   ms +=
-    "Die Schülerantwort soll die ökonomischen, ökologischen und sozialen Ziele des\n";
+    "Die Schülerantwort soll alle ökonomischen, ökologischen und sozialen Ziele des\n";
   ms +=
     "Unternehmens in Stichworten nennen. Die hier genannten Stichpunkte sind\n";
   ms +=
@@ -1345,31 +1365,36 @@ function mlErstelleMarkscheme() {
   ms += aufgabentext + "\n\n";
 
   ms += "MUSTERLÖSUNG (Stichpunkte)\n";
-  ms += "Ökonomische Ziele: " + liste(lb.loesung.okon) + "\n";
-  ms += "Ökologische Ziele: " + liste(lb.loesung.oeko) + "\n";
-  ms += "Soziale Ziele: " + liste(lb.loesung.soz) + "\n\n";
+  ms += "Ökonomische Ziele:\n" + liste(lb.loesung.okon) + "\n";
+  ms += "Ökologische Ziele:\n" + liste(lb.loesung.oeko) + "\n";
+  ms += "Soziale Ziele:\n" + liste(lb.loesung.soz) + "\n\n";
 
-  ms += `BEWERTUNG (${MOODLE_LEITBILD_PUNKTE} Punkte, 1 Punkt je Zielart)\n`;
+  const anzahl = mlAnzahlZiele(lb);
+  const anzahlOkon = (lb.loesung.okon || []).length;
+  const anzahlOeko = (lb.loesung.oeko || []).length;
+  const anzahlSoz = (lb.loesung.soz || []).length;
+
+  ms += `BEWERTUNG (${MoodleAiText.punkteText(anzahl)}, 1 Punkt je Ziel)\n`;
   ms +=
-    "- 1 P – mindestens ein ökonomisches Ziel richtig benannt und der Zielart\n";
-  ms += "  ökonomisch zugeordnet.\n";
+    "- Für jedes Ziel aus der Musterlösung, das richtig benannt und der richtigen\n";
+  ms += "  Zielart zugeordnet ist, gibt es 1 Punkt.\n";
   ms +=
-    "- 1 P – mindestens ein ökologisches Ziel richtig benannt und der Zielart\n";
-  ms += "  ökologisch zugeordnet.\n";
+    `- Höchstpunktzahl: ${anzahlOkon} ökonomische + ${anzahlOeko} ökologische + ` +
+    `${anzahlSoz} soziale Ziele = ${MoodleAiText.punkteText(anzahl)}.\n`;
   ms +=
-    "- 1 P – mindestens ein soziales Ziel richtig benannt und der Zielart sozial\n";
-  ms += "  zugeordnet.\n";
+    "- Fehlt ein Ziel aus der Musterlösung, wird der Punkt für dieses Ziel nicht\n";
+  ms += "  vergeben.\n";
+  ms +=
+    "- Ein Ziel in der falschen Zielart: kein Punkt für dieses Ziel; im Feedback die\n";
+  ms += "  richtige Zielart nennen.\n";
   ms +=
     "- Gleichwertige Formulierungen zählen als richtig, wenn der Inhalt übereinstimmt\n";
   ms += "  (z. B. „weniger Müll“ statt „Müllvermeidung“).\n";
   ms +=
-    "- Ein Ziel in der falschen Zielart: Der Punkt für diese Zielart entfällt; im\n";
-  ms += "  Feedback die richtige Zielart nennen.\n";
-  ms +=
-    "- Weitere richtige Ziele (über die Musterlösung hinaus) geben keine Zusatzpunkte\n";
-  ms += "  und führen zu keinem Abzug; im Feedback kurz lobend nennen.\n\n";
+    "- Weitere richtige Ziele, die nicht in der Musterlösung stehen, geben keinen\n";
+  ms += "  Punkt und führen zu keinem Abzug.\n\n";
 
-  ms += `GESAMT: ${MoodleAiText.punkteText(MOODLE_LEITBILD_PUNKTE)}\n\n`;
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl)}\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms +=
     "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
