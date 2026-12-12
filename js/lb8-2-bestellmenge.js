@@ -273,8 +273,8 @@ function punkteTagBm(n) {
       }
       return null;
     };
-    const h1 = waehle(1) || Math.round(haeuf * 1.5) + 1;
-    const h2 = waehle(-1) || Math.max(1, Math.round(haeuf / 2));
+    const h1 = waehle(1) || liste[Math.min(idx + 1, liste.length - 1)];
+    const h2 = waehle(-1) || liste[Math.max(idx - 1, 0)];
     return {
       bedarf,
       lager,
@@ -462,6 +462,9 @@ let bedarf;
  * - der Lagerkostensatz (2 · Bestellkosten · Häufigkeit ÷ Bestellmenge) ein
  *   glatter Wert wie 1,00 € oder 2,50 € ist.
  *
+ * Zusätzlich wird die optimale Bestellmenge so gewählt, dass sie in der Mitte
+ * der Tabelle steht – nicht in der ersten oder letzten Zeile.
+ *
  * @returns {void}
  */
 function zufallswerteBestellmenge() {
@@ -521,7 +524,30 @@ function zufallswerteBestellmenge() {
     return;
   }
 
-  const k = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+  // Die optimale Bestellmenge soll in der Mitte der Tabelle stehen (nicht in
+  // der ersten oder letzten Zeile). Je Häufigkeitsbereich werden deshalb nur
+  // die Kandidaten behalten, die am nächsten an der Tabellenmitte liegen.
+  const jeBereich = new Map();
+  kandidaten.forEach((k) => {
+    const zeilen =
+      Math.round((k.bereich.bis - k.bereich.von) / k.bereich.step) + 1;
+    // Die Tabelle ist nach Häufigkeit absteigend sortiert (größte Menge unten).
+    const zeileVonOben =
+      zeilen - 1 - (k.haeufigkeit - k.bereich.von) / k.bereich.step;
+    k.abstandZurMitte = Math.abs(zeileVonOben - (zeilen - 1) / 2);
+    if (!jeBereich.has(k.bereich)) jeBereich.set(k.bereich, []);
+    jeBereich.get(k.bereich).push(k);
+  });
+
+  const mittige = [];
+  jeBereich.forEach((liste) => {
+    const minAbstand = Math.min(...liste.map((k) => k.abstandZurMitte));
+    liste.forEach((k) => {
+      if (k.abstandZurMitte === minAbstand) mittige.push(k);
+    });
+  });
+
+  const k = mittige[Math.floor(Math.random() * mittige.length)];
   const setze = function (id, wert) {
     const el = document.getElementById(id);
     if (el) el.value = String(wert);
