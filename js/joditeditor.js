@@ -346,20 +346,61 @@
       '<select id="pickCollection" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
       optionen +
       "</select>" +
+      '<label style="display:block;margin-bottom:6px;font-weight:600;">Format</label>' +
+      '<div style="display:flex;gap:8px;margin-bottom:4px;">' +
+      '<button type="button" id="pickFormatPng" style="flex:1;padding:6px;border:1px solid #2c5f2d;border-radius:4px;background:#2c5f2d;color:#fff;cursor:pointer;">PNG</button>' +
+      '<button type="button" id="pickFormatSvg" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;color:#222;cursor:pointer;">SVG (vektor)</button>' +
+      "</div>" +
+      '<p style="margin:0 0 10px;font-size:.75rem;color:#666;">SVG: scharf und klein (ideal zum Drucken). PNG: wird von Moodle/Word beim Einfügen zuverlässiger übernommen.</p>' +
       '<label style="display:block;margin-bottom:6px;font-weight:600;">Größe</label>' +
       '<select id="pickSize" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
       '<option value="200">200 px</option>' +
       '<option value="300">300 px</option>' +
       '<option value="400">400 px</option>' +
-      '<option value="500" selected>500 px</option>' +
+      '<option value="500">500 px</option>' +
       '<option value="600">600 px</option>' +
-      '<option value="700">700 px</option>' +
+      '<option value="700" selected>700 px</option>' +
       '<option value="800">800 px</option>' +
       "</select>" +
       '<div id="pickList" style="display:grid;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px;"></div>';
     overlay.appendChild(box);
     document.body.appendChild(overlay);
     const list = box.querySelector("#pickList");
+
+    // Format-Umschalter: PNG (Rasterbild, robust für Moodle/Word) oder
+    // SVG (Vektorgrafik, bleibt beim Drucken scharf).
+    let format = "png";
+
+    /**
+     * Markiert den aktiven Format-Button.
+     *
+     * @param {string} neu "png" oder "svg"
+     * @returns {void}
+     */
+    function setzeFormat(neu) {
+      format = neu === "svg" ? "svg" : "png";
+      [
+        ["png", box.querySelector("#pickFormatPng")],
+        ["svg", box.querySelector("#pickFormatSvg")],
+      ].forEach(function (paar) {
+        const btn = paar[1];
+        if (!btn) return;
+        const aktiv = paar[0] === format;
+        btn.style.background = aktiv ? "#2c5f2d" : "#f5f5f5";
+        btn.style.color = aktiv ? "#fff" : "#222";
+        btn.style.borderColor = aktiv ? "#2c5f2d" : "#ccc";
+      });
+    }
+    box
+      .querySelector("#pickFormatPng")
+      .addEventListener("click", function () {
+        setzeFormat("png");
+      });
+    box
+      .querySelector("#pickFormatSvg")
+      .addEventListener("click", function () {
+        setzeFormat("svg");
+      });
 
     /**
      * Implements zeichEintraefe.
@@ -443,7 +484,22 @@
             } catch (e) {}
           }
           let html = content;
-          if (png) {
+          // SVG-Wunsch: gespeichertes SVG-Markup als SVG-Bild einsetzen
+          // (scharf, skalierbar). Fällt auf PNG zurück, wenn der Eintrag
+          // kein SVG enthält (z. B. E-Mail-/Zeitungs-Belege).
+          const svgQuelle =
+            it.svgContent && String(it.svgContent).includes("<svg")
+              ? String(it.svgContent)
+              : String(content).trim().startsWith("<svg")
+                ? String(content)
+                : null;
+          const svgHtml =
+            format === "svg" && svgQuelle
+              ? svgAlsBildHtml(svgQuelle, size)
+              : null;
+          if (svgHtml) {
+            html = svgHtml;
+          } else if (png) {
             html =
               '<img src="' +
               png +
@@ -601,6 +657,57 @@
       else h = (w * vb[3]) / vb[2];
     }
     return { w: Math.round(w) || 300, h: Math.round(h) || 150 };
+  }
+
+  /**
+   * Wandelt gespeichertes SVG-Markup in ein einsatzfertiges Inline-SVG.
+   *
+   * Warum Inline-SVG und kein `<img src="data:image/svg+xml…">`:
+   * Jodit ersetzt Data-URIs beim Einfügen sofort durch `blob:`-URLs; unsere
+   * Bereinigungsroutine (`editorZuBase64`) rastert solche Bilder danach zu
+   * PNG. Ein Inline-SVG bleibt dagegen vektoriell, und beim Kopieren für
+   * Word/Moodle wandelt `bereiteHtmlZumKopieren()` es automatisch in ein PNG.
+   *
+   * Das Attribut `data-beleg-vektor` markiert das SVG, damit die
+   * Auto-Konvertierung es in Ruhe lässt.
+   *
+   * Der responsive Inline-Style der Vorlagen
+   * (`width:100%;max-width:720px;height:auto`) wird entfernt und die Höhe
+   * aus der `viewBox` berechnet, damit das Seitenverhältnis stimmt.
+   *
+   * @param {string} markup SVG-Markup aus der Sammlung.
+   * @param {string|number} breite Zielbreite in px.
+   * @returns {string|null} Fertiges SVG-Markup oder `null`.
+   */
+  function svgAlsBildHtml(markup, breite) {
+    const halter = document.createElement("div");
+    halter.innerHTML = String(markup || "");
+    const svg = halter.querySelector("svg");
+    if (!svg) return null;
+    svg.removeAttribute("style");
+    const zielBreite = Math.round(parseFloat(breite) || 700);
+    const vb = (svg.getAttribute("viewBox") || "")
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    let vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 0;
+    let vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 0;
+    if (!vw || !vh) {
+      const groesse = svgGroesse(svg);
+      vw = groesse.w;
+      vh = groesse.h;
+    }
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("width", zielBreite);
+    if (vw && vh) {
+      svg.setAttribute("height", Math.round((zielBreite * vh) / vw));
+    }
+    svg.setAttribute("data-beleg-vektor", "1");
+    svg.setAttribute(
+      "style",
+      "max-width:100%;height:auto;display:block;margin:10px auto;",
+    );
+    return svg.outerHTML;
   }
 
   /**
@@ -765,6 +872,7 @@
     const root = ed && ed.editor ? ed.editor : null;
     if (!root || !root.querySelectorAll) return;
     const svgs = Array.from(root.querySelectorAll("svg")).filter(function (s) {
+      if (s.hasAttribute("data-beleg-vektor")) return false; // bewusst vektoriell
       return !s.parentElement.closest("svg");
     });
     const imgs = Array.from(root.querySelectorAll("img")).filter(function (i) {
@@ -1252,7 +1360,11 @@
       let konvertiereLaeuft = false;
       let konvertTimer = null;
       const brauchtBereinigung = function (v) {
-        v = v || "";
+        // Bewusst eingefuegte Vektor-Belege nicht als "zu bereinigen" werten.
+        v = String(v || "").replace(
+          /<svg[^>]*data-beleg-vektor[^>]*>[\s\S]*?<\/svg>/gi,
+          "",
+        );
         return (
           v.indexOf("blob:") > -1 ||
           v.indexOf("<svg") > -1 ||
