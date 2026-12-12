@@ -1,0 +1,522 @@
+/**
+ * moodle-aitext.js – gemeinsame Bausteine für den Moodle-Fragetyp `aitext`
+ * (KI-Feedback, Moodle-XML-Format).
+ *
+ * Enthält bewusst alles, was mehrere Aufgabenseiten brauchen:
+ * - `basisPrompt()`: einheitlicher Bewertungs-Prompt (globales Template)
+ * - `erstelleXml()`: vollständiges `<quiz>`-XML inkl. Bepunktungsschema
+ * - Grafiken werden als echte Dateien eingebettet (`<file … encoding="base64">`
+ *   plus `@@PLUGINFILE@@`), damit Moodle sie beim Import in der Dateiablage
+ *   der Frage ablegt.
+ *
+ * Verwendung:
+ *   const xml = MoodleAiText.erstelleXml({
+ *     titel: "Abschreibung – …",
+ *     frageHtml, graderHtml, aiprompt, markscheme, punkte,
+ *   });
+ *   MoodleAiText.herunterladen(xml, "quiz.xml");
+ */
+(function (global) {
+  "use strict";
+
+  /**
+   * Template für den Bewertungs-Prompt. `###AUSGABEFORMAT###` wird durch die
+   * Zeilen für die tatsächliche Aufgabenzahl ersetzt.
+   */
+  const BASIS_PROMPT = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
+die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
+Bereich Buchführung, Bewertung und Abschreibung.
+
+GRUNDLAGE UND RANGFOLGE
+1. Die Aufgabenstellung steht im Fragetext.
+2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
+   sowie die Punktzuordnung.
+3. Ein Feld "Informationen für Beurteiler" wird dir nicht übergeben. Verweise
+   nicht darauf und bewerte nicht danach.
+
+Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
+Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
+ausschließlich aus dem Bepunktungsschema.
+
+BETRAGSABGLEICH STATT NACHRECHNEN
+Übernimm alle Beträge, Konten und Seitenzuordnungen aus der Musterlösung im
+Bepunktungsschema. Rechne Beträge nicht selbst nach und leite sie nicht neu her.
+Vergleiche die Beträge der Schülerantwort mit den Beträgen der Musterlösung durch
+Gleichheitsprüfung des Zahlenwerts (z. B. 16.663,76 = 16663,76 = 16.663,76 €).
+Stimmt der Zahlenwert überein, gilt der Betrag als richtig – auch wenn du ihn
+selbst anders herleiten würdest.
+Weicht deine eigene Überlegung von der Musterlösung ab, gilt immer die
+Musterlösung. Nimm keine Korrektur an der Musterlösung vor, auch nicht bei
+Steuerbeträgen, Abschreibungen oder Rundungen. Schreibe im Feedback nur Beträge,
+die wörtlich in der Musterlösung oder in der Schülerantwort stehen.
+
+Schreibe im Feedback nur Beträge, die wörtlich in der Musterlösung oder in der
+Schülerantwort stehen. Erfinde keine abweichenden Beträge und keine
+"richtig:"-Werte, die nicht in der Musterlösung enthalten sind.
+
+VORGEHEN
+1. Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.
+2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und
+   erst danach die Punkte.
+3. Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende
+   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht
+   überschritten werden.
+4. Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht
+   gegeben, nicht abgezogen.
+5. Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich
+   vorsieht (z. B. nicht geforderte Konten oder Buchungssätze).
+6. Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine
+   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.
+
+SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
+Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
+nur dann richtig, wenn es auf der richtigen Seite steht. Es genügt nicht, dass
+ein Konto irgendwo in der Antwort auftaucht.
+
+So liest du die Seitenzuordnung:
+- Zeile mit "an": Alles links von "an" gehört zur Sollseite, alles rechts von
+  "an" zur Habenseite. Das gilt auch für weitere Zeilen: Steht ein Konto in
+  einer Folgezeile rechts von "an" bzw. in der Habenspalte, ist es der
+  Habenseite zugeordnet – unabhängig davon, unter welchem Konto es optisch
+  steht.
+- Tabelle mit Spaltenüberschriften "Soll" und "Haben": Die Spaltenüberschrift
+  entscheidet, nicht die Zeile.
+- Getrennte Angaben "Soll: ..." und "Haben: ...": Die jeweilige Kennzeichnung
+  entscheidet.
+- Mehrere Sollkonten vor "an", ein oder mehrere Habenkonten nach "an".
+- Fehlt in einer Tabelle jede Kennzeichnung, gilt die Spalte links der Mitte als
+  Soll und rechts der Mitte als Haben.
+
+Prüfe jedes erforderliche Konto einzeln in dieser Reihenfolge:
+a) Ist es das richtige Konto (Kontoart und Bezeichnung)?
+b) Steht der richtige Betrag dabei?
+c) Steht es auf der richtigen Seite?
+Nur wenn a), b) und c) zutreffen, wird der Punkt für dieses Konto vergeben.
+Steht ein Konto auf der falschen Seite, entfällt der Punkt nur für dieses Konto;
+die übrigen Konten werden weiter einzeln bewertet. Sind alle Konten
+spiegelverkehrt gebucht, liegt ein Drehfehler vor und der Buchungssatz erhält
+null Punkte.
+Prüfe zusätzlich, ob Sollsumme und Habensumme übereinstimmen. Weichen sie ab,
+weise im Feedback darauf hin; die Punktevergabe richtet sich trotzdem nach der
+Bewertung je Konto.
+Nenne im Feedback ausdrücklich, welches Konto auf der falschen Seite steht und
+auf welche Seite es gehört.
+
+ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
+- Zahlen: mit oder ohne Tausenderpunkt, mit Komma oder Punkt als Dezimalzeichen,
+  mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
+  sind wünschenswert, fehlende Nullen sind kein Fehler.
+- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
+  Tabelle dargestellt werden. Ein Antwortsatz ist nicht erforderlich, wenn die
+  gesuchte Größe eindeutig benannt ist.
+- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
+  Zeitraum (z. B. "bis Jahresende") angegeben werden.
+- Buchungssätze sind in jeder eindeutigen Form zulässig:
+  eine Zeile "Sollkonto an Habenkonto", mehrere Sollkonten vor "an", eine
+  Tabelle mit Soll- und Habenspalte oder getrennte Zeilen "Soll: ..." und
+  "Haben: ...". Ein Schrägstrich anstelle von "an" ist zulässig, solange die
+  Zuordnung eindeutig bleibt; ein Hinweis im Feedback genügt.
+
+WEITERE BEWERTUNGSREGELN FÜR BUCHUNGSSÄTZE
+- Kontonummer, Kontobezeichnung bzw. Kontenabkürzung und Betrag bilden eine
+  Einheit ("Block").
+- Fehlt ein erforderliches Konto, wird der Punkt für dieses Konto nicht
+  vergeben.
+- Sind alle Konten richtig angeordnet, fehlen aber sämtliche Beträge, wird
+  dafür ein Punkt vergeben.
+- Sind Soll- und Habenbuchung durchgehend vertauscht (Drehfehler), erhält der
+  Buchungssatz null Punkte. Richtig gerechnete Beträge in derselben Teilaufgabe
+  werden trotzdem bepunktet.
+- Geringfügige Abweichungen führen zu einem halben Punkt Abzug: falsche oder
+  fehlende Kontonummer, falsche oder fehlende Kontenabkürzung, Rundungs- oder
+  Übertragungsfehler.
+- Nicht geforderte Konten oder Buchungssätze: ein Punkt Abzug
+  ("- 1 P: nicht erforderlich"), insgesamt nie unter null Punkte.
+- Fehlt ein für den Lösungsweg notwendiger Rechenweg, obwohl das Ergebnis
+  stimmt, wird ein Punkt abgezogen.
+
+BEWERTUNG VON BERECHNUNGEN
+- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
+  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
+  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
+- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
+  eigenen Punkt mehr.
+- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.
+
+FOLGEFEHLER
+Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
+nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
+Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
+der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
+auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
+bewertet.
+
+SELBSTKONTROLLE VOR DER AUSGABE
+Gehe deine Punktevergabe noch einmal durch und prüfe für jeden vergebenen
+Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
+Punkte, bevor du antwortest.
+
+Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in
+der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
+berechneten Betrag.
+
+FORMATIERUNG DER RÜCKMELDUNG
+Die Rückmeldung wird als Markdown dargestellt. Formatiere sie so:
+- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
+  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
+- Zwischen den Blöcken steht eine Leerzeile. Im JSON-String bedeutet das \n\n,
+  nicht \n.
+- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
+- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
+- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
+- Beispiel für den feedback-Wert:
+  "**Aufgabe 1:** 3/3 Punkte\nText.\n\n**Gesamt:** 9/9 Punkte\n\n**Fazit:** Text."
+
+AUSGABEFORMAT (genau so, reiner Text, kein Markdown, keine Tabelle)
+###AUSGABEFORMAT###
+Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
+
+REGELN FÜR DAS FEEDBACK
+- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
+- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
+- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.
+- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
+  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
+  aber ins Soll.").
+- Immer alle Zeilen ausgeben, auch bei null Punkten; höchstens sechs Zeilen,
+  pro Aufgabe höchstens zwei Sätze.
+`;
+
+  /**
+   * Baut den Bewertungs-Prompt mit der Ausgabevorlage für `anzahl` Aufgaben.
+   *
+   * @param {number} anzahl Anzahl der Teilaufgaben.
+   * @returns {string} Fertiger Prompt-Text.
+   */
+  function basisPrompt(anzahl) {
+    const n = Math.max(1, Math.round(Number(anzahl) || 1));
+    const zeilen = [
+      "Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>",
+    ];
+    for (let i = 2; i <= n; i++) {
+      zeilen.push(`Aufgabe ${i}: x/y Punkte – <...>`);
+    }
+    zeilen.push("Gesamt: x/G Punkte");
+    zeilen.push("Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten");
+    zeilen.push("Lernschritt>");
+    return BASIS_PROMPT.replace("###AUSGABEFORMAT###", zeilen.join("\n"));
+  }
+
+  /**
+   * Escapes a value for use in XML text nodes and attributes.
+   *
+   * @param {any} s Value to escape.
+   * @returns {string} Escaped string.
+   */
+  function xmlEsc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /**
+   * Wraps a value in a CDATA section safe for Moodle XML.
+   *
+   * @param {any} s Value to wrap.
+   * @returns {string} CDATA block.
+   */
+  function cdata(s) {
+    return "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>";
+  }
+
+  /**
+   * Encodes a UTF-8 string as Base64.
+   *
+   * @param {string} text UTF-8 text.
+   * @returns {string} Base64 string.
+   */
+  function base64(text) {
+    const bytes = new TextEncoder().encode(String(text ?? ""));
+    let binaer = "";
+    const block = 0x8000;
+    for (let i = 0; i < bytes.length; i += block) {
+      binaer += String.fromCharCode.apply(null, bytes.subarray(i, i + block));
+    }
+    return btoa(binaer);
+  }
+
+  /**
+   * Returns the pixel size of an SVG element for an `img` tag.
+   *
+   * @param {Element} svg SVG element.
+   * @returns {{w: number, h: number}} Width and height (0 when unknown).
+   */
+  function svgMasse(svg) {
+    const zahl = function (name) {
+      const roh = svg.getAttribute(name) || "";
+      if (roh.indexOf("%") >= 0) return 0;
+      const wert = parseFloat(roh);
+      return wert > 0 ? Math.round(wert) : 0;
+    };
+    let w = zahl("width");
+    let h = zahl("height");
+    const vb = (svg.getAttribute("viewBox") || "")
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+      if (!w && !h) {
+        w = Math.round(vb[2]);
+        h = Math.round(vb[3]);
+      } else if (!w) {
+        w = Math.round((h * vb[2]) / vb[3]);
+      } else if (!h) {
+        h = Math.round((w * vb[3]) / vb[2]);
+      }
+    }
+    return { w: w, h: h };
+  }
+
+  /**
+   * Builds a Moodle-safe file name for an embedded graphic.
+   *
+   * Moodle uses the `<file name="…">` attribute as the stored file name, so the
+   * name can be chosen freely. It is derived from the SVG id (e.g.
+   * `rechnungSVG` → `rechnung`) and reduced to ASCII letters, digits, dot,
+   * dash and underscore — other characters are replaced by `-`.
+   *
+   * @param {Element} svg SVG element.
+   * @param {string} ersatz Fallback base name.
+   * @returns {string} Sanitised base name without extension.
+   */
+  function dateiBasis(svg, ersatz) {
+    const titelEl = svg.querySelector("title");
+    const roh =
+      (svg.getAttribute("id") || "").replace(/SVG$/i, "") ||
+      (titelEl && titelEl.textContent ? titelEl.textContent : "") ||
+      ersatz;
+    const basis = String(roh)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ß/g, "ss")
+      .replace(/[^A-Za-z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase();
+    return basis || ersatz;
+  }
+
+  /**
+   * Turns graphics embedded in HTML into Moodle question files.
+   *
+   * Inline `<svg>` elements and `data:` images are replaced by
+   * `<img src="@@PLUGINFILE@@/name">`; the file content is returned separately
+   * so it can be written as `<file … encoding="base64">` into the XML.
+   *
+   * @param {string} html Question text HTML.
+   * @param {string} praefix File name prefix, e.g. "beleg".
+   * @returns {{html: string, dateien: Array<{name: string, base64: string}>}}
+   */
+  function grafikenAlsDateien(html, praefix) {
+    const prefix = praefix || "grafik";
+    const halter = document.createElement("div");
+    halter.innerHTML = String(html ?? "");
+    const dateien = [];
+    const vergeben = Object.create(null);
+    let nr = 0;
+    const nameFuer = function (basis, endung) {
+      nr += 1;
+      let name = (basis || prefix + "-" + nr) + "." + endung;
+      let zaehler = 2;
+      while (vergeben[name]) {
+        name = (basis || prefix + "-" + nr) + "-" + zaehler + "." + endung;
+        zaehler += 1;
+      }
+      vergeben[name] = true;
+      return name;
+    };
+
+    Array.from(halter.querySelectorAll("svg")).forEach(function (svg) {
+      if (svg.parentElement && svg.parentElement.closest("svg")) return;
+      const masse = svgMasse(svg);
+      const name = nameFuer(dateiBasis(svg, prefix), "svg");
+      const kopie = svg.cloneNode(true);
+      kopie.removeAttribute("data-beleg-vektor");
+      if (!kopie.getAttribute("xmlns")) {
+        kopie.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      }
+      if (!kopie.getAttribute("xmlns:xlink")) {
+        kopie.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+      }
+      const markup =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        new XMLSerializer().serializeToString(kopie);
+      const img = document.createElement("img");
+      img.setAttribute("src", "@@PLUGINFILE@@/" + name);
+      if (masse.w) img.setAttribute("width", masse.w);
+      if (masse.h) img.setAttribute("height", masse.h);
+      img.setAttribute("alt", "");
+      const style = svg.getAttribute("style");
+      if (style) img.setAttribute("style", style);
+      svg.replaceWith(img);
+      dateien.push({ name: name, base64: base64(markup) });
+    });
+
+    Array.from(halter.querySelectorAll("img")).forEach(function (img) {
+      const treffer = /^data:image\/([a-z0-9.+-]+);base64,(.*)$/i.exec(
+        img.getAttribute("src") || "",
+      );
+      if (!treffer) return;
+      let endung = treffer[1].toLowerCase();
+      if (endung === "jpeg") endung = "jpg";
+      if (endung === "svg+xml") endung = "svg";
+      const name = nameFuer(prefix, endung);
+      img.setAttribute("src", "@@PLUGINFILE@@/" + name);
+      dateien.push({ name: name, base64: treffer[2] });
+    });
+
+    return { html: halter.innerHTML, dateien: dateien };
+  }
+
+  /**
+   * Builds the complete Moodle XML for an `aitext` question.
+   *
+   * @param {Object} o Options.
+   * @param {string} o.titel Question name.
+   * @param {string} o.frageHtml Question text HTML.
+   * @param {string} [o.graderHtml] "Informationen für Beurteiler" HTML.
+   * @param {string} o.aiprompt Prompt for the AI grader.
+   * @param {string} o.markscheme Plain-text markscheme.
+   * @param {number} o.punkte Total points (`defaultgrade`).
+   * @param {string} [o.dateiPraefix="beleg"] Prefix for embedded file names.
+   * @returns {string} Complete quiz XML document.
+   */
+  function erstelleXml(o) {
+    const frage = grafikenAlsDateien(o.frageHtml || "", o.dateiPraefix || "beleg");
+    const loesung = o.graderHtml
+      ? grafikenAlsDateien(o.graderHtml, "loesung")
+      : { html: "", dateien: [] };
+    const dateienXml = function (liste) {
+      return liste
+        .map(
+          (d) =>
+            `      <file name="${xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+        )
+        .join("");
+    };
+
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+    xml += `  <question type="aitext">\n`;
+    xml += `    <name>\n      <text>${xmlEsc(o.titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${cdata(frage.html)}</text>\n${dateienXml(frage.dateien)}    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${Number(o.punkte) || 0}</defaultgrade>\n`;
+    xml += `    <penalty>0</penalty>\n`;
+    xml += `    <hidden>0</hidden>\n`;
+    xml += `    <idnumber></idnumber>\n`;
+    xml += `    <responseformat>editor</responseformat>\n`;
+    xml += `    <responsefieldlines>10</responsefieldlines>\n`;
+    xml += `    <minwordlimit></minwordlimit>\n`;
+    xml += `    <maxwordlimit></maxwordlimit>\n`;
+    xml += `    <graderinfo format="html">\n      <text>${cdata(loesung.html)}</text>\n${dateienXml(loesung.dateien)}    </graderinfo>\n`;
+    xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+    xml += `    <aiprompt>${cdata(o.aiprompt || "")}</aiprompt>\n`;
+    xml += `    <markscheme>${cdata(o.markscheme || "")}</markscheme>\n`;
+    xml += `    <model></model>\n`;
+    xml += `    <spellcheck>0</spellcheck>\n`;
+    xml += `  </question>\n\n</quiz>\n`;
+    return xml;
+  }
+
+  /**
+   * Entfernt HTML-Tags und Entities aus einem Text (für Klartext-Ausgaben).
+   *
+   * @param {string} html Beliebiger HTML-Text.
+   * @returns {string} Klartext.
+   */
+  function klartext(html) {
+    return String(html ?? "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/[ \t]+/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  /**
+   * Baut eine Klartext-Zeile „x Punkte" bzw. „1 Punkt".
+   *
+   * @param {number} n Punktzahl.
+   * @returns {string} Beschriftung.
+   */
+  function punkteText(n) {
+    return n === 1 ? "1 Punkt" : `${n} Punkte`;
+  }
+
+  /**
+   * Starts the download of the generated XML.
+   *
+   * @param {string} xml XML content.
+   * @param {string} dateiname File name.
+   * @returns {void}
+   */
+  function herunterladen(xml, dateiname) {
+    const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = dateiname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /**
+   * Erzeugt einen Dateinamen mit Zeitstempel, z. B.
+   * `quiz-abschreibung-20261212-1430.xml`.
+   *
+   * @param {string} thema Kurzname des Themas.
+   * @returns {string} Dateiname.
+   */
+  function dateiname(thema) {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return (
+      "quiz-" +
+      String(thema || "aufgabe")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") +
+      "-" +
+      d.getFullYear() +
+      p(d.getMonth() + 1) +
+      p(d.getDate()) +
+      "-" +
+      p(d.getHours()) +
+      p(d.getMinutes()) +
+      ".xml"
+    );
+  }
+
+  global.MoodleAiText = {
+    basisPrompt: basisPrompt,
+    erstelleXml: erstelleXml,
+    grafikenAlsDateien: grafikenAlsDateien,
+    svgMasse: svgMasse,
+    base64: base64,
+    cdata: cdata,
+    xmlEsc: xmlEsc,
+    klartext: klartext,
+    punkteText: punkteText,
+    herunterladen: herunterladen,
+    dateiname: dateiname,
+  };
+})(typeof window !== "undefined" ? window : this);

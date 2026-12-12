@@ -285,41 +285,48 @@ function erstelleAufgabenSet(anlage, ak, nd, afaBetrag) {
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Erkläre den Begriff "lineare Abschreibung".`,
+      punkte: 2,
       loesung: `Sachanlagen nutzen sich durch den Betrieb ab (Wertminderung). Die Abschreibung erfasst diesen Wertverlust als Aufwand in der Buchführung. Bei der <strong>linearen Abschreibung</strong> wird der Anschaffungspreis einer Sachanlage gleichmäßig auf alle Nutzungsjahre verteilt – in jedem Jahr wird exakt derselbe Betrag abgeschrieben.`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Bestimme aus dem Diagramm die Nutzungsdauer.`,
+      punkte: 1,
       loesung: `Die Nutzungsdauer beträgt <span class="val">${nd} Jahre</span>.`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
-      text: `Lies die Anschaffungskosten aus dem Diagramm ab. Berechne daraus den jährlichen Abschreibungsbetrag (Jahres-AfA) und den Abschreibungssatz.`,
-      loesung: `Anschaffungskosten (AK): <span class="val">${formatEuro(ak)}</span><br>
-Jahres-AfA: <span class="val">${formatEuro(afaBetrag)} (${formatEuro(ak)} geteilt durch ${nd} Jahre Nutzungsdauer)</span><br>
-Abschreibungssatz: <span class="val">${prozent}&nbsp;%</span>`,
+      text: `Lies die Anschaffungskosten aus dem Diagramm ab.`,
+      punkte: 1,
+      loesung: `Anschaffungskosten (AK): <span class="val">${formatEuro(ak)}</span>`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
-      text: `Berechne den Restbuchwert am Ende des ${nd - 1}. Nutzungsjahres.`,
-      loesung: `Restbuchwert Ende Jahr ${nd - 1}:<br>
-= AK − (${nd - 1} × Jahres-AfA)<br>
-= ${formatEuro(ak)} − (${nd - 1} × ${formatEuro(afaBetrag)})<br>
+      text: `Berechne daraus den jährlichen Abschreibungsbetrag (Jahres-AfA) und den Abschreibungssatz. Berechne den Restbuchwert am Ende des ${nd - 1}. Nutzungsjahres.`,
+      punkte: 2,
+      loesung: `Jahres-AfA: <span class="val">${formatEuro(afaBetrag)} (${formatEuro(ak)} geteilt durch ${nd} Jahre Nutzungsdauer)</span><br>
+Abschreibungssatz: <span class="val">${prozent}&nbsp;%</span><br>
+Restbuchwert Ende Jahr ${nd - 1}:<br>
+= AK − ${nd - 1} × Jahres-AfA<br>
+= ${formatEuro(ak)} − ${nd - 1} × ${formatEuro(afaBetrag)}<br>
 = <span class="val">${formatEuro(restVorLetztem)}</span>`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
-      text: `Erkläre die Bedeutung des der Erinnerungswerts von 1&nbsp;€ am Ende der Nutzungsdauer!`,
-      loesung: `Am Ende der Nutzungsdauer bleibt ein symbolischer <strong>Erinnerungswert von 1,00&nbsp;€</strong>, falls das Anlagegut weiterhin im Betrieb genutzt wird. Im letzten Jahr werden daher nur ${formatEuro(letzteAfa)} statt ${formatEuro(afaBetrag)} abgeschrieben.<br>`,
+      text: `Erkläre die Bedeutung des Erinnerungswerts von 1&nbsp;€ am Ende der Nutzungsdauer!`,
+      punkte: 2,
+      loesung: `Am Ende der Nutzungsdauer bleibt ein symbolischer <strong>Erinnerungswert von 1,00&nbsp;€</strong>, falls das Anlagegut weiterhin im Betrieb genutzt wird. Im letzten Jahr werden daher nur ${formatEuro(letzteAfa)} statt ${formatEuro(afaBetrag)} abgeschrieben.`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Die Nutzungsdauer wurde aus der AfA-Tabelle entnommen. Was bedeutet „AfA"?`,
-      loesung: `AfA steht für „Absetzung für Abnutzung".<br>`,
+      punkte: 1,
+      loesung: `AfA steht für „Absetzung für Abnutzung".`,
     },
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Nenne alles, was allgemein zu den Anschaffungskosten gehört.`,
+      punkte: 3,
       loesung: `Zu den <strong>Anschaffungskosten</strong> gehören:<br>
 &nbsp;&nbsp;• Kaufpreis (Nettobetrag, ohne USt)<br>
 &nbsp;&nbsp;+ Anschaffungsnebenkosten (z.&nbsp;B. Transport, Montage, Zölle, Fundamentarbeiten)<br>
@@ -328,6 +335,7 @@ Abschreibungssatz: <span class="val">${prozent}&nbsp;%</span>`,
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Bilde den Buchungssatz für den Kauf der Sachanlage auf Ziel.`,
+      punkte: 3,
       loesung: `
 <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
   <tr>
@@ -350,6 +358,7 @@ Netto (AK): ${formatEuro(ak)} &nbsp;|&nbsp; Vorsteuer ${UST_REGEL}&nbsp;%: ${for
     // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Erstelle den Buchungssatz für die Abschreibung im 1.&nbsp;Nutzungsjahr.`,
+      punkte: 2,
       loesung: `
 <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
   <tr>
@@ -699,26 +708,50 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   }
 
   const aufgaben = erstelleAufgabenSet(anlage, ak, nd, afaBetrag);
+  const punkteGesamt = aufgaben.reduce((s, a) => s + (a.punkte || 0), 0);
 
   buttonColumn.innerHTML = "";
+
+  // Graues Punkte-Tag (Inline-Styles, damit es auch im Moodle-Export gleich
+  // aussieht).
+  /**
+   * Baut das graue Punkte-Tag.
+   *
+   * @param {number} n Punktzahl.
+   * @param {string} [einheit="P"] Einheit (P oder Punkte).
+   * @returns {string} HTML des Tags.
+   */
+  function punkteTag(n, einheit) {
+    const txt = einheit === "Punkte" ? MoodleAiText.punkteText(n) : n + " P";
+    return `<span style="display:inline-block; padding:2px 10px; border-radius:12px;
+                 background:#eceff3; color:#5a6672; font-size:12px; font-weight:600;
+                 line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${txt}</span>`;
+  }
 
   // Aufgaben anzeigen
   const aufgabenSection = document.createElement("div");
   aufgabenSection.className = "aufgaben-section";
   aufgabenSection.innerHTML = `
-  <h2>Aufgaben</h2>
+  <h2>Aufgaben ${punkteTag(punkteGesamt)}</h2>
   <p>Es liegt folgendes Diagramm für eine lineare Abschreibung vor:</p>
   <div id="afaImg-${chartId}"></div>
-  <ol>${aufgaben.map((a) => `<li>${a.text}</li>`).join("")}</ol>
+  <ol>${aufgaben
+    .map(
+      (a) =>
+        `<li style="margin-bottom:6px;">${a.text} ${punkteTag(a.punkte || 0)}</li>`,
+    )
+    .join("")}</ol>
 `;
 
   // Source-derived values; review when the underlying legal basis changes.
   const loesungDiv = document.createElement("div");
   loesungDiv.className = "loesung-section";
-  let html = '<h2 class="loesung">Lösung</h2>';
+  let html = `<h2 class="loesung">Lösung ${punkteTag(punkteGesamt)}</h2>`;
   aufgaben.forEach((a, i) => {
     html += `<div style="background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 18px; margin-bottom: 12px; font-size: 16px; line-height: 1.7;">
-               <strong>Aufgabe ${i + 1}:</strong><br>${a.loesung}
+               <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                 <strong>Aufgabe ${i + 1}</strong>${punkteTag(a.punkte || 0, "Punkte")}
+               </div>${a.loesung}
              </div>`;
   });
   loesungDiv.innerHTML = html;
@@ -971,6 +1004,13 @@ Wenn der Schüler eine Aufgabe vollständig gelöst hat:
 - Bestätige die Lösung.
 - Weise auf Formfehler hin (Tausenderpunkt, € mit zwei Nachkommastellen, Großschreibung der Konten gemäß DIN 5008).
 - Frage: „Möchtest du eine weitere Aufgabe üben?"
+
+---
+
+## Aktuelle Aufgabe und Musterlösungen (vertraulich)
+Nutze diese Angaben nur, um die Antwort des Schülers zu prüfen. Nenne niemals
+Beträge, Buchungssätze oder Ergebnisse, bevor der Schüler sie selbst gefunden hat.
+###AUFGABEN###
 `;
 
 /**
@@ -1013,7 +1053,7 @@ Buchungssatz AfA: ${ABSA} ${f(afaBetrag)} an ${anlage.kontoHaben} ${f(afaBetrag)
         .replace(/&amp;/g, "&")
         .replace(/\s+/g, " ")
         .trim();
-      return `Aufgabe ${i + 1}: ${textKlar}\nMusterlösung ${i + 1}: ${loesKlar}`;
+      return `Aufgabe ${i + 1} (${a.punkte || 0} P): ${textKlar}\nMusterlösung ${i + 1}: ${loesKlar}`;
     })
     .join("\n\n");
 
@@ -1110,6 +1150,113 @@ function autoSelectMyCompany() {
       console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
     }
   });
+}
+
+// ============================================================================
+// MOODLE-EXPORT (KI-FEEDBACK)
+// ============================================================================
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
+ * @returns {string} Bepunktungsschema.
+ */
+function erstelleMarkschemeAfa(d) {
+  const { anlage, ak, nd, afaBetrag, aufgaben } = d;
+  const p = aufgaben.reduce((s, a) => s + (a.punkte || 0), 0);
+  const f = formatEuro;
+  const kaufVorst = Math.round(((ak * UST_REGEL) / 100) * 100) / 100;
+  const kaufBrutto = ak + kaufVorst;
+
+  let ms = "";
+  ms += `SACHANLAGE: ${anlage.bezeichnung}\n`;
+  ms += `Konten: ${anlage.kontoHaben} (Bestand) | ${VORST} (Vorsteuer) | `;
+  ms += `${VE} (Verbindlichkeiten) | ${ABSA} (Abschreibungen)\n`;
+  ms += `Anschaffungskosten: ${f(ak)} | Nutzungsdauer: ${nd} Jahre | `;
+  ms += `Jahres-AfA: ${f(afaBetrag)}\n`;
+  ms += `Restbuchwert nach Jahr ${nd}: 1,00 € (Erinnerungswert)\n`;
+  ms += `Buchungssatz Kauf (${UST_REGEL} % USt, auf Ziel): `;
+  ms += `${anlage.kontoHaben} ${f(ak)} / ${VORST} ${f(kaufVorst)} an ${VE} ${f(kaufBrutto)}\n`;
+  ms += `Buchungssatz AfA 1. Jahr: ${ABSA} ${f(afaBetrag)} an ${anlage.kontoHaben} ${f(afaBetrag)}\n\n`;
+
+  ms +=
+    "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
+  ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    const loesung = MoodleAiText.klartext(a.loesung);
+    ms += `AUFGABE ${i + 1} (${MoodleAiText.punkteText(a.punkte || 0)})\n`;
+    ms += `Aufgabenstellung: ${MoodleAiText.klartext(a.text)}\n`;
+    ms += `Musterlösung: ${loesung}\n\n`;
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(p)} (${p})\n\n`;
+
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer,\n";
+  ms += "  Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
+  ms += "- Der Punkt für ein Konto setzt drei Dinge gleichzeitig voraus:\n";
+  ms +=
+    "  richtige Kontoart/Kontobezeichnung, richtiger Betrag und richtige Seite\n";
+  ms += "  (Soll bzw. Haben).\n";
+  ms +=
+    "- Alle Konten spiegelverkehrt (Soll und Haben durchgehend vertauscht):\n";
+  ms += "  Drehfehler, 0 Punkte für den Buchungssatz.\n";
+  ms +=
+    "- Alle Konten richtig, alle Beträge fehlen: 1 Punkt für die Kontenanordnung.\n";
+  ms +=
+    "- Geringfügige Abweichung (Kontonummer, Kontoabkürzung, Rundung, Übertrag):\n";
+  ms += "  minus 0,5 Punkte.\n";
+  ms +=
+    "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
+  ms += "- Aufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das Moodle-XML (`aitext`) für die aktuelle Abschreibungsaufgabe.
+ *
+ * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function erstelleMoodleAiXmlAfa(d) {
+  const container = document.getElementById("Container");
+  if (!container) return "";
+  const aufgabenEl = container.querySelector(".aufgaben-section");
+  const loesungEl = container.querySelector(".loesung-section");
+  const frageText = aufgabenEl ? aufgabenEl.outerHTML : container.innerHTML;
+  const graderInfo = loesungEl ? loesungEl.innerHTML : "";
+  const punkte = d.aufgaben.reduce((s, a) => s + (a.punkte || 0), 0);
+
+  return MoodleAiText.erstelleXml({
+    titel: `Abschreibung – ${d.anlage.bezeichnung}`,
+    frageHtml: frageText,
+    graderHtml: graderInfo,
+    aiprompt: MoodleAiText.basisPrompt(d.aufgaben.length),
+    markscheme: erstelleMarkschemeAfa(d),
+    punkte: punkte,
+    dateiPraefix: "beleg",
+  });
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-XML (`aitext`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteAfaAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const xml = erstelleMoodleAiXmlAfa(letzteAfaAufgabe);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschreibung"));
 }
 
 // ============================================================================
