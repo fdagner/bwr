@@ -345,6 +345,7 @@ function exportiereMoodle() {
       p.textContent
         .replace(/\u00a0/g, " ")
         .replace(/\s+/g, " ")
+        .replace(/\s*\d+\s*Punkte?$/, "")
         .trim(),
     )
     .filter((t) => /^\d+\.\s/.test(t));
