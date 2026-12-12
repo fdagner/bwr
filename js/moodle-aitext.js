@@ -436,18 +436,31 @@ REGELN FÜR DAS FEEDBACK
    * @returns {string} Klartext.
    */
   function klartext(html) {
-    return String(html ?? "")
+    let s = String(html ?? "");
+    // Einrückungen und Zeilenumbrüche des Quelltexts zu einem Leerzeichen
+    // machen, sonst entstehen große Lücken im Prompt.
+    s = s.replace(/[\s\u00a0]+/g, " ");
+    s = s
       .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(td|th)>/gi, " | ")
       .replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .replace(/&nbsp;/g, " ")
       .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+      .replace(/&quot;/g, '"');
+    return s
+      .split("\n")
+      .map((zeile) =>
+        zeile
+          .replace(/[ \t\u00a0]+/g, " ")
+          .replace(/(\s*\|\s*)+/g, " | ")
+          .replace(/^\s*\|\s*|\s*\|\s*$/g, "")
+          .trim(),
+      )
+      .filter((zeile) => zeile !== "")
+      .join("\n");
   }
 
   /**
