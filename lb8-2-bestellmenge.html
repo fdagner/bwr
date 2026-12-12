@@ -277,14 +277,31 @@
 
       <div id="Container" style="min-width: 700px" contenteditable="true"></div>
 
-      <div class="export-buttons" data-exports="moodle,moodleai" data-moodle-label="Moodle-Lückentext (cloze, XML)" data-moodle-title="Moodle-Lückentext (cloze)"></div>
+      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Lückentext (cloze, XML)" data-moodle-title="Moodle-Lückentext (cloze)"></div>
+
+      <!-- KI-Feedback-Export: fest im HTML, damit der Button unabhaengig von
+           js/export-buttons.js (Cache/Version) immer vorhanden ist. -->
+      <div
+        style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; padding: 16px; background-color: var(--surface-dark); border-radius: 8px;"
+      >
+        <button
+          type="button"
+          class="card-btn"
+          data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+          data-tooltip="Moodle-Fragetyp (KI-Feedback)"
+          aria-label="Moodle-Fragetyp (KI-Feedback)"
+          title="Moodle-Fragetyp (KI-Feedback)"
+        >
+          Moodle-Fragetyp (KI-Feedback, XML)
+        </button>
+      </div>
 
       <br />
       <br />
     </main>
     <script src="js/export-buttons.js?v=4"></script>
     <script src="js/moodle-aitext.js?v=3"></script>
-    <script src="js/lb8-2-bestellmenge.js?v=30"></script>
+    <script src="js/lb8-2-bestellmenge.js?v=31"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
