@@ -272,125 +272,125 @@
             <!-- Beleg-Buttons daneben – nicht exportiert -->
             <div id="button-column" class="beleg-button-col"></div>
           </div>
-
-                                        <div class="ki-assistent-box" style="margin-top: 24px;">
-                      <div class="ki-assistent-header">
-                        <span class="ki-icon">📤</span>
-                        <div>
-                          <h3>Export für Aktivitäten in ByCS</h3>
-                          <p>
-                            Moodle-Fragetypen und KI-Feedback zum Import in die ByCS Lernplattform
-                          </p>
-                        </div>
-                      </div>
-                    
-                      <div class="ki-hinweis">
-                        <span class="hinweis-icon">🎯</span>
-                        <span>
-                          <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
-                          sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
-                          oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
-                          Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
-                          automatisch.
-                        </span>
-                      </div>
-                    
-                      <div class="ki-actions" style="margin: 14px 0 16px;">
-                        <button
-                          type="button"
-                          class="ki-prompt-btn ki-prompt-btn--primary"
-                          data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
-                          title="Moodle-Fragetyp (KI-Feedback)"
-                          aria-label="Moodle-Fragetyp (KI-Feedback)"
-                        >
-                          Fragetyp KI-Freitext
-                        </button>
-                        <button
-                          type="button"
-                          class="ki-prompt-btn ki-prompt-btn--ghost"
-                          data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
-                          title="Prompt und Bepunktungsschema kopieren"
-                          aria-label="Prompt und Bepunktungsschema kopieren"
-                        >
-                          KI-Feedback (Aufgabe)
-                        </button>
-                      </div>
-                    </div>
-
-          <!-- KI-Assistent -->
-          <div class="ki-assistent-box">
-            <div class="ki-assistent-header">
-              <span class="ki-icon">🤖</span>
-              <div>
-                <h3>KI-Assistent – System-Prompt</h3>
-                <p>
-                  Prompt für einen lernförderlichen Chatbot (z.&nbsp;B.
-                  KI-Persona in ByCS, AIS.chat&nbsp;…)
-                </p>
-              </div>
-            </div>
-
-            <div class="ki-hinweis">
-              <span class="hinweis-icon">💡</span>
-              <span>
-                Kopieren Sie den Prompt und fügen Sie ihn als
-                <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
-                hilft Schülerinnen und Schülern mit gezielten Hinweisen – ohne
-                Lösungen vorwegzunehmen.
-              </span>
-            </div>
-
-            <div class="ki-chips">
-              <span class="ki-chip">📚 BwR Realschule</span>
-              <span class="ki-chip">🏭 Sachanlagen</span>
-              <span class="ki-chip">📉 Abschreibung</span>
-              <span class="ki-chip">🔒 Keine direkten Lösungen</span>
-            </div>
-
-            <div class="ki-actions" style="margin-top: 14px">
-              <button
-                class="ki-prompt-btn ki-prompt-btn--primary"
-                id="kiPromptKopierenBtn"
-                data-on-click='[{"fn":"kopiereKiPromptKauf","args":[]}]'
-                title="Prompt kopieren"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path
-                    d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-                  ></path>
-                </svg>
-                Prompt kopieren
-              </button>
-              <button
-                class="ki-prompt-btn ki-prompt-btn--ghost"
-                id="kiPromptToggleBtn"
-                data-on-click='[{"fn":"toggleKiPromptVorschauKauf","args":[]}]'
-              >
-                Prompt anzeigen ▼
-              </button>
-            </div>
-
-            <div class="ki-prompt-vorschau-wrapper">
-              <textarea
-                id="kiPromptVorschau"
-                readonly
-                spellcheck="false"
-              ></textarea>
-            </div>
-          </div>
         </div>
       </div>
+
+      <div class="ki-assistent-box" style="margin-top: 24px;">
+          <div class="ki-assistent-header">
+            <span class="ki-icon">📤</span>
+            <div>
+              <h3>Export für Aktivitäten in ByCS</h3>
+              <p>
+                Moodle-Fragetypen und KI-Feedback zum Import in die ByCS Lernplattform
+              </p>
+            </div>
+          </div>
+
+          <div class="ki-hinweis">
+            <span class="hinweis-icon">🎯</span>
+            <span>
+              <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
+              sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
+              oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
+              Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
+              automatisch.
+            </span>
+          </div>
+
+          <div class="ki-actions" style="margin: 14px 0 16px;">
+            <button
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+              title="Moodle-Fragetyp (KI-Feedback)"
+              aria-label="Moodle-Fragetyp (KI-Feedback)"
+            >
+              Fragetyp KI-Freitext
+            </button>
+            <button
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+              title="Prompt und Bepunktungsschema kopieren"
+              aria-label="Prompt und Bepunktungsschema kopieren"
+            >
+              KI-Feedback (Aufgabe)
+            </button>
+          </div>
+        </div>
+
+      <!-- KI-Assistent -->
+            <div class="ki-assistent-box">
+              <div class="ki-assistent-header">
+                <span class="ki-icon">🤖</span>
+                <div>
+                  <h3>KI-Assistent – System-Prompt</h3>
+                  <p>
+                    Prompt für einen lernförderlichen Chatbot (z.&nbsp;B.
+                    KI-Persona in ByCS, AIS.chat&nbsp;…)
+                  </p>
+                </div>
+              </div>
+
+              <div class="ki-hinweis">
+                <span class="hinweis-icon">💡</span>
+                <span>
+                  Kopieren Sie den Prompt und fügen Sie ihn als
+                  <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
+                  hilft Schülerinnen und Schülern mit gezielten Hinweisen – ohne
+                  Lösungen vorwegzunehmen.
+                </span>
+              </div>
+
+              <div class="ki-chips">
+                <span class="ki-chip">📚 BwR Realschule</span>
+                <span class="ki-chip">🏭 Sachanlagen</span>
+                <span class="ki-chip">📉 Abschreibung</span>
+                <span class="ki-chip">🔒 Keine direkten Lösungen</span>
+              </div>
+
+              <div class="ki-actions" style="margin-top: 14px">
+                <button
+                  class="ki-prompt-btn ki-prompt-btn--primary"
+                  id="kiPromptKopierenBtn"
+                  data-on-click='[{"fn":"kopiereKiPromptKauf","args":[]}]'
+                  title="Prompt kopieren"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path
+                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                    ></path>
+                  </svg>
+                  Prompt kopieren
+                </button>
+                <button
+                  class="ki-prompt-btn ki-prompt-btn--ghost"
+                  id="kiPromptToggleBtn"
+                  data-on-click='[{"fn":"toggleKiPromptVorschauKauf","args":[]}]'
+                >
+                  Prompt anzeigen ▼
+                </button>
+              </div>
+
+              <div class="ki-prompt-vorschau-wrapper">
+                <textarea
+                  id="kiPromptVorschau"
+                  readonly
+                  spellcheck="false"
+                ></textarea>
+              </div>
+            </div>
     </main>
 
     <script src="js/moodle-aitext.js?v=4"></script>
