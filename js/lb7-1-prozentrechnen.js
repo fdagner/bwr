@@ -1515,6 +1515,76 @@ document.addEventListener("DOMContentLoaded", () => {
   }, 300);
 });
 
+// ============================================================================
+// KI-FEEDBACK (Aufgabe): Prompt und Bepunktungsschema in die Zwischenablage
+// ============================================================================
+
+/**
+ * Baut das Klartext-Bepunktungsschema (1 Punkt je Aufgabe).
+ *
+ * @returns {string} Bepunktungsschema.
+ */
+function erstelleMarkschemeProzent() {
+  const aufgaben = letzteGenerierteAufgaben || [];
+  if (aufgaben.length === 0) return "";
+
+  let ms = "PROZENTRECHNEN\n";
+  ms += "Je Aufgabe ist der gesuchte Wert zu berechnen.\n\n";
+  ms +=
+    "Die hier genannten Werte sind verbindlich. Sie sind mit den Angaben der\n";
+  ms += "Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+
+  aufgaben.forEach(({ typ, eintrag, d }, i) => {
+    const def = AUFGABEN_TYPEN_DEF[typ];
+    const text = def ? MoodleAiText.klartext(def.buildText(eintrag, d)) : "";
+    const loesung = def ? MoodleAiText.klartext(def.buildLoesung(eintrag, d)) : "";
+    const wert = mpLoesungswert(typ, d);
+    const einheit = typ === "p" ? "%" : eintrag.einheit || "";
+    ms += `TEILAUFGABE ${i + 1} (1 Punkt)\n`;
+    ms += `Aufgabenstellung: ${text}\n`;
+    ms += `Musterlösung: ${loesung}\n`;
+    ms += `Ergebnis: ${wert} ${einheit}\n`;
+    ms +=
+      "Bewertung: 1 P – gesuchter Wert richtig berechnet; andere zulässige\n";
+    ms += "  Schreibweisen (mit/ohne Einheit, mit/ohne Tausenderpunkt) sind richtig.\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(aufgaben.length)} (${aufgaben.length})\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Ein falsch gerundetes Ergebnis: minus 0,5 Punkte.\n";
+  ms += "- Aufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteGenerierteAufgaben || letzteGenerierteAufgaben.length === 0) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(letzteGenerierteAufgaben.length, {
+      buchungen: false,
+    }),
+    erstelleMarkschemeProzent(),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
 // Source-derived values; review when the underlying legal basis changes.
 // Antworten derselben Frage erhalten dasselbe SVG.
 const MP_LOB_GRAPHIKEN = [
