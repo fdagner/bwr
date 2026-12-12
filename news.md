@@ -3,6 +3,8 @@
 - [neu] **Lösung im Editor ausblenden** - Neuer Toolbar-Button blendet Lösungsteile aus. So können Aufgaben direkt ohne Lösung exportiert oder gedruckt werden.
 - [neu] **Unternehmensüberblick auf der Startseite** - Beim Auswählen eines Unternehmens wird ein formatierter Überblick mit Logo, Unternehmensdaten, Fertigerzeugnissen und Werkstoffen angezeigt. Export als HTML-Datei, formatiert für Office/Word oder als Quelltext. [Startseite](index.html)
 - [neu] **Aufgabe Lieferantenkredit LB 9.3** - [Lieferantenkredit und Skonto](lb9-3-lieferantenkredit.html) mit Zeitstrahl, Kontokorrentzinsen, effektivem Jahreszins, Buchungssätzen sowie Eingangsrechnung und Kontoauszug als Beleg.
+- [update] **Moodle-Fragetyp für Sachanlagen und Abschreibungen** - Aufgaben mit Bepunktung je Teilaufgabe und Fragetyp KI-Feedback als XML exportieren. [Sachanlagen](lb9-2-sachanlagen.html), [Abschreibungen](lb9-2-abschreibungen.html)
+- [update] **Organigramm nach Rechtsform** - Die Spitze des Organigramms richtet sich jetzt nach der Rechtsform des Modellunternehmens: Inhaber/-in beim Einzelunternehmen, Gesellschafter → Geschäftsführer/-in bei GmbH und OHG, Komplementäre → Geschäftsführer/-in bei der KG, Hauptversammlung → Aufsichtsrat → Vorstand bei der AG, Mitgliederversammlung → Vorstand beim e. V. Die Stabsstelle hängt an der Geschäftsleitung. [Organigramm](lb9-1-organigramm.html)
 
 ## 2026-11-28 | November 2026
 
