@@ -1766,13 +1766,11 @@ select:focus {
 /* Fallback: KI-Assistent ohne .ki-assistent-body (ältere Seiten) bekommt
    denselben Innenabstand, damit alle Kästen gleich aussehen. */
 .ki-assistent-box > .ki-hinweis {
-  margin-left: 18px;
-  margin-right: 18px;
+  margin: 0 18px 14px;
 }
 
 .ki-assistent-box > .ki-actions {
-  margin-left: 18px;
-  margin-right: 18px;
+  margin: 14px 18px 16px;
 }
 
 .ki-hinweis {
@@ -1802,7 +1800,7 @@ select:focus {
 }
 
 .ki-prompt-vorschau-wrapper {
-  margin-top: 14px;
+  margin-top: 0;
 }
 
 #kiPromptVorschau {
