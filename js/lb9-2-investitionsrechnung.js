@@ -1968,6 +1968,31 @@ function erstelleMoodleAiXmlInvest() {
 }
 
 /**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteMoodleDaten) {
+    zeigeModal(
+      "Für diesen Aufgabentyp gibt es keine Aufgabe (Datenblatt) – bitte zuerst eine Aufgabe erzeugen.",
+    );
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(letzteMoodleDaten.teile.length),
+    erstelleMarkschemeInvest(),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+/**
  * Lädt die aktuelle Aufgabe als Moodle-XML (`aitext`) herunter.
  *
  * @returns {void}

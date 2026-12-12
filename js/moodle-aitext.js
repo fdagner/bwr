@@ -507,6 +507,50 @@ Punkte, bevor du antwortest.`;
   }
 
   /**
+   * Baut den Text für die Zwischenablage: Prompt plus Bepunktungsschema.
+   *
+   * @param {string} aiprompt Bewertungs-Prompt.
+   * @param {string} markscheme Bepunktungsschema.
+   * @returns {string} Text zum Einfügen in Moodle oder einen KI-Chat.
+   */
+  function promptText(aiprompt, markscheme) {
+    return (
+      "PROMPT (KI-Feedback)\n\n" +
+      String(aiprompt || "") +
+      "\n\n===== BEPUNKTUNGSSCHEMA =====\n\n" +
+      String(markscheme || "")
+    );
+  }
+
+  /**
+   * Kopiert einen Text in die Zwischenablage (mit Fallback ohne Clipboard-API).
+   *
+   * @param {string} text Zu kopierender Text.
+   * @returns {Promise<boolean>} `true`, wenn das Kopieren geklappt hat.
+   */
+  async function kopiereInZwischenablage(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // Fallback z. B. für ältere Browser
+    }
+    try {
+      const feld = document.createElement("textarea");
+      feld.value = text;
+      feld.style.position = "fixed";
+      feld.style.left = "-9999px";
+      document.body.appendChild(feld);
+      feld.select();
+      const ok = document.execCommand("copy");
+      feld.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
    * Starts the download of the generated XML.
    *
    * @param {string} xml XML content.
@@ -564,5 +608,7 @@ Punkte, bevor du antwortest.`;
     punkteText: punkteText,
     herunterladen: herunterladen,
     dateiname: dateiname,
+    promptText: promptText,
+    kopiereInZwischenablage: kopiereInZwischenablage,
   };
 })(typeof window !== "undefined" ? window : this);

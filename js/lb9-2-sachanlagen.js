@@ -1131,6 +1131,29 @@ function erstelleMoodleAiXml(d) {
 }
 
 /**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MOODLE_AI_AIPROMPT,
+    erstelleMoodleMarkscheme(letzteAufgabe),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+/**
  * Downloads the current task as Moodle `aitext` question XML.
  *
  * @returns {void}

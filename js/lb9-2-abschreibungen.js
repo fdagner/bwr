@@ -1241,6 +1241,29 @@ function erstelleMoodleAiXmlAfa(d) {
 }
 
 /**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteAfaAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(letzteAfaAufgabe.aufgaben.length),
+    erstelleMarkschemeAfa(letzteAfaAufgabe),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+/**
  * Lädt die aktuelle Aufgabe als Moodle-XML (`aitext`) herunter.
  *
  * @returns {void}

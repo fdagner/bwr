@@ -167,6 +167,20 @@ function exportMoodleAi() {
   }
 }
 
+/**
+ * Kopiert Prompt und Bepunktungsschema für den Fragetyp KI-Feedback als Text
+ * (Seiten stellen dafür `window.kopiereMoodleKiPrompt()` bereit).
+ *
+ * @returns {void}
+ */
+function exportMoodlePrompt() {
+  if (typeof window.kopiereMoodleKiPrompt === "function") {
+    window.kopiereMoodleKiPrompt();
+  } else {
+    zeigeModal("Prompt-Kopie für diese Seite nicht verfügbar.");
+  }
+}
+
 // ---- Rendering logic ----
 
 const EXPORT_LABELS = {
@@ -198,6 +212,11 @@ const EXPORT_LABELS = {
     label: "Moodle-Fragetyp (KI-Feedback, XML)",
     title: "Moodle-Fragetyp (KI-Feedback)",
     fn: "exportMoodleAi",
+  },
+  moodleprompt: {
+    label: "Prompt für KI-Feedback in Zwischenablage",
+    title: "Prompt und Bepunktungsschema als Text kopieren",
+    fn: "exportMoodlePrompt",
   },
 };
 
@@ -248,6 +267,7 @@ window.exportOffice = exportOffice;
 window.exportPrint = exportPrint;
 window.exportMoodle = exportMoodle;
 window.exportMoodleAi = exportMoodleAi;
+window.exportMoodlePrompt = exportMoodlePrompt;
 
 // Dynamic Moodle button label (for pages with a changing question type,
 // e.g. lb8-3-preisdifferenzierung). The page sets it via

@@ -1637,42 +1637,16 @@ async function kopiereMoodleKiPrompt() {
     return;
   }
   const anzahl = fallTyp === "1" ? 3 : 2;
-  const prompt = MoodleAiText.basisPrompt(anzahl, { buchungen: false });
-  const markscheme = erstelleMarkschemeBestellmenge(fallTyp);
-  const text =
-    "PROMPT (KI-Feedback)\n\n" +
-    prompt +
-    "\n\n" +
-    "===== BEPUNKTUNGSSCHEMA =====\n\n" +
-    markscheme;
-
-  try {
-    await navigator.clipboard.writeText(text);
-    zeigeModal("Prompt und Bepunktungsschema wurden kopiert.");
-    return;
-  } catch (e) {
-    // Fallback für Browser ohne Clipboard-API (z. B. ältere Versionen).
-    const feld = document.createElement("textarea");
-    feld.value = text;
-    feld.style.position = "fixed";
-    feld.style.left = "-9999px";
-    document.body.appendChild(feld);
-    feld.select();
-    let ok = false;
-    try {
-      ok = document.execCommand("copy");
-    } catch (e2) {
-      ok = false;
-    }
-    feld.remove();
-    if (ok) {
-      zeigeModal("Prompt und Bepunktungsschema wurden kopiert.");
-    } else {
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte den Prompt über die Moodle-XML-Datei übernehmen.",
-      );
-    }
-  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(anzahl, { buchungen: false }),
+    erstelleMarkschemeBestellmenge(fallTyp),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
