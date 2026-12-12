@@ -1465,7 +1465,37 @@ function exportiereMoodleKi() {
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
 
+/**
+ * Stellt sicher, dass der KI-Feedback-Button sichtbar ist – auch wenn eine
+ * ältere, zwischengespeicherte Version von `js/export-buttons.js` geladen
+ * wurde (dort fehlt der Schlüssel `moodleai`).
+ *
+ * @returns {void}
+ */
+function sicherstelleMoodleKiButton() {
+  const container = document.querySelector(".export-buttons");
+  if (!container) return;
+  const vorhanden = Array.from(container.querySelectorAll("button")).some(
+    (b) => /KI-Feedback/i.test(b.textContent || ""),
+  );
+  if (vorhanden) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "card-btn";
+  btn.textContent = "Moodle-Fragetyp (KI-Feedback, XML)";
+  btn.title = "Moodle-Fragetyp (KI-Feedback)";
+  btn.setAttribute("data-tooltip", "Moodle-Fragetyp (KI-Feedback)");
+  btn.setAttribute("aria-label", "Moodle-Fragetyp (KI-Feedback)");
+  btn.addEventListener("click", function () {
+    exportiereMoodleKi();
+  });
+  container.appendChild(btn);
+}
+window.sicherstelleMoodleKiButton = sicherstelleMoodleKiButton;
+
 document.addEventListener("DOMContentLoaded", function () {
   // Source-derived values; review when the underlying legal basis changes.
   berechneOptimaleBestellmengeUndHaeufigkeit();
+  // Nach dem Rendern der Export-Buttons (js/export-buttons.js) prüfen.
+  setTimeout(sicherstelleMoodleKiButton, 0);
 });
