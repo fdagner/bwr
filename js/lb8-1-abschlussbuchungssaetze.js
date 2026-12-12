@@ -333,8 +333,17 @@ function generiereAufgabe() {
  * @param {any} gefaehlle
  * @returns {unknown}
  */
-function renderAufgabeHtml(gefaehlle) {
-  // Source-derived values; review when the underlying legal basis changes.
+/**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function punkteTagAbschluss(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
+
+function renderAufgabeHtml(gefaehlle) {  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe: Abschlussbuchungssätze</h2>";
   html += `<div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
               padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
@@ -360,7 +369,8 @@ function renderAufgabeHtml(gefaehlle) {
   html += `</table>`;
 
   // Source-derived values; review when the underlying legal basis changes.
-  html += `<h2 class="loesung">Lösung</h2>`;
+  const anzahlSaetze = gefaehlle.filter((g) => !!g.satz).length;
+  html += `<h2 class="loesung">Lösung ${punkteTagAbschluss(anzahlSaetze * 2)}</h2>`;
 
   html += `
   <table style="white-space:nowrap; background-color:#fff; font-family:courier; min-width:700px;
@@ -375,7 +385,8 @@ function renderAufgabeHtml(gefaehlle) {
       <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
       <td style="border:0;text-align:center;white-space:nowrap;width:60px;${bold}" tabindex="1">an</td>
       <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}" tabindex="1">${g.satz.haben}</td>
-      <td style="border:0;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
+      <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
+      <td style="border:0;white-space:nowrap;padding-left:14px;font-family:sans-serif;" tabindex="1">${punkteTagAbschluss(2)}</td>
     </tr>`;
   });
   html += `
@@ -518,12 +529,15 @@ function erstelleMarkschemeAbschluss() {
 
   letzteGefaehlle.forEach((g, i) => {
     if (!g.satz) return;
-    ms += `TEILAUFGABE ${i + 1} (1 Punkt)\n`;
+    ms += `TEILAUFGABE ${i + 1} (2 Punkte)\n`;
     ms += `Aufgabenstellung: Bilde den Buchungssatz für ${g.label} (${g.name}) bei einem Saldo von ${formatBetrag(g.saldo)} €.\n`;
-    ms += `Musterlösung: ${g.satz.soll} an ${g.satz.haben} ${formatBetrag(g.saldo)}\n\n`;
+    ms += `Musterlösung: ${g.satz.soll} an ${g.satz.haben} ${formatBetrag(g.saldo)}\n`;
+    ms += "Bewertung: 1 P – Soll- und Habenkonto richtig;\n";
+    ms += "  1 P – Betrag auf beiden Seiten richtig\n\n";
   });
 
-  ms += `GESAMT: ${MoodleAiText.punkteText(letzteGefaehlle.length)} (${letzteGefaehlle.length})\n\n`;
+  const anzahl = letzteGefaehlle.filter((g) => !!g.satz).length;
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * 2)} (${anzahl * 2})\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms +=
     "- Höchstpunktzahl je Buchungssatz und Gesamtpunktzahl werden nie überschritten.\n";
@@ -532,9 +546,9 @@ function erstelleMarkschemeAbschluss() {
   ms +=
     "- Ein Buchungssatz ist richtig, wenn Sollkonto, Habenkonto und Betrag stimmen.\n";
   ms +=
-    "- Falsches oder fehlendes Konto bzw. falscher Betrag: kein Punkt für diesen Satz.\n";
+    "- Falsches oder fehlendes Konto bzw. falscher Betrag: Punkt für diesen Teil fehlt.\n";
   ms +=
-    "- Drehfehler (Soll und Haben vertauscht): kein Punkt für diesen Satz.\n";
+    "- Drehfehler (Soll und Haben vertauscht): Punkt für die Konten entfällt.\n";
   ms += "- Geringfügige Abweichung (Rundung, Kontoabkürzung): minus 0,5 Punkte.\n";
   return ms;
 }
@@ -572,14 +586,14 @@ function exportiereMoodle() {
   frageHtml = ohneUmbruch(frageHtml);
   graderHtml = ohneUmbruch(graderHtml);
 
-  const anzahl = letzteGefaehlle.length;
+  const anzahl = letzteGefaehlle.filter((g) => !!g.satz).length;
   const xml = MoodleAiText.erstelleXml({
     titel: moodleFrageName(),
     frageHtml: frageHtml,
     graderHtml: graderHtml,
     aiprompt: MoodleAiText.basisPrompt(anzahl),
     markscheme: erstelleMarkschemeAbschluss(),
-    punkte: anzahl,
+    punkte: anzahl * 2,
     dateiPraefix: "abschluss",
   });
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschlussbuchungen"));
