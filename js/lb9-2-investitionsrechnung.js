@@ -22,6 +22,30 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteAufgabe = null; // Source-derived values; review when the underlying legal basis changes.
 let letzteArt = "ersatzmaschine"; // zuletzt generierter Aufgabentyp
 
+// Daten der zuletzt erzeugten Aufgabe für den Moodle-Export.
+// `null` bedeutet: dieser Aufgabentyp hat keine Aufgabe (Datenblatt).
+let letzteMoodleDaten = null;
+
+/**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function punkteTag(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
+
+/**
+ * Merkt sich Aufgabe und Teilaufgaben für den Moodle-Export.
+ *
+ * @param {Object|null} daten `{ titel, daten, teile }` oder `null`.
+ * @returns {void}
+ */
+function setzeMoodleDaten(daten) {
+  letzteMoodleDaten = daten;
+}
+
 // ============================================================================
 // KONSTANTEN
 // ============================================================================
@@ -440,12 +464,33 @@ function generiereErsatzmaschine() {
       ${einleitung}
     </div>
     ${datenblatt}
-    <h2 class="loesung">Lösung</h2>
+    <h2 class="loesung">Lösung ${punkteTag(2)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:2;">
       ${loesung}
     </div>
   `;
+
+  setzeMoodleDaten({
+    titel: "Amortisationszeit (einfach)",
+    daten:
+      `Angebot 1: ${art.n} ${modell1} – Anschaffungskosten ${euro(ak1)}, ` +
+      `Abschreibung pro Jahr ${euro(absch1)}, kalkulatorische Zinsen pro Jahr ${euro(zins1)}, ` +
+      `Gewinn pro Jahr ${euro(gewinn1)}, durchschnittliche Gesamtkosten pro Jahr ${euro(dk1)}. ` +
+      `Angebot 2: ${art.n} ${modell2} – Amortisationszeit ${zahl(amort2)} Jahre, ` +
+      `durchschnittliche Gesamtkosten pro Jahr ${euro(dk2)}.`,
+    teile: [
+      {
+        text: "Berechne die Amortisationszeit des Angebots 1.",
+        loesung: loesung,
+        punkte: 2,
+        kriterien: [
+          "1 P – Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn) korrekt",
+          "1 P – Endergebnis (Amortisationszeit in Jahren) korrekt",
+        ],
+      },
+    ],
+  });
 
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
@@ -571,10 +616,10 @@ function generiereProduktionsmaschineErweitert() {
 
   // Source-derived values; review when the underlying legal basis changes.
   const loesung =
-    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
-    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
-    `Gewinn pro Jahr in Euro: ${menge(qty)} Stück · ${euro(gjs)} &nbsp;=&nbsp;<strong>${euro(gewinn)}</strong> &#10004;<br><br>` +
-    `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> &#10004;`;
+    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> ${punkteTag(1)}<br><br>` +
+    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> ${punkteTag(1)}<br><br>` +
+    `Gewinn pro Jahr in Euro: ${menge(qty)} Stück · ${euro(gjs)} &nbsp;=&nbsp;<strong>${euro(gewinn)}</strong> ${punkteTag(1)}<br><br>` +
+    `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> ${punkteTag(2)}`;
 
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
@@ -586,12 +631,46 @@ function generiereProduktionsmaschineErweitert() {
       ${einleitung}
     </div>
     ${datenblatt}
-    <h2 class="loesung">Lösung</h2>
+    <h2 class="loesung">Lösung ${punkteTag(5)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
       ${loesung}
     </div>
   `;
+
+  setzeMoodleDaten({
+    titel: "Amortisationszeit (erweitert)",
+    daten:
+      `Produktionsmaschine ${modell} – Anschaffungskosten ${euro(ak)}, ` +
+      `Nutzungsdauer ${nd} Jahre, kalkulatorischer Zinssatz ${String(zinsSatz).replace(".", ",")} %, ` +
+      `Produktionsmenge ${menge(qty)} Stück pro Jahr, Gewinn je Stück ${euro(gjs)}.`,
+    teile: [
+      {
+        text: "Berechne die Abschreibung pro Jahr in Euro.",
+        loesung: `Abschreibung pro Jahr = ${euro(ak)} ÷ ${nd} = ${euro(absch)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die kalkulatorischen Zinsen pro Jahr in Euro.",
+        loesung: `Kalkulatorische Zinsen pro Jahr = (${euro(ak)} · ${String(zinsSatz).replace(".", ",")}) ÷ (100 · 2) = ${euro(zins)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne den Gewinn pro Jahr in Euro.",
+        loesung: `Gewinn pro Jahr = Produktionsmenge × Gewinn je Stück = ${menge(qty)} × ${euro(gjs)} = ${euro(gewinn)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die Amortisationszeit in Jahren.",
+        loesung: `Amortisationszeit = ${euro(ak)} ÷ (${euro(absch)} + ${euro(zins)} + ${euro(gewinn)}) = ${zahl(amort)} Jahre`,
+        punkte: 2,
+        kriterien: [
+          "1 P – Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn) korrekt",
+          "1 P – Endergebnis (Amortisationszeit in Jahren) korrekt",
+        ],
+      },
+    ],
+  });
 
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
@@ -724,19 +803,19 @@ function generiereKostenvergleichsrechnung() {
 
   // Source-derived values; review when the underlying legal basis changes.
   const loesung =
-    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
-    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
+    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> ${punkteTag(1)}<br><br>` +
+    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> ${punkteTag(1)}<br><br>` +
     `Abschreibung pro Jahr ${euro(absch)}<br>` +
     `+ kalkulatorische Zinsen pro Jahr ${euro(zins)}<br>` +
     `+ Sonstige fixe Kosten pro Jahr ${euro(sonstige)}<br>` +
-    `Fixe Kosten pro Jahr ${euro(fix)} &#10004;<br><br>` +
+    `Fixe Kosten pro Jahr ${euro(fix)} ${punkteTag(1)}<br><br>` +
     `Personalkosten = ${euro(personal)} · ${menge(qty)} = ${euro(personalkosten)}<br>` +
     `+ Materialkosten = ${euro(material)} · ${menge(qty)} = ${euro(materialkosten)}<br>` +
     `+ Energiekosten = ${euro(energie)} · ${menge(qty)} = ${euro(energiekosten)}<br>` +
-    `Variable Kosten pro Jahr ${euro(variable)} &#10004;<br><br>` +
+    `Variable Kosten pro Jahr ${euro(variable)} ${punkteTag(1)}<br><br>` +
     `Fixe Kosten pro Jahr ${euro(fix)}<br>` +
     `+ Variable Kosten pro Jahr ${euro(variable)}<br>` +
-    `Gesamtkosten pro Jahr ${euro(gesamt)} &#10004;<br><br>` +
+    `Gesamtkosten pro Jahr ${euro(gesamt)} ${punkteTag(1)}<br><br>` +
     `<strong>Ergebnis:</strong> Die Gesamtkosten pro Jahr von ${euro(gesamt)} ` +
     `liegen ${nachgewiesen ? "nicht höher als" : "über"} der Obergrenze von ${euro(obergrenze)} ` +
     `– die Voraussetzung ist ${nachgewiesen ? "erfüllt (nachgewiesen) ✔" : "nicht erfüllt ✘"}.</strong>`;
@@ -751,12 +830,55 @@ function generiereKostenvergleichsrechnung() {
       ${einleitung}
     </div>
     ${datenblatt}
-    <h2 class="loesung">Lösung</h2>
+    <h2 class="loesung">Lösung ${punkteTag(5)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:2;">
       ${loesung}
     </div>
   `;
+
+  setzeMoodleDaten({
+    titel: "Kostenvergleichsrechnung",
+    daten:
+      `${art.n} ${modell} – Anschaffungskosten ${euro(ak)}, Nutzungsdauer ${nd} Jahre, ` +
+      `kalkulatorischer Zinssatz ${String(zinsSatz).replace(".", ",")} %, ` +
+      `sonstige fixe Kosten pro Jahr ${euro(sonstige)}, Produktionsmenge ${menge(qty)} Stück pro Jahr, ` +
+      `Personalkosten ${euro(personal)} pro Stück, Materialkosten ${euro(material)} pro Stück, ` +
+      `Energiekosten ${euro(energie)} pro Stück. Obergrenze für die Gesamtkosten pro Jahr: ${euro(obergrenze)}.`,
+    teile: [
+      {
+        text: "Berechne die Abschreibung pro Jahr in Euro.",
+        loesung: `Abschreibung pro Jahr = ${euro(ak)} ÷ ${nd} = ${euro(absch)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die kalkulatorischen Zinsen pro Jahr in Euro.",
+        loesung: `Kalkulatorische Zinsen pro Jahr = (${euro(ak)} · ${String(zinsSatz).replace(".", ",")}) ÷ (100 · 2) = ${euro(zins)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die fixen Kosten pro Jahr in Euro.",
+        loesung: `Fixe Kosten pro Jahr = ${euro(absch)} + ${euro(zins)} + ${euro(sonstige)} = ${euro(fix)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die variablen Kosten pro Jahr in Euro.",
+        loesung:
+          `Personalkosten = ${euro(personal)} · ${menge(qty)} = ${euro(personalkosten)}; ` +
+          `Materialkosten = ${euro(material)} · ${menge(qty)} = ${euro(materialkosten)}; ` +
+          `Energiekosten = ${euro(energie)} · ${menge(qty)} = ${euro(energiekosten)}; ` +
+          `Variable Kosten pro Jahr = ${euro(variable)}`,
+        punkte: 1,
+      },
+      {
+        text:
+          `Berechne die Gesamtkosten pro Jahr in Euro und weise nach, dass sie die Obergrenze ` +
+          `von ${euro(obergrenze)} nicht überschreiten.`,
+        loesung: `Gesamtkosten pro Jahr = ${euro(fix)} + ${euro(variable)} = ${euro(gesamt)}`,
+        punkte: 1,
+      },
+    ],
+  });
 
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
@@ -1071,14 +1193,58 @@ function generiereAngebotsvergleich() {
       <strong style="font-size:16px;">Arbeitsauftrag</strong>
       ${aufgaben}
     </div>
-    <h2 class="loesung">Lösung</h2>
+    <h2 class="loesung">Lösung ${punkteTag(8)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
-      <strong>Zu 1.:</strong><br>${loesung1}<br><br>
-      <strong>Zu 2.:</strong><br>${loesung2}<br><br>
-      <strong>Zu 3.:</strong><br>${loesung3}
+      <strong>Zu 1.:</strong> ${punkteTag(3)}<br>${loesung1}<br><br>
+      <strong>Zu 2.:</strong> ${punkteTag(2)}<br>${loesung2}<br><br>
+      <strong>Zu 3.:</strong> ${punkteTag(3)}<br>${loesung3}
     </div>
   `;
+
+  setzeMoodleDaten({
+    titel: "Kostenvergleichsrechnung mit Buchungssatz",
+    daten:
+      `Angebot 1: ${modell1} – Anschaffungskosten ${euro(ak1)}, Abschreibung pro Jahr ${euro(absch1)}. ` +
+      `Angebot 2: kalkulatorischer Zinssatz ${zsTxt} %, Anschaffungskosten ${euro(ak2)}, ` +
+      `Abschreibung pro Jahr ${euro(absch2)}, variable Kosten pro Jahr ${euro(variable2)}.`,
+    teile: [
+      {
+        text:
+          `Berechne die Gesamtkosten pro Jahr des Angebots 2 anhand der Kostenvergleichsrechnung, ` +
+          `wenn ein kalkulatorischer Zinssatz von ${zsTxt} % vorliegt.`,
+        loesung:
+          `Kalk. Zinsen/Jahr = (${euro(ak2)} · ${zsTxt}) ÷ (100 · 2) = ${euro(zins2)}; ` +
+          `Fixe Kosten/Jahr = ${euro(absch2)} + ${euro(zins2)} = ${euro(fixe2)}; ` +
+          `Gesamtkosten/Jahr = ${euro(variable2)} + ${euro(fixe2)} = ${euro(gesamt2)}`,
+        punkte: 3,
+        kriterien: [
+          "1 P – kalkulatorische Zinsen pro Jahr in Euro",
+          "1 P – fixe Kosten pro Jahr in Euro",
+          "1 P – Gesamtkosten pro Jahr in Euro",
+        ],
+      },
+      {
+        text:
+          `Für den Kauf der Maschine sind nicht nur die Gesamtkosten ausschlaggebend. Nenne auf ` +
+          `Grundlage der Informationen zwei weitere Kriterien, die für das Angebot 1 sprechen.`,
+        loesung: loesung2,
+        punkte: 2,
+        kriterien: ["1 P je zutreffendem Kriterium, höchstens 2 Punkte"],
+      },
+      {
+        text:
+          `Bilde den Buchungssatz für den Rechnungseingang beim Kauf der Maschine „${modell1}" (Kauf auf Ziel).`,
+        loesung: `${MA} ${euro(ak1)} / ${VORST} ${euro(vorst1)} an ${VE} ${euro(brutto1)}`,
+        punkte: 3,
+        kriterien: [
+          "1 P – Sollkonto mit Betrag",
+          "1 P – Vorsteuer mit Betrag",
+          "1 P – Verbindlichkeiten mit Betrag",
+        ],
+      },
+    ],
+  });
 
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
@@ -1190,6 +1356,8 @@ function renderBelegButtons() {
  * @returns {unknown}
  */
 function generiereDatenblatt() {
+  // Das Datenblatt enthält keine Aufgabe: kein Punkte-Tag, kein Moodle-Export.
+  setzeMoodleDaten(null);
   // Source-derived values; review when the underlying legal basis changes.
   let anlageI = randTo(1000, 30000, 300000);
   let quantity =
@@ -1499,9 +1667,9 @@ function generiereProduktionsmaschine() {
 
   // Source-derived values; review when the underlying legal basis changes.
   const loesung =
-    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> &#10004;<br><br>` +
-    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> &#10004;<br><br>` +
-    `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> &#10004;`;
+    `Abschreibung pro Jahr in Euro: ${bruch(betragOhneEuro(ak), nd)} &nbsp;=&nbsp;<strong>${euro(absch)}</strong> ${punkteTag(1)}<br><br>` +
+    `Kalkulatorische Zinsen pro Jahr in Euro: ${bruch(betragOhneEuro(ak) + " · " + String(zinsSatz).replace(".", ","), "100 · 2")} &nbsp;=&nbsp;<strong>${euro(zins)}</strong> ${punkteTag(1)}<br><br>` +
+    `Amortisationszeit in Jahren: ${bruch(betragOhneEuro(ak), `(${betragOhneEuro(absch)} + ${betragOhneEuro(zins)} + ${betragOhneEuro(gewinn)})`)} &nbsp;=&nbsp;<strong>${zahl(amort)}</strong> ${punkteTag(2)}`;
 
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
@@ -1513,12 +1681,41 @@ function generiereProduktionsmaschine() {
       ${einleitung}
     </div>
     ${datenblatt}
-    <h2 class="loesung">Lösung</h2>
+    <h2 class="loesung">Lösung ${punkteTag(4)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
       ${loesung}
     </div>
   `;
+
+  setzeMoodleDaten({
+    titel: "Amortisationszeit (umfassend)",
+    daten:
+      `Produktionsmaschine ${modell} – Anschaffungskosten ${euro(ak)}, ` +
+      `Nutzungsdauer ${nd} Jahre, kalkulatorischer Zinssatz ${String(zinsSatz).replace(".", ",")} %, ` +
+      `Gewinn pro Jahr ${euro(gewinn)}.`,
+    teile: [
+      {
+        text: "Berechne die Abschreibung pro Jahr in Euro.",
+        loesung: `Abschreibung pro Jahr = ${euro(ak)} ÷ ${nd} = ${euro(absch)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die kalkulatorischen Zinsen pro Jahr in Euro.",
+        loesung: `Kalkulatorische Zinsen pro Jahr = (${euro(ak)} · ${String(zinsSatz).replace(".", ",")}) ÷ (100 · 2) = ${euro(zins)}`,
+        punkte: 1,
+      },
+      {
+        text: "Berechne die Amortisationszeit in Jahren.",
+        loesung: `Amortisationszeit = ${euro(ak)} ÷ (${euro(absch)} + ${euro(zins)} + ${euro(gewinn)}) = ${zahl(amort)} Jahre`,
+        punkte: 2,
+        kriterien: [
+          "1 P – Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn) korrekt",
+          "1 P – Endergebnis (Amortisationszeit in Jahren) korrekt",
+        ],
+      },
+    ],
+  });
 
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
@@ -1699,6 +1896,94 @@ function toggleKiPromptVorschau() {
     vorschau.style.display = "none";
     btn.textContent = "Prompt anzeigen ▼";
   }
+}
+
+// ============================================================================
+// MOODLE-EXPORT (KI-FEEDBACK)
+// ============================================================================
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Moodle-Fragetyp `aitext`.
+ *
+ * @returns {string} Bepunktungsschema.
+ */
+function erstelleMarkschemeInvest() {
+  const d = letzteMoodleDaten;
+  if (!d) return "";
+  const gesamt = d.teile.reduce((s, t) => s + (t.punkte || 0), 0);
+
+  let ms = `${d.titel}\n\n`;
+  if (d.daten) ms += `DATEN\n${d.daten}\n\n`;
+
+  d.teile.forEach((t, i) => {
+    ms += `TEILAUFGABE ${i + 1} (${MoodleAiText.punkteText(t.punkte || 0)})\n`;
+    ms += `Aufgabenstellung: ${MoodleAiText.klartext(t.text)}\n`;
+    ms += `Musterlösung: ${MoodleAiText.klartext(t.loesung)}\n`;
+    (t.kriterien || []).forEach((k) => {
+      ms += `  ${k}\n`;
+    });
+    ms += "\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(gesamt)} (${gesamt})\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Teilaufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Alle Beträge und Jahre sind mit der Musterlösung zu vergleichen, nicht nachzurechnen.\n";
+  ms +=
+    "- Ein falsch gerundetes Ergebnis (nicht kaufmännisch auf zwei Nachkommastellen):\n";
+  ms += "  minus 0,5 Punkte.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch\n";
+  ms += "  korrekt, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Teilaufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das Moodle-XML (`aitext`) für die aktuelle Aufgabe.
+ *
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function erstelleMoodleAiXmlInvest() {
+  const d = letzteMoodleDaten;
+  if (!d) return "";
+  const container = document.getElementById("Container");
+  if (!container) return "";
+  const html = container.innerHTML;
+  const trenner = html.indexOf('<h2 class="loesung"');
+  const frageHtml = trenner > 0 ? html.slice(0, trenner) : html;
+  const graderHtml = trenner > 0 ? html.slice(trenner) : "";
+  const punkte = d.teile.reduce((s, t) => s + (t.punkte || 0), 0);
+
+  return MoodleAiText.erstelleXml({
+    titel: d.titel,
+    frageHtml: frageHtml,
+    graderHtml: graderHtml,
+    aiprompt: MoodleAiText.basisPrompt(d.teile.length),
+    markscheme: erstelleMarkschemeInvest(),
+    punkte: punkte,
+    dateiPraefix: "beleg",
+  });
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-XML (`aitext`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteMoodleDaten) {
+    zeigeModal(
+      "Für diesen Aufgabentyp gibt es keine Aufgabe (Datenblatt) – bitte zuerst eine Aufgabe erzeugen.",
+    );
+    return;
+  }
+  const xml = erstelleMoodleAiXmlInvest();
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("investitionsrechnung"));
 }
 
 // ============================================================================
