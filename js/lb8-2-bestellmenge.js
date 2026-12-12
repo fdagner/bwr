@@ -544,8 +544,9 @@ function zufallswerteBestellmenge() {
 function berechneOptimaleBestellmengeUndHaeufigkeit() {
   // Source-derived values; review when the underlying legal basis changes.
   const _fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
-  const _exportBtns = document.querySelector(".export-buttons");
-  if (_exportBtns) _exportBtns.style.display = _fallTyp === "2" ? "" : "none";
+  // Kurzantwort-Export gibt es nur für „Nur Diagramm" und „Nur Tabelle".
+  const _kurzBtn = document.getElementById("moodleKurzantwortBtn");
+  if (_kurzBtn) _kurzBtn.style.display = _fallTyp === "1" ? "none" : "";
   let optimaleBestellmenge = parseInt(
     document.getElementById("optimaleBestellmenge").value,
     10,

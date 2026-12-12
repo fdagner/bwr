@@ -288,53 +288,60 @@
 
       <!-- Export-Buttons: fest im HTML, damit sie unabhaengig von
            js/export-buttons.js (Cache/Version) immer vorhanden sind. -->
-            <div class="ki-hinweis" style="margin: 24px 0 0; flex-direction: column; align-items: stretch; gap: 12px;">
-        <div style="display: flex; gap: 10px; align-items: flex-start;">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
-            sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
-            oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
-            Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
-            automatisch.
-          </span>
-        </div>
-        <div
-        style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 10px; padding: 0; margin: 0; background-color: transparent;"
-        >
-        <button
-        type="button"
-        class="card-btn"
-        data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
-        data-tooltip="Moodle-Fragetyp (Kurzantwort)"
-        aria-label="Moodle-Fragetyp (Kurzantwort)"
-        title="Moodle-Fragetyp (Kurzantwort)"
-        >
-        Moodle-Fragetyp (Kurzantwort, XML)
-        </button>
-        <button
-        type="button"
-        class="card-btn"
-        data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
-        data-tooltip="Moodle-Fragetyp (KI-Feedback)"
-        aria-label="Moodle-Fragetyp (KI-Feedback)"
-        title="Moodle-Fragetyp (KI-Feedback)"
-        >
-        Moodle-Fragetyp (KI-Feedback, XML)
-        </button>
-        <button
-        type="button"
-        class="card-btn"
-        data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
-        data-tooltip="Prompt und Bepunktungsschema als Text kopieren"
-        aria-label="Prompt für KI-Feedback in Zwischenablage"
-        title="Prompt für KI-Feedback in Zwischenablage"
-        >
-        Prompt für KI-Feedback in Zwischenablage
-        </button>
-        </div>
-      </div>
-      </div>
+                        <div class="ki-assistent-box" style="margin-top: 24px;">
+              <div class="ki-assistent-header">
+                <span class="ki-icon">📤</span>
+                <div>
+                  <h3>Export für KI-Feedback</h3>
+                  <p>
+                    Fragetypen zum Import in die ByCS Lernplattform – für die
+                    Aktivität „Test“ oder „Aufgabe“
+                  </p>
+                </div>
+              </div>
+            
+              <div class="ki-hinweis" style="margin: 0 18px 14px;">
+                <span class="hinweis-icon">🎯</span>
+                <span>
+                  <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
+                  sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
+                  oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
+                  Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
+                  automatisch.
+                </span>
+              </div>
+            
+              <div class="ki-actions" style="margin: 0 18px 18px;">
+                <button
+                  type="button"
+                  id="moodleKurzantwortBtn"
+                  class="ki-prompt-btn ki-prompt-btn--primary"
+                  data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+                  title="Moodle-Kurzantwort exportieren (1 Punkt)"
+                  aria-label="Moodle-Kurzantwort exportieren (1 Punkt)"
+                >
+                  Kurzantwort
+                </button>
+                <button
+                  type="button"
+                  class="ki-prompt-btn ki-prompt-btn--primary"
+                  data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+                  title="Moodle-Fragetyp (KI-Feedback)"
+                  aria-label="Moodle-Fragetyp (KI-Feedback)"
+                >
+                  KI-Feedback
+                </button>
+                <button
+                  type="button"
+                  class="ki-prompt-btn ki-prompt-btn--ghost"
+                  data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+                  title="Prompt und Bepunktungsschema kopieren"
+                  aria-label="Prompt und Bepunktungsschema kopieren"
+                >
+                  Prompt kopieren
+                </button>
+              </div>
+            </div>
 
       <br />
       <br />

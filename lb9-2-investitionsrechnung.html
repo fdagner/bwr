@@ -201,20 +201,50 @@
         </div>
 
         <!-- Export: Moodle-Fragetyp (KI-Feedback) -->
-                <div class="ki-hinweis" style="margin: 24px 0 0; flex-direction: column; align-items: stretch; gap: 12px;">
-          <div style="display: flex; gap: 10px; align-items: flex-start;">
-            <span class="hinweis-icon">🎯</span>
-            <span>
-              <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
-              sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
-              oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
-              Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
-              automatisch.
-            </span>
-          </div>
-          <div class="export-buttons" data-exports="moodle,moodleprompt" data-moodle-label="Moodle-Fragetyp (KI-Feedback, XML)" data-moodle-title="Moodle-Fragetyp (KI-Feedback)" style="margin: 0; padding: 0; background: transparent; justify-content: flex-start; gap: 10px;"></div>
-        </div>
-        </div>
+                                <div class="ki-assistent-box" style="margin-top: 24px;">
+                  <div class="ki-assistent-header">
+                    <span class="ki-icon">📤</span>
+                    <div>
+                      <h3>Export für KI-Feedback</h3>
+                      <p>
+                        Fragetypen zum Import in die ByCS Lernplattform – für die
+                        Aktivität „Test“ oder „Aufgabe“
+                      </p>
+                    </div>
+                  </div>
+                
+                  <div class="ki-hinweis" style="margin: 0 18px 14px;">
+                    <span class="hinweis-icon">🎯</span>
+                    <span>
+                      <strong>KI-Feedback in der ByCS Lernplattform nutzen</strong> – die Exporte
+                      sind für zwei Wege gedacht: <strong>KI-Feedback in der Aktivität „Aufgabe“</strong>
+                      oder als <strong>Moodle-Fragetypen für die Aktivität „Test“</strong>.
+                      Einmal importieren, und die Rückmeldung zu jeder Schülerantwort kommt
+                      automatisch.
+                    </span>
+                  </div>
+                
+                  <div class="ki-actions" style="margin: 0 18px 18px;">
+                    <button
+                      type="button"
+                      class="ki-prompt-btn ki-prompt-btn--primary"
+                      data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+                      title="Moodle-Fragetyp (KI-Feedback)"
+                      aria-label="Moodle-Fragetyp (KI-Feedback)"
+                    >
+                      KI-Feedback
+                    </button>
+                    <button
+                      type="button"
+                      class="ki-prompt-btn ki-prompt-btn--ghost"
+                      data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+                      title="Prompt und Bepunktungsschema kopieren"
+                      aria-label="Prompt und Bepunktungsschema kopieren"
+                    >
+                      Prompt kopieren
+                    </button>
+                  </div>
+                </div>
       </div>
 
       <!-- KI-ASSISTENT -->
