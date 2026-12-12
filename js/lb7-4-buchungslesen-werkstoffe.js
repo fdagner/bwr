@@ -431,6 +431,176 @@ function exportiereMoodle() {
   a.remove();
   URL.revokeObjectURL(a.href);
 }
+
+// ============================================================================
+// MOODLE-EXPORT (Fragetyp KI-Freitext / aitext): Geschäftsfälle formulieren
+// ============================================================================
+
+/**
+ * Gegenkonto je Zahlungsart (Haben-Seite des Buchungssatzes).
+ */
+const GEGEN_KONTO = {
+  VE: "4400 VE (Verbindlichkeiten aus LL)",
+  BK: "2800 BK (Bank)",
+  KA: "2880 KA (Kasse)",
+};
+
+/**
+ * Alle Buchungen der letzten Aufgabe als flache Liste.
+ *
+ * @returns {Array<{konto: string, kontoName: string, b: Object}>} Buchungen.
+ */
+function alleBuchungen() {
+  const liste = [];
+  (letzteAufgabe || []).forEach(({ key, buchungen }) => {
+    const cfg = KONTEN_CONFIG[key];
+    buchungen.forEach((b) => {
+      liste.push({ konto: cfg.nr, kontoName: cfg.name, b: b });
+    });
+  });
+  return liste;
+}
+
+/**
+ * Baut den Namen der Moodle-Frage: `7.4-01#B<id>meinBwR.de-Geschaeftsfaelle`.
+ *
+ * @returns {string} Fragename.
+ */
+function moodleGeschaeftsfallName() {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  return `7.4-01#B${basis}meinBwR.de-Geschaeftsfaelle`;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema: je Geschäftsfall 2 Punkte
+ * (inhaltlich richtig formuliert und daraus der Buchungssatz ableitbar).
+ *
+ * @returns {string} Bepunktungsschema.
+ */
+function erstelleMarkschemeGeschaeftsfaelle() {
+  const liste = alleBuchungen();
+  if (liste.length === 0) return "";
+
+  let ms = "GESCHÄFTSFÄLLE FORMULIEREN\n";
+  ms +=
+    "Die Schülerin / der Schüler formuliert zu jedem T-Konto-Eintrag einen Geschäftsfall.\n";
+  ms +=
+    "Wichtigstes Kriterium: Aus dem formulierten Geschäftsfall muss sich der\n";
+  ms += "vorgegebene Buchungssatz eindeutig wieder bilden lassen.\n\n";
+
+  liste.forEach((eintrag, i) => {
+    const b = eintrag.b;
+    ms += `TEILAUFGABE ${i + 1} (2 Punkte)\n`;
+    ms +=
+      `Aufgabenstellung: Formuliere zum Eintrag ${b.nr}.) „${b.typ} ${formatBetrag(b.betrag)} €" ` +
+      `im Konto ${eintrag.konto} ${eintrag.kontoName} einen Geschäftsfall.\n`;
+    ms += `Musterlösung (Geschäftsfall): ${geschaeftsfallTextFuer(eintrag)}\n`;
+    ms +=
+      `Buchungssatz: ${eintrag.konto} ${eintrag.kontoName} ${formatBetrag(b.betrag)} ` +
+      `an ${GEGEN_KONTO[b.typ]} ${formatBetrag(b.betrag)}\n`;
+    ms +=
+      "Bewertung: 1 P – Geschäftsfall nennt Ware/Werkstoff, Betrag und Zahlungsart\n";
+    ms +=
+      "  (auf Ziel / per Bank / in bar) korrekt; 1 P – der Buchungssatz lässt sich\n";
+    ms +=
+      "  daraus eindeutig ableiten (richtiges Aufwandskonto, richtiges Gegenkonto,\n";
+    ms +=
+      "  gleicher Betrag). Fehlt der Betrag oder die Zahlungsart oder passt sie nicht\n";
+    ms += "  zum vorgegebenen Konto, entfällt der zweite Punkt.\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(liste.length * 2)} (${liste.length * 2})\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Geschäftsfall und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Andere Formulierungen sind zulässig, solange sie denselben Buchungssatz ergeben.\n";
+  ms +=
+    "- Wird ein anderer Geschäftsfall beschrieben, der nicht zum vorgegebenen Konto\n";
+  ms += "  und Betrag führt: 0 Punkte für diesen Teil.\n";
+  return ms;
+}
+
+/**
+ * Liefert den Mustertext des Geschäftsfalls für einen Buchungseintrag.
+ *
+ * @param {{konto: string, kontoName: string, b: Object}} eintrag Eintrag.
+ * @returns {string} Geschäftsfall-Text.
+ */
+function geschaeftsfallTextFuer(eintrag) {
+  const key = Object.keys(KONTEN_CONFIG).find(
+    (k) => KONTEN_CONFIG[k].nr === eintrag.konto,
+  );
+  return geschaeftsfall(key || "AWR", eintrag.b);
+}
+
+/**
+ * Exportiert die aktuelle Aufgabe als Moodle-Fragetyp `aitext`.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const liste = alleBuchungen();
+  if (liste.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const container = document.getElementById("Container");
+  const html = container ? container.innerHTML : "";
+  const marke = html.indexOf('class="loesung"');
+  let frageHtml = html;
+  let graderHtml = "";
+  if (marke > 0) {
+    const schnitt = html.lastIndexOf("<h2", marke);
+    if (schnitt > 0) {
+      frageHtml = html.slice(0, schnitt);
+      graderHtml = html.slice(schnitt);
+    }
+  }
+  if (!graderHtml) {
+    zeigeModal("Lösung noch nicht bereit – bitte die Aufgabe neu erzeugen.");
+    return;
+  }
+
+  const xml = MoodleAiText.erstelleXml({
+    titel: moodleGeschaeftsfallName(),
+    frageHtml: frageHtml,
+    graderHtml: graderHtml,
+    aiprompt: MoodleAiText.basisPrompt(liste.length),
+    markscheme: erstelleMarkschemeGeschaeftsfaelle(),
+    punkte: liste.length * 2,
+    dateiPraefix: "geschaeftsfaelle",
+  });
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("geschaeftsfaelle"));
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const liste = alleBuchungen();
+  if (liste.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(liste.length),
+    erstelleMarkschemeGeschaeftsfaelle(),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
 /**
  * Implements generiereAufgabe.
  *
