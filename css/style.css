@@ -1745,21 +1745,34 @@ select:focus {
 }
 
 /* Export-Kasten „Export für Aktivitäten in ByCS"
-   Einheitliche Abstände auf allen Aufgabenseiten (ersetzt Inline-Styles). */
+   Einheitliche Abstände auf allen Aufgabenseiten (ersetzt Inline-Styles).
+   Innenabstand wie beim KI-Assistenten (.ki-assistent-body: 16px 18px). */
 .ki-assistent-box.export-aktivitaeten {
   margin-top: 24px;
 }
 
 .ki-assistent-box.export-aktivitaeten .ki-hinweis {
-  margin: 0 0 14px;
+  margin: 0 18px 14px;
 }
 
 .ki-assistent-box.export-aktivitaeten .ki-actions {
-  margin: 14px 0 16px;
+  margin: 14px 18px 16px;
   padding: 0;
   background: transparent;
   justify-content: flex-start;
   gap: 10px;
+}
+
+/* Fallback: KI-Assistent ohne .ki-assistent-body (ältere Seiten) bekommt
+   denselben Innenabstand, damit alle Kästen gleich aussehen. */
+.ki-assistent-box > .ki-hinweis {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+
+.ki-assistent-box > .ki-actions {
+  margin-left: 18px;
+  margin-right: 18px;
 }
 
 .ki-hinweis {
