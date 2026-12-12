@@ -732,7 +732,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   const aufgabenSection = document.createElement("div");
   aufgabenSection.className = "aufgaben-section";
   aufgabenSection.innerHTML = `
-  <h2>Aufgaben</h2>
+  <h2>Abschreibung mit Diagramm</h2>
   <p>Es liegt folgendes Diagramm für eine lineare Abschreibung vor:</p>
   <div id="afaImg-${chartId}"></div>
   <ol>${aufgaben.map((a) => `<li>${a.text}</li>`).join("")}</ol>

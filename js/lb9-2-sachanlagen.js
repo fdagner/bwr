@@ -625,7 +625,7 @@ function renderAufgaben() {
   // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = `
     <div class="aufgaben-section">
-      <h2>Aufgaben</h2>
+      <h2>Kauf von Sachanlagen</h2>
 
       <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
@@ -634,7 +634,7 @@ function renderAufgaben() {
       </div>
 
       <ol>${aufgaben.map((a) => `<li>${a}</li>`).join("")}</ol>
-    </div>
+    </div> 
 
     <div class="loesung-section">
       <h2 class="loesung">Lösung</h2>
