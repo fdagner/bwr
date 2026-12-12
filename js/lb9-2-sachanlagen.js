@@ -401,9 +401,9 @@ function getSelectedKategorie() {
 }
 
 /**
-  * “Random values” – generates new random numbers, writes them into the
-  * inputs and renders the task immediately.
-  */
+ * “Random values” – generates new random numbers, writes them into the
+ * inputs and renders the task immediately.
+ */
 function zeigeZufaelligeAufgabe() {
   schreibeZufaelligeWerteInInputs();
   zeigeAufgabeMitInputs();
@@ -417,8 +417,8 @@ function zeigeAbschreibungMitManuellen() {
 }
 
 /**
-  * Core function: reads inputs, computes all values, and renders task + solution.
-  */
+ * Core function: reads inputs, computes all values, and renders task + solution.
+ */
 function zeigeAufgabeMitInputs() {
   const akIn = document.getElementById("akInput").value.trim();
   const rbtIn = document.getElementById("rabattInput").value.trim();
@@ -627,7 +627,7 @@ function renderAufgaben() {
     <div class="aufgaben-section">
       <h2>Aufgaben</h2>
 
-      <div style="background:#f0f6ff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+      <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;">
         <strong>Geschäftsfall:</strong><br>
         ${erstelleGeschaeftsfallText(d)}
@@ -643,10 +643,14 @@ function renderAufgaben() {
           (l, i) => `
         <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                     padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
-          <strong>Aufgabe\u00a0${i + 1}:</strong>
-          <span style="font-size:13px; color:#666; font-weight:400;">
-            (${moodleAiPunkteText([punkte.a1, punkte.a2, punkte.a3][i] || 0)})
-          </span><br>${l}
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+            <strong>Aufgabe\u00a0${i + 1}</strong>
+            <span style="display:inline-block; padding:2px 10px; border-radius:12px;
+                         background:#eceff3; color:#5a6672; font-size:12px; font-weight:600;
+                         line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">
+              ${moodleAiPunkteText([punkte.a1, punkte.a2, punkte.a3][i] || 0)}
+            </span>
+          </div>${l}
         </div>
       `,
         )
@@ -1336,69 +1340,96 @@ function erstelleMoodleMarkscheme(d) {
   }
   ms += `${ABSA} ${formatEuro(afaBetrag)} an ${conf.konto} ${formatEuro(afaBetrag)}\n\n`;
 
-  ms += "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
+  ms +=
+    "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
   ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
   ms += "ALLGEMEINE REGELN\n";
-  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer,\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer,\n";
   ms += "  Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
   ms += "- Der Punkt für ein Konto setzt drei Dinge gleichzeitig voraus:\n";
-  ms += "  richtige Kontoart/Kontobezeichnung, richtiger Betrag und richtige Seite\n";
-  ms += "  (Soll bzw. Haben). Fehlt eine dieser drei Bedingungen, entfällt der Punkt für\n";
+  ms +=
+    "  richtige Kontoart/Kontobezeichnung, richtiger Betrag und richtige Seite\n";
+  ms +=
+    "  (Soll bzw. Haben). Fehlt eine dieser drei Bedingungen, entfällt der Punkt für\n";
   ms += "  dieses Konto – die anderen Konten werden weiter einzeln bewertet.\n";
-  ms += "- Konto auf der falschen Seite (z. B. ein Sollkonto in der Habenspalte):\n";
+  ms +=
+    "- Konto auf der falschen Seite (z. B. ein Sollkonto in der Habenspalte):\n";
   ms += "  Punkt für dieses Konto entfällt.\n";
-  ms += "- Alle Konten spiegelverkehrt (Soll und Haben durchgehend vertauscht):\n";
-  ms += "  Drehfehler, 0 Punkte für den Buchungssatz; richtig gerechnete Beträge\n";
+  ms +=
+    "- Alle Konten spiegelverkehrt (Soll und Haben durchgehend vertauscht):\n";
+  ms +=
+    "  Drehfehler, 0 Punkte für den Buchungssatz; richtig gerechnete Beträge\n";
   ms += "  behalten ihre Punkte.\n";
-  ms += "- Alle Konten richtig, alle Beträge fehlen: 1 Punkt für die Kontenanordnung.\n";
-  ms += "- Geringfügige Abweichung (Kontonummer, Kontoabkürzung, Rundung, Übertrag):\n";
+  ms +=
+    "- Alle Konten richtig, alle Beträge fehlen: 1 Punkt für die Kontenanordnung.\n";
+  ms +=
+    "- Geringfügige Abweichung (Kontonummer, Kontoabkürzung, Rundung, Übertrag):\n";
   ms += "  minus 0,5 Punkte.\n";
-  ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
-  ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis:\n";
+  ms +=
+    "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
+  ms +=
+    "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis:\n";
   ms += "  minus 1 Punkt.\n";
   ms += "- Aufgabe nicht erfasst: 0 Punkte.\n\n";
   ms += "PRÜFUNG DER SEITENZUORDNUNG\n";
-  ms += '- Links von "an" = Soll, rechts von "an" = Haben. Das gilt auch für Konten in\n';
-  ms += '  Folgezeilen: Steht ein Konto in einer weiteren Zeile rechts von "an" bzw. in\n';
+  ms +=
+    '- Links von "an" = Soll, rechts von "an" = Haben. Das gilt auch für Konten in\n';
+  ms +=
+    '  Folgezeilen: Steht ein Konto in einer weiteren Zeile rechts von "an" bzw. in\n';
   ms += "  der Habenspalte, ist es Haben.\n";
-  ms += "- Bei Tabellen mit Spaltenüberschriften entscheidet die Überschrift, nicht die\n";
+  ms +=
+    "- Bei Tabellen mit Spaltenüberschriften entscheidet die Überschrift, nicht die\n";
   ms += "  Zeile.\n";
   ms += '- Bei "Soll: ..." / "Haben: ..." entscheidet die Kennzeichnung.\n';
-  ms += "- Die Punktvergabe erfolgt immer kontoweise, nie pauschal für den ganzen\n";
+  ms +=
+    "- Die Punktvergabe erfolgt immer kontoweise, nie pauschal für den ganzen\n";
   ms += "  Buchungssatz (außer beim Drehfehler).\n\n";
 
   ms += `AUFGABE 1 – Anschaffungskosten (${moodleAiPunkteText(p.a1)})\n`;
   if (rbtProzent > 0) {
-    ms += "  1 P  Anschaffungspreisminderung (Treuerabatt) korrekt berücksichtigt\n";
+    ms +=
+      "  1 P  Anschaffungspreisminderung (Treuerabatt) korrekt berücksichtigt\n";
   }
   ms += "  1 P  Anschaffungskosten als Ergebnis korrekt berechnet\n\n\n";
 
-  ms += "AUFGABE 2 – Buchungssatz (3 Punkte, ein Punkt je erforderlichem Konto)\n";
+  ms +=
+    "AUFGABE 2 – Buchungssatz (3 Punkte, ein Punkt je erforderlichem Konto)\n";
   ms += "  1 P  Sollkonto mit Betrag\n";
   ms += "  1 P  Habenkonto mit Betrag\n";
   ms += "  1 P  weiteres erforderliches Konto mit Betrag, z. B. Steuerkonto\n";
-  ms += "  Jeder Punkt nur bei richtiger Kontoart, richtigem Betrag und richtiger Seite\n";
+  ms +=
+    "  Jeder Punkt nur bei richtiger Kontoart, richtigem Betrag und richtiger Seite\n";
   ms += "  (siehe Prüfung der Seitenzuordnung).\n";
-  ms += "  Typischer Fehler: Ein Steuerkonto (Vorsteuer) wird auf die Habenseite\n";
-  ms += "  geschrieben. Dann entfällt genau dieser eine Punkt; die übrigen Konten werden\n";
+  ms +=
+    "  Typischer Fehler: Ein Steuerkonto (Vorsteuer) wird auf die Habenseite\n";
+  ms +=
+    "  geschrieben. Dann entfällt genau dieser eine Punkt; die übrigen Konten werden\n";
   ms += "  normal bewertet.\n\n";
 
   ms += `AUFGABE 3 – Abschreibung und Buchung (${moodleAiPunkteText(p.a3)})\n`;
   ms += "  1 P  jährlicher Abschreibungsbetrag korrekt berechnet\n";
   if (monat !== 1) {
-    ms += "  1 P  Abschreibungszeitraum bzw. Anzahl der Monate richtig ermittelt\n";
-    ms += "  1 P  zeitanteiliger Abschreibungsbetrag als Ergebnis korrekt berechnet\n";
+    ms +=
+      "  1 P  Abschreibungszeitraum bzw. Anzahl der Monate richtig ermittelt\n";
+    ms +=
+      "  1 P  zeitanteiliger Abschreibungsbetrag als Ergebnis korrekt berechnet\n";
   }
-  ms += "  2 P  Buchungssatz, ein Punkt je erforderlichem Konto mit Betrag und Seite\n\n";
+  ms +=
+    "  2 P  Buchungssatz, ein Punkt je erforderlichem Konto mit Betrag und Seite\n\n";
 
   ms += `GESAMT: ${p.a1} + 3 + ${p.a3} = ${p.gesamt} Punkte\n\n`;
   ms += "FORMALE HINWEISE\n";
-  ms += "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind\n";
+  ms +=
+    "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind\n";
   ms += "  kein Fehler.\n";
   ms += "- Eine falsche Rundung kostet einen halben Punkt.\n";
-  ms += "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig\n";
+  ms +=
+    "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig\n";
   ms += "  benannt ist.";
   return ms;
 }
