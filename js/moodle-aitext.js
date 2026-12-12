@@ -160,21 +160,21 @@ Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder i
 der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
 berechneten Betrag.
 
-FORMATIERUNG DER RÜCKMELDUNG
-Die Rückmeldung wird als Markdown dargestellt. Formatiere sie so:
+INHALT DER RÜCKMELDUNG
+Der Rückmeldungstext besteht aus einem Block je Aufgabe, danach Gesamt und Fazit:
+###AUSGABEFORMAT###
+Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
+
+FORMATIERUNG DES RÜCKMELDUNGSTEXTS
+Die Rückmeldung wird als Markdown dargestellt.
 - Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
   "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
-- Zwischen den Blöcken steht eine Leerzeile. Im JSON-String bedeutet das \n\n,
-  nicht \n.
+- Zwischen den Blöcken steht eine Leerzeile.
 - Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
 - Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
 - Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
-- Beispiel für den feedback-Wert:
-  "**Aufgabe 1:** 3/3 Punkte\nText.\n\n**Gesamt:** 9/9 Punkte\n\n**Fazit:** Text."
-
-AUSGABEFORMAT (genau so, reiner Text, kein Markdown, keine Tabelle)
-###AUSGABEFORMAT###
-Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
+- Gib nur den Rückmeldungstext aus: keine Vorrede, keine Codeblöcke (keine
+  dreifachen Backticks), keine Wiederholung der Aufgabenstellung.
 
 REGELN FÜR DAS FEEDBACK
 - Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
