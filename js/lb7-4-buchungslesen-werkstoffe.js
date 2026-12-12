@@ -490,7 +490,7 @@ function erstelleMarkschemeGeschaeftsfaelle() {
 
   liste.forEach((eintrag, i) => {
     const b = eintrag.b;
-    ms += `TEILAUFGABE ${i + 1} (2 Punkte)\n`;
+    ms += `TEILAUFGABE ${i + 1} (3 Punkte)\n`;
     ms +=
       `Aufgabenstellung: Formuliere zum Eintrag ${b.nr}.) „${b.typ} ${formatBetrag(b.betrag)} €" ` +
       `im Konto ${eintrag.konto} ${eintrag.kontoName} einen Geschäftsfall.\n`;
@@ -498,28 +498,30 @@ function erstelleMarkschemeGeschaeftsfaelle() {
     ms +=
       `Buchungssatz: ${eintrag.konto} ${eintrag.kontoName} ${formatBetrag(b.betrag)} ` +
       `an ${GEGEN_KONTO[b.typ]} ${formatBetrag(b.betrag)}\n`;
+    ms += "Bewertung:\n";
+    ms += "  1 P – Werkstoff bzw. Ware ist genannt\n";
     ms +=
-      "Bewertung: 1 P – Geschäftsfall nennt Ware/Werkstoff, Betrag und Zahlungsart\n";
+      "  1 P – Zahlungsart ist genannt (auf Ziel / per Banküberweisung / in bar)\n";
     ms +=
-      "  (auf Ziel / per Bank / in bar) korrekt; 1 P – der Buchungssatz lässt sich\n";
-    ms +=
-      "  daraus eindeutig ableiten (richtiges Aufwandskonto, richtiges Gegenkonto,\n";
-    ms +=
-      "  gleicher Betrag). Fehlt der Betrag oder die Zahlungsart oder passt sie nicht\n";
-    ms += "  zum vorgegebenen Konto, entfällt der zweite Punkt.\n\n";
+      "  1 P – Betrag ist genannt und als netto oder brutto gekennzeichnet;\n";
+    ms += "        die Nennung des Bruttobetrags ist ebenfalls richtig\n\n";
   });
 
-  ms += `GESAMT: ${MoodleAiText.punkteText(liste.length * 2)} (${liste.length * 2})\n\n`;
+  ms += `GESAMT: ${MoodleAiText.punkteText(liste.length * 3)} (${liste.length * 3})\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms +=
     "- Höchstpunktzahl je Geschäftsfall und Gesamtpunktzahl werden nie überschritten.\n";
   ms +=
     "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms +=
+    "- Die drei Punkte werden unabhängig voneinander vergeben: fehlt der Werkstoff,\n";
+  ms +=
+    "  können Zahlungsart und Betragsangabe trotzdem bepunktet werden.\n";
+  ms +=
     "- Andere Formulierungen sind zulässig, solange sie denselben Buchungssatz ergeben.\n";
   ms +=
-    "- Wird ein anderer Geschäftsfall beschrieben, der nicht zum vorgegebenen Konto\n";
-  ms += "  und Betrag führt: 0 Punkte für diesen Teil.\n";
+    "- Wird ein Geschäftsfall beschrieben, der nicht zum vorgegebenen Konto und Betrag\n";
+  ms += "  führt, entfällt der Punkt für den Betrag.\n";
   return ms;
 }
 
@@ -570,7 +572,7 @@ function exportiereMoodleKi() {
     graderHtml: graderHtml,
     aiprompt: MoodleAiText.basisPrompt(liste.length),
     markscheme: erstelleMarkschemeGeschaeftsfaelle(),
-    punkte: liste.length * 2,
+    punkte: liste.length * 3,
     dateiPraefix: "geschaeftsfaelle",
   });
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("geschaeftsfaelle"));
