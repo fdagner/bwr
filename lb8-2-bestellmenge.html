@@ -246,6 +246,15 @@
         <div class="btn-aktion-row">
           <button
             type="button"
+            class="btn-zufall"
+            data-on-click='[{"fn":"zufallswerteBestellmenge","args":[]}]'
+            data-tooltip="Ganzzahlige, gut ablesbare Werte erzeugen"
+            title="Zufallswerte erzeugen"
+          >
+            Zufallswerte
+          </button>
+          <button
+            type="button"
             class="btn-uebernehmen"
             data-on-click='[{"fn":"berechneOptimaleBestellmengeUndHaeufigkeit","args":[]}]'
           >
@@ -302,6 +311,16 @@
         >
           Moodle-Fragetyp (KI-Feedback, XML)
         </button>
+        <button
+          type="button"
+          class="card-btn"
+          data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+          data-tooltip="Prompt und Bepunktungsschema als Text kopieren"
+          aria-label="Prompt für KI-Feedback in Zwischenablage"
+          title="Prompt für KI-Feedback in Zwischenablage"
+        >
+          Prompt für KI-Feedback in Zwischenablage
+        </button>
       </div>
 
       <br />
@@ -309,7 +328,7 @@
     </main>
     <script src="js/export-buttons.js?v=4"></script>
     <script src="js/moodle-aitext.js?v=3"></script>
-    <script src="js/lb8-2-bestellmenge.js?v=38"></script>
+    <script src="js/lb8-2-bestellmenge.js?v=40"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

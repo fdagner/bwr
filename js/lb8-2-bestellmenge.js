@@ -450,6 +450,93 @@ function roundUpToNearest(number) {
 let lagerkosten;
 let bedarf;
 /**
+ * Erzeugt Zufallswerte für eine gut lesbare Aufgabe: ganzzahlige Bestellmengen
+ * in der Tabelle, runde Anschaffungs- und Bestellkosten und ein glatter
+ * Lagerkostensatz.
+ *
+ * Gesucht werden Kombinationen aus Jahresbedarf, optimaler Bestellmenge,
+ * Bestellhäufigkeit und Bestellkosten, bei denen
+ * - alle Bestellmengen der Tabelle ganzzahlig sind (Jahresbedarf durch jede
+ *   dargestellte Häufigkeit teilbar),
+ * - die optimale Bestellmenge durch 50 teilbar ist und
+ * - der Lagerkostensatz (2 · Bestellkosten · Häufigkeit ÷ Bestellmenge) ein
+ *   glatter Wert wie 1,00 € oder 2,50 € ist.
+ *
+ * @returns {void}
+ */
+function zufallswerteBestellmenge() {
+  const bereiche = [
+    { von: 4, bis: 20, step: 4 },
+    { von: 2, bis: 12, step: 2 },
+    { von: 4, bis: 16, step: 4 },
+    { von: 5, bis: 20, step: 5 },
+    { von: 4, bis: 24, step: 4 },
+    { von: 10, bis: 40, step: 10 },
+    { von: 2, bis: 20, step: 2 },
+  ];
+  const bedarfe = [
+    600, 1200, 1800, 2400, 3000, 3600, 4800, 6000, 7200, 9000, 9600, 12000,
+    14400, 18000, 24000, 30000, 36000,
+  ];
+  const haeufigkeiten = [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40];
+  const bestellkostenListe = [
+    20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 110, 120, 125, 150,
+    175, 200, 250, 300,
+  ];
+  const lagerSaetze = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6];
+
+  const kandidaten = [];
+  bereiche.forEach((bereich) => {
+    const frequenzen = [];
+    for (let f = bereich.von; f <= bereich.bis; f += bereich.step) {
+      frequenzen.push(f);
+    }
+    bedarfe.forEach((jahresbedarf) => {
+      // Alle dargestellten Bestellmengen müssen ganzzahlig sein.
+      if (!frequenzen.every((f) => jahresbedarf % f === 0)) return;
+      haeufigkeiten.forEach((h) => {
+        if (frequenzen.indexOf(h) < 0) return;
+        const menge = jahresbedarf / h;
+        if (menge < 100 || menge % 50 !== 0) return;
+        bestellkostenListe.forEach((bk) => {
+          const satz = (2 * bk * h) / menge;
+          const glatt = lagerSaetze.some((l) => Math.abs(l - satz) < 1e-9);
+          if (glatt) {
+            kandidaten.push({
+              bereich,
+              jahresbedarf,
+              menge,
+              haeufigkeit: h,
+              bestellkosten: bk,
+              lagerkostensatz: satz,
+            });
+          }
+        });
+      });
+    });
+  });
+
+  if (kandidaten.length === 0) {
+    zeigeModal("Konnte keine passenden Zufallswerte erzeugen.");
+    return;
+  }
+
+  const k = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+  const setze = function (id, wert) {
+    const el = document.getElementById(id);
+    if (el) el.value = String(wert);
+  };
+  setze("optimaleBestellmenge", k.menge);
+  setze("optimaleBestellhaeufigkeit", k.haeufigkeit);
+  setze("bestellkosten", k.bestellkosten);
+  setze("schrittweite", k.bereich.step);
+  setze("haeufigkeitVon", k.bereich.von);
+  setze("haeufigkeitBis", k.bereich.bis);
+
+  berechneOptimaleBestellmengeUndHaeufigkeit();
+}
+
+/**
  * Implements berechneOptimaleBestellmengeUndHaeufigkeit.
  *
  * @returns {unknown}
@@ -1531,6 +1618,63 @@ function exportiereMoodleKi() {
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("bestellmenge"));
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Kopiert den KI-Feedback-Prompt und das Bepunktungsschema als Text in die
+ * Zwischenablage – zum Einfügen in die Moodle-Frage (Felder „Prompt" und
+ * „Bepunktungsschema") oder in einen KI-Chat.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
+  const menge = parseInt(
+    document.getElementById("optimaleBestellmenge")?.value,
+    10,
+  );
+  if (!(menge > 0)) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen („Neue Aufgabe“).");
+    return;
+  }
+  const anzahl = fallTyp === "1" ? 3 : 2;
+  const prompt = MoodleAiText.basisPrompt(anzahl, { buchungen: false });
+  const markscheme = erstelleMarkschemeBestellmenge(fallTyp);
+  const text =
+    "PROMPT (KI-Feedback)\n\n" +
+    prompt +
+    "\n\n" +
+    "===== BEPUNKTUNGSSCHEMA =====\n\n" +
+    markscheme;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    zeigeModal("Prompt und Bepunktungsschema wurden kopiert.");
+    return;
+  } catch (e) {
+    // Fallback für Browser ohne Clipboard-API (z. B. ältere Versionen).
+    const feld = document.createElement("textarea");
+    feld.value = text;
+    feld.style.position = "fixed";
+    feld.style.left = "-9999px";
+    document.body.appendChild(feld);
+    feld.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e2) {
+      ok = false;
+    }
+    feld.remove();
+    if (ok) {
+      zeigeModal("Prompt und Bepunktungsschema wurden kopiert.");
+    } else {
+      zeigeModal(
+        "Kopieren nicht möglich. Bitte den Prompt über die Moodle-XML-Datei übernehmen.",
+      );
+    }
+  }
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 document.addEventListener("DOMContentLoaded", function () {
   // Source-derived values; review when the underlying legal basis changes.
