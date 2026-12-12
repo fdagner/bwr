@@ -679,6 +679,7 @@ function generiereContainer() {
   const table = document.createElement("table");
   table.style.width = "680px";
   table.style.borderCollapse = "collapse";
+  table.style.backgroundColor = "#fff";
 
   const thTitles = [
     "Bestellmenge",
