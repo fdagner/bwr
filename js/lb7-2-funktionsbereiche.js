@@ -577,6 +577,193 @@ function exportiereMoodle() {
 }
 
 // ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT (aitext) UND KI-FEEDBACK
+// ============================================================================
+// Je Aussage 2 Punkte: 1 Punkt für die Zuordnung (wahr/falsch)
+// und 1 Punkt für die Begründung.
+
+const MOODLE_FB_PUNKTE_KI = 2; // 1 P Zuordnung + 1 P Begründung je Aussage
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aussagen.
+ * @returns {string} Prompt-Text.
+ */
+function fbErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    buchungen: false,
+    bereich:
+      "Funktionsbereiche eines Fertigungsunternehmens (Wahr/Falsch-Aussagen mit Begründung)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Entscheidung (wahr/falsch), den richtigen\n  Funktionsbereich und den richtigen Sachverhalt nennen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung, Aussagen, Organigramm) für den Export.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML des Fragetexts.
+ */
+function fbBaueKiFrageHtml(aufgaben) {
+  let html =
+    "<p>Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage " +
+    "<strong>wahr</strong> oder <strong>falsch</strong> ist, und " +
+    "<strong>begründe</strong> deine Entscheidung kurz.</p>";
+  html +=
+    "<p>Je Aussage gibt es 2 Punkte: 1 Punkt für die richtige Entscheidung und " +
+    "1 Punkt für die richtige Begründung.</p>";
+  html += "<ol>";
+  aufgaben.forEach(({ aussage }) => {
+    html += `<li style="margin-bottom:0.8em;">${fbEsc(aussage)}</li>`;
+  });
+  html += "</ol>";
+
+  const halter = document.getElementById("svgContainer");
+  const svg = halter ? halter.querySelector("svg") : null;
+  if (svg) {
+    html +=
+      "<p><strong>Übersicht: Funktionsbereiche im Fertigungsunternehmen</strong></p>";
+    html += svg.outerHTML;
+  }
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung) als HTML.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML der Lösung.
+ */
+function fbBaueKiGraderHtml(aufgaben) {
+  let html = `<h3>Lösung (${MOODLE_FB_PUNKTE_KI} Punkte je Aussage)</h3>`;
+  html += "<ol>";
+  aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
+    html += `<li style="margin-bottom:1em;">`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${fbEsc(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${fbEsc(bereich)}<br>`;
+    html += `<em>Begründung:</em> ${fbEsc(begruendung)}<br>`;
+    html +=
+      "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
+    html += "</li>";
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Bepunktungsschema.
+ */
+function fbErstelleKiMarkscheme(aufgaben) {
+  const anzahl = aufgaben.length;
+  let ms = "WAHR/FALSCH-AUSSAGEN – FUNKTIONSBEREICHE\n";
+  ms +=
+    "Je Aussage sind 2 Punkte zu vergeben: 1 Punkt für die richtige Entscheidung\n";
+  ms +=
+    "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    ms += `AUSSAGE ${i + 1} (${MOODLE_FB_PUNKTE_KI} Punkte)\n`;
+    ms += `Aussage: ${a.aussage}\n`;
+    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+    ms += `Bereich: ${a.bereich}\n`;
+    ms += `Musterbegründung: ${a.begruendung}\n`;
+    ms +=
+      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_FB_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_FB_PUNKTE_KI} Punkte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aussage und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Richtige Entscheidung ohne Begründung: 1 Punkt.\n";
+  ms +=
+    "- Falsche Entscheidung: Der Zuordnungspunkt entfällt; der Begründungspunkt wird\n";
+  ms +=
+    "  nur vergeben, wenn die Begründung den im Schema genannten Sachverhalt richtig\n";
+  ms += "  darstellt.\n";
+  ms += "- Aufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den aktuellen Satz Aussagen (`aitext`).
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function fbBaueKiXml(aufgaben) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_FB_PRAEFIX}${basis}${MOODLE_FB_TITELENDE}-KI`,
+    frageHtml: fbBaueKiFrageHtml(aufgaben),
+    graderHtml: fbBaueKiGraderHtml(aufgaben),
+    aiprompt: fbErstelleKiPrompt(aufgaben.length),
+    markscheme: fbErstelleKiMarkscheme(aufgaben),
+    punkte: aufgaben.length * MOODLE_FB_PUNKTE_KI,
+    dateiPraefix: "organigramm",
+  });
+}
+
+/**
+ * Lädt die Aussagen als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (
+    !Array.isArray(letzteGenerierteFunktionsbereiche) ||
+    !letzteGenerierteFunktionsbereiche.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const xml = fbBaueKiXml(letzteGenerierteFunktionsbereiche);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("funktionsbereiche-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (
+    !Array.isArray(letzteGenerierteFunktionsbereiche) ||
+    !letzteGenerierteFunktionsbereiche.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const aufgaben = letzteGenerierteFunktionsbereiche;
+  const text = MoodleAiText.promptText(
+    fbErstelleKiPrompt(aufgaben.length),
+    fbErstelleKiMarkscheme(aufgaben),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+// ============================================================================
 // AI ASSISTANT
 // ============================================================================
 
