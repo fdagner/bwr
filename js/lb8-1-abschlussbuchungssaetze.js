@@ -343,6 +343,7 @@ function renderAufgabeHtml(gefaehlle) {
   </div>`;
 
   html += `<table style="border:1px solid #999; font-size:16px; width:640px; max-width:100%;
+        background-color:#fff;
         border-collapse:collapse; margin-bottom:14px;">
     <tr style="background-color:#ccc; font-weight:bold;">
       <th style="padding:6px 10px; text-align:left; width:22%;">Konto</th>
