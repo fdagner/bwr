@@ -3,7 +3,7 @@
  *
  * Provides named functions used by the associated HTML page(s).
  */
-﻿// ============================================================================
+// ============================================================================
 // LB9-2 INVESTITIONSRECHNUNG
 // ============================================================================
 // Aufgabentypen (Dropdown):
@@ -459,14 +459,14 @@ function generiereErsatzmaschine() {
   container.innerHTML = `
     <h2>Aufgabe: Amortisationszeit</h2>
     <h3>Berechne die Amortisationszeit des Angebots 1.</h3>
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+   <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
     </div>
     ${datenblatt}
     <h2 class="loesung">Lösung ${punkteTag(2)}</h2>
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:12px 18px; margin-top:12px; font-size:16px; line-height:2;">
+   <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${loesung}
     </div>
   `;
@@ -626,8 +626,8 @@ function generiereProduktionsmaschineErweitert() {
   container.innerHTML = `
     <h2>Aufgabe: Amortisationszeit</h2>
     <h3>Berechne die Amortisationszeit für die Produktionsmaschine &bdquo;${modell}&ldquo;.</h3>
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+  <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
     </div>
     ${datenblatt}
@@ -825,8 +825,8 @@ function generiereKostenvergleichsrechnung() {
   container.innerHTML = `
     <h2>Aufgabe: Kostenvergleichsrechnung</h2>
     <h3>Berechne die Gesamtkosten pro Jahr für die ${art.n} &bdquo;${modell}&ldquo; und weise nach, dass sie die Obergrenze von ${euro(obergrenze)} nicht überschreiten.</h3>
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+ <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
     </div>
     ${datenblatt}
@@ -1122,7 +1122,7 @@ function generiereAngebotsvergleich() {
     </tr>`;
   }
 
-  const datenblatt = `<table style="border:1px solid #999; font-size:16px; width:680px; max-width:100%; border-collapse:collapse;">
+  const datenblatt = `<table style="background-color: #fff;border:1px solid #999; font-size:16px; width:680px; max-width:100%; border-collapse:collapse;">
       <tr style="background-color:#ccc; font-weight:bold;">
         <th style="padding:6px 8px; width:28%;"></th>
         <th style="padding:6px 8px; width:36%; text-align:center;">Angebot 1:<br>${art.n} &bdquo;${modell1}&ldquo;</th>
@@ -1183,16 +1183,14 @@ function generiereAngebotsvergleich() {
   const container = document.getElementById("Container");
   container.innerHTML = `
     <h2>Aufgabe: Angebotsvergleich</h2>
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+ <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
     </div>
     ${datenblatt}
-    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                padding:12px 18px; margin-top:14px; font-size:16px;">
-      <strong style="font-size:16px;">Arbeitsauftrag</strong>
+    
       ${aufgaben}
-    </div>
+
     <h2 class="loesung">Lösung ${punkteTag(8)}</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
@@ -1233,8 +1231,7 @@ function generiereAngebotsvergleich() {
         kriterien: ["1 P je zutreffendem Kriterium, höchstens 2 Punkte"],
       },
       {
-        text:
-          `Bilde den Buchungssatz für den Rechnungseingang beim Kauf der Maschine „${modell1}" (Kauf auf Ziel).`,
+        text: `Bilde den Buchungssatz für den Rechnungseingang beim Kauf der Maschine „${modell1}" (Kauf auf Ziel).`,
         loesung: `${MA} ${euro(ak1)} / ${VORST} ${euro(vorst1)} an ${VE} ${euro(brutto1)}`,
         punkte: 3,
         kriterien: [
@@ -1983,7 +1980,10 @@ function exportiereMoodle() {
     return;
   }
   const xml = erstelleMoodleAiXmlInvest();
-  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("investitionsrechnung"));
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("investitionsrechnung"),
+  );
 }
 
 // ============================================================================

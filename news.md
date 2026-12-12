@@ -1,4 +1,4 @@
-## 2026-12-05 | Dezember 2026
+## 2026-12-12 | Dezember 2026
 
 - [neu] **Lösung im Editor ausblenden** - Neuer Toolbar-Button blendet Lösungsteile aus. So können Aufgaben direkt ohne Lösung exportiert oder gedruckt werden.
 - [neu] **Unternehmensüberblick auf der Startseite** - Beim Auswählen eines Unternehmens wird ein formatierter Überblick mit Logo, Unternehmensdaten, Fertigerzeugnissen und Werkstoffen angezeigt. Export als HTML-Datei, formatiert für Office/Word oder als Quelltext. [Startseite](index.html)
