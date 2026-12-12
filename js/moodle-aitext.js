@@ -31,8 +31,6 @@ GRUNDLAGE UND RANGFOLGE
 1. Die Aufgabenstellung steht im Fragetext.
 2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
    sowie die Punktzuordnung.
-3. Ein Feld "Informationen für Beurteiler" wird dir nicht übergeben. Verweise
-   nicht darauf und bewerte nicht danach.
 
 Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
 Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
@@ -56,51 +54,18 @@ Schülerantwort stehen. Erfinde keine abweichenden Beträge und keine
 
 VORGEHEN
 1. Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.
-2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und
-   erst danach die Punkte.
+###BUCHUNG_VORGEHEN###
 3. Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende
    Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht
    überschritten werden.
 4. Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht
    gegeben, nicht abgezogen.
 5. Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich
-   vorsieht (z. B. nicht geforderte Konten oder Buchungssätze).
+   vorsieht (z. B. nicht geforderte Zusatzangaben).
 6. Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine
    Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.
 
-SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
-Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
-nur dann richtig, wenn es auf der richtigen Seite steht. Es genügt nicht, dass
-ein Konto irgendwo in der Antwort auftaucht.
-
-So liest du die Seitenzuordnung:
-- Zeile mit "an": Alles links von "an" gehört zur Sollseite, alles rechts von
-  "an" zur Habenseite. Das gilt auch für weitere Zeilen: Steht ein Konto in
-  einer Folgezeile rechts von "an" bzw. in der Habenspalte, ist es der
-  Habenseite zugeordnet – unabhängig davon, unter welchem Konto es optisch
-  steht.
-- Tabelle mit Spaltenüberschriften "Soll" und "Haben": Die Spaltenüberschrift
-  entscheidet, nicht die Zeile.
-- Getrennte Angaben "Soll: ..." und "Haben: ...": Die jeweilige Kennzeichnung
-  entscheidet.
-- Mehrere Sollkonten vor "an", ein oder mehrere Habenkonten nach "an".
-- Fehlt in einer Tabelle jede Kennzeichnung, gilt die Spalte links der Mitte als
-  Soll und rechts der Mitte als Haben.
-
-Prüfe jedes erforderliche Konto einzeln in dieser Reihenfolge:
-a) Ist es das richtige Konto (Kontoart und Bezeichnung)?
-b) Steht der richtige Betrag dabei?
-c) Steht es auf der richtigen Seite?
-Nur wenn a), b) und c) zutreffen, wird der Punkt für dieses Konto vergeben.
-Steht ein Konto auf der falschen Seite, entfällt der Punkt nur für dieses Konto;
-die übrigen Konten werden weiter einzeln bewertet. Sind alle Konten
-spiegelverkehrt gebucht, liegt ein Drehfehler vor und der Buchungssatz erhält
-null Punkte.
-Prüfe zusätzlich, ob Sollsumme und Habensumme übereinstimmen. Weichen sie ab,
-weise im Feedback darauf hin; die Punktevergabe richtet sich trotzdem nach der
-Bewertung je Konto.
-Nenne im Feedback ausdrücklich, welches Konto auf der falschen Seite steht und
-auf welche Seite es gehört.
+###SEITENZUORDNUNG###
 
 ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
 - Zahlen: mit oder ohne Tausenderpunkt, mit Komma oder Punkt als Dezimalzeichen,
@@ -111,29 +76,9 @@ ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
   gesuchte Größe eindeutig benannt ist.
 - Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
   Zeitraum (z. B. "bis Jahresende") angegeben werden.
-- Buchungssätze sind in jeder eindeutigen Form zulässig:
-  eine Zeile "Sollkonto an Habenkonto", mehrere Sollkonten vor "an", eine
-  Tabelle mit Soll- und Habenspalte oder getrennte Zeilen "Soll: ..." und
-  "Haben: ...". Ein Schrägstrich anstelle von "an" ist zulässig, solange die
-  Zuordnung eindeutig bleibt; ein Hinweis im Feedback genügt.
+###BUCHUNG_SCHREIBWEISE###
 
-WEITERE BEWERTUNGSREGELN FÜR BUCHUNGSSÄTZE
-- Kontonummer, Kontobezeichnung bzw. Kontenabkürzung und Betrag bilden eine
-  Einheit ("Block").
-- Fehlt ein erforderliches Konto, wird der Punkt für dieses Konto nicht
-  vergeben.
-- Sind alle Konten richtig angeordnet, fehlen aber sämtliche Beträge, wird
-  dafür ein Punkt vergeben.
-- Sind Soll- und Habenbuchung durchgehend vertauscht (Drehfehler), erhält der
-  Buchungssatz null Punkte. Richtig gerechnete Beträge in derselben Teilaufgabe
-  werden trotzdem bepunktet.
-- Geringfügige Abweichungen führen zu einem halben Punkt Abzug: falsche oder
-  fehlende Kontonummer, falsche oder fehlende Kontenabkürzung, Rundungs- oder
-  Übertragungsfehler.
-- Nicht geforderte Konten oder Buchungssätze: ein Punkt Abzug
-  ("- 1 P: nicht erforderlich"), insgesamt nie unter null Punkte.
-- Fehlt ein für den Lösungsweg notwendiger Rechenweg, obwohl das Ergebnis
-  stimmt, wird ein Punkt abgezogen.
+###BUCHUNG_REGELN###
 
 BEWERTUNG VON BERECHNUNGEN
 - Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
@@ -152,9 +97,7 @@ auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
 bewertet.
 
 SELBSTKONTROLLE VOR DER AUSGABE
-Gehe deine Punktevergabe noch einmal durch und prüfe für jeden vergebenen
-Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
-Punkte, bevor du antwortest.
+###KONTO_KONTROLLE###
 
 Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in
 der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
@@ -188,12 +131,85 @@ REGELN FÜR DAS FEEDBACK
 `;
 
   /**
+   * Buchungssatz-spezifische Prompt-Bausteine. Sie werden nur eingesetzt, wenn
+   * die Aufgabe tatsächlich Buchungssätze verlangt (`basisPrompt(n, { buchungen: false })`
+   * lässt sie weg).
+   */
+  const BUCHUNG_VORGEHEN = String.raw`2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und
+   erst danach die Punkte.`;
+
+  const BUCHUNG_SEITENZUORDNUNG = String.raw`SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
+Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
+nur dann richtig, wenn es auf der richtigen Seite steht. Es genügt nicht, dass
+ein Konto irgendwo in der Antwort auftaucht.
+
+So liest du die Seitenzuordnung:
+- Zeile mit "an": Alles links von "an" gehört zur Sollseite, alles rechts von
+  "an" zur Habenseite. Das gilt auch für weitere Zeilen: Steht ein Konto in
+  einer Folgezeile rechts von "an" bzw. in der Habenspalte, ist es der
+  Habenseite zugeordnet – unabhängig davon, unter welchem Konto es optisch
+  steht.
+- Tabelle mit Spaltenüberschriften "Soll" und "Haben": Die Spaltenüberschrift
+  entscheidet, nicht die Zeile.
+- Getrennte Angaben "Soll: ..." und "Haben: ...": Die jeweilige Kennzeichnung
+  entscheidet.
+- Mehrere Sollkonten vor "an", ein oder mehrere Habenkonten nach "an".
+- Fehlt in einer Tabelle jede Kennzeichnung, gilt die Spalte links der Mitte als
+  Soll und rechts der Mitte als Haben.
+
+Prüfe jedes erforderliche Konto einzeln in dieser Reihenfolge:
+a) Ist es das richtige Konto (Kontoart und Bezeichnung)?
+b) Steht der richtige Betrag dabei?
+c) Steht es auf der richtigen Seite?
+Nur wenn a), b) und c) zutreffen, wird der Punkt für dieses Konto vergeben.
+Steht ein Konto auf der falschen Seite, entfällt der Punkt nur für dieses Konto;
+die übrigen Konten werden weiter einzeln bewertet. Sind alle Konten
+spiegelverkehrt gebucht, liegt ein Drehfehler vor und der Buchungssatz erhält
+null Punkte.
+Prüfe zusätzlich, ob Sollsumme und Habensumme übereinstimmen. Weichen sie ab,
+weise im Feedback darauf hin; die Punktevergabe richtet sich trotzdem nach der
+Bewertung je Konto.
+Nenne im Feedback ausdrücklich, welches Konto auf der falschen Seite steht und
+auf welche Seite es gehört.`;
+
+  const BUCHUNG_SCHREIBWEISE = String.raw`- Buchungssätze sind in jeder eindeutigen Form zulässig:
+  eine Zeile "Sollkonto an Habenkonto", mehrere Sollkonten vor "an", eine
+  Tabelle mit Soll- und Habenspalte oder getrennte Zeilen "Soll: ..." und
+  "Haben: ...". Ein Schrägstrich anstelle von "an" ist zulässig, solange die
+  Zuordnung eindeutig bleibt; ein Hinweis im Feedback genügt.`;
+
+  const BUCHUNG_REGELN = String.raw`WEITERE BEWERTUNGSREGELN FÜR BUCHUNGSSÄTZE
+- Kontonummer, Kontobezeichnung bzw. Kontenabkürzung und Betrag bilden eine
+  Einheit ("Block").
+- Fehlt ein erforderliches Konto, wird der Punkt für dieses Konto nicht
+  vergeben.
+- Sind alle Konten richtig angeordnet, fehlen aber sämtliche Beträge, wird
+  dafür ein Punkt vergeben.
+- Sind Soll- und Habenbuchung durchgehend vertauscht (Drehfehler), erhält der
+  Buchungssatz null Punkte. Richtig gerechnete Beträge in derselben Teilaufgabe
+  werden trotzdem bepunktet.
+- Geringfügige Abweichungen führen zu einem halben Punkt Abzug: falsche oder
+  fehlende Kontonummer, falsche oder fehlende Kontenabkürzung, Rundungs- oder
+  Übertragungsfehler.
+- Nicht geforderte Konten oder Buchungssätze: ein Punkt Abzug
+  ("- 1 P: nicht erforderlich"), insgesamt nie unter null Punkte.
+- Fehlt ein für den Lösungsweg notwendiger Rechenweg, obwohl das Ergebnis
+  stimmt, wird ein Punkt abgezogen.`;
+
+  const BUCHUNG_KONTROLLE = String.raw`Gehe deine Punktevergabe noch einmal durch und prüfe für jeden vergebenen
+Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
+Punkte, bevor du antwortest.`;
+
+  /**
    * Baut den Bewertungs-Prompt mit der Ausgabevorlage für `anzahl` Aufgaben.
    *
    * @param {number} anzahl Anzahl der Teilaufgaben.
    * @returns {string} Fertiger Prompt-Text.
    */
-  function basisPrompt(anzahl) {
+  function basisPrompt(anzahl, optionen) {
+    const opts = optionen || {};
+    // Buchungssatz-Regeln nur einsetzen, wenn die Aufgabe Buchungssätze verlangt.
+    const mitBuchungen = opts.buchungen !== false;
     const n = Math.max(1, Math.round(Number(anzahl) || 1));
     const zeilen = [
       "Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>",
@@ -202,9 +218,26 @@ REGELN FÜR DAS FEEDBACK
       zeilen.push(`Aufgabe ${i}: x/y Punkte – <...>`);
     }
     zeilen.push("Gesamt: x/G Punkte");
-    zeilen.push("Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten");
+    zeilen.push(
+      "Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten",
+    );
     zeilen.push("Lernschritt>");
-    return BASIS_PROMPT.replace("###AUSGABEFORMAT###", zeilen.join("\n"));
+    let text = BASIS_PROMPT.replace("###AUSGABEFORMAT###", zeilen.join("\n"));
+    text = text
+      .replace(
+        "###BUCHUNG_VORGEHEN###",
+        mitBuchungen
+          ? "2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte."
+          : "",
+      )
+      .replace("###SEITENZUORDNUNG###", mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "")
+      .replace("###BUCHUNG_SCHREIBWEISE###", mitBuchungen ? BUCHUNG_SCHREIBWEISE : "")
+      .replace("###BUCHUNG_REGELN###", mitBuchungen ? BUCHUNG_REGELN : "")
+      .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "");
+    return text
+      .replace(/[ \t]+$/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
   }
 
   /**

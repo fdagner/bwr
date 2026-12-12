@@ -1253,9 +1253,9 @@ function aktualisiereLoesung() {
  */
 async function exportiereMoodle() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
-  if (fallTyp !== "2") {
+  if (fallTyp !== "2" && fallTyp !== "3") {
     zeigeModal(
-      "Moodle-Export ist nur für den Fall-Typ „Nur Diagramm (Bestellmenge ablesen)“ verfügbar. Bitte diesen Fall-Typ wählen und neu generieren.",
+      "Der Lückentext-Export ist für die Varianten „Nur Diagramm“ und „Nur Tabelle“ verfügbar. Bitte eine dieser Varianten wählen und neu generieren.",
     );
     return;
   }
@@ -1269,29 +1269,50 @@ async function exportiereMoodle() {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
+  // Variante 2: Diagramm als Bild. Variante 3: Tabelle als HTML.
   let bildHtml = "";
-  try {
-    if (bestellChart && typeof bestellChart.dataURI === "function") {
-      const { imgURI } = await bestellChart.dataURI({ scale: 1 });
-      if (imgURI) {
-        bildHtml = `<img src="${imgURI}" alt="Diagramm Optimale Bestellmenge" style="max-width:100%;height:auto;display:block;margin:0 auto 8px;" />`;
+  let tabelleHtml = "";
+  if (fallTyp === "2") {
+    try {
+      if (bestellChart && typeof bestellChart.dataURI === "function") {
+        const { imgURI } = await bestellChart.dataURI({ scale: 1 });
+        if (imgURI) {
+          bildHtml = `<img src="${imgURI}" alt="Diagramm Optimale Bestellmenge" style="max-width:100%;height:auto;display:block;margin:0 auto 8px;" />`;
+        }
       }
+    } catch (e) {
+      console.warn("Diagramm konnte nicht für Export gerendert werden:", e);
     }
-  } catch (e) {
-    console.warn("Diagramm konnte nicht für Export gerendert werden:", e);
+  } else {
+    const quelle = document.querySelector("#Container table");
+    if (quelle) {
+      tabelleHtml = `<p><strong>Tabelle</strong></p>${quelle.outerHTML}`;
+    }
   }
 
-  const frageText = bildHtml
-    ? `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>${bildHtml}<br>{1:NUMERICAL:=${menge}#0}`
-    : `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>{1:NUMERICAL:=${menge}#0}`;
-
   const basis = Math.floor(Math.random() * 900000) + 100000;
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n  <question type="cloze">\n    <name><text>8.2-01#T${basis}-Ermitteln</text></name>\n    <questiontext format="html"><text><![CDATA[${frageText}]]></text></questiontext>\n    <generalfeedback format="html"><text></text></generalfeedback>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n  </question>\n</quiz>\n`;
+  let frageText;
+  let name;
+  let dateiTeil;
+  if (fallTyp === "2") {
+    frageText = bildHtml
+      ? `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>${bildHtml}<br>{1:NUMERICAL:=${menge}#0}`
+      : `Ermittle aus dem Diagramm die optimale Bestellmenge.<br>{1:NUMERICAL:=${menge}#0}`;
+    name = `8.2-01#T${basis}-Ermitteln`;
+    dateiTeil = "diagramm";
+  } else {
+    frageText =
+      `Ermittle aus der Tabelle die optimale Bestellmenge.<br>${tabelleHtml}<br>` +
+      `Optimale Bestellmenge: {1:NUMERICAL:=${menge}#0} Stück`;
+    name = `8.2-02#T${basis}-Ermitteln`;
+    dateiTeil = "tabelle";
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n  <question type="cloze">\n    <name><text>${name}</text></name>\n    <questiontext format="html"><text><![CDATA[${frageText}]]></text></questiontext>\n    <generalfeedback format="html"><text></text></generalfeedback>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n  </question>\n</quiz>\n`;
 
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
-  const dateiname = `quiz-bestellmenge-diagramm-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+  const dateiname = `quiz-bestellmenge-${dateiTeil}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -1446,10 +1467,25 @@ function exportiereMoodleKi() {
     return;
   }
   const container = document.getElementById("Container");
+  // Frage- und Lösungsteil sauber trennen: am Beginn des <h2 class="loesung">
+  // schneiden (nicht mitten im Tag).
   const html = container ? container.innerHTML : "";
-  const trenner = html.indexOf('class="loesung"');
-  const frageHtml = trenner > 0 ? html.slice(0, trenner) : html;
-  const graderHtml = trenner > 0 ? html.slice(trenner) : "";
+  let frageHtml = html;
+  let graderHtml = "";
+  const marke = html.indexOf('class="loesung"');
+  if (marke > 0) {
+    const schnitt = html.lastIndexOf("<h2", marke);
+    if (schnitt > 0) {
+      frageHtml = html.slice(0, schnitt);
+      graderHtml = html.slice(schnitt);
+    }
+  }
+  if (!graderHtml) {
+    zeigeModal(
+      "Lösung noch nicht bereit – bitte kurz warten oder die Aufgabe neu erzeugen.",
+    );
+    return;
+  }
   const punkte = fallTyp === "1" ? 8 : 3;
   const anzahl = fallTyp === "1" ? 3 : 2;
 

@@ -277,13 +277,21 @@
 
       <div id="Container" style="min-width: 700px" contenteditable="true"></div>
 
-      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Lückentext (cloze, XML)" data-moodle-title="Moodle-Lückentext (cloze)"></div>
-
-      <!-- KI-Feedback-Export: fest im HTML, damit der Button unabhaengig von
-           js/export-buttons.js (Cache/Version) immer vorhanden ist. -->
+      <!-- Export-Buttons: fest im HTML, damit sie unabhaengig von
+           js/export-buttons.js (Cache/Version) immer vorhanden sind. -->
       <div
-        style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; padding: 16px; background-color: var(--surface-dark); border-radius: 8px;"
+        style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; padding: 16px; background-color: var(--surface-dark); border-radius: 8px;"
       >
+        <button
+          type="button"
+          class="card-btn"
+          data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+          data-tooltip="Moodle-Lückentext (cloze)"
+          aria-label="Moodle-Lückentext (cloze)"
+          title="Moodle-Lückentext (cloze)"
+        >
+          Moodle-Lückentext (cloze, XML)
+        </button>
         <button
           type="button"
           class="card-btn"
@@ -301,7 +309,7 @@
     </main>
     <script src="js/export-buttons.js?v=4"></script>
     <script src="js/moodle-aitext.js?v=3"></script>
-    <script src="js/lb8-2-bestellmenge.js?v=32"></script>
+    <script src="js/lb8-2-bestellmenge.js?v=35"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
