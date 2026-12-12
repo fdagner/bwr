@@ -192,17 +192,37 @@
         ></div>
       </div>
 
-      <div class="export-buttons">
-        <button
-          type="button"
-          class="card-btn"
-          data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
-          data-tooltip="Moodle-Fragetyp (Zuordnung)"
-          aria-label="Moodle-Fragetyp (Zuordnung)"
-          title="Moodle-Fragetyp (Zuordnung)"
-        >
-          Moodle-Fragetyp (Zuordnung, XML)
-        </button>
+      <div class="ki-assistent-box" style="margin-top: 24px;">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetyp zum Import in die ByCS Lernplattform
+            </p>
+          </div>
+        </div>
+      
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – die Zuordnungsfrage lässt
+            sich direkt in der Aktivität „Test“ importieren. Einmal importieren, und die
+            Frage steht mit Lösung und Bepunktung bereit.
+          </span>
+        </div>
+      
+        <div class="ki-actions" style="margin: 14px 0 16px;">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung)"
+            aria-label="Moodle-Fragetyp (Zuordnung)"
+          >
+            Moodle-Fragetyp (Zuordnung)
+          </button>
+        </div>
       </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
@@ -287,7 +307,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb7-1-einkommensarten.js?v=1"></script>
+    <script src="js/lb7-1-einkommensarten.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
