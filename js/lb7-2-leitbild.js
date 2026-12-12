@@ -791,11 +791,11 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 // ============================================================================
 
 /**
- * Draws random industries and renders the requested number of worksheets.
+ * Draws a random industry and renders the mission statement worksheet.
  *
- * Reads the industry filter `#typFilter` and the count `#anzahlLeitbilder`,
- * stores the results in `letzteGenerierteAufgaben` and refreshes the AI prompt
- * preview when it is visible.
+ * Reads the industry filter `#typFilter`, stores the result in
+ * `letzteGenerierteAufgaben` and refreshes the AI prompt preview when it is
+ * visible.
  *
  * @returns {void}
  */
@@ -804,8 +804,8 @@ function zeigeZufaelligeLeitbilder() {
   if (!container) return;
 
   const typFilter = document.getElementById("typFilter")?.value || "alle";
-  const anzahl =
-    parseInt(document.getElementById("anzahlLeitbilder")?.value) || 1;
+  // Es wird immer genau ein Leitbild erstellt.
+  const anzahl = 1;
 
   let poolBranchen = branchen;
   if (typFilter !== "alle")
@@ -1038,6 +1038,29 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
 }
 
 /**
+ * Aufgabenstellung der Druckseite (mit Tabelle).
+ */
+const ML_AUFGABE_TABELLE =
+  "Leite daraus in Stichworten die <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.";
+
+/**
+ * Baut das Fallbeispiel mit einer eigenen Aufgabenstellung (ohne Tabellen-
+ * Aufforderung), z. B. für Zuordnung oder KI-Feedback.
+ *
+ * @param {Object} lb Leitbild aus `letzteGenerierteAufgaben`.
+ * @param {number} nr 1-basierte Nummer der Aufgabe.
+ * @param {number} gesamt Anzahl der Aufgaben (für die Überschrift).
+ * @param {string} anweisung Neuer Aufgabentext (HTML erlaubt).
+ * @returns {string} HTML des Fallbeispiels.
+ */
+function mlFallbeispielOhneTabelle(lb, nr, gesamt, anweisung) {
+  return mlFallbeispielHtml(lb, nr, gesamt).replace(
+    ML_AUFGABE_TABELLE,
+    () => anweisung,
+  );
+}
+
+/**
  * Builds the empty "derive the goals" table that the students fill in.
  *
  * @param {number} nr 1-based number of the task.
@@ -1182,3 +1205,211 @@ document.addEventListener("DOMContentLoaded", function () {
     zeigeZufaelligeLeitbilder();
   }, 500);
 });
+
+// ============================================================================
+// MOODLE-EXPORT: Fragetyp Zuordnung (matching)
+// Die Stichpunkte aus der Lösung sind vorgegeben und müssen den drei
+// Zielarten (ökonomisch / ökologisch / sozial) zugeordnet werden.
+// ============================================================================
+
+/**
+ * Baut die Zuordnungsfrage(n) als Moodle-XML.
+ *
+ * @param {Array<Object>} aufgaben Leitbilder aus `letzteGenerierteAufgaben`.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function mlBaueMatchingXml(aufgaben) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+
+  aufgaben.forEach((lb, i) => {
+    const nr = i + 1;
+    const gesamt = aufgaben.length;
+    const id = `${basis}${String(nr).padStart(3, "0")}`;
+    const titel = `${MOODLE_LEITBILD_PRAEFIX}${id}meinBwR-Zuordnen`;
+
+    // Der Aufgabentext wird für die Zuordnung umformuliert (keine Tabelle).
+    const fallbeispiel = mlFallbeispielOhneTabelle(
+      lb,
+      nr,
+      gesamt,
+      "Ordne anschließend die vorgegebenen Stichpunkte den drei Zielarten <strong>ökonomisch</strong>, <strong>ökologisch</strong> und <strong>sozial</strong> zu.",
+    );
+
+    // Stichpunkte (Lösung) mit ihrer Zielart
+    const paare = [];
+    (lb.loesung.okon || []).forEach((kw) =>
+      paare.push({ stichpunkt: kw, ziel: "Ökonomische Ziele" }),
+    );
+    (lb.loesung.oeko || []).forEach((kw) =>
+      paare.push({ stichpunkt: kw, ziel: "Ökologische Ziele" }),
+    );
+    (lb.loesung.soz || []).forEach((kw) =>
+      paare.push({ stichpunkt: kw, ziel: "Soziale Ziele" }),
+    );
+    if (paare.length === 0) return;
+
+    const frageText = fallbeispiel;
+
+    xml += `  <question type="matching">\n`;
+    xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${mlCdata(frageText)}</text>\n    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${paare.length}</defaultgrade>\n`;
+    xml += `    <penalty>0</penalty>\n`;
+    xml += `    <hidden>0</hidden>\n`;
+    xml += `    <idnumber></idnumber>\n`;
+    xml += `    <shuffleanswers>1</shuffleanswers>\n`;
+    xml += `    <correctfeedback format="html">\n      <text>Richtig zugeordnet.</text>\n    </correctfeedback>\n`;
+    xml += `    <partiallycorrectfeedback format="html">\n      <text>Teilweise richtig zugeordnet.</text>\n    </partiallycorrectfeedback>\n`;
+    xml += `    <incorrectfeedback format="html">\n      <text>Noch nicht richtig zugeordnet.</text>\n    </incorrectfeedback>\n`;
+
+    paare.forEach((p) => {
+      xml += `    <subquestion format="html">\n`;
+      xml += `      <text>${mlCdata(p.stichpunkt)}</text>\n`;
+      xml += `      <answer>\n        <text>${mlEsc(p.ziel)}</text>\n      </answer>\n`;
+      xml += `    </subquestion>\n`;
+    });
+
+    xml += `  </question>\n\n`;
+  });
+
+  return xml + "</quiz>\n";
+}
+
+/**
+ * Lädt die Zuordnungsfragen als Moodle-XML herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleZuordnung() {
+  if (
+    typeof letzteGenerierteAufgaben === "undefined" ||
+    !letzteGenerierteAufgaben.length
+  ) {
+    zeigeModal("Bitte zuerst Leitbilder erstellen.");
+    return;
+  }
+  const xml = mlBaueMatchingXml(letzteGenerierteAufgaben);
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-leitbild-zuordnung-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+window.exportiereMoodleZuordnung = exportiereMoodleZuordnung;
+
+// ============================================================================
+// KI-FEEDBACK (Aufgabe): Prompt + Bepunktungsschema zum Kopieren
+// ============================================================================
+
+/**
+ * Baut das Klartext-Bepunktungsschema für das KI-Feedback (3 Punkte).
+ *
+ * @returns {string} Bepunktungsschema; leer, wenn kein Leitbild vorliegt.
+ */
+function mlErstelleMarkscheme() {
+  const lb = (letzteGenerierteAufgaben || [])[0];
+  if (!lb) return "";
+
+  const aufgabentext = MoodleAiText.klartext(
+    mlFallbeispielOhneTabelle(
+      lb,
+      1,
+      1,
+      "Leite daraus in Stichworten die <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab.",
+    ),
+  );
+
+  const liste = (arr) => (arr || []).join(" / ");
+
+  let ms = "LEITBILD – UNTERNEHMENSZIELE HERAUSARBEITEN\n";
+  ms +=
+    "Die Schülerantwort soll die ökonomischen, ökologischen und sozialen Ziele des\n";
+  ms +=
+    "Unternehmens in Stichworten nennen. Die hier genannten Stichpunkte sind\n";
+  ms +=
+    "verbindlich; sie sind mit der Schülerantwort zu vergleichen, nicht neu zu\n";
+  ms += "formulieren.\n\n";
+
+  ms += "AUFGABENTEXT\n";
+  ms += aufgabentext + "\n\n";
+
+  ms += "MUSTERLÖSUNG (Stichpunkte)\n";
+  ms += "Ökonomische Ziele: " + liste(lb.loesung.okon) + "\n";
+  ms += "Ökologische Ziele: " + liste(lb.loesung.oeko) + "\n";
+  ms += "Soziale Ziele: " + liste(lb.loesung.soz) + "\n\n";
+
+  ms += `BEWERTUNG (${MOODLE_LEITBILD_PUNKTE} Punkte, 1 Punkt je Zielart)\n`;
+  ms +=
+    "- 1 P – mindestens ein ökonomisches Ziel richtig benannt und der Zielart\n";
+  ms += "  ökonomisch zugeordnet.\n";
+  ms +=
+    "- 1 P – mindestens ein ökologisches Ziel richtig benannt und der Zielart\n";
+  ms += "  ökologisch zugeordnet.\n";
+  ms +=
+    "- 1 P – mindestens ein soziales Ziel richtig benannt und der Zielart sozial\n";
+  ms += "  zugeordnet.\n";
+  ms +=
+    "- Gleichwertige Formulierungen zählen als richtig, wenn der Inhalt übereinstimmt\n";
+  ms += "  (z. B. „weniger Müll“ statt „Müllvermeidung“).\n";
+  ms +=
+    "- Ein Ziel in der falschen Zielart: Der Punkt für diese Zielart entfällt; im\n";
+  ms += "  Feedback die richtige Zielart nennen.\n";
+  ms +=
+    "- Weitere richtige Ziele (über die Musterlösung hinaus) geben keine Zusatzpunkte\n";
+  ms += "  und führen zu keinem Abzug; im Feedback kurz lobend nennen.\n\n";
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(MOODLE_LEITBILD_PUNKTE)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Eine leere Antwort oder die bloße Wiederholung der Aufgabenstellung ergibt\n";
+  ms += "  0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteGenerierteAufgaben || letzteGenerierteAufgaben.length === 0) {
+    zeigeModal("Bitte zuerst ein Leitbild erstellen.");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    MoodleAiText.basisPrompt(1, {
+      buchungen: false,
+      bereich:
+        "Unternehmensziele und Leitbilder (ökonomische, ökologische und soziale Ziele)",
+      fehlerRegel:
+        "- Bei Fehlern immer die richtige Lösung nennen und die richtige Zielart\n  (ökonomisch, ökologisch oder sozial) angeben.",
+    }),
+    mlErstelleMarkscheme(),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;

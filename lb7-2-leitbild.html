@@ -110,34 +110,11 @@
       <h2>Unternehmensziele analysieren und zuordnen</h2>
       <div class="box">
         <p>
-          Hier werden zufällige Unternehmens-Leitbilder erstellt. Es werden
+          Hier wird ein zufälliges Unternehmens-Leitbild erstellt. Es werden
           jeweils ökonomische, ökologische und soziale Ziele integriert.
         </p>
         <h3>Einstellungen</h3>
         <div class="flex-row">
-          <div>
-            <label for="anzahlLeitbilder">Anzahl der Leitbilder:</label>
-            <select
-              id="anzahlLeitbilder"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
-            >
-              <option value="1" selected>1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10">10</option>
-            </select>
-          </div>
           <div>
             <label for="typFilter">Branche:</label>
             <select
@@ -198,7 +175,59 @@
         style="min-width: 780px; flex: 1"
         contenteditable="true"
       ></div>
-      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Fragetyp (Freitext, XML)" data-moodle-title="Moodle-Fragetyp (Freitext)"></div>
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetypen zum Import in die ByCS Lernplattform
+            </p>
+          </div>
+        </div>
+      
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – als Freitext-Aufgabe mit
+            Bewertung durch eine Lehrkraft oder als Zuordnungsfrage für die Aktivität
+            „Test“. Bei der Zuordnung sind die Stichpunkte aus der Lösung vorgegeben und
+            müssen den drei Zielarten zugeordnet werden. Für eine automatische
+            Rückmeldung lässt sich der Bewertungs-Prompt mit Bepunktungsschema
+            kopieren.
+          </span>
+        </div>
+      
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Freitext)"
+            aria-label="Moodle-Fragetyp (Freitext)"
+          >
+            Fragetyp Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleZuordnung","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung)"
+            aria-label="Moodle-Fragetyp (Zuordnung)"
+          >
+            Fragetyp Zuordnung
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema kopieren"
+            aria-label="Prompt und Bepunktungsschema kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
+      </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
        KI-ASSISTENT PROMPT
@@ -283,7 +312,8 @@
     </main>
 
     <script src="js/export-buttons.js?v=5"></script>
-<script src="js/lb7-2-leitbild.js?v=4"></script>
+    <script src="js/moodle-aitext.js?v=5"></script>
+<script src="js/lb7-2-leitbild.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

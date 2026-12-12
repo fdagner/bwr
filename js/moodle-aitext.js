@@ -25,7 +25,7 @@
    */
   const BASIS_PROMPT = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
 die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
-Bereich Buchführung, Bewertung und Abschreibung.
+Bereich ###BEREICH###.
 
 GRUNDLAGE UND RANGFOLGE
 1. Die Aufgabenstellung steht im Fragetext.
@@ -123,9 +123,7 @@ REGELN FÜR DAS FEEDBACK
 - Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
 - Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
 - Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.
-- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
-  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
-  aber ins Soll.").
+###FEHLER_REGEL###
 - Immer alle Zeilen ausgeben, auch bei null Punkten; höchstens sechs Zeilen,
   pro Aufgabe höchstens zwei Sätze.
 `;
@@ -200,16 +198,36 @@ auf welche Seite es gehört.`;
 Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
 Punkte, bevor du antwortest.`;
 
+  /** Themenbereich, wenn eine Seite keinen eigenen angibt. */
+  const BEREICH_STANDARD = "Buchführung, Bewertung und Abschreibung";
+
+  /** Fehlerhinweis im Feedback – mit Kontoprüfung (Buchungssätze). */
+  const FEHLER_REGEL_BUCHUNG = String.raw`- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
+  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
+  aber ins Soll.").`;
+
+  /** Fehlerhinweis im Feedback – ohne Buchungssätze. */
+  const FEHLER_REGEL_ALLGEMEIN = String.raw`- Bei Fehlern immer die richtige Lösung nennen und knapp begründen.`;
+
   /**
    * Baut den Bewertungs-Prompt mit der Ausgabevorlage für `anzahl` Aufgaben.
    *
    * @param {number} anzahl Anzahl der Teilaufgaben.
+   * @param {Object} [optionen] Feineinstellungen für die Aufgabenseite.
+   * @param {boolean} [optionen.buchungen=true] `false` lässt alle
+   *   Buchungssatz-Regeln weg.
+   * @param {string} [optionen.bereich] Themenbereich für den Einleitungssatz.
+   * @param {string} [optionen.fehlerRegel] Eigene Zeile "Bei Fehlern …".
    * @returns {string} Fertiger Prompt-Text.
    */
   function basisPrompt(anzahl, optionen) {
     const opts = optionen || {};
     // Buchungssatz-Regeln nur einsetzen, wenn die Aufgabe Buchungssätze verlangt.
     const mitBuchungen = opts.buchungen !== false;
+    const bereich = String(opts.bereich || BEREICH_STANDARD).trim();
+    const fehlerRegel =
+      opts.fehlerRegel ||
+      (mitBuchungen ? FEHLER_REGEL_BUCHUNG : FEHLER_REGEL_ALLGEMEIN);
     const n = Math.max(1, Math.round(Number(anzahl) || 1));
     const zeilen = [
       "Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>",
@@ -233,7 +251,9 @@ Punkte, bevor du antwortest.`;
       .replace("###SEITENZUORDNUNG###", mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "")
       .replace("###BUCHUNG_SCHREIBWEISE###", mitBuchungen ? BUCHUNG_SCHREIBWEISE : "")
       .replace("###BUCHUNG_REGELN###", mitBuchungen ? BUCHUNG_REGELN : "")
-      .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "");
+      .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "")
+      .replace("###BEREICH###", () => bereich)
+      .replace("###FEHLER_REGEL###", () => fehlerRegel);
     return text
       .replace(/[ \t]+$/gm, "")
       .replace(/\n{3,}/g, "\n\n")
