@@ -732,15 +732,10 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   const aufgabenSection = document.createElement("div");
   aufgabenSection.className = "aufgaben-section";
   aufgabenSection.innerHTML = `
-  <h2>Aufgaben ${punkteTag(punkteGesamt)}</h2>
+  <h2>Aufgaben</h2>
   <p>Es liegt folgendes Diagramm für eine lineare Abschreibung vor:</p>
   <div id="afaImg-${chartId}"></div>
-  <ol>${aufgaben
-    .map(
-      (a) =>
-        `<li style="margin-bottom:6px;">${a.text} ${punkteTag(a.punkte || 0)}</li>`,
-    )
-    .join("")}</ol>
+  <ol>${aufgaben.map((a) => `<li>${a.text}</li>`).join("")}</ol>
 `;
 
   // Source-derived values; review when the underlying legal basis changes.
