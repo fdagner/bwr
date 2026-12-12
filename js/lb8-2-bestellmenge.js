@@ -5,6 +5,16 @@
  */
 let bestellChart = null;
 
+/**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function punkteTagBm(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
+
 (function () {
   "use strict";
 
@@ -299,7 +309,7 @@ let bestellChart = null;
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Diagramm)</h2>
 <p style="${S.p}">Es liegt folgende Grafik vor.</p>
-<p style="${S.p}"><strong>Arbeitsauftrag:</strong> Ermittle aus dem Diagramm die optimale Bestellmenge.</p>
+<p style="${S.p}"><strong>Arbeitsauftrag:</strong> Ermittle aus dem Diagramm die optimale Bestellmenge. Begründe dein Vorgehen.</p>
 </div>`;
     }
 
@@ -308,7 +318,7 @@ let bestellChart = null;
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Tabelle)</h2>
 <p style="${S.p}">Es liegt folgende Tabelle vor.</p>
-<p style="${S.p}"><strong>Arbeitsauftrag:</strong> Ermittle aus der Tabelle die optimale Bestellmenge und die optimale Bestellhäufigkeit.</p>
+<p style="${S.p}"><strong>Arbeitsauftrag:</strong> Ermittle aus der Tabelle die optimale Bestellmenge und die optimale Bestellhäufigkeit. Begründe dein Vorgehen.</p>
 </div>`;
     }
 
@@ -1183,27 +1193,27 @@ function aktualisiereLoesung() {
     // Source-derived values; review when the underlying legal basis changes.
     // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung</h2>
-<p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong></p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
+<p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong> ${punkteTagBm(1)}</p>
 <p style="${p}">Aus dem Diagramm ergibt sich eine optimale Bestellmenge von <strong>${formatNumberWithSpace(menge)} Stück</strong>. An dieser Stelle schneiden sich die Kurven für Bestellkosten und Lagerkosten – beide Kostenarten sind hier gleich hoch. An der Kostenachse ist ablesbar, dass die Gesamtkosten an dieser Bestellmenge ihren niedrigsten Wert haben; bei jeder größeren oder kleineren Bestellmenge steigen die Gesamtkosten.</p>
-<p style="${p}"><strong>Begründung</strong></p>
+<p style="${p}"><strong>Begründung</strong> ${punkteTagBm(2)}</p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Gleichzeitig steigen die Lagerkosten, weil der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten fallen zunächst, erreichen ihr Minimum am Schnittpunkt beider Kurven und steigen danach wieder an. Die optimale Bestellmenge liegt genau an diesem Schnittpunkt.</p>`;
   } else if (fallTyp === "3") {
     // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung</h2>
-<p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong></p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
+<p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong> ${punkteTagBm(1)}</p>
 <p style="${p}">Aus der Tabelle ergibt sich eine optimale Bestellmenge von <strong>${formatNumberWithSpace(menge)} Stück</strong> bei <strong>${haeuf} Bestellungen</strong> im Jahr (Jahresbedarf ${formatNumberWithSpace(bedarfL)} Stück), weil die Gesamtkosten hier mit <strong>${formatCurrency(gesamt)}</strong> am niedrigsten sind. Bestellkosten (${formatCurrency(bestellGes)}) und Lagerkosten (${formatCurrency(lagerGes)}) sind an dieser Stelle (ungefähr) gleich hoch.</p>
-<p style="${p}"><strong>Begründung</strong></p>
+<p style="${p}"><strong>Begründung</strong> ${punkteTagBm(2)}</p>
 <p style="${p}">Bei kleinen Bestellmengen übersteigen die hohen Bestellkosten die Einsparungen bei den Lagerkosten, bei großen Bestellmengen kehren sich die Größenverhältnisse um. Die Gesamtkosten sind genau dort am niedrigsten, wo beide Kostenarten (ungefähr) gleich hoch sind – also bei der optimalen Bestellmenge.</p>`;
   } else {
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung</h2>
-<p style="${p}"><strong>1. Zielkonflikt</strong></p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(8)}</h2>
+<p style="${p}"><strong>1. Zielkonflikt</strong> ${punkteTagBm(3)}</p>
 <p style="${p}">Bestellt das Unternehmen selten, aber in großen Mengen, sinken die Bestellkosten, weil nur wenige Bestellungen anfallen. Gleichzeitig steigt der durchschnittliche Lagerbestand und damit steigen die Lagerkosten. Bestellt es dagegen oft kleine Mengen, sind die Lagerkosten niedrig, aber die Bestellkosten hoch. Beide Kostenarten verhalten sich gegenläufig. Ziel ist es, die Bestellmenge zu finden, bei der die Gesamtkosten am niedrigsten sind.</p>
-<p style="${p}"><strong>2. Zusammenhang laut Diagramm</strong></p>
+<p style="${p}"><strong>2. Zusammenhang laut Diagramm</strong> ${punkteTagBm(3)}</p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Die Lagerhaltungskosten steigen dagegen gleichmäßig an, da der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten sind die Summe beider Kurven. Sie fallen zunächst, erreichen ein Minimum und steigen dann wieder an. Das Minimum der Gesamtkosten liegt genau im Schnittpunkt der Kurven für Bestellkosten und Lagerhaltungskosten.</p>
-<p style="${p}"><strong>3. Optimale Bestellmenge</strong></p>
+<p style="${p}"><strong>3. Optimale Bestellmenge</strong> ${punkteTagBm(2)}</p>
 <p style="${p}">Die optimale Bestellmenge beträgt <strong>${formatNumberWithSpace(menge)} Stück</strong> bei <strong>${haeuf} Bestellungen</strong> im Jahr. In der Tabelle sind hier die Gesamtkosten mit <strong>${formatCurrency(gesamt)}</strong> am niedrigsten. Bestellkosten (${formatCurrency(bestellGes)}) und Lagerkosten (${formatCurrency(lagerGes)}) sind (ungefähr) gleich hoch. In der Grafik liegt das Minimum der Gesamtkosten beim Schnittpunkt der Kurven für Bestell- und Lagerhaltungskosten.</p>`;
   }
   container.appendChild(div);
@@ -1293,6 +1303,167 @@ async function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 window.exportiereMoodle = exportiereMoodle;
+
+/**
+ * Bepunktungsschema für den Moodle-Fragetyp `aitext` (KI-Feedback).
+ *
+ * @param {string} fallTyp Variante der Aufgabe ("1", "2", "3").
+ * @returns {string} Klartext-Bepunktungsschema.
+ */
+function erstelleMarkschemeBestellmenge(fallTyp) {
+  const menge = parseInt(
+    document.getElementById("optimaleBestellmenge")?.value,
+    10,
+  );
+  const haeuf = parseInt(
+    document.getElementById("optimaleBestellhaeufigkeit")?.value,
+    10,
+  );
+  const bk = parseInt(document.getElementById("bestellkosten")?.value, 10);
+  const bedarfL = menge * haeuf;
+  const lager = roundToTwoDecimals((2 * bedarfL * bk) / (menge * menge));
+  const durchschnitt = roundToTwoDecimals(bedarfL / (2 * haeuf));
+  const bestellGes = roundToTwoDecimals(bk * haeuf);
+  const lagerGes = roundToTwoDecimals(durchschnitt * lager);
+  const gesamt = roundToTwoDecimals(bestellGes + lagerGes);
+
+  let ms = "OPTIMALE BESTELLMENGE\n";
+  ms += `Optimale Bestellmenge: ${formatNumberWithSpace(menge)} Stück\n`;
+  ms += `Optimale Bestellhäufigkeit: ${haeuf} Bestellungen pro Jahr\n`;
+  ms += `Jahresbedarf: ${formatNumberWithSpace(bedarfL)} Stück\n`;
+  ms += `Bestellkosten pro Bestellung: ${formatCurrency(bk)}\n`;
+  ms += `Bestellkosten pro Jahr: ${formatCurrency(bestellGes)}\n`;
+  ms += `Lagerkosten pro Jahr: ${formatCurrency(lagerGes)}\n`;
+  ms += `Gesamtkosten pro Jahr (Minimum): ${formatCurrency(gesamt)}\n`;
+  ms +=
+    "An der optimalen Bestellmenge sind Bestellkosten und Lagerkosten (ungefähr) gleich hoch.\n\n";
+  ms +=
+    "Die hier genannten Werte sind verbindlich. Sie sind mit den Angaben der\n";
+  ms += "Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+
+  if (fallTyp === "2") {
+    ms += "TEILAUFGABE 1 (1 Punkt)\n";
+    ms +=
+      "Aufgabenstellung: Ermittle aus dem Diagramm die optimale Bestellmenge.\n";
+    ms += `Musterlösung: ${formatNumberWithSpace(menge)} Stück\n\n`;
+    ms += "TEILAUFGABE 2 (2 Punkte)\n";
+    ms += "Aufgabenstellung: Begründe dein Vorgehen.\n";
+    ms +=
+      "Musterlösung: Im Schnittpunkt liegen Bestellkosten und Lagerkosten gleich hoch;\n";
+    ms +=
+      "dort haben die Gesamtkosten (Summe beider Kurven) ihr Minimum. Mit steigender\n";
+    ms +=
+      "Bestellmenge sinken die Bestellkosten und steigen die Lagerkosten.\n";
+    ms +=
+      "Bewertung: 1 P – Schnittpunkt bzw. Minimum der Gesamtkosten genannt,\n";
+    ms += "1 P – gegenläufiger Verlauf von Bestell- und Lagerkosten erklärt.\n\n";
+  } else if (fallTyp === "3") {
+    ms += "TEILAUFGABE 1 (1 Punkt)\n";
+    ms +=
+      "Aufgabenstellung: Ermittle aus der Tabelle die optimale Bestellmenge und die optimale Bestellhäufigkeit.\n";
+    ms += `Musterlösung: ${formatNumberWithSpace(menge)} Stück bei ${haeuf} Bestellungen pro Jahr\n\n`;
+    ms += "TEILAUFGABE 2 (2 Punkte)\n";
+    ms += "Aufgabenstellung: Begründe dein Vorgehen.\n";
+    ms +=
+      `Musterlösung: Bei ${formatNumberWithSpace(menge)} Stück sind die Gesamtkosten mit\n`;
+    ms +=
+      `${formatCurrency(gesamt)} am niedrigsten; Bestellkosten (${formatCurrency(bestellGes)}) und\n`;
+    ms += `Lagerkosten (${formatCurrency(lagerGes)}) sind dort ungefähr gleich hoch.\n`;
+    ms +=
+      "Bewertung: 1 P – Minimum der Gesamtkosten in der Tabelle benannt,\n";
+    ms += "1 P – Begründung über den Vergleich von Bestell- und Lagerkosten.\n\n";
+  } else {
+    ms += "TEILAUFGABE 1 (3 Punkte)\n";
+    ms +=
+      "Aufgabenstellung: Beschreibe den Zielkonflikt, der bei der Festlegung der Bestellmenge besteht.\n";
+    ms +=
+      "Musterlösung: Große Bestellmengen senken die Bestellkosten, erhöhen aber die\n";
+    ms +=
+      "Lagerkosten (höherer durchschnittlicher Lagerbestand). Kleine Bestellmengen\n";
+    ms +=
+      "senken die Lagerkosten, erhöhen aber die Bestellkosten. Beide Kostenarten\n";
+    ms +=
+      "verhalten sich gegenläufig; gesucht ist die Menge mit den niedrigsten\n";
+    ms += "Gesamtkosten.\n";
+    ms +=
+      "Bewertung: 3 P für beide gegenläufigen Wirkungen mit Bezug zur Bestellmenge\n";
+    ms += "und zum Ziel der Kostenminimierung.\n\n";
+
+    ms += "TEILAUFGABE 2 (3 Punkte)\n";
+    ms +=
+      "Aufgabenstellung: Erläutere mit Hilfe der grafischen Darstellung den Zusammenhang zwischen Bestellkosten und Lagerhaltungskosten.\n";
+    ms +=
+      "Musterlösung: Die Bestellkostenkurve fällt mit steigender Bestellmenge (weniger\n";
+    ms +=
+      "Bestellungen), die Lagerkostenkurve steigt gleichmäßig (durchschnittlicher\n";
+    ms +=
+      "Lagerbestand = Bestellmenge : 2). Die Gesamtkosten als Summe beider Kurven\n";
+    ms +=
+      "fallen zunächst, erreichen im Schnittpunkt der beiden Kurven ihr Minimum und\n";
+    ms += "steigen danach wieder an.\n";
+    ms +=
+      "Bewertung: 1 P – fallender Verlauf der Bestellkosten, 1 P – steigender Verlauf\n";
+    ms += "der Lagerkosten, 1 P – Minimum der Gesamtkosten im Schnittpunkt.\n\n";
+
+    ms += "TEILAUFGABE 3 (2 Punkte)\n";
+    ms +=
+      "Aufgabenstellung: Ermittle und begründe mit Hilfe der Tabelle und der Grafik die Höhe der optimalen Bestellmenge.\n";
+    ms +=
+      `Musterlösung: ${formatNumberWithSpace(menge)} Stück bei ${haeuf} Bestellungen pro Jahr;\n`;
+    ms +=
+      `Gesamtkosten dort ${formatCurrency(gesamt)}, Bestellkosten ${formatCurrency(bestellGes)} und\n`;
+    ms +=
+      `Lagerkosten ${formatCurrency(lagerGes)} (ungefähr gleich hoch); in der Grafik Minimum\n`;
+    ms += "der Gesamtkosten im Schnittpunkt.\n";
+    ms += "Bewertung: 1 P – Menge richtig ermittelt, 1 P – Begründung.\n\n";
+  }
+
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Teilaufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Andere zulässige Formulierungen und Einheiten sind kein Fehler.\n";
+  ms += "- Teilaufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Exportiert die aktuelle Aufgabe als Moodle-Fragetyp `aitext`
+ * (KI-Feedback) – für alle drei Varianten.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
+  const menge = parseInt(
+    document.getElementById("optimaleBestellmenge")?.value,
+    10,
+  );
+  if (!(menge > 0)) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen („Neue Aufgabe“).");
+    return;
+  }
+  const container = document.getElementById("Container");
+  const html = container ? container.innerHTML : "";
+  const trenner = html.indexOf('class="loesung"');
+  const frageHtml = trenner > 0 ? html.slice(0, trenner) : html;
+  const graderHtml = trenner > 0 ? html.slice(trenner) : "";
+  const punkte = fallTyp === "1" ? 8 : 3;
+  const anzahl = fallTyp === "1" ? 3 : 2;
+
+  const xml = MoodleAiText.erstelleXml({
+    titel: "Optimale Bestellmenge",
+    frageHtml: frageHtml,
+    graderHtml: graderHtml,
+    aiprompt: MoodleAiText.basisPrompt(anzahl),
+    markscheme: erstelleMarkschemeBestellmenge(fallTyp),
+    punkte: punkte,
+    dateiPraefix: "bestellmenge",
+  });
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("bestellmenge"));
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
 
 document.addEventListener("DOMContentLoaded", function () {
   // Source-derived values; review when the underlying legal basis changes.

@@ -152,6 +152,21 @@ function exportMoodle() {
   }
 }
 
+/**
+ * Triggers the page-specific Moodle AI-feedback export (calls
+ * `window.exportiereMoodleKi()`). Seiten mit beiden Fragetypen (z. B.
+ * Lückentext *und* KI-Feedback) stellen damit zwei Buttons bereit.
+ *
+ * @returns {void}
+ */
+function exportMoodleAi() {
+  if (typeof window.exportiereMoodleKi === "function") {
+    window.exportiereMoodleKi();
+  } else {
+    zeigeModal("Moodle-Export (KI-Feedback) für diese Seite nicht verfügbar.");
+  }
+}
+
 // ---- Rendering logic ----
 
 const EXPORT_LABELS = {
@@ -178,6 +193,11 @@ const EXPORT_LABELS = {
     label: "Moodle-Fragetyp (XML)",
     title: "Moodle-Fragetyp",
     fn: "exportMoodle",
+  },
+  moodleai: {
+    label: "Moodle-Fragetyp (KI-Feedback, XML)",
+    title: "Moodle-Fragetyp (KI-Feedback)",
+    fn: "exportMoodleAi",
   },
 };
 
@@ -227,6 +247,7 @@ window.exportSVG = exportSVG;
 window.exportOffice = exportOffice;
 window.exportPrint = exportPrint;
 window.exportMoodle = exportMoodle;
+window.exportMoodleAi = exportMoodleAi;
 
 // Dynamic Moodle button label (for pages with a changing question type,
 // e.g. lb8-3-preisdifferenzierung). The page sets it via
