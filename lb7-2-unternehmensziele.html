@@ -147,7 +147,7 @@
             id="unternehmenszieleContainer"
             style="margin: 0 auto; padding: 10px"
           >
-            <h2>Falbeispiele Unternehmensziele</h2>
+            <h2>Fallbeispiele Unternehmensziele</h2>
             <p>
               <b
                 >Ordne die folgenden Unternehmensziele den drei Kategorien zu:
@@ -238,9 +238,40 @@
         </div>
       </div>
 
-      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Fragetyp (Zuordnung, XML)" data-moodle-title="Moodle-Fragetyp (Zuordnung)"></div>
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetyp zum Import in die ByCS Lernplattform
+            </p>
+          </div>
+        </div>
+      
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – die Zuordnungsfrage lässt
+            sich direkt in der Aktivität „Test“ importieren. Einmal importieren, und die
+            Frage steht mit Lösung und Bepunktung bereit.
+          </span>
+        </div>
+      
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung)"
+            aria-label="Moodle-Fragetyp (Zuordnung)"
+          >
+            Fragetyp Zuordnung
+          </button>
+        </div>
+      </div>
     </main>
-    <script src="js/lb7-2-unternehmensziele.js?v=2"></script>
+    <script src="js/lb7-2-unternehmensziele.js?v=3"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
