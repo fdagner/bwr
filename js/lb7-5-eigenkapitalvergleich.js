@@ -120,11 +120,11 @@ const unternehmensVarianten = [
 // Source-derived values; review when the underlying legal basis changes.
 const einleitungen = [
   (u) =>
-    `<h3>Im Buchführungsprogramm von ${u} fehlen in der folgenden Übersicht einige Werte. Berechne die fehlenden Werte.</h3>`,
+    `<p>Im Buchführungsprogramm von ${u} fehlen in der folgenden Übersicht einige Werte. Berechne die fehlenden Werte.</p>`,
   (u) =>
-    `<h3>Bei der Erstellung der Jahreszahlen von ${u} sind einige Werte verloren gegangen. Berechne die fehlenden Werte.</h3>`,
+    `<p>Bei der Erstellung der Jahreszahlen von ${u} sind einige Werte verloren gegangen. Berechne die fehlenden Werte.</p>`,
   (u) =>
-    `<h3>Bei ${u} zeigt das Programm einige Werte nicht an. Berechne die fehlenden Werte.</h3>`,
+    `<p>Bei ${u} zeigt das Programm einige Werte nicht an. Berechne die fehlenden Werte.</p>`,
 ];
 
 // ============================================================================
@@ -452,7 +452,7 @@ function zeigeZufaelligeEkAufgaben() {
       a.jahre,
       (j, k) =>
         j.fehlt === k
-          ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span> ${ekPunkteTag(1)}`
+          ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
           : eur(j[k]),
       aktiveSpalten,
     );
@@ -775,7 +775,7 @@ function ekBaueKiGraderHtml(aufgabe) {
     aufgabe.jahre,
     (j, k) =>
       j.fehlt === k
-        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span> ${ekPunkteTag(1)}`
+        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
         : eur(j[k]),
     letzteAktiveSpalten,
   );
@@ -804,7 +804,8 @@ function ekErstelleKiMarkscheme(aufgabe) {
   ms += "1 Punkt.\n\n";
   ms += "ZUSAMMENHÄNGE\n";
   ms += "- Erfolg = Erträge − Aufwendungen\n";
-  ms += "- Erfolg = EK am 31.12. − EK am 01.01. (keine Einlagen und Entnahmen)\n";
+  ms +=
+    "- Erfolg = EK am 31.12. − EK am 01.01. (keine Einlagen und Entnahmen)\n";
   ms += "- Gewinn erhöht das Eigenkapital, Verlust mindert es.\n\n";
 
   aufgabe.jahre.forEach((j) => {
@@ -824,8 +825,10 @@ function ekErstelleKiMarkscheme(aufgabe) {
     "- Der Zahlenwert entscheidet: mit oder ohne Eurozeichen, mit oder ohne\n";
   ms +=
     "  Tausenderpunkt, mit Punkt oder Komma als Dezimalzeichen sind alle richtig.\n";
-  ms += "- Ein negatives Ergebnis (Verlust) darf mit oder ohne Minuszeichen stehen.\n";
-  ms += "- Wert des richtigen Jahres genannt, aber falsch berechnet: 0 Punkte.\n";
+  ms +=
+    "- Ein negatives Ergebnis (Verlust) darf mit oder ohne Minuszeichen stehen.\n";
+  ms +=
+    "- Wert des richtigen Jahres genannt, aber falsch berechnet: 0 Punkte.\n";
   ms += "- Fehlender Wert nicht genannt: 0 Punkte.\n";
   return ms;
 }
@@ -863,7 +866,10 @@ function exportiereMoodleKi() {
     return;
   }
   const xml = ekBaueKiXml(letzteEkAufgaben[0]);
-  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("eigenkapitalvergleich-ki"));
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("eigenkapitalvergleich-ki"),
+  );
 }
 
 /**
