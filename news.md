@@ -1,3 +1,7 @@
+## 2026-12-13 | Dezember 2026
+
+- [update] **Neuer Aufgabentyp: Kontenklassen zuordnen** - Die Aufgabe [Kontenplan](lb8-1-kontenplan.html) bietet im Dropdown „Aufgabentyp“ jetzt zusätzlich die Zuordnung der Kontenklassen (0–8) zu vorgegebenen Konten. Aus „Anzahl Zeilen“ wird „Anzahl Konten“; Moodle-Export und KI-Prompt passen sich dem gewählten Aufgabentyp an.
+
 ## 2026-12-12 | Dezember 2026
 
 - [neu] **Lösung im Editor ausblenden** - Neuer Toolbar-Button blendet Lösungsteile aus. So können Aufgaben direkt ohne Lösung exportiert oder gedruckt werden.

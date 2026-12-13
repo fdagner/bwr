@@ -9,10 +9,10 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kontenplan – Lückentext | meinbwr.de BwR</title>
+    <title>Kontenplan – Lückentext &amp; Kontenklassen | meinbwr.de BwR</title>
     <meta
       name="description"
-      content="Kostenloses BwR-Tool: Kontenplan-Übung. 5 Konten mit Lücken (Kontennummer, Abkürzung, Bezeichnung) ergänzen. Schwierigkeitsgrad wählbar."
+      content="Kostenloses BwR-Tool: Kontenplan-Übung. Konten mit Lücken (Kontennummer, Abkürzung, Bezeichnung) ergänzen oder Konten den Kontenklassen zuordnen. Anzahl Konten wählbar."
     />
     <meta name="robots" content="index, follow" />
 
@@ -41,43 +41,48 @@
           data-prevent="true"
         >
           <p>
-            Zufällige Kontenplan-Übung: Konten mit Lücken (Kontennummer,
-            Abkürzung, Bezeichnung).
+            Zufällige Kontenplan-Übung: Lückentext (Kontennummer, Abkürzung,
+            Bezeichnung) oder Zuordnung der Kontenklassen.
           </p>
 
           <section class="form-section">
             <div class="grid3">
               <fieldset class="vorlage-green">
-                <legend>Schwierigkeitsgrad</legend>
+                <legend>Aufgabe wählen</legend>
                 <div class="form-field">
-                  <label for="schwierigkeit">Lücken pro Zeile</label>
-                  <select id="schwierigkeit">
-                    <option value="1">Schwierigkeitsgrad 1</option>
-                    <option value="2" selected>Schwierigkeitsgrad 2</option>
+                  <label for="aufgabenTyp">Aufgabentyp</label>
+                  <select id="aufgabenTyp">
+                    <option value="1">Lückentext – 1 Wert pro Zeile</option>
+                    <option value="2" selected>
+                      Lückentext – 2 Werte pro Zeile
+                    </option>
+                    <option value="klasse">
+                      Zuordnung der Kontenklassen
+                    </option>
                   </select>
                 </div>
               </fieldset>
               <fieldset class="vorlage-red">
-                <legend>Anzahl Zeilen</legend>
+                <legend>Anzahl Konten</legend>
                 <div class="form-field">
-                  <label for="zeilenAnzahl">Zeilen</label>
+                  <label for="zeilenAnzahl">Konten</label>
                   <select id="zeilenAnzahl">
-                    <option value="5" selected>5 Zeilen</option>
-                    <option value="6">6 Zeilen</option>
-                    <option value="7">7 Zeilen</option>
-                    <option value="8">8 Zeilen</option>
-                    <option value="9">9 Zeilen</option>
-                    <option value="10">10 Zeilen</option>
-                    <option value="11">11 Zeilen</option>
-                    <option value="12">12 Zeilen</option>
-                    <option value="13">13 Zeilen</option>
-                    <option value="14">14 Zeilen</option>
-                    <option value="15">15 Zeilen</option>
-                    <option value="16">16 Zeilen</option>
-                    <option value="17">17 Zeilen</option>
-                    <option value="18">18 Zeilen</option>
-                    <option value="19">19 Zeilen</option>
-                    <option value="20">20 Zeilen</option>
+                    <option value="5" selected>5 Konten</option>
+                    <option value="6">6 Konten</option>
+                    <option value="7">7 Konten</option>
+                    <option value="8">8 Konten</option>
+                    <option value="9">9 Konten</option>
+                    <option value="10">10 Konten</option>
+                    <option value="11">11 Konten</option>
+                    <option value="12">12 Konten</option>
+                    <option value="13">13 Konten</option>
+                    <option value="14">14 Konten</option>
+                    <option value="15">15 Konten</option>
+                    <option value="16">16 Konten</option>
+                    <option value="17">17 Konten</option>
+                    <option value="18">18 Konten</option>
+                    <option value="19">19 Konten</option>
+                    <option value="20">20 Konten</option>
                   </select>
                 </div>
               </fieldset>
@@ -125,15 +130,18 @@
           <div class="ki-hinweis">
             <span class="hinweis-icon">🎯</span>
             <span>
-              <strong>Export in die ByCS Lernplattform</strong> – der Lückentext-Fragetyp
-              lässt sich direkt in der Aktivität „Test“ importieren.
-              Einmal importieren, und die Frage steht mit Lösung und Bepunktung bereit.
+              <strong>Export in die ByCS Lernplattform</strong> – der Export
+              passt sich dem gewählten Aufgabentyp an: Lückentext oder
+              Zuordnung der Kontenklassen. Der Fragetyp lässt sich direkt in der
+              Aktivität „Test“ importieren. Einmal importieren, und die Frage
+              steht mit Lösung und Bepunktung bereit.
             </span>
           </div>
         
           <div class="ki-actions">
             <button
               type="button"
+              id="moodleExportBtn"
               class="ki-prompt-btn ki-prompt-btn--primary"
               data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
               title="Moodle-Fragetyp (Lückentext)"
@@ -162,8 +170,9 @@
               <span>
                 Kopieren Sie den Prompt und fügen Sie ihn als
                 <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
-                fragt die Kontenplan-Übung zeilenweise ab – ohne Lösungen
-                vorwegzunehmen.
+                fragt die Kontenplan-Übung zeilenweise ab – je nach Aufgabentyp
+                werden Lücken ergänzt oder Kontenklassen zugeordnet – ohne
+                Lösungen vorwegzunehmen.
               </span>
             </div>
             <div class="ki-actions" style="margin-top: 14px">
@@ -214,7 +223,7 @@
       </div>
     </main>
 
-    <script src="js/lb8-1-kontenplan.js?v=5"></script>
+    <script src="js/lb8-1-kontenplan.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

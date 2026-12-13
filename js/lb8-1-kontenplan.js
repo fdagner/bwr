@@ -47,8 +47,46 @@ function getKonto(nr) {
 
 const KONTEN = KONTENPLAN_AUSWAHL_NR.map((nr) => getKonto(nr)).filter(Boolean);
 
+/**
+ * Bezeichnungen der Kontenklassen (erste Ziffer der Kontonummer).
+ */
+const KONTENKLASSEN_BEZEICHNUNG = {
+  0: "Sachanlagen",
+  1: "Finanzanlagen",
+  2: "Umlaufvermögen",
+  3: "Eigenkapital und Rückstellungen",
+  4: "Verbindlichkeiten",
+  5: "Ertragskonten",
+  6: "Aufwandskonten",
+  7: "Aufwandskonten",
+  8: "Ergebnisrechnung",
+};
+
+// "luecken" = Lückentext, "klasse" = Zuordnung der Kontenklassen
+let letzteAufgabenTyp = "luecken";
+let letzteLueckenProZeile = 2;
 let letzteZeilen = [];
-let letzteSchwierigkeit = 2;
+
+/**
+ * Liefert die Kontenklasse (erste Ziffer der Kontonummer) als String.
+ *
+ * @param {any} konto
+ * @returns {string}
+ */
+function kontoKlasse(konto) {
+  if (!konto) return "";
+  return String(konto.klasse ?? String(konto.nr).charAt(0));
+}
+
+/**
+ * Liefert die Bezeichnung der Kontenklasse, z. B. "Sachanlagen".
+ *
+ * @param {any} konto
+ * @returns {string}
+ */
+function kontoKlasseName(konto) {
+  return KONTENKLASSEN_BEZEICHNUNG[kontoKlasse(konto)] || "";
+}
 
 /**
  * Implements shuffle.
@@ -77,28 +115,68 @@ function pickRandom(arr, n) {
 }
 
 /**
+ * Wählt Konten für die Kontenklassen-Zuordnung: zuerst möglichst viele
+ * verschiedene Kontenklassen, danach zufällige weitere Konten.
+ *
+ * @param {number} anzahl
+ * @returns {Array}
+ */
+function waehleKontenFuerKlassen(anzahl) {
+  const proKlasse = new Map();
+  KONTEN.forEach((konto) => {
+    const klasse = kontoKlasse(konto);
+    if (!proKlasse.has(klasse)) proKlasse.set(klasse, []);
+    proKlasse.get(klasse).push(konto);
+  });
+
+  const jeKlasse = pickRandom(
+    [...proKlasse.values()].map((liste) => pickRandom(liste, 1)[0]),
+    proKlasse.size,
+  );
+  const gewaehlt = jeKlasse.slice(0, anzahl);
+
+  if (gewaehlt.length < anzahl) {
+    const rest = shuffle(KONTEN.filter((k) => !gewaehlt.includes(k)));
+    gewaehlt.push(...rest.slice(0, anzahl - gewaehlt.length));
+  }
+
+  return shuffle(gewaehlt);
+}
+
+/**
  * Implements generiereAufgabe.
  *
  * @returns {unknown}
  */
 function generiereAufgabe() {
-  const sel = document.getElementById("schwierigkeit");
-  const schw = sel ? parseInt(sel.value, 10) : 2;
-  letzteSchwierigkeit = schw === 1 ? 1 : 2;
+  const sel = document.getElementById("aufgabenTyp");
+  const typ = sel ? sel.value : "2";
+
+  if (typ === "klasse") {
+    letzteAufgabenTyp = "klasse";
+    letzteLueckenProZeile = 0;
+  } else {
+    letzteAufgabenTyp = "luecken";
+    letzteLueckenProZeile = typ === "1" ? 1 : 2;
+  }
 
   const zSel = document.getElementById("zeilenAnzahl");
   const anzahl = zSel ? parseInt(zSel.value, 10) : 5;
   const n = Math.min(Math.max(anzahl || 5, 5), 20, KONTEN.length);
 
-  const gewaehlt = pickRandom(KONTEN, n);
-
-  letzteZeilen = gewaehlt.map((konto) => {
-    const spalten = shuffle([0, 1, 2]).slice(0, letzteSchwierigkeit);
-    return { konto, gaps: spalten };
-  });
+  if (letzteAufgabenTyp === "klasse") {
+    letzteZeilen = waehleKontenFuerKlassen(n).map((konto) => ({ konto }));
+  } else {
+    const gewaehlt = pickRandom(KONTEN, n);
+    letzteZeilen = gewaehlt.map((konto) => {
+      const spalten = shuffle([0, 1, 2]).slice(0, letzteLueckenProZeile);
+      return { konto, gaps: spalten };
+    });
+  }
 
   renderAufgabe();
   setzeAufgabeKiText(baueAufgabeKiText());
+  aktualisiereMoodleButton();
 }
 
 /**
@@ -109,7 +187,28 @@ function generiereAufgabe() {
  * @returns {unknown}
  */
 function istLuecke(zeile, col) {
-  return zeile.gaps.includes(col);
+  return Array.isArray(zeile.gaps) && zeile.gaps.includes(col);
+}
+
+/**
+ * Baut den Aufgabentext für den KI-Assistenten (Kontenklassen-Zuordnung).
+ *
+ * @returns {string}
+ */
+function baueKlassenKiText() {
+  let t = `Kontenplan – Kontenklassen zuordnen (${letzteZeilen.length} Konten).\n`;
+  t += "Ordne jedem Konto die richtige Kontenklasse zu.\n\n";
+  t += "Tabelle:\n";
+  t += "Konto | Kontenklasse\n";
+  letzteZeilen.forEach((z) => {
+    t += `${z.konto.name} (${z.konto.abk}) | ___\n`;
+  });
+  t += "\nLösung (vollständige Tabelle):\n";
+  t += "Konto | Kontenklasse | Bezeichnung der Kontenklasse\n";
+  letzteZeilen.forEach((z) => {
+    t += `${z.konto.name} (${z.konto.abk}) | ${kontoKlasse(z.konto)} | ${kontoKlasseName(z.konto)}\n`;
+  });
+  return t;
 }
 
 /**
@@ -118,9 +217,10 @@ function istLuecke(zeile, col) {
  * @returns {unknown}
  */
 function baueAufgabeKiText() {
-  const spaltenNamen = ["Kontennummer", "Kontenabkürzung", "Kontenbezeichnung"];
-  let t = `Kontenplan – Lückentext (Schwierigkeitsgrad ${letzteSchwierigkeit}).\n`;
-  t += `Ergänze die fehlenden Werte (je Zeile ${letzteSchwierigkeit === 1 ? "ein Wert" : "zwei Werte"}).\n\n`;
+  if (letzteAufgabenTyp === "klasse") return baueKlassenKiText();
+
+  let t = `Kontenplan – Lückentext (${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"} pro Zeile).\n`;
+  t += `Ergänze die fehlenden Werte (je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"}).\n\n`;
   t += "Tabelle:\n";
   t += "Kontennummer | Kontenabkürzung | Kontenbezeichnung\n";
   letzteZeilen.forEach((z) => {
@@ -149,8 +249,13 @@ function renderAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
 
+  if (letzteAufgabenTyp === "klasse") {
+    container.innerHTML = baueKlassenAufgabeHtml();
+    return;
+  }
+
   const head = `
-    <table style="border-collapse:collapse; font-size:16px; width:100%; max-width:760px;">
+    <table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
       <thead>
         <tr style="background:#6b7f99; color:#fff; height:2.6em;">
           <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Kontennummer</th>
@@ -180,7 +285,7 @@ function renderAufgabe() {
     <h2>Aufgabe: Kontenplan</h2>
     <h3>Ergänze die fehlenden Werte in der Tabelle.</h3>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
-      In der folgenden Tabelle fehlen je Zeile ${letzteSchwierigkeit === 1 ? "ein Wert" : "zwei Werte"} (Kontennummer, Abkürzung oder Bezeichnung). Trage die fehlenden Werte ein.
+      In der folgenden Tabelle fehlen je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"} (Kontennummer, Abkürzung oder Bezeichnung). Trage die fehlenden Werte ein.
     </div>
     ${tabelle}
     <h2 class="loesung">Lösung</h2>
@@ -191,12 +296,71 @@ function renderAufgabe() {
 }
 
 /**
+ * Baut die Aufgabenstellung "Kontenklassen zuordnen".
+ *
+ * @returns {string}
+ */
+function baueKlassenAufgabeHtml() {
+  const head = `
+    <table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
+      <thead>
+        <tr style="background:#6b7f99; color:#fff; height:2.6em;">
+          <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Konto</th>
+          <th style="${ZELLE} background:#6b7f99; color:#fff; width:9em;">Kontenklasse</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+  let body = "";
+  letzteZeilen.forEach((z) => {
+    body += `<tr style="height:4.6em;">
+      <td style="${ZELLE}">${z.konto.name} (${z.konto.abk})</td>
+      <td style="${ZELLE}">&nbsp;</td>
+    </tr>`;
+  });
+
+  return `
+    <h2>Aufgabe: Kontenklassen zuordnen</h2>
+    <h3>Ordne jedem Konto die richtige Kontenklasse zu.</h3>
+    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+      Trage in die rechte Spalte die Kontenklasse ein.
+    </div>
+    ${head}${body}</tbody></table>
+    <h2 class="loesung">Lösung</h2>
+    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
+      ${baueKlassenLoesungsTabelle()}
+    </div>
+  `;
+}
+
+/**
+ * Baut die Lösungstabelle der Kontenklassen-Zuordnung.
+ *
+ * @returns {string}
+ */
+function baueKlassenLoesungsTabelle() {
+  let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
+    <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
+      <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Konto</th>
+      <th style="${ZELLE} background:#6b7f99; color:#fff;">Kontenklasse</th>
+    </tr></thead><tbody>`;
+  letzteZeilen.forEach((z) => {
+    html += `<tr style="height:4.6em;">
+      <td style="${ZELLE}">${z.konto.name} (${z.konto.abk})</td>
+      <td style="${ZELLE}"><strong>${kontoKlasse(z.konto)}</strong> – ${kontoKlasseName(z.konto)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+/**
  * Implements baueLoesungsTabelle.
  *
  * @returns {unknown}
  */
 function baueLoesungsTabelle() {
-  let html = `<table style="border-collapse:collapse; font-size:16px; width:100%; max-width:760px;">
+  let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
     <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
       <th style="${ZELLE} background:#6b7f99; color:#fff;">Kontennummer</th>
       <th style="${ZELLE} background:#6b7f99; color:#fff;">Kontenabkürzung</th>
@@ -216,6 +380,10 @@ function baueLoesungsTabelle() {
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+// Titel-Bausteine der Moodle-Fragen: <Kapitel>-<Nr>#B<id>meinBwR.de-<Thema>
+const MOODLE_KONTENPLAN_PRAEFIX = "8.1-01#B";
+const MOODLE_KONTENPLAN_TITELENDE = "meinBwR.de-Buchen";
+
 /**
  * Implements mxEsc.
  *
@@ -261,19 +429,86 @@ function mxIdBasis() {
 }
 
 /**
+ * Baut den Namen der Moodle-Frage: `8.1-01#B<id>meinBwR.de-Buchen`.
+ *
+ * @returns {string}
+ */
+function baueKontenplanTitel() {
+  return `${MOODLE_KONTENPLAN_PRAEFIX}${mxIdBasis()}${MOODLE_KONTENPLAN_TITELENDE}`;
+}
+
+/**
+ * Baut das Moodle-Cloze-XML (gemeinsamer Rahmen für beide Aufgabentypen).
+ *
+ * @param {string} titel
+ * @param {string} fragetext
+ * @param {string} feedbackHtml
+ * @param {number} punkte
+ * @returns {string}
+ */
+function baueClozeXml(titel, fragetext, feedbackHtml, punkte) {
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="cloze">\n`;
+  xml += `    <name>\n      <text>${mxEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mxCdata(fragetext)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${mxCdata(feedbackHtml)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>false</shuffleanswers>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Baut das Moodle-Cloze-XML für die Kontenklassen-Zuordnung
+ * (je Konto eine Lücke für die Kontenklasse).
+ *
+ * @returns {string}
+ */
+function baueKlassenClozeXml() {
+  const zelle = "border:1px solid #555; padding:4px 10px;";
+  const kopf =
+    "border:1px solid #555; padding:4px 10px; background-color:#d9d9d9;";
+
+  let table = `
+    <table style="border-collapse:collapse; background-color:#fff; font-family:inherit; min-width:420px;">
+      <thead><tr>
+        <th style="${kopf}">Konto</th>
+        <th style="${kopf}">Kontenklasse</th>
+      </tr></thead><tbody>`;
+
+  letzteZeilen.forEach((z) => {
+    table += `<tr>
+      <td style="${zelle}">${mxEsc(`${z.konto.name} (${z.konto.abk})`)}</td>
+      <td style="${zelle} text-align:center;">{1:SHORTANSWER:=${mxEsc(kontoKlasse(z.konto))}}</td>
+    </tr>`;
+  });
+  table += `</tbody></table>`;
+
+  const fragetext = `<p>Ordne jedem Konto die richtige Kontenklasse zu.</p>${table}`;
+  const titel = baueKontenplanTitel();
+  return baueClozeXml(
+    titel,
+    fragetext,
+    baueKlassenLoesungsTabelle(),
+    letzteZeilen.length,
+  );
+}
+
+/**
  * Implements baueKontenplanClozeXml.
  *
  * @returns {unknown}
  */
 function baueKontenplanClozeXml() {
   if (!letzteZeilen.length) return null;
+  if (letzteAufgabenTyp === "klasse") return baueKlassenClozeXml();
 
   const zelle = "border:1px solid #555; padding:4px 10px;";
   const kopf =
     "border:1px solid #555; padding:4px 10px; background-color:#d9d9d9;";
 
   let table = `
-    <table style="border-collapse:collapse; font-family:inherit; min-width:560px;">
+    <table style="border-collapse:collapse; background-color:#fff; font-family:inherit; min-width:560px;">
       <thead><tr>
         <th style="${kopf}">Kontennummer</th>
         <th style="${kopf}">Kontenabkürzung</th>
@@ -296,17 +531,8 @@ function baueKontenplanClozeXml() {
 
   const fragetext = `<p>Ergänze die fehlenden Werte im Kontenplan:</p>${table}`;
   const punkte = letzteZeilen.reduce((s, z) => s + z.gaps.length, 0);
-  const titel = `Kontenplan-Lueckentext-${mxIdBasis()}`;
-
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-  xml += `  <question type="cloze">\n`;
-  xml += `    <name>\n      <text>${mxEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${mxCdata(fragetext)}</text>\n    </questiontext>\n`;
-  xml += `    <generalfeedback format="html">\n      <text>${mxCdata(baueLoesungsTabelle())}</text>\n    </generalfeedback>\n`;
-  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
-  xml += `    <shuffleanswers>false</shuffleanswers>\n`;
-  xml += `  </question>\n\n</quiz>\n`;
-  return xml;
+  const titel = baueKontenplanTitel();
+  return baueClozeXml(titel, fragetext, baueLoesungsTabelle(), punkte);
 }
 
 /**
@@ -322,7 +548,9 @@ function exportiereMoodle() {
   }
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
-  const dateiname = `cloze-kontenplan-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+  const basis =
+    letzteAufgabenTyp === "klasse" ? "cloze-kontenklassen" : "cloze-kontenplan";
+  const dateiname = `${basis}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -338,33 +566,34 @@ function exportiereMoodle() {
 // KI-ASSISTENT
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
-const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für Schülerinnen und Schüler der Realschule (BwR). Du hilfst beim Verständnis des Kontenplans (Kontennummer, Abkürzung, Bezeichnung).
+const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für Schülerinnen und Schüler der Realschule (BwR). Du hilfst beim Verständnis des Kontenplans (Kontennummer, Abkürzung, Bezeichnung) und der Kontenklassen.
 
 Sprich die Schülerinnen und Schüler immer mit „du" an.
 
 Aufgabe:
 - Gib die vom Lehrer erstellte Kontenplan-Übung zeilenweise an den Schüler weiter – eine Zeile (ein Konto) nach der anderen.
 - Gib KEINE fertigen Lösungen vor, solange der Schüler nicht selbst ergänzt hat.
-- Frage pro Zeile nach den fehlenden Werten (Kontennummer, Abkürzung oder Bezeichnung) und lass den Schüler antworten.
-- Bestätige richtige Eingaben, korrigiere freundlich bei Fehlern und erkläre das Prinzip (z. B. dass die Kontonummer die Kontenklasse verrät).
+###AUFGABENART###
+- Bestätige richtige Eingaben, korrigiere freundlich bei Fehlern und erkläre das Prinzip.
 - Ziel: Lernförderung, nicht das Abnehmen der Denkarbeit.
 
 Pädagogischer Ansatz:
 - Arbeite die Tabelle Zeile für Zeile ab – erst wenn eine Zeile vollständig und richtig ist, gehe zur nächsten.
 - Stelle gezielte Rückfragen, um den Stand des Schülers zu verstehen.
 - Beantworte deine Rückfragen nicht selbst.
-- Bei Fehlern: erkläre das Prinzip, nicht die Lösung (z. B. Kontenklasse 0 = Sachanlagen, 2 = Umlaufvermögen).
+- Bei Fehlern: erkläre das Prinzip, nicht die Lösung.
 - Erst wenn der Schüler alle Zeilen selbst erarbeitet hat, vergleichst du mit der unten stehenden Lösung.
 
 Begrüße den Schüler freundlich und gib ihm die folgende Aufgabe vor.
-Arbeitsauftrag: „Ergänze die fehlenden Werte in der Kontenplan-Tabelle zeilenweise."
+
+###ARBEITSAUFTRAG###
 
 Aufgabe mit Lösung:
 
 ###AUFGABEN und LOESUNGEN###
 
 Wichtige Hinweise:
-- Die Kontonummer ist vierstellig; die erste Ziffer gibt die Kontenklasse an (0 Sachanlagen, 2 Umlaufvermögen, 3 Eigenkapital, 4 Verbindlichkeiten, 5 Erträge, 6/7 Aufwendungen, 8 Abschluss).
+- Die Kontonummer ist vierstellig; die erste Ziffer gibt die Kontenklasse an (0 Sachanlagen, 1 Finanzanlagen, 2 Umlaufvermögen, 3 Eigenkapital und Rückstellungen, 4 Verbindlichkeiten, 5 Ertragskonten, 6/7 Aufwandskonten, 8 Ergebnisrechnung).
 - Die Abkürzung ist die offizielle Kurzform des Kontos (z. B. BK = Bank, UST = Umsatzsteuer).
 - Die Bezeichnung ist der Langname des Kontos.
 
@@ -378,6 +607,33 @@ Am Ende einer erfolgreich gelösten Übung:
 - Frage immer: „Möchtest du noch eine weitere Aufgabe üben?"
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
+
+/**
+ * Liefert die aufgabentypabhängigen Anweisungen für den KI-Prompt.
+ *
+ * @returns {string}
+ */
+function baueKiAufgabenartText() {
+  if (letzteAufgabenTyp === "klasse") {
+    return `- Frage pro Zeile nach der Kontenklasse des genannten Kontos und lass den Schüler antworten.
+- Verrate die Kontonummer nicht – ihre erste Ziffer ist die Kontenklasse und würde die Lösung vorwegnehmen.
+- Frage nicht nach Kontennummer, Abkürzung oder Bezeichnung – diese stehen in der Aufgabe bereits da.
+- Bei Fehlern: erkläre die Kontenklassen (0 Sachanlagen, 1 Finanzanlagen, 2 Umlaufvermögen, 3 Eigenkapital und Rückstellungen, 4 Verbindlichkeiten, 5 Ertragskonten, 6/7 Aufwandskonten, 8 Ergebnisrechnung).`;
+  }
+  return `- Frage pro Zeile nach den fehlenden Werten (Kontennummer, Abkürzung oder Bezeichnung) und lass den Schüler antworten.
+- Es fehlen je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"}.`;
+}
+
+/**
+ * Liefert den Arbeitsauftrag passend zum Aufgabentyp.
+ *
+ * @returns {string}
+ */
+function baueKiArbeitsauftragText() {
+  return letzteAufgabenTyp === "klasse"
+    ? `Arbeitsauftrag: „Ordne jedem Konto die richtige Kontenklasse zu."`
+    : `Arbeitsauftrag: „Ergänze die fehlenden Werte in der Kontenplan-Tabelle zeilenweise."`;
+}
 
 let letzteAufgabeKiText = null;
 
@@ -400,9 +656,31 @@ function setzeAufgabeKiText(text) {
  */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
-    "###AUFGABEN und LOESUNGEN###",
-    letzteAufgabeKiText || "(Noch keine Aufgabe generiert.)",
-  );
+    "###AUFGABENART###",
+    baueKiAufgabenartText(),
+  )
+    .replace("###ARBEITSAUFTRAG###", baueKiArbeitsauftragText())
+    .replace(
+      "###AUFGABEN und LOESUNGEN###",
+      letzteAufgabeKiText || "(Noch keine Aufgabe generiert.)",
+    );
+}
+
+/**
+ * Passt die Beschriftung des Moodle-Export-Buttons an den Aufgabentyp an.
+ *
+ * @returns {void}
+ */
+function aktualisiereMoodleButton() {
+  const btn = document.getElementById("moodleExportBtn");
+  if (!btn) return;
+  const label =
+    letzteAufgabenTyp === "klasse"
+      ? "Moodle-Fragetyp (Zuordnung)"
+      : "Moodle-Fragetyp (Lückentext)";
+  btn.textContent = label;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
 }
 
 /**
@@ -455,7 +733,7 @@ function toggleKiPromptVorschau() {
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  const sel = document.getElementById("schwierigkeit");
+  const sel = document.getElementById("aufgabenTyp");
   if (sel) sel.addEventListener("change", () => generiereAufgabe());
   const zsel = document.getElementById("zeilenAnzahl");
   if (zsel) zsel.addEventListener("change", () => generiereAufgabe());
