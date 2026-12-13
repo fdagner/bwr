@@ -68,7 +68,7 @@ VORGEHEN
 ###SEITENZUORDNUNG###
 
 ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
-- Zahlen: mit oder ohne Tausenderpunkt, mit Komma oder Punkt als Dezimalzeichen,
+- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
   mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
   sind wünschenswert, fehlende Nullen sind kein Fehler.
 - Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
@@ -248,8 +248,14 @@ Punkte, bevor du antwortest.`;
           ? "2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte."
           : "",
       )
-      .replace("###SEITENZUORDNUNG###", mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "")
-      .replace("###BUCHUNG_SCHREIBWEISE###", mitBuchungen ? BUCHUNG_SCHREIBWEISE : "")
+      .replace(
+        "###SEITENZUORDNUNG###",
+        mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "",
+      )
+      .replace(
+        "###BUCHUNG_SCHREIBWEISE###",
+        mitBuchungen ? BUCHUNG_SCHREIBWEISE : "",
+      )
       .replace("###BUCHUNG_REGELN###", mitBuchungen ? BUCHUNG_REGELN : "")
       .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "")
       .replace("###BEREICH###", () => bereich)
@@ -281,7 +287,9 @@ Punkte, bevor du antwortest.`;
    * @returns {string} CDATA block.
    */
   function cdata(s) {
-    return "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>";
+    return (
+      "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+    );
   }
 
   /**
@@ -446,7 +454,10 @@ Punkte, bevor du antwortest.`;
    * @returns {string} Complete quiz XML document.
    */
   function erstelleXml(o) {
-    const frage = grafikenAlsDateien(o.frageHtml || "", o.dateiPraefix || "beleg");
+    const frage = grafikenAlsDateien(
+      o.frageHtml || "",
+      o.dateiPraefix || "beleg",
+    );
     const loesung = o.graderHtml
       ? grafikenAlsDateien(o.graderHtml, "loesung")
       : { html: "", dateien: [] };
