@@ -262,6 +262,48 @@ const DROPDOWN_CONFIG = {
 };
 
 // Source-derived values; review when the underlying legal basis changes.
+/**
+ * Creates an invoice number with an exact day-of-year prefix and random
+ * suffix. This guarantees chronological ordering while allowing up to 100
+ * invoice numbers per day.
+ *
+ * @returns {string|null} Generated invoice number or null for an invalid date.
+ */
+function rechnungsnummerNachDatum() {
+  const tag = Number.parseInt(document.getElementById("tag")?.value, 10);
+  const monat = Number.parseInt(document.getElementById("monat")?.value, 10);
+  const jahrInput = document.getElementById("jahr")?.value?.trim();
+  const jahr = /^\d{4}$/.test(jahrInput || "")
+    ? Number.parseInt(jahrInput, 10)
+    : new Date().getFullYear();
+
+  if (!Number.isInteger(tag) || !Number.isInteger(monat)) return null;
+
+  const datum = new Date(Date.UTC(jahr, monat - 1, tag));
+  if (
+    datum.getUTCFullYear() !== jahr ||
+    datum.getUTCMonth() !== monat - 1 ||
+    datum.getUTCDate() !== tag
+  ) {
+    return null;
+  }
+
+  const jahresbeginn = Date.UTC(jahr, 0, 1);
+  const tagDesJahres =
+    Math.floor((datum.getTime() - jahresbeginn) / 86400000) + 1;
+  const zufallsanteil = Math.floor(Math.random() * 100)
+    .toString()
+    .padStart(2, "0");
+
+  return `${String(tagDesJahres).padStart(3, "0")}${zufallsanteil}`;
+}
+
+function aktualisiereRechnungsnummerNachDatum() {
+  const element = document.getElementById("rechnungsNummer");
+  const nummer = rechnungsnummerNachDatum();
+  if (element && nummer !== null) element.textContent = nummer;
+}
+
 const BELEG_FIELD_MAPPING = {
   kontoauszug: {
     fields: {
@@ -457,10 +499,7 @@ const BELEG_FIELD_MAPPING = {
         `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,
     },
     customLogic: (data) => {
-      // Source-derived values; review when the underlying legal basis changes.
-      const rechnungsNummer = Math.floor(Math.random() * 900) + 100;
-      const element = document.getElementById("rechnungsNummer");
-      if (element) element.textContent = rechnungsNummer;
+      aktualisiereRechnungsnummerNachDatum();
 
       window.nummerKunde = data.unternehmen.id;
 
@@ -1768,6 +1807,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // Source-derived values; review when the underlying legal basis changes.
   initializeYamlData();
 
+  ["tag", "monat", "jahr"].forEach((feldId) => {
+    document.getElementById(feldId)?.addEventListener(
+      "change",
+      aktualisiereRechnungsnummerNachDatum,
+    );
+  });
+  aktualisiereRechnungsnummerNachDatum();
+
   initializeDropdownHandlers(); // deine Event-Listener
 
   // Source-derived values; review when the underlying legal basis changes.
@@ -2602,6 +2649,9 @@ function loadSupplierData() {
   const u = selectedData.unternehmen; // Source-derived values; review when the underlying legal basis changes.
 
   // Basis-Textfelder
+  const ohneBankbezeichnungen =
+    document.getElementById("rechnungSVG")?.dataset.ohneBankbezeichnungen ===
+    "true";
   const fields = {
     nameLieferer: `${u.name} ${u.rechtsform}`,
     mottoLieferer: u.motto,
@@ -2614,8 +2664,8 @@ function loadSupplierData() {
     emailLieferer: u.kontakt.email,
     internetLieferer: u.kontakt.internet,
     bankLieferer: u.bank,
-    ibanLieferer: `IBAN: ${u.iban}`,
-    bicLieferer: `BIC: ${u.bic}`,
+    ibanLieferer: ohneBankbezeichnungen ? `${u.iban}` : `IBAN: ${u.iban}`,
+    bicLieferer: ohneBankbezeichnungen ? `${u.bic}` : `BIC: ${u.bic}`,
     ustidLieferer: `UST-IdNr.: ${u.ust_id}`,
     steuernummerLieferer: `Steuernummer: ${u.steuernummer}`,
   };
@@ -2696,6 +2746,8 @@ function applyOrderData(validationUeberspringen = false) {
     // Source-derived values; review when the underlying legal basis changes.
     return;
   }
+
+  aktualisiereRechnungsnummerNachDatum();
 
   // Source-derived values; review when the underlying legal basis changes.
 

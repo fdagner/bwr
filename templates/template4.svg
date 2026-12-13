@@ -1,104 +1,119 @@
-<svg id="rechnungSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  viewBox="0 0 720 1050" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border: 1px solid #ccc" >
+﻿<svg id="rechnungSVG" data-ohne-bankbezeichnungen="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 1120" style="height:auto;background-color:#fff;padding:0;width:100%;max-width:720px;border:1px solid #ccc">
   <defs id="customDefs"/>
-  <!--Gruppe für Firmeninformationen-->
-     <rect x="2" y="2" width="716" height="1044" stroke="#000" stroke-width="1" fill="#fff"/>
-    <rect class="colorSVG" x="3" y="3" width="714" height="130" fill="#7db9f5"/>
-    <rect class="colorSVG" x="3" y="950" width="714" height="94" fill="#7db9f5"/>
-  <g id="liefererInformationen" fill="#000">
-    <rect id="logo-placeholder" x="580" y="20" width="100" Opacity="0" height="100"/>
-    <text id="nameLieferer" text-anchor="middle" x="350" y="75" font-family="Calibri" font-size="38" font-weight="bold"/>
-    <text id="mottoLieferer" x="350" y="110" text-anchor="middle" font-family="Calibri" font-size="18" font-weight="bold"/>
-    <text id="adresseLieferer" x="20" y="150" font-family="Calibri" font-style="italic" font-size="14" fill="#333"/>
-    <rect id="bgdaten" x="20" y="470" width="680" height="50" class="colorSVG"/>
-    <text id="pos" x="40" y="500" font-family="Calibri" font-size="18" font-weight="bold">Pos</text>
-    <text id="artikel" x="100" y="500" font-family="Calibri" font-size="18" font-weight="bold">Leistung</text>
-    <text id="menge" x="400" y="500" font-family="Calibri" font-size="18" font-weight="bold" text-anchor="end">Menge</text>
-    <text id="einzelpreis" x="530" y="500" font-family="Calibri" font-size="18"  font-weight="bold" text-anchor="end">Preis</text>
-    <text id="gesamtpreis" x="690" y="500" font-family="Calibri" font-size="18"  font-weight="bold" text-anchor="end">Summe</text>
-   
-  </g>
-<!--Gruppe für Kunden- und Liefererdaten-->
-  <g id="kundenDaten">
-<!--Kundenanschrift links-->
-    <text id="nameKunde" x="20" y="200" font-family="Calibri" font-size="17" fill="#333"/>
-    <text id="inhaberKunde" x="20" y="220" font-family="Calibri" font-size="17" fill="#333"/>
-    <text id="strasseKunde" x="20" y="240" font-family="Calibri" font-size="17" fill="#333"/>
-    <text id="plzKunde" x="20" y="260" font-family="Calibri" font-size="17" fill="#333"/>
-  </g>
-<!--Liefererdaten rechts-->
-  <g id="liefererDaten">
-    <text x="480" y="200" font-family="Calibri" font-weight="bold" font-size="16" fill="#333" text-anchor="start">Rechnungsnummer: <tspan id="rechnungsNummer"/></text>
-    <text id="lieferdatum" x="480" y="220" font-family="Calibri" font-weight="bold" font-size="16" fill="#333" text-anchor="start">Lieferdatum: <tspan id="bezugskostenBedingung"></tspan> <tspan class="rechnungsDatum">01.01.</tspan><tspan class="aktuellesJahr"/></text>
-    <text x="480" y="240" font-family="Calibri" font-weight="bold" font-size="16" fill="#333" text-anchor="start">Kundennummer: K<tspan id="nummerKunde"/></text>
-    <text id="internetLieferer" x="480" y="260"  font-family="Calibri" font-weight="bold" font-size="16" fill="#333" text-anchor="start"/>
-  </g>
-<!--Gruppe für Rechnungsinformationen-->
-  <g id="rechnungsInformationen">
-    <text x="20" y="340" font-family="Calibri" font-weight="bold" font-size="30" fill="#333">RECHNUNG</text>
-     <text id="datum" x="690" y="380" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"><tspan class="rechnungsDatum">01.01.</tspan><tspan class="aktuellesJahr"/></text>
-  </g>
-<!--Gruppe für Bestelldaten-->
-  <g id="bestellDaten">
+  <rect x="2" y="2" width="716" height="1116" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <!-- Tabellenkopfflächen liegen bewusst hinter den Spaltenüberschriften -->
+  <rect x="20" y="462" width="420" height="40" transform="translate(0,-40)" fill="#888"/>
+  <rect x="440" y="462" width="260" height="40" transform="translate(0,-40)" fill="#888"/>
 
-    <text id="pos1" x="40" y="540" font-family="Calibri" font-size="18" fill="#333"/>
-    <text id="artikel1" x="100" y="540" font-family="Calibri" font-size="18" fill="#333"/>
-    <text id="menge1" x="400" y="540" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text id="einzelpreis1" x="530" y="540" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text id="gesamtpreis1" x="690" y="540" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text id="pos2" x="40" y="570" font-family="Calibri" font-size="18" fill="#333"/>
-    <text id="artikel2" x="100" y="570" font-family="Calibri" font-size="18" fill="#333"/>
-    <text id="menge2" x="400" y="570" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text id="einzelpreis2" x="530" y="570" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text id="gesamtpreis2" x="690" y="570" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
+  <!-- Kopfbereich -->
+  <g id="liefererInformationen" fill="#333" font-family="Arial, sans-serif">
+    <rect id="logo-placeholder" x="605" y="38" width="85" opacity="0" height="80"/>
+    <text id="nameLieferer" text-anchor="start" x="28" y="76" font-family="Arial, sans-serif" font-size="28" font-weight="normal" fill="#444"/>
+    <text id="mottoLieferer" x="28" y="101" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-style="italic" fill="#555"/>
+    <text id="adresseLieferer" x="28" y="155" font-family="Arial, sans-serif" font-style="italic" font-size="15" fill="#555"/>
+    <rect class="colorSVG" x="24" y="133" width="672" height="3" fill="#72b8dc"/>
+
+    <rect id="bgdaten" x="20" y="205" width="680" height="112" fill="none" fill-opacity="0" stroke="none" class="colorSVG"/>
   </g>
-  <rect x="20" y="590" width="680" height="1" fill="#000"/>
-<!--Gruppe für Abrechnungsdetails-->
-  <g id="abrechnungsDetails">
+
+  <!-- Kunden- und Liefererdaten -->
+  <g id="kundenDaten" font-family="Arial, sans-serif" font-size="15" fill="#222">
+    <text id="nameKunde" x="28" y="245" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="inhaberKunde" x="28" y="268" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="strasseKunde" x="28" y="291" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="plzKunde" x="28" y="314" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+  </g>
+  <g id="liefererDaten" font-family="Arial, sans-serif" font-size="15" fill="#222">
+    <text x="-100" y="-100" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" visibility="hidden">Rechnung Nr.</text>
+    <text id="lieferdatum" x="-100" y="-100" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" visibility="hidden">Rechnungsdatum: <tspan id="bezugskostenBedingung"></tspan> <tspan class="rechnungsDatum" font-weight="normal">01.01.</tspan><tspan class="aktuellesJahr" font-weight="normal"/></text>
+    <text x="690" y="268" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222">Lieferdatum: <tspan class="rechnungsDatum" font-weight="normal">DD.MM.YYYY</tspan></text>
+    <text id="internetLieferer" x="-100" y="-100" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" text-anchor="end" visibility="hidden"/>
+    <text x="690" y="291" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222">Kundennr.: <tspan id="nummerKunde" font-weight="normal"/></text>
+  </g>
+
+  <!-- Rechnungsinformationen -->
+  <g id="rechnungsInformationen" font-family="Arial, sans-serif">
+    <text x="28" y="382" font-family="Arial, sans-serif" font-weight="bold" font-size="20" fill="#666">RECHNUNG NR. <tspan class="aktuellesJahr"/>/<tspan id="rechnungsNummer" font-weight="bold"/></text>
+    <text id="datum" x="690" y="382" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"><tspan class="rechnungsDatum">DD.MM.</tspan><tspan class="aktuellesJahr"/></text>
+  </g>
+
+  <!-- Bestelldaten -->
+  <g id="bestellDaten" transform="translate(0,-40)" font-family="Arial, sans-serif" font-size="15" fill="#222">
+    <rect x="20" y="462" width="420" height="40" fill="#888"/>
+    <rect class="colorSVG" x="20" y="462" width="420" height="40" fill="#888" fill-opacity="0" visibility="hidden"/>
+    <rect x="440" y="462" width="260" height="40" fill="#888" fill-opacity="0" visibility="hidden"/>
+    <line x1="20" y1="502" x2="700" y2="502" stroke="#777" stroke-width="1"/>
+    <line x1="20" y1="530" x2="700" y2="530" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="20" y1="568" x2="700" y2="568" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="20" y1="606" x2="700" y2="606" stroke="#222" stroke-width="1"/>
+    <line x1="65" y1="462" x2="65" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="350" y1="462" x2="350" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="440" y1="462" x2="440" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="550" y1="462" x2="550" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="20" y1="462" x2="20" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="700" y1="462" x2="700" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
+    <text id="pos1" x="55" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="artikel1" x="108" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="menge1" x="430" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="einzelpreis1" x="540" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="gesamtpreis1" x="690" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="pos2" x="55" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="artikel2" x="108" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="menge2" x="430" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="einzelpreis2" x="540" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="gesamtpreis2" x="690" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
+    <text id="pos" x="32" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">Pos.</text>
+    <text id="artikel" x="108" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">Artikel</text>
+    <text id="menge" x="430" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Menge</text>
+    <text id="einzelpreis" x="540" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Einzel</text>
+    <text id="gesamtpreis" x="690" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Gesamtpreis</text>
+  </g>
+
+  <rect x="20" y="606" width="680" height="1" fill="#000" transform="translate(0,-40)"/>
+  <!-- Abrechnungsdetails -->
+  <g id="abrechnungsDetails" transform="translate(0,-40)" font-family="Arial, sans-serif" font-size="15">
+    <path d="M350 606 V790 H700 M700 606 V790" fill="none" stroke="#aaa" stroke-width="1" stroke-dasharray="2 2"/>
     <g id="zwischensummeRabattVersand">
-    <text id="warenwert" x="390" y="620" font-family="Calibri" font-size="18" fill="#000" font-weight="bold">Warenwert</text>
-    <text id="zwischensumme" x="690" y="620" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"></text>
-    <g id="gRabatt">
-    <text id="rabatt" x="390" y="650" font-family="Calibri" font-size="18" fill="#000" font-weight="bold"></text>
-    <text id="rabattsumme" x="690" y="650" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"></text>
-    </g>
-    <g id="gBezugskosten">
-    <text id="bezugskosten" x="390" y="680" font-family="Calibri" font-size="18" fill="#000" font-weight="bold">Bezugskosten</text>
-    <text id="bezugskostenSumme" x="690" y="680" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"></text>
-    </g>
+      <text id="warenwert" x="370" y="632" font-family="Arial, sans-serif" font-size="15" fill="#000" font-weight="bold" text-anchor="start">Summe Netto</text>
+      <text id="zwischensumme" x="690" y="632" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"/>
+      <g id="gRabatt"><text id="rabatt" x="370" y="657" font-family="Arial, sans-serif" font-size="15" fill="#000" font-weight="bold" text-anchor="start"/><text id="rabattsumme" x="690" y="657" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"/></g>
+      <g id="gBezugskosten"><text id="bezugskosten" x="370" y="682" font-family="Arial, sans-serif" font-size="15" fill="#000" font-weight="bold" text-anchor="start">Bezugskosten</text><text id="bezugskostenSumme" x="690" y="682" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"/></g>
     </g>
     <g id="warenwertUstRechnungsbetrag">
-    <rect x="390" y="690" width="300" height="1" fill="#000"/>
-    <text x="390" y="710" font-family="Calibri" font-size="18" fill="#000" font-weight="bold">Nettowert</text>
-    <text id="nettowert" x="690" y="710" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <text x="390" y="740" font-family="Calibri" font-size="18" fill="#000" font-weight="bold"><tspan id="ust"> </tspan> % UST </text>
-    <text id="ustsumme" x="690" y="740" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
-    <rect x="390" y="750" width="300" height="1" fill="#000"/>
-    <text x="390" y="770" font-family="Calibri" font-size="18" fill="#000" font-weight="bold">Rechnungsbetrag</text>
-    <text id="rechnungsbetrag" x="690" y="770" font-family="Calibri" font-size="18" fill="#333" text-anchor="end"/>
+      <line x1="350" y1="694" x2="700" y2="694" stroke="#aaa" stroke-width="1" stroke-dasharray="2 2"/>
+      <text x="370" y="718" font-family="Arial, sans-serif" font-size="15" fill="#000" font-weight="bold" text-anchor="start">Nettowert</text><text id="nettowert" x="690" y="718" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"/>
+      <text x="370" y="743" font-family="Arial, sans-serif" font-size="15" fill="#000" font-weight="bold" text-anchor="start"><tspan id="ust"> </tspan> % UST</text><text id="ustsumme" x="690" y="743" font-family="Arial, sans-serif" font-size="15" fill="#333" text-anchor="end"/>
+      <rect x="350" y="758" width="350" height="30" fill="#888"/>
+      <text x="370" y="780" font-family="Arial, sans-serif" font-size="15" fill="#fff" font-weight="bold" text-anchor="start">Rechnungsbetrag</text><text id="rechnungsbetrag" x="690" y="780" font-family="Arial, sans-serif" font-size="15" fill="#fff" text-anchor="end"/>
     </g>
-  </g>
-<!--Gruppe für Zahlungsbedingungen-->
-  <g id="Zahlungsbedingungen" text-anchor="start" font-family="Calibri" font-size="16" fill="#333">
-     <g id="zahlungszielSatz">
-    <text x="20" y="860">Bitte überweisen Sie den Betrag rein netto innerhalb von <tspan id="zahlungsziel"> </tspan> Tagen.</text>
-  </g>
-    <text id="skontotext" x="20" y="890">Bei Zahlung innerhalb von <tspan id="skontofrist"> </tspan> Tagen gewähren wir <tspan id="skonto"> </tspan> % Skonto.</text>
-    <text id="Eigentumsvorbehalt" x="20" y="920">Die gelieferte Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</text>
+    <line x1="350" y1="606" x2="350" y2="790" stroke="#aaa" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="700" y1="606" x2="700" y2="790" stroke="#aaa" stroke-width="1" stroke-dasharray="2 2"/>
   </g>
 
-
-  <g id="footerText" transform="translate(0,-20)" fill="#fff">
-   <text id="nameLangLieferer" x="20" y="1000" font-family="Calibri" font-weight="bold" font-size="14" text-anchor="start"/>
-    <text id="strasseLieferer" x="20" y="1020" font-family="Calibri" font-size="12" text-anchor="start"/>
-  <text id="plzLieferer" x="20" y="1040" font-family="Calibri" font-size="12" text-anchor="start"/>
-    <text id="ansprechpartnerLieferer" x="180" y="1000" font-family="Calibri" text-anchor="start" font-weight="bold" font-size="14"/>
-    <text id="telefonLieferer" x="180" y="1020" font-family="Calibri" text-anchor="start" font-size="12"/>
-     <text id="emailLieferer" x="180" y="1040" font-family="Calibri" text-anchor="start" font-size="12"/>
-    <text id="bankLieferer" x="330" y="1000" font-family="Calibri" font-size="14" font-weight="bold" />
-    <text id="ibanLieferer" x="330" y="1020" font-family="Calibri" font-size="12" />
-    <text id="bicLieferer" x="330" y="1040" font-family="Calibri" font-size="12" />
-    <text id="amtsgerichtLieferer" x="520" y="1000" font-family="Calibri" font-size="14" font-weight="bold" text-anchor="start"/>
-    <text id="ustidLieferer" x="520" y="1020" font-family="Calibri" font-size="12" text-anchor="start"/>
-    <text id="steuernummerLieferer" x="520" y="1040" font-family="Calibri" font-size="12" text-anchor="start"/>
+  <!-- Zahlungsbedingungen -->
+  <g id="Zahlungsbedingungen" text-anchor="start" font-family="Arial, sans-serif" font-size="15" fill="#222">
+    <g id="zahlungszielSatz"><text x="28" y="822" textLength="660" lengthAdjust="spacingAndGlyphs">Zahlungsbedingungen: Zahlung innerhalb von <tspan id="zahlungsziel"> </tspan> Tagen ab Rechnungseingang ohne Abzüge.</text></g>
+    <text id="skontotext" x="28" y="846">Bei Zahlung innerhalb von <tspan id="skontofrist"> </tspan> Tagen gewähren wir <tspan id="skonto"> </tspan> % Skonto.</text>
+    <text id="Eigentumsvorbehalt" x="28" y="870">Die gelieferte Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</text>
+  </g>
+  <text x="28" y="923" font-family="Arial, sans-serif" font-size="15" fill="#222">Bei Rückfragen stehen wir selbstverständlich jederzeit gerne zur Verfügung.</text>
+  <text x="28" y="956" font-family="Arial, sans-serif" font-size="15" fill="#222">Mit freundlichen Grüßen</text>
+  <!-- Fußbereich -->
+  <g id="footerText" transform="translate(0,-20)" style="fill:#666 !important" fill="#666" font-family="Arial, sans-serif">
+    <rect x="20" y="1055" width="680" height="80" fill="none" stroke="none"/>
+    <line class="colorSVG" x1="20" y1="1085" x2="700" y2="1085" stroke="#aaa" stroke-width="2"/>
+    <text id="nameLangLieferer" x="105" y="1103" font-family="Arial, sans-serif" font-weight="bold" font-size="11" text-anchor="middle"/>
+    <text id="strasseLieferer" x="105" y="1117" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
+    <text id="plzLieferer" x="105" y="1131" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
+    <text id="ansprechpartnerLieferer" x="280" y="1103" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold" font-size="11"/>
+    <text id="telefonLieferer" x="280" y="1117" font-family="Arial, sans-serif" text-anchor="middle" font-size="10"/>
+    <text id="emailLieferer" x="280" y="1131" font-family="Arial, sans-serif" text-anchor="middle" font-size="10"/>
+    <text id="bankLieferer" x="450" y="1103" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle"/>
+    <text id="ibanLieferer" x="450" y="1117" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
+    <text id="bicLieferer" x="450" y="1131" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
+    <text id="amtsgerichtLieferer" x="615" y="1103" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle"/>
+    <text id="ustidLieferer" x="615" y="1117" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
+    <text id="steuernummerLieferer" x="615" y="1131" font-family="Arial, sans-serif" font-size="10" text-anchor="middle"/>
   </g>
 </svg>
+
