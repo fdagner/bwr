@@ -9,10 +9,10 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kontenplan – Lückentext &amp; Kontenklassen | meinbwr.de BwR</title>
+    <title>Kontenplan – Lückentext, Kontenklassen, Kontoarten | meinbwr.de BwR</title>
     <meta
       name="description"
-      content="Kostenloses BwR-Tool: Kontenplan-Übung. Konten mit Lücken (Kontennummer, Abkürzung, Bezeichnung) ergänzen oder Konten den Kontenklassen zuordnen. Anzahl Konten wählbar."
+      content="Kostenloses BwR-Tool: Kontenplan-Übung. Konten mit Lücken (Kontennummer, Abkürzung, Bezeichnung) ergänzen, Konten den Kontenklassen zuordnen oder Kontoart und Abschlusskonto bestimmen. Anzahl Konten wählbar."
     />
     <meta name="robots" content="index, follow" />
 
@@ -42,7 +42,8 @@
         >
           <p>
             Zufällige Kontenplan-Übung: Lückentext (Kontennummer, Abkürzung,
-            Bezeichnung) oder Zuordnung der Kontenklassen.
+            Bezeichnung), Zuordnung der Kontenklassen oder Kontoart und
+            Abschlusskonto.
           </p>
 
           <section class="form-section">
@@ -58,6 +59,9 @@
                     </option>
                     <option value="klasse">
                       Zuordnung der Kontenklassen
+                    </option>
+                    <option value="art">
+                      Kontoart und Abschlusskonto
                     </option>
                   </select>
                 </div>
@@ -131,10 +135,10 @@
             <span class="hinweis-icon">🎯</span>
             <span>
               <strong>Export in die ByCS Lernplattform</strong> – der Export
-              passt sich dem gewählten Aufgabentyp an: Lückentext oder
-              Zuordnung der Kontenklassen. Der Fragetyp lässt sich direkt in der
-              Aktivität „Test“ importieren. Einmal importieren, und die Frage
-              steht mit Lösung und Bepunktung bereit.
+              passt sich dem gewählten Aufgabentyp an: Lückentext, Zuordnung der
+              Kontenklassen oder Kontoart und Abschlusskonto. Der Fragetyp lässt
+              sich direkt in der Aktivität „Test“ importieren. Einmal
+              importieren, und die Frage steht mit Lösung und Bepunktung bereit.
             </span>
           </div>
         
@@ -171,8 +175,8 @@
                 Kopieren Sie den Prompt und fügen Sie ihn als
                 <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
                 fragt die Kontenplan-Übung zeilenweise ab – je nach Aufgabentyp
-                werden Lücken ergänzt oder Kontenklassen zugeordnet – ohne
-                Lösungen vorwegzunehmen.
+                werden Lücken ergänzt, Kontenklassen zugeordnet oder Kontoart
+                und Abschlusskonto bestimmt – ohne Lösungen vorwegzunehmen.
               </span>
             </div>
             <div class="ki-actions" style="margin-top: 14px">
@@ -223,7 +227,7 @@
       </div>
     </main>
 
-    <script src="js/lb8-1-kontenplan.js?v=6"></script>
+    <script src="js/lb8-1-kontenplan.js?v=7"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

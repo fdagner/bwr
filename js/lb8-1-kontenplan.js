@@ -62,7 +62,8 @@ const KONTENKLASSEN_BEZEICHNUNG = {
   8: "Ergebnisrechnung",
 };
 
-// "luecken" = Lückentext, "klasse" = Zuordnung der Kontenklassen
+// "luecken" = Lückentext, "klasse" = Zuordnung der Kontenklassen,
+// "art" = Kontoart und Abschlusskonto (Aufgabenstellung 1.1 und 1.2)
 let letzteAufgabenTyp = "luecken";
 let letzteLueckenProZeile = 2;
 let letzteZeilen = [];
@@ -87,6 +88,43 @@ function kontoKlasse(konto) {
 function kontoKlasseName(konto) {
   return KONTENKLASSEN_BEZEICHNUNG[kontoKlasse(konto)] || "";
 }
+
+/**
+ * Kontoart nach Aufgabenstellung 1.1.
+ *
+ * @param {any} konto
+ * @returns {string} z. B. "Aktives Bestandskonto" oder "Aufwandskonto".
+ */
+function kontoArtName(konto) {
+  switch (konto && konto.art) {
+    case "aktiv":
+      return "Aktives Bestandskonto";
+    case "passiv":
+      return "Passives Bestandskonto";
+    case "aufwand":
+      return "Aufwandskonto";
+    case "ertrag":
+      return "Ertragskonto";
+    default:
+      return "Abschlusskonto";
+  }
+}
+
+/**
+ * Abschlusskonto nach Aufgabenstellung 1.2: Bestandskonten über 8010 SBK,
+ * Erfolgskonten über 8020 GUV.
+ *
+ * @param {any} konto
+ * @returns {string} "8010 SBK" oder "8020 GUV".
+ */
+function kontoAbschlussName(konto) {
+  const art = konto && konto.art;
+  return art === "aufwand" || art === "ertrag" ? "8020 GUV" : "8010 SBK";
+}
+
+// Für die Aufgabe "Kontoart und Abschlusskonto" kommen nur Konten infrage, die
+// selbst kein Abschlusskonto sind (also nicht SBK/GUV).
+const KONTEN_FUER_ART = KONTEN.filter((konto) => kontoKlasse(konto) !== "8");
 
 /**
  * Implements shuffle.
@@ -144,6 +182,30 @@ function waehleKontenFuerKlassen(anzahl) {
 }
 
 /**
+ * Wählt Konten für "Kontoart und Abschlusskonto": reihum je eine Kontoart
+ * (aktiv, passiv, Aufwand, Ertrag), damit alle Fälle vorkommen.
+ *
+ * @param {number} anzahl
+ * @returns {Array}
+ */
+function waehleKontenFuerArten(anzahl) {
+  const arten = ["aktiv", "passiv", "aufwand", "ertrag"];
+  const proArt = arten.map((art) => KONTEN_FUER_ART.filter((k) => k.art === art));
+  const gewaehlt = [];
+
+  while (gewaehlt.length < anzahl) {
+    const offen = proArt.filter((liste) => liste.length > 0);
+    if (!offen.length) break;
+    shuffle(offen).forEach((liste) => {
+      if (gewaehlt.length >= anzahl) return;
+      gewaehlt.push(liste.splice(Math.floor(Math.random() * liste.length), 1)[0]);
+    });
+  }
+
+  return shuffle(gewaehlt);
+}
+
+/**
  * Implements generiereAufgabe.
  *
  * @returns {unknown}
@@ -155,6 +217,9 @@ function generiereAufgabe() {
   if (typ === "klasse") {
     letzteAufgabenTyp = "klasse";
     letzteLueckenProZeile = 0;
+  } else if (typ === "art") {
+    letzteAufgabenTyp = "art";
+    letzteLueckenProZeile = 0;
   } else {
     letzteAufgabenTyp = "luecken";
     letzteLueckenProZeile = typ === "1" ? 1 : 2;
@@ -162,10 +227,14 @@ function generiereAufgabe() {
 
   const zSel = document.getElementById("zeilenAnzahl");
   const anzahl = zSel ? parseInt(zSel.value, 10) : 5;
-  const n = Math.min(Math.max(anzahl || 5, 5), 20, KONTEN.length);
+  const pool =
+    letzteAufgabenTyp === "art" ? KONTEN_FUER_ART.length : KONTEN.length;
+  const n = Math.min(Math.max(anzahl || 5, 5), 20, pool);
 
   if (letzteAufgabenTyp === "klasse") {
     letzteZeilen = waehleKontenFuerKlassen(n).map((konto) => ({ konto }));
+  } else if (letzteAufgabenTyp === "art") {
+    letzteZeilen = waehleKontenFuerArten(n).map((konto) => ({ konto }));
   } else {
     const gewaehlt = pickRandom(KONTEN, n);
     letzteZeilen = gewaehlt.map((konto) => {
@@ -212,12 +281,35 @@ function baueKlassenKiText() {
 }
 
 /**
+ * Baut den Aufgabentext für den KI-Assistenten (Kontoart und Abschlusskonto).
+ *
+ * @returns {string}
+ */
+function baueArtenKiText() {
+  let t = `Kontenplan – Kontoart und Abschlusskonto (${letzteZeilen.length} Konten).\n`;
+  t += "1.1 Bestimme für jedes Konto die Kontoart (aktives oder passives Bestandskonto, Aufwands- oder Ertragskonto).\n";
+  t += "1.2 Ergänze, ob es über das Konto 8010 SBK oder 8020 GUV abgeschlossen wird.\n\n";
+  t += "Tabelle:\n";
+  t += "Konto | Kontoart | Abschlusskonto\n";
+  letzteZeilen.forEach((z) => {
+    t += `${z.konto.nr} ${z.konto.abk} | ___ | ___\n`;
+  });
+  t += "\nLösung (vollständige Tabelle):\n";
+  t += "Konto | Kontoart | Abschlusskonto\n";
+  letzteZeilen.forEach((z) => {
+    t += `${z.konto.nr} ${z.konto.abk} | ${kontoArtName(z.konto)} | ${kontoAbschlussName(z.konto)}\n`;
+  });
+  return t;
+}
+
+/**
  * Implements baueAufgabeKiText.
  *
  * @returns {unknown}
  */
 function baueAufgabeKiText() {
   if (letzteAufgabenTyp === "klasse") return baueKlassenKiText();
+  if (letzteAufgabenTyp === "art") return baueArtenKiText();
 
   let t = `Kontenplan – Lückentext (${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"} pro Zeile).\n`;
   t += `Ergänze die fehlenden Werte (je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"}).\n\n`;
@@ -251,6 +343,11 @@ function renderAufgabe() {
 
   if (letzteAufgabenTyp === "klasse") {
     container.innerHTML = baueKlassenAufgabeHtml();
+    return;
+  }
+
+  if (letzteAufgabenTyp === "art") {
+    container.innerHTML = baueArtenAufgabeHtml();
     return;
   }
 
@@ -348,6 +445,69 @@ function baueKlassenLoesungsTabelle() {
     html += `<tr style="height:4.6em;">
       <td style="${ZELLE}">${z.konto.name} (${z.konto.abk})</td>
       <td style="${ZELLE}"><strong>${kontoKlasse(z.konto)}</strong> – ${kontoKlasseName(z.konto)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+/**
+ * Baut die Aufgabenstellung "Kontoart und Abschlusskonto" (1.1 und 1.2).
+ *
+ * @returns {string}
+ */
+function baueArtenAufgabeHtml() {
+  const head = `
+    <table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
+      <thead>
+        <tr style="background:#6b7f99; color:#fff; height:2.6em;">
+          <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff; width:8em;">Konto</th>
+          <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Bestandskonto / Erfolgskonto</th>
+          <th style="${ZELLE} background:#6b7f99; color:#fff; width:10em;">Abschluss über</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+  let body = "";
+  letzteZeilen.forEach((z) => {
+    body += `<tr style="height:4.6em;">
+      <td style="${ZELLE}">${z.konto.nr} ${z.konto.abk}</td>
+      <td style="${ZELLE}">&nbsp;</td>
+      <td style="${ZELLE}">&nbsp;</td>
+    </tr>`;
+  });
+
+  return `
+    <h2>Aufgabe: Kontoart und Abschlusskonto</h2>
+    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
+      <p style="margin:0 0 8px;"><strong>1.1</strong> Gib für jedes Konto an, ob es sich um ein aktives oder passives Bestandskonto oder um ein Aufwands- bzw. Ertragskonto handelt.</p>
+      <p style="margin:0;"><strong>1.2</strong> Ergänze außerdem, ob es über das Konto 8010 SBK oder 8020 GUV abgeschlossen wird.</p>
+    </div>
+    ${head}${body}</tbody></table>
+    <h2 class="loesung">Lösung</h2>
+    <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:12px 18px; margin-top:12px; font-size:16px; line-height:1.7;">
+      ${baueArtenLoesungsTabelle()}
+    </div>
+  `;
+}
+
+/**
+ * Baut die Lösungstabelle zu "Kontoart und Abschlusskonto".
+ *
+ * @returns {string}
+ */
+function baueArtenLoesungsTabelle() {
+  let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
+    <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
+      <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Konto</th>
+      <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Kontoart</th>
+      <th style="${ZELLE} background:#6b7f99; color:#fff;">Abschlusskonto</th>
+    </tr></thead><tbody>`;
+  letzteZeilen.forEach((z) => {
+    html += `<tr style="height:4.6em;">
+      <td style="${ZELLE}">${z.konto.nr} ${z.konto.abk}</td>
+      <td style="${ZELLE}">${kontoArtName(z.konto)}</td>
+      <td style="${ZELLE}">${kontoAbschlussName(z.konto)}</td>
     </tr>`;
   });
   html += `</tbody></table>`;
@@ -495,6 +655,82 @@ function baueKlassenClozeXml() {
 }
 
 /**
+ * Baut eine Cloze-Antwort mit akzeptierten Schreibvarianten.
+ *
+ * @param {Array<string>} varianten Erste Variante ist die Musterlösung.
+ * @returns {string} z. B. `{1:SHORTANSWER:=A~=B}`.
+ */
+function clozeAntwort(varianten) {
+  const teile = (varianten || []).filter(Boolean).map((v) => `=${mxEsc(v)}`);
+  return `{1:SHORTANSWER:${teile.join("~")}}`;
+}
+
+// Akzeptierte Schreibweisen für die Kontoart (Aufgabenstellung 1.1).
+const KONTOART_VARIANTEN = {
+  "Aktives Bestandskonto": [
+    "Aktives Bestandskonto",
+    "Bestandskonto (aktiv)",
+    "Bestandskonto aktiv",
+  ],
+  "Passives Bestandskonto": [
+    "Passives Bestandskonto",
+    "Bestandskonto (passiv)",
+    "Bestandskonto passiv",
+  ],
+  Aufwandskonto: ["Aufwandskonto", "Aufwandskonto (Erfolgskonto)"],
+  Ertragskonto: ["Ertragskonto", "Ertragskonto (Erfolgskonto)"],
+};
+
+// Akzeptierte Schreibweisen für das Abschlusskonto (Aufgabenstellung 1.2).
+const ABSCHLUSS_VARIANTEN = {
+  "8010 SBK": ["8010 SBK", "SBK", "8010", "SBK (8010)"],
+  "8020 GUV": ["8020 GUV", "GUV", "8020", "GUV (8020)"],
+};
+
+/**
+ * Baut das Moodle-Cloze-XML für "Kontoart und Abschlusskonto"
+ * (je Konto zwei Lücken: Kontoart und Abschlusskonto).
+ *
+ * @returns {string}
+ */
+function baueArtenClozeXml() {
+  const zelle = "border:1px solid #555; padding:4px 10px;";
+  const kopf =
+    "border:1px solid #555; padding:4px 10px; background-color:#d9d9d9;";
+
+  let table = `
+    <table style="border-collapse:collapse; background-color:#fff; font-family:inherit; min-width:560px;">
+      <thead><tr>
+        <th style="${kopf}">Konto</th>
+        <th style="${kopf}">Bestandskonto / Erfolgskonto</th>
+        <th style="${kopf}">Abschluss über</th>
+      </tr></thead><tbody>`;
+
+  letzteZeilen.forEach((z) => {
+    const art = kontoArtName(z.konto);
+    const abschluss = kontoAbschlussName(z.konto);
+    table += `<tr>
+      <td style="${zelle}">${mxEsc(`${z.konto.nr} ${z.konto.abk}`)}</td>
+      <td style="${zelle} text-align:center;">${clozeAntwort(KONTOART_VARIANTEN[art] || [art])}</td>
+      <td style="${zelle} text-align:center;">${clozeAntwort(ABSCHLUSS_VARIANTEN[abschluss] || [abschluss])}</td>
+    </tr>`;
+  });
+  table += `</tbody></table>`;
+
+  const fragetext =
+    "<p><strong>1.1</strong> Gib für jedes Konto an, ob es sich um ein aktives oder passives Bestandskonto oder um ein Aufwands- bzw. Ertragskonto handelt.<br>" +
+    "<strong>1.2</strong> Ergänze außerdem, ob es über das Konto 8010 SBK oder 8020 GUV abgeschlossen wird.</p>" +
+    table;
+
+  return baueClozeXml(
+    baueKontenplanTitel(),
+    fragetext,
+    baueArtenLoesungsTabelle(),
+    letzteZeilen.length * 2,
+  );
+}
+
+/**
  * Implements baueKontenplanClozeXml.
  *
  * @returns {unknown}
@@ -502,6 +738,7 @@ function baueKlassenClozeXml() {
 function baueKontenplanClozeXml() {
   if (!letzteZeilen.length) return null;
   if (letzteAufgabenTyp === "klasse") return baueKlassenClozeXml();
+  if (letzteAufgabenTyp === "art") return baueArtenClozeXml();
 
   const zelle = "border:1px solid #555; padding:4px 10px;";
   const kopf =
@@ -549,7 +786,11 @@ function exportiereMoodle() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
   const basis =
-    letzteAufgabenTyp === "klasse" ? "cloze-kontenklassen" : "cloze-kontenplan";
+    letzteAufgabenTyp === "klasse"
+      ? "cloze-kontenklassen"
+      : letzteAufgabenTyp === "art"
+        ? "cloze-kontoarten"
+        : "cloze-kontenplan";
   const dateiname = `${basis}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -620,6 +861,11 @@ function baueKiAufgabenartText() {
 - Frage nicht nach Kontennummer, Abkürzung oder Bezeichnung – diese stehen in der Aufgabe bereits da.
 - Bei Fehlern: erkläre die Kontenklassen (0 Sachanlagen, 1 Finanzanlagen, 2 Umlaufvermögen, 3 Eigenkapital und Rückstellungen, 4 Verbindlichkeiten, 5 Ertragskonten, 6/7 Aufwandskonten, 8 Ergebnisrechnung).`;
   }
+  if (letzteAufgabenTyp === "art") {
+    return `- Frage pro Zeile zuerst nach der Kontoart (aktives oder passives Bestandskonto, Aufwands- oder Ertragskonto) und dann nach dem Abschlusskonto (8010 SBK oder 8020 GUV).
+- Frage nicht nach Kontennummer, Abkürzung oder Bezeichnung – diese stehen in der Aufgabe bereits da.
+- Bei Fehlern: erkläre die Regel (Bestandskonten schließen über 8010 SBK ab, Aufwands- und Ertragskonten über 8020 GUV).`;
+  }
   return `- Frage pro Zeile nach den fehlenden Werten (Kontennummer, Abkürzung oder Bezeichnung) und lass den Schüler antworten.
 - Es fehlen je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"}.`;
 }
@@ -630,9 +876,13 @@ function baueKiAufgabenartText() {
  * @returns {string}
  */
 function baueKiArbeitsauftragText() {
-  return letzteAufgabenTyp === "klasse"
-    ? `Arbeitsauftrag: „Ordne jedem Konto die richtige Kontenklasse zu."`
-    : `Arbeitsauftrag: „Ergänze die fehlenden Werte in der Kontenplan-Tabelle zeilenweise."`;
+  if (letzteAufgabenTyp === "klasse") {
+    return `Arbeitsauftrag: „Ordne jedem Konto die richtige Kontenklasse zu."`;
+  }
+  if (letzteAufgabenTyp === "art") {
+    return `Arbeitsauftrag: „Gib für jedes Konto die Kontoart an und ergänze das Abschlusskonto (8010 SBK oder 8020 GUV)."`;
+  }
+  return `Arbeitsauftrag: „Ergänze die fehlenden Werte in der Kontenplan-Tabelle zeilenweise."`;
 }
 
 let letzteAufgabeKiText = null;
