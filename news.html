@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
+    />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neuigkeiten – meinbwr.de BwR</title>
+    <meta
+      name="description"
+      content="Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst."
+    />
+    <link rel="canonical" href="https://www.meinbwr.de/news.html" />
+    <meta name="robots" content="index, follow" />
+    <link rel="stylesheet" href="css/style.css?v=23" />
+    <script src="js/menu.js?v=15"></script>
+  </head>
+  <body>
+    <main>
+      <div w3-include-html="navigation.html"></div>
+      <h1>Neuigkeiten</h1>
+      <p class="news-intro">
+        Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – die
+        neuesten zuerst.
+      </p>
+
+      <section id="newsList" class="news-page" aria-label="Alle Neuigkeiten">
+        <p class="news-loading">Neuigkeiten werden geladen …</p>
+      </section>
+    </main>
+
+    <div w3-include-html="footer.html"></div>
+    <script src="js/news.js"></script>
+  </body>
+</html>

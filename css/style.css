@@ -810,8 +810,7 @@ summary:hover {
 
 .slideshow-container .mySlides,
 /* Hamburger auf Desktop ausblenden */
-.nav-toggle,
-.news-track::-webkit-scrollbar {
+.nav-toggle {
   display: none;
 }
 
@@ -2434,8 +2433,7 @@ svg text[contenteditable="true"] {
     float: none;
   }
   .navbar .dropdown:hover > .dropdown-content,
-  .navbar .dropdown-sub:hover > .dropdown-sub-content,
-  .news-nav {
+  .navbar .dropdown-sub:hover > .dropdown-sub-content {
     display: none;
   }
 
@@ -2463,40 +2461,46 @@ svg text[contenteditable="true"] {
 }
 
 /* ============================================
-   NEUIGKEITEN-SLIDER
+   NEUIGKEITEN
    ============================================ */
 
-.news-slider {
+.news-section {
   margin: 24px 0;
 }
 
-.news-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+.news-entry {
   border: 1px solid var(--border-light);
+  border-left: 4px solid var(--accent-color);
   border-radius: 10px;
   background: var(--surface-dark);
-  align-items: flex-start; /* Karten nicht mehr auf die höchste strecken */
-  overflow-y: hidden;
-  transition: height 0.25s ease;
+  padding: 20px 24px;
 }
 
-.news-card {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-  padding: 24px 64px; /* Platz für die Pfeile */
-  min-height: 150px;
+.news-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.news-intro {
+  margin: -8px 0 0 0;
+  color: var(--text-secondary);
 }
 
 .news-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.news-date {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-color);
 }
 
 .news-badge {
@@ -2510,71 +2514,23 @@ svg text[contenteditable="true"] {
 .news-badge.neu {
   background: var(--success);
 }
-.news-badge.update,
-.news-dot.active {
+.news-badge.update {
   background: var(--accent-color);
 }
 .news-badge.info {
   background: var(--warning);
 }
 
-.news-card h3 {
-  margin: 0 0 8px 0;
-  font-size: 18px;
-}
-.news-card p {
-  margin: 0 0 8px 0;
+.news-more {
+  margin: 12px 0 0;
+  text-align: right;
+  font-weight: 600;
 }
 
-/* Pfeile (überschreiben die globalen button-Styles) */
-.news-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  justify-content: center;
-  border-radius: 50%;
-  border: none;
-  background: rgba(44, 62, 80, 0.75);
-  color: #fff;
-}
-.news-nav:hover:not(:disabled) {
-  background: rgba(44, 62, 80, 0.95);
-  transform: translateY(-50%);
-}
-.news-prev {
-  left: 10px;
-}
-.news-next {
-  right: 10px;
-}
-
-.news-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.news-dot {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid var(--accent-color);
-  background: transparent;
-}
-.news-dot:hover:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-}
-
-@media (max-width: 768px) {
-  .news-card {
-    padding: 20px 20px 20px 20px;
-  } /* auf dem Handy wischen */
+.news-loading,
+.news-error {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .news-list {
@@ -2599,6 +2555,12 @@ svg text[contenteditable="true"] {
 
 .news-list a {
   margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .news-entry {
+    padding: 16px 18px;
+  }
 }
 
 #Container img {

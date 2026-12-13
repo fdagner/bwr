@@ -1,0 +1,118 @@
+/**
+ * @file Renders the news from `news.md`.
+ *
+ * On the start page (`#newsLatest`) only the most recent date group is shown.
+ * On `news.html` (`#newsList`) every entry is listed, newest first.
+ */
+(function () {
+  const NEWS_FILE = "news.md";
+  const TYP = { neu: "Neu", update: "Update", info: "Info" };
+
+  const latestBox = document.getElementById("newsLatest");
+  const fullList = document.getElementById("newsList");
+  if (!latestBox && !fullList) return;
+
+  const esc = (s) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  // Inline-Markdown: erst HTML escapen, dann **fett** und [Text](url)
+  const inline = (s) =>
+    esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+
+  /**
+   * Formats an ISO date (`YYYY-MM-DD`) as a German long date.
+   *
+   * The date is built from its parts so the output does not depend on the
+   * browser timezone.
+   *
+   * @param {string} iso ISO date string.
+   * @returns {string} Formatted date or the original value.
+   */
+  const fmt = (iso) => {
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.toLocaleDateString("de-DE", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  /**
+   * Parses the Markdown structure of `news.md`.
+   *
+   * The parser expects sections headed with `## <datum> | <titel>`.
+   * Bullets in the following text blocks are read as `[type] text`.
+   *
+   * @param {string} md Raw Markdown content.
+   * @returns {Array<{datum:string, titel:string, punkte:Array<{typ:string, html:string}>}>} Parsed news sections.
+   */
+  function parse(md) {
+    md = md.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    return md
+      .split(/^##\s+/m)
+      .slice(1)
+      .map((block) => {
+        const lines = block.split("\n");
+        const [datum, ...rest] = lines
+          .shift()
+          .split("|")
+          .map((s) => s.trim());
+        const titel = rest.join("|");
+        const punkte = lines
+          .map((l) => l.match(/^\s*[-*]\s+\[(\w+)\]\s+(.+)$/))
+          .filter(Boolean)
+          .map((m) => ({ typ: m[1].toLowerCase(), html: inline(m[2]) }));
+        return { datum, titel, punkte };
+      })
+      .filter((n) => n.punkte.length);
+  }
+
+  /**
+   * Builds the HTML for one news section.
+   *
+   * @param {{datum:string, titel:string, punkte:Array<{typ:string, html:string}>}} n News section.
+   * @returns {string} HTML fragment.
+   */
+  function renderArticle(n) {
+    return `<article class="news-entry">
+      <div class="news-meta">
+        <time class="news-date" datetime="${n.datum}">${fmt(n.datum)}</time>
+      </div>
+      <ul class="news-list">
+        ${n.punkte
+          .map(
+            (p) => `
+          <li>
+            <span class="news-badge ${TYP[p.typ] ? p.typ : "info"}">${TYP[p.typ] || "Info"}</span>
+            <div>${p.html}</div>
+          </li>`,
+          )
+          .join("")}
+      </ul>
+    </article>`;
+  }
+
+  fetch(NEWS_FILE, { cache: "no-cache" })
+    .then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    })
+    .then((md) => {
+      const news = parse(md);
+      if (!news.length) throw new Error("keine Einträge");
+      // `news.md` is ordered newest first.
+      if (latestBox) latestBox.innerHTML = renderArticle(news[0]);
+      if (fullList) fullList.innerHTML = news.map(renderArticle).join("");
+    })
+    .catch((err) => {
+      console.warn("News konnten nicht geladen werden:", err);
+      const msg =
+        '<p class="news-error">Die Neuigkeiten konnten nicht geladen werden.</p>';
+      if (latestBox) latestBox.innerHTML = msg;
+      if (fullList) fullList.innerHTML = msg;
+    });
+})();
