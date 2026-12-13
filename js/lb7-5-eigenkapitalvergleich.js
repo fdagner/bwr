@@ -143,28 +143,120 @@ const FELD_LABEL = {
 };
 
 /**
- * Implements erzeugeJahre.
+ * Ermittelt die Preis-Größenordnung des ausgewählten Unternehmens aus den
+ * Preisen für Werkstoffe und Fertigerzeugnisse.
  *
- * @param {any} anzahlJahre
- * @param {any} mitVerlust
- * @param {any} anknuepfen
- * @param {any} aktiveSpalten
- * @returns {unknown}
+ * @returns {{preisFertig: number, preisWerkstoff: number}} Durchschnittspreise.
  */
-function erzeugeJahre(anzahlJahre, mitVerlust, anknuepfen, aktiveSpalten) {
+function ekPreisGroessenordnung() {
+  const name = (document.getElementById("ekKunde")?.value || "").trim();
+  const eintrag = (yamlData || []).find(
+    (c) => c && c.unternehmen && c.unternehmen.name === name,
+  );
+  const u = eintrag ? eintrag.unternehmen : null;
+
+  // Durchschnittlicher Stückpreis über alle Artikel einer Gruppe.
+  const durchschnittspreis = (gruppen) => {
+    const werte = [];
+    Object.values(gruppen || {}).forEach((liste) => {
+      (Array.isArray(liste) ? liste : []).forEach((w) => {
+        const min = Number(w && w.preis_min);
+        const max = Number(w && w.preis_max);
+        if (min > 0 && max > 0) werte.push((min + max) / 2);
+      });
+    });
+    if (!werte.length) return 0;
+    return werte.reduce((summe, wert) => summe + wert, 0) / werte.length;
+  };
+
+  const preisWerkstoff = durchschnittspreis(u && u.werkstoffe);
+  let preisFertig = durchschnittspreis(u && u.fertigerzeugnisse);
+  // Ohne Fertigerzeugnisse (z. B. Dienstleister) aus dem Werkstoffpreis schätzen.
+  if (preisFertig <= 0) {
+    preisFertig = preisWerkstoff > 0 ? preisWerkstoff * 20 : 1000;
+  }
+
+  return {
+    preisFertig: Math.round(preisFertig * 100) / 100,
+    preisWerkstoff: Math.round(preisWerkstoff * 100) / 100,
+  };
+}
+
+/**
+ * Erzeugt die Jahreswerte einer Aufgabe. Die Beträge richten sich nach der
+ * Preis-Größenordnung des Unternehmens (Jahresumsatz aus der Preisklasse der
+ * Fertigerzeugnisse, Marge aus dem Materialanteil).
+ *
+ * @param {number} anzahlJahre Anzahl der Geschäftsjahre.
+ * @param {boolean} mitVerlust Auch Verlustjahre erzeugen.
+ * @param {boolean} anknuepfen EK 01.01. = EK 31.12. des Vorjahres.
+ * @param {Array<string>} aktiveSpalten Sichtbare Spalten.
+ * @param {{preisFertig: number, preisWerkstoff: number}} [kennzahlen]
+ *   Preise des Unternehmens; ohne Angabe gelten Standardwerte.
+ * @returns {Array<Object>} Jahreswerte.
+ */
+function erzeugeJahre(
+  anzahlJahre,
+  mitVerlust,
+  anknuepfen,
+  aktiveSpalten,
+  kennzahlen,
+) {
   const endJahr = new Date().getFullYear();
   const jahre = [];
-  let ekAnf = rnd(300000, 900000, 1000);
+  const preisFertig = (kennzahlen && kennzahlen.preisFertig) || 1000;
+  const preisWerkstoff = (kennzahlen && kennzahlen.preisWerkstoff) || 50;
+
+  // Jahresumsatz an der Preisklasse der Fertigerzeugnisse ausrichten.
+  let umsatzVon;
+  let umsatzBis;
+  if (preisFertig < 10) {
+    umsatzVon = 300000;
+    umsatzBis = 1200000;
+  } else if (preisFertig < 50) {
+    umsatzVon = 250000;
+    umsatzBis = 1000000;
+  } else if (preisFertig < 200) {
+    umsatzVon = 300000;
+    umsatzBis = 1200000;
+  } else if (preisFertig < 1000) {
+    umsatzVon = 400000;
+    umsatzBis = 1600000;
+  } else if (preisFertig < 5000) {
+    umsatzVon = 500000;
+    umsatzBis = 2200000;
+  } else {
+    umsatzVon = 600000;
+    umsatzBis = 3000000;
+  }
+
+  // Hoher Materialanteil am Stückpreis bedeutet eine kleinere Marge.
+  const materialAnteil = Math.min(
+    0.6,
+    Math.max(0.05, preisWerkstoff / preisFertig),
+  );
+  const maxGewinnQuote = Math.max(4, Math.round(9 - 6 * materialAnteil));
+
+  let ekAnf = 0;
 
   for (let i = 0; i < anzahlJahre; i++) {
-    if (i > 0 && !anknuepfen) ekAnf = rnd(300000, 900000, 1000);
+    // Jahresumsatz = Summe der Erträge in der Größenordnung des Unternehmens.
+    const umsatz = Math.round(rnd(umsatzVon, umsatzBis, 10000) / 1000) * 1000;
 
-    const aufw = rnd(120000, 400000, 2000);
     const verlust = mitVerlust && Math.random() < 0.3;
-    const betrag = verlust ? rnd(4000, 40000, 2000) : rnd(10000, 90000, 2000);
+    const quote = verlust ? rnd(1, 3, 1) : rnd(2, maxGewinnQuote, 1);
+    let betrag = Math.round((umsatz * quote) / 100 / 1000) * 1000;
+    if (betrag < 1000) betrag = 1000;
     const gewinn = verlust ? -betrag : betrag;
 
-    const ertr = aufw + gewinn;
+    const ertr = umsatz;
+    const aufw = ertr - gewinn;
+
+    // Eigenkapital in der Größenordnung des Jahresumsatzes.
+    if (i === 0 || !anknuepfen) {
+      ekAnf = Math.round((umsatz * rnd(20, 40, 5)) / 100 / 1000) * 1000;
+    }
+
     const ekEnd = ekAnf + gewinn;
 
     jahre.push({
@@ -308,12 +400,21 @@ function zeigeZufaelligeEkAufgaben() {
 
   letzteAktiveSpalten = aktiveSpalten;
 
+  // Beträge an der Preis-Größenordnung des gewählten Unternehmens ausrichten.
+  const kennzahlen = ekPreisGroessenordnung();
+
   const aufgaben = [];
   for (let i = 0; i < anzahl; i++) {
     const u = pick(unternehmensVarianten)(anzeigeName);
     aufgaben.push({
       intro: pick(einleitungen)(u),
-      jahre: erzeugeJahre(anzahlJahre, mitVerlust, anknuepfen, aktiveSpalten),
+      jahre: erzeugeJahre(
+        anzahlJahre,
+        mitVerlust,
+        anknuepfen,
+        aktiveSpalten,
+        kennzahlen,
+      ),
     });
   }
   letzteEkAufgaben = aufgaben;
