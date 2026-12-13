@@ -306,7 +306,7 @@ function zeigeZufaelligenAnfangsbestand() {
 
   // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Es liegt die folgende Bilanz vor</h2>";
-  html += `<h3>Eröffne die T-Konten <strong>${kontoLabel(aktivNr)}</strong> und <strong>${kontoLabel(passivNr)}</strong>.</h3>`;
+  html += `<p>Eröffne die T-Konten <strong>${kontoLabel(aktivNr)}</strong> und <strong>${kontoLabel(passivNr)}</strong>.</p>`;
 
   html += renderBilanzTabelle(bilanz);
   html += `<div class="tkonto-grid" style="margin-top:1.6em;">`;
@@ -465,6 +465,209 @@ function toggleKiPromptVorschau() {
   }
 }
 
+// ============================================================================
+// MOODLE-EXPORT: Fragetyp Freitext (ohne KI)
+// Die beiden T-Konten stehen als Antwortvorlage im HTML-Editor bereit.
+// ============================================================================
+
+// Titel-Bausteine der Moodle-Frage: <Kapitel>-<Nr>#B<id>meinBwR.de-<Thema>
+const MOODLE_AB_PRAEFIX = "8.1-02#B";
+const MOODLE_AB_TITELENDE = "meinBwR.de-Bestandskonten";
+const MOODLE_AB_PUNKTE = 4;
+
+/**
+ * Escapes text for XML.
+ *
+ * @param {any} s
+ * @returns {string}
+ */
+function abEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Wraps text in CDATA for Moodle XML.
+ *
+ * @param {any} s
+ * @returns {string}
+ */
+function abCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Liefert eine eindeutige, zeitbasierte ID für den Moodle-Fragenamen.
+ *
+ * @returns {string}
+ */
+function abIdBasis() {
+  const SCHLUESSEL = "moodleAnfangsbestandLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Baut ein einzelnes T-Konto als HTML-Tabelle mit reinen Inline-Styles, damit
+ * es im Moodle-HTML-Editor unverändert dargestellt wird.
+ *
+ * @param {string} kontoLabelTitel z. B. "2800 BK".
+ * @param {Array<Array<string>>} zeilen Je Zeile [Soll-Text, Soll-Betrag,
+ *   Haben-Text, Haben-Betrag].
+ * @returns {string}
+ */
+function tkontoEditorHtml(kontoLabelTitel, zeilen) {
+  const leer = "&nbsp;";
+  const kopf = `<tr>
+      <th style="width:25%;text-align:left;font-weight:600;padding:4px 6px 4px 0;">Soll</th>
+      <th colspan="2" style="text-align:center;font-weight:700;padding:4px 6px;">${abEsc(kontoLabelTitel)}</th>
+      <th style="width:25%;text-align:right;font-weight:600;padding:4px 0 4px 6px;">Haben</th>
+    </tr>`;
+
+  const koerper = (zeilen || [])
+    .map(
+      ([sLabel, sBetrag, hLabel, hBetrag]) => `<tr style="border-top:2px solid #ccc;">
+      <td style="width:25%;padding:6px 2px;white-space:nowrap;">${sLabel || leer}</td>
+      <td style="width:25%;text-align:right;padding:6px 4px 6px 2px;border-right:2px solid #999;">${sBetrag || leer}</td>
+      <td style="width:25%;padding:6px 2px 6px 6px;">${hLabel || leer}</td>
+      <td style="width:25%;text-align:right;padding:6px 2px;">${hBetrag || leer}</td>
+    </tr>`,
+    )
+    .join("");
+
+  return `<table style="border-collapse:collapse;width:600px;max-width:600px;background-color:#fff;">
+    <tbody>${kopf}${koerper}</tbody>
+  </table>`;
+}
+
+/**
+ * Stellt die beiden T-Konten untereinander dar (mobile first, auch im
+ * Moodle-Editor eine Spalte).
+ *
+ * @param {string} oben
+ * @param {string} unten
+ * @returns {string}
+ */
+function tkontoUntereinanderHtml(oben, unten) {
+  return `<table style="border-collapse:collapse;width:600px;max-width:600px;margin:10px 0;">
+    <tbody>
+      <tr><td style="padding:0 0 16px 0;">${oben}</td></tr>
+      <tr><td style="padding:0;">${unten}</td></tr>
+    </tbody>
+  </table>`;
+}
+
+/**
+ * Erzeugt leere T-Konto-Zeilen für die Antwortvorlage.
+ *
+ * @param {number} anzahl
+ * @returns {Array<Array<string>>}
+ */
+function leereTkontoZeilen(anzahl) {
+  return Array.from({ length: anzahl }, () => ["", "", "", ""]);
+}
+
+/**
+ * Baut das Moodle-XML (Fragetyp Freitext/Essay) für die aktuelle Aufgabe.
+ *
+ * @returns {string|null} Vollständiges Quiz-XML oder null ohne Aufgabe.
+ */
+function baueAnfangsbestandEssayXml() {
+  const aufgabe = letzteAnfangsbestandAufgabe;
+  if (!aufgabe) return null;
+
+  const { bilanz, aktivNr, passivNr } = aufgabe;
+  const aktivBetrag = formatCurrency(bilanz.salden[aktivNr]);
+  const passivBetrag = formatCurrency(bilanz.salden[passivNr]);
+
+  const frageHtml =
+    "<h3>Es liegt die folgende Bilanz vor</h3>" +
+    renderBilanzTabelle(bilanz) +
+    `<p><strong>Aufgabe:</strong> Eröffne die T-Konten <strong>${abEsc(kontoLabel(aktivNr))}</strong> und <strong>${abEsc(kontoLabel(passivNr))}</strong>. Trage dazu den Anfangsbestand (AB) auf der richtigen Seite ein.</p>`;
+
+  // Antwortvorlage: die beiden T-Konten leer, untereinander (mobile first).
+  const vorlage = tkontoUntereinanderHtml(
+    tkontoEditorHtml(kontoLabel(aktivNr), leereTkontoZeilen(3)),
+    tkontoEditorHtml(kontoLabel(passivNr), leereTkontoZeilen(3)),
+  );
+
+  // Bewerterinformation: Lösung mit Bepunktungshinweis.
+  const loesung =
+    tkontoUntereinanderHtml(
+      tkontoEditorHtml(kontoLabel(aktivNr), [["AB", aktivBetrag, "", ""]]),
+      tkontoEditorHtml(kontoLabel(passivNr), [["", "", "AB", passivBetrag]]),
+    ) +
+    `<p><strong>Bepunktung (${MOODLE_AB_PUNKTE} Punkte):</strong> je Konto 1 Punkt für die richtige Seite (Soll bzw. Haben) und 1 Punkt für den richtigen Betrag.</p>`;
+
+  const titel = `${MOODLE_AB_PRAEFIX}${abIdBasis()}${MOODLE_AB_TITELENDE}`;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${abEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${abCdata(frageHtml)}</text>\n    </questiontext>\n`;
+  xml += `    <defaultgrade>${MOODLE_AB_PUNKTE}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${abCdata(vorlage)}</text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${abCdata(loesung)}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n`;
+  xml += `</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Freitextfrage (XML) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteAnfangsbestandAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  const xml = baueAnfangsbestandEssayXml();
+  if (!xml) {
+    zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
+    return;
+  }
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `freitext-bestandskonten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // Source-derived values; review when the underlying legal basis changes.
 
 /**
@@ -533,3 +736,5 @@ document.addEventListener("DOMContentLoaded", function () {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = erstelleKiPromptText();
 });
+
+window.exportiereMoodle = exportiereMoodle;

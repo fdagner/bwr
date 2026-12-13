@@ -144,6 +144,42 @@
           contenteditable="true"
         ></div>
 
+        <!-- Export für Aktivitäten in ByCS -->
+        <div class="ki-assistent-box export-aktivitaeten">
+          <div class="ki-assistent-header">
+            <span class="ki-icon">📤</span>
+            <div>
+              <h3>Export für Aktivitäten in ByCS</h3>
+              <p>
+                Moodle-Fragetyp zum Import in die ByCS Lernplattform
+              </p>
+            </div>
+          </div>
+
+          <div class="ki-hinweis">
+            <span class="hinweis-icon">🎯</span>
+            <span>
+              <strong>Export in die ByCS Lernplattform</strong> – als
+              Freitext-Aufgabe (ohne KI-Bewertung). Die beiden T-Konten stehen
+              bereits in der Antwortvorlage im HTML-Editor bereit; die Lösung
+              liegt in der Bewerterinformation. Der Fragetyp lässt sich direkt
+              in der Aktivität „Test“ importieren.
+            </span>
+          </div>
+
+          <div class="ki-actions">
+            <button
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+              title="Moodle-Fragetyp (Freitext)"
+              aria-label="Moodle-Fragetyp (Freitext)"
+            >
+              Moodle-Fragetyp (Freitext)
+            </button>
+          </div>
+        </div>
+
         <!-- KI-ASSISTENT -->
         <div class="ki-assistent-box">
           <div class="ki-assistent-header">
@@ -217,7 +253,7 @@
         </div>
       </div>
 
-      <script src="js/lb8-1-anfangsbestand.js?v=1"></script>
+      <script src="js/lb8-1-anfangsbestand.js?v=2"></script>
       <div w3-include-html="footer.html"></div>
     </main>
   </body>
