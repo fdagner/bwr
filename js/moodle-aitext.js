@@ -3,7 +3,8 @@
  * (KI-Feedback, Moodle-XML-Format).
  *
  * Enthält bewusst alles, was mehrere Aufgabenseiten brauchen:
- * - `basisPrompt()`: einheitlicher Bewertungs-Prompt (globales Template)
+ * - `bauePrompt()`: Bewertungs-Prompt aus einzelnen Bausteinen zusammensetzen
+ * - `basisPrompt()`: bewährter Standard-Prompt (abwärtskompatibel)
  * - `erstelleXml()`: vollständiges `<quiz>`-XML inkl. Bepunktungsschema
  * - Grafiken werden als echte Dateien eingebettet (`<file … encoding="base64">`
  *   plus `@@PLUGINFILE@@`), damit Moodle sie beim Import in der Dateiablage
@@ -19,24 +20,58 @@
 (function (global) {
   "use strict";
 
-  /**
-   * Template für den Bewertungs-Prompt. `###AUSGABEFORMAT###` wird durch die
-   * Zeilen für die tatsächliche Aufgabenzahl ersetzt.
-   */
-  const BASIS_PROMPT = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
-die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
-Bereich ###BEREICH###.
+  /** Themenbereich, wenn eine Seite keinen eigenen angibt. */
+  const BEREICH_STANDARD = "Buchführung, Bewertung und Abschreibung";
 
-GRUNDLAGE UND RANGFOLGE
+  // ==========================================================================
+  // BASISBAUSTEINE (immer im Prompt)
+  // ==========================================================================
+
+  const ROLLE = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
+die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
+Bereich ###BEREICH###.`;
+
+  const GRUNDLAGE = String.raw`GRUNDLAGE UND RANGFOLGE
 1. Die Aufgabenstellung steht im Fragetext.
 2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
    sowie die Punktzuordnung.
 
 Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
 Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
-ausschließlich aus dem Bepunktungsschema.
+ausschließlich aus dem Bepunktungsschema.`;
 
-BETRAGSABGLEICH STATT NACHRECHNEN
+  const INHALT = String.raw`INHALT DER RÜCKMELDUNG
+Der Rückmeldungstext besteht aus einem Block je Aufgabe, danach Gesamt und Fazit:`;
+
+  const FORMATIERUNG = String.raw`FORMATIERUNG DES RÜCKMELDUNGSTEXTS
+Die Rückmeldung wird als Markdown dargestellt.
+- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
+  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
+- Zwischen den Blöcken steht eine Leerzeile.
+- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
+- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
+- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
+- Gib nur den Rückmeldetext aus: keine Vorrede, keine Codeblöcke (keine
+  dreifachen Backticks), keine Wiederholung der Aufgabenstellung.`;
+
+  const REGELN = String.raw`REGELN FÜR DAS FEEDBACK
+- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
+- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
+- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.`;
+
+  /** Fehlerhinweis im Feedback – mit Kontoprüfung (Buchungssätze). */
+  const FEHLER_REGEL_BUCHUNG = String.raw`- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
+  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
+  aber ins Soll.").`;
+
+  /** Fehlerhinweis im Feedback – ohne Buchungssätze. */
+  const FEHLER_REGEL_ALLGEMEIN = String.raw`- Bei Fehlern immer die richtige Lösung nennen und knapp begründen.`;
+
+  // ==========================================================================
+  // AUSWÄHLBARE BAUSTEINE
+  // ==========================================================================
+
+  const BETRAGSABGLEICH = String.raw`BETRAGSABGLEICH STATT NACHRECHNEN
 Übernimm alle Beträge, Konten und Seitenzuordnungen aus der Musterlösung im
 Bepunktungsschema. Rechne Beträge nicht selbst nach und leite sie nicht neu her.
 Vergleiche die Beträge der Schülerantwort mit den Beträgen der Musterlösung durch
@@ -46,95 +81,20 @@ selbst anders herleiten würdest.
 Weicht deine eigene Überlegung von der Musterlösung ab, gilt immer die
 Musterlösung. Nimm keine Korrektur an der Musterlösung vor, auch nicht bei
 Steuerbeträgen, Abschreibungen oder Rundungen. Schreibe im Feedback nur Beträge,
-die wörtlich in der Musterlösung oder in der Schülerantwort stehen.
+die wörtlich in der Musterlösung oder in der Schülerantwort stehen. Erfinde keine
+abweichenden Beträge und keine "richtig:"-Werte, die nicht in der Musterlösung
+enthalten sind.`;
 
-Schreibe im Feedback nur Beträge, die wörtlich in der Musterlösung oder in der
-Schülerantwort stehen. Erfinde keine abweichenden Beträge und keine
-"richtig:"-Werte, die nicht in der Musterlösung enthalten sind.
-
-VORGEHEN
-1. Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.
-###BUCHUNG_VORGEHEN###
-3. Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende
-   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht
-   überschritten werden.
-4. Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht
-   gegeben, nicht abgezogen.
-5. Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich
-   vorsieht (z. B. nicht geforderte Zusatzangaben).
-6. Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine
-   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.
-
-###SEITENZUORDNUNG###
-
-ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
-- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
+  const ZAHLEN = String.raw`- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
   mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
-  sind wünschenswert, fehlende Nullen sind kein Fehler.
-- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
+  sind wünschenswert, fehlende Nullen sind kein Fehler.`;
+
+  const RECHENWEGE = String.raw`- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
   Tabelle dargestellt werden. Ein Antwortsatz ist nicht erforderlich, wenn die
-  gesuchte Größe eindeutig benannt ist.
-- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
-  Zeitraum (z. B. "bis Jahresende") angegeben werden.
-###BUCHUNG_SCHREIBWEISE###
+  gesuchte Größe eindeutig benannt ist.`;
 
-###BUCHUNG_REGELN###
-
-BEWERTUNG VON BERECHNUNGEN
-- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
-  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
-  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
-- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
-  eigenen Punkt mehr.
-- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.
-
-FOLGEFEHLER
-Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
-nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
-Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
-der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
-auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
-bewertet.
-
-SELBSTKONTROLLE VOR DER AUSGABE
-###KONTO_KONTROLLE###
-
-Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in
-der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
-berechneten Betrag.
-
-INHALT DER RÜCKMELDUNG
-Der Rückmeldungstext besteht aus einem Block je Aufgabe, danach Gesamt und Fazit:
-###AUSGABEFORMAT###
-Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
-
-FORMATIERUNG DES RÜCKMELDUNGSTEXTS
-Die Rückmeldung wird als Markdown dargestellt.
-- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
-  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
-- Zwischen den Blöcken steht eine Leerzeile.
-- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
-- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
-- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
-- Gib nur den Rückmeldungstext aus: keine Vorrede, keine Codeblöcke (keine
-  dreifachen Backticks), keine Wiederholung der Aufgabenstellung.
-
-REGELN FÜR DAS FEEDBACK
-- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
-- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
-- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.
-###FEHLER_REGEL###
-- Immer alle Zeilen ausgeben, auch bei null Punkten; höchstens sechs Zeilen,
-  pro Aufgabe höchstens zwei Sätze.
-`;
-
-  /**
-   * Buchungssatz-spezifische Prompt-Bausteine. Sie werden nur eingesetzt, wenn
-   * die Aufgabe tatsächlich Buchungssätze verlangt (`basisPrompt(n, { buchungen: false })`
-   * lässt sie weg).
-   */
-  const BUCHUNG_VORGEHEN = String.raw`2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und
-   erst danach die Punkte.`;
+  const ZEITANTEILE = String.raw`- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
+  Zeitraum (z. B. "bis Jahresende") angegeben werden.`;
 
   const BUCHUNG_SEITENZUORDNUNG = String.raw`SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
 Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
@@ -198,41 +158,240 @@ auf welche Seite es gehört.`;
 Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
 Punkte, bevor du antwortest.`;
 
-  /** Themenbereich, wenn eine Seite keinen eigenen angibt. */
-  const BEREICH_STANDARD = "Buchführung, Bewertung und Abschreibung";
+  const BERECHNUNGEN = String.raw`BEWERTUNG VON BERECHNUNGEN
+- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
+  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
+  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
+- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
+  eigenen Punkt mehr.
+- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.`;
 
-  /** Fehlerhinweis im Feedback – mit Kontoprüfung (Buchungssätze). */
-  const FEHLER_REGEL_BUCHUNG = String.raw`- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
-  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
-  aber ins Soll.").`;
+  const THEORIE = String.raw`BEWERTUNG VON THEORIE- UND BEGRÜNDUNGSAUFGABEN
+- Je gefordertem Aspekt (z. B. Fachbegriff, Merkmal, Grund, Beispiel) gibt es die
+  im Schema vorgesehene Punktzahl. Die Anzahl der geforderten Aspekte steht im
+  Schema.
+- Sinngemäß richtige Formulierungen sind richtig, auch wenn sie nicht wörtlich
+  der Musterlösung entsprechen. Andere Reihenfolge und andere Beispiele sind
+  zulässig, wenn sie fachlich passen.
+- Fachbegriffe müssen inhaltlich richtig verwendet sein. Ein bloßes Aufzählen von
+  Stichwörtern ohne Begründung ergibt nur die Punkte, die das Schema dafür
+  vorsieht.
+- Wird eine Begründung verlangt, genügt ein Satz, wenn der Zusammenhang klar ist.
+- Rechtschreibung, Ausdruck und Satzbau werden nicht bepunktet.
+- Eine Antwort, die nur die Aufgabenstellung wiederholt oder am Thema vorbeigeht,
+  ergibt null Punkte.`;
 
-  /** Fehlerhinweis im Feedback – ohne Buchungssätze. */
-  const FEHLER_REGEL_ALLGEMEIN = String.raw`- Bei Fehlern immer die richtige Lösung nennen und knapp begründen.`;
+  const DIAGRAMM = String.raw`BEWERTUNG VON DIAGRAMM- UND AUSWERTUNGSAUFGABEN
+- Abgelesene Werte gelten als richtig, wenn sie innerhalb der im Schema
+  angegebenen Toleranz liegen. Ohne Angabe gilt ein kleiner Ablesespielraum.
+- Einheit und Bezugsgröße (z. B. Achse, Jahr, Kategorie) müssen stimmen.
+- Für das Ablesen eines Werts gibt es die im Schema vorgesehene Punktzahl; für
+  die Deutung oder Begründung des Verlaufs die dort genannten Punkte.
+- Eine richtige Tendenz ohne Zahlenbeleg wird nur bepunktet, wenn das Schema es
+  ausdrücklich vorsieht.
+- Werte aus der falschen Achse oder der falschen Kategorie sind falsch.`;
+
+  const FOLGEFEHLER = String.raw`FOLGEFEHLER
+Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
+nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
+Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
+der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
+auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
+bewertet.`;
 
   /**
-   * Baut den Bewertungs-Prompt mit der Ausgabevorlage für `anzahl` Aufgaben.
+   * Katalog der auswählbaren Bausteine. `gruppe` steuert die Gliederung im
+   * Baukasten, `label` und `beschreibung` die Beschriftung.
+   */
+  const BAUSTEINE = {
+    betragsabgleich: {
+      gruppe: "zahlen",
+      label: "Betragsabgleich",
+      beschreibung:
+        "Beträge aus der Musterlösung übernehmen und nicht selbst nachrechnen.",
+    },
+    zahlen: {
+      gruppe: "zahlen",
+      label: "Zahlenschreibweisen",
+      beschreibung:
+        "Tausenderpunkt, Komma und Eurozeichen sind ohne Punktabzug zulässig.",
+    },
+    rechenwege: {
+      gruppe: "zahlen",
+      label: "Rechenwege",
+      beschreibung: "Kopf, einzeilig, Nebenrechnung oder Tabelle sind erlaubt.",
+    },
+    zeitanteile: {
+      gruppe: "zahlen",
+      label: "Zeitanteile",
+      beschreibung: "Bruch, Dezimalzahl, Monatsangabe oder Zeitraum.",
+    },
+    berechnungen: {
+      gruppe: "zahlen",
+      label: "Berechnungen",
+      beschreibung:
+        "Ein Punkt je Betrag, Zusatzpunkt für Gedankenschritte, Rundungsregel.",
+    },
+    folgefehler: {
+      gruppe: "zahlen",
+      label: "Folgefehler",
+      beschreibung:
+        "Methodisch richtige Folgeschritte trotz falschem Zwischenergebnis bepunkten.",
+    },
+    seitenzuordnung: {
+      gruppe: "buchen",
+      label: "Seitenzuordnung (Soll/Haben)",
+      beschreibung:
+        "Konto nur richtig, wenn es auf der richtigen Seite steht – inkl. Drehfehler.",
+    },
+    buchungsschreibweise: {
+      gruppe: "buchen",
+      label: "Schreibweise Buchungssätze",
+      beschreibung:
+        "Zeile, Tabelle, „Soll/Haben“ oder Schrägstrich sind zulässig.",
+    },
+    buchungsregeln: {
+      gruppe: "buchen",
+      label: "Buchungsregeln",
+      beschreibung:
+        "Kontoblock, fehlende Konten, halbe Punkte, nicht geforderte Buchungen.",
+    },
+    kontokontrolle: {
+      gruppe: "buchen",
+      label: "Kontokontrolle",
+      beschreibung:
+        "Selbstkontrolle: jeden Kontopunkt noch einmal auf die Seite prüfen.",
+    },
+    theorie: {
+      gruppe: "theorie",
+      label: "Theorie / Begründen",
+      beschreibung:
+        "Fachbegriffe, Merkmale und Begründungen; sinngemäß richtig zählt.",
+    },
+    diagramm: {
+      gruppe: "diagramm",
+      label: "Diagramm / Auswerten",
+      beschreibung:
+        "Ablesetoleranz, Einheit und Bezugsgröße, Deutung des Verlaufs.",
+    },
+  };
+
+  /**
+   * Aufgabentypen mit den Bausteinen, die beim Anklicken vorausgewählt werden.
+   */
+  const TYPEN = {
+    buchen: {
+      label: "Buchen (Buchungssätze)",
+      beschreibung: "Soll/Haben, Konten und Seitenzuordnung prüfen.",
+      bausteine: [
+        "betragsabgleich",
+        "zahlen",
+        "rechenwege",
+        "folgefehler",
+        "seitenzuordnung",
+        "buchungsschreibweise",
+        "buchungsregeln",
+        "kontokontrolle",
+      ],
+    },
+    rechnen: {
+      label: "Rechnen",
+      beschreibung: "Beträge, Rechenwege, Rundung und Folgefehler.",
+      bausteine: [
+        "betragsabgleich",
+        "zahlen",
+        "rechenwege",
+        "zeitanteile",
+        "berechnungen",
+        "folgefehler",
+      ],
+    },
+    theorie: {
+      label: "Theorie / Begründen",
+      beschreibung: "Fachbegriffe, Merkmale und Begründungen bewerten.",
+      bausteine: ["theorie"],
+    },
+    diagramm: {
+      label: "Diagramm / Auswerten",
+      beschreibung: "Werte ablesen, Toleranzen und Deutung bewerten.",
+      bausteine: ["diagramm", "zahlen"],
+    },
+  };
+
+  /**
+   * Vereinigt die Bausteine der angegebenen Aufgabentypen.
+   *
+   * @param {Array<string>} typen Typ-IDs, z. B. `["buchen", "rechnen"]`.
+   * @returns {Array<string>} Baustein-IDs ohne Dopplungen.
+   */
+  function bausteineFuerTypen(typen) {
+    const liste = Array.isArray(typen) && typen.length ? typen : ["rechnen"];
+    const menge = new Set();
+    liste.forEach(function (typ) {
+      const eintrag = TYPEN[typ];
+      if (eintrag) eintrag.bausteine.forEach((b) => menge.add(b));
+    });
+    return Array.from(menge);
+  }
+
+  /**
+   * Baut den Vorgehens-Abschnitt mit fortlaufender Nummerierung.
+   *
+   * @param {boolean} mitBuchungen Buchungssatz-Schritt einfügen.
+   * @returns {string} Abschnitt.
+   */
+  function vorgehen(mitBuchungen) {
+    const schritte = [
+      "Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.",
+    ];
+    if (mitBuchungen) {
+      schritte.push(
+        "Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte.",
+      );
+    }
+    schritte.push(
+      "Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende\n   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht\n   überschritten werden.",
+      "Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht\n   gegeben, nicht abgezogen.",
+      'Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich\n   vorsieht (z. B. nicht geforderte Zusatzangaben).',
+      "Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine\n   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.",
+    );
+    return (
+      "VORGEHEN\n" +
+      schritte
+        .map(function (schritt, index) {
+          return index + 1 + ". " + schritt;
+        })
+        .join("\n")
+    );
+  }
+
+  /**
+   * Baut den Selbstkontroll-Abschnitt.
+   *
+   * @param {boolean} mitKontokontrolle Buchungssatz-Kontrolle ergänzen.
+   * @returns {string} Abschnitt.
+   */
+  function selbstkontrolle(mitKontokontrolle) {
+    let text = "SELBSTKONTROLLE VOR DER AUSGABE\n";
+    if (mitKontokontrolle) text += BUCHUNG_KONTROLLE + "\n\n";
+    text +=
+      "Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in\n" +
+      "der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst\n" +
+      "berechneten Betrag.";
+    return text;
+  }
+
+  /**
+   * Baut das Ausgabeformat für die angegebene Aufgabenzahl.
    *
    * @param {number} anzahl Anzahl der Teilaufgaben.
-   * @param {Object} [optionen] Feineinstellungen für die Aufgabenseite.
-   * @param {boolean} [optionen.buchungen=true] `false` lässt alle
-   *   Buchungssatz-Regeln weg.
-   * @param {string} [optionen.bereich] Themenbereich für den Einleitungssatz.
-   * @param {string} [optionen.fehlerRegel] Eigene Zeile "Bei Fehlern …".
-   * @returns {string} Fertiger Prompt-Text.
+   * @returns {string} Ausgabezeilen.
    */
-  function basisPrompt(anzahl, optionen) {
-    const opts = optionen || {};
-    // Buchungssatz-Regeln nur einsetzen, wenn die Aufgabe Buchungssätze verlangt.
-    const mitBuchungen = opts.buchungen !== false;
-    const bereich = String(opts.bereich || BEREICH_STANDARD).trim();
-    const fehlerRegel =
-      opts.fehlerRegel ||
-      (mitBuchungen ? FEHLER_REGEL_BUCHUNG : FEHLER_REGEL_ALLGEMEIN);
-    const n = Math.max(1, Math.round(Number(anzahl) || 1));
+  function ausgabeformat(anzahl) {
     const zeilen = [
       "Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>",
     ];
-    for (let i = 2; i <= n; i++) {
+    for (let i = 2; i <= anzahl; i++) {
       zeilen.push(`Aufgabe ${i}: x/y Punkte – <...>`);
     }
     zeilen.push("Gesamt: x/G Punkte");
@@ -240,30 +399,103 @@ Punkte, bevor du antwortest.`;
       "Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten",
     );
     zeilen.push("Lernschritt>");
-    let text = BASIS_PROMPT.replace("###AUSGABEFORMAT###", zeilen.join("\n"));
-    text = text
-      .replace(
-        "###BUCHUNG_VORGEHEN###",
-        mitBuchungen
-          ? "2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte."
-          : "",
-      )
-      .replace(
-        "###SEITENZUORDNUNG###",
-        mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "",
-      )
-      .replace(
-        "###BUCHUNG_SCHREIBWEISE###",
-        mitBuchungen ? BUCHUNG_SCHREIBWEISE : "",
-      )
-      .replace("###BUCHUNG_REGELN###", mitBuchungen ? BUCHUNG_REGELN : "")
-      .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "")
-      .replace("###BEREICH###", () => bereich)
-      .replace("###FEHLER_REGEL###", () => fehlerRegel);
-    return text
+    zeilen.push(
+      "Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.",
+    );
+    return zeilen.join("\n");
+  }
+
+  /**
+   * Setzt den Bewertungs-Prompt aus den gewählten Bausteinen zusammen.
+   *
+   * @param {Object} optionen Einstellungen.
+   * @param {number} [optionen.anzahl=1] Anzahl der Teilaufgaben.
+   * @param {string} [optionen.bereich] Themenbereich für den Einleitungssatz.
+   * @param {Array<string>} [optionen.bausteine] Baustein-IDs. Ohne Angabe
+   *   werden die Bausteine der `typen` verwendet.
+   * @param {Array<string>} [optionen.typen] Aufgabentypen (`buchen`, `rechnen`,
+   *   `theorie`, `diagramm`).
+   * @param {string} [optionen.fehlerRegel] Eigene Zeile "Bei Fehlern …".
+   * @returns {string} Fertiger Prompt-Text.
+   */
+  function bauePrompt(optionen) {
+    const opts = optionen || {};
+    const anzahl = Math.max(1, Math.round(Number(opts.anzahl) || 1));
+    const bereich = String(opts.bereich || BEREICH_STANDARD).trim();
+    const aktiv = new Set(
+      Array.isArray(opts.bausteine)
+        ? opts.bausteine
+        : bausteineFuerTypen(opts.typen),
+    );
+    const mitBuchungen =
+      aktiv.has("seitenzuordnung") ||
+      aktiv.has("buchungsregeln") ||
+      aktiv.has("buchungsschreibweise") ||
+      aktiv.has("kontokontrolle");
+    const fehlerRegel =
+      opts.fehlerRegel ||
+      (mitBuchungen ? FEHLER_REGEL_BUCHUNG : FEHLER_REGEL_ALLGEMEIN);
+
+    const teile = [];
+    teile.push(ROLLE.replace("###BEREICH###", () => bereich));
+    teile.push(GRUNDLAGE);
+    if (aktiv.has("betragsabgleich")) teile.push(BETRAGSABGLEICH);
+    teile.push(vorgehen(mitBuchungen));
+    if (aktiv.has("seitenzuordnung")) teile.push(BUCHUNG_SEITENZUORDNUNG);
+
+    const schreibweisen = [];
+    if (aktiv.has("zahlen")) schreibweisen.push(ZAHLEN);
+    if (aktiv.has("rechenwege")) schreibweisen.push(RECHENWEGE);
+    if (aktiv.has("zeitanteile")) schreibweisen.push(ZEITANTEILE);
+    if (schreibweisen.length) {
+      teile.push(
+        "ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)\n" +
+          schreibweisen.join("\n"),
+      );
+    }
+
+    if (aktiv.has("buchungsschreibweise")) teile.push(BUCHUNG_SCHREIBWEISE);
+    if (aktiv.has("buchungsregeln")) teile.push(BUCHUNG_REGELN);
+    if (aktiv.has("berechnungen")) teile.push(BERECHNUNGEN);
+    if (aktiv.has("theorie")) teile.push(THEORIE);
+    if (aktiv.has("diagramm")) teile.push(DIAGRAMM);
+    if (aktiv.has("folgefehler")) teile.push(FOLGEFEHLER);
+
+    teile.push(selbstkontrolle(aktiv.has("kontokontrolle")));
+    teile.push(INHALT + "\n" + ausgabeformat(anzahl));
+    teile.push(FORMATIERUNG);
+    teile.push(REGELN + "\n" + fehlerRegel);
+
+    return teile
+      .join("\n\n")
       .replace(/[ \t]+$/gm, "")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
+  }
+
+  /**
+   * Baut den Bewertungs-Prompt mit der Ausgabevorlage für `anzahl` Aufgaben.
+   *
+   * Abwärtskompatibel: Ohne `bausteine`/`typen` gilt der bisherige Standard
+   * (Rechnen, bei `buchungen !== false` zusätzlich die Buchungssatz-Regeln).
+   *
+   * @param {number} anzahl Anzahl der Teilaufgaben.
+   * @param {Object} [optionen] Feineinstellungen für die Aufgabenseite.
+   * @param {boolean} [optionen.buchungen=true] `false` lässt alle
+   *   Buchungssatz-Regeln weg.
+   * @param {string} [optionen.bereich] Themenbereich für den Einleitungssatz.
+   * @param {string} [optionen.fehlerRegel] Eigene Zeile "Bei Fehlern …".
+   * @param {Array<string>} [optionen.bausteine] Baustein-IDs.
+   * @param {Array<string>} [optionen.typen] Aufgabentypen.
+   * @returns {string} Fertiger Prompt-Text.
+   */
+  function basisPrompt(anzahl, optionen) {
+    const opts = Object.assign({}, optionen || {});
+    opts.anzahl = anzahl;
+    if (!Array.isArray(opts.bausteine) && !Array.isArray(opts.typen)) {
+      opts.typen = opts.buchungen === false ? ["rechnen"] : ["buchen", "rechnen"];
+    }
+    return bauePrompt(opts);
   }
 
   /**
@@ -628,7 +860,11 @@ Punkte, bevor du antwortest.`;
   }
 
   global.MoodleAiText = {
+    bauePrompt: bauePrompt,
     basisPrompt: basisPrompt,
+    bausteineFuerTypen: bausteineFuerTypen,
+    BAUSTEINE: BAUSTEINE,
+    TYPEN: TYPEN,
     erstelleXml: erstelleXml,
     grafikenAlsDateien: grafikenAlsDateien,
     svgMasse: svgMasse,

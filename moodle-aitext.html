@@ -3,14 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KI-Freitext-Aufgaben selbst bauen | meinBwR</title>
+    <title>Feedback-Baukasten für KI-Freitext-Aufgaben | meinBwR</title>
     <meta
       name="description"
-      content="Arbeitshilfe für Lehrkräfte: Aufbau einer Moodle-Frage vom Typ aitext (KI-Freitext) und Generator für die passende XML-Datei."
+      content="Arbeitshilfe für Lehrkräfte: Bewertungs-Prompt für Moodle-Fragen vom Typ aitext je nach Aufgabentyp zusammenstellen – Buchen, Rechnen, Theorie, Diagramm."
     />
     <style>
       :root {
         --gruen: #2c5f2d;
+        --gruen-dunkel: #234c24;
         --blau: #1466a6;
         --text: #1f2d3d;
         --grau: #5a6672;
@@ -67,7 +68,7 @@
 
       .kopf-text {
         margin: 0;
-        max-width: 820px;
+        max-width: 860px;
         font-size: 1.02rem;
         opacity: 0.94;
       }
@@ -81,17 +82,12 @@
       h2 {
         margin: 38px 0 12px;
         font-size: 1.35rem;
-        color: #234c24;
+        color: var(--gruen-dunkel);
       }
 
-      h2:first-of-type {
-        margin-top: 8px;
-      }
-
-      h3 {
-        margin: 0 0 8px;
-        font-size: 1.02rem;
-        color: #234c24;
+      .karte > h2 {
+        margin-top: 0;
+        font-size: 1.25rem;
       }
 
       p {
@@ -107,44 +103,21 @@
         box-shadow: 0 1px 3px rgba(31, 45, 61, 0.06);
       }
 
-      .karte.generator {
+      .karte.schritt {
         border-top: 4px solid var(--gruen);
       }
 
-      .karte > h2 {
-        margin-top: 0;
-        font-size: 1.25rem;
-      }
-
-      .kurz {
+      .raster {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
-        margin: 0 0 20px;
-        padding: 0;
-        list-style: none;
-      }
-
-      .kurz li {
-        background: var(--weiss);
-        border: 1px solid var(--linie);
-        border-left: 4px solid var(--blau);
-        border-radius: 6px;
-        padding: 10px 14px;
-        font-size: 0.92rem;
-      }
-
-      .kurz strong {
-        display: block;
-        margin-bottom: 2px;
+        gap: 0 16px;
       }
 
       .feld {
         margin-bottom: 14px;
       }
 
-      .feld > label,
-      .feld > .label {
+      .feld > label {
         display: block;
         font-weight: 600;
         font-size: 0.9rem;
@@ -172,45 +145,148 @@
       }
 
       textarea {
-        min-height: 110px;
         resize: vertical;
         line-height: 1.5;
       }
 
-      textarea.code {
-        font-family: "Consolas", "Courier New", monospace;
-        font-size: 0.85rem;
-      }
-
-      textarea:focus,
-      input:focus {
+      input:focus,
+      textarea:focus {
         outline: 2px solid rgba(20, 102, 166, 0.35);
         border-color: var(--blau);
         background: #fff;
       }
 
-      .raster {
+      /* Aufgabentypen */
+      .typ-raster {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 0 16px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
       }
 
-      .check {
+      .typ-karte {
+        position: relative;
+        display: block;
+        padding: 14px 16px 14px 44px;
+        border: 2px solid var(--linie);
+        border-radius: 8px;
+        background: #fbfcfd;
+        cursor: pointer;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .typ-karte:hover {
+        border-color: #9db89e;
+        background: #f6faf6;
+      }
+
+      .typ-karte input {
+        position: absolute;
+        left: 15px;
+        top: 17px;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--gruen);
+      }
+
+      .typ-karte .typ-name {
+        display: block;
+        font-weight: 700;
+        color: var(--gruen-dunkel);
+      }
+
+      .typ-karte .typ-text {
+        display: block;
+        font-size: 0.84rem;
+        color: var(--grau);
+      }
+
+      .typ-karte.aktiv {
+        border-color: var(--gruen);
+        background: #eef5ee;
+      }
+
+      /* Bausteine */
+      .gruppe {
+        border: 1px solid var(--linie);
+        border-radius: 8px;
+        padding: 12px 16px 8px;
+        margin: 0 0 14px;
+        background: #fbfcfd;
+      }
+
+      .gruppe legend {
+        font-weight: 700;
+        color: var(--gruen-dunkel);
+        padding: 0 6px;
+        font-size: 0.95rem;
+      }
+
+      .baustein-raster {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 8px 18px;
+      }
+
+      .baustein {
         display: flex;
         align-items: flex-start;
-        gap: 8px;
+        gap: 9px;
+        padding: 7px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .baustein:hover {
+        background: #eef2f6;
+      }
+
+      .baustein input {
+        margin-top: 3px;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--gruen);
+        flex: 0 0 auto;
+      }
+
+      .baustein strong {
+        display: block;
         font-size: 0.9rem;
       }
 
-      .check input {
-        margin-top: 3px;
+      .baustein small {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--grau);
+        line-height: 1.45;
+      }
+
+      .immer {
+        margin: 4px 0 0;
+        padding-left: 20px;
+      }
+
+      .immer li {
+        margin-bottom: 4px;
+      }
+
+      /* Prompt */
+      .prompt-karte textarea {
+        min-height: 380px;
+        max-height: 560px;
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 0.82rem;
+        line-height: 1.55;
+        background: #f8fafc;
       }
 
       .knoepfe {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
-        margin-top: 18px;
+        margin-top: 14px;
       }
 
       button {
@@ -229,23 +305,13 @@
       }
 
       .btn-primaer:hover {
-        background: #234c24;
-      }
-
-      .btn-zweit {
-        background: #fff;
-        color: #234c24;
-        border-color: #9db89e;
-      }
-
-      .btn-zweit:hover {
-        background: #eef5ee;
+        background: var(--gruen-dunkel);
       }
 
       .btn-leise {
         background: #eef2f6;
         color: #3d4a57;
-        border-color: #d5dde5;
+        border-color: var(--linie);
       }
 
       .btn-leise:hover {
@@ -253,41 +319,15 @@
       }
 
       .status {
-        display: none;
-        margin-top: 14px;
-        padding: 10px 14px;
-        border-radius: 6px;
-        font-size: 0.9rem;
-      }
-
-      .status.ok {
-        display: block;
-        background: #e8f5e9;
-        border: 1px solid #a5d6a7;
-        color: #1b5e20;
+        font-size: 0.88rem;
+        color: var(--gruen-dunkel);
       }
 
       .status.fehler {
-        display: block;
-        background: #fdecea;
-        border: 1px solid #f5c6c0;
         color: #a61b1b;
       }
 
-      .vorschau {
-        display: none;
-        margin-top: 14px;
-      }
-
-      .vorschau textarea {
-        min-height: 260px;
-        max-height: 420px;
-        background: #f8fafc;
-        font-family: "Consolas", "Courier New", monospace;
-        font-size: 0.8rem;
-        line-height: 1.55;
-      }
-
+      /* Tabellen und Listen */
       table {
         width: 100%;
         border-collapse: collapse;
@@ -304,7 +344,7 @@
 
       th {
         background: #eef2f6;
-        color: #234c24;
+        color: var(--gruen-dunkel);
         font-size: 0.84rem;
         letter-spacing: 0.02em;
         text-transform: uppercase;
@@ -314,14 +354,6 @@
         border-bottom: none;
       }
 
-      .code-inline {
-        font-family: "Consolas", "Courier New", monospace;
-        font-size: 0.85em;
-        background: #eef2f6;
-        border-radius: 4px;
-        padding: 1px 5px;
-      }
-
       .schritte {
         margin: 0;
         padding-left: 20px;
@@ -329,15 +361,6 @@
 
       .schritte li {
         margin-bottom: 8px;
-      }
-
-      .tipps {
-        margin: 0;
-        padding-left: 20px;
-      }
-
-      .tipps li {
-        margin-bottom: 7px;
       }
 
       .hinweis {
@@ -379,14 +402,16 @@
         .kopf {
           background: #fff;
           color: var(--text);
-          border-bottom: 2px solid #234c24;
+          border-bottom: 2px solid var(--gruen-dunkel);
         }
-        .karte.generator,
+        .karte.schritt,
+        .knoepfe,
         .fuss {
           display: none;
         }
         .karte {
           box-shadow: none;
+          break-inside: avoid;
         }
         h2 {
           break-after: avoid;
@@ -398,132 +423,58 @@
     <header class="kopf">
       <div class="kopf-inhalt">
         <p class="kopf-marke">meinBwR · Arbeitshilfe für Lehrkräfte</p>
-        <h1>KI-Freitext-Aufgaben selbst bauen</h1>
+        <h1>Feedback-Baukasten für KI-Freitext-Aufgaben</h1>
         <p class="kopf-text">
-          Diese Seite erklärt den Aufbau einer Moodle-Frage vom Typ
-          <strong>aitext</strong> (KI-Freitext) und erzeugt daraus eine fertige
-          XML-Datei – unabhängig von den meinBwR-Aufgabenseiten. Sie funktioniert
-          als Einzeldatei auch offline.
+          Bewertungs-Prompt für eine Moodle-Frage vom Typ
+          <strong>aitext</strong> (KI-Freitext) zusammenstellen: Aufgabentyp
+          wählen, passende Bausteine anpassen, Prompt kopieren. Die Seite
+          funktioniert als Einzeldatei auch offline.
         </p>
       </div>
     </header>
 
     <main>
-      <ul class="kurz">
-        <li>
-          <strong>Fragetext</strong>
-          Aufgabenstellung für die Schülerinnen und Schüler.
-        </li>
-        <li>
-          <strong>Bewerterinfo</strong>
-          Musterlösung mit Rechenwegen – nur für die Lehrkraft.
-        </li>
-        <li>
-          <strong>Bepunktungsschema</strong>
-          Verbindliche Lösung samt Punkten je Teilleistung.
-        </li>
-      </ul>
-
-      <section class="karte generator" aria-labelledby="generatorTitel">
-        <h2 id="generatorTitel">Generator</h2>
+      <section class="karte schritt" aria-labelledby="typTitel">
+        <h2 id="typTitel">1. Aufgabentyp wählen</h2>
         <p>
-          Felder ausfüllen, Vorschau prüfen und die XML-Datei herunterladen.
-          Fragetext und Lösung dürfen HTML enthalten (z.&nbsp;B. Absätze,
-          Tabellen, <span class="code-inline">&lt;strong&gt;</span>).
+          Der Aufgabentyp ist eine Voreinstellung: Beim Anklicken werden die
+          passenden Bausteine gesetzt. Mehrere Typen lassen sich kombinieren
+          (z.&nbsp;B. Buchen und Rechnen). Danach kann jeder Baustein einzeln
+          an- oder abgewählt werden.
         </p>
+        <div class="typ-raster" id="typRaster"></div>
+      </section>
 
+      <section class="karte schritt" aria-labelledby="einstellungenTitel">
+        <h2 id="einstellungenTitel">2. Einstellungen</h2>
         <div class="raster">
           <div class="feld">
-            <label for="thema">Thema / Bereich *</label>
+            <label for="bereich">Thema / Bereich</label>
             <input
               type="text"
-              id="thema"
+              id="bereich"
               placeholder="z. B. Abschreibung"
               autocomplete="off"
             />
             <span class="hilfe"
-              >Erscheint im Bewertungs-Prompt und im Dateinamen.</span
+              >Erscheint im Einleitungssatz des Prompts.</span
             >
           </div>
-          <div class="feld">
-            <label for="titel">Fragetitel (optional)</label>
-            <input
-              type="text"
-              id="titel"
-              placeholder="z. B. 9.2-01#T261213…-Abschreibung"
-              autocomplete="off"
-            />
-            <span class="hilfe"
-              >Leer lassen, dann wird „Manuell – Thema" verwendet.</span
-            >
-          </div>
-        </div>
-
-        <div class="raster">
           <div class="feld">
             <label for="anzahl">Anzahl Teilaufgaben</label>
-            <input type="number" id="anzahl" min="1" max="50" step="1" value="3" />
+            <input
+              type="number"
+              id="anzahl"
+              min="1"
+              max="50"
+              step="1"
+              value="3"
+            />
             <span class="hilfe"
-              >Bestimmt das Ausgabeformat im Bewertungs-Prompt.</span
+              >Bestimmt die Blöcke „Aufgabe 1 …" im Ausgabeformat.</span
             >
           </div>
-          <div class="feld">
-            <label for="punkte">Gesamtpunkte (defaultgrade)</label>
-            <input type="number" id="punkte" min="0" max="1000" step="0.5" value="3" />
-            <span class="hilfe"
-              >Muss zur Summe im Bepunktungsschema passen.</span
-            >
-          </div>
         </div>
-
-        <div class="feld">
-          <label class="check">
-            <input type="checkbox" id="buchungen" />
-            <span
-              >Die Aufgabe enthält <strong>Buchungssätze</strong> (Soll/Haben).
-              Dann ergänzt der Prompt die Seitenzuordnungs-Regeln.</span
-            >
-          </label>
-        </div>
-
-        <div class="feld">
-          <label for="frage">Fragetext *</label>
-          <textarea
-            id="frage"
-            placeholder="&lt;p&gt;Eine Maschine wird am 01.01.2025 für 48.000,00 € netto angeschafft …&lt;/p&gt;"
-          ></textarea>
-          <span class="hilfe"
-            >Aufgabenstellung inkl. Arbeitsauftrag. Grafiken als Bild einfügen
-            oder als HTML mit <span class="code-inline">data:</span>-Bild
-            übernehmen.</span
-          >
-        </div>
-
-        <div class="feld">
-          <label for="loesung">Bewerterinfo / Lösung</label>
-          <textarea
-            id="loesung"
-            placeholder="&lt;h3&gt;Lösung&lt;/h3&gt;&lt;p&gt;Jährliche Abschreibung: …&lt;/p&gt;"
-          ></textarea>
-          <span class="hilfe"
-            >Musterlösung mit Rechenwegen. Wird als „Informationen für
-            Beurteiler" exportiert (nicht für Schüler sichtbar).</span
-          >
-        </div>
-
-        <div class="feld">
-          <label for="schema">Bepunktungsschema *</label>
-          <textarea
-            id="schema"
-            class="code"
-            placeholder="ABSCHREIBUNG – LINEARE ABSCHREIBUNG&#10;AUFGABE 1 (1 Punkt)&#10;Lösung: 6.000,00 €&#10;…&#10;GESAMT: 3 Punkte"
-          ></textarea>
-          <span class="hilfe"
-            >Klartext. Die KI übernimmt die Punktzahlen ausschließlich aus
-            diesem Feld – je Teilleistung eine Zeile mit „(1 Punkt)".</span
-          >
-        </div>
-
         <div class="feld">
           <label for="fehler">Eigener Fehlerhinweis (optional)</label>
           <input
@@ -536,192 +487,110 @@
             >Ersetzt die Standardzeile „Bei Fehlern …" im Prompt.</span
           >
         </div>
+      </section>
 
+      <section class="karte schritt" aria-labelledby="bausteineTitel">
+        <h2 id="bausteineTitel">3. Bausteine</h2>
+        <p>
+          Jeder Baustein fügt einen abgeschlossenen Regelblock in den Prompt ein.
+          Was nicht gebraucht wird, bleibt aus – so enthält das Feedback nur die
+          Regeln, die zur Aufgabe passen.
+        </p>
+        <div id="bausteinListen"></div>
+      </section>
+
+      <section class="karte schritt prompt-karte" aria-labelledby="promptTitel">
+        <h2 id="promptTitel">4. Prompt kopieren</h2>
+        <p>
+          Diesen Text in der Frage als <strong>Bewertungs-Prompt</strong>
+          (aiprompt) einfügen. Er passt zu jeder Aufgabe desselben Typs; die
+          konkreten Werte stehen im Bepunktungsschema.
+        </p>
+        <textarea id="prompt" readonly spellcheck="false"></textarea>
         <div class="knoepfe">
-          <button type="button" class="btn-primaer" id="btnXml">
-            Fragetyp KI-Freitext (XML)
+          <button type="button" class="btn-primaer" id="btnKopieren">
+            Prompt kopieren
           </button>
-          <button type="button" class="btn-zweit" id="btnKopieren">
-            KI-Feedback (Prompt kopieren)
+          <button type="button" class="btn-leise" id="btnZuruecksetzen">
+            Zurücksetzen
           </button>
-          <button type="button" class="btn-leise" id="btnVorschau">
-            Vorschau anzeigen
-          </button>
-          <button type="button" class="btn-leise" id="btnBeispiel">
-            Beispiel einfügen
-          </button>
-        </div>
-
-        <div class="status" id="status" role="status" aria-live="polite"></div>
-
-        <div class="vorschau" id="vorschau">
-          <label for="vorschauText" class="label"
-            >Bewertungs-Prompt und Bepunktungsschema (so wird es kopiert)</label
-          >
-          <textarea id="vorschauText" readonly></textarea>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
         </div>
       </section>
 
-      <section aria-labelledby="aufbauTitel">
-        <h2 id="aufbauTitel">So ist eine KI-Freitext-Aufgabe aufgebaut</h2>
+      <section aria-labelledby="uebersichtTitel">
+        <h2 id="uebersichtTitel">Übersicht: Bausteine je Aufgabentyp</h2>
         <p>
-          Der Fragetyp <span class="code-inline">aitext</span> speichert die
-          Aufgabe und ihre Bewertung in fünf Feldern. Beim Import aus einer
-          XML-Datei füllt Moodle bzw. ByCS diese Felder automatisch.
+          Die Tabelle zeigt, welche Bausteine beim Anklicken eines Typs gesetzt
+          werden. Abweichungen sind ausdrücklich erlaubt.
         </p>
         <table>
           <thead>
             <tr>
-              <th>Feld in Moodle/ByCS</th>
-              <th>Was gehört hinein</th>
-              <th>Wer sieht es?</th>
+              <th>Aufgabentyp</th>
+              <th>Vorausgewählte Bausteine</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>Fragetext</strong></td>
-              <td>
-                Aufgabenstellung mit allen Angaben und dem Arbeitsauftrag.
-                Tabellen und Grafiken sind erlaubt.
-              </td>
-              <td>Schülerinnen und Schüler</td>
-            </tr>
-            <tr>
-              <td><strong>Bewerterinfo</strong></td>
-              <td>
-                Ausführliche Musterlösung mit Rechenwegen – als Hilfe für die
-                Lehrkraft und als Grundlage für Rückfragen.
-              </td>
-              <td>Lehrkraft</td>
-            </tr>
-            <tr>
-              <td><strong>Bewertungs-Prompt</strong></td>
-              <td>
-                Anweisung an die KI: Rolle, Rangfolge von Lösung und Schema,
-                Vorgehen, zulässige Schreibweisen, Ausgabeformat.
-              </td>
-              <td>KI (nicht sichtbar)</td>
-            </tr>
-            <tr>
-              <td><strong>Bepunktungsschema</strong></td>
-              <td>
-                Verbindliche Musterlösung mit allen Werten und die Punkte je
-                Teilleistung. Daran orientiert sich die KI ausschließlich.
-              </td>
-              <td>KI (nicht sichtbar)</td>
-            </tr>
-            <tr>
-              <td><strong>Punkte</strong> (defaultgrade)</td>
-              <td>
-                Höchstpunktzahl der gesamten Frage. Muss der Summe im
-                Bepunktungsschema entsprechen.
-              </td>
-              <td>System / Bewertung</td>
-            </tr>
-          </tbody>
+          <tbody id="uebersichtBody"></tbody>
         </table>
       </section>
 
-      <section aria-labelledby="bewertungTitel">
-        <h2 id="bewertungTitel">Prompt und Bepunktungsschema</h2>
+      <section aria-labelledby="immerTitel">
+        <h2 id="immerTitel">Immer enthalten</h2>
         <p>
-          Beide Felder arbeiten zusammen, haben aber unterschiedliche Aufgaben:
+          Diese Teile stehen in jedem Prompt und lassen sich nicht abwählen:
         </p>
-        <ul class="tipps">
+        <ul class="immer">
           <li>
-            Das <strong>Bepunktungsschema</strong> ist die verbindliche
-            Musterlösung. Es enthält alle Beträge, Rechenwege und die
-            Punktzuordnung. Bei Widersprüchen gilt immer das Schema.
+            <strong>Rolle und Rangfolge</strong> – Lehrkraft-Rolle,
+            Aufgabenstellung vor Bepunktungsschema, Schema entscheidet bei
+            Widersprüchen.
           </li>
           <li>
-            Der <strong>Bewertungs-Prompt</strong> legt fest, <em>wie</em>
-            korrigiert wird: erst Seite und Konto prüfen (bei Buchungssätzen),
-            dann Punkte vergeben, Folgefehler nur einmal abziehen, keine
-            Maluspunkte, keine Note.
+            <strong>Vorgehen</strong> – Aufgabe für Aufgabe prüfen, nur
+            vorgesehene Punkte vergeben, nie unter null, leere Antworten mit null
+            Punkten.
           </li>
           <li>
-            Die <strong>Gesamtpunktzahl</strong> muss zur Summe der
-            Einzelpunkte im Schema passen. Der Generator setzt sie zunächst auf
-            die Anzahl der Teilaufgaben; bei unterschiedlichen Punktwerten
-            (z. B. 2 Punkte für eine Aussage) manuell anpassen.
+            <strong>Rückmeldung und Formatierung</strong> – ein Block je Aufgabe,
+            Gesamt und Fazit, Markdown ohne Tabellen oder Codeblöcke.
           </li>
           <li>
-            Jede Teilleistung bekommt im Schema eine eigene Zeile, z.&nbsp;B.
-            <span class="code-inline">AUFGABE 1 (1 Punkt)</span> oder
-            <span class="code-inline">AUFGABE 2 (2 Punkte: Zuordnung 1 P,
-            Begründung 1 P)</span>.
+            <strong>Feedback-Regeln</strong> – sachlich, ermutigend, keine Note,
+            keine Prozentangabe, kein Kommentar zur Person.
           </li>
         </ul>
       </section>
 
-      <section aria-labelledby="importTitel">
-        <h2 id="importTitel">Import in die ByCS Lernplattform</h2>
+      <section aria-labelledby="verwendungTitel">
+        <h2 id="verwendungTitel">So verwendest du den Prompt</h2>
         <ol class="schritte">
+          <li>Aufgabentyp und Bausteine wählen, Thema und Aufgabenzahl setzen.</li>
           <li>
-            Im Kurs die <strong>Fragensammlung</strong> öffnen (oder in der
-            Aktivität <strong>Test</strong> den Bereich „Fragebank").
+            <strong>Prompt kopieren</strong> und in der Moodle-/ByCS-Frage unter
+            „Bewertungs-Prompt" (aiprompt) einfügen.
           </li>
           <li>
-            <strong>Importieren</strong> wählen und als Format
-            <strong>Moodle XML</strong> einstellen.
+            Im <strong>Bepunktungsschema</strong> die verbindliche Musterlösung
+            mit den Punkten je Teilleistung hinterlegen.
           </li>
           <li>
-            Die heruntergeladene Datei auswählen und den Import starten. Die
-            Frage landet in der gewählten Kategorie.
-          </li>
-          <li>
-            Im Test über <strong>„Frage hinzufügen" → „aus der
-            Fragensammlung"</strong> die Frage übernehmen.
+            Die <strong>Gesamtpunkte</strong> der Frage (defaultgrade) auf die
+            Summe im Schema abstimmen.
           </li>
         </ol>
         <div class="hinweis">
-          <strong>Voraussetzung:</strong> Die Lernplattform muss den Fragetyp
-          <span class="code-inline">aitext</span> (KI-Freitext) bereitstellen.
-          Fehlt er, erscheint die importierte Frage nicht als KI-Freitext.
+          <strong>Hinweis:</strong> Der Prompt enthält bewusst keine
+          aufgabenspezifischen Beträge. Alle Werte und Punktzahlen kommen aus dem
+          Bepunktungsschema.
         </div>
-      </section>
-
-      <section aria-labelledby="tippsTitel">
-        <h2 id="tippsTitel">Tipps für gute Aufgaben</h2>
-        <ul class="tipps">
-          <li>
-            <strong>Kurz und eindeutig formulieren:</strong> Eine Teilaufgabe
-            fragt genau eine Leistung ab. Das macht die Punktevergabe im Schema
-            nachvollziehbar.
-          </li>
-          <li>
-            <strong>Werte ins Schema, nicht in den Prompt:</strong> Beträge und
-            Rechenwege gehören ins Bepunktungsschema. Der Prompt enthält keine
-            aufgabenspezifischen Zahlen.
-          </li>
-          <li>
-            <strong>Einheiten und Rundung festlegen:</strong> Im Schema
-            angeben, ob Euro, Prozent oder Stück erwartet werden und wie gerundet
-            wird.
-          </li>
-          <li>
-            <strong>Folgefehler zulassen:</strong> Wenn eine Teilaufgabe auf der
-            vorherigen aufbaut, im Schema kenntlich machen, dass der weitere
-            Rechenweg trotz falschem Zwischenergebnis bepunktet wird.
-          </li>
-          <li>
-            <strong>Grafiken:</strong> Bilder im Fragetext werden beim Export
-            als eigene Dateien in die Frage eingebettet. Bei Tabellen genügt
-            HTML.
-          </li>
-          <li>
-            <strong>Vor dem Import prüfen:</strong> Punkte im Schema und
-            <span class="code-inline">defaultgrade</span> müssen übereinstimmen;
-            die Vorschau zeigt den vollständigen Prompt.
-          </li>
-        </ul>
       </section>
     </main>
 
     <footer class="fuss">
       <div class="fuss-inhalt">
-        Arbeitshilfe „KI-Freitext-Aufgaben selbst bauen" · Einzeldatei zur
-        externen Verwendung · Stand Dezember 2026
+        Arbeitshilfe „Feedback-Baukasten für KI-Freitext-Aufgaben" · Einzeldatei
+        zur externen Verwendung · Stand Dezember 2026
       </div>
     </footer>
 
@@ -730,22 +599,49 @@
         "use strict";
 
         // ====================================================================
-        // BEWERTUNGS-PROMPT (identisch zu js/moodle-aitext.js)
+        // PROMPT-BAUSTEINE (identisch zu js/moodle-aitext.js)
         // ====================================================================
-        var BASIS_PROMPT = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
-die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
-Bereich ###BEREICH###.
+        var BEREICH_STANDARD = "Buchführung, Bewertung und Abschreibung";
 
-GRUNDLAGE UND RANGFOLGE
+        var ROLLE = String.raw`Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und korrigierst
+die Freitext-Antwort einer Schülerin / eines Schülers. Die Aufgabe stammt aus dem
+Bereich ###BEREICH###.`;
+
+        var GRUNDLAGE = String.raw`GRUNDLAGE UND RANGFOLGE
 1. Die Aufgabenstellung steht im Fragetext.
 2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
    sowie die Punktzuordnung.
 
 Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
 Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
-ausschließlich aus dem Bepunktungsschema.
+ausschließlich aus dem Bepunktungsschema.`;
 
-BETRAGSABGLEICH STATT NACHRECHNEN
+        var INHALT = String.raw`INHALT DER RÜCKMELDUNG
+Der Rückmeldungstext besteht aus einem Block je Aufgabe, danach Gesamt und Fazit:`;
+
+        var FORMATIERUNG = String.raw`FORMATIERUNG DES RÜCKMELDUNGSTEXTS
+Die Rückmeldung wird als Markdown dargestellt.
+- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
+  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
+- Zwischen den Blöcken steht eine Leerzeile.
+- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
+- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
+- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
+- Gib nur den Rückmeldetext aus: keine Vorrede, keine Codeblöcke (keine
+  dreifachen Backticks), keine Wiederholung der Aufgabenstellung.`;
+
+        var REGELN = String.raw`REGELN FÜR DAS FEEDBACK
+- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
+- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
+- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.`;
+
+        var FEHLER_REGEL_BUCHUNG = String.raw`- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige
+  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört
+  aber ins Soll.").`;
+
+        var FEHLER_REGEL_ALLGEMEIN = String.raw`- Bei Fehlern immer die richtige Lösung nennen und knapp begründen.`;
+
+        var BETRAGSABGLEICH = String.raw`BETRAGSABGLEICH STATT NACHRECHNEN
 Übernimm alle Beträge, Konten und Seitenzuordnungen aus der Musterlösung im
 Bepunktungsschema. Rechne Beträge nicht selbst nach und leite sie nicht neu her.
 Vergleiche die Beträge der Schülerantwort mit den Beträgen der Musterlösung durch
@@ -755,87 +651,20 @@ selbst anders herleiten würdest.
 Weicht deine eigene Überlegung von der Musterlösung ab, gilt immer die
 Musterlösung. Nimm keine Korrektur an der Musterlösung vor, auch nicht bei
 Steuerbeträgen, Abschreibungen oder Rundungen. Schreibe im Feedback nur Beträge,
-die wörtlich in der Musterlösung oder in der Schülerantwort stehen.
+die wörtlich in der Musterlösung oder in der Schülerantwort stehen. Erfinde keine
+abweichenden Beträge und keine "richtig:"-Werte, die nicht in der Musterlösung
+enthalten sind.`;
 
-Schreibe im Feedback nur Beträge, die wörtlich in der Musterlösung oder in der
-Schülerantwort stehen. Erfinde keine abweichenden Beträge und keine
-"richtig:"-Werte, die nicht in der Musterlösung enthalten sind.
-
-VORGEHEN
-1. Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.
-###BUCHUNG_VORGEHEN###
-3. Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende
-   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht
-   überschritten werden.
-4. Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht
-   gegeben, nicht abgezogen.
-5. Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich
-   vorsieht (z. B. nicht geforderte Zusatzangaben).
-6. Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine
-   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.
-
-###SEITENZUORDNUNG###
-
-ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)
-- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
+        var ZAHLEN = String.raw`- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
   mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
-  sind wünschenswert, fehlende Nullen sind kein Fehler.
-- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
+  sind wünschenswert, fehlende Nullen sind kein Fehler.`;
+
+        var RECHENWEGE = String.raw`- Rechenwege dürfen im Kopf, einzeilig, als Nebenrechnung oder als kleine
   Tabelle dargestellt werden. Ein Antwortsatz ist nicht erforderlich, wenn die
-  gesuchte Größe eindeutig benannt ist.
-- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
-  Zeitraum (z. B. "bis Jahresende") angegeben werden.
-###BUCHUNG_SCHREIBWEISE###
+  gesuchte Größe eindeutig benannt ist.`;
 
-###BUCHUNG_REGELN###
-
-BEWERTUNG VON BERECHNUNGEN
-- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
-  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
-  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
-- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
-  eigenen Punkt mehr.
-- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.
-
-FOLGEFEHLER
-Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
-nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
-Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
-der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
-auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
-bewertet.
-
-SELBSTKONTROLLE VOR DER AUSGABE
-###KONTO_KONTROLLE###
-
-Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in
-der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst
-berechneten Betrag.
-
-INHALT DER RÜCKMELDUNG
-Der Rückmeldungstext besteht aus einem Block je Aufgabe, danach Gesamt und Fazit:
-###AUSGABEFORMAT###
-Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.
-
-FORMATIERUNG DES RÜCKMELDUNGSTEXTS
-Die Rückmeldung wird als Markdown dargestellt.
-- Jeder Block beginnt mit einer fett gesetzten Zeile, z. B.
-  "**Aufgabe 1:** 3/3 Punkte", "**Gesamt:** 9/9 Punkte", "**Fazit:**".
-- Zwischen den Blöcken steht eine Leerzeile.
-- Schreibe den Text eines Blocks ohne Einrückung direkt in die Folgezeile.
-- Verwende keine Überschriften mit Rautenzeichen, kein HTML und keine Tabellen.
-- Aufzählungszeichen nur sparsam, etwa "- " für eine Merkregel.
-- Gib nur den Rückmeldetext aus: keine Vorrede, keine Codeblöcke (keine
-  dreifachen Backticks), keine Wiederholung der Aufgabenstellung.
-
-REGELN FÜR DAS FEEDBACK
-- Sprache: Deutsch, sachlich, ermutigend, ohne Ironie.
-- Keine Note, kein Notenschlüssel, keine Prozentangabe, kein Kommentar zur Person.
-- Nur auf die gestellten Teilaufgaben, die Musterlösung und das Schema beziehen.
-###FEHLER_REGEL###
-- Immer alle Zeilen ausgeben, auch bei null Punkten; höchstens sechs Zeilen,
-  pro Aufgabe höchstens zwei Sätze.
-`;
+        var ZEITANTEILE = String.raw`- Zeitanteile dürfen als Bruch, als Dezimalzahl, als Monatsangabe oder als
+  Zeitraum (z. B. "bis Jahresende") angegeben werden.`;
 
         var BUCHUNG_SEITENZUORDNUNG = String.raw`SEITENZUORDNUNG IM BUCHUNGSSATZ (Soll / Haben) – verbindlich prüfen
 Die Seite eines Kontos ist ein eigenständiges Bewertungskriterium. Ein Konto ist
@@ -899,20 +728,236 @@ auf welche Seite es gehört.`;
 Kontopunkt, ob das Konto wirklich auf der richtigen Seite steht. Korrigiere die
 Punkte, bevor du antwortest.`;
 
-        function basisPrompt(anzahl, optionen) {
-          var opts = optionen || {};
-          var mitBuchungen = opts.buchungen !== false;
-          var bereich = String(opts.bereich || "Buchführung, Bewertung und Abschreibung").trim();
-          var fehlerRegel =
-            opts.fehlerRegel ||
-            (mitBuchungen
-              ? '- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige\n  Seite nennen (Formulierung z. B.: "Konto X steht auf der Habenseite, gehört\n  aber ins Soll.").'
-              : "- Bei Fehlern immer die richtige Lösung nennen und knapp begründen.");
-          var n = Math.max(1, Math.round(Number(anzahl) || 1));
+        var BERECHNUNGEN = String.raw`BEWERTUNG VON BERECHNUNGEN
+- Je gesondert zu berechnendem Betrag gibt es einen Punkt; zusätzlich ein
+  Punkt, wenn ein eigener Gedankenschritt nötig ist (z. B. Zuordnung von Kosten,
+  Ermittlung eines Zeitanteils oder einer Nutzungsdauer).
+- Die Umrechnung von brutto nach netto ergibt ab der 8. Jahrgangsstufe keinen
+  eigenen Punkt mehr.
+- Ein falsch gerundetes Ergebnis führt zu einem halben Punkt Abzug.`;
+
+        var THEORIE = String.raw`BEWERTUNG VON THEORIE- UND BEGRÜNDUNGSAUFGABEN
+- Je gefordertem Aspekt (z. B. Fachbegriff, Merkmal, Grund, Beispiel) gibt es die
+  im Schema vorgesehene Punktzahl. Die Anzahl der geforderten Aspekte steht im
+  Schema.
+- Sinngemäß richtige Formulierungen sind richtig, auch wenn sie nicht wörtlich
+  der Musterlösung entsprechen. Andere Reihenfolge und andere Beispiele sind
+  zulässig, wenn sie fachlich passen.
+- Fachbegriffe müssen inhaltlich richtig verwendet sein. Ein bloßes Aufzählen von
+  Stichwörtern ohne Begründung ergibt nur die Punkte, die das Schema dafür
+  vorsieht.
+- Wird eine Begründung verlangt, genügt ein Satz, wenn der Zusammenhang klar ist.
+- Rechtschreibung, Ausdruck und Satzbau werden nicht bepunktet.
+- Eine Antwort, die nur die Aufgabenstellung wiederholt oder am Thema vorbeigeht,
+  ergibt null Punkte.`;
+
+        var DIAGRAMM = String.raw`BEWERTUNG VON DIAGRAMM- UND AUSWERTUNGSAUFGABEN
+- Abgelesene Werte gelten als richtig, wenn sie innerhalb der im Schema
+  angegebenen Toleranz liegen. Ohne Angabe gilt ein kleiner Ablesespielraum.
+- Einheit und Bezugsgröße (z. B. Achse, Jahr, Kategorie) müssen stimmen.
+- Für das Ablesen eines Werts gibt es die im Schema vorgesehene Punktzahl; für
+  die Deutung oder Begründung des Verlaufs die dort genannten Punkte.
+- Eine richtige Tendenz ohne Zahlenbeleg wird nur bepunktet, wenn das Schema es
+  ausdrücklich vorsieht.
+- Werte aus der falschen Achse oder der falschen Kategorie sind falsch.`;
+
+        var FOLGEFEHLER = String.raw`FOLGEFEHLER
+Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch korrekt und
+nachvollziehbar damit weitergeführt, werden die Folgeschritte normal bepunktet.
+Der Fehler wird nur einmal abgezogen und im Feedback an der Stelle genannt, an
+der er entstanden ist. Folgefehler gelten nur, wenn eine Teilaufgabe inhaltlich
+auf der vorherigen aufbaut; unabhängig lösbare Teilaufgaben werden getrennt
+bewertet.`;
+
+        var BAUSTEINE = {
+          betragsabgleich: {
+            gruppe: "zahlen",
+            label: "Betragsabgleich",
+            beschreibung:
+              "Beträge aus der Musterlösung übernehmen und nicht selbst nachrechnen.",
+          },
+          zahlen: {
+            gruppe: "zahlen",
+            label: "Zahlenschreibweisen",
+            beschreibung:
+              "Tausenderpunkt, Komma und Eurozeichen sind ohne Punktabzug zulässig.",
+          },
+          rechenwege: {
+            gruppe: "zahlen",
+            label: "Rechenwege",
+            beschreibung:
+              "Kopf, einzeilig, Nebenrechnung oder Tabelle sind erlaubt.",
+          },
+          zeitanteile: {
+            gruppe: "zahlen",
+            label: "Zeitanteile",
+            beschreibung: "Bruch, Dezimalzahl, Monatsangabe oder Zeitraum.",
+          },
+          berechnungen: {
+            gruppe: "zahlen",
+            label: "Berechnungen",
+            beschreibung:
+              "Ein Punkt je Betrag, Zusatzpunkt für Gedankenschritte, Rundungsregel.",
+          },
+          folgefehler: {
+            gruppe: "zahlen",
+            label: "Folgefehler",
+            beschreibung:
+              "Methodisch richtige Folgeschritte trotz falschem Zwischenergebnis bepunkten.",
+          },
+          seitenzuordnung: {
+            gruppe: "buchen",
+            label: "Seitenzuordnung (Soll/Haben)",
+            beschreibung:
+              "Konto nur richtig, wenn es auf der richtigen Seite steht – inkl. Drehfehler.",
+          },
+          buchungsschreibweise: {
+            gruppe: "buchen",
+            label: "Schreibweise Buchungssätze",
+            beschreibung:
+              "Zeile, Tabelle, „Soll/Haben“ oder Schrägstrich sind zulässig.",
+          },
+          buchungsregeln: {
+            gruppe: "buchen",
+            label: "Buchungsregeln",
+            beschreibung:
+              "Kontoblock, fehlende Konten, halbe Punkte, nicht geforderte Buchungen.",
+          },
+          kontokontrolle: {
+            gruppe: "buchen",
+            label: "Kontokontrolle",
+            beschreibung:
+              "Selbstkontrolle: jeden Kontopunkt noch einmal auf die Seite prüfen.",
+          },
+          theorie: {
+            gruppe: "theorie",
+            label: "Theorie / Begründen",
+            beschreibung:
+              "Fachbegriffe, Merkmale und Begründungen; sinngemäß richtig zählt.",
+          },
+          diagramm: {
+            gruppe: "diagramm",
+            label: "Diagramm / Auswerten",
+            beschreibung:
+              "Ablesetoleranz, Einheit und Bezugsgröße, Deutung des Verlaufs.",
+          },
+        };
+
+        var TYPEN = {
+          buchen: {
+            label: "Buchen (Buchungssätze)",
+            beschreibung: "Soll/Haben, Konten und Seitenzuordnung prüfen.",
+            bausteine: [
+              "betragsabgleich",
+              "zahlen",
+              "rechenwege",
+              "folgefehler",
+              "seitenzuordnung",
+              "buchungsschreibweise",
+              "buchungsregeln",
+              "kontokontrolle",
+            ],
+          },
+          rechnen: {
+            label: "Rechnen",
+            beschreibung: "Beträge, Rechenwege, Rundung und Folgefehler.",
+            bausteine: [
+              "betragsabgleich",
+              "zahlen",
+              "rechenwege",
+              "zeitanteile",
+              "berechnungen",
+              "folgefehler",
+            ],
+          },
+          theorie: {
+            label: "Theorie / Begründen",
+            beschreibung: "Fachbegriffe, Merkmale und Begründungen bewerten.",
+            bausteine: ["theorie"],
+          },
+          diagramm: {
+            label: "Diagramm / Auswerten",
+            beschreibung: "Werte ablesen, Toleranzen und Deutung bewerten.",
+            bausteine: ["diagramm", "zahlen"],
+          },
+        };
+
+        var GRUPPEN = [
+          {
+            id: "zahlen",
+            titel: "Zahlen & Rechenwege",
+            text: "Regeln für Beträge, Rechenwege und Rechenfehler.",
+          },
+          {
+            id: "buchen",
+            titel: "Buchen",
+            text: "Regeln für Buchungssätze, Konten und Seitenzuordnung.",
+          },
+          {
+            id: "theorie",
+            titel: "Theorie",
+            text: "Regeln für Fachbegriffe und Begründungen.",
+          },
+          {
+            id: "diagramm",
+            titel: "Diagramm",
+            text: "Regeln für das Ablesen und Auswerten von Schaubildern.",
+          },
+        ];
+
+        function bausteineFuerTypen(typen) {
+          var liste = Array.isArray(typen) && typen.length ? typen : ["rechnen"];
+          var menge = [];
+          liste.forEach(function (typ) {
+            var eintrag = TYPEN[typ];
+            if (!eintrag) return;
+            eintrag.bausteine.forEach(function (b) {
+              if (menge.indexOf(b) < 0) menge.push(b);
+            });
+          });
+          return menge;
+        }
+
+        function vorgehen(mitBuchungen) {
+          var schritte = [
+            "Prüfe die Antwort Aufgabe für Aufgabe gegen Musterlösung und Schema.",
+          ];
+          if (mitBuchungen) {
+            schritte.push(
+              "Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte.",
+            );
+          }
+          schritte.push(
+            "Vergib nur die im Schema vorgesehenen Punkte und nur für zutreffende\n   Teilleistungen. Höchstpunktzahl je Aufgabe und Gesamtpunktzahl dürfen nicht\n   überschritten werden.",
+            "Es gibt nie weniger als null Punkte. Für falsche Lösungen werden Punkte nicht\n   gegeben, nicht abgezogen.",
+            'Ein "echter Punktabzug" ist nur zulässig, wo das Schema ihn ausdrücklich\n   vorsieht (z. B. nicht geforderte Zusatzangaben).',
+            "Eine leere Antwort, die bloße Wiederholung der Aufgabenstellung oder eine\n   Antwort, die das Wesen der Aufgabe nicht erfasst, ergibt null Punkte.",
+          );
+          return (
+            "VORGEHEN\n" +
+            schritte
+              .map(function (schritt, index) {
+                return index + 1 + ". " + schritt;
+              })
+              .join("\n")
+          );
+        }
+
+        function selbstkontrolle(mitKontokontrolle) {
+          var text = "SELBSTKONTROLLE VOR DER AUSGABE\n";
+          if (mitKontokontrolle) text += BUCHUNG_KONTROLLE + "\n\n";
+          text +=
+            "Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in\n" +
+            "der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst\n" +
+            "berechneten Betrag.";
+          return text;
+        }
+
+        function ausgabeformat(anzahl) {
           var zeilen = [
             "Aufgabe 1: x/y Punkte – <1–2 Sätze: was stimmt, was fehlt, ggf. richtige Lösung>",
           ];
-          for (var i = 2; i <= n; i++) {
+          for (var i = 2; i <= anzahl; i++) {
             zeilen.push("Aufgabe " + i + ": x/y Punkte – <...>");
           }
           zeilen.push("Gesamt: x/G Punkte");
@@ -920,250 +965,223 @@ Punkte, bevor du antwortest.`;
             "Fazit: <1–2 Sätze, wertschätzend und konkret, mit dem wichtigsten nächsten",
           );
           zeilen.push("Lernschritt>");
-          var text = BASIS_PROMPT.replace("###AUSGABEFORMAT###", zeilen.join("\n"));
-          text = text
-            .replace(
-              "###BUCHUNG_VORGEHEN###",
-              mitBuchungen
-                ? "2. Prüfe bei jedem Buchungssatz zuerst die Seitenzuordnung (siehe unten) und\n   erst danach die Punkte."
-                : "",
-            )
-            .replace(
-              "###SEITENZUORDNUNG###",
-              mitBuchungen ? BUCHUNG_SEITENZUORDNUNG : "",
-            )
-            .replace(
-              "###BUCHUNG_SCHREIBWEISE###",
-              mitBuchungen ? BUCHUNG_SCHREIBWEISE : "",
-            )
-            .replace("###BUCHUNG_REGELN###", mitBuchungen ? BUCHUNG_REGELN : "")
-            .replace("###KONTO_KONTROLLE###", mitBuchungen ? BUCHUNG_KONTROLLE : "")
-            .replace("###BEREICH###", function () {
-              return bereich;
-            })
-            .replace("###FEHLER_REGEL###", function () {
-              return fehlerRegel;
-            });
-          return text
+          zeilen.push(
+            "Dabei stehen y und G für die Höchstpunktzahlen aus dem Bepunktungsschema.",
+          );
+          return zeilen.join("\n");
+        }
+
+        function bauePrompt(optionen) {
+          var opts = optionen || {};
+          var anzahl = Math.max(1, Math.round(Number(opts.anzahl) || 1));
+          var bereich = String(opts.bereich || BEREICH_STANDARD).trim();
+          var aktiv = {};
+          (Array.isArray(opts.bausteine)
+            ? opts.bausteine
+            : bausteineFuerTypen(opts.typen)
+          ).forEach(function (id) {
+            aktiv[id] = true;
+          });
+          var mitBuchungen =
+            !!aktiv.seitenzuordnung ||
+            !!aktiv.buchungsregeln ||
+            !!aktiv.buchungsschreibweise ||
+            !!aktiv.kontokontrolle;
+          var fehlerRegel =
+            opts.fehlerRegel ||
+            (mitBuchungen ? FEHLER_REGEL_BUCHUNG : FEHLER_REGEL_ALLGEMEIN);
+
+          var teile = [];
+          teile.push(ROLLE.replace("###BEREICH###", function () {
+            return bereich;
+          }));
+          teile.push(GRUNDLAGE);
+          if (aktiv.betragsabgleich) teile.push(BETRAGSABGLEICH);
+          teile.push(vorgehen(mitBuchungen));
+          if (aktiv.seitenzuordnung) teile.push(BUCHUNG_SEITENZUORDNUNG);
+
+          var schreibweisen = [];
+          if (aktiv.zahlen) schreibweisen.push(ZAHLEN);
+          if (aktiv.rechenwege) schreibweisen.push(RECHENWEGE);
+          if (aktiv.zeitanteile) schreibweisen.push(ZEITANTEILE);
+          if (schreibweisen.length) {
+            teile.push(
+              "ZULÄSSIGE SCHREIBWEISEN (kein Punktabzug)\n" +
+                schreibweisen.join("\n"),
+            );
+          }
+
+          if (aktiv.buchungsschreibweise) teile.push(BUCHUNG_SCHREIBWEISE);
+          if (aktiv.buchungsregeln) teile.push(BUCHUNG_REGELN);
+          if (aktiv.berechnungen) teile.push(BERECHNUNGEN);
+          if (aktiv.theorie) teile.push(THEORIE);
+          if (aktiv.diagramm) teile.push(DIAGRAMM);
+          if (aktiv.folgefehler) teile.push(FOLGEFEHLER);
+
+          teile.push(selbstkontrolle(!!aktiv.kontokontrolle));
+          teile.push(INHALT + "\n" + ausgabeformat(anzahl));
+          teile.push(FORMATIERUNG);
+          teile.push(REGELN + "\n" + fehlerRegel);
+
+          return teile
+            .join("\n\n")
             .replace(/[ \t]+$/gm, "")
             .replace(/\n{3,}/g, "\n\n")
             .trim();
         }
 
         // ====================================================================
-        // XML-BAU
+        // SEITEN-AUFBAU
         // ====================================================================
-        function xmlEsc(s) {
-          return String(s == null ? "" : s)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+
+        function bausteinCheckbox(id) {
+          var b = BAUSTEINE[id];
+          var label = document.createElement("label");
+          label.className = "baustein";
+          var input = document.createElement("input");
+          input.type = "checkbox";
+          input.setAttribute("data-baustein", id);
+          var text = document.createElement("span");
+          var stark = document.createElement("strong");
+          stark.textContent = b.label;
+          var klein = document.createElement("small");
+          klein.textContent = b.beschreibung;
+          text.appendChild(stark);
+          text.appendChild(klein);
+          label.appendChild(input);
+          label.appendChild(text);
+          return label;
         }
 
-        function cdata(s) {
-          return (
-            "<![CDATA[" +
-            String(s == null ? "" : s).replace(/\]\]>/g, "]]]]><![CDATA[>") +
-            "]]>"
-          );
-        }
-
-        function base64(text) {
-          var bytes = new TextEncoder().encode(String(text == null ? "" : text));
-          var binaer = "";
-          for (var i = 0; i < bytes.length; i += 0x8000) {
-            binaer += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-          }
-          return btoa(binaer);
-        }
-
-        function dateiBasis(svg, ersatz) {
-          var titelEl = svg.querySelector("title");
-          var roh =
-            (svg.getAttribute("id") || "").replace(/SVG$/i, "") ||
-            (titelEl && titelEl.textContent ? titelEl.textContent : "") ||
-            ersatz;
-          var basis = String(roh)
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/ß/g, "ss")
-            .replace(/[^A-Za-z0-9._-]+/g, "-")
-            .replace(/^-+|-+$/g, "")
-            .toLowerCase();
-          return basis || ersatz;
-        }
-
-        function grafikenAlsDateien(html, praefix) {
-          var prefix = praefix || "grafik";
-          var halter = document.createElement("div");
-          halter.innerHTML = String(html == null ? "" : html);
-          var dateien = [];
-          var vergeben = Object.create(null);
-          var nr = 0;
-          function nameFuer(basis, endung) {
-            nr += 1;
-            var name = (basis || prefix + "-" + nr) + "." + endung;
-            var zaehler = 2;
-            while (vergeben[name]) {
-              name = (basis || prefix + "-" + nr) + "-" + zaehler + "." + endung;
-              zaehler += 1;
-            }
-            vergeben[name] = true;
-            return name;
-          }
-
-          Array.prototype.forEach.call(halter.querySelectorAll("svg"), function (svg) {
-            if (svg.parentElement && svg.parentElement.closest("svg")) return;
-            var name = nameFuer(dateiBasis(svg, prefix), "svg");
-            var kopie = svg.cloneNode(true);
-            if (!kopie.getAttribute("xmlns")) {
-              kopie.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-            }
-            if (!kopie.getAttribute("xmlns:xlink")) {
-              kopie.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
-            }
-            var markup =
-              '<?xml version="1.0" encoding="UTF-8"?>\n' +
-              new XMLSerializer().serializeToString(kopie);
-            var img = document.createElement("img");
-            img.setAttribute("src", "@@PLUGINFILE@@/" + name);
-            img.setAttribute("alt", "");
-            var style = svg.getAttribute("style");
-            if (style) img.setAttribute("style", style);
-            svg.replaceWith(img);
-            dateien.push({ name: name, base64: base64(markup) });
+        function baueTypen() {
+          var raster = $("typRaster");
+          Object.keys(TYPEN).forEach(function (id) {
+            var typ = TYPEN[id];
+            var label = document.createElement("label");
+            label.className = "typ-karte";
+            var input = document.createElement("input");
+            input.type = "checkbox";
+            input.setAttribute("data-typ", id);
+            var name = document.createElement("span");
+            name.className = "typ-name";
+            name.textContent = typ.label;
+            var text = document.createElement("span");
+            text.className = "typ-text";
+            text.textContent = typ.beschreibung;
+            label.appendChild(input);
+            label.appendChild(name);
+            label.appendChild(text);
+            raster.appendChild(label);
           });
-
-          Array.prototype.forEach.call(halter.querySelectorAll("img"), function (img) {
-            var treffer = /^data:image\/([a-z0-9.+-]+);base64,(.*)$/i.exec(
-              img.getAttribute("src") || "",
-            );
-            if (!treffer) return;
-            var endung = treffer[1].toLowerCase();
-            if (endung === "jpeg") endung = "jpg";
-            if (endung === "svg+xml") endung = "svg";
-            var name = nameFuer(prefix, endung);
-            img.setAttribute("src", "@@PLUGINFILE@@/" + name);
-            dateien.push({ name: name, base64: treffer[2] });
-          });
-
-          return { html: halter.innerHTML, dateien: dateien };
         }
 
-        function erstelleXml(o) {
-          var frage = grafikenAlsDateien(o.frageHtml || "", o.dateiPraefix || "grafik");
-          var loesung = o.graderHtml
-            ? grafikenAlsDateien(o.graderHtml, "loesung")
-            : { html: "", dateien: [] };
-          function dateienXml(liste) {
-            return liste
-              .map(function (d) {
-                return (
-                  '      <file name="' +
-                  xmlEsc(d.name) +
-                  '" path="/" encoding="base64">' +
-                  d.base64 +
-                  "</file>\n"
-                );
+        function baueBausteine() {
+          var ziel = $("bausteinListen");
+          GRUPPEN.forEach(function (gruppe) {
+            var ids = Object.keys(BAUSTEINE).filter(function (id) {
+              return BAUSTEINE[id].gruppe === gruppe.id;
+            });
+            if (!ids.length) return;
+            var fieldset = document.createElement("fieldset");
+            fieldset.className = "gruppe";
+            var legend = document.createElement("legend");
+            legend.textContent = gruppe.titel;
+            fieldset.appendChild(legend);
+            var hilfe = document.createElement("p");
+            hilfe.style.margin = "0 0 6px";
+            hilfe.style.fontSize = "0.82rem";
+            hilfe.style.color = "#5a6672";
+            hilfe.textContent = gruppe.text;
+            fieldset.appendChild(hilfe);
+            var raster = document.createElement("div");
+            raster.className = "baustein-raster";
+            ids.forEach(function (id) {
+              raster.appendChild(bausteinCheckbox(id));
+            });
+            fieldset.appendChild(raster);
+            ziel.appendChild(fieldset);
+          });
+        }
+
+        function baueUebersicht() {
+          var body = $("uebersichtBody");
+          Object.keys(TYPEN).forEach(function (id) {
+            var typ = TYPEN[id];
+            var tr = document.createElement("tr");
+            var td1 = document.createElement("td");
+            var stark = document.createElement("strong");
+            stark.textContent = typ.label;
+            td1.appendChild(stark);
+            var td2 = document.createElement("td");
+            td2.textContent = typ.bausteine
+              .map(function (b) {
+                return BAUSTEINE[b].label;
               })
-              .join("");
-          }
-
-          var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-          xml += '  <question type="aitext">\n';
-          xml += "    <name>\n      <text>" + xmlEsc(o.titel) + "</text>\n    </name>\n";
-          xml +=
-            '    <questiontext format="html">\n      <text>' +
-            cdata(frage.html) +
-            "</text>\n" +
-            dateienXml(frage.dateien) +
-            "    </questiontext>\n";
-          xml +=
-            '    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n';
-          xml += "    <defaultgrade>" + (Number(o.punkte) || 0) + "</defaultgrade>\n";
-          xml += "    <penalty>0</penalty>\n";
-          xml += "    <hidden>0</hidden>\n";
-          xml += "    <idnumber></idnumber>\n";
-          xml += "    <responseformat>editor</responseformat>\n";
-          xml += "    <responsefieldlines>10</responsefieldlines>\n";
-          xml += "    <minwordlimit></minwordlimit>\n";
-          xml += "    <maxwordlimit></maxwordlimit>\n";
-          xml +=
-            '    <graderinfo format="html">\n      <text>' +
-            cdata(loesung.html) +
-            "</text>\n" +
-            dateienXml(loesung.dateien) +
-            "    </graderinfo>\n";
-          xml +=
-            '    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n';
-          xml += "    <aiprompt>" + cdata(o.aiprompt || "") + "</aiprompt>\n";
-          xml += "    <markscheme>" + cdata(o.markscheme || "") + "</markscheme>\n";
-          xml += "    <model></model>\n";
-          xml += "    <spellcheck>0</spellcheck>\n";
-          xml += "  </question>\n\n</quiz>\n";
-          return xml;
+              .join(", ");
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            body.appendChild(tr);
+          });
         }
 
-        // ====================================================================
-        // HILFSFUNKTIONEN
-        // ====================================================================
-        function punkteText(n) {
-          return n === 1 ? "1 Punkt" : n + " Punkte";
+        function gewaehlteTypen() {
+          return Array.prototype.slice
+            .call(document.querySelectorAll("input[data-typ]"))
+            .filter(function (el) {
+              return el.checked;
+            })
+            .map(function (el) {
+              return el.getAttribute("data-typ");
+            });
         }
 
-        function promptText(aiprompt, markscheme) {
-          return (
-            "PROMPT (KI-Feedback)\n\n" +
-            String(aiprompt || "") +
-            "\n\n===== BEPUNKTUNGSSCHEMA =====\n\n" +
-            String(markscheme || "")
+        function setzeBausteine(ids) {
+          Array.prototype.forEach.call(
+            document.querySelectorAll("input[data-baustein]"),
+            function (el) {
+              el.checked = ids.indexOf(el.getAttribute("data-baustein")) >= 0;
+            },
           );
         }
 
-        function slug(s) {
-          return (
-            String(s == null ? "aufgabe" : s)
-              .toLowerCase()
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, "")
-              .replace(/ß/g, "ss")
-              .replace(/[^a-z0-9]+/g, "-")
-              .replace(/^-+|-+$/g, "") || "aufgabe"
+        function gewaehlteBausteine() {
+          return Array.prototype.slice
+            .call(document.querySelectorAll("input[data-baustein]"))
+            .filter(function (el) {
+              return el.checked;
+            })
+            .map(function (el) {
+              return el.getAttribute("data-baustein");
+            });
+        }
+
+        function markiereTypen() {
+          Array.prototype.forEach.call(
+            document.querySelectorAll(".typ-karte"),
+            function (karte) {
+              var input = karte.querySelector("input[data-typ]");
+              karte.classList.toggle("aktiv", !!(input && input.checked));
+            },
           );
         }
 
-        function dateiname(thema) {
-          var d = new Date();
-          function p(n) {
-            return String(n).padStart(2, "0");
-          }
-          return (
-            "quiz-" +
-            slug(thema) +
-            "-" +
-            d.getFullYear() +
-            p(d.getMonth() + 1) +
-            p(d.getDate()) +
-            "-" +
-            p(d.getHours()) +
-            p(d.getMinutes()) +
-            ".xml"
-          );
-        }
-
-        function herunterladen(xml, name) {
-          var blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () {
-            URL.revokeObjectURL(url);
-          }, 1000);
+        function aktualisiere() {
+          var prompt = bauePrompt({
+            anzahl: Number($("anzahl").value) || 1,
+            bereich: $("bereich").value,
+            bausteine: gewaehlteBausteine(),
+            fehlerRegel: $("fehler").value.trim() || undefined,
+          });
+          $("prompt").value = prompt;
+          var anzahlBausteine = gewaehlteBausteine().length;
+          $("status").textContent =
+            anzahlBausteine +
+            (anzahlBausteine === 1 ? " Baustein" : " Bausteine") +
+            " ausgewählt";
+          $("status").className = "status";
         }
 
         function kopiere(text) {
@@ -1189,179 +1207,57 @@ Punkte, bevor du antwortest.`;
             });
         }
 
-        function alsHtml(text) {
-          var s = String(text == null ? "" : text).trim();
-          if (!s) return "";
-          if (/<[a-z][^>]*>/i.test(s)) return s;
-          return s
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/\n/g, "<br>");
-        }
-
-        // ====================================================================
-        // FORMULAR
-        // ====================================================================
-        var $ = function (id) {
-          return document.getElementById(id);
-        };
-
-        function liesFormular() {
-          return {
-            thema: $("thema").value.trim(),
-            titel: $("titel").value.trim(),
-            anzahl: Math.max(1, Math.min(50, Math.round(Number($("anzahl").value) || 1))),
-            punkte: Math.max(
-              0,
-              Number(String($("punkte").value).replace(",", ".")) || 0,
-            ),
-            buchungen: $("buchungen").checked,
-            frage: $("frage").value.trim(),
-            loesung: $("loesung").value.trim(),
-            schema: $("schema").value.trim(),
-            fehler: $("fehler").value.trim(),
-          };
-        }
-
-        function pruefe(d) {
-          if (!d.thema) return "Bitte ein Thema bzw. einen Bereich angeben.";
-          if (!d.frage) return "Bitte den Fragetext ausfüllen.";
-          if (!d.schema) return "Bitte das Bepunktungsschema ausfüllen.";
-          return "";
-        }
-
-        function meldung(text, art) {
-          var el = $("status");
-          el.textContent = text;
-          el.className = "status " + (art || "ok");
-        }
-
-        function promptFuer(d) {
-          return basisPrompt(d.anzahl, {
-            buchungen: d.buchungen,
-            bereich: d.thema,
-            fehlerRegel: d.fehler || undefined,
-          });
-        }
-
-        function zeigeVorschau(anzeigen) {
-          var box = $("vorschau");
-          var btn = $("btnVorschau");
-          if (anzeigen) {
-            var d = liesFormular();
-            $("vorschauText").value = promptText(promptFuer(d), d.schema);
-            box.style.display = "block";
-            btn.textContent = "Vorschau ausblenden";
-          } else {
-            box.style.display = "none";
-            btn.textContent = "Vorschau anzeigen";
-          }
-        }
-
-        function xmlAusFormular() {
-          var d = liesFormular();
-          var fehler = pruefe(d);
-          if (fehler) {
-            meldung(fehler, "fehler");
-            return null;
-          }
-          return erstelleXml({
-            titel: d.titel || "Manuell – " + d.thema,
-            frageHtml: alsHtml(d.frage),
-            graderHtml: alsHtml(d.loesung),
-            aiprompt: promptFuer(d),
-            markscheme: d.schema,
-            punkte: d.punkte,
-            dateiPraefix: "grafik",
-          });
-        }
-
         function init() {
-          var anzahl = $("anzahl");
-          var punkte = $("punkte");
-          var autoPunkte = true;
+          baueTypen();
+          baueBausteine();
+          baueUebersicht();
+          markiereTypen();
+          aktualisiere();
 
-          anzahl.addEventListener("input", function () {
-            if (!autoPunkte) return;
-            var n = Math.max(1, Math.round(Number(anzahl.value) || 1));
-            punkte.value = String(n);
-          });
-          punkte.addEventListener("input", function () {
-            autoPunkte = false;
-          });
+          Array.prototype.forEach.call(
+            document.querySelectorAll("input[data-typ]"),
+            function (el) {
+              el.addEventListener("change", function () {
+                setzeBausteine(bausteineFuerTypen(gewaehlteTypen()));
+                markiereTypen();
+                aktualisiere();
+              });
+            },
+          );
 
-          $("btnXml").addEventListener("click", function () {
-            var d = liesFormular();
-            var xml = xmlAusFormular();
-            if (!xml) return;
-            herunterladen(xml, dateiname(d.thema));
-            meldung(
-              "XML-Datei wurde erstellt (" +
-                punkteText(d.punkte) +
-                ", " +
-                d.anzahl +
-                (d.anzahl === 1 ? " Teilaufgabe" : " Teilaufgaben") +
-                ").",
-              "ok",
-            );
+          Array.prototype.forEach.call(
+            document.querySelectorAll("input[data-baustein]"),
+            function (el) {
+              el.addEventListener("change", aktualisiere);
+            },
+          );
+
+          ["bereich", "anzahl", "fehler"].forEach(function (id) {
+            $(id).addEventListener("input", aktualisiere);
           });
 
           $("btnKopieren").addEventListener("click", function () {
-            var d = liesFormular();
-            var fehler = pruefe(d);
-            if (fehler) {
-              meldung(fehler, "fehler");
-              return;
-            }
-            kopiere(promptText(promptFuer(d), d.schema)).then(function (ok) {
-              meldung(
-                ok
-                  ? "Prompt und Bepunktungsschema wurden kopiert."
-                  : "Kopieren nicht möglich. Bitte den Text über die Vorschau markieren und kopieren.",
-                ok ? "ok" : "fehler",
-              );
+            kopiere($("prompt").value).then(function (ok) {
+              $("status").textContent = ok
+                ? "Prompt wurde kopiert."
+                : "Kopieren nicht möglich. Bitte den Text markieren und kopieren.";
+              $("status").className = ok ? "status" : "status fehler";
             });
           });
 
-          $("btnVorschau").addEventListener("click", function () {
-            var offen = $("vorschau").style.display === "block";
-            zeigeVorschau(!offen);
-          });
-
-          $("btnBeispiel").addEventListener("click", function () {
-            $("thema").value = "Abschreibung";
-            $("titel").value = "Manuell – Abschreibung";
-            anzahl.value = "2";
-            punkte.value = "3";
-            autoPunkte = false;
-            $("buchungen").checked = false;
-            $("frage").value =
-              "<p>Eine Maschine wird am 01.01.2025 für 48.000,00 € netto angeschafft. " +
-              "Die Nutzungsdauer beträgt 8 Jahre; es wird linear abgeschrieben.</p>\n" +
-              "<ol>\n" +
-              "  <li>Berechne die jährliche Abschreibung.</li>\n" +
-              "  <li>Berechne den Buchwert am 31.12.2027.</li>\n" +
-              "</ol>";
-            $("loesung").value =
-              "<h3>Lösung</h3>\n" +
-              "<p><strong>1. Jährliche Abschreibung:</strong> 48.000,00 € : 8 = 6.000,00 € " +
-              "(1 Punkt)</p>\n" +
-              "<p><strong>2. Buchwert am 31.12.2027:</strong> 48.000,00 € − 3 × 6.000,00 € = " +
-              "30.000,00 € (2 Punkte: Rechenweg 1 P, Ergebnis 1 P)</p>";
-            $("schema").value =
-              "ABSCHREIBUNG – LINEARE ABSCHREIBUNG\n" +
-              "AUFGABE 1 (1 Punkt)\n" +
-              "Lösung: 6.000,00 €\n" +
-              "Rechenweg: 48.000,00 € : 8 Jahre = 6.000,00 €\n\n" +
-              "AUFGABE 2 (2 Punkte)\n" +
-              "Lösung: 30.000,00 €\n" +
-              "Rechenweg: 48.000,00 € − 3 × 6.000,00 € = 30.000,00 €\n" +
-              "Punkte: 1 Punkt für den Rechenweg, 1 Punkt für das Ergebnis.\n\n" +
-              "GESAMT: 3 Punkte";
+          $("btnZuruecksetzen").addEventListener("click", function () {
+            Array.prototype.forEach.call(
+              document.querySelectorAll("input[data-typ]"),
+              function (el) {
+                el.checked = false;
+              },
+            );
+            setzeBausteine([]);
+            $("bereich").value = "";
+            $("anzahl").value = "3";
             $("fehler").value = "";
-            meldung("Beispiel eingefügt. Vorschau prüfen und XML herunterladen.", "ok");
-            zeigeVorschau(true);
+            markiereTypen();
+            aktualisiere();
           });
         }
 
