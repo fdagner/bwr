@@ -226,6 +226,41 @@ const optionshtml2canvas = {
 })();
 
 /**
+ * Opens a tab from the URL, e.g.
+ * `hilfe.html?tab=anleitungen&anleitung=bycs-aufgabe`. Läuft nach
+ * `autoDefaultOpen`, überschreibt also den Standard-Tab. Mit `anleitung` wird
+ * zusätzlich zum Element `#anleitung-<id>` gescrollt.
+ */
+(function openTabFromUrl() {
+  const run = () => {
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return;
+    }
+    const tab = params.get("tab");
+    if (tab && document.getElementById(tab)) {
+      openCity(null, tab);
+      const dd = document.getElementById("tabDropdown");
+      if (dd) dd.value = tab;
+    }
+    const anleitung = params.get("anleitung");
+    if (anleitung) {
+      const ziel = document.getElementById("anleitung-" + anleitung);
+      if (ziel) {
+        // Eingeklappte Anleitung öffnen, damit der Sprung sichtbar ist.
+        if (ziel.tagName === "DETAILS") ziel.open = true;
+        ziel.scrollIntoView({ block: "start" });
+      }
+    }
+  };
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", run, { once: true });
+  else run();
+})();
+
+/**
  * Renders the currently selected model company in the navigation bar
  * (`#modellunternehmenAnzeige`). Formerly an inline script in navigation.html.
  */

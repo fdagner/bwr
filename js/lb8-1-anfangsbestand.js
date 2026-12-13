@@ -106,6 +106,18 @@ const formatBetrag2 = (v) =>
   });
 
 /**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige (Inline-Styles, damit es
+ * auch im Export gleich aussieht).
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function punkteTag(n) {
+  const txt = n === 1 ? "1 Punkt" : `${n} Punkte`;
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${txt}</span>`;
+}
+
+/**
  * Implements tkKopf.
  *
  * @param {any} kontoLabelTitel
@@ -322,7 +334,7 @@ function zeigeZufaelligenAnfangsbestand() {
   html += `</div>`;
 
   // Source-derived values; review when the underlying legal basis changes.
-  html += `<h2 class="loesung" style="margin-top:2.5em">Lösung</h2>`;
+  html += `<h2 class="loesung" style="margin-top:2.5em">Lösung ${punkteTag(MOODLE_AB_PUNKTE)}</h2>`;
 
   html += `<div class="tkonto-grid">`;
   html += `<div class="tkonto-cell">${tkKopf(kontoLabel(aktivNr))}${tkZeile("AB", formatCurrency(aktivBetrag), "", "")}${tkLeerzeilen(1)}</tbody></table></div>`;
@@ -473,7 +485,7 @@ function toggleKiPromptVorschau() {
 // Titel-Bausteine der Moodle-Frage: <Kapitel>-<Nr>#B<id>meinBwR.de-<Thema>
 const MOODLE_AB_PRAEFIX = "8.1-02#B";
 const MOODLE_AB_TITELENDE = "meinBwR.de-Bestandskonten";
-const MOODLE_AB_PUNKTE = 4;
+const MOODLE_AB_PUNKTE = 2;
 
 /**
  * Escapes text for XML.
@@ -611,7 +623,7 @@ function baueAnfangsbestandEssayXml() {
       tkontoEditorHtml(kontoLabel(aktivNr), [["AB", aktivBetrag, "", ""]]),
       tkontoEditorHtml(kontoLabel(passivNr), [["", "", "AB", passivBetrag]]),
     ) +
-    `<p><strong>Bepunktung (${MOODLE_AB_PUNKTE} Punkte):</strong> je Konto 1 Punkt für die richtige Seite (Soll bzw. Haben) und 1 Punkt für den richtigen Betrag.</p>`;
+    `<p><strong>Bepunktung (${MOODLE_AB_PUNKTE} Punkte):</strong> je 1 Punkt für das <strong>AB</strong> auf der richtigen Seite (Soll bzw. Haben) und 1 Punkt für die richtigen <strong>Beträge</strong>.</p>`;
 
   const titel = `${MOODLE_AB_PRAEFIX}${abIdBasis()}${MOODLE_AB_TITELENDE}`;
 

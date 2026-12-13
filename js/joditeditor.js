@@ -1123,6 +1123,46 @@
   }
 
   /**
+   * Kopiert den HTML-Quelltext des Editors in die Zwischenablage
+   * (Toolbar-Button „Quelltext kopieren“).
+   *
+   * @param {any} ed Jodit-Instanz.
+   * @returns {void}
+   */
+  function quelltextInZwischenablage(ed) {
+    const html = (ed && ed.value) || "";
+    const fertig = function () {
+      if (typeof zeigeModal === "function")
+        zeigeModal("Quelltext in die Zwischenablage kopiert.");
+    };
+    const fehler = function () {
+      if (typeof zeigeModal === "function")
+        zeigeModal(
+          "Kopieren nicht möglich – bitte den Quelltext-Editor verwenden.",
+        );
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(html).then(fertig).catch(fehler);
+      return;
+    }
+    // Fallback ohne Clipboard-API (z. B. bei file://).
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = html;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      fertig();
+    } catch (e) {
+      fehler();
+    }
+  }
+
+  /**
    * Implements initJodit.
    *
    * @param {any} el
@@ -1207,6 +1247,7 @@
           "loesungToggle",
           "drucken",
           "exportHTML",
+          "quelltextKopieren",
           "source",
           "|",
           "undo",
@@ -1245,8 +1286,7 @@
             },
           },
           exportHTML: {
-            name: "Als HTML speichern",
-            icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+            name: "Als HTML speichern",            icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
             tooltip: "Inhalt als HTML-Datei herunterladen",
             exec: function (ed) {
               try {
@@ -1266,6 +1306,15 @@
               } catch (e) {
                 console.warn("HTML-Export fehlgeschlagen", e);
               }
+            },
+          },
+          quelltextKopieren: {
+            name: "Quelltext kopieren",
+            icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+            tooltip:
+              "HTML-Quelltext in die Zwischenablage kopieren (z. B. für ByCS)",
+            exec: function (ed) {
+              quelltextInZwischenablage(ed);
             },
           },
           alignLeft: {

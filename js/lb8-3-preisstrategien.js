@@ -677,6 +677,8 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+window.exportiereMoodle = exportiereMoodle;
+
 /**
  * Implements autoSelectMyCompany.
  *

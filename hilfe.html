@@ -16,7 +16,7 @@
     />
     <link rel="canonical" href="https://www.meinbwr.de/hilfe.html" />
     <link rel="stylesheet" href="css/style.css?v=20" />
-    <script src="js/menu.js?v=15"></script>
+    <script src="js/menu.js?v=18"></script>
     <script src="js/utils.js?v=14"></script>
     <style>
       /* ===== Hilfe: FAQ-Design (klar & kantig) ===== */
@@ -83,6 +83,58 @@
       .faq-antwort strong {
         color: #1f2d3d;
       }
+      /* ===== Ablauf-Schema (Anleitungen) ===== */
+      .ablauf {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 8px;
+        margin: 10px 0 6px;
+      }
+      .ablauf-schritt {
+        flex: 1 1 110px;
+        max-width: 150px;
+        background: #f4f8fb;
+        border: 1px solid #c9dcea;
+        border-radius: 6px;
+        padding: 10px 8px;
+        text-align: center;
+        font-size: 0.85rem;
+        line-height: 1.35;
+        color: #2c3e50;
+      }
+      .ablauf-schritt {
+        hyphens: auto;
+        overflow-wrap: break-word;
+      }
+      .ablauf-icon {
+        display: block;
+        font-size: 1.6rem;
+        line-height: 1.2;
+        margin-bottom: 4px;
+      }
+      .ablauf-pfeil {
+        align-self: center;
+        color: #7a8a99;
+        font-weight: 700;
+      }
+      @media (max-width: 600px) {
+        .ablauf {
+          flex-wrap: wrap;
+          align-items: stretch;
+        }
+        .ablauf-schritt {
+          flex: 0 0 104px;
+          max-width: 104px;
+          font-size: 0.75rem;
+        }
+        .ablauf-icon {
+          font-size: 1.3rem;
+        }
+        .ablauf-pfeil {
+          flex: 0 0 auto;
+        }
+      }
       .faq-tipp {
         margin-top: 12px;
         padding: 10px 12px;
@@ -139,6 +191,11 @@
         bis zu nützlichen Tipps.
       </p>
 
+      <select
+        id="tabDropdown"
+        class="tab-dropdown"
+        aria-label="Hilfethemen auswählen"
+      ></select>
       <nav class="tab">
         <button
           class="tablinks"
@@ -152,6 +209,12 @@
           data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]'
         >
           FAQ
+        </button>
+        <button
+          class="tablinks"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]'
+        >
+          Anleitungen
         </button>
       </nav>
 
@@ -695,9 +758,270 @@
           </details>
         </div>
       </section>
+
+      <section id="anleitungen" class="tabcontent">
+        <h2 style="margin: 20px 0 12px 0; color: #2c3e50; font-size: 1.5rem">
+          Anleitungen
+        </h2>
+        <p>
+          Schritt-für-Schritt-Anleitungen für den Einsatz von
+          meinBwR-Materialien in der ByCS Lernplattform.
+        </p>
+
+        <details class="faq-item" id="anleitung-bycs-aufgabe" data-icon="📤">
+          <summary class="faq-frage">
+            Aktivität „Aufgabe“ mit KI-Feedback in ByCS anlegen
+          </summary>
+          <div class="faq-antwort">
+            <p style="color: #444; line-height: 1.55; margin-top: 0">
+              meinBwR-Aufgaben lassen sich als ByCS-Aktivität
+              <strong>„Aufgabe“ mit KI-Feedback</strong> ausgeben: Die Schüler
+              bearbeiten die Aufgabe in der Lernplattform, reichen sie ein und
+              erhalten eine Rückmeldung, die mit dem mitgelieferten
+              Bewertungs-Prompt per KI erstellt wird.
+            </p>
+
+            <h4>Ablauf im Überblick</h4>
+            <div class="ablauf" aria-label="Ablauf: Aufgabe mit KI-Feedback">
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📝</span>Aufgabe in meinBwR erzeugen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📋</span>Quelltext kopieren
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📤</span>In ByCS als Aufgabe mit dem
+                KI-Feedback einfügen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🙋</span>Schüler bearbeitet und gibt
+                ab
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🤖</span>KI bewertet mit Prompt und
+                Bepunktungs&shy;schema
+              </div>
+            </div>
+
+            <h4>So geht’s</h4>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+              <li>
+                In meinBwR den <strong>Quelltext kopieren</strong> (Button im
+                Editor).
+              </li>
+              <li>
+                In ByCS die Aktivität
+                <strong>Aufgabe mit KI-Feedback</strong> anlegen und den Code im
+                Feld <strong>Beschreibung</strong> in der Quellcode-Ansicht
+                einfügen.
+              </li>
+            </ol>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              <strong>Prompt:</strong> Button
+              <strong>KI-Feedback (Aufgabe)</strong>
+              im Kasten „Export für Aktivitäten in ByCS“ kopieren.
+            </p>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              Beispiel:
+              <a href="lb8-2-bestellmenge.html" style="color: #0077cc"
+                >Optimale Bestellmenge</a
+              >.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item" id="anleitung-drucken" data-icon="🖨️">
+          <summary class="faq-frage">
+            Aufgabe direkt drucken – mit und ohne Lösung
+          </summary>
+          <div class="faq-antwort">
+            <p style="color: #444; line-height: 1.55; margin-top: 0">
+              meinBwR-Aufgaben lassen sich im Editor anpassen und direkt
+              drucken. Die Lösung kann vor dem Drucken ausgeblendet werden.
+            </p>
+
+            <h4>Ablauf im Überblick</h4>
+            <div class="ablauf" aria-label="Ablauf: Aufgabe drucken">
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📝</span>Aufgabe erstellen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">✏️</span>Text anpassen und Beleg
+                einfügen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🙈</span>Lösung ausblenden (optional)
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🖨️</span>Drucken
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📄</span>Arbeitsblatt
+              </div>
+            </div>
+
+            <h4>So geht’s</h4>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+              <li>
+                Aufgabe erstellen und im Editor bei Bedarf anpassen, z. B. über
+                den Button <strong>Beleg einfügen</strong>.
+              </li>
+              <li>
+                Für das Arbeitsblatt ohne Lösung den Button
+                <strong>Lösung aus-/einblenden</strong> klicken. Ein erneuter
+                Klick blendet sie wieder ein.
+              </li>
+              <li>
+                Mit dem Button <strong>Drucken</strong> in der Editor-Leiste
+                ausdrucken.
+              </li>
+            </ol>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              <strong>Hinweis:</strong> Die Lösung wird immer auf einer eigenen
+              Seite gedruckt. Ist sie ausgeblendet, entfällt diese Seite.
+            </p>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              Beispiel:
+              <a href="lb9-2-abschreibungen.html" style="color: #0077cc"
+                >Abschreibungen</a
+              >.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item" id="anleitung-belege" data-icon="🧾">
+          <summary class="faq-frage">
+            Belege zur Aufgabe erstellen und einfügen
+          </summary>
+          <div class="faq-antwort">
+            <p style="color: #444; line-height: 1.55; margin-top: 0">
+              Zu einer meinBwR-Aufgabe können passende Belege erstellt und
+              direkt eingefügt werden.
+            </p>
+
+            <h4>Ablauf im Überblick</h4>
+            <div class="ablauf" aria-label="Ablauf: Belege zur Aufgabe">
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📝</span>Passende Aufgabe wählen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🧾</span>Beleg erstellen (z. B.
+                Eingangsrechnung)
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🗂️</span>Zur Sammlung hinzufügen oder
+                herunterladen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📎</span>In der Aufgabe „Beleg
+                einfügen“
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🖨️</span>Drucken und Export
+              </div>
+            </div>
+
+            <h4>So geht’s</h4>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+              <li>
+                Beleg passend zur Aufgabe erstellen, z. B. eine
+                Eingangsrechnung. Dann
+                <strong>zur Sammlung hinzufügen</strong> oder
+                <strong>herunterladen</strong>.
+              </li>
+              <li>
+                In der Aufgabe im Editor den Button
+                <strong>Beleg einfügen</strong> nutzen und den Beleg auswählen.
+              </li>
+            </ol>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              Beispiel:
+              <a href="lb9-4-aktienkurs.html" style="color: #0077cc"
+                >Aktienkurs</a
+              >.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item" id="anleitung-ki-freitext" data-icon="🧪">
+          <summary class="faq-frage">
+            Fragetyp KI-Freitext in der Aktivität „Test“ nutzen
+          </summary>
+          <div class="faq-antwort">
+            <p>
+              meinBwR-Aufgaben lassen sich mit dem Fragetyp
+              <strong>KI-Freitext</strong> automatisch bewerten. Die Frage wird
+              exportiert und in einen Test in ByCS importiert.
+            </p>
+
+            <h4>Ablauf im Überblick</h4>
+            <div class="ablauf" aria-label="Ablauf: KI-Freitext im Test">
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📝</span>Aufgabe in meinBwR erzeugen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">📦</span>XML exportieren (KI-Freitext)
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🗂️</span>In ByCS Fragen&shy;sammlung
+                importieren und Frage in den Test übernehmen
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🙋</span>Schüler antwortet
+              </div>
+              <span class="ablauf-pfeil">→</span>
+              <div class="ablauf-schritt">
+                <span class="ablauf-icon">🤖</span>KI bewertet nach
+                Bepunktungs&shy;schema
+              </div>
+            </div>
+
+            <h4>So geht’s</h4>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+              <li>
+                Im Kasten <strong>„Export für Aktivitäten in ByCS“</strong> den
+                Typ <strong>KI-Freitext</strong> exportieren (XML-Datei).
+              </li>
+              <li>
+                In ByCS den Test öffnen → <strong>Fragensammlung</strong> →
+                <strong>Importieren</strong> (Format Moodle XML).
+              </li>
+              <li>
+                Im Test
+                <strong>Frage hinzufügen → aus der Fragensammlung</strong>.
+              </li>
+            </ol>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              <strong>Buchungssätze:</strong> als Text mit Zeilenumbruch
+              (Sollkonto an Habenkonto), HTML-Tabellen werden nicht korrekt
+              erkannt.
+            </p>
+            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+              Beispiel:
+              <a href="lb9-2-sachanlagen.html" style="color: #0077cc"
+                >Kauf von Sachanlagen</a
+              >.
+            </p>
+          </div>
+        </details>
+      </section>
     </main>
 
     <div w3-include-html="footer.html"></div>
-    `n
   </body>
 </html>
