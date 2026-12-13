@@ -1,7 +1,7 @@
 ## 2026-12-13 | Dezember 2026
 
 - [update] **Neuer Aufgabentyp: Kontenklassen zuordnen** - Die Aufgabe [Kontenplan](lb8-1-kontenplan.html) bietet im Dropdown „Aufgabentyp“ jetzt zusätzlich die Zuordnung der Kontenklassen (0–8) zu vorgegebenen Konten. Aus „Anzahl Zeilen“ wird „Anzahl Konten“; Moodle-Export und KI-Prompt passen sich dem gewählten Aufgabentyp an.
-- [update] **Rechnung Elegant und Rechnungsnummern** - Die Vorlage [Rechnung Elegant](belege.html?beleg=rechnung) wurde grundlegend überarbeitet. Zusätzlich werden Rechnungsnummern jetzt datumsabhängig berechnet und mit einem zufälligen Anteil ergänzt.
+- [update] **Rechnung Elegant und Rechnungsnummern** - Die Vorlage [Rechnung Elegant](belege.html?beleg=rechnung) wurde grundlegend überarbeitet. Zusätzlich werden Rechnungsnummern jetzt datumsabhängig berechnet und mit einem zufälligen Anteil ergänzt, sodass spätere Rechnungen chronologisch höher bleiben und mehrere Rechnungen pro Tag möglich sind.
 
 ## 2026-12-12 | Dezember 2026
 
