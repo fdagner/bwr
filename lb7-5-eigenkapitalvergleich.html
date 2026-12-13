@@ -141,19 +141,6 @@
           <h3>Einstellungen</h3>
           <div class="flex-row">
             <div>
-              <label for="anzahlAufgaben"
-                >Anzahl der Aufgaben (Tabellen):</label
-              >
-              <select id="anzahlAufgaben">
-                <option value="1" selected>1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div>
               <label for="anzahlJahre">Geschäftsjahre je Tabelle:</label>
               <select id="anzahlJahre">
                 <option value="2" selected>2 Jahre</option>
@@ -221,7 +208,57 @@
       </div>
 
       <!-- Export-Buttons: PNG, Office, HTML, HTML-Code, Drucken, Moodle -->
-      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Fragetyp (Lückentext, XML)" data-moodle-title="Moodle-Fragetyp (Lückentext)"></div>
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetypen zum Import in die ByCS Lernplattform
+            </p>
+          </div>
+        </div>
+      
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – die Tabelle lässt sich als
+            Lückentext oder als KI-Freitext-Aufgabe importieren. Je fehlendem Wert gibt
+            es 1 Punkt. Für eine automatische Rückmeldung lässt sich der
+            Bewertungs-Prompt mit Bepunktungsschema kopieren.
+          </span>
+        </div>
+      
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext)"
+            aria-label="Moodle-Fragetyp (Lückentext)"
+          >
+            Fragetyp Lückentext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema kopieren"
+            aria-label="Prompt und Bepunktungsschema kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
+      </div>
 
       <!-- ══════════════════════════════════════════════════════════════
            KI-ASSISTENT PROMPT
@@ -305,7 +342,8 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb7-5-eigenkapitalvergleich.js"></script>
+    <script src="js/moodle-aitext.js?v=5"></script>
+    <script src="js/lb7-5-eigenkapitalvergleich.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

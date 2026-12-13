@@ -277,8 +277,8 @@ function zeigeZufaelligeEkAufgaben() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  const anzahl =
-    parseInt(document.getElementById("anzahlAufgaben")?.value) || 3;
+  // Es wird immer genau eine Aufgabe (Tabelle) erzeugt.
+  const anzahl = 1;
   const anzahlJahre =
     parseInt(document.getElementById("anzahlJahre")?.value) || 2;
   const mitVerlust = document.getElementById("mitVerlust")?.checked;
@@ -608,6 +608,179 @@ function exportiereMoodle() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT (aitext) UND KI-FEEDBACK
+// ============================================================================
+// Je fehlendem Wert (also je Geschäftsjahr) 1 Punkt.
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der fehlenden Werte.
+ * @returns {string} Prompt-Text.
+ */
+function ekErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    buchungen: false,
+    bereich:
+      "Eigenkapitalvergleich (fehlende Werte in einer Jahresübersicht berechnen)",
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Wert, das richtige Geschäftsjahr und den\n  Rechenweg nennen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Tabelle mit Lücken) für den Export.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} HTML des Fragetexts.
+ */
+function ekBaueKiFrageHtml(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) => (j.fehlt === k ? "<strong>?</strong>" : eur(j[k])),
+    letzteAktiveSpalten,
+  );
+  let html = aufgabe.intro;
+  html += tabelle;
+  html +=
+    "<p><strong>Arbeitsauftrag:</strong> Berechne die fehlenden Werte. Gib jeden " +
+    "Wert mit Geschäftsjahr und Bezeichnung an (z. B. „2025: EK zum 31.12. = …“).</p>";
+  html +=
+    "<p>Je fehlendem Wert gibt es 1 Punkt. Erträge − Aufwendungen = Erfolg = " +
+    "EK am 31.12. − EK am 01.01.</p>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung und Rechenwege) als HTML.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} HTML der Lösung.
+ */
+function ekBaueKiGraderHtml(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) =>
+      j.fehlt === k
+        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
+        : eur(j[k]),
+    letzteAktiveSpalten,
+  );
+  let html = `<h3>Lösung (1 Punkt je fehlendem Wert)</h3>`;
+  html += tabelle;
+  aufgabe.jahre.forEach((j) => {
+    html +=
+      `<p><strong>${j.jahr} – fehlt: ${FELD_LABEL[j.fehlt]}</strong><br>` +
+      rechenwegZeilen(j).join("<br>") +
+      "</p>";
+  });
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} Bepunktungsschema.
+ */
+function ekErstelleKiMarkscheme(aufgabe) {
+  const anzahl = aufgabe.jahre.length;
+  let ms = "EIGENKAPITALVERGLEICH – FEHLENDE WERTE\n";
+  ms +=
+    "In jeder Zeile der Tabelle fehlt genau ein Wert. Je fehlendem Wert gibt es\n";
+  ms += "1 Punkt.\n\n";
+  ms += "ZUSAMMENHÄNGE\n";
+  ms += "- Erfolg = Erträge − Aufwendungen\n";
+  ms += "- Erfolg = EK am 31.12. − EK am 01.01. (keine Einlagen und Entnahmen)\n";
+  ms += "- Gewinn erhöht das Eigenkapital, Verlust mindert es.\n\n";
+
+  aufgabe.jahre.forEach((j) => {
+    ms += `GESCHÄFTSJAHR ${j.jahr} (1 Punkt)\n`;
+    ms += `Fehlender Wert: ${FELD_LABEL[j.fehlt]}\n`;
+    ms += `Lösung: ${eur(j[j.fehlt])}\n`;
+    ms += `Rechenweg: ${rechenwegZeilen(j).join(" ")}\n\n`;
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl)} (${anzahl} fehlende Werte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Wert und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Der Zahlenwert entscheidet: mit oder ohne Eurozeichen, mit oder ohne\n";
+  ms +=
+    "  Tausenderpunkt, mit Punkt oder Komma als Dezimalzeichen sind alle richtig.\n";
+  ms += "- Ein negatives Ergebnis (Verlust) darf mit oder ohne Minuszeichen stehen.\n";
+  ms += "- Wert des richtigen Jahres genannt, aber falsch berechnet: 0 Punkte.\n";
+  ms += "- Fehlender Wert nicht genannt: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den aktuellen Satz (`aitext`).
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function ekBaueKiXml(aufgabe) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_EK_PRAEFIX}${mxIdBasis()}${MOODLE_EK_TITELENDE}-KI`,
+    frageHtml: ekBaueKiFrageHtml(aufgabe),
+    graderHtml: ekBaueKiGraderHtml(aufgabe),
+    aiprompt: ekErstelleKiPrompt(aufgabe.jahre.length),
+    markscheme: ekErstelleKiMarkscheme(aufgabe),
+    punkte: aufgabe.jahre.length,
+    dateiPraefix: "tabelle",
+  });
+}
+
+/**
+ * Lädt die Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const xml = ekBaueKiXml(letzteEkAufgaben[0]);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("eigenkapitalvergleich-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const aufgabe = letzteEkAufgaben[0];
+  const text = MoodleAiText.promptText(
+    ekErstelleKiPrompt(aufgabe.jahre.length),
+    ekErstelleKiMarkscheme(aufgabe),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
 }
 
 // ============================================================================
