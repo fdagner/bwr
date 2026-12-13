@@ -462,7 +462,7 @@ function baueArtenAufgabeHtml() {
       <thead>
         <tr style="background:#6b7f99; color:#fff; height:2.6em;">
           <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff; width:8em;">Konto</th>
-          <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Bestandskonto / Erfolgskonto</th>
+          <th style="${ZELLE} text-align:left; background:#6b7f99; color:#fff;">Kontoart</th>
           <th style="${ZELLE} background:#6b7f99; color:#fff; width:10em;">Abschluss über</th>
         </tr>
       </thead>
@@ -702,7 +702,7 @@ function baueArtenClozeXml() {
     <table style="border-collapse:collapse; background-color:#fff; font-family:inherit; min-width:560px;">
       <thead><tr>
         <th style="${kopf}">Konto</th>
-        <th style="${kopf}">Bestandskonto / Erfolgskonto</th>
+        <th style="${kopf}">Kontoart</th>
         <th style="${kopf}">Abschluss über</th>
       </tr></thead><tbody>`;
 
