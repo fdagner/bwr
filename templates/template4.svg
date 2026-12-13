@@ -1,6 +1,6 @@
-﻿<svg id="rechnungSVG" data-ohne-bankbezeichnungen="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 1120" style="height:auto;background-color:#fff;padding:0;width:100%;max-width:720px;border:1px solid #ccc">
+﻿<svg id="rechnungSVG" data-ohne-bankbezeichnungen="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 1050" style="height:auto;background-color:#fff;padding:0;width:100%;max-width:720px;border:1px solid #ccc">
   <defs id="customDefs"/>
-  <rect x="2" y="2" width="716" height="1116" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <rect x="2" y="2" width="716" height="1046" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
   <!-- Tabellenkopfflächen liegen bewusst hinter den Spaltenüberschriften -->
   <rect x="20" y="462" width="420" height="40" transform="translate(0,-40)" fill="#888"/>
   <rect x="440" y="462" width="260" height="40" transform="translate(0,-40)" fill="#888"/>
@@ -25,8 +25,8 @@
   </g>
   <g id="liefererDaten" font-family="Arial, sans-serif" font-size="15" fill="#222">
     <text x="-100" y="-100" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" visibility="hidden">Rechnung Nr.</text>
-    <text id="lieferdatum" x="-100" y="-100" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" visibility="hidden">Rechnungsdatum: <tspan id="bezugskostenBedingung"></tspan> <tspan class="rechnungsDatum" font-weight="normal">01.01.</tspan><tspan class="aktuellesJahr" font-weight="normal"/></text>
-    <text x="690" y="268" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222">Lieferdatum: <tspan class="rechnungsDatum" font-weight="normal">DD.MM.YYYY</tspan></text>
+    <text id="lieferdatum" x="-100" y="-100" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" visibility="hidden">Rechnungsdatum: <tspan class="rechnungsDatum" font-weight="normal">01.01.</tspan><tspan class="aktuellesJahr" font-weight="normal"/></text>
+    <text x="690" y="268" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222">Lieferdatum: <tspan id="bezugskostenBedingung"></tspan> <tspan class="rechnungsDatum" font-weight="normal">DD.MM.</tspan><tspan class="aktuellesJahr" font-weight="normal"/></text>
     <text id="internetLieferer" x="-100" y="-100" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222" text-anchor="end" visibility="hidden"/>
     <text x="690" y="291" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#222">Kundennr.: <tspan id="nummerKunde" font-weight="normal"/></text>
   </g>
@@ -53,17 +53,17 @@
     <line x1="20" y1="462" x2="20" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
     <line x1="700" y1="462" x2="700" y2="606" stroke="#999" stroke-width="1" stroke-dasharray="2 2"/>
     <text id="pos1" x="55" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
-    <text id="artikel1" x="108" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="artikel1" x="80" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
     <text id="menge1" x="430" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="einzelpreis1" x="540" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="gesamtpreis1" x="690" y="519" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="pos2" x="55" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
-    <text id="artikel2" x="108" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
+    <text id="artikel2" x="80" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222"/>
     <text id="menge2" x="430" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="einzelpreis2" x="540" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="gesamtpreis2" x="690" y="557" font-family="Arial, sans-serif" font-size="15" fill="#222" text-anchor="end"/>
     <text id="pos" x="32" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">Pos.</text>
-    <text id="artikel" x="108" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">Artikel</text>
+    <text id="artikel" x="80" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">Artikel</text>
     <text id="menge" x="430" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Menge</text>
     <text id="einzelpreis" x="540" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Einzel</text>
     <text id="gesamtpreis" x="690" y="482" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#fff">Gesamtpreis</text>
@@ -99,7 +99,7 @@
   <text x="28" y="923" font-family="Arial, sans-serif" font-size="15" fill="#222">Bei Rückfragen stehen wir selbstverständlich jederzeit gerne zur Verfügung.</text>
   <text x="28" y="956" font-family="Arial, sans-serif" font-size="15" fill="#222">Mit freundlichen Grüßen</text>
   <!-- Fußbereich -->
-  <g id="footerText" transform="translate(0,-20)" style="fill:#666 !important" fill="#666" font-family="Arial, sans-serif">
+  <g id="footerText" transform="translate(0,-90)" style="fill:#666 !important" fill="#666" font-family="Arial, sans-serif">
     <rect x="20" y="1055" width="680" height="80" fill="none" stroke="none"/>
     <line class="colorSVG" x1="20" y1="1085" x2="700" y2="1085" stroke="#aaa" stroke-width="2"/>
     <text id="nameLangLieferer" x="105" y="1103" font-family="Arial, sans-serif" font-weight="bold" font-size="11" text-anchor="middle"/>

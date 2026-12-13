@@ -3102,12 +3102,10 @@ function applyOrderData(validationUeberspringen = false) {
     "bezugskostenBedingung",
   );
   if (elemBezugskostenBedingung) {
-    if (
-      inputLieferbedingung &&
-      inputLieferbedingung.checked &&
-      bezugskostenInput > 0
-    ) {
-      elemBezugskostenBedingung.textContent = "ab Werk";
+    if (inputLieferbedingung && inputLieferbedingung.checked) {
+      // Ohne Bezugskosten liefert der Verkäufer frei Haus, sonst ab Werk.
+      elemBezugskostenBedingung.textContent =
+        bezugskostenInput > 0 ? "ab Werk" : "frei Haus";
     } else {
       elemBezugskostenBedingung.textContent = "";
     }
