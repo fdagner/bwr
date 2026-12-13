@@ -749,9 +749,6 @@ function ekBaueKiFrageHtml(aufgabe) {
   html +=
     "<p><strong>Arbeitsauftrag:</strong> Berechne die fehlenden Werte. Gib jeden " +
     "Wert mit Geschäftsjahr und Bezeichnung an (z. B. „2025: EK zum 31.12. = …“).</p>";
-  html +=
-    "<p>Je fehlendem Wert gibt es 1 Punkt. Erträge − Aufwendungen = Erfolg = " +
-    "EK am 31.12. − EK am 01.01.</p>";
   return html;
 }
 
