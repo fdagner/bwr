@@ -100,6 +100,7 @@
     <script src="js/utils.js?v=14"></script>
     <script src="js/kontenplan.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
+    <script src="js/company-loader.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -114,8 +115,34 @@
       <div class="box">
         <p>
           Sie können hier eine Bilanz der 7. Jahrgangsstufe mit Zufallszahlen
-          erstellen.
+          erstellen. Wählen Sie den Aufgabentyp:
+          <strong>Bilanz (ohne Aufgabe)</strong> zeigt alle Werte,
+          <strong>Bilanz (Berechnung)</strong> blendet das Eigenkapital aus und
+          ergänzt Aufgabenstellung, Lösung sowie den Export für ByCS.
         </p>
+        <div class="flex-row">
+          <div>
+            <label for="bilanz7Typ">Aufgabentyp:</label>
+            <select
+              id="bilanz7Typ"
+              data-on-change='[{"fn":"wechsleBilanz7Typ","args":[]}]'
+            >
+              <option value="bilanz" selected>Bilanz (ohne Aufgabe)</option>
+              <option value="berechnung">Bilanz (Berechnung)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bilanz7Kunde">Unternehmen:</label>
+            <select
+              id="bilanz7Kunde"
+              class="meinUnternehmen"
+              data-on-change='[{"fn":"aktualisiereBilanz7Auftrag","args":[]}]'
+            >
+              <!-- Wird automatisch befüllt -->
+            </select>
+          </div>
+        </div>
+        <br />
         <button
           type="button"
           class="btn-zufall"
@@ -138,6 +165,7 @@
       </div>
       <br />
       <div id="bilanz7Container" style="margin: 0 auto" contenteditable="true">
+        <p id="bilanz7Auftrag" hidden></p>
         <table
           style="
             border-collapse: collapse;
@@ -154,7 +182,11 @@
                 Aktiva
               </th>
               <th colspan="2" style="text-align: center">
-                Eröffnungsbilanz&nbsp;1. Januar
+                Eröffnungsbilanz zum <span id="bilanz7Datum">01.01.2026</span
+                ><br />
+                <span style="font-weight: normal; font-size: 0.9em"
+                  >(in €)</span
+                >
               </th>
               <th style="width: 25%; text-align: right; padding-right: 6px">
                 Passiva
@@ -408,9 +440,67 @@
             </tr>
           </tbody>
         </table>
+        <div id="bilanz7Loesung" hidden></div>
+      </div>
+
+      <!-- Export-Buttons für die Berechnungsaufgabe -->
+      <div
+        class="ki-assistent-box export-aktivitaeten"
+        id="bilanz7ExportBox"
+        hidden
+      >
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform</p>
+          </div>
+        </div>
+
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – die Bilanz lässt
+            sich als Lückentext oder als KI-Freitext-Aufgabe importieren. Für
+            Anlagevermögen, Eigenkapital und Fremdkapital gibt es je 1 Punkt,
+            insgesamt 3 Punkte. Für eine automatische Rückmeldung lässt sich der
+            Bewertungs-Prompt mit Bepunktungsschema kopieren.
+          </span>
+        </div>
+
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereBilanz7MoodleKi","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereBilanz7Moodle","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext)"
+            aria-label="Moodle-Fragetyp (Lückentext)"
+          >
+            Fragetyp Lückentext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereBilanz7MoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema kopieren"
+            aria-label="Prompt und Bepunktungsschema kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
       </div>
     </main>
-    <script src="js/lb7-3-bilanz7.js"></script>
+    <script src="js/moodle-aitext.js?v=7"></script>
+    <script src="js/lb7-3-bilanz7.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
