@@ -312,6 +312,16 @@ function baueTabelle(jahre, zelleFn, aktiveSpalten) {
   return h;
 }
 
+/**
+ * Baut das graue Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function ekPunkteTag(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
+
 // Rechenweg als Liste von Textzeilen (reiner Text, ohne HTML)
 /**
  * Implements rechenwegZeilen.
@@ -420,7 +430,9 @@ function zeigeZufaelligeEkAufgaben() {
   letzteEkAufgaben = aufgaben;
 
   let aufgabenHTML = "";
-  let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
+  // Ein Punkt je Lücke (fehlendem Wert); Summe im Lösungskopf anzeigen.
+  const punkteGesamt = aufgaben.reduce((summe, a) => summe + a.jahre.length, 0);
+  let loesungenHTML = `<h2 class="loesung">Lösung ${ekPunkteTag(punkteGesamt)}</h2>`;
 
   aufgaben.forEach((a, idx) => {
     // Aufgabe: verdeckte Zelle bleibt leer
@@ -440,7 +452,7 @@ function zeigeZufaelligeEkAufgaben() {
       a.jahre,
       (j, k) =>
         j.fehlt === k
-          ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
+          ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span> ${ekPunkteTag(1)}`
           : eur(j[k]),
       aktiveSpalten,
     );
@@ -763,11 +775,11 @@ function ekBaueKiGraderHtml(aufgabe) {
     aufgabe.jahre,
     (j, k) =>
       j.fehlt === k
-        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
+        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span> ${ekPunkteTag(1)}`
         : eur(j[k]),
     letzteAktiveSpalten,
   );
-  let html = `<h3>Lösung (1 Punkt je fehlendem Wert)</h3>`;
+  let html = `<h3>Lösung ${ekPunkteTag(aufgabe.jahre.length)}</h3>`;
   html += tabelle;
   aufgabe.jahre.forEach((j) => {
     html +=
