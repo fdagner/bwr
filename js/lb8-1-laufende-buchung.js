@@ -104,13 +104,17 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
-  // ==========================================================================
+  // Geschäftsfall-Typen
   // kat: bestand | einkauf | verkauf
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  //                             tilgung_teilzahlung
+  // typ: einfach | einfach_ust | verkauf_ust | zusammengesetzt
   // ==========================================================================
+
+  // Geringwertige Wirtschaftsgüter (GWG) gehören bis 800 € netto auf das Konto
+  // 0890 und werden sofort abgeschrieben. Zufällige Käufe von Büromaschinen
+  // (0860) oder Geschäftsausstattung (0870) müssen deshalb deutlich darüber
+  // liegen, damit die Buchung eindeutig ist.
+  const GWG_GRENZE_NETTO = 800;
+  const BGA_MINDEST_NETTO = 1000;
 
   const geschaeftsfallTypen = [
     // Source-derived values; review when the underlying legal basis changes.
@@ -392,7 +396,9 @@
       typ: "einfach_ust",
       soll: "0870",
       haben: "4400",
-      min: 500,
+      // Über der GWG-Grenze (800 € netto): sonst wäre das Wirtschaftsgut ein
+      // geringwertiges Wirtschaftsgut (0890) und nicht der BGA zuzuordnen.
+      min: 1000,
       max: 8000,
       belegtyp: "rechnung",
       branchenKat: "BGA",
@@ -413,8 +419,11 @@
       typ: "einfach_ust",
       soll: "0860",
       haben: "4400",
-      min: 500,
-      max: 6000,
+      // Über der GWG-Grenze (800 € netto): sonst wäre ein Drucker ein
+      // geringwertiges Wirtschaftsgut (0890) und nicht Büromaschinen.
+      // Obergrenze bewusst niedrig – Büromaschinen sind keine Großinvestition.
+      min: 1000,
+      max: 3000,
       belegtyp: "rechnung",
       branchenKat: "BGA",
       einheit: "Stück",
@@ -842,6 +851,26 @@
     return `${artikel} ${prefix}${nummer}`;
   }
 
+  // Geräte, die im Aufgabentext mit unbestimmtem Artikel im Akkusativ stehen
+  // ("kauft einen Drucker"), damit die Formulierung sprachlich passt.
+  const AKKUSATIV_ARTIKEL = {
+    Drucker: "einen",
+    Kopierer: "einen",
+    Multifunktionsgerät: "ein",
+  };
+
+  /**
+   * Setzt bei bekannten Geräten den unbestimmten Artikel im Akkusativ davor.
+   *
+   * @param {string} artikel
+   * @returns {string} z. B. "einen Drucker" oder unverändert den Artikelnamen.
+   */
+  function mitAkkusativArtikel(artikel) {
+    const wort = String(artikel || "").trim();
+    const begleiter = AKKUSATIV_ARTIKEL[wort];
+    return begleiter ? `${begleiter} ${wort}` : artikel;
+  }
+
   /**
    * Implements artikelFuerTyp.
    *
@@ -881,9 +910,18 @@
       }
     }
 
-    if (t.sachanlageTyp) artikel = mitTypBezeichnung(artikel, t.sachanlageTyp);
+    if (t.sachanlageTyp) {
+      // Die Typbezeichnung (z. B. "Drucker K38") steht nur im Beleg, nicht im
+      // Aufgabentext.
+      return {
+        artikel,
+        artikelBeleg: mitTypBezeichnung(artikel, t.sachanlageTyp),
+        einheit,
+        lieferantId,
+      };
+    }
 
-    return { artikel, einheit, lieferantId };
+    return { artikel, artikelBeleg: artikel, einheit, lieferantId };
   }
 
   // ==========================================================================
@@ -1104,7 +1142,10 @@
     const satz = ustProzent / 100;
 
     const vorlagenIdx = Math.floor(Math.random() * t.vorlagen.length);
-    const { artikel, einheit, lieferantId } = artikelFuerTyp(t, vorlagenIdx);
+    const { artikel, artikelBeleg, einheit, lieferantId } = artikelFuerTyp(
+      t,
+      vorlagenIdx,
+    );
     // Source-derived values; review when the underlying legal basis changes.
     // Source-derived values; review when the underlying legal basis changes.
     const lieferant = lieferantId
@@ -1117,6 +1158,17 @@
       const ustSchritt = nettoBetrag >= 10000 ? 1000 : 100;
       nettoBetrag = runde(nettoBetrag, ustSchritt);
       if (nettoBetrag < t.min) nettoBetrag += ustSchritt;
+    }
+
+    // Sicherheitsnetz GWG: Käufe von Büromaschinen (0860) und sonstiger
+    // Geschäftsausstattung (0870) bleiben oberhalb der GWG-Grenze, damit die
+    // Zuordnung zur Sachanlage eindeutig ist (sonst Konto 0890).
+    if (
+      t.kat === "einkauf" &&
+      (t.soll === "0860" || t.soll === "0870") &&
+      nettoBetrag <= GWG_GRENZE_NETTO
+    ) {
+      nettoBetrag = BGA_MINDEST_NETTO;
     }
 
     const ustBetrag = istMitUst(t) ? roundToTwoDecimals(nettoBetrag * satz) : 0;
@@ -1133,13 +1185,14 @@
       anteil2 = roundToTwoDecimals(basis - anteil1);
     }
 
-    // Aufgabentext
+    // Aufgabentext: Geräte mit unbestimmtem Artikel ("kauft einen Drucker").
+    // Die Typbezeichnung aus dem Beleg bleibt hier bewusst weg.
     const istVerkauf = t.kat === "verkauf";
     let vorlage = t.vorlagen[vorlagenIdx]
       .replace("{kunde}", kunde)
       .replace("{schuldner}", schuldner.anzeige)
       .replace("{lieferant}", lieferant.anzeige)
-      .replace("{artikel}", artikel);
+      .replace("{artikel}", mitAkkusativArtikel(artikel));
 
     let betragText = formatCurrency(nettoBetrag);
     if (istMitUst(t)) {
@@ -1168,6 +1221,7 @@
       schuldner: schuldner.name,
       lieferant: lieferant.name,
       artikel,
+      artikelBeleg: artikelBeleg || artikel,
       einheit,
       nettoBetrag,
       ustBetrag,
@@ -1341,7 +1395,7 @@
         p.set("lieferer", gf.lieferant);
         if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
       }
-      p.set("artikel1", gf.artikel);
+      p.set("artikel1", gf.artikelBeleg || gf.artikel);
       p.set("menge1", "1");
       p.set("einheit1", gf.einheit || "Stück");
       p.set("einzelpreis1", String(gf.nettoBetrag));
@@ -1356,7 +1410,7 @@
       // Source-derived values; review when the underlying legal basis changes.
       p.set("iceer", gf.lieferant);
       if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
-      p.set("bezeichnung", gf.artikel);
+      p.set("bezeichnung", gf.artikelBeleg || gf.artikel);
       p.set("netto", String(gf.nettoBetrag));
       p.set("ust", String(gf.ustProzent));
       p.set("zahlungsart", "Barzahlung");

@@ -1,5 +1,6 @@
 ## 2026-12-13 | Dezember 2026
 
+- [update] **Laufende Buchungen: Büromaschinen über der GWG-Grenze** - Käufe von Büromaschinen (0860, netto 1.000–3.000 €) und Büromöbeln/Büroausstattung (0870) werden nur noch oberhalb der GWG-Grenze erzeugt, damit eindeutig eine Sachanlage und kein geringwertiges Wirtschaftsgut (0890) gebucht wird. Die Typbezeichnung (z. B. „Drucker T69“) steht nur noch im Beleg, im Aufgabentext heißt es „kauft einen Drucker“. [Laufende Buchungen](lb8-1-laufende-buchung.html)
 - [update] **Neuer Aufgabentyp: Kontenklassen zuordnen** - Die Aufgabe [Kontenplan](lb8-1-kontenplan.html) bietet im Dropdown „Aufgabentyp“ jetzt zusätzlich die Zuordnung der Kontenklassen (0–8) zu vorgegebenen Konten. Aus „Anzahl Zeilen“ wird „Anzahl Konten“; Moodle-Export und KI-Prompt passen sich dem gewählten Aufgabentyp an.
 - [update] **Rechnung Elegant und Rechnungsnummern** - Die Vorlage [Rechnung Elegant](belege.html?beleg=rechnung) wurde grundlegend überarbeitet. Zusätzlich werden Rechnungsnummern jetzt datumsabhängig berechnet und mit einem zufälligen Anteil ergänzt, sodass spätere Rechnungen chronologisch höher bleiben und mehrere Rechnungen pro Tag möglich sind.
 
