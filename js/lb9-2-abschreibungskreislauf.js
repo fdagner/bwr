@@ -312,7 +312,7 @@ function zeigeZufaelligeWahrFalsch() {
   // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
+    '<p style="font-style: italic; color: #555; font-size: 0.95rem;"><strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
   aufgabenHTML += "<ol>";
 
   ausgewaehlte.forEach((item, idx) => {
@@ -498,3 +498,291 @@ document.addEventListener("DOMContentLoaded", () => {
   // Erste Aufgaben generieren
   zeigeZufaelligeWahrFalsch();
 });
+
+// ============================================================================
+// MOODLE-EXPORT: ZUORDNUNG, KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_AK_PRAEFIX = "9.2-02"; // Kennung Ihrer Aufgabensammlung
+const MOODLE_AK_TITELENDE = "meinBwR-Abschreibungskreislauf";
+const MOODLE_AK_PUNKTE = 1; // 1 Punkt je Aussage
+const MOODLE_AK_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
+const MOODLE_AK_ANWEISUNG =
+  "<strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen und ordne " +
+  "jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
+  "Je Aussage gibt es 1 Punkt.";
+
+/**
+ * Escapes a value for XML text nodes.
+ *
+ * @param {any} s Wert.
+ * @returns {string} Escapeter Text.
+ */
+function akEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps a value in a CDATA section.
+ *
+ * @param {any} s Wert.
+ * @returns {string} CDATA-Block.
+ */
+function akCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Baut das Moodle-XML der Zuordnungsfrage (wahr/falsch).
+ *
+ * @param {Array<{aussage: string, korrekt: boolean}>} aufgaben Aussagen.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function akBaueXml(aufgaben) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `${MOODLE_AK_PRAEFIX}${basis}${MOODLE_AK_TITELENDE}`;
+  const punkte = aufgaben.length * MOODLE_AK_PUNKTE;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  xml += `    <name>\n      <text>${akEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${akCdata(`<p>${MOODLE_AK_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${akCdata("<p>Die Zuordnung ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${akCdata("<p>Die Zuordnung ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${akCdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+  xml += `    <shownumcorrect/>\n`;
+
+  const hinweisStil =
+    "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
+  [
+    `<div style="${hinweisStil}"><strong>❌ Leider falsch!</strong></div>`,
+    `<div style="${hinweisStil}"><strong>❌ Immer noch nicht richtig!</strong></div>`,
+  ].forEach((h) => {
+    xml += `    <hint format="html">\n      <text>${akCdata(h)}</text>\n    </hint>\n`;
+  });
+
+  aufgaben.forEach(({ aussage, korrekt }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${akCdata(`<p>${akEsc(aussage)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${akEsc(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die generierten Aussagen als Moodle-Fragetyp `matching` (Zuordnung)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (
+    !Array.isArray(letzteGenerierteAussagen) ||
+    !letzteGenerierteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  const xml = akBaueXml(letzteGenerierteAussagen);
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-abschreibungskreislauf-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aussagen.
+ * @returns {string} Prompt-Text.
+ */
+function akErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Abschreibungskreislauf und Buchführung von Sachanlagen (Wahr/Falsch-Aussagen mit Begründung)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Entscheidung (wahr/falsch) nennen und\n  den richtigen Sachverhalt in einem Satz begründen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Aussagen) für den Export.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML des Fragetexts.
+ */
+function akBaueKiFrageHtml(aufgaben) {
+  let html =
+    "<p><strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen. " +
+    "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
+    "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
+    "Entscheidung kurz.</p>";
+  html +=
+    `<p>Je Aussage gibt es ${MOODLE_AK_PUNKTE_KI} Punkte: 1 Punkt für die ` +
+    "richtige Entscheidung und 1 Punkt für die richtige Begründung.</p>";
+  html += "<ol>";
+  aufgaben.forEach(({ aussage }) => {
+    html += `<li style="margin-bottom:0.8em;">${akEsc(aussage)}</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung) als HTML.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML der Lösung.
+ */
+function akBaueKiGraderHtml(aufgaben) {
+  let html = `<h3>Lösung (${MOODLE_AK_PUNKTE_KI} Punkte je Aussage)</h3>`;
+  html += "<ol>";
+  aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
+    html += `<li style="margin-bottom:1em;">`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${akEsc(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${akEsc(bereich)}<br>`;
+    html += `<em>Begründung:</em> ${akEsc(begruendung)}<br>`;
+    html +=
+      "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
+    html += `</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Bepunktungsschema.
+ */
+function akErstelleKiMarkscheme(aufgaben) {
+  const anzahl = aufgaben.length;
+  let ms = "WAHR/FALSCH-AUSSAGEN – ABSCHREIBUNGSKREISLAUF\n";
+  ms +=
+    "Je Aussage sind 2 Punkte zu vergeben: 1 Punkt für die richtige Entscheidung\n";
+  ms +=
+    "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    ms += `AUSSAGE ${i + 1} (${MOODLE_AK_PUNKTE_KI} Punkte)\n`;
+    ms += `Aussage: ${a.aussage}\n`;
+    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+    ms += `Bereich: ${a.bereich}\n`;
+    ms += `Musterbegründung: ${a.begruendung}\n`;
+    ms +=
+      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_AK_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_AK_PUNKTE_KI} Punkte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aussage und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Richtige Entscheidung ohne Begründung: 1 Punkt.\n";
+  ms +=
+    "- Falsche Entscheidung: Der Zuordnungspunkt entfällt; der Begründungspunkt\n";
+  ms +=
+    "  wird nur vergeben, wenn die Begründung den im Schema genannten Sachverhalt\n";
+  ms += "  richtig darstellt.\n";
+  ms += "- Aufgabe nicht erfasst: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuellen Aussagen (`aitext`).
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function akBaueKiXml(aufgaben) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_AK_PRAEFIX}${basis}${MOODLE_AK_TITELENDE}-KI`,
+    frageHtml: akBaueKiFrageHtml(aufgaben),
+    graderHtml: akBaueKiGraderHtml(aufgaben),
+    aiprompt: akErstelleKiPrompt(aufgaben.length),
+    markscheme: akErstelleKiMarkscheme(aufgaben),
+    punkte: aufgaben.length * MOODLE_AK_PUNKTE_KI,
+    dateiPraefix: "abschreibung",
+  });
+}
+
+/**
+ * Lädt die Aussagen als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (
+    !Array.isArray(letzteGenerierteAussagen) ||
+    !letzteGenerierteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const xml = akBaueKiXml(letzteGenerierteAussagen);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschreibungskreislauf-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (
+    !Array.isArray(letzteGenerierteAussagen) ||
+    !letzteGenerierteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const aufgaben = letzteGenerierteAussagen;
+  const text = MoodleAiText.promptText(
+    akErstelleKiPrompt(aufgaben.length),
+    akErstelleKiMarkscheme(aufgaben),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;

@@ -120,6 +120,107 @@ function getRandomIntegerWithSteps(min, max, step) {
   return Math.floor(Math.random() * range) * step + min;
 }
 
+// ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+/**
+ * Punkte je Fall-Typ:
+ * 1 Fremdbezug berechnen – Einstandspreis, Einstandspreis gesamt, Antwort.
+ * 2 Eigenfertigung berechnen – variable Kosten gesamt, Gesamtkosten, Antwort.
+ * 3 Fremdbezug und Eigenfertigung – zusätzlich beide Einstandspreise.
+ * 4 Entscheidung anhand der Grafik – Wert ablesen/analysieren und Antwort.
+ */
+const FD_BEPUNKTUNG = {
+  1: {
+    punkte: 3,
+    posten: [
+      { label: "Einstandspreis je Stück", punkte: 1 },
+      { label: "Einstandspreis gesamt", punkte: 1 },
+      { label: "Antwort (Entscheidung)", punkte: 1 },
+    ],
+  },
+  2: {
+    punkte: 3,
+    posten: [
+      { label: "Variable Kosten gesamt", punkte: 1 },
+      { label: "Gesamtkosten", punkte: 1 },
+      { label: "Antwort (Entscheidung)", punkte: 1 },
+    ],
+  },
+  3: {
+    punkte: 5,
+    posten: [
+      { label: "Variable Kosten gesamt", punkte: 1 },
+      { label: "Gesamtkosten", punkte: 1 },
+      { label: "Einstandspreis je Stück", punkte: 1 },
+      { label: "Einstandspreis gesamt", punkte: 1 },
+      { label: "Antwort (Entscheidung)", punkte: 1 },
+    ],
+  },
+  4: {
+    punkte: 2,
+    posten: [
+      { label: "Wert aus der Grafik ablesen und analysieren", punkte: 1 },
+      { label: "Antwort (Entscheidung)", punkte: 1 },
+    ],
+  },
+};
+
+/** Fall-Typ und Bepunktung der zuletzt erzeugten Aufgabe (für den Export). */
+let letzteFremdbezugDaten = null;
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function fdBepunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Bepunktung des angegebenen Fall-Typs.
+ *
+ * @param {number} typ Fall-Typ (1–4).
+ * @returns {{punkte: number, posten: Array<{label: string, punkte: number}>}}
+ *   Bepunktung.
+ */
+function fdBepunktung(typ) {
+  return FD_BEPUNKTUNG[typ] || FD_BEPUNKTUNG[1];
+}
+
+/**
+ * Listet die Einzelposten der Bepunktung auf.
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>}} bep Bepunktung.
+ * @returns {string} Aufzählung.
+ */
+function fdPostenText(bep) {
+  return bep.posten
+    .map((p) => `${p.label} ${fdBepunkteText(p.punkte)}`)
+    .join(", ");
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
+ * „Sachanlagen".
+ *
+ * @param {{punkte: number, posten: Array<{label: string, punkte: number}>}} bep
+ *   Bepunktung.
+ * @returns {string} HTML des Tags.
+ */
+function fdBepunktungTag(bep) {
+  return (
+    '<div style="display:flex; align-items:center; gap:10px; margin:6px 0 10px;">' +
+    `<span title="${fdPostenText(bep)}" style="display:inline-block; ` +
+    "padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; " +
+    "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
+    `white-space:nowrap;">${fdBepunkteText(bep.punkte)}</span></div>`
+  );
+}
+
 /**
  * Implements roundToNearest50.
  *
@@ -239,7 +340,6 @@ function zeigeZufaelligeAufgabe() {
 function generateProblem() {
   const problemType =
     parseInt(document.getElementById("problemType").value) || 1;
-
   // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("marketingKunde");
   const unternehmensName =
@@ -504,6 +604,7 @@ function generateProblem() {
 
   let aufgabeSatz = `<h2>Eigenfertigung oder Fremdbezug</h2>`;
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
+  loesungSatz += fdBepunktungTag(fdBepunktung(problemType));
 
   if (problemType === 1) {
     aufgabeSatz += `
@@ -682,8 +783,7 @@ function generateProblem() {
 
   if (problemType === 4) {
     // Erst das Diagramm fertig rendern, dann nur Bild + Aufgabe in den Editor
-    const bildEinfuegen = () => {
-      try {
+    const bildEinfuegen = () => {      try {
         window.fremdbezugApexChart
           .dataURI({ scale: 1 })
           .then(({ imgURI }) =>
@@ -717,6 +817,9 @@ function generateProblem() {
   } else {
     editorInhaltSetzen(aufgabeSatz + loesungSatz);
   }
+
+  // Daten für den Export merken
+  letzteFremdbezugDaten = { typ: problemType };
 
   return [aufgabeSatz, loesungSatz];
 }
@@ -826,6 +929,255 @@ function toggleKiPromptVorschau() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_FD2_PRAEFIX = "10.4-02#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_FD2_TITELENDE = "meinBwR-Fremdbezug";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function fd2IdBasis() {
+  const SCHLUESSEL = "moodleFd2LetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den Aufgaben-Container und trennt Aufgabe und Lösung am Element mit der
+ * Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function fdLeseInhalt() {
+  const container = document.getElementById("Container");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const pos = html.toLowerCase().indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} typ Fall-Typ (1–4).
+ * @returns {string} Prompt-Text.
+ */
+function fdErstelleKiPrompt(typ) {
+  const diagramm = typ === 4;
+  return MoodleAiText.basisPrompt(1, {
+    typen: diagramm ? ["diagramm"] : ["rechnen"],
+    bereich: diagramm
+      ? "Vergleich von Fremdbezug und Eigenfertigung anhand eines Kostendiagramms"
+      : "Fremdbezug und Eigenfertigung (Einstandspreis, variable Kosten, Gesamtkosten)",
+    fehlerRegel: diagramm
+      ? "- Bei Fehlern immer den richtigen Wert aus der Grafik nennen und die\n  wirtschaftlichere Alternative begründen."
+      : "- Bei Fehlern immer den richtigen Wert nennen und in einem Satz erklären,\n  wie er sich aus Listeneinkaufspreis, Rabatt, variablen Kosten und Fixkosten ergibt.",
+  });
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} HTML der Lösung.
+ */
+function fdBaueKiGraderHtml(inhalt, bep) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  html += "<h3>Bepunktung</h3><ul>";
+  bep.posten.forEach((p) => {
+    html += `<li>${p.label}: ${fdBepunkteText(p.punkte)}</li>`;
+  });
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @param {number} typ Fall-Typ (1–4).
+ * @returns {string} Bepunktungsschema.
+ */
+function fdErstelleKiMarkscheme(inhalt, bep, typ) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "EIGENFERTIGUNG ODER FREMDBEZUG – KOSTENVERGLEICH\n";
+  ms += `Insgesamt ${fdBepunkteText(bep.punkte)}.\n\n`;
+  ms += "PUNKTE\n" + fdPostenText(bep) + "\n\n";
+  ms += "FORMELN\n";
+  ms += "Einstandspreis je Stück = Listeneinkaufspreis − Liefererrabatt\n";
+  ms += "Einstandspreis gesamt = Einstandspreis je Stück · Menge\n";
+  ms += "Variable Kosten gesamt = variable Kosten je Stück · Menge\n";
+  ms += "Gesamtkosten Eigenfertigung = variable Kosten gesamt + Fixkosten\n";
+  ms +=
+    "Im Diagramm ist die wirtschaftlichere Alternative die Linie mit den\nniedrigeren Kosten bei der betrachteten Menge.\n\n";
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms +=
+    "- Je richtig berechnetem Wert gibt es 1 Punkt (Einstandspreis je Stück,\n  Einstandspreis gesamt, variable Kosten gesamt, Gesamtkosten).\n";
+  if (typ === 4) {
+    ms +=
+      "- 1 Punkt für das richtige Ablesen und Analysieren des Werts aus der Grafik\n  (kleiner Ablesespielraum zulässig), 1 Punkt für die richtige Antwort.\n";
+  } else {
+    ms +=
+      "- 1 Punkt für die richtige Antwort (Nennung der wirtschaftlicheren\n  Alternative).\n";
+  }
+  ms += "\n";
+  ms += `GESAMT: ${fdBepunkteText(bep.punkte)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @param {number} typ Fall-Typ (1–4).
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function fdBaueKiXml(inhalt, bep, typ) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_FD2_PRAEFIX}${fd2IdBasis()}${MOODLE_FD2_TITELENDE}-KI`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: fdBaueKiGraderHtml(inhalt, bep),
+    aiprompt: fdErstelleKiPrompt(typ),
+    markscheme: fdErstelleKiMarkscheme(inhalt, bep, typ),
+    punkte: bep.punkte,
+    dateiPraefix: "fremdbezug-diagramm",
+  });
+}
+
+/**
+ * Prüft, ob eine Aufgabe vorhanden ist, und meldet sonst einen Hinweis.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}|null} inhalt Container-Inhalt.
+ * @returns {boolean} `true`, wenn exportiert werden kann.
+ */
+function fdExportBereit(inhalt) {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return false;
+  }
+  if (!inhalt || !letzteFremdbezugDaten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = fdLeseInhalt();
+  if (!fdExportBereit(inhalt)) return;
+  const typ = letzteFremdbezugDaten.typ;
+  const bep = fdBepunktung(typ);
+  const xml = fdBaueKiXml(inhalt, bep, typ);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("fremdbezug-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = fdLeseInhalt();
+  if (!fdExportBereit(inhalt)) return;
+  const typ = letzteFremdbezugDaten.typ;
+  const bep = fdBepunktung(typ);
+  const text = MoodleAiText.promptText(
+    fdErstelleKiPrompt(typ),
+    fdErstelleKiMarkscheme(inhalt, bep, typ),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {

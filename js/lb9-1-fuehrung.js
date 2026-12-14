@@ -833,3 +833,345 @@ document.addEventListener("DOMContentLoaded", () => {
     generiereAufgaben();
   }, 300);
 });
+
+// ============================================================================
+// MOODLE-EXPORT: ZUORDNUNG (Aufgabe 1), KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_FD_PRAEFIX = "9.1-02#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_FD_TITELENDE = "meinBwR-Zuordnen";
+const MOODLE_FD_TITELENDE_KI = "meinBwR-KI";
+const MOODLE_FD_ANWEISUNG =
+  "<strong>Arbeitsauftrag:</strong> Ordne dem Sachverhalt von " +
+  "<strong>Aufgabe 1</strong> die passende Führungstechnik zu: " +
+  "<strong>Management by Objectives</strong>, " +
+  "<strong>Management by Delegation</strong> oder " +
+  "<strong>Management by Exception</strong>.";
+const MOODLE_FD_PUNKTE_ZUORDNUNG = 1;
+const MOODLE_FD_PUNKTE_KI = 5; // 1 P Technik + 2 P Vorteile + 2 P Nachteile
+
+/**
+ * Escapes a value for XML text nodes.
+ *
+ * @param {any} s Wert.
+ * @returns {string} Escapeter Text.
+ */
+function fdEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps a value in a CDATA section.
+ *
+ * @param {any} s Wert.
+ * @returns {string} CDATA-Block.
+ */
+function fdCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen.
+ *
+ * @returns {string} `JJMMTTHHMMSS`.
+ */
+function fdIdBasis() {
+  const SCHLUESSEL = "moodleFdLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Gibt die aktuell generierten Aufgaben mit eingesetzten Namen zurück.
+ *
+ * @returns {Array<Object>} Aufgaben mit Sachverhalt, Technik, Vor- und Nachteilen.
+ */
+function fdLeseAufgaben() {
+  return letzteGenerierteAufgaben.map(({ fall, person }) => ({
+    technik: fall.technik,
+    sachverhalt: ersetzeText(fall.sachverhalt, person),
+    vorteile: fall.vorteile.map((v) => ersetzeText(v, person)),
+    nachteile: fall.nachteile.map((n) => ersetzeText(n, person)),
+  }));
+}
+
+/**
+ * Startet den Download einer XML-Datei.
+ *
+ * @param {string} xml XML-Inhalt.
+ * @param {string} dateiname Dateiname.
+ * @returns {void}
+ */
+function fdLadeXml(xml, dateiname) {
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Baut einen Dateinamen mit Zeitstempel.
+ *
+ * @param {string} thema Kurzname des Themas.
+ * @returns {string} Dateiname.
+ */
+function fdDateiname(thema) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+}
+
+/**
+ * Baut das Moodle-XML für den Fragetyp `matching` (Zuordnung).
+ *
+ * @param {Array<{text: string, label: string}>} aufgaben Sachverhalte mit Lösung.
+ * @param {Array<string>} [ablenker] Zusätzliche Antworten ohne Sachverhalt.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function fdBaueMatchingXml(aufgaben, ablenker) {
+  const punkte = aufgaben.length * MOODLE_FD_PUNKTE_ZUORDNUNG;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  const titel = `${MOODLE_FD_PRAEFIX}${fdIdBasis()}${MOODLE_FD_TITELENDE}`;
+  xml += `    <name>\n      <text>${fdEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${fdCdata(`<p>${MOODLE_FD_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${fdCdata("<p>Die Antwort ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${fdCdata("<p>Die Antwort ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${fdCdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+  xml += `    <shownumcorrect/>\n`;
+
+  aufgaben.forEach(({ text, label }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${fdCdata(`<p>${fdEsc(text)}</p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${fdEsc(label)}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  (ablenker || []).forEach((a) => {
+    xml += `    <subquestion format="html">\n      <text></text>\n`;
+    xml += `      <answer>\n        <text>${fdEsc(a)}</text>\n      </answer>\n    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt Aufgabe 1 als Moodle-Fragetyp `matching` (Zuordnung) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  const aufgaben = fdLeseAufgaben();
+  if (!aufgaben.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  const erste = aufgaben[0];
+  const ablenker = ["mbo", "mbd", "mbe"]
+    .filter((k) => k !== erste.technik)
+    .map((k) => technikLabel(k));
+  const xml = fdBaueMatchingXml(
+    [{ text: erste.sachverhalt, label: technikLabel(erste.technik) }],
+    ablenker,
+  );
+  fdLadeXml(xml, fdDateiname("fuehrungstechnik-zuordnung"));
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aufgaben.
+ * @returns {string} Prompt-Text.
+ */
+function fdErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Personalführungstechniken (Management by Objectives, Management by Delegation und Management by Exception)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Führungstechnik nennen und in einem\n  Satz begründen, woran man sie im Sachverhalt erkennt.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Fallbeispiele) für den Export.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
+ * @returns {string} HTML des Fragetexts.
+ */
+function fdBaueKiFrageHtml(aufgaben) {
+  let html =
+    "<p><strong>Arbeitsauftrag:</strong> Bestimme jeweils die Führungstechnik " +
+    "(<strong>Management by Objectives</strong>, <strong>Management by " +
+    "Delegation</strong> oder <strong>Management by Exception</strong>) und " +
+    "nenne je zwei Vor- und Nachteile dieser Führungstechnik bezogen auf das " +
+    "Fallbeispiel.</p>";
+  html +=
+    `<p>Je Fallbeispiel gibt es ${MOODLE_FD_PUNKTE_KI} Punkte: 1 Punkt für die ` +
+    "richtige Führungstechnik, 2 Punkte für zwei passende Vorteile und " +
+    "2 Punkte für zwei passende Nachteile.</p>";
+  html += "<ol>";
+  aufgaben.forEach((a, i) => {
+    html += `<li style="margin-bottom:1em;"><strong>Aufgabe ${i + 1}:</strong> ${fdEsc(a.sachverhalt)}</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung) als HTML.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
+ * @returns {string} HTML der Lösung.
+ */
+function fdBaueKiGraderHtml(aufgaben) {
+  let html = `<h3>Lösung (${MOODLE_FD_PUNKTE_KI} Punkte je Aufgabe)</h3>`;
+  html += "<ol>";
+  aufgaben.forEach((a, i) => {
+    html += `<li style="margin-bottom:1em;">`;
+    html += `<strong>Aufgabe ${i + 1}:</strong> ${fdEsc(a.sachverhalt)}<br>`;
+    html += `<strong>Führungstechnik:</strong> ${technikLabel(a.technik)}<br>`;
+    html += `<em>Vorteile:</em><br>`;
+    html += a.vorteile.map((v) => `– ${fdEsc(v)}<br>`).join("");
+    html += `<em>Nachteile:</em><br>`;
+    html += a.nachteile.map((n) => `– ${fdEsc(n)}<br>`).join("");
+    html +=
+      "<em>Bewertung:</em> 1 P richtige Führungstechnik, 2 P zwei Vorteile, " +
+      "2 P zwei Nachteile";
+    html += `</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
+ * @returns {string} Bepunktungsschema.
+ */
+function fdErstelleKiMarkscheme(aufgaben) {
+  const anzahl = aufgaben.length;
+  let ms = "PERSONALFÜHRUNGSTECHNIKEN\n";
+  ms +=
+    "Je Aufgabe sind 5 Punkte zu vergeben: 1 Punkt für die richtige\n";
+  ms +=
+    "Führungstechnik, 2 Punkte für zwei passende Vorteile und 2 Punkte für\n";
+  ms += "zwei passende Nachteile des Fallbeispiels.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    ms += `AUFGABE ${i + 1} (${MOODLE_FD_PUNKTE_KI} Punkte)\n`;
+    ms += `Fallbeispiel: ${a.sachverhalt}\n`;
+    ms += `Führungstechnik: ${technikLabel(a.technik)}\n`;
+    ms += `Vorteile (je 1 P):\n${a.vorteile.map((v, j) => `  ${j + 1}. ${v}`).join("\n")}\n`;
+    ms += `Nachteile (je 1 P):\n${a.nachteile.map((n, j) => `  ${j + 1}. ${n}`).join("\n")}\n`;
+    ms +=
+      "Bewertung: 1 P richtige Führungstechnik; je 1 P pro richtigem Vorteil\n";
+    ms +=
+      "  und Nachteil, sinngemäß richtig genügt (nicht wortgleich nötig).\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_FD_PUNKTE_KI)} (${anzahl} Aufgaben × ${MOODLE_FD_PUNKTE_KI} Punkte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Richtige Führungstechnik ohne Vor- und Nachteile: 1 Punkt.\n";
+  ms +=
+    "- Falsche Führungstechnik: Der Punkt für die Technik entfällt; Vorteile und\n";
+  ms +=
+    "  Nachteile werden nur bepunktet, wenn sie zur genannten Technik passen.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuellen Aufgaben (`aitext`).
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function fdBaueKiXml(aufgaben) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_FD_PRAEFIX}${fdIdBasis()}${MOODLE_FD_TITELENDE_KI}`,
+    frageHtml: fdBaueKiFrageHtml(aufgaben),
+    graderHtml: fdBaueKiGraderHtml(aufgaben),
+    aiprompt: fdErstelleKiPrompt(aufgaben.length),
+    markscheme: fdErstelleKiMarkscheme(aufgaben),
+    punkte: aufgaben.length * MOODLE_FD_PUNKTE_KI,
+    dateiPraefix: "fallbeispiel",
+  });
+}
+
+/**
+ * Lädt die Aufgaben als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const aufgaben = fdLeseAufgaben();
+  if (!aufgaben.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  fdLadeXml(fdBaueKiXml(aufgaben), fdDateiname("fuehrungstechnik-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const aufgaben = fdLeseAufgaben();
+  if (!aufgaben.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    fdErstelleKiPrompt(aufgaben.length),
+    fdErstelleKiMarkscheme(aufgaben),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;

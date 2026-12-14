@@ -103,6 +103,26 @@ function generiereAufgaben() {
       : "Moodle-Fragetyp (Zuordnung, XML)";
   if (typeof window.updateMoodleButtonLabel === "function")
     window.updateMoodleButtonLabel();
+  aktualisiereMoodleExportButton(typ);
+}
+
+/**
+ * Passt Beschriftung und Tooltip des Moodle-Export-Buttons an den aktuellen
+ * Aufgabentyp an (Zuordnung bei Textaufgaben, Lückentext beim Fallbeispiel).
+ *
+ * @param {string} typ `text` oder `fallbeispiel`.
+ * @returns {void}
+ */
+function aktualisiereMoodleExportButton(typ) {
+  const btn = document.getElementById("moodleExportBtn");
+  if (!btn) return;
+  const fall = typ === "fallbeispiel";
+  btn.textContent = fall ? "Fragetyp Lückentext" : "Fragetyp Zuordnung";
+  const titel = fall
+    ? "Moodle-Fragetyp (Lückentext)"
+    : "Moodle-Fragetyp (Zuordnung)";
+  btn.title = titel;
+  btn.setAttribute("aria-label", titel);
 }
 
 // ============================================================================
@@ -510,7 +530,7 @@ function zeigeFallbeispielTabelle() {
     }) + " €";
 
   let aufgabenHTML = `
-    <p>In der Marketingabteilung von <strong>„${anzeigeName}“</strong> liegt eine Preisliste für verschiedene Modelle vor. Nenne mit dem Fachbegriff jeweils die Art der Preisdifferenzierung:</p>
+    <p><strong>Arbeitsauftrag:</strong> In der Marketingabteilung von <strong>„${anzeigeName}“</strong> liegt eine Preisliste für verschiedene Modelle vor. Nenne mit dem Fachbegriff jeweils die Art der Preisdifferenzierung:</p>
     <table style="border-collapse: collapse; font-family: inherit; min-width: 560px;">
       <thead>
         <tr>
@@ -624,7 +644,13 @@ function zeigeZufaelligePreisdifferenzierung() {
   // Source-derived values; review when the underlying legal basis changes.
   const alleDiffKeys = shuffle(["person", "menge", "zeit", "raum"]);
 
-  let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
+  let aufgabenHTML = "<h2>Aufgaben</h2>";
+  aufgabenHTML +=
+    "<p><strong>Arbeitsauftrag:</strong> Ordne jedem Beispiel die passende " +
+    "Art der Preisdifferenzierung zu – <strong>personenbezogen</strong>, " +
+    "<strong>mengenbezogen</strong>, <strong>zeitbezogen</strong> oder " +
+    "<strong>raumbezogen</strong>.</p>";
+  aufgabenHTML += "<ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   letztePreisAufgaben = [];
 
@@ -805,7 +831,10 @@ const MOODLE_PREIS_PRAEFIX = "8.3-03";
 const MOODLE_PREIS_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_FALL_TITELENDE = "meinBwR-Cloze";
 const MOODLE_PREIS_ANWEISUNG =
-  "Ordne die jeweilige Art der Preisdifferenzierung zu!";
+  "<strong>Arbeitsauftrag:</strong> Ordne jedem Beispiel die passende Art der " +
+  "Preisdifferenzierung zu: <strong>personenbezogen</strong>, " +
+  "<strong>mengenbezogen</strong>, <strong>zeitbezogen</strong> oder " +
+  "<strong>raumbezogen</strong>.";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1;
 
 /**
@@ -875,9 +904,10 @@ function mxBaueMatchingXml(aufgaben) {
   xml += `    <shownumcorrect/>\n`;
 
   aufgaben.forEach(({ text, label }) => {
+    const kurz = String(label ?? "").replace(/\s*Preisdifferenzierung$/i, "");
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${mxCdata(`<p>${text}</p><hr>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${mxEsc(label)}</text>\n      </answer>\n`;
+    xml += `      <answer>\n        <text>${mxEsc(kurz)}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -958,7 +988,7 @@ function baueFallClozeXml() {
   table += "</tbody></table>";
 
   const fragetext = `
-    <p>In der Marketingabteilung von <strong>„${letzteFallName}“</strong> liegt eine Preisliste für verschiedene Modelle vor. Nenne mit dem Fachbegriff jeweils die Art der Preisdifferenzierung:</p>
+    <p><strong>Arbeitsauftrag:</strong> In der Marketingabteilung von <strong>„${letzteFallName}“</strong> liegt eine Preisliste für verschiedene Modelle vor. Nenne mit dem Fachbegriff jeweils die Art der Preisdifferenzierung:</p>
     <p>In der Spalte <em>Preisdifferenzierung</em> jeweils die passende Art über das Dropdown auswählen: personenbezogen, mengenbezogen, zeitbezogen oder raumbezogen.</p>
     ${table}`;
 

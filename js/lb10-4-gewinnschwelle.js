@@ -39,6 +39,96 @@ function formatNumberWithSpace(number) {
 // Source-derived values; review when the underlying legal basis changes.
 let gewinnschwelleChart = null;
 
+// ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+/**
+ * Punkte je Aufgabenvariante.
+ * - Variante 1 (Planung): Deckungsbeitrag/Stück, Deckungsbeitrag gesamt und
+ *   Gewinnschwelle – je 1 Punkt.
+ * - Variante 2 (Verlust): zusätzlich der Verlust – je 1 Punkt.
+ * - Variante 3 (Grafik ohne Beschriftung): nur die abgelesene
+ *   Gewinnschwellenmenge – 1 Punkt.
+ */
+const GS_BEPUNKTUNG = {
+  variante1: {
+    punkte: 3,
+    posten: [
+      { label: "Deckungsbeitrag je Stück", punkte: 1 },
+      { label: "Deckungsbeitrag gesamt", punkte: 1 },
+      { label: "Gewinnschwelle", punkte: 1 },
+    ],
+  },
+  variante2: {
+    punkte: 4,
+    posten: [
+      { label: "Deckungsbeitrag je Stück", punkte: 1 },
+      { label: "Deckungsbeitrag gesamt", punkte: 1 },
+      { label: "Verlust", punkte: 1 },
+      { label: "Gewinnschwelle", punkte: 1 },
+    ],
+  },
+  variante3: {
+    punkte: 1,
+    posten: [{ label: "abgelesene Gewinnschwellenmenge", punkte: 1 }],
+  },
+};
+
+/** Daten der zuletzt erzeugten Aufgabe (für den Export). */
+let letzteGsDaten = null;
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function gsPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Bepunktung der angegebenen Variante.
+ *
+ * @param {string} variante Variante (`variante1`, `variante2`, `variante3`).
+ * @returns {{punkte: number, posten: Array<{label: string, punkte: number}>}}
+ *   Bepunktung.
+ */
+function gsBepunktung(variante) {
+  return GS_BEPUNKTUNG[variante] || GS_BEPUNKTUNG.variante1;
+}
+
+/**
+ * Listet die Einzelposten der Bepunktung auf.
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>}} bep Bepunktung.
+ * @returns {string} Aufzählung, z. B. „Deckungsbeitrag je Stück 1 Punkt, …".
+ */
+function gsPostenText(bep) {
+  return bep.posten
+    .map((p) => `${p.label} ${gsPunkteText(p.punkte)}`)
+    .join(", ");
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
+ * „Sachanlagen".
+ *
+ * @param {{punkte: number, posten: Array<{label: string, punkte: number}>}} bep
+ *   Bepunktung.
+ * @returns {string} HTML des Tags.
+ */
+function gsBepunktungTag(bep) {
+  return (
+    '<div style="display:flex; align-items:center; gap:10px; margin:6px 0 10px;">' +
+    `<span title="${gsPostenText(bep)}" style="display:inline-block; ` +
+    "padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; " +
+    "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
+    `white-space:nowrap;">${gsPunkteText(bep.punkte)}</span></div>`
+  );
+}
+
 /**
  * Implements validateAndGenerateChart.
  *
@@ -696,7 +786,8 @@ async function generateChart() {
     deckungsbeitragstück * gewinnschwelleMitVerlust;
   let verlust = deckungsbeitraGesamtmitVerlust - fixkosten;
   verlust = formatCurrency(verlust);
-  let gewinnzone = formatNumberWithSpace(Math.ceil(gewinnschwelle));
+  const gewinnzoneWert = Math.ceil(gewinnschwelle);
+  let gewinnzone = formatNumberWithSpace(gewinnzoneWert);
   gewinnschwelleMitVerlust = formatNumberWithSpace(gewinnschwelleMitVerlust);
   deckungsbeitragstück = formatCurrency(deckungsbeitragstück);
   gewinnschwellenmenge = formatCurrency(gewinnschwellenmenge);
@@ -744,6 +835,7 @@ async function generateChart() {
   }
 
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
+  loesungSatz += gsBepunktungTag(gsBepunktung(aufgabenVariante));
   if (aufgabenVariante === "variante3") {
     // Source-derived values; review when the underlying legal basis changes.
     loesungSatz += `<p>Die Gewinnschwelle liegt am Schnittpunkt der Gesamtkostenlinie mit der Linie der Nettoverkaufserlöse. Von diesem Punkt geht man senkrecht nach unten bis zur x-Achse.</p>`;
@@ -806,6 +898,18 @@ async function generateChart() {
       console.warn("Editor-Init fehlgeschlagen", e);
     }
   }
+
+  // Daten für den Export merken
+  letzteGsDaten = {
+    variante: aufgabenVariante,
+    aufgabeHtml: aufgabeSatz,
+    loesungHtml: loesungSatz,
+    gewinnschwelle: gewinnzoneWert,
+    deckungsbeitragStueck: deckungsbeitragstück,
+    deckungsbeitragGesamt: deckungsbeitraGesamtmitVerlust,
+    fixkosten: fixkosten,
+    verlust: verlust,
+  };
 }
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -890,6 +994,334 @@ function gewinnschwelleHerunterladen() {
   a.click();
   document.body.removeChild(a);
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT, KI-FEEDBACK UND KURZANTWORT
+// ============================================================================
+
+const MOODLE_GS_PRAEFIX = "10.4-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_GS_TITELENDE = "meinBwR-Gewinnschwelle";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function gsIdBasis() {
+  const SCHLUESSEL = "moodleGsLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Startet den Download einer XML-Datei.
+ *
+ * @param {string} xml XML-Inhalt.
+ * @param {string} dateiname Dateiname.
+ * @returns {void}
+ */
+function gsLadeXml(xml, dateiname) {
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Liest den Aufgaben-Container und trennt Aufgabe und Lösung am Element mit der
+ * Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function gsLeseInhalt() {
+  const container = document.getElementById("gewinnschwelleAufgabeContainer");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const pos = html.toLowerCase().indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {string} variante Aufgabenvariante.
+ * @returns {string} Prompt-Text.
+ */
+function gsErstelleKiPrompt(variante) {
+  const diagramm = variante === "variante3";
+  return MoodleAiText.basisPrompt(1, {
+    typen: diagramm ? ["diagramm"] : ["rechnen"],
+    bereich: diagramm
+      ? "Gewinnschwellendiagramm (Ablesen der Gewinnschwellenmenge)"
+      : "Gewinnschwellen- und Deckungsbeitragsrechnung (Fixkosten, variable Kosten, Verlust)",
+    fehlerRegel: diagramm
+      ? "- Bei Fehlern immer die richtige abgelesene Menge in Stück nennen und\n  beschreiben, an welcher Stelle sie im Diagramm abzulesen ist."
+      : "- Bei Fehlern immer den richtigen Wert nennen und in einem Satz erklären,\n  wie er sich aus Nettoverkaufspreis, variablen Kosten und Fixkosten ergibt.",
+  });
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} HTML der Lösung.
+ */
+function gsBaueKiGraderHtml(inhalt, bep) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  html += "<h3>Bepunktung</h3><ul>";
+  bep.posten.forEach((p) => {
+    html += `<li>${p.label}: ${gsPunkteText(p.punkte)}</li>`;
+  });
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @param {string} variante Aufgabenvariante.
+ * @returns {string} Bepunktungsschema.
+ */
+function gsErstelleKiMarkscheme(inhalt, bep, variante) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "GEWINNSCHWELLE – DECKUNGSBEITRAGSRECHNUNG\n";
+  ms += `Insgesamt ${gsPunkteText(bep.punkte)}.\n\n`;
+  ms += "PUNKTE\n" + gsPostenText(bep) + "\n\n";
+  ms += "FORMELN\n";
+  ms += "Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück\n";
+  ms += "Deckungsbeitrag gesamt = Deckungsbeitrag je Stück · Menge\n";
+  ms += "Verlust = Deckungsbeitrag gesamt − Fixkosten\n";
+  ms += "Gewinnschwelle (Menge) = Fixkosten ÷ Deckungsbeitrag je Stück\n";
+  ms +=
+    "Im Diagramm liegt die Gewinnschwelle am Schnittpunkt von Gesamtkostenlinie und\nErlöslinie; von dort senkrecht nach unten zur Mengenachse.\n\n";
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  if (variante === "variante3") {
+    ms +=
+      "- 1 Punkt für die richtig abgelesene Gewinnschwellenmenge in Stück (kleiner\n  Ablesespielraum zulässig).\n\n";
+  } else {
+    ms +=
+      "- Je richtig berechnetem Wert gibt es 1 Punkt (Deckungsbeitrag je Stück,\n  Deckungsbeitrag gesamt, ggf. Verlust und Gewinnschwelle).\n";
+    ms +=
+      "- Die Gewinnschwelle ist auf die nächste volle Stückzahl aufzurunden.\n\n";
+  }
+  ms += `GESAMT: ${gsPunkteText(bep.punkte)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @param {string} variante Aufgabenvariante.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function gsBaueKiXml(inhalt, bep, variante) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_GS_PRAEFIX}${gsIdBasis()}${MOODLE_GS_TITELENDE}-KI`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: gsBaueKiGraderHtml(inhalt, bep),
+    aiprompt: gsErstelleKiPrompt(variante),
+    markscheme: gsErstelleKiMarkscheme(inhalt, bep, variante),
+    punkte: bep.punkte,
+    dateiPraefix: "gewinnschwelle-diagramm",
+  });
+}
+
+/**
+ * Baut das Moodle-XML für den Fragetyp `shortanswer` (Kurzantwort).
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @param {number} menge Gewinnschwellenmenge in Stück.
+ * @param {number} punkte Punktzahl.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function gsBaueKurzantwortXml(inhalt, menge, punkte) {
+  const grafik = MoodleAiText.grafikenAlsDateien(
+    inhalt.aufgabeHtml || "",
+    "gewinnschwelle",
+  );
+  const dateien = grafik.dateien
+    .map(
+      (d) =>
+        `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+    )
+    .join("");
+
+  const titel = `${MOODLE_GS_PRAEFIX.replace("#T", "#K")}${gsIdBasis()}${MOODLE_GS_TITELENDE}-Kurzantwort`;
+  const antworten = [String(menge), `${menge} Stück`, `${menge} Stueck`];
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="shortanswer">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${Number(punkte) || 0}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <usecase>0</usecase>\n`;
+  antworten.forEach((a) => {
+    xml += `    <answer fraction="100" format="moodle_auto_format">\n      <text>${MoodleAiText.xmlEsc(a)}</text>\n      <feedback format="html">\n        <text></text>\n      </feedback>\n    </answer>\n`;
+  });
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Prüft, ob eine Aufgabe vorhanden ist, und meldet sonst einen Hinweis.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}|null} inhalt Container-Inhalt.
+ * @returns {boolean} `true`, wenn exportiert werden kann.
+ */
+function gsExportBereit(inhalt) {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return false;
+  }
+  if (!inhalt || !letzteGsDaten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = gsLeseInhalt();
+  if (!gsExportBereit(inhalt)) return;
+  const variante = letzteGsDaten.variante;
+  const bep = gsBepunktung(variante);
+  gsLadeXml(
+    gsBaueKiXml(inhalt, bep, variante),
+    `quiz-gewinnschwelle-${variante.replace("variante", "variante-")}-ki.xml`,
+  );
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `shortanswer` (Kurzantwort)
+ * herunter. Gedacht für Variante 3, bei der die Gewinnschwellenmenge nur
+ * abgelesen wird.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKurzantwort() {
+  const inhalt = gsLeseInhalt();
+  if (!gsExportBereit(inhalt)) return;
+  const { variante, gewinnschwelle } = letzteGsDaten;
+  const punkte =
+    variante === "variante3" ? gsBepunktung(variante).punkte : 1;
+  const xml = gsBaueKurzantwortXml(inhalt, gewinnschwelle, punkte);
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const stempel = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  gsLadeXml(xml, `quiz-gewinnschwelle-kurzantwort-${stempel}.xml`);
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = gsLeseInhalt();
+  if (!gsExportBereit(inhalt)) return;
+  const variante = letzteGsDaten.variante;
+  const bep = gsBepunktung(variante);
+  const text = MoodleAiText.promptText(
+    gsErstelleKiPrompt(variante),
+    gsErstelleKiMarkscheme(inhalt, bep, variante),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.exportiereMoodleKurzantwort = exportiereMoodleKurzantwort;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {

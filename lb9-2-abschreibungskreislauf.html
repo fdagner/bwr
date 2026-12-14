@@ -182,6 +182,62 @@
         <div w3-include-html="download_svg_leer.html"></div>
       </div>
 
+      <!-- Export-Buttons: Zuordnung, KI-Freitext, KI-Feedback -->
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform</p>
+          </div>
+        </div>
+
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>Zuordnungsfrage</strong> für die Aktivität „Test“: Die
+            Aussagen sind vorgegeben, <strong>wahr</strong> oder
+            <strong>falsch</strong> wird zugeordnet und automatisch bewertet
+            (1 Punkt je Aussage). Alternativ lässt sich dieselbe Aufgabe als
+            <strong>KI-Freitext</strong> importieren: Entscheidung plus
+            Begründung, von einer KI bewertet (je 2 Punkte). Für die
+            automatische Rückmeldung in der Aktivität „Aufgabe“ lässt sich der
+            Bewertungs-Prompt mit Bepunktungsschema kopieren.
+          </span>
+        </div>
+
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung)"
+            aria-label="Moodle-Fragetyp (Zuordnung)"
+          >
+            Fragetyp Zuordnung
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+            aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
+      </div>
+
       <!-- KI-Assistent -->
       <div class="ki-assistent-box">
         <div class="ki-assistent-header">
@@ -256,7 +312,8 @@
       </div>
     </main>
 
-    <script src="js/lb9-2-abschreibungskreislauf.js"></script>
+    <script src="js/moodle-aitext.js?v=7"></script>
+    <script src="js/lb9-2-abschreibungskreislauf.js?v=8"></script>
     <script src="js/download_svg.js"></script>
     <script src="js/download_svg_leer.js"></script>
     <div w3-include-html="footer.html"></div>

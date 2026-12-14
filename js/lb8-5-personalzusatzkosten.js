@@ -435,7 +435,7 @@ function generiereAufgaben() {
   // --- AUFGABEN-TABELLE ---
   let aufgabenHTML = `
     <h2>Aufgaben Personalzusatzkosten</h2>
-    <h3>Lies die Beispiele und kreuze in der jeweiligen Zeile an, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.</h3>
+    <p><strong>Arbeitsauftrag:</strong> Lies die Beispiele und kreuze in der jeweiligen Zeile an, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.</p>
     <div style="overflow-x: auto;">
       <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 15px; margin-top: 10px;">
         <thead>
@@ -569,7 +569,15 @@ function toggleKiPromptVorschau() {
 const MOODLE_PZ_PRAEFIX = "8.5-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
 const MOODLE_PZ_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_PZ_ANWEISUNG =
-  "Entscheide jeweils, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.";
+  "<strong>Arbeitsauftrag:</strong> Ordne jedes Beispiel der passenden Art der " +
+  "Personalzusatzkosten zu: <strong>gesetzlich</strong> oder " +
+  "<strong>freiwillig/tariflich</strong>.";
+// Kurze Antworten für das Moodle-Dropdown (ohne „Personalzusatzkosten",
+// damit die Auswahlliste nicht zu breit wird).
+const MOODLE_PZ_ANTWORT_LABEL = {
+  gesetzlich: "gesetzlich",
+  tariflich: "freiwillig/tariflich",
+};
 const MOODLE_PZ_PUNKTE_PRO_AUFGABE = 1;
 const MOODLE_PZ_ABLENKER = []; // Source-derived values; review when the underlying legal basis changes.
 
@@ -630,8 +638,9 @@ function mfLeseAufgaben() {
   boxen.forEach((box) => {
     const p = box.querySelector("p");
     const text = p ? p.textContent.replace(/\s+/g, " ").trim() : "";
-    const label = kategorieLabel(box.dataset.kategorie || "");
-    if (text && box.dataset.kategorie) aufgaben.push({ text, label });
+    const kategorie = box.dataset.kategorie || "";
+    const label = MOODLE_PZ_ANTWORT_LABEL[kategorie] || kategorieLabel(kategorie);
+    if (text && kategorie) aufgaben.push({ text, label });
   });
   return aufgaben;
 }

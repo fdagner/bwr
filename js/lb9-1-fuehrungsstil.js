@@ -452,7 +452,7 @@ function generiereAufgaben() {
     };
   });
 
-  let aufgabenHTML = `<h2>Aufgabe</h2><h3>Lies die Fallbeispiels. Entscheide jeweils, welchen Führungsstil die Führungskraft anwendet (autoritativ oder kooperativ) und begründe deine Antwort.</h3>`;
+  let aufgabenHTML = `<h2>Aufgabe</h2><p><strong>Arbeitsauftrag:</strong> Lies die Fallbeispiele. Entscheide jeweils, welchen Führungsstil die Führungskraft anwendet (autoritativ oder kooperativ) und begründe deine Antwort.</p>`;
 
   letzteGenerierteAufgaben.forEach(({ fall, sachverhalt }, idx) => {
     aufgabenHTML += `<div class="fs-aufgabe" data-stil="${fall.stil}" style="margin-bottom: 10px;font-size: 16px; line-height: 1.6; font-family: var(--font-mono); border: 0.5px solid #333; padding: 8px 12px;"><strong>Aufgabe ${idx + 1}: ${fall.situation}</strong>
@@ -533,7 +533,8 @@ function toggleKiPromptVorschau() {
 const MOODLE_FS_PRAEFIX = "9.1-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
 const MOODLE_FS_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_FS_ANWEISUNG =
-  "Entscheide jeweils, welchen Führungsstil die Führungskraft anwendet: autoritativ oder kooperativ.";
+  "<strong>Arbeitsauftrag:</strong> Ordne jedem Sachverhalt den passenden " +
+  "Führungsstil zu: <strong>autoritativ</strong> oder <strong>kooperativ</strong>.";
 const MOODLE_FS_PUNKTE_PRO_AUFGABE = 1;
 const MOODLE_FS_ABLENKER = []; // Source-derived values; review when the underlying legal basis changes.
 
@@ -584,27 +585,57 @@ function mfIdBasis() {
 
 // Source-derived values; review when the underlying legal basis changes.
 /**
- * Implements mfLeseAufgaben.
+ * Gibt die aktuell generierten Aufgaben zurück.
  *
- * @returns {unknown}
+ * @returns {Array<{situation: string, stil: string, sachverhalt: string, begruendung: string}>}
  */
-function mfLeseAufgaben() {
-  const boxen = document.querySelectorAll("#Container .fs-aufgabe");
-  const aufgaben = [];
-  boxen.forEach((box) => {
-    const p = box.querySelector("p");
-    const text = p ? p.textContent.replace(/\s+/g, " ").trim() : "";
-    const label = box.dataset.stil || "";
-    if (text && label) aufgaben.push({ text, label });
-  });
-  return aufgaben;
+function fsLeseAufgaben() {
+  return letzteGenerierteAufgaben.map(
+    ({ fall, sachverhalt, begruendung }) => ({
+      situation: fall.situation,
+      stil: fall.stil,
+      sachverhalt,
+      begruendung,
+    }),
+  );
 }
 
 /**
- * Implements mfBaueMatchingXml.
+ * Startet den Download einer XML-Datei.
  *
- * @param {any} aufgaben
- * @returns {unknown}
+ * @param {string} xml XML-Inhalt.
+ * @param {string} dateiname Dateiname.
+ * @returns {void}
+ */
+function fsLadeXml(xml, dateiname) {
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Baut einen Dateinamen mit Zeitstempel für den Führungsstil-Export.
+ *
+ * @param {string} thema Kurzname des Themas.
+ * @returns {string} Dateiname.
+ */
+function fsDateiname(thema) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+}
+
+/**
+ * Baut das Moodle-XML für den Fragetyp `matching` (Zuordnung).
+ *
+ * @param {Array<{text: string, label: string}>} aufgaben Sachverhalte mit Lösung.
+ * @returns {string} Vollständiges Quiz-XML.
  */
 function mfBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_FS_PUNKTE_PRO_AUFGABE;
@@ -639,31 +670,24 @@ function mfBaueMatchingXml(aufgaben) {
 }
 
 /**
- * Implements exportiereMoodle.
+ * Lädt die generierten Aufgaben als Moodle-Fragetyp `matching` (Zuordnung)
+ * herunter.
  *
- * @returns {unknown}
+ * @returns {void}
  */
 function exportiereMoodle() {
-  const aufgaben = mfLeseAufgaben();
+  const aufgaben = fsLeseAufgaben();
   if (!aufgaben.length) {
-    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
     return;
   }
-  const xml = mfBaueMatchingXml(aufgaben);
-
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, "0");
-  const dateiname = `quiz-fuehrungsstil-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
-
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const xml = mfBaueMatchingXml(
+    aufgaben.map((a) => ({
+      text: `${a.situation}: ${a.sachverhalt}`,
+      label: stilLabel(a.stil),
+    })),
+  );
+  fsLadeXml(xml, fsDateiname("fuehrungsstil-zuordnung"));
 }
 
 generiereAufgaben();

@@ -14,6 +14,70 @@ const KONTO_DARLEHEN = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const KONTO_ZINS = kontoLabel("7510"); // Zinsaufwendungen
 
 // ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+/**
+ * Punkte je Aufgabe in der Reihenfolge der Aufgabenstellung. Aufgabe 6 ist beim
+ * Festdarlehen nur die Zinszahlung (2 Konten), bei den anderen Arten der
+ * Schuldendienst (3 Konten).
+ */
+const DARLEHEN_PUNKTE = {
+  fest: [2, 3, 2, 2, 2, 2, 2],
+  abzahlung: [2, 3, 2, 2, 2, 3, 2],
+  annuitaet: [2, 3, 2, 2, 2, 3, 2],
+};
+
+/**
+ * Punkte-Liste der angegebenen Darlehensart.
+ *
+ * @param {string} art Kürzel der Darlehensart (`fest`, `abzahlung`, `annuitaet`).
+ * @returns {Array<number>} Punkte je Aufgabe.
+ */
+function darlehenPunkteListe(art) {
+  return DARLEHEN_PUNKTE[art] || DARLEHEN_PUNKTE.annuitaet;
+}
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function darlehenPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Gesamtpunktzahl der aktuellen Aufgabe.
+ *
+ * @param {string} art Kürzel der Darlehensart.
+ * @param {number} anzahl Anzahl der Aufgaben.
+ * @returns {number} Summe der Punkte.
+ */
+function darlehenGesamtPunkte(art, anzahl) {
+  return darlehenPunkteListe(art)
+    .slice(0, anzahl)
+    .reduce((s, p) => s + p, 0);
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
+ * „Sachanlagen".
+ *
+ * @param {number} punkte Punktzahl der Aufgabe.
+ * @returns {string} HTML des Tags.
+ */
+function darlehenPunkteTag(punkte) {
+  return (
+    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
+    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px;">' +
+    `${darlehenPunkteText(punkte)}</span>`
+  );
+}
+
+// ============================================================================
   // YAML / companies
 // ============================================================================
 
@@ -705,9 +769,11 @@ function zeigeDarlehensAufgabe() {
     </div>`;
 
   let loesungHtml = '<h2 class="loesung">Lösung</h2>';
+  const punkteListe = darlehenPunkteListe(art);
   aufgaben.forEach((a, i) => {
+    const punkte = punkteListe[i] || 0;
     loesungHtml += `<div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
-      <strong>Aufgabe ${i + 1}:</strong><br>${a.loesung}</div>`;
+      <div style="display:flex; align-items:center; gap:4px; margin-bottom:6px;"><strong>Aufgabe ${i + 1}:</strong>${darlehenPunkteTag(punkte)}</div>${a.loesung}</div>`;
   });
 
   const gesamtHtml =
@@ -915,6 +981,263 @@ function toggleKiPromptVorschauDarlehen() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_DARLEHEN_PRAEFIX = "9.3-02#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_DARLEHEN_TITELENDE = "meinBwR-Darlehen-KI";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function darlehenIdBasis() {
+  const SCHLUESSEL = "moodleDarlehenLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den Container-Inhalt und trennt Aufgabe und Lösung am Element mit der
+ * Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function darlehenLeseInhalt() {
+  const container = document.getElementById("Container");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const pos = html.toLowerCase().indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<Object>} aufgaben Aufgaben der aktuellen Aufgabe.
+ * @param {string} art Kürzel der Darlehensart (bestimmt die Punkte).
+ * @returns {string} HTML der Lösung.
+ */
+function darlehenBaueKiGraderHtml(inhalt, aufgaben, art) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  const punkteListe = darlehenPunkteListe(art);
+  html += "<h3>Bepunktung</h3><ul>";
+  aufgaben.forEach((a, i) => {
+    html += `<li><strong>Aufgabe ${i + 1}:</strong> ${darlehenPunkteText(
+      punkteListe[i] || 0,
+    )}</li>`;
+  });
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<Object>} aufgaben Aufgaben der aktuellen Aufgabe.
+ * @param {string} artName Bezeichnung der Darlehensart.
+ * @param {string} art Kürzel der Darlehensart (bestimmt die Punkte).
+ * @returns {string} Bepunktungsschema.
+ */
+function darlehenErstelleKiMarkscheme(inhalt, aufgaben, artName, art) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+  const punkteListe = darlehenPunkteListe(art);
+  const gesamt = darlehenGesamtPunkte(art, aufgaben.length);
+
+  let ms = `DARLEHEN – ${String(artName || "").toUpperCase()}\n`;
+  ms += `Insgesamt ${darlehenPunkteText(gesamt)} in ${aufgaben.length} Aufgaben.\n\n`;
+  ms += "PUNKTE JE AUFGABE\n";
+  aufgaben.forEach((a, i) => {
+    ms += `Aufgabe ${i + 1}: ${darlehenPunkteText(punkteListe[i] || 0)} – ${MoodleAiText.klartext(a.text)}\n`;
+  });
+  ms += "\nFORMELN\n";
+  ms += "Zinsen = Restschuld zu Jahresbeginn · Zinssatz ÷ 100\n";
+  ms += "Schuldendienst = Zinsen + Tilgung\n\n";
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms +=
+    "- Erklärungs- und Begründungsaufgaben: Die im Schema genannte Punktzahl wird\n  für die geforderten Aspekte vergeben; sinngemäß richtige Formulierungen\n  genügen.\n";
+  ms +=
+    "- Buchungssatz-Aufgaben: Je 1 Punkt für jedes erforderliche Konto mit richtiger\n  Kontonummer bzw. Abkürzung, richtigem Betrag und richtiger Seite. Ist der\n  Buchungssatz durchgehend spiegelverkehrt (Drehfehler), gibt es dafür\n  0 Punkte.\n";
+  ms +=
+    "- Beschreibungsaufgaben zu Tabelle und Diagramm: Je 1 Punkt für die richtige\n  Entwicklung von Zinsen, Tilgung und Schuldendienst bzw. Annuität.\n\n";
+  ms += `GESAMT: ${darlehenPunkteText(gesamt)} (${aufgaben.length} Aufgaben)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
+  ms +=
+    "- Rechenwege dürfen einzeilig, als Nebenrechnung oder als kleine Tabelle\n  dargestellt werden.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aufgaben.
+ * @param {string} artName Bezeichnung der Darlehensart.
+ * @returns {string} Prompt-Text.
+ */
+function darlehenErstelleKiPrompt(anzahl, artName) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie", "buchen", "rechnen"],
+    bereich: `Darlehen (${artName || "Fest-, Abzahlungs- und Annuitätendarlehen"}) mit Tilgungsplan und Buchungssätzen`,
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Lösung nennen und in einem Satz begründen\n  (bei Buchungssätzen zusätzlich Konto und Seite).",
+  });
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<Object>} aufgaben Aufgaben der aktuellen Aufgabe.
+ * @param {string} artName Bezeichnung der Darlehensart.
+ * @param {string} art Kürzel der Darlehensart (bestimmt die Punkte).
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function darlehenBaueKiXml(inhalt, aufgaben, artName, art) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_DARLEHEN_PRAEFIX}${darlehenIdBasis()}${MOODLE_DARLEHEN_TITELENDE}`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: darlehenBaueKiGraderHtml(inhalt, aufgaben, art),
+    aiprompt: darlehenErstelleKiPrompt(aufgaben.length, artName),
+    markscheme: darlehenErstelleKiMarkscheme(inhalt, aufgaben, artName, art),
+    punkte: darlehenGesamtPunkte(art, aufgaben.length),
+    dateiPraefix: "darlehen-diagramm",
+  });
+}
+
+/**
+ * Prüft, ob eine Aufgabe vorhanden ist, und meldet sonst einen Hinweis.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}|null} inhalt Container-Inhalt.
+ * @returns {boolean} `true`, wenn exportiert werden kann.
+ */
+function darlehenExportBereit(inhalt) {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return false;
+  }
+  if (
+    !inhalt ||
+    !letzteDarlehensAufgabe ||
+    !String(inhalt.loesungHtml || "").trim()
+  ) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = darlehenLeseInhalt();
+  if (!darlehenExportBereit(inhalt)) return;
+  const aufgaben = letzteDarlehensAufgabe.aufgaben;
+  const art = letzteDarlehensAufgabe.art;
+  const artName = ARTEN[art] ? ARTEN[art].name : "";
+  const xml = darlehenBaueKiXml(inhalt, aufgaben, artName, art);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("darlehen-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = darlehenLeseInhalt();
+  if (!darlehenExportBereit(inhalt)) return;
+  const aufgaben = letzteDarlehensAufgabe.aufgaben;
+  const art = letzteDarlehensAufgabe.art;
+  const artName = ARTEN[art] ? ARTEN[art].name : "";
+  const text = MoodleAiText.promptText(
+    darlehenErstelleKiPrompt(aufgaben.length, artName),
+    darlehenErstelleKiMarkscheme(inhalt, aufgaben, artName, art),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INITIALISIERUNG

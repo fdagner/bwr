@@ -198,9 +198,66 @@
         style="min-width: 480px"
         contenteditable="true"
       ></div>
+
+      <!-- Export-Buttons: KI-Freitext, KI-Feedback, Kurzantwort -->
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform</p>
+          </div>
+        </div>
+
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>KI-Freitext</strong> für die Aktivität „Test“: Deckungsbeitrag,
+            Verlust und Gewinnschwelle bzw. die abgelesene Menge werden von einer
+            KI bewertet. Für Variante 3 (Grafik ohne Beschriftung) gibt es
+            zusätzlich die <strong>Kurzantwort</strong> mit der einzutragenden
+            Gewinnschwellenmenge. Für die automatische Rückmeldung in der
+            Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
+            Bepunktungsschema kopieren.
+          </span>
+        </div>
+
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleKurzantwort","args":[]}]'
+            title="Moodle-Fragetyp (Kurzantwort)"
+            aria-label="Moodle-Fragetyp (Kurzantwort)"
+          >
+            Fragetyp Kurzantwort
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+            aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
+      </div>
+
       <br />
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/lb10-4-gewinnschwelle.js?v=8"></script>
+    <script src="js/moodle-aitext.js?v=7"></script>
+    <script src="js/lb10-4-gewinnschwelle.js?v=9"></script>
   </body>
 </html>

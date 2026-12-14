@@ -17,6 +17,115 @@ const VAWP = kontoLabel("7460"); // Verluste aus Abgang von WP
 const DDE = kontoLabel("5780"); // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+const AKTIEN_BEPUNKTUNG = {
+  kauf: {
+    punkte: 4,
+    posten: [
+      { label: "Kurswert", punkte: 1 },
+      { label: "Banklastschrift", punkte: 1 },
+      { label: "Buchungssatz", punkte: 2 },
+    ],
+    bewertung:
+      "1 Punkt für den richtig berechneten Kurswert (Anzahl Aktien × Stückkurs), " +
+      "1 Punkt für die richtige Banklastschrift (Kurswert + 1 % Spesen) und " +
+      "2 Punkte für den Buchungssatz (1 Punkt Sollkonto, 1 Punkt Habenkonto).",
+  },
+  verkauf: {
+    punkte: 5,
+    posten: [
+      { label: "Kurswert", punkte: 1 },
+      { label: "Bankgutschrift", punkte: 1 },
+      { label: "Buchungssatz", punkte: 3 },
+    ],
+    bewertung:
+      "1 Punkt für den richtig berechneten Kurswert (Anzahl Aktien × Stückkurs), " +
+      "1 Punkt für die richtige Bankgutschrift (Kurswert − 1 % Spesen) und " +
+      "3 Punkte für den Buchungssatz – je 1 Punkt für die drei beteiligten Konten " +
+      "(Bank, Wertpapiere und Erfolgskonto).",
+  },
+  dividende: {
+    punkte: 3,
+    posten: [
+      { label: "Gesamtdividende", punkte: 1 },
+      { label: "Buchungssatz", punkte: 2 },
+    ],
+    bewertung:
+      "1 Punkt für die richtige Gesamtdividende (Stückdividende × Anzahl Aktien) " +
+      "und 2 Punkte für den Buchungssatz (1 Punkt Sollkonto, 1 Punkt Habenkonto).",
+  },
+  dividendeOhne: {
+    punkte: 2,
+    posten: [{ label: "Buchungssatz", punkte: 2 }],
+    bewertung:
+      "Die Gesamtdividende ist im Kontoauszug bereits angegeben, eine " +
+      "Nebenrechnung ist nicht nötig. 2 Punkte für den Buchungssatz " +
+      "(1 Punkt Sollkonto, 1 Punkt Habenkonto).",
+  },
+};
+
+/** Bepunktung der aktuell angezeigten Aufgabe (wird beim Erzeugen gesetzt). */
+let aktienLetzteBepunktung = null;
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function aktienPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Listet die Einzelposten der Bepunktung auf, z. B.
+ * „Kurswert 1 Punkt, Banklastschrift 1 Punkt, Buchungssatz 2 Punkte".
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>}} bep Bepunktung.
+ * @returns {string} Aufzählung der Posten.
+ */
+function aktienPostenText(bep) {
+  return bep.posten
+    .map((p) => `${p.label} ${aktienPunkteText(p.punkte)}`)
+    .join(", ");
+}
+
+/**
+ * Baut den grauen Hinweisabsatz mit dem Arbeitsauftrag für die
+ * Aufgabenstellung.
+ *
+ * @param {string} arbeitsauftrag Arbeitsauftrag im Klartext.
+ * @returns {string} HTML-Absatz.
+ */
+function aktienArbeitsauftragHtml(arbeitsauftrag) {
+  return (
+    '<p style="font-style: italic; color: #555; font-size: 0.95rem;">' +
+    `<strong>Arbeitsauftrag:</strong> ${arbeitsauftrag}</p>`
+  );
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) mit der Bepunktung für die Lösung – wie
+ * auf der Seite „Sachanlagen": Gesamtpunkte als Tag, die Einzelposten als
+ * Tooltip.
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>, punkte: number}} bep
+ *   Bepunktung der Aufgabe.
+ * @returns {string} HTML des Tags.
+ */
+function aktienBepunktungTag(bep) {
+  return (
+    '<div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">' +
+    `<span title="${aktienPostenText(bep)}" style="display:inline-block; ` +
+    "padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; " +
+    "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
+    `white-space:nowrap;">${aktienPunkteText(bep.punkte)}</span></div>`
+  );
+}
+
+// ============================================================================
 // User-defined companies - integration
 // ============================================================================
 
@@ -770,14 +879,30 @@ function insertDividendenText(date, company, formattedDate, kaeuferName) {
   if (variante === 1) {
     text += `Am ${formattedDate} hat ${kaeuferName} im Rahmen der Gewinnausschüttung der „${agName}“
 eine Stückdividende über ${formatBetrag(stueck)} € für ${anzahl} ${agName} Aktien per
-Bankgutschrift erhalten. Bilde den entsprechenden Buchungssatz.`;
+Bankgutschrift erhalten.<br><br>
+${aktienArbeitsauftragHtml(
+  "Berechne die Gesamtdividende und bilde den entsprechenden Buchungssatz.",
+)}`;
   } else {
     text += `Laut Kontoauszug erhalten wir eine Gesamtdividende in Höhe von
 ${formatCurrency(gesamt)} für ${anzahl} ${agName} Aktien auf dem Bankkonto
-gutgeschrieben. Bilde den entsprechenden Buchungssatz.`;
+gutgeschrieben.<br><br>
+${aktienArbeitsauftragHtml(
+  "Bilde den entsprechenden Buchungssatz.",
+)}`;
   }
 
+  // Variante 1 verlangt eine Nebenrechnung (Stückdividende × Anzahl) – dann
+  // 3 Punkte. Variante 2 gibt die Gesamtdividende vor – dann nur der
+  // Buchungssatz mit 2 Punkten.
+  const bepDividende =
+    variante === 1
+      ? AKTIEN_BEPUNKTUNG.dividende
+      : AKTIEN_BEPUNKTUNG.dividendeOhne;
+  aktienLetzteBepunktung = bepDividende;
+
   text += `<h2 class="loesung">Lösung</h2>`;
+  text += aktienBepunktungTag(bepDividende);
 
   // Source-derived values; review when the underlying legal basis changes.
   if (variante === 1) {
@@ -896,15 +1021,25 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
   bankgutschrift = formatCurrency(bankgutschrift);
   differenzKurswert_betrag = formatCurrency(differenzKurswert_betrag);
 
+  // Bepunktung passend zur gewählten Art (Anzeige und Export)
+  aktienLetzteBepunktung =
+    wertpapiereArtInput.value === "wertpapiereKauf"
+      ? AKTIEN_BEPUNKTUNG.kauf
+      : AKTIEN_BEPUNKTUNG.verkauf;
+
   // Text erstellen
   let text;
   if (wertpapiereArtInput.value === "wertpapiereKauf") {
     text = `
                 <h2>Aufgabe</h2>
         Am ${formattedDate} kauft ${kaeuferName} ${anzahlAktien} Aktien der „${company.name} ${company.rechtsform}".
-Die Spesen betragen 1 % vom Kurswert. Bilde den Buchungssatz.<br><br>
+Die Spesen betragen 1 % vom Kurswert.<br><br>
+${aktienArbeitsauftragHtml(
+  "Berechne den Kurswert und die Banklastschrift und bilde den Buchungssatz.",
+)}
 ${imgURI ? `<p><img src="${imgURI}" alt="Aktienkurs ${company.name}" style="max-width:90%;height:auto;"></p>` : ""}
 <h2 class="loesung">Lösung</h2>
+${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.kauf)}
            <h4>Nebenrechnung</h4>
          <table style="border-collapse: collapse;white-space:nowrap;width:400px;margin: 0 0">
             <tr>
@@ -931,9 +1066,13 @@ ${imgURI ? `<p><img src="${imgURI}" alt="Aktienkurs ${company.name}" style="max-
     text = `
                 <h2>Aufgabe</h2>
         Am ${formattedDate} verkauft ${kaeuferName} ${anzahlAktien} Aktien der „${company.name} ${company.rechtsform}".
-       Die Spesen betragen 1 % vom Kurswert. Die Banklastschrift beim Kauf betrug ${banklastschriftAlt}. Bilde den Buchungssatz.<br><br>
+       Die Spesen betragen 1 % vom Kurswert. Die Banklastschrift beim Kauf betrug ${banklastschriftAlt}.<br><br>
+${aktienArbeitsauftragHtml(
+  "Berechne den Kurswert und die Bankgutschrift und bilde den Buchungssatz.",
+)}
 ${imgURI ? `<p><img src="${imgURI}" alt="Aktienkurs ${company.name}" style="max-width:90%;height:auto;"></p>` : ""}
         <h2 class="loesung">Lösung</h2>
+${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
            <h4>Nebenrechnung</h4>
          <table style="border-collapse: collapse;white-space:nowrap;width:400px;margin: 0 0">
             <tr>
@@ -1096,16 +1235,15 @@ function autoSelectMyCompany() {
 // Source-derived values; review when the underlying legal basis changes.
 
 /**
- * Implements aktienZurSammlung.
+ * Liest den aktuellen Container-Inhalt und trennt Aufgabe und Lösung am
+ * Element mit der Klasse `loesung`.
  *
- * @returns {unknown}
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
  */
-async function aktienZurSammlung() {
+function aktienLeseInhalt() {
   const container = document.getElementById("Container");
-  if (!container) {
-    zeigeModal("Keine Aufgabe vorhanden.");
-    return;
-  }
+  if (!container) return null;
   // Source-derived values; review when the underlying legal basis changes.
   // Jodit-Adopt die ausgeblendete Ursprungs-Kopie).
   const html =
@@ -1159,6 +1297,21 @@ async function aktienZurSammlung() {
       }
     }
   }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Implements aktienZurSammlung.
+ *
+ * @returns {unknown}
+ */
+async function aktienZurSammlung() {
+  const inhalt = aktienLeseInhalt();
+  if (!inhalt) {
+    zeigeModal("Keine Aufgabe vorhanden.");
+    return;
+  }
+  const { aufgabeHtml, loesungHtml } = inhalt;
   const res = await Collection.showCollectDialog({
     defaultTitle: "Aktienaufgabe",
     hasSolution: !!loesungHtml,
@@ -1182,3 +1335,212 @@ async function aktienZurSammlung() {
     }
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_AKTIEN_PRAEFIX = "9.4-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_AKTIEN_TITELENDE = "meinBwR-Aktienkurs-KI";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function aktienIdBasis() {
+  const SCHLUESSEL = "moodleAktienLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Ermittelt die Bepunktung der aktuell angezeigten Aufgabe. Maßgeblich ist die
+ * zuletzt erzeugte Art; fehlt sie (z. B. nach einem Neuladen), wird sie aus
+ * Aufgaben- und Lösungstext abgeleitet.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @returns {{punkte: number, posten: Array<Object>, bewertung: string}}
+ *   Bepunktung.
+ */
+function aktienErkenneBepunktung(inhalt) {
+  if (aktienLetzteBepunktung) return aktienLetzteBepunktung;
+  const text = `${inhalt.aufgabeHtml || ""} ${
+    inhalt.loesungHtml || ""
+  }`.toLowerCase();
+  if (text.indexOf("dividende") >= 0) {
+    // Nebenrechnung nur bei Variante 1 (Stückdividende vorgegeben)
+    return text.indexOf("stückdividende") >= 0
+      ? AKTIEN_BEPUNKTUNG.dividende
+      : AKTIEN_BEPUNKTUNG.dividendeOhne;
+  }
+  if (text.indexOf("verkauft") >= 0) return AKTIEN_BEPUNKTUNG.verkauf;
+  return AKTIEN_BEPUNKTUNG.kauf;
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung inkl. Diagramm) für den Export.
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} HTML des Fragetexts.
+ */
+function aktienBaueKiFrageHtml(inhalt) {
+  const html = String(inhalt.aufgabeHtml || "").trim();
+  if (html) return html;
+  return "<p><strong>Arbeitsauftrag:</strong> Bilde den Buchungssatz.</p>";
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {{bewertung: string}} bep Bepunktung der Aufgabe.
+ * @returns {string} HTML der Lösung.
+ */
+function aktienBaueKiGraderHtml(inhalt, bep) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(/<h2[^>]*>\s*Lösung\s*<\/h2>/i, "<h3>Lösung</h3>");
+  html += `<p><strong>Bewertung:</strong> ${bep.bewertung}</p>`;
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {{punkte: number, posten: Array<Object>, bewertung: string}} bep
+ *   Bepunktung der Aufgabe.
+ * @returns {string} Bepunktungsschema.
+ */
+function aktienErstelleKiMarkscheme(inhalt, bep) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "AKTIEN – BUCHUNGSSATZ MIT NEBENRECHNUNG\n";
+  ms += `Für die Aufgabe gibt es insgesamt ${aktienPunkteText(bep.punkte)}: ${aktienPostenText(bep)}.\n\n`;
+
+  const quelltext = `${inhalt.aufgabeHtml || ""} ${
+    inhalt.loesungHtml || ""
+  }`;
+  const konten = [WP, BK, DDE, EAWP, VAWP]
+    .filter((k) => k && quelltext.indexOf(k) >= 0)
+    .map((k) => `${k} = ${kontoName(k)}`);
+  if (konten.length) {
+    ms += "VERWENDETE KONTEN\n" + konten.join("\n") + "\n\n";
+  }
+
+  ms += "AUFGABE 1\n";
+  ms += "Aufgabenstellung:\n" + frageText + "\n\n";
+  ms += "Musterlösung:\n" + loesungText + "\n\n";
+  ms += "Bewertung: " + bep.bewertung + "\n";
+  ms += "Die Bewertungsposten werden je Aufgabe nur einmal vergeben.\n\n";
+  ms += `GESAMT: ${aktienPunkteText(bep.punkte)} (1 Aufgabe)\n\n`;
+
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
+  ms += "  (links von „an“ = Soll, rechts von „an“ = Haben).\n";
+  ms += "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
+  ms += "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
+  ms += "  sind kein Fehler.\n";
+  ms += "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
+  ms += "  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @returns {string} Prompt-Text.
+ */
+function aktienErstelleKiPrompt() {
+  return MoodleAiText.basisPrompt(1, {
+    typen: ["buchen", "rechnen"],
+    bereich:
+      "Aktienkauf und Aktienverkauf sowie Dividendengutschriften (Buchungssätze mit Spesen)",
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Buchungssatz, das richtige Konto und die\n  richtige Seite (Soll/Haben) nennen.",
+  });
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {{punkte: number, posten: Array<Object>, bewertung: string}} bep
+ *   Bepunktung der Aufgabe.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function aktienBaueKiXml(inhalt, bep) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_AKTIEN_PRAEFIX}${aktienIdBasis()}${MOODLE_AKTIEN_TITELENDE}`,
+    frageHtml: aktienBaueKiFrageHtml(inhalt),
+    graderHtml: aktienBaueKiGraderHtml(inhalt, bep),
+    aiprompt: aktienErstelleKiPrompt(),
+    markscheme: aktienErstelleKiMarkscheme(inhalt, bep),
+    punkte: bep.punkte,
+    dateiPraefix: "aktienchart",
+  });
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = aktienLeseInhalt();
+  if (!inhalt || !String(inhalt.loesungHtml || "").trim()) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const bep = aktienErkenneBepunktung(inhalt);
+  const xml = aktienBaueKiXml(inhalt, bep);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("aktienkurs-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = aktienLeseInhalt();
+  if (!inhalt || !String(inhalt.loesungHtml || "").trim()) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const bep = aktienErkenneBepunktung(inhalt);
+  const text = MoodleAiText.promptText(
+    aktienErstelleKiPrompt(),
+    aktienErstelleKiMarkscheme(inhalt, bep),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;

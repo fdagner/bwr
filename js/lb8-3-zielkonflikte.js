@@ -9,6 +9,9 @@
 
 let kunde = "<i>[Modellunternehmen]</i>";
 
+/** Zuletzt erzeugte Zielpaare – Grundlage für die Moodle-Exporte. */
+let letzteZielbeziehungen = [];
+
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
@@ -701,6 +704,7 @@ function zeigeZufaelligeZielbeziehungen() {
 
   let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösungen</h2>';
+  const ergebnisse = [];
 
   ausgewaehlte.forEach((paar, idx) => {
     const { z1, z2, beziehung } = paar;
@@ -709,6 +713,7 @@ function zeigeZufaelligeZielbeziehungen() {
     const text = szenario(u, z1, z2);
 
     aufgabenHTML += `<li style="margin-bottom: 1em;">${text}</li>`;
+    ergebnisse.push({ u, z1, z2, beziehung, text });
 
     const typFarbe =
       beziehung.typ === "harmonie"
@@ -735,6 +740,8 @@ function zeigeZufaelligeZielbeziehungen() {
 
   aufgabenHTML += "</ol>";
   container.innerHTML = aufgabenHTML + loesungenHTML;
+
+  letzteZielbeziehungen = ergebnisse;
 }
 
 // ============================================================================
@@ -915,5 +922,351 @@ function autoSelectMyCompany() {
     }
   });
 }
+
+// ============================================================================
+// MOODLE-EXPORT: FRAGETYP ZUORDNUNG (matching)
+// Je Zielpaar 1 Punkt für die richtige Zielbeziehung.
+// ============================================================================
+
+const MOODLE_ZK_PRAEFIX = "8.3-";
+const MOODLE_ZK_TITELENDE = "meinBwR-Zielbeziehungen";
+const MOODLE_ZK_PUNKTE_ZUORDNUNG = 1; // 1 Punkt je Zielpaar
+const MOODLE_ZK_PUNKTE_KI = 2; // 1 P Zielbeziehung + 1 P Begründung
+
+/** Anzeigenamen der drei Zielbeziehungen. */
+const ZK_TYP_LABEL = {
+  konflikt: "Zielkonflikt",
+  harmonie: "Zielharmonie",
+  neutral: "Zielneutralität",
+};
+
+/**
+ * Liefert den Anzeigenamen einer Zielbeziehung.
+ *
+ * @param {string} typ `konflikt`, `harmonie` oder `neutral`.
+ * @returns {string} Anzeigename, z. B. „Zielkonflikt".
+ */
+function zkTypLabel(typ) {
+  return ZK_TYP_LABEL[typ] || ZK_TYP_LABEL.neutral;
+}
+
+/**
+ * Escapes a value for use in XML text nodes and attributes.
+ *
+ * @param {any} s Value to escape.
+ * @returns {string} Escaped string.
+ */
+function zkEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Wraps a value in a CDATA section safe for Moodle XML.
+ *
+ * @param {any} s Value to wrap.
+ * @returns {string} CDATA block.
+ */
+function zkCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Baut eine sechsstellige Zufallszahl als Teil des Frage-Namens.
+ *
+ * @returns {number} Zahl zwischen 100000 und 999999.
+ */
+function zkIdBasis() {
+  return Math.floor(Math.random() * 900000) + 100000;
+}
+
+/**
+ * Baut die Paar-Überschrift „Ziel A &amp; Ziel B" für HTML-Ausgaben.
+ *
+ * @param {Object} z1 Erstes Marketingziel.
+ * @param {Object} z2 Zweites Marketingziel.
+ * @returns {string} HTML-freier Text mit escaptem Ampersand.
+ */
+function zkPaarText(z1, z2) {
+  return `${zkEsc(z1.label)} &amp; ${zkEsc(z2.label)}`;
+}
+
+/**
+ * Baut die Zuordnungsfrage als Moodle-XML: Jedes Zielpaar muss einer
+ * Zielbeziehung (Zielkonflikt / Zielharmonie / Zielneutralität) zugeordnet
+ * werden.
+ *
+ * @param {Array<Object>} aufgaben Zuletzt erzeugte Zielpaare.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function zkBaueMatchingXml(aufgaben) {
+  const titel = `${MOODLE_ZK_PRAEFIX}${zkIdBasis()}${MOODLE_ZK_TITELENDE}-Zuordnen`;
+  const punkte = aufgaben.length * MOODLE_ZK_PUNKTE_ZUORDNUNG;
+
+  const frage =
+    "<p>Ordne jedem Zielpaar die richtige Zielbeziehung zu: " +
+    "<strong>Zielkonflikt</strong>, <strong>Zielharmonie</strong> oder " +
+    "<strong>Zielneutralität</strong>.</p>" +
+    "<p>Ein <strong>Zielkonflikt</strong> liegt vor, wenn das Verfolgen des " +
+    "einen Ziels das Erreichen des anderen Ziels erschwert. Eine " +
+    "<strong>Zielharmonie</strong> liegt vor, wenn das Erreichen des einen " +
+    "Ziels das andere Ziel fördert. Bei <strong>Zielneutralität</strong> " +
+    "beeinflussen sich die Ziele nicht.</p>";
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  xml += `    <name>\n      <text>${zkEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${zkCdata(frage)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>1</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${zkCdata("Alle Zielbeziehungen sind richtig zugeordnet.")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${zkCdata("Die Zielbeziehungen sind teilweise richtig zugeordnet.")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${zkCdata("Die Zielbeziehungen sind noch nicht richtig zugeordnet.")}</text>\n    </incorrectfeedback>\n`;
+
+  aufgaben.forEach(({ z1, z2, beziehung }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${zkCdata(`<p>${zkPaarText(z1, z2)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${zkEsc(zkTypLabel(beziehung.typ))}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt XML als Datei herunter.
+ *
+ * @param {string} xml XML-Inhalt.
+ * @param {string} dateiname Ziel-Dateiname.
+ * @returns {void}
+ */
+function zkLadeXml(xml, dateiname) {
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Baut einen Dateinamen mit Zeitstempel.
+ *
+ * @param {string} thema Kurzname des Themas.
+ * @returns {string} Dateiname.
+ */
+function zkDateiname(thema) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return (
+    `quiz-${thema}-` +
+    `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-` +
+    `${p(d.getHours())}${p(d.getMinutes())}.xml`
+  );
+}
+
+/**
+ * Lädt die aktuellen Zielpaare als Moodle-Fragetyp `matching` (Zuordnung)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (!letzteZielbeziehungen.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  const xml = zkBaueMatchingXml(letzteZielbeziehungen);
+  zkLadeXml(xml, zkDateiname("zielbeziehungen-zuordnung"));
+}
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT (aitext) UND KI-FEEDBACK
+// ============================================================================
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Zielpaare.
+ * @returns {string} Prompt-Text.
+ */
+function zkErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Zielbeziehungen zwischen Marketingzielen (Zielkonflikt, Zielharmonie, Zielneutralität)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Zielbeziehung (Zielkonflikt, Zielharmonie\n  oder Zielneutralität) nennen und den Zusammenhang in einem Satz begründen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Zielpaare) für den Export.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
+ * @returns {string} HTML des Fragetexts.
+ */
+function zkBaueKiFrageHtml(aufgaben) {
+  let html =
+    "<p>Bestimme für jedes Zielpaar die Art der Zielbeziehung " +
+    "(<strong>Zielkonflikt</strong>, <strong>Zielharmonie</strong> oder " +
+    "<strong>Zielneutralität</strong>) und begründe deine Entscheidung kurz.</p>";
+  html +=
+    "<p>Je Zielpaar gibt es 2 Punkte: 1 Punkt für die richtige Zielbeziehung " +
+    "und 1 Punkt für eine schlüssige Begründung.</p>";
+  html += "<ol>";
+  aufgaben.forEach(({ text }) => {
+    html += `<li style="margin-bottom:1em;">${text}</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung) als HTML.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
+ * @returns {string} HTML der Lösung.
+ */
+function zkBaueKiGraderHtml(aufgaben) {
+  let html = `<h3>Lösung (${MOODLE_ZK_PUNKTE_KI} Punkte je Zielpaar)</h3>`;
+  html += "<ol>";
+  aufgaben.forEach(({ z1, z2, beziehung }) => {
+    const farbe =
+      beziehung.typ === "harmonie"
+        ? "#2a7a2a"
+        : beziehung.typ === "konflikt"
+          ? "#a00"
+          : "#555";
+    html += `<li style="margin-bottom:1em;">`;
+    html += `<strong>${zkPaarText(z1, z2)}</strong><br>`;
+    html += `<span style="color:${farbe};"><strong>${zkTypLabel(beziehung.typ)}</strong></span><br>`;
+    html += `<em>Begründung:</em> ${zkEsc(beziehung.erklaerung)}<br>`;
+    html +=
+      "<em>Bewertung:</em> 1 P richtige Zielbeziehung, 1 P schlüssige Begründung";
+    html += `</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
+ * @returns {string} Bepunktungsschema.
+ */
+function zkErstelleKiMarkscheme(aufgaben) {
+  const anzahl = aufgaben.length;
+  let ms = "ZIELBEZIEHUNGEN ZWISCHEN MARKETINGZIELEN\n";
+  ms += "Je Zielpaar sind 2 Punkte zu vergeben: 1 Punkt für die richtige\n";
+  ms += "Zielbeziehung und 1 Punkt für eine schlüssige Begründung.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    ms += `ZIELPAAR ${i + 1} (${MOODLE_ZK_PUNKTE_KI} Punkte)\n`;
+    ms += `Ziele: ${a.z1.label} & ${a.z2.label}\n`;
+    ms += `Zielbeziehung: ${zkTypLabel(a.beziehung.typ)}\n`;
+    ms += `Musterbegründung: ${a.beziehung.erklaerung}\n`;
+    ms +=
+      "Bewertung: 1 P richtige Zielbeziehung; 1 P Begründung, die den genannten\n";
+    ms +=
+      "  Zusammenhang in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_ZK_PUNKTE_KI)} (${anzahl} Zielpaare × ${MOODLE_ZK_PUNKTE_KI} Punkte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Zielpaar und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Richtige Zielbeziehung ohne Begründung: 1 Punkt.\n";
+  ms +=
+    "- Falsche Zielbeziehung: Der Punkt für die Zielbeziehung entfällt; der\n";
+  ms +=
+    "  Begründungspunkt wird nur vergeben, wenn die Begründung den im Schema\n";
+  ms += "  genannten Zusammenhang richtig darstellt.\n";
+  ms += "- Zielpaar nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den aktuellen Satz Zielpaare
+ * (`aitext`).
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function zkBaueKiXml(aufgaben) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_ZK_PRAEFIX}${zkIdBasis()}${MOODLE_ZK_TITELENDE}-KI`,
+    frageHtml: zkBaueKiFrageHtml(aufgaben),
+    graderHtml: zkBaueKiGraderHtml(aufgaben),
+    aiprompt: zkErstelleKiPrompt(aufgaben.length),
+    markscheme: zkErstelleKiMarkscheme(aufgaben),
+    punkte: aufgaben.length * MOODLE_ZK_PUNKTE_KI,
+    dateiPraefix: "zielpaar",
+  });
+}
+
+/**
+ * Lädt die Zielpaare als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (!letzteZielbeziehungen.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const xml = zkBaueKiXml(letzteZielbeziehungen);
+  zkLadeXml(xml, zkDateiname("zielbeziehungen-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteZielbeziehungen.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    zkErstelleKiPrompt(letzteZielbeziehungen.length),
+    zkErstelleKiMarkscheme(letzteZielbeziehungen),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // Source-derived values; review when the underlying legal basis changes.

@@ -10,11 +10,102 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGfListeEinkauf = []; // Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+const KV_BEPUNKTUNG = {
+  einzel: {
+    variante: "einzel",
+    punkte: 4,
+    aufgaben: [
+      {
+        titel: "Effektiven Zinssatz berechnen",
+        punkte: 4,
+        posten: [
+          { label: "Auszahlungsbetrag", punkte: 1 },
+          { label: "Zinsen in Euro", punkte: 1 },
+          { label: "Kreditkosten", punkte: 1 },
+          { label: "Effektiver Zinssatz", punkte: 1 },
+        ],
+      },
+    ],
+  },
+  vergleich: {
+    variante: "vergleich",
+    punkte: 6,
+    aufgaben: [
+      {
+        titel: "Effektiven Zinssatz für Angebot B berechnen",
+        punkte: 4,
+        posten: [
+          { label: "Auszahlungsbetrag", punkte: 1 },
+          { label: "Zinsen in Euro", punkte: 1 },
+          { label: "Kreditkosten", punkte: 1 },
+          { label: "Effektiver Zinssatz", punkte: 1 },
+        ],
+      },
+      {
+        titel: "Angebote vergleichen und entscheiden",
+        punkte: 2,
+        posten: [
+          { label: "günstigeres Angebot mit effektivem Zinssatz", punkte: 1 },
+          { label: "Begründung (Disagio und Auszahlungsbetrag)", punkte: 1 },
+        ],
+      },
+    ],
+  },
+};
+
+/** Bepunktung der aktuell angezeigten Aufgabe (wird beim Erzeugen gesetzt). */
+let kvLetzteBepunktung = null;
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „4 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function kvPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Listet die Einzelposten einer Aufgabe auf, z. B.
+ * „Auszahlungsbetrag 1 Punkt, Zinsen in Euro 1 Punkt".
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>}} aufgabe Aufgabe.
+ * @returns {string} Aufzählung der Posten.
+ */
+function kvPostenText(aufgabe) {
+  return aufgabe.posten
+    .map((p) => `${p.label} ${kvPunkteText(p.punkte)}`)
+    .join(", ");
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) mit der Bepunktung für die Lösung – wie
+ * auf der Seite „Sachanlagen".
+ *
+ * @param {{punkte: number, posten: Array<{label: string, punkte: number}>}} aufgabe
+ *   Aufgabe mit Bepunktung.
+ * @returns {string} HTML des Tags.
+ */
+function kvBepunktungTag(aufgabe) {
+  return (
+    '<div style="display:flex; align-items:center; gap:10px; margin:6px 0 10px;">' +
+    `<span title="${kvPostenText(aufgabe)}" style="display:inline-block; ` +
+    "padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; " +
+    "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
+    `white-space:nowrap;">${kvPunkteText(aufgabe.punkte)}</span></div>`
+  );
+}
+
+// ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const S = {
   kartenGrid:
-    "display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 20px;",
+    "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:14px 0 20px;",
   karte:
     "border:2px solid #e625cc;border-radius:8px;padding:16px 18px;background-color: #f7e5f7;font-size:0.93em;font-family:inherit;",
   karteAufgabe:
@@ -173,14 +264,6 @@ function initialisiereHrsEinstellung() {
         zeigeModal("Bitte einen Wert zwischen 0 und 20 % eingeben.");
         aktualisiere();
       }
-    });
-  }
-  const stdBtn = document.getElementById("kkHrsStandard");
-  if (stdBtn) {
-    stdBtn.addEventListener("click", () => {
-      resetHauptrefinanzierungssatz();
-      befuelleZufallswerte();
-      if (typeof zeigeZufaelligenSatz === "function") zeigeZufaelligenSatz();
     });
   }
   document.addEventListener("hrschange", aktualisiere);
@@ -784,16 +867,23 @@ function zeigeZufaelligenSatz() {
 </div>
 <div style="margin-top:8px;line-height:1.7;"><strong>Hinweis:</strong> ${hinweisText}</div>`;
 
+  const bepAktuell =
+    variante === 1 ? KV_BEPUNKTUNG.einzel : KV_BEPUNKTUNG.vergleich;
+  kvLetzteBepunktung = bepAktuell;
+
   const loesungHtml =
     variante === 1
       ? `
 <h2 style="${S.h2}" class="loesung">Lösung</h2>
+${kvBepunktungTag(bepAktuell.aufgaben[0])}
 <h3 style="${S.h3}">Aufgabe – Effektiver Zinssatz ${nameA}</h3>
 <div style="${S.loesungStack}">${karteA_loesung}</div>`
       : `
 <h2 style="${S.h2}" class="loesung">Lösung</h2>
+${kvBepunktungTag(bepAktuell.aufgaben[0])}
 <h3 style="${S.h3}">Aufgabe 1 – Effektiver Zinssatz Angebot B (${nameB})</h3>
 <div style="${S.loesungStack}">${karteA_loesung}${karteB_loesung}</div>
+${kvBepunktungTag(bepAktuell.aufgaben[1])}
 <h3 style="${S.h3}">Aufgabe 2 – Kreditvergleich &amp; Entscheidung</h3>
 ${fazitHtml}`;
 
@@ -959,6 +1049,299 @@ function toggleKiPromptVorschau() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_KV_PRAEFIX = "9.3-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_KV_TITELENDE = "meinBwR-Kreditvergleich";
+/** Zusatz im Fragenamen, damit beide Aufgabentypen unterscheidbar bleiben. */
+const MOODLE_KV_VARIANTE = {
+  einzel: "Angebot-A",
+  vergleich: "Vergleich",
+};
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function kvIdBasis() {
+  const SCHLUESSEL = "moodleKvLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den Container-Inhalt und trennt Aufgabe und Lösung am Element mit der
+ * Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function kvLeseInhalt() {
+  const container = document.getElementById("Container");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const pos = html.toLowerCase().indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Ermittelt die Bepunktung der aktuell angezeigten Aufgabe. Maßgeblich ist die
+ * zuletzt erzeugte Variante; fehlt sie (z. B. nach einem Neuladen), wird sie
+ * aus dem Aufgabentext abgeleitet.
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @returns {Object} Bepunktung.
+ */
+function kvErkenneBepunktung(inhalt) {
+  if (kvLetzteBepunktung) return kvLetzteBepunktung;
+  const text = `${inhalt.aufgabeHtml || ""}`.toLowerCase();
+  return text.indexOf("angebot b") >= 0 || text.indexOf("kreditvergleich") >= 0
+    ? KV_BEPUNKTUNG.vergleich
+    : KV_BEPUNKTUNG.einzel;
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} HTML der Lösung.
+ */
+function kvBaueKiGraderHtml(inhalt, bep) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  html += "<h3>Bepunktung</h3><ul>";
+  bep.aufgaben.forEach((a) => {
+    html += `<li><strong>${a.titel}:</strong> ${kvPunkteText(a.punkte)} – ${kvPostenText(a)}</li>`;
+  });
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} Bepunktungsschema.
+ */
+function kvErstelleKiMarkscheme(inhalt, bep) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "KREDITVERGLEICH MIT DISAGIO – EFFEKTIVER ZINSSATZ\n";
+  ms += `Insgesamt ${kvPunkteText(bep.punkte)} in ${bep.aufgaben.length} Aufgabe(n).\n\n`;
+  ms += "PUNKTE\n";
+  bep.aufgaben.forEach((a, i) => {
+    ms += `Aufgabe ${i + 1} – ${a.titel}: ${kvPunkteText(a.punkte)} (${kvPostenText(a)})\n`;
+  });
+  ms += "\nFORMELN\n";
+  ms += "Auszahlungsbetrag = Kreditbetrag − Disagio\n";
+  ms += "Zinsen = Kreditbetrag · Zinssatz · Tage ÷ (100 · 360)\n";
+  ms += "Kreditkosten = Zinsen + Disagio\n";
+  ms +=
+    "Effektiver Zinssatz = (Zinsen + Disagio) · 100 · 360 ÷ (Auszahlungsbetrag · Tage)\n\n";
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms +=
+    "- Je richtig berechnetem Wert (Auszahlungsbetrag, Zinsen, Kreditkosten,\n  effektiver Zinssatz) gibt es 1 Punkt; der effektive Zinssatz zählt auf zwei\n  Nachkommastellen gerundet.\n";
+  ms +=
+    "- Beim Vergleich: 1 Punkt für das günstigere Angebot mit seinem effektiven\n  Zinssatz, 1 Punkt für die Begründung über Disagio und Auszahlungsbetrag.\n";
+  ms +=
+    "- Die Nennung des niedrigeren Nominalzinssatzes allein ist keine richtige\n  Begründung.\n\n";
+  ms += `GESAMT: ${kvPunkteText(bep.punkte)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
+  ms += "- Rechenwege dürfen einzeilig, als Nebenrechnung oder als kleine Tabelle\n  dargestellt werden.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aufgaben.
+ * @returns {string} Prompt-Text.
+ */
+function kvErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["rechnen", "theorie"],
+    bereich:
+      "Kreditvergleich mit Disagio (Auszahlungsbetrag, Zinsen, Kreditkosten und effektiver Zinssatz)",
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Wert nennen und in einem Satz erklären,\n  wie er sich aus Kreditbetrag, Disagio, Zinssatz und Laufzeit ergibt.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und die Angebotskarten) für den Export.
+ * Die Karten der beiden Kreditangebote werden dabei in der Breite begrenzt
+ * (max. 500 px, umbrechend), damit sie in Moodle nicht über die ganze Seite
+ * laufen.
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} HTML des Fragetexts.
+ */
+function kvBaueKiFrageHtml(inhalt) {
+  const maxBreite = 500;
+  const gridKurz =
+    "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,500px));gap:18px;margin:14px 0 20px;";
+  const karteA =
+    `max-width:${maxBreite}px;box-sizing:border-box;` + S.karte;
+  const karteB =
+    `max-width:${maxBreite}px;box-sizing:border-box;` +
+    S.karteAufgabe;
+  let html = String(inhalt.aufgabeHtml || "");
+  html = html.split(`style="${S.kartenGrid}"`).join(`style="${gridKurz}"`);
+  html = html.split(`style="${S.karte}"`).join(`style="${karteA}"`);
+  html = html.split(`style="${S.karteAufgabe}"`).join(`style="${karteB}"`);
+  return html;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function kvBaueKiXml(inhalt, bep) {
+  const zusatz =
+    MOODLE_KV_VARIANTE[bep.variante] || MOODLE_KV_VARIANTE.einzel;
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_KV_PRAEFIX}${kvIdBasis()}${MOODLE_KV_TITELENDE}-${zusatz}`,
+    frageHtml: kvBaueKiFrageHtml(inhalt),
+    graderHtml: kvBaueKiGraderHtml(inhalt, bep),
+    aiprompt: kvErstelleKiPrompt(bep.aufgaben.length),
+    markscheme: kvErstelleKiMarkscheme(inhalt, bep),
+    punkte: bep.punkte,
+    dateiPraefix: "kredit",
+  });
+}
+
+/**
+ * Prüft, ob eine Aufgabe vorhanden ist, und meldet sonst einen Hinweis.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}|null} inhalt Container-Inhalt.
+ * @returns {boolean} `true`, wenn exportiert werden kann.
+ */
+function kvExportBereit(inhalt) {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return false;
+  }
+  if (!inhalt || !String(inhalt.loesungHtml || "").trim()) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = kvLeseInhalt();
+  if (!kvExportBereit(inhalt)) return;
+  const bep = kvErkenneBepunktung(inhalt);
+  const xml = kvBaueKiXml(inhalt, bep);
+  const thema =
+    bep.variante === "vergleich"
+      ? "kreditvergleich-vergleich-ki"
+      : "kreditvergleich-angebot-a-ki";
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname(thema));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = kvLeseInhalt();
+  if (!kvExportBereit(inhalt)) return;
+  const bep = kvErkenneBepunktung(inhalt);
+  const text = MoodleAiText.promptText(
+    kvErstelleKiPrompt(bep.aufgaben.length),
+    kvErstelleKiMarkscheme(inhalt, bep),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INIT

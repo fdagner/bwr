@@ -185,9 +185,8 @@ const aussagenDatenbank = [
   },
 ];
 
-// ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
-// ============================================================================
+/** Aussagen der aktuell angezeigten Aufgabe (für den Export). */
+let letzteAusgewaehlteAussagen = [];
 
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
@@ -268,6 +267,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   const anzahl = parseInt(document.getElementById("anzahlAussagen").value) || 6;
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
+  letzteAusgewaehlteAussagen = ausgewaehlte;
 
   // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
@@ -290,6 +290,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
+  loesungenHTML += mdBepunktungTag();
 
   ausgewaehlte.forEach((item, idx) => {
     const badgeLabel = item.korrekt ? "WAHR" : "FALSCH";
@@ -411,6 +412,354 @@ function toggleKiPromptVorschau() {
   v.style.display = hidden ? "block" : "none";
   b.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
 }
+
+// ============================================================================
+// MOODLE-EXPORT: ZUORDNUNG, KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_MD_PRAEFIX = "9.4-02"; // Kennung Ihrer Aufgabensammlung
+const MOODLE_MD_TITELENDE = "meinBwR-MagischesDreieck";
+const MOODLE_MD_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung wahr/falsch)
+const MOODLE_MD_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
+const MOODLE_MD_ANWEISUNG =
+  "<strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen und ordne " +
+  "jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
+  "Je Aussage gibt es 1 Punkt.";
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
+ * „Sachanlagen". Er nennt beide Bewertungen, weil die Aussagen sowohl als
+ * Zuordnung (1 Punkt) als auch als KI-Freitext (2 Punkte) exportiert werden.
+ *
+ * @returns {string} HTML des Tags.
+ */
+function mdBepunktungTag() {
+  const tooltip =
+    "Zuordnung: 1 Punkt je Aussage (nur wahr/falsch) · " +
+    "KI-Freitext: 2 Punkte je Aussage (1 Punkt Entscheidung, 1 Punkt Begründung)";
+  return (
+    '<div style="display:flex; align-items:center; gap:10px; margin:6px 0 10px;">' +
+    `<span title="${tooltip}" style="display:inline-block; padding:2px 10px; ` +
+    "border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; " +
+    'font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">' +
+    "1 Punkt Zuordnung · 2 Punkte KI</span></div>"
+  );
+}
+
+/**
+ * Escapes a value for XML text nodes.
+ *
+ * @param {any} s Wert.
+ * @returns {string} Escapeter Text.
+ */
+function mdEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps a value in a CDATA section.
+ *
+ * @param {any} s Wert.
+ * @returns {string} CDATA-Block.
+ */
+function mdCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function mdIdBasis() {
+  const SCHLUESSEL = "moodleMdLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Startet den Download einer XML-Datei.
+ *
+ * @param {string} xml XML-Inhalt.
+ * @param {string} dateiname Dateiname.
+ * @returns {void}
+ */
+function mdLadeXml(xml, dateiname) {
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Baut einen Dateinamen mit Zeitstempel.
+ *
+ * @param {string} thema Kurzname des Themas.
+ * @returns {string} Dateiname.
+ */
+function mdDateiname(thema) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+}
+
+/**
+ * Baut das Moodle-XML der Zuordnungsfrage (wahr/falsch).
+ *
+ * @param {Array<{aussage: string, korrekt: boolean}>} aufgaben Aussagen.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function mdBaueXml(aufgaben) {
+  const titel = `${MOODLE_MD_PRAEFIX}${mdIdBasis()}${MOODLE_MD_TITELENDE}`;
+  const punkte = aufgaben.length * MOODLE_MD_PUNKTE;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  xml += `    <name>\n      <text>${mdEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mdCdata(`<p>${MOODLE_MD_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${mdCdata("<p>Die Zuordnung ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${mdCdata("<p>Die Zuordnung ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${mdCdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+  xml += `    <shownumcorrect/>\n`;
+
+  const hinweisStil =
+    "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
+  [
+    `<div style="${hinweisStil}"><strong>❌ Leider falsch!</strong></div>`,
+    `<div style="${hinweisStil}"><strong>❌ Immer noch nicht richtig!</strong></div>`,
+  ].forEach((h) => {
+    xml += `    <hint format="html">\n      <text>${mdCdata(h)}</text>\n    </hint>\n`;
+  });
+
+  aufgaben.forEach(({ aussage, korrekt }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${mdCdata(`<p>${mdEsc(aussage)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${mdEsc(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die generierten Aussagen als Moodle-Fragetyp `matching` (Zuordnung)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodle() {
+  if (
+    !Array.isArray(letzteAusgewaehlteAussagen) ||
+    !letzteAusgewaehlteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  mdLadeXml(
+    mdBaueXml(letzteAusgewaehlteAussagen),
+    mdDateiname("magisches-dreieck-zuordnung"),
+  );
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aussagen.
+ * @returns {string} Prompt-Text.
+ */
+function mdErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Magisches Dreieck der Geldanlage (Rendite, Sicherheit, Liquidität) und nachhaltige Geldanlage",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Entscheidung (wahr/falsch) nennen und den\n  richtigen Sachverhalt in einem Satz begründen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Aussagen) für den Export.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML des Fragetexts.
+ */
+function mdBaueKiFrageHtml(aufgaben) {
+  let html =
+    "<p><strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen. " +
+    "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
+    "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
+    "Entscheidung kurz.</p>";
+  html +=
+    `<p>Je Aussage gibt es ${MOODLE_MD_PUNKTE_KI} Punkte: 1 Punkt für die ` +
+    "richtige Entscheidung und 1 Punkt für die richtige Begründung.</p>";
+  html += "<ol>";
+  aufgaben.forEach(({ aussage }) => {
+    html += `<li style="margin-bottom:0.8em;">${mdEsc(aussage)}</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung) als HTML.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} HTML der Lösung.
+ */
+function mdBaueKiGraderHtml(aufgaben) {
+  let html = `<h3>Lösung (${MOODLE_MD_PUNKTE_KI} Punkte je Aussage)</h3>`;
+  html += "<ol>";
+  aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
+    html += `<li style="margin-bottom:1em;">`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${mdEsc(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${mdEsc(bereich)}<br>`;
+    html += `<em>Begründung:</em> ${mdEsc(begruendung)}<br>`;
+    html +=
+      "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
+    html += `</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Bepunktungsschema.
+ */
+function mdErstelleKiMarkscheme(aufgaben) {
+  const anzahl = aufgaben.length;
+  let ms = "WAHR/FALSCH-AUSSAGEN – MAGISCHES DREIECK DER GELDANLAGE\n";
+  ms +=
+    "Je Aussage sind 2 Punkte zu vergeben: 1 Punkt für die richtige Entscheidung\n";
+  ms +=
+    "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
+
+  aufgaben.forEach((a, i) => {
+    ms += `AUSSAGE ${i + 1} (${MOODLE_MD_PUNKTE_KI} Punkte)\n`;
+    ms += `Aussage: ${a.aussage}\n`;
+    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+    ms += `Bereich: ${a.bereich}\n`;
+    ms += `Musterbegründung: ${a.begruendung}\n`;
+    ms +=
+      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+  });
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_MD_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_MD_PUNKTE_KI} Punkte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Aussage und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Richtige Entscheidung ohne Begründung: 1 Punkt.\n";
+  ms +=
+    "- Falsche Entscheidung: Der Punkt für die Entscheidung entfällt; der\n";
+  ms +=
+    "  Begründungspunkt wird nur vergeben, wenn die Begründung den im Schema\n";
+  ms += "  genannten Sachverhalt richtig darstellt.\n";
+  ms += "- Aussage nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuellen Aussagen (`aitext`).
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function mdBaueKiXml(aufgaben) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_MD_PRAEFIX}${mdIdBasis()}${MOODLE_MD_TITELENDE}-KI`,
+    frageHtml: mdBaueKiFrageHtml(aufgaben),
+    graderHtml: mdBaueKiGraderHtml(aufgaben),
+    aiprompt: mdErstelleKiPrompt(aufgaben.length),
+    markscheme: mdErstelleKiMarkscheme(aufgaben),
+    punkte: aufgaben.length * MOODLE_MD_PUNKTE_KI,
+    dateiPraefix: "aussage",
+  });
+}
+
+/**
+ * Lädt die Aussagen als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (
+    !Array.isArray(letzteAusgewaehlteAussagen) ||
+    !letzteAusgewaehlteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  mdLadeXml(
+    mdBaueKiXml(letzteAusgewaehlteAussagen),
+    mdDateiname("magisches-dreieck-ki"),
+  );
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (
+    !Array.isArray(letzteAusgewaehlteAussagen) ||
+    !letzteAusgewaehlteAussagen.length
+  ) {
+    zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const aufgaben = letzteAusgewaehlteAussagen;
+  const text = MoodleAiText.promptText(
+    mdErstelleKiPrompt(aufgaben.length),
+    mdErstelleKiMarkscheme(aufgaben),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INIT

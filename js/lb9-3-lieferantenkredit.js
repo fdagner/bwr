@@ -77,6 +77,68 @@ const LK_STYLES = {
 };
 
 // ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+/** Punkte je Aufgabe in der Reihenfolge der Aufgabenstellung. */
+const LK_PUNKTE = [3, 6, 2, 2, 2];
+
+/** Erläuterung der Punkte je Aufgabe (für Bepunktungsschema und Tooltip). */
+const LK_PUNKTE_DETAIL = [
+  "Buchungssatz der Eingangsrechnung (3 Konten)",
+  "4 Punkte Buchungssatz der Zahlung, 2 Punkte Nebenrechnung (Skonto netto und Überweisungsbetrag)",
+  "Kreditlaufzeit in Tagen und Kreditkosten (Zinsen)",
+  "Berechnung des Finanzierungsgewinns und ausdrückliche Benennung als Finanzierungsgewinn",
+  "Effektiver Jahreszins des Lieferantenkredits",
+];
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function lkPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Gesamtpunktzahl der Aufgabe.
+ *
+ * @returns {number} Summe der Punkte.
+ */
+function lkGesamtPunkte() {
+  return LK_PUNKTE.reduce((s, p) => s + p, 0);
+}
+
+/**
+ * Baut das Klartext-Label über der Lösung.
+ *
+ * @returns {string} Beschriftung.
+ */
+function lkGesamtPunkteText() {
+  return `Insgesamt ${lkPunkteText(lkGesamtPunkte())}`;
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
+ * „Sachanlagen".
+ *
+ * @param {number} punkte Punktzahl der Aufgabe.
+ * @param {string} [titel] Tooltip-Text.
+ * @returns {string} HTML des Tags.
+ */
+function lkPunkteTag(punkte, titel) {
+  const tooltip = titel ? ` title="${escapeHtml(titel)}"` : "";
+  return (
+    `<span${tooltip} style="display:inline-block; padding:2px 10px; border-radius:12px; ` +
+    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px; ' +
+    `vertical-align:middle;">${lkPunkteText(punkte)}</span>`
+  );
+}
+
+// ============================================================================
 // HILFSFUNKTIONEN
 // ============================================================================
 /**
@@ -934,7 +996,7 @@ function zeigeLieferantenkreditAufgabe() {
 
   const karteRechnung = `
 <div style="${LK_STYLES.karte}">
-  <div style="${LK_STYLES.karteTitel}">1. Buchungssatz der Eingangsrechnung</div>
+  <div style="${LK_STYLES.karteTitel}">1. Buchungssatz der Eingangsrechnung${lkPunkteTag(LK_PUNKTE[0], LK_PUNKTE_DETAIL[0])}</div>
   ${lkBuchungHtml(
     [
       [konten.aufwand, formatCurrency(info.netto)],
@@ -947,7 +1009,7 @@ function zeigeLieferantenkreditAufgabe() {
 
   const karteSkonto = `
 <div style="${LK_STYLES.karte}">
-  <div style="${LK_STYLES.karteTitel}">2. Skonto (netto) und Buchungssatz</div>
+  <div style="${LK_STYLES.karteTitel}">2. Skonto (netto) und Buchungssatz${lkPunkteTag(LK_PUNKTE[1], LK_PUNKTE_DETAIL[1])}</div>
   <table style="${LK_STYLES.table}">
     ${lkZeile(`Skonto (brutto) = ${formatNumber(info.skonto, 0, 2)} % von ${formatCurrency(info.brutto)}`, formatCurrency(info.skontoBetrag))}
     ${lkZeile(`− USt-Anteil (${LK_UST_SATZ} / ${100 + LK_UST_SATZ})`, `− ${formatCurrency(info.skontoUst)}`)}
@@ -977,7 +1039,7 @@ function zeigeLieferantenkreditAufgabe() {
 
   const karteZinsen = `
 <div style="${LK_STYLES.karte}">
-  <div style="${LK_STYLES.karteTitel}">3. Kreditkosten (Kontokorrentzinsen)</div>
+  <div style="${LK_STYLES.karteTitel}">3. Kreditkosten (Kontokorrentzinsen)${lkPunkteTag(LK_PUNKTE[2], LK_PUNKTE_DETAIL[2])}</div>
   <table style="${LK_STYLES.table}">
     ${lkZeile("Kreditbetrag (= Überweisungsbetrag)", formatCurrency(info.ueberweisung))}
     ${lkZeile("Zinssatz p. a.", lkFmtProzent(info.zins))}
@@ -991,7 +1053,7 @@ function zeigeLieferantenkreditAufgabe() {
 
   const karteVergleich = `
 <div style="${LK_STYLES.karte}">
-  <div style="${LK_STYLES.karteTitel}">4. Finanzierungsgewinn</div>
+  <div style="${LK_STYLES.karteTitel}">4. Finanzierungsgewinn${lkPunkteTag(LK_PUNKTE[3], LK_PUNKTE_DETAIL[3])}</div>
   <table style="${LK_STYLES.table}">
     ${lkZeile("Skonto (netto) = Skontoertrag", formatCurrency(info.nettoSkonto))}
     ${lkZeile("− Kreditkosten (Kontokorrentzinsen)", `− ${formatCurrency(info.zinsen)}`)}
@@ -1002,7 +1064,7 @@ function zeigeLieferantenkreditAufgabe() {
 
   const karteEffektiv = `
 <div style="${LK_STYLES.karte}">
-  <div style="${LK_STYLES.karteTitel}">5. Effektiver Jahreszins des Lieferantenkredits</div>
+  <div style="${LK_STYLES.karteTitel}">5. Effektiver Jahreszins des Lieferantenkredits${lkPunkteTag(LK_PUNKTE[4], LK_PUNKTE_DETAIL[4])}</div>
   <table style="${LK_STYLES.table}">
     ${lkZeile("Skonto (netto) = Kosten des Lieferantenkredits", formatCurrency(info.nettoSkonto))}
     ${lkZeile("Tatsächlich überwiesener Betrag", formatCurrency(info.ueberweisung))}
@@ -1273,6 +1335,252 @@ function toggleKiPromptVorschauLieferantenkredit() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_LK_PRAEFIX = "9.3-03#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
+const MOODLE_LK_TITELENDE = "meinBwR-Lieferantenkredit-KI";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function lkIdBasis() {
+  const SCHLUESSEL = "moodleLkLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den Container-Inhalt und trennt Aufgabe und Lösung am Element mit der
+ * Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function lkLeseInhalt() {
+  const container = document.getElementById("Container");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const pos = html.toLowerCase().indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} HTML der Lösung.
+ */
+function lkBaueKiGraderHtml(inhalt) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  html += "<h3>Bepunktung</h3><ul>";
+  LK_PUNKTE.forEach((p, i) => {
+    html += `<li><strong>Aufgabe ${i + 1}:</strong> ${lkPunkteText(p)} – ${LK_PUNKTE_DETAIL[i]}</li>`;
+  });
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} Bepunktungsschema.
+ */
+function lkErstelleKiMarkscheme(inhalt) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "LIEFERANTENKREDIT – SKONTO UND KONTOKORRENTKREDIT\n";
+  ms += `Insgesamt ${lkPunkteText(lkGesamtPunkte())} in ${LK_PUNKTE.length} Aufgaben.\n\n`;
+  ms += "PUNKTE JE AUFGABE\n";
+  LK_PUNKTE.forEach((p, i) => {
+    ms += `Aufgabe ${i + 1}: ${lkPunkteText(p)} – ${LK_PUNKTE_DETAIL[i]}\n`;
+  });
+  ms += "\nFORMELN\n";
+  ms += "Skonto (brutto) = Bruttobetrag · Skonto ÷ 100\n";
+  ms += "USt-Anteil = Skonto (brutto) · 19 ÷ 119\n";
+  ms += "Skonto (netto) = Skonto (brutto) − USt-Anteil\n";
+  ms += "Kreditlaufzeit = Zahlungsziel − Skontofrist\n";
+  ms += "Kontokorrentzinsen = Überweisungsbetrag · Zinssatz · Tage ÷ (100 · 360)\n";
+  ms += "Finanzierungsgewinn = Skonto (netto) − Kontokorrentzinsen\n";
+  ms +=
+    "Effektiver Jahreszins = Skonto (netto) · 100 · 360 ÷ (Überweisungsbetrag · Tage)\n\n";
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms +=
+    "- Buchungssätze: Je 1 Punkt für jedes erforderliche Konto mit richtiger\n  Kontonummer bzw. Abkürzung, richtigem Betrag und richtiger Seite. Ist der\n  Buchungssatz durchgehend spiegelverkehrt (Drehfehler), gibt es dafür\n  0 Punkte.\n";
+  ms +=
+    "- Aufgabe 2: 4 Punkte für den Buchungssatz (Verbindlichkeiten an Bank,\n  Nachlass und Vorsteuer) und 2 Punkte für die Nebenrechnung (Skonto netto und\n  Überweisungsbetrag).\n";
+  ms +=
+    "- Aufgabe 3: 1 Punkt für die richtige Kreditlaufzeit in Tagen, 1 Punkt für die\n  richtig berechneten Kreditkosten (Zinsen).\n";
+  ms +=
+    "- Aufgabe 4: 1 Punkt für die richtige Berechnung des Finanzierungsgewinns,\n  1 Punkt dafür, dass das Ergebnis ausdrücklich als Finanzierungsgewinn\n  benannt wird. Fehlt die Benennung, entfällt dieser Punkt.\n";
+  ms += "- Aufgabe 5: 2 Punkte für den richtig berechneten effektiven Jahreszins.\n\n";
+  ms += `GESAMT: ${lkPunkteText(lkGesamtPunkte())} (${LK_PUNKTE.length} Aufgaben)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
+  ms +=
+    "- Rechenwege dürfen einzeilig, als Nebenrechnung oder als kleine Tabelle\n  dargestellt werden.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @returns {string} Prompt-Text.
+ */
+function lkErstelleKiPrompt() {
+  return MoodleAiText.basisPrompt(LK_PUNKTE.length, {
+    typen: ["buchen", "rechnen"],
+    bereich:
+      "Lieferantenkredit und Skonto (Buchungssätze, Kontokorrentzinsen, Finanzierungsgewinn und effektiver Jahreszins)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Lösung, das richtige Konto und die richtige\n  Seite (Soll/Haben) nennen.",
+  });
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function lkBaueKiXml(inhalt) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_LK_PRAEFIX}${lkIdBasis()}${MOODLE_LK_TITELENDE}`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: lkBaueKiGraderHtml(inhalt),
+    aiprompt: lkErstelleKiPrompt(),
+    markscheme: lkErstelleKiMarkscheme(inhalt),
+    punkte: lkGesamtPunkte(),
+    dateiPraefix: "lieferantenkredit",
+  });
+}
+
+/**
+ * Prüft, ob eine Aufgabe vorhanden ist, und meldet sonst einen Hinweis.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}|null} inhalt Container-Inhalt.
+ * @returns {boolean} `true`, wenn exportiert werden kann.
+ */
+function lkExportBereit(inhalt) {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return false;
+  }
+  if (
+    !inhalt ||
+    !letzteLieferantenkreditAufgabe ||
+    !String(inhalt.loesungHtml || "").trim()
+  ) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = lkLeseInhalt();
+  if (!lkExportBereit(inhalt)) return;
+  const xml = lkBaueKiXml(inhalt);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("lieferantenkredit-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = lkLeseInhalt();
+  if (!lkExportBereit(inhalt)) return;
+  const text = MoodleAiText.promptText(
+    lkErstelleKiPrompt(),
+    lkErstelleKiMarkscheme(inhalt),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INITIALISIERUNG
