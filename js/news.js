@@ -1,8 +1,9 @@
 /**
  * @file Renders the news from `news.md`.
  *
- * On the start page (`#newsLatest`) only the most recent date group is shown.
- * On `news.html` (`#newsList`) every entry is listed, newest first.
+ * On the start page (`#newsLatest`) only the most recent single entry is shown
+ * as a card linking to all news. On `news.html` (`#newsList`) every entry is
+ * listed, newest first.
  */
 (function () {
   const NEWS_FILE = "news.md";
@@ -75,9 +76,18 @@
    * Builds the HTML for one news section.
    *
    * @param {{datum:string, titel:string, punkte:Array<{typ:string, html:string}>}} n News section.
+   * @param {boolean} [mitAlleLink] Add link to all news inside the card.
    * @returns {string} HTML fragment.
    */
-  function renderArticle(n) {
+  function renderArticle(n, mitAlleLink) {
+    const alleLink = mitAlleLink
+      ? `
+      <p style="margin: 10px 0 0; font-weight: 600;">
+        <a href="news.html" style="color: #0077cc; text-decoration: none;"
+          >Alle Neuigkeiten ansehen →</a
+        >
+      </p>`
+      : "";
     return `<article class="news-entry">
       <div class="news-meta">
         <time class="news-date" datetime="${n.datum}">${fmt(n.datum)}</time>
@@ -92,7 +102,7 @@
           </li>`,
           )
           .join("")}
-      </ul>
+      </ul>${alleLink}
     </article>`;
   }
 
@@ -105,8 +115,21 @@
       const news = parse(md);
       if (!news.length) throw new Error("keine Einträge");
       // `news.md` is ordered newest first.
-      if (latestBox) latestBox.innerHTML = renderArticle(news[0]);
-      if (fullList) fullList.innerHTML = news.map(renderArticle).join("");
+      if (latestBox) {
+        const neueste = news[0];
+        const eine = { ...neueste, punkte: neueste.punkte.slice(0, 1) };
+        latestBox.innerHTML = renderArticle(eine, true);
+        const karte = latestBox.querySelector(".news-entry");
+        if (karte) {
+          karte.style.cursor = "pointer";
+          karte.addEventListener("click", (e) => {
+            if (e.target.closest("a")) return;
+            window.location.href = "news.html";
+          });
+        }
+      }
+      if (fullList)
+        fullList.innerHTML = news.map((n) => renderArticle(n)).join("");
     })
     .catch((err) => {
       console.warn("News konnten nicht geladen werden:", err);

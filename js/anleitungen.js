@@ -114,7 +114,7 @@ async function rendereAnleitungTeaser(containerId, datum) {
   box.innerHTML = `
     <a href="${anleitungEsc(anleitungUrl(anleitung))}"
        style="display:block; text-decoration:none; color:inherit;">
-      <div style="background:#fff; border:1px solid #ccd6e0; border-left:3px solid #2c5f2d; border-radius:4px; padding:14px 16px;">
+      <div style="background:#f8f9fa; border:1px solid #dee2e6; border-left:4px solid #3498db; border-radius:10px; padding:20px 24px;">
         <div style="font-weight:700; color:#1f2d3d; margin-bottom:6px;">
           ${anleitungEsc(anleitung.icon)} ${anleitungEsc(anleitung.titel)}
         </div>
