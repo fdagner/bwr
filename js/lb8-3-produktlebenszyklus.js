@@ -26,32 +26,58 @@ function updateChartPoint(pointIndex, value) {
 
 let labelsVisible = true;
 let colorlabelsVisible = true;
+let linieVisible = true;
 
 /**
  * Implements cycleToggleLabels.
  *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function cycleToggleLabels() {
+function cycleToggleLabels(input) {
+  labelsVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !labelsVisible;
   const labels = document.querySelectorAll(".label");
   labels.forEach(
-    (label) => (label.style.display = labelsVisible ? "none" : "inline"),
+    (label) => (label.style.display = labelsVisible ? "inline" : "none"),
   );
-  labelsVisible = !labelsVisible;
 }
 
 /**
  * Implements cycleToggleColorlabels.
  *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function cycleToggleColorlabels() {
+function cycleToggleColorlabels(input) {
+  colorlabelsVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !colorlabelsVisible;
   const colorlabels = document.querySelectorAll(".colorlabel");
   colorlabels.forEach(
     (colorlabel) =>
-      (colorlabel.style.display = colorlabelsVisible ? "none" : "inline"),
+      (colorlabel.style.display = colorlabelsVisible ? "inline" : "none"),
   );
-  colorlabelsVisible = !colorlabelsVisible;
+}
+
+/**
+ * Implements cycleToggleLinie.
+ *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
+ * @returns {unknown}
+ */
+function cycleToggleLinie(input) {
+  linieVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !linieVisible;
+  const linie = document.getElementById("chartLine");
+  if (linie) {
+    linie.style.visibility = linieVisible ? "visible" : "hidden";
+  }
 }
 
 /**
@@ -176,12 +202,7 @@ function createMarkierungControl(markierung) {
   div.innerHTML = `
     <div class="markierung-header">
       <span style="color: ${markierung.color};">● Markierung ${markierung.id}</span>
-      <button class="delete-btn" data-on-click='[{"fn":"removeMarkierung","args":[${markierung.id}]}]'>
-        <svg xmlns="http://www.w3.org/2000/svg" height="12" width="10" fill="white" viewBox="0 0 448 512">
-          <path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/>
-        </svg>
-        Löschen
-      </button>
+      <button type="button" class="remove-btn" data-on-click='[{"fn":"removeMarkierung","args":[${markierung.id}]}]'>✕ Entfernen</button>
     </div>
     <div class="markierung-controls">
       <div class="slider-container">
@@ -204,16 +225,20 @@ function createMarkierungControl(markierung) {
         id="text-input-${markierung.id}" 
         type="text" 
         placeholder="Beschriftung eingeben..." 
+        maxlength="30"
         value="${markierung.text}"
         data-on-input='[{"fn":"updateMarkierungText","args":[${markierung.id},"__VALUE__"]}]'
       >
-      <button 
-        id="text-toggle-${markierung.id}" 
-        class="text-toggle ${markierung.textVisible ? "" : "inactive"}"
-        data-on-click='[{"fn":"toggleMarkierungText","args":[${markierung.id}]}]'
-      >
-        ${markierung.textVisible ? "👁️ Text" : "🚫 Text"}
-      </button>
+      <label class="portfolio-switch">
+        <input
+          type="checkbox"
+          id="text-toggle-${markierung.id}"
+          ${markierung.textVisible ? "checked" : ""}
+          data-on-change='[{"fn":"toggleMarkierungText","args":[${markierung.id},"__THIS__"]}]'
+        />
+        <span class="portfolio-switch-track"></span>
+        <span>Text</span>
+      </label>
     </div>
   `;
 
@@ -321,11 +346,13 @@ function updateMarkierungText(id, text) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
 
-  markierung.text = text;
+  // Auf 30 Zeichen begrenzen (Fallback, falls maxlength umgangen wird)
+  const bereinigt = String(text || "").slice(0, 30);
+  markierung.text = bereinigt;
 
   const textElement = document.getElementById(`markierung-text-${id}`);
   if (textElement) {
-    textElement.textContent = text;
+    textElement.textContent = bereinigt;
   }
 }
 
@@ -333,24 +360,21 @@ function updateMarkierungText(id, text) {
  * Implements toggleMarkierungText.
  *
  * @param {any} id
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function toggleMarkierungText(id) {
+function toggleMarkierungText(id, input) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
 
-  markierung.textVisible = !markierung.textVisible;
+  markierung.textVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !markierung.textVisible;
 
   const textElement = document.getElementById(`markierung-text-${id}`);
-  const toggleBtn = document.getElementById(`text-toggle-${id}`);
-
   if (textElement) {
     textElement.style.display = markierung.textVisible ? "block" : "none";
-  }
-
-  if (toggleBtn) {
-    toggleBtn.className = `text-toggle ${markierung.textVisible ? "" : "inactive"}`;
-    toggleBtn.innerHTML = markierung.textVisible ? "👁️ Text" : "🚫 Text";
   }
 }
 
