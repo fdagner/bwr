@@ -70,10 +70,7 @@ function initPortfolioInputs() {
     div.className = "portfolio-entry";
     div.dataset.index = index;
 
-    let removeBtn = "";
-    if (!entry.isFixed) {
-      removeBtn = `<button type="button" class="remove-btn" data-on-click='[{"fn":"removePortfolioEntry","args":[${index}]}]'>✕ Entfernen</button>`;
-    }
+    const removeBtn = `<button type="button" class="remove-btn" data-on-click='[{"fn":"removePortfolioEntry","args":[${index}]}]'>✕ Entfernen</button>`;
 
     div.innerHTML = `
       <div class="entry-header">
@@ -126,7 +123,7 @@ function addPortfolioEntry() {
  * @returns {unknown}
  */
 function removePortfolioEntry(index) {
-  if (portfolioEntries[index].isFixed) return;
+  if (index < 0 || index >= portfolioEntries.length) return;
   portfolioEntries.splice(index, 1);
   initPortfolioInputs();
   generatePortfolio();
@@ -161,8 +158,8 @@ function generatePortfolio() {
     const cx = 50 + (svgWidth * xVal) / 200;
     const cy = svgHeight - (svgHeight * yVal) / 40;
 
-    // Radius nach Umsatz
-    const radius = minRadius + ((maxRadius - minRadius) * (umsatz - 1)) / 9;
+    // Radius nach Umsatz (oder feste Größe, wenn der Schalter aus ist)
+    const radius = portfolioBerechneRadius(umsatz);
 
     // Kreis zeichnen
     const circle = document.createElementNS(
@@ -173,6 +170,7 @@ function generatePortfolio() {
     circle.setAttribute("cy", cy);
     circle.setAttribute("r", radius);
     circle.setAttribute("fill", getRandomColor());
+    circle.dataset.umsatz = umsatz;
     circle.classList.add("item", "circle");
     // Tooltip mit Umsatz
     circle.innerHTML = `<title>Umsatz: ${umsatz} / 10</title>`;
@@ -189,6 +187,10 @@ function generatePortfolio() {
     text.classList.add("item", "text");
     svg.appendChild(text);
   });
+
+  portfolioSetzeSichtbarkeit(".circle", circleLabelsVisible);
+  portfolioSetzeSichtbarkeit(".text", textLabelsVisible);
+  portfolioSetzeSichtbarkeit(".gitter", gitterLabelsVisible);
 
   // Source-derived values; review when the underlying legal basis changes.
   entryElements.forEach((el) => {
@@ -335,46 +337,112 @@ function randomInRange(min, max) {
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 let gitterLabelsVisible = true;
+let kreisGroesseAktiv = true;
+
+/**
+ * Sets the visibility of all elements matching a selector.
+ *
+ * @param {string} selektor CSS selector.
+ * @param {boolean} sichtbar Whether the elements are visible.
+ * @returns {void}
+ */
+function portfolioSetzeSichtbarkeit(selektor, sichtbar) {
+  document.querySelectorAll(selektor).forEach((el) => {
+    el.style.display = sichtbar ? "inline" : "none";
+  });
+}
 
 /**
  * Implements portfolioToggleText.
  *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function portfolioToggleText() {
-  document.querySelectorAll(".text").forEach((el) => {
-    el.style.display = textLabelsVisible ? "none" : "inline";
-  });
-  textLabelsVisible = !textLabelsVisible;
+function portfolioToggleText(input) {
+  textLabelsVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !textLabelsVisible;
+  portfolioSetzeSichtbarkeit(".text", textLabelsVisible);
 }
 
 /**
  * Implements portfolioToggleCircle.
  *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function portfolioToggleCircle() {
-  document.querySelectorAll(".circle").forEach((el) => {
-    el.style.display = circleLabelsVisible ? "none" : "inline";
-  });
-  circleLabelsVisible = !circleLabelsVisible;
+function portfolioToggleCircle(input) {
+  circleLabelsVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !circleLabelsVisible;
+  portfolioSetzeSichtbarkeit(".circle", circleLabelsVisible);
 }
 
 /**
  * Implements portfolioToggleGitter.
  *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
  * @returns {unknown}
  */
-function portfolioToggleGitter() {
-  document.querySelectorAll(".gitter").forEach((el) => {
-    el.style.display = gitterLabelsVisible ? "none" : "inline";
+function portfolioToggleGitter(input) {
+  gitterLabelsVisible =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !gitterLabelsVisible;
+  portfolioSetzeSichtbarkeit(".gitter", gitterLabelsVisible);
+}
+
+/**
+ * Calculates the circle radius for a given revenue.
+ *
+ * @param {number} umsatz Revenue value 1-10.
+ * @returns {number} Radius in SVG units.
+ */
+function portfolioBerechneRadius(umsatz) {
+  // Schalter aus: feste Größe wie bei Eingabe "Umsatz 3"
+  const effektiverUmsatz = kreisGroesseAktiv ? umsatz : 3;
+  return minRadius + ((maxRadius - minRadius) * (effektiverUmsatz - 1)) / 9;
+}
+
+/**
+ * Implements portfolioToggleKreisgroesse.
+ * Aus = feste Größe wie bei Umsatz 3, an = Größe nach Umsatz.
+ *
+ * @param {HTMLInputElement} [input] Optional switch checkbox.
+ * @returns {void}
+ */
+function portfolioToggleKreisgroesse(input) {
+  kreisGroesseAktiv =
+    input && typeof input.checked === "boolean"
+      ? input.checked
+      : !kreisGroesseAktiv;
+  document.querySelectorAll(".circle").forEach((circle) => {
+    const umsatz = parseInt(circle.dataset.umsatz) || 5;
+    circle.setAttribute("r", portfolioBerechneRadius(umsatz));
   });
-  gitterLabelsVisible = !gitterLabelsVisible;
 }
 
 // Source-derived values; review when the underlying legal basis changes.
 // Download / Kopieren
 // Source-derived values; review when the underlying legal basis changes.
+/**
+ * Liefert das heutige Datum im Format JJJJ-MM-TT (lokale Zeit).
+ *
+ * @returns {string} Datum als ISO-ähnlicher String.
+ */
+function portfolioDatumIso() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Dateiname für alle Exporte: z. B. 2026-12-11-Portfolio.png
+window.exportDateiname = function (format) {
+  return `${portfolioDatumIso()}-Portfolio.${format}`;
+};
+
 /**
  * Implements portfolioHerunterladen.
  *
@@ -391,7 +459,7 @@ function portfolioHerunterladen() {
 
   const a = document.createElement("a");
   a.href = url;
-  a.download = "portfolioanalyse.svg";
+  a.download = window.exportDateiname("svg");
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -436,7 +504,7 @@ function portfolioHerunterladenAlsPNG() {
   })
     .then((canvas) => {
       const link = document.createElement("a");
-      link.download = "portfolioanalyse.png";
+      link.download = window.exportDateiname("png");
       link.href = canvas.toDataURL("image/png");
       link.click();
     })
