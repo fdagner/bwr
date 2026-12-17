@@ -1,3 +1,7 @@
+## 2026-12-17 | Dezember 2026
+
+- [update] **Kontoauszug zur Rechnung mit Skonto** - In [Einkauf](lb8-1-einkauf.html) und [Verkauf](lb8-4-verkauf.html) kann im Skontobuchungssatz neben der Rechnung (1a) jetzt auch der passende Kontoauszug (1b) für die Überweisung inkl. Skonto erstellt werden. Die Buchung erscheint als „Rechnung inkl. x % Skonto“.
+
 ## 2026-12-13 | Dezember 2026
 
 - [update] **Neue Aufgabentypen im Kontenplan** - Die Aufgabe [Kontenplan](lb8-1-kontenplan.html) bietet im Dropdown „Aufgabentyp“ jetzt zusätzlich die Zuordnung der Kontenklassen (0–8) sowie „Kontoart und Abschlusskonto“ (1.1 aktives/passives Bestandskonto, Aufwands- oder Ertragskonto; 1.2 Abschluss über 8010 SBK oder 8020 GUV). Aus „Anzahl Zeilen“ wird „Anzahl Konten“; Moodle-Export und KI-Prompt passen sich dem gewählten Aufgabentyp an.

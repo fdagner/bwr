@@ -1082,6 +1082,7 @@ function verkaufZeigeZufaelligenSatz() {
         menge: verkaufAktuelleMenge,
         einzelpreis: verkaufAktuellerStueckpreis,
         einheit: verkaufAktuelleEinheit,
+        ueberweisungsbetrag: verkaufAntwort_ueberweisungsbetrag,
       };
 
       const buttonDiv = document.createElement("div");
@@ -1103,6 +1104,12 @@ function verkaufZeigeZufaelligenSatz() {
             ${verkaufErstelleMailButton(i, geschaeftsfallDaten)}
             <div style="margin-top:8px;"></div>
             ${verkaufErstelleRechnungButton(i, geschaeftsfallDaten, "")}
+        `;
+      } else if (verkaufGetModus() === "verkaufSkontobuchungssatz") {
+        buttonDiv.innerHTML = `
+            ${verkaufErstelleRechnungButton(i, geschaeftsfallDaten, "a")}
+            <div style="margin-top:8px;"></div>
+            ${verkaufErstelleKontoauszugSkontoButton(i, geschaeftsfallDaten, "b")}
         `;
       } else {
         // Source-derived values; review when the underlying legal basis changes.
@@ -1725,6 +1732,53 @@ function verkaufErstelleAngebotMailButton(nummer, daten) {
                 title="Angebot-Mail des Lieferers für Aufgabe ${nummer} öffnen"
                 style="width:100%; padding:10px 12px; font-size:14px;">
             📧 ${nummer}a. Angebot per Mail (Lieferer)
+        </button>
+    `;
+}
+
+/**
+ * Builds the bank statement URL for the incoming payment including Skonto.
+ *
+ * @param {Object} daten Task data.
+ * @returns {string} Bank statement URL.
+ */
+function verkaufErzeugeKontoauszugSkontoURL(daten) {
+  const params = new URLSearchParams();
+  const liefererSelect = document.getElementById("einkaufLieferer");
+  const now = new Date();
+
+  params.set("beleg", "kontoauszug");
+  if (liefererSelect?.value) {
+    params.set("kontoinhaber", liefererSelect.value.trim());
+  }
+  params.set("vorgang1", `Rechnung inkl. ${daten.skontoSatz} % Skonto`);
+  params.set(
+    "wertstellung1",
+    verkaufParseNumericValue(daten.ueberweisungsbetrag),
+  );
+  params.set("tag", now.getDate().toString().padStart(2, "0"));
+  params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
+
+  return `belege.html?${params.toString()}`;
+}
+
+/**
+ * Creates the button for the bank statement of the incoming payment including
+ * Skonto.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
+function verkaufErstelleKontoauszugSkontoButton(nummer, daten, buchstabe = "b") {
+  const url = verkaufErzeugeKontoauszugSkontoURL(daten);
+  return `
+        <button class="geschaeftsfall-beleg-button kontoauszug-button"
+                data-url="${url.replace(/&/g, "&amp;")}" data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+                title="Kontoauszug (Zahlungseingang inkl. Skonto) für Aufgabe ${nummer}${buchstabe} erstellen"
+                style="width:100%; padding:10px 12px; font-size:14px;">
+            🏦 ${nummer}${buchstabe}. Kontoauszug erstellen
         </button>
     `;
 }

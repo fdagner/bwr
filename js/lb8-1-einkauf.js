@@ -1348,6 +1348,58 @@ function erstelleMailRuecksendungButton(nummer, daten, buchstabe = "b") {
 }
 
 /**
+ * Builds the bank statement URL for the invoice transfer including Skonto.
+ *
+ * @param {Object} daten Task data.
+ * @returns {string} Bank statement URL.
+ */
+function erzeugeKontoauszugSkontoUrlEinkauf(daten) {
+  const params = new URLSearchParams();
+  const kaeuferSelect = document.getElementById("einkaufKaeufer");
+  const now = new Date();
+
+  params.set("beleg", "kontoauszug");
+  if (kaeuferSelect?.value) {
+    params.set("kontoinhaber", kaeuferSelect.value.trim());
+  }
+  params.set("vorgang1", `Rechnung inkl. ${daten.skontoSatz} % Skonto`);
+  params.set(
+    "wertstellung1",
+    `-${parseNumericValue(daten.ueberweisungsbetrag)}`,
+  );
+  params.set("tag", now.getDate().toString().padStart(2, "0"));
+  params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
+
+  return `belege.html?${params.toString()}`;
+}
+
+/**
+ * Creates the button for the bank statement of the transfer including Skonto.
+ *
+ * @param {any} nummer
+ * @param {any} daten
+ * @param {any} buchstabe
+ * @returns {unknown}
+ */
+function erstelleKontoauszugSkontoButtonEinkauf(
+  nummer,
+  daten,
+  buchstabe = "b",
+) {
+  const url = erzeugeKontoauszugSkontoUrlEinkauf(daten);
+  return `
+        <button
+            class="geschaeftsfall-beleg-button kontoauszug-button"
+            data-url="${url.replace(/&/g, "&amp;")}" data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+            title="Kontoauszug (Überweisung inkl. Skonto) für Aufgabe ${nummer}${buchstabe} als SVG öffnen"
+            style="width: 100%; padding: 10px 12px; font-size: 14px;"
+        >
+            🏦 ${nummer}${buchstabe}. Kontoauszug erstellen
+        </button>
+    `;
+}
+
+/**
  * Implements erstelleRechnungButton.
  *
  * @param {any} nummer
@@ -1612,6 +1664,7 @@ function zeigeZufaelligenSatz() {
       werkstoffKuerzel: letzteWerkstoffKuerzelEinkauf,
       konto_2: konto_2,
       bruttoBetrag: betrag_2,
+      ueberweisungsbetrag: antwort_ueberweisungsbetrag,
       mailRuecksendung: mailTextRuecksendungLV,
     };
 
@@ -1635,6 +1688,12 @@ function zeigeZufaelligenSatz() {
         ${erstelleAngebotButton(currentI, geschaeftsfallDaten, "a")}
         <div style="margin-top:8px;"></div>
         ${erstelleRechnungButton(currentI, geschaeftsfallDaten, "b")}
+    `;
+    } else if (getModus() === "skontobuchungssatz") {
+      buttonDiv.innerHTML = `
+        ${erstelleRechnungButton(currentI, geschaeftsfallDaten, "a")}
+        <div style="margin-top:8px;"></div>
+        ${erstelleKontoauszugSkontoButtonEinkauf(currentI, geschaeftsfallDaten, "b")}
     `;
     } else {
       // Source-derived values; review when the underlying legal basis changes.
