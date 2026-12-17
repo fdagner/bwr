@@ -1002,6 +1002,33 @@ async function kopiereBelegGrafik(id) {
 
 // Source-derived values; review when the underlying legal basis changes.
 /**
+ * Gibt SVG-Markup mit festen Maßen aus der viewBox zurück, damit ältere
+ * Einträge mit responsivem Inline-Style (width:100%) in der Vorschau nicht
+ * auf minimale Breite zusammenfallen.
+ *
+ * @param {any} markup
+ * @returns {string}
+ */
+function svgFuerVorschau(markup) {
+  const text = String(markup || "");
+  if (!/<svg[\s>]/i.test(text)) return text;
+  const halter = document.createElement("div");
+  halter.innerHTML = text;
+  const svg = halter.querySelector("svg");
+  if (!svg) return text;
+  svg.removeAttribute("style");
+  const vb = (svg.getAttribute("viewBox") || "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+    svg.setAttribute("width", vb[2]);
+    svg.setAttribute("height", vb[3]);
+  }
+  return halter.innerHTML;
+}
+
+/**
  * Implements oeffneVorschau.
  *
  * @param {any} id
@@ -1015,8 +1042,12 @@ function oeffneVorschau(id) {
   const svgVorschau =
     it.svgContent && String(it.svgContent).includes("<svg")
       ? it.svgContent
-      : null;
-  const inhalt = svgVorschau || it.thumbnail || it.content || "";
+      : it.content && String(it.content).includes("<svg")
+        ? it.content
+        : null;
+  const inhalt = svgVorschau
+    ? svgFuerVorschau(svgVorschau)
+    : it.thumbnail || it.content || "";
   if (!inhalt) return;
   const overlay = document.createElement("div");
   overlay.style.cssText =
