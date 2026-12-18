@@ -112,16 +112,15 @@ async function rendereAnleitungTeaser(containerId, datum) {
   if (bereich) bereich.style.display = "";
   const anleitung = anleitungen[tippDesTagesIndex(anleitungen.length, datum)];
   box.innerHTML = `
-    <a href="${anleitungEsc(anleitungUrl(anleitung))}"
-       style="display:block; text-decoration:none; color:inherit;">
-      <div style="background:#f8f9fa; border:1px solid #dee2e6; border-left:4px solid #3498db; border-radius:10px; padding:20px 24px;">
-        <div style="font-weight:700; color:#1f2d3d; margin-bottom:6px;">
+    <a class="tip-card-link" href="${anleitungEsc(anleitungUrl(anleitung))}">
+      <div class="tip-card">
+        <div class="tip-card-title">
           ${anleitungEsc(anleitung.icon)} ${anleitungEsc(anleitung.titel)}
         </div>
-        <p style="margin:0; color:#444; line-height:1.55;">
+        <p class="tip-card-desc">
           ${anleitungEsc(anleitung.teaser)}
         </p>
-        <p style="margin:10px 0 0; font-weight:600; color:#0077cc;">
+        <p class="tip-card-more">
           Anleitung öffnen →
         </p>
       </div>

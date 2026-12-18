@@ -82,10 +82,8 @@
   function renderArticle(n, mitAlleLink) {
     const alleLink = mitAlleLink
       ? `
-      <p style="margin: 10px 0 0; font-weight: 600;">
-        <a href="news.html" style="color: #0077cc; text-decoration: none;"
-          >Alle Neuigkeiten ansehen →</a
-        >
+      <p class="news-more">
+        <a href="news.html">Alle Neuigkeiten ansehen →</a>
       </p>`
       : "";
     return `<article class="news-entry">
