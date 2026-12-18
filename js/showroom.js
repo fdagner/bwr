@@ -1,0 +1,367 @@
+/**
+ * @file Showroom auf der Startseite.
+ *
+ * Zeigt fertige Beispiel-Vorschauen aus den Belege-, Aufgaben- und
+ * Grafik-Generatoren als Karten-Grid mit Kategorie-Filter und Lightbox.
+ */
+(function () {
+  "use strict";
+
+  const CATEGORIES = [
+    { id: "belege", label: "Belege" },
+    { id: "aufgaben", label: "Aufgaben" },
+    { id: "grafiken", label: "Grafiken" },
+  ];
+
+  // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
+  // abwechselnd erscheinen.
+  const ITEMS = [
+    {
+      id: "rechnung",
+      category: "belege",
+      title: "Rechnung",
+      description:
+        "Rechnung mit Positionen, Rabatt, Umsatzsteuer und Zahlungsbedingungen – direkt im Belege-Generator anpassbar.",
+      image: "showroom/rechnung.svg",
+      link: "belege.html?beleg=rechnung",
+    },
+    {
+      id: "bilanz",
+      category: "aufgaben",
+      title: "Bilanz",
+      description:
+        "Eröffnungsbilanz von Alpenrad mit Aufgabenstellung, Punktevergabe und ausführlicher Lösung.",
+      image: "showroom/bilanz.png",
+      link: "lb7-3-bilanz7.html",
+    },
+    {
+      id: "logo",
+      category: "grafiken",
+      title: "Eigenes Logo",
+      description:
+        "Logo für ein Modellunternehmen – Form, Kürzel (max. 7 Zeichen) und Akzentfarbe sind frei wählbar.",
+      image: "showroom/logo.svg",
+      link: "index.html#modellunternehmen",
+    },
+    {
+      id: "angebot",
+      category: "belege",
+      title: "Angebot",
+      description:
+        "Angebot mit Anrede, Positionen und Lieferzeit – als Vorlage im Rechnungs-Generator verfügbar.",
+      image: "showroom/angebot.svg",
+      link: "belege.html?beleg=rechnung&vorlage=angebot2.svg",
+    },
+    {
+      id: "organigramm",
+      category: "aufgaben",
+      title: "Organigramm",
+      description:
+        "Aufbauorganisation eines Modellunternehmens mit Leitungsstellen und Stabsstelle.",
+      image: "showroom/organigramm.svg",
+      link: "lb9-1-organigramm.html",
+    },
+    {
+      id: "produktlebenszyklus",
+      category: "grafiken",
+      title: "Produktlebenszyklus",
+      description:
+        "Umsatzverlauf über die Phasen Einführung, Wachstum, Reife, Sättigung und Degeneration.",
+      image: "showroom/produktlebenszyklus.svg",
+      link: "lb8-3-produktlebenszyklus.html",
+    },
+    {
+      id: "kontoauszug",
+      category: "belege",
+      title: "Kontoauszug",
+      description:
+        "Kontoauszug mit Buchungen, Wertstellung, Kontostand und Bankverbindung.",
+      image: "showroom/kontoauszug.svg",
+      link: "belege.html?beleg=kontoauszug",
+    },
+    {
+      id: "portfolioanalyse",
+      category: "aufgaben",
+      title: "Portfolio-Analyse",
+      description:
+        "Portfolio mit Marktwachstum und relativem Marktanteil – inklusive Zuordnung der Produkte.",
+      image: "showroom/portfolio.svg",
+      link: "lb8-3-portfolioanalyse.html",
+    },
+    {
+      id: "abschreibung",
+      category: "grafiken",
+      title: "Abschreibungsdiagramm",
+      description:
+        "Lineare Abschreibung als Balkendiagramm mit Restbuchwert und Abschreibungsbetrag je Jahr.",
+      image: "showroom/abschreibung.png",
+      link: "lb9-2-abschreibungen.html",
+    },
+    {
+      id: "kassenbon",
+      category: "belege",
+      title: "Kassenbon",
+      description:
+        "Kassenbon mit Artikeln, Mehrwertsteuer, Gesamtbetrag und Zahlungsart.",
+      image: "showroom/kassenbon.svg",
+      link: "belege.html?beleg=kassenbon",
+    },
+    {
+      id: "prozentdiagramm",
+      category: "aufgaben",
+      title: "Prozentdiagramm",
+      description:
+        "Säulendiagramm zu monatlichen Ausgaben mit Rechenaufgaben und Lösungsweg.",
+      image: "showroom/prozentdiagramm.png",
+      link: "lb7-1-prozentdiagramm.html",
+    },
+    {
+      id: "aktienkurs",
+      category: "grafiken",
+      title: "Aktienkursdiagramm",
+      description:
+        "Aktienkursverlauf mit Kurspunkten als Grundlage für Kauf- und Spesenrechnungen.",
+      image: "showroom/aktienkurs.png",
+      link: "lb9-4-aktienkurs.html",
+    },
+    {
+      id: "quittung",
+      category: "belege",
+      title: "Quittung",
+      description:
+        "Quittung über den Erhalt einer Zahlung mit Betrag in Ziffern und in Worten.",
+      image: "showroom/quittung.svg",
+      link: "belege.html?beleg=quittung",
+    },
+    {
+      id: "gewinnschwelle",
+      category: "aufgaben",
+      title: "Gewinnschwelle",
+      description:
+        "Gewinnschwelle mit Erlös-, Gesamtkosten-, Fixkosten- und Gewinngerade zum Üben.",
+      image: "showroom/gewinnschwelle.png",
+      link: "lb10-4-gewinnschwelle.html",
+    },
+    {
+      id: "mahnung",
+      category: "belege",
+      title: "Mahnung",
+      description:
+        "Mahnung mit Rechnungsnummer, Verzugszinsen und Zahlungsfrist.",
+      image: "showroom/mahnung.svg",
+      link: "belege.html?beleg=mahnung",
+    },
+  ];
+
+  let activeFilter = "alle";
+  let lastFocused = null;
+  let dom = {};
+
+  function getCategoryLabel(categoryId) {
+    const category = CATEGORIES.find((c) => c.id === categoryId);
+    return category ? category.label : categoryId;
+  }
+
+  function createElement(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderFilters() {
+    dom.filters.innerHTML = "";
+    const filters = [{ id: "alle", label: "Alle" }].concat(CATEGORIES);
+    filters.forEach((category) => {
+      const button = createElement(
+        "button",
+        "showroom-filter-btn",
+        category.label,
+      );
+      button.type = "button";
+      button.dataset.filter = category.id;
+      const active = activeFilter === category.id;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+      button.addEventListener("click", () => {
+        if (activeFilter === category.id) return;
+        activeFilter = category.id;
+        renderFilters();
+        renderGrid();
+      });
+      dom.filters.appendChild(button);
+    });
+  }
+
+  function createCard(item) {
+    const card = createElement("article", "showroom-card");
+    const label = getCategoryLabel(item.category);
+
+    const preview = createElement("button", "showroom-card-preview");
+    preview.type = "button";
+    preview.setAttribute("aria-label", "Vorschau vergrößern: " + item.title);
+    preview.addEventListener("click", () => openLightbox(item));
+
+    const image = document.createElement("img");
+    image.src = item.image;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    preview.appendChild(image);
+
+    const body = createElement("div", "showroom-card-body");
+    const badge = createElement(
+      "span",
+      "showroom-badge showroom-badge-" + item.category,
+      label,
+    );
+
+    const title = createElement("button", "showroom-card-title", item.title);
+    title.type = "button";
+    title.addEventListener("click", () => openLightbox(item));
+
+    const description = createElement(
+      "p",
+      "showroom-card-desc",
+      item.description,
+    );
+
+    const link = createElement(
+      "a",
+      "showroom-card-link",
+      "Im Generator öffnen →",
+    );
+    link.href = item.link;
+
+    body.appendChild(badge);
+    body.appendChild(title);
+    body.appendChild(description);
+    body.appendChild(link);
+
+    card.appendChild(preview);
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderGrid() {
+    const visibleItems = ITEMS.filter(
+      (item) => activeFilter === "alle" || item.category === activeFilter,
+    );
+    dom.grid.innerHTML = "";
+    visibleItems.forEach((item) => {
+      dom.grid.appendChild(createCard(item));
+    });
+  }
+
+  function openLightbox(item) {
+    lastFocused = document.activeElement;
+    dom.lightboxImage.src = item.image;
+    dom.lightboxImage.alt = item.title + " – " + getCategoryLabel(item.category);
+    dom.lightboxBadge.className =
+      "showroom-badge showroom-badge-" + item.category;
+    dom.lightboxBadge.textContent = getCategoryLabel(item.category);
+    dom.lightboxTitle.textContent = item.title;
+    dom.lightboxDesc.textContent = item.description;
+    dom.lightboxLink.href = item.link;
+    dom.lightbox.hidden = false;
+    document.body.classList.add("showroom-lightbox-open");
+    dom.lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (dom.lightbox.hidden) return;
+    dom.lightbox.hidden = true;
+    document.body.classList.remove("showroom-lightbox-open");
+    if (lastFocused && typeof lastFocused.focus === "function") {
+      lastFocused.focus();
+    }
+    lastFocused = null;
+  }
+
+  function buildLightbox() {
+    const lightbox = createElement("div", "showroom-lightbox");
+    lightbox.id = "showroomLightbox";
+    lightbox.setAttribute("role", "dialog");
+    lightbox.setAttribute("aria-modal", "true");
+    lightbox.setAttribute("aria-labelledby", "showroomLightboxTitle");
+    lightbox.hidden = true;
+
+    const box = createElement("div", "showroom-lightbox-box");
+
+    const closeButton = createElement(
+      "button",
+      "showroom-lightbox-close",
+      "✕",
+    );
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Schließen");
+    closeButton.addEventListener("click", closeLightbox);
+
+    const media = createElement("div", "showroom-lightbox-media");
+    const image = document.createElement("img");
+    image.alt = "";
+    media.appendChild(image);
+
+    const info = createElement("div", "showroom-lightbox-info");
+    const head = createElement("div", "showroom-lightbox-head");
+    const badge = createElement("span", "showroom-badge");
+    const title = createElement("h3", "showroom-lightbox-title");
+    title.id = "showroomLightboxTitle";
+    head.appendChild(badge);
+    head.appendChild(title);
+
+    const description = createElement("p", "showroom-lightbox-desc");
+    const link = createElement(
+      "a",
+      "showroom-lightbox-link",
+      "Im Generator öffnen →",
+    );
+
+    info.appendChild(head);
+    info.appendChild(description);
+    info.appendChild(link);
+
+    box.appendChild(closeButton);
+    box.appendChild(media);
+    box.appendChild(info);
+    lightbox.appendChild(box);
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+
+    document.body.appendChild(lightbox);
+
+    return {
+      lightbox,
+      lightboxClose: closeButton,
+      lightboxImage: image,
+      lightboxBadge: badge,
+      lightboxTitle: title,
+      lightboxDesc: description,
+      lightboxLink: link,
+    };
+  }
+
+  function init() {
+    const section = document.getElementById("showroom");
+    const filters = document.getElementById("showroomFilters");
+    const grid = document.getElementById("showroomGrid");
+    if (!section || !filters || !grid) return;
+
+    dom = { filters, grid, ...buildLightbox() };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !dom.lightbox.hidden) closeLightbox();
+    });
+
+    renderFilters();
+    renderGrid();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

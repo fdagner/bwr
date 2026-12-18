@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="portfolioSVG" style="width: 100%; background-color: #fff" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-20 -20 780 440" data-on-load="[{&quot;fn&quot;:&quot;SVGonLoadKontoauszug&quot;,&quot;args&quot;:[]}]" width="780" height="440">
+          <!-- Achsen -->
+          <line x1="50" y1="380" x2="600" y2="380" stroke="#333" stroke-width="2"/>
+          <line x1="50" y1="0" x2="50" y2="380" stroke="#333" stroke-width="2"/>
+          <!-- Unterteilung -->
+          <g class="gitter" style="display: inline;">
+            <line x1="50" y1="95" x2="600" y2="95" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="50" y1="0" x2="600" y2="0" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="50" y1="190" x2="600" y2="190" stroke="#333" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="50" y1="285" x2="600" y2="285" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="325" y1="380" x2="325" y2="0" stroke="#333" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="187.5" y1="380" x2="187.5" y2="0" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="462.5" y1="380" x2="462.5" y2="0" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+            <line x1="600" y1="380" x2="600" y2="0" stroke="#ccc" stroke-dasharray="2,2" stroke-width="1"/>
+          </g>
+          <!-- X-Achse Unterteilung und Beschriftung -->
+          <text x="60" y="395" font-size="12" fill="#333" text-anchor="middle">
+            0 %
+          </text>
+          <text x="187.5" y="395" font-size="12" fill="#333" text-anchor="middle">
+            50 %
+          </text>
+          <text x="325" y="395" font-size="12" fill="#333" text-anchor="middle">
+            100 %
+          </text>
+          <text x="462.5" y="395" font-size="12" fill="#333" text-anchor="middle">
+            150 %
+          </text>
+          <text x="600" y="395" font-size="12" fill="#333" text-anchor="middle">
+            200 %
+          </text>
+          <!-- Y-Achse Unterteilung und Beschriftung -->
+          <text x="30" y="5" font-size="12" fill="#333" text-anchor="middle">
+            40 %
+          </text>
+          <text x="30" y="195" font-size="12" fill="#333" text-anchor="middle">
+            20 %
+          </text>
+          <text x="30" y="380" font-size="12" fill="#333" text-anchor="middle">
+            0 %
+          </text>
+          <!-- Datenpunkte -->
+          <!-- Portfolio D -->
+          
+          
+          <!-- Portfolio B -->
+          
+          
+          <!-- Portfolio C -->
+          
+          
+          <!-- Portfolio A -->
+          
+          
+
+          <!-- Beschriftungen -->
+          <text x="-30" y="30" font-size="14" fill="#333" transform="rotate(-90, 20, 40)">
+            Marktwachstum
+          </text>
+          <text x="550" y="410" font-size="14" fill="#333">
+            Relativer Marktanteil
+          </text>
+        <circle cx="118.75" cy="95" r="19.333333333333336" fill="#F60E1B" data-umsatz="5" class="item circle" style="display: inline;"><title>Umsatz: 5 / 10</title></circle><text x="118.75" y="95" font-size="16" fill="#333" transform="translate(15,5)" class="item text" style="display: inline;">❓Question Mark</text><circle cx="462.5" cy="47.5" r="29.333333333333332" fill="#1C5086" data-umsatz="8" class="item circle" style="display: inline;"><title>Umsatz: 8 / 10</title></circle><text x="462.5" y="47.5" font-size="16" fill="#333" transform="translate(15,5)" class="item text" style="display: inline;">⭐Stars</text><circle cx="462.5" cy="237.5" r="26" fill="#F04CEB" data-umsatz="7" class="item circle" style="display: inline;"><title>Umsatz: 7 / 10</title></circle><text x="462.5" y="237.5" font-size="16" fill="#333" transform="translate(15,5)" class="item text" style="display: inline;">🐮Cash Cows</text><circle cx="118.75" cy="332.5" r="12.666666666666668" fill="#418F2D" data-umsatz="3" class="item circle" style="display: inline;"><title>Umsatz: 3 / 10</title></circle><text x="118.75" y="332.5" font-size="16" fill="#333" transform="translate(15,5)" class="item text" style="display: inline;">🐶Poor Dogs</text></svg>
