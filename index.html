@@ -111,7 +111,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=23" />
+    <link rel="stylesheet" href="css/style.css?v=25" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=15"></script>
@@ -554,6 +554,19 @@
                       <small style="color: #666">Keine Datei ausgewählt</small>
                     </div>
                   </div>
+
+                  <div class="logo-generator-trigger">
+                    <button
+                      type="button"
+                      id="openLogoGeneratorBtn"
+                      data-on-click='[{"fn":"openLogoGeneratorModal","args":[]}]'
+                    >
+                      🎨 Logo erstellen
+                    </button>
+                    <small
+                      >Nutzt die Akzentfarbe aus „Finanz- &amp; Steuerdaten“.</small
+                    >
+                  </div>
                 </fieldset>
 
                 <fieldset class="vorlage-blue" style="max-width: none">
@@ -781,6 +794,7 @@
                       required
                       value="#7db9f5"
                       style="height: 38px; padding: 2px"
+                      data-on-input='[{"fn":"handleAccentColorChangeForLogo","args":[]}]'
                     />
                   </div>
                 </fieldset>
@@ -924,9 +938,124 @@
         <br />
       </section>
     </main>
+
+    <!-- Modal: Logo erstellen -->
+    <div
+      class="logo-modal-overlay"
+      id="logoGeneratorModal"
+      aria-hidden="true"
+      data-on-click='[{"fn":"handleLogoGeneratorOverlayClick","args":["__EVENT__"]}]'
+    >
+      <div
+        class="logo-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logoGeneratorTitle"
+      >
+        <div class="logo-modal-head">
+          <h3 id="logoGeneratorTitle">🎨 Logo erstellen</h3>
+          <button
+            type="button"
+            class="logo-modal-close"
+            aria-label="Schließen"
+            data-on-click='[{"fn":"closeLogoGeneratorModal","args":[]}]'
+          >
+            ✕
+          </button>
+        </div>
+        <p class="logo-modal-hint">
+          Farbe:
+          <span class="logo-color-swatch" id="logoGenColorSwatch"></span>
+          aktuelle Akzentfarbe aus „Finanz- &amp; Steuerdaten“
+        </p>
+
+        <div class="logo-modal-grid">
+          <div class="logo-modal-controls">
+            <div class="form-field">
+              <label>Form:</label>
+              <div
+                class="logo-generator-shapes"
+                role="radiogroup"
+                aria-label="Logo-Form"
+              >
+                <label class="logo-shape-option">
+                  <input
+                    type="radio"
+                    name="logoGenShape"
+                    value="hexagon"
+                    checked
+                    data-on-change='[{"fn":"updateLogoGeneratorPreview","args":[]}]'
+                  />
+                  <span>Sechseck</span>
+                </label>
+                <label class="logo-shape-option">
+                  <input
+                    type="radio"
+                    name="logoGenShape"
+                    value="star"
+                    data-on-change='[{"fn":"updateLogoGeneratorPreview","args":[]}]'
+                  />
+                  <span>Stern</span>
+                </label>
+                <label class="logo-shape-option">
+                  <input
+                    type="radio"
+                    name="logoGenShape"
+                    value="square"
+                    data-on-change='[{"fn":"updateLogoGeneratorPreview","args":[]}]'
+                  />
+                  <span>Quadrat</span>
+                </label>
+                <label class="logo-shape-option">
+                  <input
+                    type="radio"
+                    name="logoGenShape"
+                    value="circle"
+                    data-on-change='[{"fn":"updateLogoGeneratorPreview","args":[]}]'
+                  />
+                  <span>Kreis</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="logoGenText">Kürzel (max. 7 Zeichen):</label>
+              <input
+                type="text"
+                id="logoGenText"
+                maxlength="7"
+                placeholder="z.B. ABC"
+                autocomplete="off"
+                data-on-input='[{"fn":"handleLogoGeneratorTextInput","args":[]}]'
+              />
+            </div>
+
+            <div class="logo-modal-actions">
+              <button
+                type="button"
+                data-on-click='[{"fn":"adoptGeneratedLogo","args":[]}]'
+              >
+                ✓ Logo übernehmen
+              </button>
+              <button
+                type="button"
+                data-on-click='[{"fn":"downloadGeneratedLogo","args":[]}]'
+              >
+                ⬇ SVG herunterladen
+              </button>
+            </div>
+          </div>
+
+          <div id="logoGenPreview" class="logo-generator-preview" aria-live="polite">
+            <small style="color: #666">Kürzel eingeben für Vorschau</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="js/news.js?v=2"></script>
     <script src="js/anleitungen.js?v=5"></script>
-    <script src="js/index.js?v=21"></script>
+    <script src="js/index.js?v=26"></script>
     <div w3-include-html="footer.html"></div>
 
     <script src="js/index-inline.js"></script>

@@ -961,6 +961,7 @@ function handleFileUpload() {
 }
 
 let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
+let currentLogoGenerator = null; // { form, text } – aktives generiertes Logo (siehe Logo-Generator)
 
 // Logo-Upload-Handler
 /**
@@ -975,6 +976,7 @@ function handleLogoUpload(event) {
 
   if (!file) {
     uploadedLogoBase64 = null;
+    clearActiveLogoGenerator();
     preview.innerHTML =
       '<small style="color: #666;">Keine Datei ausgewählt</small>';
     return;
@@ -986,6 +988,7 @@ function handleLogoUpload(event) {
     zeigeModal("Bitte nur SVG-Dateien hochladen.");
     event.target.value = "";
     uploadedLogoBase64 = null;
+    clearActiveLogoGenerator();
     preview.innerHTML =
       '<small style="color: #666;">Keine Datei ausgewählt</small>';
     return;
@@ -996,6 +999,7 @@ function handleLogoUpload(event) {
     zeigeModal("Die Datei ist zu groß. Maximal 500KB erlaubt.");
     event.target.value = "";
     uploadedLogoBase64 = null;
+    clearActiveLogoGenerator();
     preview.innerHTML =
       '<small style="color: #666;">Keine Datei ausgewählt</small>';
     return;
@@ -1005,6 +1009,7 @@ function handleLogoUpload(event) {
   const reader = new FileReader();
   reader.onload = function (e) {
     uploadedLogoBase64 = e.target.result;
+    clearActiveLogoGenerator();
     preview.innerHTML = "";
     const logoImg = document.createElement("img");
     logoImg.src = uploadedLogoBase64;
@@ -1020,10 +1025,488 @@ function handleLogoUpload(event) {
   reader.onerror = function () {
     zeigeModal("Fehler beim Lesen der Datei.");
     uploadedLogoBase64 = null;
+    clearActiveLogoGenerator();
     preview.innerHTML =
       '<small style="color: #666;">Keine Datei ausgewählt</small>';
   };
   reader.readAsDataURL(file);
+}
+
+// ============================================================================
+// LOGO-GENERATOR (eigenes Modellunternehmen)
+// ============================================================================
+// Erzeugt aus Form (Sechseck, Stern, Quadrat, Kreis), Kürzel (max. 7 Zeichen)
+// und der Akzentfarbe ein SVG-Logo. Das Ergebnis wird wie ein hochgeladenes
+// Logo als Base64-Data-URL in `uploadedLogoBase64` gehalten. Die Bausteine
+// werden intern als `_logoGenerator` am Unternehmen gespeichert, damit sich
+// das Logo beim Ändern der Akzentfarbe neu erzeugen lässt.
+
+const LOGO_GENERATOR_FORMS = ["hexagon", "star", "square", "circle"];
+
+// Layout je Form: halbe Bandbreite der Linien, Textposition und Basisschrift.
+const LOGO_GENERATOR_LAYOUTS = {
+  hexagon: { bandHalfWidth: 56, textY: 100, fontSize: 34 },
+  star: { bandHalfWidth: 34, textY: 104, fontSize: 22 },
+  square: { bandHalfWidth: 54, textY: 100, fontSize: 34 },
+  circle: { bandHalfWidth: 50, textY: 100, fontSize: 32 },
+};
+
+/**
+ * Normalisiert eine Hex-Farbe auf `#rrggbb`.
+ *
+ * @param {string} color Raw color value.
+ * @returns {string} Normalized hex color.
+ */
+function normalizeLogoHexColor(color) {
+  const match = String(color || "")
+    .trim()
+    .match(/^#?([0-9a-f]{6})$/i);
+  return match ? "#" + match[1].toLowerCase() : "#7db9f5";
+}
+
+/**
+ * Hellt eine Hex-Farbe auf (> 0) oder dunkelt sie ab (< 0).
+ *
+ * @param {string} color Hex color.
+ * @param {number} ratio -1..1.
+ * @returns {string} Shifted hex color.
+ */
+function shadeLogoColor(color, ratio) {
+  const hex = normalizeLogoHexColor(color).slice(1);
+  const parts = [0, 2, 4].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16);
+    const value =
+      ratio >= 0
+        ? channel + (255 - channel) * ratio
+        : channel * (1 + ratio);
+    return Math.max(0, Math.min(255, Math.round(value)))
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return "#" + parts.join("");
+}
+
+/**
+ * Relative Helligkeit einer Hex-Farbe (0 = dunkel, 1 = hell).
+ *
+ * @param {string} color Hex color.
+ * @returns {number} Luminance 0..1.
+ */
+function logoColorLuminance(color) {
+  const hex = normalizeLogoHexColor(color).slice(1);
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+/**
+ * Bereinigt das Kürzel für das Logo (Großbuchstaben, max. 7 Zeichen).
+ *
+ * @param {string} value Raw input.
+ * @returns {string} Sanitized text.
+ */
+function sanitizeLogoGeneratorText(value) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/[^A-ZÄÖÜẞ0-9]/g, "")
+    .slice(0, 7);
+}
+
+/**
+ * Escapes XML special characters for SVG text content.
+ *
+ * @param {string} value Raw text.
+ * @returns {string} Escaped text.
+ */
+function escapeLogoXml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/**
+ * Builds the points of a five-pointed star.
+ *
+ * @param {number} cx Center x.
+ * @param {number} cy Center y.
+ * @param {number} outerR Outer radius.
+ * @param {number} innerR Inner radius.
+ * @returns {string} SVG points attribute value.
+ */
+function buildLogoStarPoints(cx, cy, outerR, innerR) {
+  const points = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = ((-90 + i * 36) * Math.PI) / 180;
+    points.push(
+      (cx + r * Math.cos(angle)).toFixed(1) +
+        "," +
+        (cy + r * Math.sin(angle)).toFixed(1),
+    );
+  }
+  return points.join(" ");
+}
+
+/**
+ * Builds the standalone SVG markup of a generated logo.
+ *
+ * For each shape the logo shows two broad lines with the text in between,
+ * surrounded by the selected shape outline in the accent color gradient.
+ *
+ * @param {string} form One of LOGO_GENERATOR_FORMS.
+ * @param {string} text Raw or sanitized text (max. 7 chars).
+ * @param {string} accentColor Accent color from the form.
+ * @returns {string} SVG markup.
+ */
+function buildLogoGeneratorSvg(form, text, accentColor) {
+  const key = LOGO_GENERATOR_FORMS.includes(form) ? form : "hexagon";
+  const layout = LOGO_GENERATOR_LAYOUTS[key];
+  const accent = normalizeLogoHexColor(accentColor);
+  const light = shadeLogoColor(accent, 0.38);
+  const dark = shadeLogoColor(accent, -0.28);
+  const textColor =
+    logoColorLuminance(accent) > 0.45
+      ? shadeLogoColor(accent, -0.55)
+      : shadeLogoColor(accent, -0.05);
+  const safeText = sanitizeLogoGeneratorText(text);
+  const shapeStroke = key === "star" ? 8 : 10;
+  const lineStroke = key === "star" ? 6 : 8;
+  const halfWidth = layout.bandHalfWidth;
+  const fontSize = Math.min(
+    layout.fontSize,
+    (halfWidth * 2 - 8) / (Math.max(safeText.length, 1) * 0.64),
+  );
+  const lineOffset = Math.max(fontSize * 0.9, 15);
+  const textY = layout.textY;
+  const baselineY = textY + fontSize * 0.36;
+
+  let shapeMarkup = "";
+  if (key === "circle") {
+    shapeMarkup = `<circle cx="100" cy="100" r="82" fill="none" stroke="url(#logoGenGrad)" stroke-width="${shapeStroke}"/>`;
+  } else if (key === "square") {
+    shapeMarkup = `<rect x="27" y="27" width="146" height="146" rx="12" fill="none" stroke="url(#logoGenGrad)" stroke-width="${shapeStroke}"/>`;
+  } else if (key === "star") {
+    const starPoints = buildLogoStarPoints(100, 104, 86, 46);
+    shapeMarkup = `<polygon points="${starPoints}" fill="none" stroke="url(#logoGenGrad)" stroke-width="${shapeStroke}" stroke-linejoin="round"/>`;
+  } else {
+    shapeMarkup = `<polygon points="100,16 172.7,58 172.7,142 100,184 27.3,142 27.3,58" fill="none" stroke="url(#logoGenGrad)" stroke-width="${shapeStroke}" stroke-linejoin="round"/>`;
+  }
+
+  const x1 = 100 - halfWidth;
+  const x2 = 100 + halfWidth;
+  const linesMarkup =
+    `<line x1="${x1}" y1="${textY - lineOffset}" x2="${x2}" y2="${textY - lineOffset}" stroke="url(#logoGenGrad)" stroke-width="${lineStroke}" stroke-linecap="round"/>` +
+    `<line x1="${x1}" y1="${textY + lineOffset}" x2="${x2}" y2="${textY + lineOffset}" stroke="url(#logoGenGrad)" stroke-width="${lineStroke}" stroke-linecap="round"/>`;
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Logo">` +
+    `<defs><linearGradient id="logoGenGrad" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="180" y2="180">` +
+    `<stop offset="0%" stop-color="${light}"/><stop offset="100%" stop-color="${dark}"/>` +
+    `</linearGradient></defs>` +
+    shapeMarkup +
+    linesMarkup +
+    `<text x="100" y="${baselineY.toFixed(1)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${fontSize.toFixed(1)}" fill="${textColor}">${escapeLogoXml(safeText)}</text>` +
+    `</svg>`
+  );
+}
+
+/**
+ * Encodes SVG markup as UTF-8 safe Base64 data URL.
+ *
+ * @param {string} svg SVG markup.
+ * @returns {string} Data URL.
+ */
+function svgMarkupToDataUrl(svg) {
+  const bytes = new TextEncoder().encode(svg);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return "data:image/svg+xml;base64," + btoa(binary);
+}
+
+/**
+ * Renders an image into the logo preview box below the upload field.
+ *
+ * @param {string} dataUrl Logo data URL.
+ * @param {string} label Status text.
+ * @returns {void}
+ */
+function setLogoPreviewImage(dataUrl, label) {
+  const preview = document.getElementById("logoPreview");
+  if (!preview) return;
+  preview.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = dataUrl;
+  img.alt = "Logo-Vorschau";
+  img.style.cssText =
+    "max-width: 150px; max-height: 80px; border: 1px solid #ccc; padding: 5px;";
+  preview.appendChild(img);
+  preview.appendChild(document.createElement("br"));
+  const msg = document.createElement("small");
+  msg.style.cssText = "color: #28a745;";
+  msg.textContent = label;
+  preview.appendChild(msg);
+}
+
+/**
+ * Reads the selected shape and sanitized text from the generator controls.
+ *
+ * @returns {{form: string, text: string}} Generator inputs.
+ */
+function getLogoGeneratorInputs() {
+  const checked = document.querySelector(
+    'input[name="logoGenShape"]:checked',
+  );
+  const form =
+    checked && LOGO_GENERATOR_FORMS.includes(checked.value)
+      ? checked.value
+      : "hexagon";
+  const textEl = document.getElementById("logoGenText");
+  const text = sanitizeLogoGeneratorText(textEl ? textEl.value : "");
+  return { form, text };
+}
+
+/**
+ * Refreshes the live preview of the logo generator.
+ *
+ * @returns {void}
+ */
+function updateLogoGeneratorPreview() {
+  const accent = document.getElementById("newCompanyAkzent")?.value;
+  const swatch = document.getElementById("logoGenColorSwatch");
+  if (swatch) swatch.style.background = normalizeLogoHexColor(accent);
+  const preview = document.getElementById("logoGenPreview");
+  if (!preview) return;
+  const { form, text } = getLogoGeneratorInputs();
+  preview.innerHTML = "";
+  if (!text) {
+    const hint = document.createElement("small");
+    hint.style.cssText = "color: #666;";
+    hint.textContent = "Kürzel eingeben für Vorschau";
+    preview.appendChild(hint);
+    return;
+  }
+  const img = document.createElement("img");
+  img.src = svgMarkupToDataUrl(buildLogoGeneratorSvg(form, text, accent));
+  img.alt = "Logo-Vorschau " + text;
+  preview.appendChild(img);
+}
+
+/**
+ * Updates the trigger button label to reflect the active logo source.
+ *
+ * @returns {void}
+ */
+function updateLogoGeneratorTriggerLabel() {
+  const btn = document.getElementById("openLogoGeneratorBtn");
+  if (!btn) return;
+  btn.textContent = currentLogoGenerator
+    ? "🎨 Generiertes Logo bearbeiten"
+    : "🎨 Logo erstellen";
+}
+
+/**
+ * Clears the active generated logo (e.g. when a file is uploaded).
+ *
+ * @returns {void}
+ */
+function clearActiveLogoGenerator() {
+  currentLogoGenerator = null;
+  updateLogoGeneratorTriggerLabel();
+}
+
+/**
+ * Opens the logo generator modal.
+ *
+ * @returns {void}
+ */
+function openLogoGeneratorModal() {
+  const modal = document.getElementById("logoGeneratorModal");
+  if (!modal) return;
+  updateLogoGeneratorPreview();
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  const textEl = document.getElementById("logoGenText");
+  if (textEl) {
+    setTimeout(() => {
+      if (modal.classList.contains("open")) textEl.focus();
+    }, 30);
+  }
+}
+
+/**
+ * Closes the logo generator modal.
+ *
+ * @returns {void}
+ */
+function closeLogoGeneratorModal() {
+  const modal = document.getElementById("logoGeneratorModal");
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+/**
+ * Closes the modal when the user clicks on the dark overlay.
+ *
+ * @param {MouseEvent} event Click event.
+ * @returns {void}
+ */
+function handleLogoGeneratorOverlayClick(event) {
+  if (event && event.target === event.currentTarget) {
+    closeLogoGeneratorModal();
+  }
+}
+
+// Enter im Kürzel-Feld übernimmt das Logo und schließt das Modal.
+const logoGeneratorTextEl = document.getElementById("logoGenText");
+if (logoGeneratorTextEl) {
+  logoGeneratorTextEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      adoptGeneratedLogo();
+    }
+  });
+}
+
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  const modal = document.getElementById("logoGeneratorModal");
+  if (modal && modal.classList.contains("open")) closeLogoGeneratorModal();
+});
+
+/**
+ * Sanitizes the text input while typing and refreshes the preview.
+ *
+ * @returns {void}
+ */
+function handleLogoGeneratorTextInput() {
+  const el = document.getElementById("logoGenText");
+  if (!el) return;
+  const clean = sanitizeLogoGeneratorText(el.value);
+  if (el.value !== clean) el.value = clean;
+  updateLogoGeneratorPreview();
+}
+
+/**
+ * Rebuilds an adopted generated logo with the current accent color.
+ *
+ * @returns {void}
+ */
+function refreshActiveGeneratedLogoPreview() {
+  if (!currentLogoGenerator) return;
+  const accent = document.getElementById("newCompanyAkzent")?.value;
+  uploadedLogoBase64 = svgMarkupToDataUrl(
+    buildLogoGeneratorSvg(
+      currentLogoGenerator.form,
+      currentLogoGenerator.text,
+      accent,
+    ),
+  );
+  setLogoPreviewImage(
+    uploadedLogoBase64,
+    "✓ Generiertes Logo (folgt der Akzentfarbe)",
+  );
+  updateLogoGeneratorTriggerLabel();
+}
+
+/**
+ * Re-renders preview and active logo when the accent color changes.
+ *
+ * @returns {void}
+ */
+function handleAccentColorChangeForLogo() {
+  updateLogoGeneratorPreview();
+  refreshActiveGeneratedLogoPreview();
+}
+
+/**
+ * Adopts the currently previewed generated logo as company logo.
+ *
+ * @returns {void}
+ */
+function adoptGeneratedLogo() {
+  const { form, text } = getLogoGeneratorInputs();
+  if (!text) {
+    zeigeModal("Bitte geben Sie ein Kürzel (max. 7 Zeichen) ein.");
+    return;
+  }
+  currentLogoGenerator = { form, text };
+  const fileInput = document.getElementById("newCompanyLogo");
+  if (fileInput) fileInput.value = "";
+  refreshActiveGeneratedLogoPreview();
+  updateLogoGeneratorPreview();
+  closeLogoGeneratorModal();
+}
+
+/**
+ * Downloads the currently configured generated logo as SVG file.
+ *
+ * @returns {void}
+ */
+function downloadGeneratedLogo() {
+  const { form, text } = getLogoGeneratorInputs();
+  if (!text) {
+    zeigeModal("Bitte geben Sie zuerst ein Kürzel (max. 7 Zeichen) ein.");
+    return;
+  }
+  const accent = document.getElementById("newCompanyAkzent")?.value;
+  const svg = buildLogoGeneratorSvg(form, text, accent);
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const rawName = (
+    document.getElementById("newCompanyName")?.value || ""
+  ).trim();
+  link.href = url;
+  link.download = rawName
+    ? "logo-" + slugifyOverviewFilename(rawName) + ".svg"
+    : "logo.svg";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Sets shape and text controls of the logo generator from stored metadata.
+ *
+ * @param {{form: string, text: string}} meta Generator metadata.
+ * @returns {void}
+ */
+function setLogoGeneratorUI(meta) {
+  if (!meta) return;
+  document
+    .querySelectorAll('input[name="logoGenShape"]')
+    .forEach((radio) => {
+      radio.checked = radio.value === meta.form;
+    });
+  const textEl = document.getElementById("logoGenText");
+  if (textEl) textEl.value = meta.text;
+}
+
+/**
+ * Resets the logo generator controls to the default state.
+ *
+ * @returns {void}
+ */
+function resetLogoGeneratorUI() {
+  document
+    .querySelectorAll('input[name="logoGenShape"]')
+    .forEach((radio) => {
+      radio.checked = radio.value === "hexagon";
+    });
+  const textEl = document.getElementById("logoGenText");
+  if (textEl) textEl.value = "";
+  updateLogoGeneratorPreview();
+  updateLogoGeneratorTriggerLabel();
 }
 
 // Retrieves user-defined companies from `localStorage`
@@ -1515,6 +1998,16 @@ function handleAddCompanyForm(event) {
     _permanentlyValid: true,
   };
 
+  // Metadaten des Logo-Generators intern mitspeichern (wird beim YAML-Export
+  // wegen des Unterstrichs automatisch entfernt), damit das Logo bei einer
+  // späteren Änderung der Akzentfarbe neu erzeugt werden kann.
+  if (currentLogoGenerator) {
+    newCompany.unternehmen._logoGenerator = {
+      form: currentLogoGenerator.form,
+      text: currentLogoGenerator.text,
+    };
+  }
+
   // Speichere im Local Storage
   const userCompanies = getUserCompanies();
 
@@ -1561,6 +2054,9 @@ function handleAddCompanyForm(event) {
   WERKSTOFF_FELDER.forEach((id) => setWerkstoffeInForm(id, []));
   delete form.dataset.editIndex;
   uploadedLogoBase64 = null;
+  currentLogoGenerator = null;
+  closeLogoGeneratorModal();
+  resetLogoGeneratorUI();
   document.getElementById("logoPreview").innerHTML =
     '<small style="color: #666;">Keine Datei ausgewählt</small>';
 
@@ -1823,6 +2319,26 @@ function editUserCompany(index) {
     msg.style.cssText = "color: #666;";
     msg.textContent = "Keine Datei ausgewählt";
     preview.appendChild(msg);
+  }
+
+  // Logo-Generator: gespeicherte Bausteine laden, damit sich das Logo beim
+  // Ändern der Akzentfarbe weiterhin mit anpasst.
+  closeLogoGeneratorModal();
+  const generatorMeta = u._logoGenerator;
+  const generatorText = generatorMeta
+    ? sanitizeLogoGeneratorText(generatorMeta.text)
+    : "";
+  if (
+    generatorMeta &&
+    LOGO_GENERATOR_FORMS.includes(generatorMeta.form) &&
+    generatorText
+  ) {
+    currentLogoGenerator = { form: generatorMeta.form, text: generatorText };
+    setLogoGeneratorUI(currentLogoGenerator);
+    refreshActiveGeneratedLogoPreview();
+  } else {
+    currentLogoGenerator = null;
+    resetLogoGeneratorUI();
   }
 
   // Bearbeiten-Modus aktivieren

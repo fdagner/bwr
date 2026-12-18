@@ -1,3 +1,7 @@
+## 2026-12-18 | Dezember 2026
+
+- [neu] **Logo-Generator für eigene Modellunternehmen** - Beim Anlegen und Bearbeiten eines eigenen Unternehmens erzeugt der Button „🎨 Logo erstellen“ ein Logo in der Akzentfarbe: Form (Sechseck, Stern, Quadrat oder Kreis), Kürzel bis 7 Zeichen und Verlauf, mit Live-Vorschau und SVG-Download. Das generierte Logo wird in Belegen und im Überblick verwendet und passt sich späteren Änderungen der Akzentfarbe automatisch an. [Anleitung](hilfe.html?tab=anleitungen&anleitung=logo)
+
 ## 2026-12-17 | Dezember 2026
 
 - [update] **Kontoauszug zur Rechnung mit Skonto** - In [Einkauf](lb8-1-einkauf.html) und [Verkauf](lb8-4-verkauf.html) kann im Skontobuchungssatz neben der Rechnung (1a) jetzt auch der passende Kontoauszug (1b) für die Überweisung inkl. Skonto erstellt werden. Die Buchung erscheint als „Rechnung inkl. x % Skonto“.
