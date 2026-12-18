@@ -304,7 +304,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "6";
+  const PREVIEW_VERSION = "7";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
