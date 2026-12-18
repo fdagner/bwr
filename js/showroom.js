@@ -144,7 +144,7 @@
       category: "grafiken",
       title: "Gewinnschwelle",
       description:
-        "Gewinnschwelle mit Erlös-, Gesamtkosten-, Fixkosten- und Gewinngerade zum Üben.",
+        "Gewinnschwelle mit Erlös-, Gesamtkosten-, Fixkosten- und Gewinngerade.",
       image: "showroom/gewinnschwelle.png",
       link: "lb10-4-gewinnschwelle.html",
     },
