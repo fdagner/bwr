@@ -153,9 +153,16 @@
     },
   ];
 
+  // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
+  const PREVIEW_VERSION = "2";
+
   let activeFilter = "alle";
   let lastFocused = null;
   let dom = {};
+
+  function previewUrl(path) {
+    return path + (path.includes("?") ? "&" : "?") + "v=" + PREVIEW_VERSION;
+  }
 
   function getCategoryLabel(categoryId) {
     const category = CATEGORIES.find((c) => c.id === categoryId);
@@ -203,9 +210,8 @@
     preview.addEventListener("click", () => openLightbox(item));
 
     const image = document.createElement("img");
-    image.src = item.image;
+    image.src = previewUrl(item.image);
     image.alt = "";
-    image.loading = "lazy";
     image.decoding = "async";
     preview.appendChild(image);
 
@@ -255,7 +261,7 @@
 
   function openLightbox(item) {
     lastFocused = document.activeElement;
-    dom.lightboxImage.src = item.image;
+    dom.lightboxImage.src = previewUrl(item.image);
     dom.lightboxImage.alt = item.title + " – " + getCategoryLabel(item.category);
     dom.lightboxBadge.className =
       "showroom-badge showroom-badge-" + item.category;
