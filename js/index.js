@@ -1101,7 +1101,8 @@ function logoColorLuminance(color) {
 }
 
 /**
- * Bereinigt das Kürzel für das Logo (Großbuchstaben, max. 7 Zeichen).
+ * Bereinigt das Kürzel für das Logo (Großbuchstaben, Ziffern, Bindestrich
+ * und Leerzeichen, max. 7 Zeichen).
  *
  * @param {string} value Raw input.
  * @returns {string} Sanitized text.
@@ -1109,7 +1110,7 @@ function logoColorLuminance(color) {
 function sanitizeLogoGeneratorText(value) {
   return String(value || "")
     .toUpperCase()
-    .replace(/[^A-ZÄÖÜẞ0-9]/g, "")
+    .replace(/[^A-ZÄÖÜẞ0-9\- ]/g, "")
     .slice(0, 7);
 }
 
