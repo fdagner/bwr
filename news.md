@@ -1,6 +1,6 @@
 ## 2026-12-18 | Dezember 2026
 
-- [neu] **Logo-Generator für eigene Modellunternehmen** - Beim Anlegen und Bearbeiten eines eigenen Unternehmens erzeugt der Button „🎨 Logo erstellen“ ein Logo in der Akzentfarbe: Form (Sechseck, Stern, Quadrat oder Kreis), Kürzel bis 7 Zeichen und Verlauf, mit Live-Vorschau und SVG-Download. Das generierte Logo wird in Belegen und im Überblick verwendet und passt sich späteren Änderungen der Akzentfarbe automatisch an. [Anleitung](hilfe.html?tab=anleitungen&anleitung=logo)
+- [neu] **Logo-Generator für eigene Modellunternehmen** - Beim Anlegen und Bearbeiten eines eigenen Unternehmens erzeugt der Button „🎨 Logo erstellen“ ein Logo in der Akzentfarbe. Das generierte Logo wird in Belegen und im Überblick verwendet. [Anleitung](hilfe.html?tab=anleitungen&anleitung=logo)
 
 ## 2026-12-17 | Dezember 2026
 
