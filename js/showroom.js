@@ -221,6 +221,15 @@
       link: "lb8-4-verkauf.html",
     },
     {
+      id: "laufende-buchungen",
+      category: "geschaeftsfaelle",
+      title: "Laufende Buchungen",
+      description:
+        "Geschäftsfälle mit Kontonummern: Bilde zu den Geschäftsfällen die Buchungssätze – mit Lösung und Beleg-Buttons.",
+      image: "showroom/laufende-buchungen.png",
+      link: "lb8-1-laufende-buchung.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -266,22 +275,22 @@
       link: "lb8-4-verkauf.html",
     },
     {
-      id: "t-konto-bank",
+      id: "abschluss-guv",
       category: "tkonten",
-      title: "T-Konto Bank",
+      title: "Abschluss GuV",
       description:
-        "T-Konto zum Aktivkonto 2800 Bank mit Anfangsbestand, laufenden Buchungen, Schlussbestand und Summen.",
-      image: "showroom/t-konto-bank.png",
-      link: "t-konto.html",
+        "Aufgabe zum Abschluss der Erfolgskonten über das GuV-Konto: Salden übertragen, GuV abschließen und den Unternehmenserfolg ermitteln.",
+      image: "showroom/guv.png",
+      link: "lb8-1-guv.html",
     },
     {
-      id: "t-konto-verbindlichkeiten",
+      id: "abschluss-erfolgskonten",
       category: "tkonten",
-      title: "T-Konto Verbindlichkeiten",
+      title: "Erfolgskonten abschließen",
       description:
-        "T-Konto zum Passivkonto 4400 Verbindlichkeiten aus Lieferungen und Leistungen mit Buchungen und Schlussbestand.",
-      image: "showroom/t-konto-verbindlichkeiten.png",
-      link: "t-konto.html",
+        "Aufgabe mit T-Konten: Bestandskonten abschließen, Buchungssätze bilden und den Unternehmenserfolg ermitteln.",
+      image: "showroom/erfolgskonten.png",
+      link: "lb8-1-erfolgskonten.html",
     },
     {
       id: "ki-chatbot-teilkostenrechnung",
@@ -304,7 +313,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "8";
+  const PREVIEW_VERSION = "9";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
@@ -329,7 +338,7 @@
 
   function renderFilters() {
     dom.filters.innerHTML = "";
-    const filters = [{ id: "alle", label: "Alle" }].concat(CATEGORIES);
+    const filters = [{ id: "alle", label: "Auswahl" }].concat(CATEGORIES);
     filters.forEach((category) => {
       const button = createElement(
         "button",
