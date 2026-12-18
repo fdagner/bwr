@@ -89,7 +89,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=19" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -104,20 +104,26 @@
   <body>
     <main>
       <div w3-include-html="navigation.html"></div>
-      <div class="container">
-        <h2>Betriebsabrechnungsbogen (BAB)</h2>
-
-        <div class="info-box">
+      <h2>Betriebsabrechnungsbogen (BAB)</h2>
+      <div id="generator-container">
+        <div class="box">
           <p>
             Hier können Sie einen Betriebsabrechnungsbogen für ein Quartal mit
-            realistischen Zufallswerten erstellen.
+            realistischen Zufallswerten erstellen. Mit dem Schalter „Kurzform“
+            werden die Gemeinkostenarten von Hilfsstoffen bis Versicherungen
+            durch eine Zeile mit „...“ ersetzt.
           </p>
-        </div>
+          <p>
+            Zusätzlich enthält die Aufgabe drei zufällige Aussagen A bis C zum
+            Betriebsabrechnungsbogen. Mindestens eine Aussage ist richtig und
+            mindestens eine ist falsch.
+          </p>
 
-        <button
+          <div class="bab-controls">
+          <button
           type="button"
           class="btn-zufall"
-          data-on-click='[{"fn":"generateBAB","args":[]}]'
+          data-on-click='[{"fn":"generateBABSeite","args":[]}]'
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -133,8 +139,17 @@
           </svg>
           Neue Aufgabe
         </button>
+          <label class="bab-schalter" for="babKurzform" title="Kurzform: Hilfsstoffe bis Versicherungen in einer Zeile">
+            <input type="checkbox" id="babKurzform" />
+            <span class="bab-schalter-slider" aria-hidden="true"></span>
+            <span>Kurzform</span>
+          </label>
+          </div>
+        </div>
 
-        <div id="Container" contenteditable="true">
+        <div class="output-wrapper">
+          <div id="Container" class="container-680" contenteditable="true">
+          <p>Es liegt folgender Betriebsabrechnungsbogen vor.</p>
           <table
             style="
               border-collapse: collapse;
@@ -176,10 +191,46 @@
               <!-- Wird dynamisch gefüllt -->
             </tbody>
           </table>
+          <div id="babAussagenBlock"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export-Buttons: Zuordnung (wahr/falsch) -->
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+          </div>
+        </div>
+
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>Zuordnungsfrage</strong> für die Aktivität „Test“: Die
+            Aussagen der aktuellen Aufgabe werden vorgegeben, <strong>wahr</strong>
+            oder <strong>falsch</strong> wird zugeordnet und automatisch bewertet
+            (1 Punkt je Aussage).
+          </span>
+        </div>
+
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung wahr/falsch)"
+            aria-label="Moodle-Fragetyp (Zuordnung wahr/falsch)"
+          >
+            Fragetyp Zuordnung (wahr/falsch)
+          </button>
         </div>
       </div>
     </main>
 
-    <script src="js/bab.js"></script>
+    <script src="js/bab.js?v=9"></script>
   </body>
 </html>

@@ -1908,6 +1908,67 @@ select:focus {
   cursor: pointer;
 }
 
+/* BAB: Schalter für die Kurzform */
+.bab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.bab-schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+
+.bab-schalter input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.bab-schalter-slider {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  background: #bbb;
+  border-radius: 12px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.bab-schalter-slider::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.bab-schalter input:checked + .bab-schalter-slider {
+  background: var(--success, #2c5f2d);
+}
+
+.bab-schalter input:checked + .bab-schalter-slider::after {
+  transform: translateX(18px);
+}
+
+.bab-schalter input:focus-visible + .bab-schalter-slider {
+  outline: 2px solid var(--success, #2c5f2d);
+  outline-offset: 2px;
+}
+
 /* Email Container Spezial-Styling */
 #emailContainer {
   border: 0px solid #00000039;
