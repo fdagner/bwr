@@ -87,7 +87,7 @@
     },
     {
       id: "portfolioanalyse",
-      category: "aufgaben",
+      category: "grafiken",
       title: "Portfolio-Analyse",
       description:
         "Portfolio mit Marktwachstum und relativem Marktanteil – inklusive Zuordnung der Produkte.",
@@ -141,7 +141,7 @@
     },
     {
       id: "gewinnschwelle",
-      category: "aufgaben",
+      category: "grafiken",
       title: "Gewinnschwelle",
       description:
         "Gewinnschwelle mit Erlös-, Gesamtkosten-, Fixkosten- und Gewinngerade zum Üben.",
@@ -221,13 +221,13 @@
       link: "lb8-4-verkauf.html",
     },
     {
-      id: "buchungssatz-vorlage",
+      id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
-      title: "Buchungssatz-Vorlage",
+      title: "Buchungssätze zu Bestandskonten",
       description:
-        "Mehrzeilige Buchungssatz-Vorlage mit Soll- und Habenkonten – Zeilen festlegen, ausfüllen und als PNG, Office oder HTML exportieren.",
-      image: "showroom/buchungssatz.svg",
-      link: "buchungssatz.html",
+        "Aufgabe mit Geschäftsfall und Lösung: Bilde die Buchungssätze zu Bestandskonten – mit Buchungssatz-Tabelle zum Üben.",
+      image: "showroom/buchungssatz-bestandskonten.png",
+      link: "lb7-3-buchungsatz.html",
     },
     {
       id: "skontobuchungssatz",
@@ -271,7 +271,7 @@
       title: "T-Konto Bank",
       description:
         "T-Konto zum Aktivkonto 2800 Bank mit Anfangsbestand, laufenden Buchungen, Schlussbestand und Summen.",
-      image: "showroom/t-konto-bank.svg",
+      image: "showroom/t-konto-bank.png",
       link: "t-konto.html",
     },
     {
@@ -280,7 +280,7 @@
       title: "T-Konto Verbindlichkeiten",
       description:
         "T-Konto zum Passivkonto 4400 Verbindlichkeiten aus Lieferungen und Leistungen mit Buchungen und Schlussbestand.",
-      image: "showroom/t-konto-verbindlichkeiten.svg",
+      image: "showroom/t-konto-verbindlichkeiten.png",
       link: "t-konto.html",
     },
     {
@@ -304,7 +304,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "7";
+  const PREVIEW_VERSION = "8";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
