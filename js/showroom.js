@@ -234,7 +234,7 @@
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
       description:
-        "Aufgabe mit Geschäftsfall und Lösung: Bilde die Buchungssätze zu Bestandskonten – mit Buchungssatz-Tabelle zum Üben.",
+        "Aufgabe mit Geschäftsfall und Lösung: Bilde die Buchungssätze zu Bestandskonten.",
       image: "showroom/buchungssatz-bestandskonten.png",
       link: "lb7-3-buchungsatz.html",
     },
