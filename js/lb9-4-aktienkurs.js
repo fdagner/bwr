@@ -64,6 +64,32 @@ const AKTIEN_BEPUNKTUNG = {
       "Nebenrechnung ist nicht nötig. 2 Punkte für den Buchungssatz " +
       "(1 Punkt Sollkonto, 1 Punkt Habenkonto).",
   },
+  nachhaltig: {
+    punkte: 11,
+    posten: [
+      { label: "Aufgabe 1: Merkmal nachhaltige Geldanlage", punkte: 1 },
+      { label: "Aufgabe 2: Kurswert", punkte: 1 },
+      { label: "Aufgabe 2: Banklastschrift", punkte: 1 },
+      { label: "Aufgabe 2: Buchungssatz", punkte: 2 },
+      { label: "Aufgabe 3: Kurswert", punkte: 1 },
+      { label: "Aufgabe 3: Bankgutschrift", punkte: 1 },
+      { label: "Aufgabe 3: Buchungssatz", punkte: 3 },
+      { label: "Aufgabe 4: risikoärmere Anlagemöglichkeit", punkte: 1 },
+    ],
+    bewertung:
+      "Aufgabe 1 (1 Punkt): Ein fachlich passendes Merkmal einer nachhaltigen " +
+      "Geldanlage sinngemäß beschreiben (z. B. faire Arbeitsbedingungen, " +
+      "Umweltschutz, soziale Verantwortung; andere passende Merkmale sind zulässig). " +
+      "Aufgabe 2 (4 Punkte): 1 Punkt für den Kurswert (150 × Stückkurs), " +
+      "1 Punkt für die Banklastschrift (Kurswert + 1 % Spesen) und 2 Punkte für " +
+      "den Buchungssatz (1 Punkt Sollkonto, 1 Punkt Habenkonto). " +
+      "Aufgabe 3 (5 Punkte): 1 Punkt für den Kurswert (150 × Verkaufskurs), " +
+      "1 Punkt für die Bankgutschrift (Kurswert − 1 % Spesen) und 3 Punkte für " +
+      "den Buchungssatz (je 1 Punkt für Bank, Wertpapiere und Erfolgskonto). " +
+      "Aufgabe 4 (1 Punkt): Eine geeignete risikoärmere Anlagemöglichkeit nennen " +
+      "(z. B. Kauf einer Immobilie, Festgeld, Sparbrief, Tagesgeld; andere passende " +
+      "Lösungen sind zulässig).",
+  },
 };
 
 /** Bepunktung der aktuell angezeigten Aufgabe (wird beim Erzeugen gesetzt). */
@@ -123,6 +149,44 @@ function aktienBepunktungTag(bep) {
     "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
     `white-space:nowrap;">${aktienPunkteText(bep.punkte)}</span></div>`
   );
+}
+
+/**
+ * Baut die Nebenrechnung zum Veräußerungserfolg (VAWP bzw. EAWP) beim
+ * Aktienverkauf: Bankgutschrift abzüglich Buchwert (Banklastschrift beim Kauf).
+ *
+ * @param {string} bankgutschrift Formatierte Bankgutschrift.
+ * @param {string} buchwert Formatierte Banklastschrift beim Kauf.
+ * @param {number} differenz Buchwert − Bankgutschrift (> 0 Verlust, < 0 Gewinn).
+ * @param {string} differenzBetrag Formatierter Betrag des Erfolgs.
+ * @returns {string} HTML-Tabelle mit der Berechnung.
+ */
+function aktienErfolgsrechnungHtml(
+  bankgutschrift,
+  buchwert,
+  differenz,
+  differenzBetrag,
+) {
+  const label =
+    differenz < 0
+      ? "Kursgewinn"
+      : differenz > 0
+        ? "Kursverlust"
+        : "kein Kursgewinn und kein Kursverlust";
+  return `<table style="border-collapse: collapse;white-space:nowrap;width:440px;margin: 8px 0 0">
+            <tr>
+                <td>Bankgutschrift</td>
+                <td style="padding-left:6px;text-align:right;">${bankgutschrift}</td>
+            </tr>
+            <tr>
+                <td>- Banklastschrift</td>
+                <td style="padding-left:6px;text-align:right;">${buchwert}</td>
+            </tr>
+            <tr>
+                <td style="border-top: solid 1px #ccc">= ${label}</td>
+                <td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${differenzBetrag}</td>
+            </tr>
+        </table>`;
 }
 
 // ============================================================================
@@ -386,6 +450,20 @@ async function updateChartAndText() {
   }
 
   updateDividendeUI();
+
+  // Bei „Nachhaltige Geldanlage“ ist die AG fest vorgegeben (Holz Design AG).
+  if (wertpapiereArtInput.value === "nachhaltig") {
+    const agUnternehmen = (await loadYAML()).filter(
+      (c) => c.rechtsform === "AG",
+    );
+    const holzDesign = agUnternehmen.find(
+      (c) => String(c.name || "").trim().toLowerCase() === "holz design",
+    );
+    const dropdown = document.querySelector("#unternehmen");
+    if (holzDesign && dropdown) {
+      dropdown.value = holzDesign.id;
+    }
+  }
 
   const timeframe = document.querySelector("#timeframe").value;
   const period = parseInt(document.querySelector("#period").value, 10);
@@ -660,6 +738,7 @@ function generateRandomStep() {
 function updateDividendeUI() {
   const art = document.getElementById("wertpapiereArtInput")?.value;
   const isDividende = art === "dividende";
+  const isNachhaltig = art === "nachhaltig";
   const chartElement = document.getElementById("chart");
   const zeitraumControls = document.getElementById("zeitraumControls");
   const agControls = document.getElementById("agUnternehmenControls");
@@ -670,7 +749,7 @@ function updateDividendeUI() {
     zeitraumControls.style.display = isDividende ? "none" : "";
   }
   if (agControls) {
-    agControls.style.display = isDividende ? "none" : "";
+    agControls.style.display = isDividende || isNachhaltig ? "none" : "";
   }
 }
 
@@ -961,6 +1040,218 @@ ${aktienArbeitsauftragHtml(
 }
 
 /**
+ * Erzeugt die Aufgabe „Nachhaltige Geldanlage“ mit vier Teilaufgaben
+ * (Merkmal, Aktienkauf, Aktienverkauf zu einem bestimmten Kurs, risikoärmere
+ * Anlagemöglichkeit) inklusive Lösung und Beleg-Buttons.
+ *
+ * @param {Date} date Kaufdatum (bereits auf den Vortag gesetzt).
+ * @param {{name: string, rechtsform: string}} company AG der Aktien.
+ * @param {string} formattedDate Kaufdatum als deutscher Text.
+ * @param {string} kaeuferName Eigenes Unternehmen.
+ * @param {number} lastPrice Stückkurs beim Kauf (letzter Chartwert).
+ * @param {string} imgURI Diagramm als Bild-URI.
+ * @returns {void}
+ */
+function insertNachhaltigeGeldanlageText(
+  date,
+  company,
+  formattedDate,
+  kaeuferName,
+  lastPrice,
+  imgURI,
+) {
+  const anzahlAktien = 150;
+  const round2 = (v) => Math.round(v * 100) / 100;
+  const agName = `${company.name} ${company.rechtsform}`.trim();
+
+  // Kauf der Aktien
+  const kurswertKauf = round2(anzahlAktien * lastPrice);
+  const spesenKauf = round2(kurswertKauf * 0.01);
+  const banklastschrift = round2(kurswertKauf + spesenKauf);
+
+  // Verkauf zu einem bestimmten Kurs (weicht vom Kaufkurs ab, damit ein
+  // Veräußerungsgewinn oder -verlust entsteht).
+  const delta =
+    (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1);
+  let verkaufskurs = lastPrice + delta;
+  if (verkaufskurs < 1 || verkaufskurs === lastPrice) {
+    verkaufskurs = lastPrice + 1;
+  }
+  const kurswertVerkauf = round2(anzahlAktien * verkaufskurs);
+  const spesenVerkauf = round2(kurswertVerkauf * 0.01);
+  const bankgutschrift = round2(kurswertVerkauf - spesenVerkauf);
+  // > 0: Verlust, < 0: Gewinn
+  const differenz = round2(banklastschrift - bankgutschrift);
+  const differenzBetrag = Math.abs(differenz);
+
+  // Verkauf rund drei Monate nach dem Kauf (realistischer Anlagezeitraum)
+  const verkaufsDatum = new Date(date);
+  verkaufsDatum.setDate(verkaufsDatum.getDate() + 90);
+  const formattedVerkaufsDatum = verkaufsDatum.toLocaleDateString("de-DE");
+
+  // Inhaber/in aus den Unternehmensdaten ermitteln
+  let inhaberName = "";
+  try {
+    const liste = Array.isArray(yamlData) ? yamlData : [];
+    const treffer = liste
+      .map((item) => item && item.unternehmen)
+      .find((u) => u && u.name === kaeuferName);
+    if (treffer && treffer.inhaber) {
+      inhaberName = String(treffer.inhaber).trim();
+    }
+  } catch (e) {
+    console.warn("Inhaber konnte nicht ermittelt werden", e);
+  }
+  const inhaberText = inhaberName
+    ? `Die Inhaberin bzw. der Inhaber von ${kaeuferName} (${inhaberName})`
+    : `Die Inhaberin bzw. der Inhaber von ${kaeuferName}`;
+
+  const isin = generiereISIN();
+  const belegDatenKauf = {
+    art: "wertpapiereKauf",
+    bezeichnung: agName,
+    isin: isin,
+    stueckkurs: lastPrice,
+    anzahl: anzahlAktien,
+    datum: date,
+  };
+  const belegDatenVerkauf = {
+    art: "wertpapiereVerkauf",
+    bezeichnung: agName,
+    isin: isin,
+    stueckkurs: verkaufskurs,
+    anzahl: anzahlAktien,
+    datum: verkaufsDatum,
+  };
+
+  const bep = AKTIEN_BEPUNKTUNG.nachhaltig;
+  aktienLetzteBepunktung = bep;
+
+  // --------------------------------------------------------------------------
+  // Aufgabe
+  // --------------------------------------------------------------------------
+  let text = `<h2>Aufgabe</h2>`;
+  text += `<p><strong>Fall:</strong> ${kaeuferName} entscheidet sich für eine nachhaltige Geldanlage. Am ${formattedDate} kauft ${kaeuferName} ${anzahlAktien} Aktien der „${agName}“. Die Spesen betragen 1 % vom Kurswert.</p>`;
+  if (imgURI) {
+    text += `<p><img src="${imgURI}" alt="Aktienkurs ${company.name}" style="max-width:90%;height:auto;"></p>`;
+  }
+  text += `<p style="margin:6px 0;"><strong>1.</strong> Beschreibe ein Merkmal einer nachhaltigen Geldanlage.</p>`;
+  text += `<p style="margin:6px 0;"><strong>2.</strong> Bilde den Buchungssatz für den Kauf der Aktien.</p>`;
+  text += `<p style="margin:6px 0;"><strong>3.</strong> Am ${formattedVerkaufsDatum} verkauft ${kaeuferName} die ${anzahlAktien} Aktien der „${agName}“ zu einem Kurs von ${formatBetrag(verkaufskurs)} €. Die Spesen betragen 1 % vom Kurswert. Berechne den Veräußerungserfolg und bilde den Buchungssatz.</p>`;
+  text += `<p style="margin:6px 0;"><strong>4.</strong> ${inhaberText} möchte eine weitere, risikoärmere Anlagemöglichkeit. Notiere eine geeignete Geldanlageform für ${kaeuferName}.</p>`;
+
+  // --------------------------------------------------------------------------
+  // Lösung
+  // --------------------------------------------------------------------------
+  text += `<h2 class="loesung">Lösung</h2>`;
+  text += aktienBepunktungTag(bep);
+
+  text += `<h4>1. Merkmal einer nachhaltigen Geldanlage</h4>`;
+  text += `<p>z. B.: Die Geldanlage zielt auf faire Arbeitsbedingungen im Unternehmen ab. Weitere Lösungen sind denkbar (z. B. Umweltschutz, soziale Verantwortung).</p>`;
+
+  text += `<h4>2. Kauf der Aktien</h4>`;
+  text += `<h4>Nebenrechnung</h4>`;
+  text += `<table style="border-collapse: collapse;white-space:nowrap;width:400px;margin: 0 0">
+            <tr>
+                <td>Kurswert (${anzahlAktien} x ${formatBetrag(lastPrice)} €)</td>
+                <td style="padding-left:6px;text-align:right;">${formatCurrency(kurswertKauf)}</td><td style="padding-left:6px;text-align:right;">100 %</td>
+            </tr>
+            <tr>
+                <td>+ Spesen</td><td style="padding-left:6px;text-align:right;">${formatCurrency(spesenKauf)}</td><td style="padding-left:6px;text-align:right;">1 %</td>
+            </tr>
+            <tr>
+                <td style="border-top: solid 1px #ccc">= Banklastschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(banklastschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">101 %</td>
+            </tr>
+        </table>
+        <h4>Buchungssatz</h4>
+        <table style="margin:0;white-space:nowrap;font-family:courier;min-width:540px;"><tbody>
+            <tr>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${WP}</td>
+            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1">an</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${BK}</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 160px;text-align: right" tabindex="1">${formatCurrency(banklastschrift)}</td>
+            </tr></tbody></table>`;
+
+  text += `<h4>3. Verkauf der Aktien</h4>`;
+  text += `<h4>Nebenrechnung</h4>`;
+  text += `<table style="border-collapse: collapse;white-space:nowrap;width:400px;margin: 0 0">
+            <tr>
+                <td>Kurswert (${anzahlAktien} x ${formatBetrag(verkaufskurs)} €)</td>
+                <td style="padding-left:6px;text-align:right;">${formatCurrency(kurswertVerkauf)}</td><td style="padding-left:6px;text-align:right;">100 %</td>
+            </tr>
+            <tr>
+                <td>- Spesen</td><td style="padding-left:6px;text-align:right;">${formatCurrency(spesenVerkauf)}</td><td style="padding-left:6px;text-align:right;">1 %</td>
+            </tr>
+            <tr>
+                <td style="border-top: solid 1px #ccc">= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(bankgutschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
+            </tr>
+        </table>
+        ${aktienErfolgsrechnungHtml(formatCurrency(bankgutschrift), formatCurrency(banklastschrift), differenz, formatCurrency(differenzBetrag))}
+        <h4>Buchungssatz</h4>
+        <table style="margin:0;white-space:nowrap;font-family:courier;min-width:660px;"><tbody>
+            <tr>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${BK}</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${formatCurrency(bankgutschrift)}</td>
+            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1">an</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${WP}</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${formatCurrency(banklastschrift)}</td>
+            </tr>`;
+  if (differenz > 0) {
+    text += `
+            <tr>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${VAWP}</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${formatCurrency(differenzBetrag)}</td>
+            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1"></td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1"></td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1"></td>
+            </tr></tbody></table>`;
+  } else if (differenz < 0) {
+    text += `
+            <tr>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1"></td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1"></td>
+            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1"></td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${EAWP}</td>
+            <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${formatCurrency(differenzBetrag)}</td>
+            </tr></tbody></table>`;
+  } else {
+    text += `
+            </tbody></table>`;
+  }
+
+  text += `<h4>4. Risikoärmere Anlagemöglichkeit</h4>`;
+  text += `<p>z. B.: Kauf einer Immobilie. Andere Lösungen sind denkbar (z. B. Festgeld, Sparbrief, Tagesgeld).</p>`;
+
+  // --------------------------------------------------------------------------
+  // Ausgabe / Editor / Beleg-Buttons
+  // --------------------------------------------------------------------------
+  const dynamicTextElement = document.getElementById("Container");
+  if (window.JoditEditor && dynamicTextElement._jodit) {
+    window.JoditEditor.setContent(dynamicTextElement, text);
+  } else {
+    dynamicTextElement.innerHTML = text;
+  }
+
+  const buttonColumn = document.getElementById("aktien-button-column");
+  if (buttonColumn) {
+    buttonColumn.innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:16px;">' +
+      aktienErstelleBelegButton(belegDatenKauf) +
+      aktienErstelleBelegButton(belegDatenVerkauf) +
+      "</div>";
+  }
+
+  if (window.JoditEditor && !dynamicTextElement._jodit) {
+    dynamicTextElement.setAttribute("data-jodit-init", "1");
+    try {
+      window.JoditEditor.init(dynamicTextElement);
+    } catch (e) {
+      console.warn("Editor-Init fehlgeschlagen", e);
+    }
+  }
+}
+
+/**
  * Implements insertDynamicText.
  *
  * @param {any} date
@@ -982,6 +1273,18 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
   // Source-derived values; review when the underlying legal basis changes.
   if (wertpapiereArtInput.value === "dividende") {
     insertDividendenText(date, company, formattedDate, kaeuferName);
+    return;
+  }
+
+  if (wertpapiereArtInput.value === "nachhaltig") {
+    insertNachhaltigeGeldanlageText(
+      date,
+      company,
+      formattedDate,
+      kaeuferName,
+      lastPrice,
+      imgURI || "",
+    );
     return;
   }
 
@@ -1086,6 +1389,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
                 <td style="border-top: solid 1px #ccc">= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${bankgutschrift}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
             </tr>
         </table>
+        ${aktienErfolgsrechnungHtml(bankgutschrift, banklastschriftAlt, differenzKurswert, differenzKurswert_betrag)}
         <h4>Buchungssatz</h4>
         <table style="margin:0;white-space:nowrap;font-family:courier;min-width:660px;"><tbody>
             <tr>
@@ -1101,7 +1405,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
             <tr>
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1"></td>
              <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1"></td>
-                       <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1">an</td>
+                       <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1"></td>
              <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${EAWP}</td>
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${differenzKurswert_betrag}</td>
             </tr></tbody></table>
@@ -1112,7 +1416,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
             <tr>
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">${VAWP}</td>
              <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${differenzKurswert_betrag}</td>
-                       <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1">an</td>
+                       <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1"></td>
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1"></td>
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1"></td>
             </tr></tbody></table>
@@ -1377,6 +1681,12 @@ function aktienErkenneBepunktung(inhalt) {
   const text = `${inhalt.aufgabeHtml || ""} ${
     inhalt.loesungHtml || ""
   }`.toLowerCase();
+  if (
+    text.indexOf("nachhaltige geldanlage") >= 0 ||
+    text.indexOf("merkmal einer nachhaltigen") >= 0
+  ) {
+    return AKTIEN_BEPUNKTUNG.nachhaltig;
+  }
   if (text.indexOf("dividende") >= 0) {
     // Nebenrechnung nur bei Variante 1 (Stückdividende vorgegeben)
     return text.indexOf("stückdividende") >= 0
@@ -1425,6 +1735,10 @@ function aktienErstelleKiMarkscheme(inhalt, bep) {
   const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
   const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
 
+  if (bep === AKTIEN_BEPUNKTUNG.nachhaltig) {
+    return aktienErstelleKiMarkschemeNachhaltig(inhalt, bep);
+  }
+
   let ms = "AKTIEN – BUCHUNGSSATZ MIT NEBENRECHNUNG\n";
   ms += `Für die Aufgabe gibt es insgesamt ${aktienPunkteText(bep.punkte)}: ${aktienPostenText(bep)}.\n\n`;
 
@@ -1460,11 +1774,94 @@ function aktienErstelleKiMarkscheme(inhalt, bep) {
 }
 
 /**
+ * Baut das Klartext-Bepunktungsschema für die Aufgabe „Nachhaltige Geldanlage“
+ * mit vier Teilaufgaben.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {{punkte: number, posten: Array<Object>, bewertung: string}} bep
+ *   Bepunktung der Aufgabe.
+ * @returns {string} Bepunktungsschema.
+ */
+function aktienErstelleKiMarkschemeNachhaltig(inhalt, bep) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "NACHHALTIGE GELDANLAGE – AKTIENKAUF, AKTIENVERKAUF UND THEORIE\n";
+  ms += `Für die Aufgabe gibt es insgesamt ${aktienPunkteText(bep.punkte)} in 4 Aufgaben.\n\n`;
+
+  ms += "PUNKTE JE AUFGABE\n";
+  ms += "Aufgabe 1: 1 Punkt – Merkmal einer nachhaltigen Geldanlage beschreiben\n";
+  ms += "Aufgabe 2: 4 Punkte – Kurswert (1 P), Banklastschrift (1 P), Buchungssatz (2 P)\n";
+  ms += "Aufgabe 3: 5 Punkte – Kurswert (1 P), Bankgutschrift (1 P), Buchungssatz (3 P)\n";
+  ms += "Aufgabe 4: 1 Punkt – risikoärmere Anlagemöglichkeit nennen\n\n";
+
+  const quelltext = `${inhalt.aufgabeHtml || ""} ${
+    inhalt.loesungHtml || ""
+  }`;
+  const konten = [WP, BK, DDE, EAWP, VAWP]
+    .filter((k) => k && quelltext.indexOf(k) >= 0)
+    .map((k) => `${k} = ${kontoName(k)}`);
+  if (konten.length) {
+    ms += "VERWENDETE KONTEN\n" + konten.join("\n") + "\n\n";
+  }
+
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+
+  ms += "BEWERTUNG\n";
+  ms +=
+    "- Aufgabe 1: 1 Punkt für ein fachlich passendes Merkmal einer nachhaltigen\n" +
+    "  Geldanlage (z. B. faire Arbeitsbedingungen, Umweltschutz, soziale\n" +
+    "  Verantwortung). Sinngemäß richtige Formulierungen und andere passende\n" +
+    "  Merkmale sind zulässig.\n";
+  ms +=
+    "- Aufgabe 2: 1 P für den Kurswert (150 × Stückkurs), 1 P für die\n" +
+    "  Banklastschrift (Kurswert + 1 % Spesen), 2 P für den Buchungssatz\n" +
+    "  (1 P Sollkonto, 1 P Habenkonto).\n";
+  ms +=
+    "- Aufgabe 3: 1 P für den Kurswert (150 × Verkaufskurs), 1 P für die\n" +
+    "  Bankgutschrift (Kurswert − 1 % Spesen), 3 P für den Buchungssatz\n" +
+    "  (je 1 P für Bank, Wertpapiere und Erfolgskonto).\n";
+  ms +=
+    "- Aufgabe 4: 1 Punkt für eine geeignete risikoärmere Anlagemöglichkeit\n" +
+    "  (z. B. Kauf einer Immobilie, Festgeld, Sparbrief, Tagesgeld). Andere\n" +
+    "  passende Lösungen sind zulässig.\n";
+  ms +=
+    "- Die Bewertungsposten werden je Aufgabe nur einmal vergeben.\n\n";
+
+  ms += `GESAMT: ${aktienPunkteText(bep.punkte)} (4 Aufgaben)\n\n`;
+
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
+  ms += "  (links von „an“ = Soll, rechts von „an“ = Haben).\n";
+  ms += "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
+  ms += "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
+  ms += "  sind kein Fehler.\n";
+  ms += "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
+  ms += "  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
  * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
  *
+ * @param {{punkte: number, posten: Array<Object>, bewertung: string}} [bep]
+ *   Bepunktung der aktuellen Aufgabe.
  * @returns {string} Prompt-Text.
  */
-function aktienErstelleKiPrompt() {
+function aktienErstelleKiPrompt(bep) {
+  if (bep === AKTIEN_BEPUNKTUNG.nachhaltig) {
+    return MoodleAiText.basisPrompt(4, {
+      typen: ["theorie", "buchen", "rechnen"],
+      bereich:
+        "Nachhaltige Geldanlage, Aktienkauf und Aktienverkauf (Buchungssätze mit Spesen)",
+      fehlerRegel:
+        "- Bei Fehlern immer die richtige Lösung nennen; bei Buchungssätzen zusätzlich\n  das richtige Konto und die richtige Seite (Soll/Haben) nennen.",
+    });
+  }
   return MoodleAiText.basisPrompt(1, {
     typen: ["buchen", "rechnen"],
     bereich:
@@ -1487,7 +1884,7 @@ function aktienBaueKiXml(inhalt, bep) {
     titel: `${MOODLE_AKTIEN_PRAEFIX}${aktienIdBasis()}${MOODLE_AKTIEN_TITELENDE}`,
     frageHtml: aktienBaueKiFrageHtml(inhalt),
     graderHtml: aktienBaueKiGraderHtml(inhalt, bep),
-    aiprompt: aktienErstelleKiPrompt(),
+    aiprompt: aktienErstelleKiPrompt(bep),
     markscheme: aktienErstelleKiMarkscheme(inhalt, bep),
     punkte: bep.punkte,
     dateiPraefix: "aktienchart",
@@ -1531,7 +1928,7 @@ async function kopiereMoodleKiPrompt() {
   }
   const bep = aktienErkenneBepunktung(inhalt);
   const text = MoodleAiText.promptText(
-    aktienErstelleKiPrompt(),
+    aktienErstelleKiPrompt(bep),
     aktienErstelleKiMarkscheme(inhalt, bep),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
