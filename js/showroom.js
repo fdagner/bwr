@@ -313,7 +313,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "9";
+  const PREVIEW_VERSION = "10";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
@@ -392,11 +392,7 @@
       item.description,
     );
 
-    const link = createElement(
-      "a",
-      "showroom-card-link",
-      "Jetzt erstellen",
-    );
+    const link = createElement("a", "showroom-card-link", "Jetzt erstellen");
     link.href = item.link;
 
     body.appendChild(badge);
@@ -457,7 +453,8 @@
   function openLightbox(item) {
     lastFocused = document.activeElement;
     dom.lightboxImage.src = previewUrl(item.image);
-    dom.lightboxImage.alt = item.title + " – " + getCategoryLabel(item.category);
+    dom.lightboxImage.alt =
+      item.title + " – " + getCategoryLabel(item.category);
     dom.lightboxBadge.className =
       "showroom-badge showroom-badge-" + item.category;
     dom.lightboxBadge.textContent = getCategoryLabel(item.category);
@@ -489,11 +486,7 @@
 
     const box = createElement("div", "showroom-lightbox-box");
 
-    const closeButton = createElement(
-      "button",
-      "showroom-lightbox-close",
-      "✕",
-    );
+    const closeButton = createElement("button", "showroom-lightbox-close", "✕");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", "Schließen");
     closeButton.addEventListener("click", closeLightbox);
