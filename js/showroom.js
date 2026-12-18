@@ -248,6 +248,33 @@
       link: "lb8-1-einkauf.html",
     },
     {
+      id: "buchungssatz-steuern",
+      category: "buchungssaetze",
+      title: "Steuern & Gebühren buchen",
+      description:
+        "Geschäftsfälle zu Grundsteuer, KFZ-Steuer und Abfallgebühren – mit Buchungssätzen und Lösungen.",
+      image: "showroom/buchungssatz-steuern.png",
+      link: "lb8-6-buchungenstaat.html",
+    },
+    {
+      id: "buchungssatz-kreditaufnahme",
+      category: "buchungssaetze",
+      title: "Kreditaufnahme kurzfristig",
+      description:
+        "Geschäftsfall: Die Hausbank schreibt einen kurzfristigen Bankkredit gut – mit Buchungssatz und Lösung.",
+      image: "showroom/buchungssatz-kreditaufnahme.png",
+      link: "lb9-3-buchungenkreditbereich.html",
+    },
+    {
+      id: "buchungssatz-kredit-disagio",
+      category: "buchungssaetze",
+      title: "Kreditaufnahme mit Disagio",
+      description:
+        "Geschäftsfall: Langfristiges Darlehen mit Disagio – mit Nebenrechnung, Buchungssatz und Lösung.",
+      image: "showroom/buchungssatz-disagio.png",
+      link: "lb9-3-buchungenkreditbereich.html",
+    },
+    {
       id: "kauf-sachanlagen",
       category: "aufgaben",
       title: "Kauf von Sachanlagen",
@@ -273,6 +300,24 @@
         "Kalkulationsschema vom Selbstkostenpreis bis zum Listenverkaufspreis – mit Beispiel und dazugehörigem Buchungssatz.",
       image: "showroom/schema-verkauf.png",
       link: "lb8-4-verkauf.html",
+    },
+    {
+      id: "differenzkalkulation",
+      category: "schemata",
+      title: "Differenzkalkulation",
+      description:
+        "Kalkulationsschema zur Differenzkalkulation: Vom Listenverkaufspreis zum Gewinn – mit Beispiel und Entscheidungshilfe.",
+      image: "showroom/schema-differenzkalkulation.png",
+      link: "lb8-4-verkauf.html",
+    },
+    {
+      id: "zusatzauftrag",
+      category: "schemata",
+      title: "Zusatzauftrag",
+      description:
+        "Aufgabe zum Zusatzauftrag: Betriebsergebnis ermitteln und anhand von Rabatt und freier Kapazität über die Annahme entscheiden.",
+      image: "showroom/schema-zusatzauftrag.png",
+      link: "lb10-4-teilkostenrechnung.html",
     },
     {
       id: "abschluss-guv",
@@ -313,7 +358,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "10";
+  const PREVIEW_VERSION = "17";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
