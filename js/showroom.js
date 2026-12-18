@@ -8,9 +8,9 @@
   "use strict";
 
   const CATEGORIES = [
-    { id: "belege", label: "Belege" },
-    { id: "aufgaben", label: "Aufgaben" },
-    { id: "grafiken", label: "Grafiken" },
+    { id: "belege", label: "Beleg" },
+    { id: "aufgaben", label: "Aufgabe" },
+    { id: "grafiken", label: "Grafik" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -48,13 +48,13 @@
       category: "belege",
       title: "Angebot",
       description:
-        "Angebot mit Anrede, Positionen und Lieferzeit – als Vorlage im Rechnungs-Generator verfügbar.",
+        "Angebot eines Werkstofflieferanten an das Modellunternehmen – mit Positionen, Preisen und Lieferzeit.",
       image: "showroom/angebot.svg",
       link: "belege.html?beleg=rechnung&vorlage=angebot2.svg",
     },
     {
       id: "organigramm",
-      category: "aufgaben",
+      category: "grafiken",
       title: "Organigramm",
       description:
         "Aufbauorganisation eines Modellunternehmens mit Leitungsstellen und Stabsstelle.",
@@ -100,11 +100,11 @@
     {
       id: "kassenbon",
       category: "belege",
-      title: "Kassenbon",
+      title: "eBon",
       description:
-        "Kassenbon mit Artikeln, Mehrwertsteuer, Gesamtbetrag und Zahlungsart.",
+        "eBon (digitaler Kassenbon) mit Artikeln, Mehrwertsteuer, Gesamtbetrag und Zahlungsart.",
       image: "showroom/kassenbon.svg",
-      link: "belege.html?beleg=kassenbon",
+      link: "belege.html?beleg=kassenbon&art=kassenbon2.svg",
     },
     {
       id: "prozentdiagramm",
@@ -151,10 +151,56 @@
       image: "showroom/mahnung.svg",
       link: "belege.html?beleg=mahnung",
     },
+    {
+      id: "gehaltsabrechnung",
+      category: "belege",
+      title: "Gehaltsabrechnung",
+      description:
+        "Gehaltsabrechnung mit Brutto, Steuer- und Sozialversicherungsabzügen sowie Auszahlungsbetrag.",
+      image: "showroom/gehaltsabrechnung.svg",
+      link: "belege.html?beleg=lohnabrechnung",
+    },
+    {
+      id: "gutschrift",
+      category: "belege",
+      title: "Gutschrift",
+      description:
+        "Gutschrift nach Reklamation mit Positionen, Umsatzsteuer und Gesamtbetrag.",
+      image: "showroom/gutschrift.svg",
+      link: "belege.html?beleg=rechnung&vorlage=gutschrift1.svg",
+    },
+    {
+      id: "teilkostenrechnung",
+      category: "aufgaben",
+      title: "Teilkostenrechnung",
+      description:
+        "Aufgabe zum Betriebsergebnis mit Stückkosten, Deckungsbeitrag und Lösungsweg.",
+      image: "showroom/teilkostenrechnung.png",
+      link: "lb10-4-teilkostenrechnung.html",
+    },
+    {
+      id: "investitionsrechnung",
+      category: "aufgaben",
+      title: "Investitionsrechnung",
+      description:
+        "Aufgabe zur Amortisationszeit mit Investitionsdaten, Vergleichstabelle und Lösung.",
+      image: "showroom/investitionsrechnung.png",
+      link: "lb9-2-investitionsrechnung.html",
+    },
+    {
+      id: "infografik",
+      category: "grafiken",
+      title: "Infografik",
+      description:
+        "Infografik mit Balkendiagramm, Titel, Untertitel und Quellenangabe – im Generator anpassbar.",
+      image: "showroom/infografik.png",
+      link: "lb7-1-infografik.html",
+    },
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "3";
+  const PREVIEW_VERSION = "5";
+  const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
   let lastFocused = null;
@@ -249,10 +295,40 @@
     return card;
   }
 
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function pickMixedItems(count) {
+    // Pro Kategorie genau ein zufälliges Beispiel ziehen, damit mindestens ein
+    // Beleg, eine Aufgabe und eine Grafik enthalten sind. Danach mit weiteren
+    // zufälligen Beispielen auffüllen und die Auswahl durchmischen.
+    const picked = CATEGORIES.map((category) => {
+      const pool = ITEMS.filter((item) => item.category === category.id);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }).filter(Boolean);
+    const pickedIds = new Set(picked.map((item) => item.id));
+    const rest = ITEMS.filter((item) => !pickedIds.has(item.id));
+    while (picked.length < count && rest.length > 0) {
+      const index = Math.floor(Math.random() * rest.length);
+      picked.push(rest.splice(index, 1)[0]);
+    }
+    return shuffle(picked).slice(0, count);
+  }
+
+  function getVisibleItems() {
+    if (activeFilter === "alle") return pickMixedItems(RANDOM_COUNT);
+    const pool = ITEMS.filter((item) => item.category === activeFilter);
+    return shuffle(pool).slice(0, RANDOM_COUNT);
+  }
+
   function renderGrid() {
-    const visibleItems = ITEMS.filter(
-      (item) => activeFilter === "alle" || item.category === activeFilter,
-    );
+    const visibleItems = getVisibleItems();
     dom.grid.innerHTML = "";
     visibleItems.forEach((item) => {
       dom.grid.appendChild(createCard(item));

@@ -1,82 +1,98 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg id="kassenbonSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 750" style="height: auto;padding:2px;max-width: 400px;">
-     <defs id="customDefsKassenbon">
+<svg id="kassenbonSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 830" style="height: auto;padding:2px;max-width: 400px;" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs id="customDefsKassenbon">
 
-     </defs>
-<rect x="0" y="0" width="400" height="750" fill="#f5f5f5"/>
-<text id="kassenbonName" x="200" y="50" font-family="Arial" fill="#000" font-size="26" text-anchor="middle"/>
-<text x="200" y="80" font-family="Arial" fill="#000" font-size="16" text-anchor="middle"><tspan id="kassenbonStrasse"/>, <tspan id="kassenbonplz"/> <tspan id="kassenbonOrt"/></text>
-<text x="200" y="100" font-family="Arial" fill="#000" font-size="16" text-anchor="middle">Öffnungszeiten: Mo-Sa 10-20 Uhr, So geschlossen</text>
-<text x="20" y="140" font-family="Arial" fill="#000" font-size="16"><tspan id="kassenbonTag">15</tspan>.<tspan id="kassenbonMonat">12</tspan>.<tspan class="aktuellesJahrKassenbon">2026</tspan></text>
-<text id="kassenbonUhrzeit" x="390" y="140" font-family="Arial" fill="#000" font-size="16" text-anchor="end">13:51 Uhr</text>
-<text x="20" y="200" font-family="Arial" fill="#000" font-size="20"/>
-<text x="16" y="200" font-family="Arial" fill="#000" font-size="18" text-anchor="start"><tspan class="kassenbonUstCode1" fill="#666" font-size="13">A</tspan><tspan id="kassenbonZweck" dx="6">Fahrradschlauch 26</tspan></text>
-<text id="kassenbonBetrag1" x="250" y="200" font-family="Arial" fill="#000" font-size="18" text-anchor="middle">8,40 €</text>
-<text class="kassenbonBrutto1" x="390" y="200" font-family="Arial" fill="#000" font-size="18" text-anchor="end">10,00 €</text>
-<!-- Artikel 2 / 3 (werden bei leerer Eingabe ausgeblendet) -->
-<g id="kassenbonArtikel2Zeile">
-<text x="16" y="230" font-family="Arial" fill="#000" font-size="18" text-anchor="start"><tspan class="kassenbonUstCode2" fill="#666" font-size="13">A</tspan><tspan id="kassenbonZweck2" dx="6">Trinkflasche 750 ml</tspan></text>
-<text id="kassenbonBetrag2" x="250" y="230" font-family="Arial" fill="#000" font-size="18" text-anchor="middle">7,50 €</text>
-<text class="kassenbonBrutto2" x="390" y="230" font-family="Arial" fill="#000" font-size="18" text-anchor="end">8,93 €</text>
-</g>
-<g id="kassenbonArtikel3Zeile">
-<text x="16" y="260" font-family="Arial" fill="#000" font-size="18" text-anchor="start"><tspan class="kassenbonUstCode3" fill="#666" font-size="13">B</tspan><tspan id="kassenbonZweck3" dx="6">Bio-Energieriegel</tspan></text>
-<text id="kassenbonBetrag3" x="250" y="260" font-family="Arial" fill="#000" font-size="18" text-anchor="middle">2,10 €</text>
-<text class="kassenbonBrutto3" x="390" y="260" font-family="Arial" fill="#000" font-size="18" text-anchor="end">2,25 €</text>
-</g>
-<rect x="150" y="280" width="240" height="1" fill="#000"/>
-<text x="200" y="312" font-family="Arial" fill="#000" font-size="20" text-anchor="middle">Summe</text><text class="kassenbonBrutto" x="390" y="312" font-size="20" text-anchor="end">21,18 €</text>
-<rect x="150" y="320" width="240" height="1" fill="#000"/>
-<rect x="150" y="324" width="240" height="1" fill="#000"/>
-<text x="20" y="380" font-family="Arial" fill="#000" font-size="20"><tspan x="60" text-anchor="middle">Netto</tspan><tspan id="kassenbonUST" x="175" text-anchor="middle"/> % <tspan x="225" text-anchor="middle">UST</tspan><tspan x="340" text-anchor="middle">Brutto</tspan></text>
-<text x="20" y="420" font-family="Arial" fill="#000" font-size="20" font-weight="bold"><tspan id="kassenbonNetto" x="60" text-anchor="middle">18,00 €</tspan><tspan id="kassenbonUSTBetrag" x="200" text-anchor="middle">3,18 €</tspan><tspan class="kassenbonBrutto" x="340" text-anchor="middle">21,18 €</tspan></text>
-<line x1="10" y1="440" x2="390" y2="440" style="stroke:#000; stroke-width:2; stroke-dasharray: 5,5;"/>
-<text id="kassenbonZahlungsart" x="200" y="480" font-family="Arial" fill="#000" font-size="20" text-anchor="middle">Girocard</text>
-<text id="kassenbonTransaktionsnummer" x="200" y="500" font-family="Arial" fill="#000" font-size="16" text-anchor="middle">6217465</text>
-<text x="200" y="530" font-family="Arial" fill="#000" font-size="24" text-anchor="middle">***</text>
-<text x="200" y="560" font-family="Arial" fill="#000" font-size="16" text-anchor="middle">UID: <tspan id="kassenbonUSTID"/></text>
-<text x="200" y="580" font-family="Arial" fill="#000" font-size="16" text-anchor="middle">Steuer-Nr: <tspan id="kassenbonSteuernummer"/></text>
-<text x="200" y="618" font-family="Arial" fill="#000" font-size="18" text-anchor="middle">Vielen Dank für Ihren Einkauf!</text>
-<text x="200" y="642" font-family="Arial" fill="#777" font-size="12" text-anchor="middle">A = regulär (<tspan id="kassenbonUstA">19</tspan> %) · B = vermindert (<tspan id="kassenbonUstB">7</tspan> %) · C = steuerfrei (0 %)</text>
-<g transform="translate(100,60)">
-  <!-- Strichcode-Linien -->
-  <rect x="5" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="10" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="15" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="20" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="25" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="30" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="35" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="40" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="45" y="600" width="4" height="80" fill="#000000"/>
-  <rect x="50" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="55" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="60" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="65" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="70" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="75" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="80" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="85" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="90" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="95" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="100" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="105" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="110" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="115" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="120" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="125" y="600" width="1" height="80" fill="#000000"/>
-  <rect x="130" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="135" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="140" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="145" y="600" width="5" height="80" fill="#000000"/>
-  <rect x="150" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="155" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="160" y="600" width="6" height="80" fill="#000000"/>
-  <rect x="165" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="170" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="175" y="600" width="3" height="80" fill="#000000"/>
-  <rect x="180" y="600" width="2" height="80" fill="#000000"/>
-  <rect x="185" y="600" width="4" height="80" fill="#000000"/>
+  </defs>
+  <defs>
+    <linearGradient id="ebonHeaderGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a84ff"/>
+      <stop offset="1" stop-color="#5e5ce6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Smartphone-Gehäuse -->
+  <rect x="0" y="0" width="400" height="820" rx="50" fill="#1c1c1e"/>
+  <rect x="12" y="12" width="376" height="796" rx="40" fill="#f2f2f7"/>
+
+  <!-- Header mit Verlauf -->
+  <path d="M12,52 a40,40 0 0 1 40,-40 H348 a40,40 0 0 1 40,40 V200 H12 Z" fill="url(#ebonHeaderGrad)"/>
+
+  <!-- Statusleiste -->
+  <text x="42" y="46" font-family="Arial" font-size="15" font-weight="bold" fill="#fff"></text>
+  <rect x="150" y="24" width="100" height="28" rx="14" fill="#000"/>
+  <rect x="296" y="38" width="4" height="6" rx="1" fill="#fff"/>
+  <rect x="303" y="35" width="4" height="9" rx="1" fill="#fff"/>
+  <rect x="310" y="32" width="4" height="12" rx="1" fill="#fff"/>
+  <rect x="317" y="29" width="4" height="15" rx="1" fill="#fff"/>
+  <rect x="332" y="30" width="26" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.5"/>
+  <rect x="335" y="33" width="18" height="8" rx="2" fill="#fff"/>
+  <rect x="359" y="34" width="2.5" height="6" rx="1" fill="#fff"/>
+
+  <!-- App-Leiste -->
+  <path d="M42,74 l-8,8 l8,8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="88" font-family="Arial" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">eBon · Digitaler Beleg</text>
+
+  <!-- Händlerdaten -->
+  <text id="kassenbonName" x="200" y="128" font-family="Arial" fill="#fff" font-size="24" font-weight="bold" text-anchor="middle">Alpenrad GmbH</text>
+  <text x="200" y="151" font-family="Arial" fill="#fff" fill-opacity="0.9" font-size="14" text-anchor="middle"><tspan id="kassenbonStrasse">Schwabacher Weg 50</tspan>, <tspan id="kassenbonplz">85049</tspan> <tspan id="kassenbonOrt">Ingolstadt</tspan></text>
+  <text x="200" y="171" font-family="Arial" fill="#fff" fill-opacity="0.8" font-size="12" text-anchor="middle">Öffnungszeiten: Mo-Sa 10-20 Uhr, So geschlossen</text>
+
+  <!-- Karte (Schatten + Karte) -->
+  <rect x="24" y="190" width="352" height="590" rx="22" fill="#000" fill-opacity="0.06"/>
+  <rect x="24" y="186" width="352" height="590" rx="22" fill="#fff"/>
+
+  <!-- Datum / Uhrzeit -->
+  <text x="44" y="226" font-family="Arial" fill="#636366" font-size="15"><tspan id="kassenbonTag">15</tspan>.<tspan id="kassenbonMonat">12</tspan>.<tspan class="aktuellesJahrKassenbon">2026</tspan></text>
+  <text id="kassenbonUhrzeit" x="356" y="226" font-family="Arial" fill="#636366" font-size="15" text-anchor="end">13:51 Uhr</text>
+  <line x1="36" y1="242" x2="364" y2="242" stroke="#d1d1d6" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+  <!-- Artikel -->
+  <text x="44" y="268" font-family="Arial" fill="#8e8e93" font-size="12" font-weight="bold" letter-spacing="1">ARTIKEL</text>
+  <text x="356" y="268" font-family="Arial" fill="#8e8e93" font-size="12" font-weight="bold" letter-spacing="1" text-anchor="end">PREIS</text>
+  <text x="38" y="300" font-family="Arial" fill="#000" font-size="15" text-anchor="start"><tspan class="kassenbonUstCode1" fill="#666" font-size="12">A</tspan><tspan id="kassenbonZweck" dx="6">Fahrradschlauch 26</tspan></text>
+  <text id="kassenbonBetrag1" x="235" y="300" font-family="Arial" fill="#000" font-size="15" text-anchor="middle">8,40 €</text>
+  <text class="kassenbonBrutto1" x="356" y="300" font-family="Arial" fill="#000" font-size="15" text-anchor="end">10,00 €</text>
+  <!-- Artikel 2 / 3 (werden bei leerer Eingabe ausgeblendet) -->
+  <g id="kassenbonArtikel2Zeile">
+  <text x="38" y="328" font-family="Arial" fill="#000" font-size="15" text-anchor="start"><tspan class="kassenbonUstCode2" fill="#666" font-size="12">A</tspan><tspan id="kassenbonZweck2" dx="6">Trinkflasche 750 ml</tspan></text>
+  <text id="kassenbonBetrag2" x="235" y="328" font-family="Arial" fill="#000" font-size="15" text-anchor="middle">7,50 €</text>
+  <text class="kassenbonBrutto2" x="356" y="328" font-family="Arial" fill="#000" font-size="15" text-anchor="end">8,93 €</text>
   </g>
+  <g id="kassenbonArtikel3Zeile">
+  <text x="38" y="356" font-family="Arial" fill="#000" font-size="15" text-anchor="start"><tspan class="kassenbonUstCode3" fill="#666" font-size="12">B</tspan><tspan id="kassenbonZweck3" dx="6">Bio-Energieriegel</tspan></text>
+  <text id="kassenbonBetrag3" x="235" y="356" font-family="Arial" fill="#000" font-size="15" text-anchor="middle">2,10 €</text>
+  <text class="kassenbonBrutto3" x="356" y="356" font-family="Arial" fill="#000" font-size="15" text-anchor="end">2,25 €</text>
+  </g>
+  <line x1="36" y1="380" x2="364" y2="380" stroke="#e5e5ea" stroke-width="1.5"/>
 
+  <!-- Summe -->
+  <rect x="36" y="394" width="328" height="44" rx="14" fill="#f2f2f7"/>
+  <text x="54" y="423" font-family="Arial" fill="#000" font-size="20" font-weight="bold">Summe</text>
+  <text class="kassenbonBrutto" x="346" y="423" font-family="Arial" fill="#000" font-size="22" font-weight="bold" text-anchor="end">21,18 €</text>
+
+  <!-- Steuerdetails -->
+  <text x="44" y="478" font-family="Arial" fill="#8e8e93" font-size="12" font-weight="bold" letter-spacing="1">STEUERDETAILS</text>
+  <rect x="36" y="490" width="328" height="70" rx="14" fill="#f9f9fb" stroke="#e5e5ea"/>
+  <text x="88" y="516" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">Netto</text>
+  <text x="200" y="516" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">UST <tspan id="kassenbonUST">19</tspan> %</text>
+  <text x="312" y="516" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">Brutto</text>
+  <text x="0" y="543" font-family="Arial" fill="#000" font-size="18" font-weight="bold"><tspan id="kassenbonNetto" x="88" text-anchor="middle">18,00 €</tspan><tspan id="kassenbonUSTBetrag" x="200" text-anchor="middle">3,18 €</tspan><tspan class="kassenbonBrutto" x="312" text-anchor="middle">21,18 €</tspan></text>
+
+  <!-- Zahlung -->
+  <rect x="36" y="572" width="328" height="54" rx="14" fill="#e8f2ff"/>
+  <circle cx="62" cy="599" r="12" fill="#34c759"/>
+  <path d="M56,599 l4,4 l8,-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="kassenbonZahlungsart" x="205" y="597" font-family="Arial" fill="#0a60d0" font-size="18" font-weight="bold" text-anchor="middle">Girocard</text>
+  <text id="kassenbonTransaktionsnummer" x="205" y="618" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">6217465</text>
+
+  <!-- Steuerdaten -->
+  <text x="200" y="650" font-family="Arial" fill="#8e8e93" font-size="20" text-anchor="middle">• • •</text>
+  <text x="200" y="670" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">UID: <tspan id="kassenbonUSTID">DE123456789</tspan></text>
+  <text x="200" y="690" font-family="Arial" fill="#636366" font-size="13" text-anchor="middle">Steuer-Nr: <tspan id="kassenbonSteuernummer">181/001/11111</tspan></text>
+  <text x="200" y="718" font-family="Arial" fill="#000" font-size="16" font-weight="bold" text-anchor="middle">Vielen Dank für Ihren Einkauf!</text>
+  <text x="200" y="740" font-family="Arial" fill="#777" font-size="11" text-anchor="middle">A = regulär (<tspan id="kassenbonUstA">19</tspan> %) · B = vermindert (<tspan id="kassenbonUstB">7</tspan> %) · C = steuerfrei (0 %)</text>
+
+  
+
+  <!-- Home-Indikator -->
+  <rect x="140" y="776" width="120" height="5" rx="2.5" fill="#1c1c1e"/>
 </svg>
