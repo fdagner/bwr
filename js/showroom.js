@@ -395,7 +395,7 @@
     const link = createElement(
       "a",
       "showroom-card-link",
-      "Jetzt Erstellen",
+      "Jetzt erstellen",
     );
     link.href = item.link;
 
@@ -515,7 +515,7 @@
     const link = createElement(
       "a",
       "showroom-lightbox-link",
-      "Jetzt Erstellen",
+      "Jetzt erstellen",
     );
 
     info.appendChild(head);
