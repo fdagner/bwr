@@ -154,7 +154,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "2";
+  const PREVIEW_VERSION = "3";
 
   let activeFilter = "alle";
   let lastFocused = null;
@@ -235,7 +235,7 @@
     const link = createElement(
       "a",
       "showroom-card-link",
-      "Im Generator öffnen →",
+      "Erstellen",
     );
     link.href = item.link;
 
@@ -320,7 +320,7 @@
     const link = createElement(
       "a",
       "showroom-lightbox-link",
-      "Im Generator öffnen →",
+      "Erstellen",
     );
 
     info.appendChild(head);

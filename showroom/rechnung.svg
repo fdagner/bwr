@@ -16,9 +16,9 @@
 <!--Gruppe für Kunden- und Liefererdaten-->
   <g id="kundenDaten" font-size="18">
 <!--Kundenanschrift links-->
-    <text id="nameKunde" x="20" y="200" font-family="Arial" fill="#333">Alpenrad GmbH</text>
-    <text id="inhaberKunde" x="20" y="220" font-family="Arial" fill="#333">Erika Mustermann</text>
-    <text id="strasseKunde" x="20" y="240" font-family="Arial" fill="#333">Schwabacher Weg 50</text>
+    <text id="nameKunde" x="20" y="200" font-family="Arial" fill="#333">Office 2000 GmbH</text>
+    <text id="inhaberKunde" x="20" y="220" font-family="Arial" fill="#333">Clemens Müller</text>
+    <text id="strasseKunde" x="20" y="240" font-family="Arial" fill="#333">Hauptstraße 40</text>
     <text id="plzKunde" x="20" y="260" font-family="Arial" fill="#333">85049 Ingolstadt</text>
   </g>
 <!--Liefererdaten rechts-->
