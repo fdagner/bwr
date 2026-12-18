@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 510" width="820" height="510" font-family="Arial, Helvetica, sans-serif">
+  <rect x="0.5" y="0.5" width="819" height="509" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="36" y="50" font-size="24" font-weight="bold" fill="#16324f">Buchungssatz-Vorlage</text>
+  <rect x="650" y="28" width="134" height="26" rx="13" fill="#e6f0fa"/>
+  <text x="717" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d5f91">Buchungssatz</text>
+  <text x="36" y="78" font-size="13" fill="#64748b">Sollkonto und Habenkonto mit Betrag – Zeilen anlegen, ausfüllen und exportieren.</text>
+
+  <g>
+    <rect x="36" y="104" width="748" height="86" rx="8" fill="#f8fafc" stroke="#dbe3ec"/>
+    <text x="48" y="149" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="48" y1="158" x2="284" y2="158" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="382" y="149" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="292" y1="158" x2="382" y2="158" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="413" y="150" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d5f91">an</text>
+    <text x="440" y="149" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="440" y1="158" x2="676" y2="158" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="774" y="149" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="684" y1="158" x2="774" y2="158" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+  </g>
+  <g>
+    <rect x="36" y="200" width="748" height="86" rx="8" fill="#f8fafc" stroke="#dbe3ec"/>
+    <text x="48" y="245" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="48" y1="254" x2="284" y2="254" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="382" y="245" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="292" y1="254" x2="382" y2="254" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="413" y="246" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d5f91">an</text>
+    <text x="440" y="245" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="440" y1="254" x2="676" y2="254" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="774" y="245" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="684" y1="254" x2="774" y2="254" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+  </g>
+  <g>
+    <rect x="36" y="296" width="748" height="86" rx="8" fill="#f8fafc" stroke="#dbe3ec"/>
+    <text x="48" y="341" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="48" y1="350" x2="284" y2="350" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="382" y="341" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="292" y1="350" x2="382" y2="350" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="413" y="342" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d5f91">an</text>
+    <text x="440" y="341" font-size="13" fill="#94a3b8">Konto / Kontonummer</text>
+    <line x1="440" y1="350" x2="676" y2="350" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="774" y="341" text-anchor="end" font-size="13" fill="#94a3b8">Betrag in €</text>
+    <line x1="684" y1="350" x2="774" y2="350" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+  </g>
+
+  <g>
+    <rect x="36" y="412" width="96" height="28" rx="14" fill="#eff6ff"/>
+    <text x="84" y="430" text-anchor="middle" font-size="12" fill="#1d5f91">Mehrzeilig</text>
+    <rect x="140" y="412" width="92" height="28" rx="14" fill="#eff6ff"/>
+    <text x="186" y="430" text-anchor="middle" font-size="12" fill="#1d5f91">Editierbar</text>
+    <rect x="240" y="412" width="176" height="28" rx="14" fill="#eff6ff"/>
+    <text x="328" y="430" text-anchor="middle" font-size="12" fill="#1d5f91">PNG · Office · HTML</text>
+  </g>
+  <text x="36" y="480" font-size="12" fill="#64748b">Zeilenanzahl wählen, Konten und Beträge eintragen – fertig zum Kopieren oder Exportieren.</text>
+</svg>

@@ -810,13 +810,6 @@ summary:hover {
   min-width: 0;
 }
 
-.showroom-sub {
-  margin: 0 0 14px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 .showroom-filters {
   display: flex;
   flex-wrap: wrap;
@@ -939,6 +932,31 @@ summary:hover {
 .showroom-badge-grafiken {
   background: #fdebd8;
   color: #945417;
+}
+
+.showroom-badge-geschaeftsfaelle {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.showroom-badge-buchungssaetze {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.showroom-badge-tkonten {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.showroom-badge-schemata {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.showroom-badge-kichatbots {
+  background: #ecfccb;
+  color: #3f6212;
 }
 
 .showroom .showroom-card-title {
@@ -3148,30 +3166,23 @@ svg text[contenteditable="true"] {
   color: #666;
   margin: 0 0 8px;
 }
-.intro-terms {
-  width: 95%;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  background: #f8f9fa;
-  padding: 8px 16px;
-  margin: 0 0 8px;
-}
-.intro-terms p {
-  margin: 0;
-  line-height: 1.5;
-  text-align: center;
-}
-.intro-terms .term {
-  color: #2c3e50;
-  font-weight: 600;
-}
-.intro-terms .sep {
-  color: #999;
-}
 .intro-outro {
   text-align: left;
   line-height: 1.6;
   margin: 0;
+}
+
+@media (max-width: 560px) {
+  #modellunternehmen .flex-row {
+    width: 100%;
+    min-width: 0;
+  }
+  #allCompaniesDropdown {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100% !important;
+  }
 }
 
 /* ============================================

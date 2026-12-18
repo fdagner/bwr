@@ -1,16 +1,22 @@
 /**
  * @file Showroom auf der Startseite.
  *
- * Zeigt fertige Beispiel-Vorschauen aus den Belege-, Aufgaben- und
- * Grafik-Generatoren als Karten-Grid mit Kategorie-Filter und Lightbox.
+ * Zeigt fertige Beispiel-Vorschauen aus den Belege-, Geschäftsfall-,
+ * Buchungssatz-, Aufgaben-, Grafik-, T-Konto-, Schema- und
+ * KI-Chatbot-Generatoren als Karten-Grid mit Kategorie-Filter und Lightbox.
  */
 (function () {
   "use strict";
 
   const CATEGORIES = [
     { id: "belege", label: "Beleg" },
+    { id: "geschaeftsfaelle", label: "Geschäftsfall" },
+    { id: "buchungssaetze", label: "Buchungssatz" },
     { id: "aufgaben", label: "Aufgabe" },
     { id: "grafiken", label: "Grafik" },
+    { id: "tkonten", label: "T-Konto" },
+    { id: "schemata", label: "Schema" },
+    { id: "kichatbots", label: "KI-Chatbot" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -196,10 +202,109 @@
       image: "showroom/infografik.png",
       link: "lb7-1-infografik.html",
     },
+    {
+      id: "einkauf-auf-ziel",
+      category: "geschaeftsfaelle",
+      title: "Einkauf auf Ziel",
+      description:
+        "Geschäftsfall: Das Modellunternehmen kauft Betriebsstoffe gegen Rechnung – mit Aufgabenstellung, Lösung und Buchungssatz.",
+      image: "showroom/geschaeftsfall-einkauf.png",
+      link: "lb8-1-einkauf.html",
+    },
+    {
+      id: "verkauf-auf-rechnung",
+      category: "geschaeftsfaelle",
+      title: "Verkauf auf Rechnung",
+      description:
+        "Geschäftsfall: Verkauf von Fertigerzeugnissen auf Ziel – mit Umsatzsteuer, Forderungen und Buchungssatz.",
+      image: "showroom/geschaeftsfall-verkauf.png",
+      link: "lb8-4-verkauf.html",
+    },
+    {
+      id: "buchungssatz-vorlage",
+      category: "buchungssaetze",
+      title: "Buchungssatz-Vorlage",
+      description:
+        "Mehrzeilige Buchungssatz-Vorlage mit Soll- und Habenkonten – Zeilen festlegen, ausfüllen und als PNG, Office oder HTML exportieren.",
+      image: "showroom/buchungssatz.svg",
+      link: "buchungssatz.html",
+    },
+    {
+      id: "skontobuchungssatz",
+      category: "buchungssaetze",
+      title: "Skontobuchungssatz",
+      description:
+        "Buchungssatz zum Skontoabzug: Die Lieferantenrechnung wird per Banküberweisung unter Abzug von Skonto ausgeglichen.",
+      image: "showroom/buchungssatz-skonto.png",
+      link: "lb8-1-einkauf.html",
+    },
+    {
+      id: "kauf-sachanlagen",
+      category: "aufgaben",
+      title: "Kauf von Sachanlagen",
+      description:
+        "Aufgabe zum Kauf einer Maschine: Anschaffungskosten berechnen, Buchungssatz bilden und zeitanteilig abschreiben.",
+      image: "showroom/kauf-sachanlagen.png",
+      link: "lb9-2-sachanlagen.html",
+    },
+    {
+      id: "einkaufskalkulation",
+      category: "schemata",
+      title: "Einkaufskalkulation",
+      description:
+        "Kalkulationsschema vom Listeneinkaufspreis bis zum Einstandspreis – mit Beispiel und dazugehörigem Buchungssatz.",
+      image: "showroom/schema-einkauf.png",
+      link: "lb8-1-einkauf.html",
+    },
+    {
+      id: "verkaufskalkulation",
+      category: "schemata",
+      title: "Verkaufskalkulation",
+      description:
+        "Kalkulationsschema vom Selbstkostenpreis bis zum Listenverkaufspreis – mit Beispiel und dazugehörigem Buchungssatz.",
+      image: "showroom/schema-verkauf.png",
+      link: "lb8-4-verkauf.html",
+    },
+    {
+      id: "t-konto-bank",
+      category: "tkonten",
+      title: "T-Konto Bank",
+      description:
+        "T-Konto zum Aktivkonto 2800 Bank mit Anfangsbestand, laufenden Buchungen, Schlussbestand und Summen.",
+      image: "showroom/t-konto-bank.svg",
+      link: "t-konto.html",
+    },
+    {
+      id: "t-konto-verbindlichkeiten",
+      category: "tkonten",
+      title: "T-Konto Verbindlichkeiten",
+      description:
+        "T-Konto zum Passivkonto 4400 Verbindlichkeiten aus Lieferungen und Leistungen mit Buchungen und Schlussbestand.",
+      image: "showroom/t-konto-verbindlichkeiten.svg",
+      link: "t-konto.html",
+    },
+    {
+      id: "ki-chatbot-teilkostenrechnung",
+      category: "kichatbots",
+      title: "KI-Chatbot: Teilkostenrechnung",
+      description:
+        "System-Prompt für einen sokratischen KI-Chatbot zur Teilkostenrechnung – mit Leitplanken gegen vorschnelle Lösungen.",
+      image: "showroom/ki-teilkosten.png",
+      link: "lb10-4-teilkostenrechnung.html",
+    },
+    {
+      id: "ki-chatbot-einkauf",
+      category: "kichatbots",
+      title: "KI-Chatbot: Einkauf",
+      description:
+        "System-Prompt für einen KI-Chatbot zu Buchungssätzen und Einkaufskalkulation im Bereich Beschaffung.",
+      image: "showroom/ki-einkauf.png",
+      link: "lb8-1-einkauf.html",
+    },
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "5";
+  const PREVIEW_VERSION = "6";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
@@ -305,20 +410,25 @@
   }
 
   function pickMixedItems(count) {
-    // Pro Kategorie genau ein zufälliges Beispiel ziehen, damit mindestens ein
-    // Beleg, eine Aufgabe und eine Grafik enthalten sind. Danach mit weiteren
-    // zufälligen Beispielen auffüllen und die Auswahl durchmischen.
-    const picked = CATEGORIES.map((category) => {
+    // Vier zufällige Kategorien ziehen und aus jeder genau ein zufälliges
+    // Beispiel wählen – so sind möglichst verschiedene Formate vertreten.
+    const categories = shuffle(
+      CATEGORIES.filter((category) =>
+        ITEMS.some((item) => item.category === category.id),
+      ),
+    ).slice(0, Math.min(count, CATEGORIES.length));
+    const picked = categories.map((category) => {
       const pool = ITEMS.filter((item) => item.category === category.id);
       return pool[Math.floor(Math.random() * pool.length)];
-    }).filter(Boolean);
+    });
+    if (picked.length >= count) return shuffle(picked);
     const pickedIds = new Set(picked.map((item) => item.id));
     const rest = ITEMS.filter((item) => !pickedIds.has(item.id));
     while (picked.length < count && rest.length > 0) {
       const index = Math.floor(Math.random() * rest.length);
       picked.push(rest.splice(index, 1)[0]);
     }
-    return shuffle(picked).slice(0, count);
+    return shuffle(picked);
   }
 
   function getVisibleItems() {
