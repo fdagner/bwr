@@ -21,7 +21,7 @@
    * @returns {unknown}
    */
   function section(titel, rows) {
-    let html = `<h3>${titel}</h3><table style="border-collapse:collapse;width:100%;max-width:960px;margin:0 0 1.5rem;table-layout:fixed;">`;
+    let html = `<h3 style="display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;">${titel}</h3><table style="border-collapse:collapse;width:100%;max-width:960px;margin:0 0 1.5rem;table-layout:fixed;">`;
     html +=
       '<thead><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:35%;">Fachbegriff</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:15%;">Wert</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:30%;">Beschreibung</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:20%;">Verwendet in</th></tr></thead><tbody>';
     rows.forEach((r) => {
@@ -41,8 +41,12 @@
   const container = document.getElementById("uebersicht");
   let out = "";
 
+  // Green tag showing the start of the validity period (e.g. 2027 → 01.01.2027).
+  const gueltigAb = (jahr) =>
+    `<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#dcefe2;color:#1f6b45;font-size:0.75em;font-weight:600;line-height:1.5;letter-spacing:0.02em;white-space:nowrap;">01.01.${jahr}</span>`;
+
   // Steuern
-  out += section("Steuern (Umsatzsteuer)", [
+  out += section("Steuern (Umsatzsteuer)" + gueltigAb(2026), [
     {
       name: "UST_REGEL",
       fachbegriff: "Umsatzsteuer (Regelsatz)",
@@ -91,7 +95,7 @@
   ]);
 
   // Familie
-  out += section("Familie", [
+  out += section("Familie" + gueltigAb(KINDERFREIBETRAG.jahr), [
     {
       name: "KINDERGELD",
       fachbegriff: "Kindergeld",
@@ -128,7 +132,7 @@
   ]);
 
   // Zinsen
-  out += section("Zinsen", [
+  out += section("Zinsen" + gueltigAb(BASISZINSSATZ_SEIT.slice(-4)), [
     {
       name: "HAUPTREFINANZIERUNGSSATZ",
       fachbegriff: "Hauptrefinanzierungssatz",
@@ -187,7 +191,7 @@
   // Sozialversicherung
   const bbg = BEITRAGSBEMESSUNGSGRENZEN;
   out += section(
-    "Sozialversicherung (Beitragsbemessungsgrenzen, " + bbg.jahr + ")",
+    "Sozialversicherung (Beitragsbemessungsgrenzen)" + gueltigAb(bbg.jahr),
     [
       {
         name: "BEITRAGSBEMESSUNGSGRENZEN.kvPvMonat",
@@ -240,11 +244,11 @@
       verwendung: [{ label: "belege", url: "belege.html" }],
     });
   });
-  out += section("Mindestausbildungsvergütung", mavRows);
+  out += section("Mindestausbildungsvergütung" + gueltigAb(mav.jahr), mavRows);
 
   // Einkommensteuertarif
   const et = EINKOMMENSTEUERTARIF;
-  out += section("Einkommensteuertarif (" + et.jahr + ")", [
+  out += section("Einkommensteuertarif" + gueltigAb(et.jahr), [
     {
       name: "EINKOMMENSTEUERTARIF.grundfreibetragLedig",
       fachbegriff: "Grundfreibetrag (Ledige)",
