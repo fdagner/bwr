@@ -1,3 +1,7 @@
+## 2026-12-20 | Dezember 2026
+
+- [update] **Parameter 2027** - In der [Parameterübersicht](parameter-uebersicht.html) sind die zum 1. Januar 2027 geltenden Werte eingetragen: Beitragsbemessungsgrenzen KV/PV 6.375 € monatlich (76.500 € jährlich) sowie RV/ALV 8.850 € monatlich (106.200 € jährlich) und Mindestausbildungsvergütung 764 €, 902 €, 1.031 € und 1.070 € im 1. bis 4. Ausbildungsjahr. Die Einkommensteuerreform 2027 (Kindergeld, Kinderfreibetrag, Grundfreibetrag und Tarif) ist noch nicht verabschiedet und wird nach dem Beschluss nachgetragen.
+
 ## 2026-12-18 | Dezember 2026
 
 - [neu] **Logo-Generator für eigene Modellunternehmen** - Beim Anlegen und Bearbeiten eines eigenen Unternehmens erzeugt der Button „🎨 Logo erstellen“ ein Logo in der Akzentfarbe. Das generierte Logo wird in Belegen und im Überblick verwendet. [Anleitung](hilfe.html?tab=anleitungen&anleitung=logo)

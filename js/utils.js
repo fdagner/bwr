@@ -172,11 +172,11 @@ window.setHRS = setHRS;
 // values HERE once the federal ministry publishes new figures.
 // ============================================================================
 const BEITRAGSBEMESSUNGSGRENZEN = {
-  jahr: 2026,
-  kvPvMonat: 5812.5, // HI & NC, monthly ceiling
-  kvPvJahr: 69750.0, // HI & NC, annual ceiling
-  rvAvMonat: 8450.0, // PI & UI, monthly ceiling (uniform nationwide)
-  rvAvJahr: 101400.0, // PI & UI, annual ceiling
+  jahr: 2027,
+  kvPvMonat: 6375.0, // HI & NC, monthly ceiling
+  kvPvJahr: 76500.0, // HI & NC, annual ceiling
+  rvAvMonat: 8850.0, // PI & UI, monthly ceiling (uniform nationwide)
+  rvAvJahr: 106200.0, // PI & UI, annual ceiling
 };
 
 /**
@@ -229,8 +229,8 @@ window.bbgBasisRVALV = bbgBasisRVALV;
 // absolute lower bound.
 // ============================================================================
 const MINDESTAUSBILDUNGSVERGUETUNG = {
-  jahr: 2026,
-  monatlich: { 1: 724.0, 2: 854.0, 3: 977.0, 4: 1014.0 }, // per training year
+  jahr: 2027,
+  monatlich: { 1: 764.0, 2: 902.0, 3: 1031.0, 4: 1070.0 }, // per training year
 };
 
 /**
@@ -325,13 +325,24 @@ const EINKOMMENSTEUERTARIF = {
   eingangssteuersatz: 14, // %
   spitzensteuersatz: 42, // %
   reichensteuersatz: 45, // %
-  // Boundaries (simplified tariff formula):
-  zone1Bis: 17443.0,
-  zone2Bis: 68480.0,
+  // Zone boundaries (simplified tariff formula):
+  zone1Bis: 17799.0,
+  zone2Bis: 69878.0,
   proportionalBis: 277825.0,
+  // Formula coefficients of the base tariff (§ 32a EStG):
+  formel: {
+    zone1: { a: 914.51, b: 1400 }, // (a * y + b) * y, y = (zvE - Grundfreibetrag) / 10000
+    zone2: { a: 173.1, b: 2397, c: 1034.87 }, // (a * z + b) * z + c, z = (zvE - zone1Bis) / 10000
+    proportional: { abzug: 11135.63 }, // Spitzensteuersatz * zvE - abzug
+    reichensteuer: { abzug: 19470.38 }, // Reichensteuersatz * zvE - abzug
+  },
 };
 
+// Entlastungsbetrag für Alleinerziehende (§ 24b EStG), € per year.
+const ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = 4260.0;
+
 window.EINKOMMENSTEUERTARIF = EINKOMMENSTEUERTARIF;
+window.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = ENTLASTUNGSBETRAG_ALLEINERZIEHENDE;
 
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

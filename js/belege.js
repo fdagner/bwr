@@ -6799,23 +6799,25 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
 
     // Progressionszone 1
     if (zvE <= T.zone1Bis) {
+      const f = T.formel.zone1;
       const y = (zvE - grundfreibetrag) / 10000;
-      return (979.18 * y + 1400) * y;
+      return (f.a * y + f.b) * y;
     }
 
     // Progressionszone 2
     if (zvE <= T.zone2Bis) {
+      const f = T.formel.zone2;
       const z = (zvE - T.zone1Bis) / 10000;
-      return (192.59 * z + 2397) * z + 966.53;
+      return (f.a * z + f.b) * z + f.c;
     }
 
-    // Proportionalzone (Spitzensteuersatz 42 %)
+    // Proportionalzone (Spitzensteuersatz)
     if (zvE <= T.proportionalBis) {
-      return 0.42 * zvE - 10911.92;
+      return (T.spitzensteuersatz / 100) * zvE - T.formel.proportional.abzug;
     }
 
-    // Reichensteuer (45 %)
-    return 0.45 * zvE - 19246.67;
+    // Reichensteuer
+    return (T.reichensteuersatz / 100) * zvE - T.formel.reichensteuer.abzug;
   }
 
    /**
@@ -6839,8 +6841,9 @@ function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
 
     case "II":
       // Source-derived values; review when the underlying legal basis changes.
-      const entlastung = 4260;
-      jahressteuer = estGrundtarif(Math.max(0, jahresbrutto - entlastung));
+      jahressteuer = estGrundtarif(
+        Math.max(0, jahresbrutto - ENTLASTUNGSBETRAG_ALLEINERZIEHENDE),
+      );
       break;
 
     case "III":
