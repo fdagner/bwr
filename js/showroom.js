@@ -16,7 +16,7 @@
     { id: "grafiken", label: "Grafik" },
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
-    { id: "kichatbots", label: "KI-Chatbot" },
+    { id: "kichatbots", label: "Feedback mit KI" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -230,6 +230,15 @@
       link: "lb8-1-laufende-buchung.html",
     },
     {
+      id: "einkauf-leihverpackung",
+      category: "geschaeftsfaelle",
+      title: "Aufwand buchen mit Rücksendung Leihverpackung",
+      description:
+        "Geschäftsfall: Einkauf mit Leihverpackung wird gebucht und die zurückgesendete Leihverpackung über eine Gutschrift ausgeglichen – mit Buchungssätzen und Lösung.",
+      image: "showroom/leihverpackung.png",
+      link: "lb8-1-einkauf.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -338,6 +347,15 @@
       link: "lb8-1-erfolgskonten.html",
     },
     {
+      id: "anfangsbestand-tkonten",
+      category: "tkonten",
+      title: "Bestandskonten eröffnen",
+      description:
+        "Aufgabe mit Eröffnungsbilanz: Die Anfangsbestände (AB) in die T-Konten von Aktiv- und Passivkonten eintragen – mit Lösung.",
+      image: "showroom/anfangsbestand.png",
+      link: "lb8-1-anfangsbestand.html",
+    },
+    {
       id: "ki-chatbot-teilkostenrechnung",
       category: "kichatbots",
       title: "KI-Chatbot: Teilkostenrechnung",
@@ -355,10 +373,19 @@
       image: "showroom/ki-einkauf.png",
       link: "lb8-1-einkauf.html",
     },
+    {
+      id: "ki-chatbot-darlehen-export",
+      category: "kichatbots",
+      title: "KI-Export: Darlehen",
+      description:
+        "KI-Export für ByCS: Darlehensarten – als KI-Freitext (Test) sowie Prompt und Bepunktungsschema als KI-Feedback (Aufgabe).",
+      image: "showroom/ki-darlehen-export.png",
+      link: "lb9-3-darlehen.html",
+    },
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "17";
+  const PREVIEW_VERSION = "20";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
