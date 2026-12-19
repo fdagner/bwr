@@ -1163,7 +1163,7 @@ HÄUFIGE DENKFEHLER (nicht benennen, aber durch Fragen korrigieren):
 
 UMSATZSTEUER:
 - ${UST_REGEL} % Regelsteuersatz (Elektronik, Handwerk) | ${UST_ERMAESSIGT} % ermäßigt (Lebensmittel, Bücher)
-- Korrekt: „Umsatzsteuer (USt.)" – nicht „Mehrwertsteuer"
+- Korrekt: „Umsatzsteuer (USt.)" – nicht „Umsatzsteuer"
 
 GESAMTABLAUF:
 1. START: Begrüße den Schüler kurz. Wähle ZUFÄLLIG eine Aufgabe aus der Liste unten und schreibe sie vollständig in den Chat. Bitte den Schüler, dir zu sagen, was bekannt und was gesucht ist und wie er den Dreisatz ansetzen würde – du schreibst es dann für ihn auf.
@@ -1537,7 +1537,9 @@ function erstelleMarkschemeProzent() {
   aufgaben.forEach(({ typ, eintrag, d }, i) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
     const text = def ? MoodleAiText.klartext(def.buildText(eintrag, d)) : "";
-    const loesung = def ? MoodleAiText.klartext(def.buildLoesung(eintrag, d)) : "";
+    const loesung = def
+      ? MoodleAiText.klartext(def.buildLoesung(eintrag, d))
+      : "";
     const wert = mpLoesungswert(typ, d);
     const einheit = typ === "p" ? "%" : eintrag.einheit || "";
     ms += `TEILAUFGABE ${i + 1} (1 Punkt)\n`;
@@ -1546,7 +1548,8 @@ function erstelleMarkschemeProzent() {
     ms += `Ergebnis: ${wert} ${einheit}\n`;
     ms +=
       "Bewertung: 1 P – gesuchter Wert richtig berechnet; andere zulässige\n";
-    ms += "  Schreibweisen (mit/ohne Einheit, mit/ohne Tausenderpunkt) sind richtig.\n\n";
+    ms +=
+      "  Schreibweisen (mit/ohne Einheit, mit/ohne Tausenderpunkt) sind richtig.\n\n";
   });
 
   ms += `GESAMT: ${MoodleAiText.punkteText(aufgaben.length)} (${aufgaben.length})\n\n`;

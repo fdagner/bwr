@@ -108,7 +108,7 @@
       category: "belege",
       title: "eBon",
       description:
-        "eBon (digitaler Kassenbon) mit Artikeln, Mehrwertsteuer, Gesamtbetrag und Zahlungsart.",
+        "eBon (digitaler Kassenbon) mit Artikeln, Umsatzsteuer, Gesamtbetrag und Zahlungsart.",
       image: "showroom/kassenbon.svg",
       link: "belege.html?beleg=kassenbon&art=kassenbon2.svg",
     },

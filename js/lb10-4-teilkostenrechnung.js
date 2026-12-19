@@ -2686,7 +2686,7 @@ DIE 5 AUFGABENVARIANTEN – LÖSUNGSWEGE
 ═══════════════════════════════════════════
 BEGRIFFE EINFACH ERKLÄRT
 ═══════════════════════════════════════════
-- Nettoverkaufspreis: Preis ohne Mehrwertsteuer, den das Unternehmen je Stück bekommt.
+- Nettoverkaufspreis: Preis ohne Umsatzsteuer, den das Unternehmen je Stück bekommt.
 - Variable Kosten: Steigen mit der Menge (z. B. Material, Fertigungslohn).
 - Fixkosten: Bleiben gleich, egal wie viel produziert wird (z. B. Miete, Gehälter).
 - Deckungsbeitrag: Was nach Abzug der variablen Kosten übrig bleibt – zur Deckung der Fixkosten.
