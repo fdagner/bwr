@@ -259,6 +259,13 @@ const DROPDOWN_CONFIG = {
   datenAnlagenkarte: { onChange: loadAnlagenkarteData, autoUpdate: false },
   datenWertpapiere: { onChange: loadWertpapiereData, autoUpdate: false },
   datenLohnabrechnung: { onChange: loadLohnabrechnungFirma, autoUpdate: false },
+  datenLieferantenbewertung: {
+    onChange: () => {
+      if (typeof window.lieferantenbewertungErstellen === "function")
+        window.lieferantenbewertungErstellen();
+    },
+    autoUpdate: false,
+  },
 };
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -1851,6 +1858,7 @@ function restoreOpenedBeleg(item) {
     lohnabrechnung: "lohnabrechnung",
     lohnjournal: "lohnjournal",
     lohnsteuertabelle: "lohnsteuertabelle",
+    lieferantenbewertung: "lieferantenbewertung",
     bescheid: "bescheid",
     anlagenkarte: "anlagenkarte",
     wertpapiere: "wertpapiere",
@@ -4355,6 +4363,13 @@ const EXPORT_CONFIG = {
     name: "lohnsteuertabelle",
     label: "Lohnsteuertabelle",
     firmaSelect: null,
+  },
+  lieferantenbewertung: {
+    id: "lieferantenbewertungContainer",
+    name: "lieferantenbewertung",
+    label: "Lieferantenbewertung",
+    firmaSelect: "datenLieferantenbewertung",
+    praep: "für",
   },
 };
 

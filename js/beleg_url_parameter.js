@@ -244,6 +244,31 @@ const URL_PARAM_CONFIG = {
     },
   },
 
+  // ========== SUPPLIER RATING ==========
+  lieferantenbewertung: {
+    layout: { elementId: "svgDropdownLieferantenbewertung", type: "select" },
+    platz: { elementId: "lieferantenbewertungPlatzInput", type: "input" },
+    bewertung: {
+      elementId: "lieferantenbewertungBewertungInput",
+      type: "input",
+    },
+    anzahl: { elementId: "lieferantenbewertungAnzahlInput", type: "input" },
+    qualitaet: {
+      elementId: "lieferantenbewertungQualitaetInput",
+      type: "input",
+    },
+    service: {
+      elementId: "lieferantenbewertungServiceInput",
+      type: "input",
+    },
+    preis: { elementId: "lieferantenbewertungPreisInput", type: "input" },
+    lieferzeit: {
+      elementId: "lieferantenbewertungLieferzeitInput",
+      type: "input",
+    },
+    unternehmen: { elementId: "datenLieferantenbewertung", type: "select" },
+  },
+
   // ========== OFFICIAL NOTICE ==========
   bescheid: {
     // Property tax
@@ -392,6 +417,7 @@ const TAB_MAPPING = {
   lohnjournal: "lohnjournal",
   lohnsteuertabelle: "lohnsteuertabelle",
   lohnsteuer: "lohnsteuertabelle",
+  lieferantenbewertung: "lieferantenbewertung",
   bescheid: "bescheid",
   insolvenz: "insolvenz",
   insolvenzverfahren: "insolvenz",
@@ -420,6 +446,7 @@ const APPLY_FUNCTIONS = {
   lohnabrechnung: "lohnabrechnungApplySVGholen",
   lohnjournal: "journalApplySVGholen",
   lohnsteuertabelle: "lohnsteuertabelleErstellen",
+  lieferantenbewertung: "lieferantenbewertungErstellen",
   bescheid: "bescheidApplySVGholen",
   insolvenz: "insolvenzApplySVGholen",
   mahnung: "mahnungApplySVGholen",

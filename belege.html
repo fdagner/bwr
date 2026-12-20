@@ -188,6 +188,12 @@
         </button>
         <button
           class="tablinks"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lieferantenbewertung"]}]'
+        >
+          Lieferantenbewertung
+        </button>
+        <button
+          class="tablinks"
           data-on-click='[{"fn":"openCity","args":["__EVENT__","bescheid"]}]'
         >
           Bescheid
@@ -2648,6 +2654,220 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
+      <section id="lieferantenbewertung" class="tabcontent">
+        <header>
+          <h2>Lieferantenbewertung</h2>
+        </header>
+
+        <form class="box lieferantenbewertung-form">
+          <p>
+            Erstellt eine Lieferantenbewertung mit drei Layouts, manuellen
+            Werten oder Zufallswerten.
+          </p>
+
+          <section class="form-section">
+            <p style="font-size: 0.82em; color: #666; margin: 0 0 8px">
+              Mit <strong>🎲 Zufallswerte</strong> werden Platznummer, Bewertung
+              und Sterne zufällig gesetzt; alle Felder lassen sich danach auch
+              manuell ändern.
+            </p>
+
+            <div class="grid3">
+              <fieldset class="vorlage-gruppe">
+                <legend>Layout und Unternehmen</legend>
+
+                <div class="form-field">
+                  <label for="svgDropdownLieferantenbewertung">Layout</label>
+                  <select id="svgDropdownLieferantenbewertung">
+                    <option value="modern" selected>Modern (Dashboard)</option>
+                    <option value="klassisch">Klassisch (Übersicht)</option>
+                    <option value="kompakt">Kompakt (Seitenleiste)</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="datenLieferantenbewertung">Unternehmen</label>
+                  <select id="datenLieferantenbewertung"></select>
+                </div>
+              </fieldset>
+
+              <fieldset class="zahlung-gruppe">
+                <legend>Bewertung</legend>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungPlatzInput"
+                    >Platznummer (1–500)</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungPlatzInput"
+                    value="31"
+                    min="1"
+                    max="500"
+                    step="1"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungAnzahlInput"
+                    >Anzahl Bewertungen</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungAnzahlInput"
+                    value="1300"
+                    min="0"
+                    max="999999"
+                    step="1"
+                  />
+                </div>
+              </fieldset>
+
+              <fieldset class="artikel-gruppe">
+                <legend>Sterne</legend>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungQualitaetInput"
+                    >Qualität (0–5)</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungQualitaetInput"
+                    value="3"
+                    min="0"
+                    max="5"
+                    step="1"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungServiceInput"
+                    >Service (0–5)</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungServiceInput"
+                    value="1"
+                    min="0"
+                    max="5"
+                    step="1"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungPreisInput"
+                    >Preis (0–5)</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungPreisInput"
+                    value="5"
+                    min="0"
+                    max="5"
+                    step="1"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lieferantenbewertungLieferzeitInput"
+                    >Lieferzeit (0–5)</label
+                  >
+                  <input
+                    type="number"
+                    id="lieferantenbewertungLieferzeitInput"
+                    value="4"
+                    min="0"
+                    max="5"
+                    step="1"
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Aktionen -->
+          <section class="form-section form-actions">
+            <div class="btn-aktion-row">
+              <button
+                type="button"
+                class="btn-zufall"
+                style="height: 40px; min-height: 40px; line-height: 1"
+                data-on-click='[{"fn":"lieferantenbewertungZufallswerte","args":[]}]'
+              >
+                🎲 Zufallswerte
+              </button>
+              <button
+                type="button"
+                class="btn-uebernehmen"
+                style="height: 40px; min-height: 40px; line-height: 1"
+                data-on-click='[{"fn":"lieferantenbewertungErstellen","args":[]}]'
+              >
+                Daten übernehmen
+              </button>
+            </div>
+          </section>
+        </form>
+
+        <!-- Vorschau -->
+        <section class="preview-section">
+          <div
+            id="lieferantenbewertungContainer"
+            style="min-width: 330px"
+            contenteditable="true"
+          ></div>
+        </section>
+
+        <!-- Export-Buttons -->
+        <nav class="exportButtons" aria-label="Export-Optionen">
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lieferantenbewertung","png"]}]'
+            data-tooltip="Als PNG herunterladen"
+            aria-label="Als PNG herunterladen"
+          >
+            PNG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lieferantenbewertung","svg"]}]'
+            data-tooltip="Als SVG herunterladen"
+            aria-label="Als SVG herunterladen"
+          >
+            SVG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lieferantenbewertung","clipboard"]}]'
+            data-tooltip="Als SVG-Code in Zwischenablage kopieren"
+            aria-label="Als SVG-Code in Zwischenablage kopieren"
+          >
+            SVG-Code
+          </button>
+
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"kopiereGrafikInZwischenablage","args":["lieferantenbewertung"]}]'
+            data-tooltip="Beleg-Grafik in die Zwischenablage kopieren"
+            aria-label="Beleg-Grafik in die Zwischenablage kopieren"
+          >
+            Zwischenablage
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"belegZurSammlung","args":["lieferantenbewertungContainer"]}]'
+            data-tooltip="Zur Sammlung hinzufügen"
+            aria-label="Zur Sammlung hinzufügen"
+          >
+            + Sammlung
+          </button>
+        </nav>
+      </section>
+
       <section id="bescheid" class="tabcontent">
         <header>
           <h2>Bescheid</h2>
@@ -4120,12 +4340,13 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=78"></script>
+    <script src="js/belege.js?v=79"></script>
     <script src="js/collection.js?v=36"></script>
-    <script src="js/belege-zufall.js?v=28"></script>
+    <script src="js/belege-zufall.js?v=29"></script>
     <script src="js/lohnsteuertabelle.js?v=19"></script>
-    <script src="js/beleg_url_parameter.js?v=36"></script>
-    <script src="js/beleg_import.js?v=14"></script>
+    <script src="js/lieferantenbewertung.js?v=10"></script>
+    <script src="js/beleg_url_parameter.js?v=37"></script>
+    <script src="js/beleg_import.js?v=15"></script>
     <script src="js/belege-inline.js?v=5"></script>
   </body>
 </html>

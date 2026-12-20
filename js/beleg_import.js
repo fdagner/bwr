@@ -27,6 +27,7 @@ const BELEG_SVG_ID_MAPPING = {
   emailSVG: "email",
   lohnjournalSVG: "lohnjournal",
   lohnsteuertabelleSVG: "lohnsteuertabelle",
+  lieferantenbewertungSVG: "lieferantenbewertung",
   bescheidSVG: "bescheid",
   mahnungSVG: "mahnung",
   anlagenkarteSVG: "anlagenkarte",
@@ -94,6 +95,15 @@ const BELEG_DETECTION_PATTERNS = {
       "lohnsteuertabelleFreibetrag",
     ],
     texts: ["Lohnsteuertabelle", "Kinderfreibetrag"],
+    minMatches: 2,
+  },
+  lieferantenbewertung: {
+    ids: [
+      "lieferantenbewertungUnternehmen",
+      "lieferantenbewertungBewertung",
+      "lieferantenbewertungQualitaet",
+    ],
+    texts: ["Lieferantenbewertung", "Lieferanten-Check"],
     minMatches: 2,
   },
   bescheid: {
@@ -335,6 +345,17 @@ function showImportSummary(belegType, extractedData, tabName) {
       "lohnsteuertabelleZeilen",
       "lohnsteuertabelleFreibetrag",
     ],
+    lieferantenbewertung: [
+      "lieferantenbewertungUnternehmen",
+      "lieferantenbewertungLayout",
+      "lieferantenbewertungPlatz",
+      "lieferantenbewertungBewertung",
+      "lieferantenbewertungAnzahl",
+      "lieferantenbewertungQualitaet",
+      "lieferantenbewertungService",
+      "lieferantenbewertungPreis",
+      "lieferantenbewertungLieferzeit",
+    ],
     lohnabrechnung: [
       "lohnabrechnungFirmaName",
       "lohnabrechnungMonat",
@@ -395,6 +416,15 @@ function showImportSummary(belegType, extractedData, tabName) {
     lohnsteuertabelleBrutto: "Bruttolohn/-gehalt",
     lohnsteuertabelleZeilen: "Zeilen davor/danach (je)",
     lohnsteuertabelleFreibetrag: "Kinderfreibeträge bis",
+    lieferantenbewertungUnternehmen: "Unternehmen",
+    lieferantenbewertungLayout: "Layout",
+    lieferantenbewertungPlatz: "Platznummer",
+    lieferantenbewertungBewertung: "Bewertung (Ø)",
+    lieferantenbewertungAnzahl: "Bewertungen",
+    lieferantenbewertungQualitaet: "Qualität (Sterne)",
+    lieferantenbewertungService: "Service (Sterne)",
+    lieferantenbewertungPreis: "Preis (Sterne)",
+    lieferantenbewertungLieferzeit: "Lieferzeit (Sterne)",
     lohnabrechnungMonat: "Monat",
     lohnabrechnungBrutto: "Brutto",
     lohnabrechnungNetto: "Netto",
@@ -423,6 +453,7 @@ function showImportSummary(belegType, extractedData, tabName) {
     bescheid: "Bescheid",
     lohnjournal: "Lohnjournal",
     lohnsteuertabelle: "Lohnsteuertabelle",
+    lieferantenbewertung: "Lieferantenbewertung",
     lohnabrechnung: "Lohnabrechnung",
     mahnung: "Mahnung",
     email: "E-Mail",
@@ -1255,6 +1286,12 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   if (belegType === "lohnsteuertabelle") {
     if (typeof window.lohnsteuertabelleErstellen === "function") {
       window.lohnsteuertabelleErstellen();
+    }
+  }
+
+  if (belegType === "lieferantenbewertung") {
+    if (typeof window.lieferantenbewertungErstellen === "function") {
+      window.lieferantenbewertungErstellen();
     }
   }
 

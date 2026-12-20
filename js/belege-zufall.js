@@ -317,6 +317,7 @@ const BELEG_CONTAINER_TYPE = {
   lohnabrechnungContainer: "lohnabrechnung",
   lohnjournalContainer: "lohnjournal",
   lohnsteuertabelleContainer: "lohnsteuertabelle",
+  lieferantenbewertungContainer: "lieferantenbewertung",
   bescheidContainer: "bescheid",
   insolvenzContainer: "insolvenz",
   mahnungContainer: "mahnung",
@@ -344,6 +345,8 @@ function buildBelegShareUrl(containerId) {
   else if (cid.indexOf("lohnjournal") >= 0) belegType = "lohnjournal";
   else if (cid.indexOf("lohnsteuertabelle") >= 0)
     belegType = "lohnsteuertabelle";
+  else if (cid.indexOf("lieferantenbewertung") >= 0)
+    belegType = "lieferantenbewertung";
   else if (cid.indexOf("bescheid") >= 0) belegType = "bescheid";
   else if (cid.indexOf("insolvenz") >= 0) belegType = "insolvenz";
   else if (cid.indexOf("mahnung") >= 0) belegType = "mahnung";
