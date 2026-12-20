@@ -1850,6 +1850,7 @@ function restoreOpenedBeleg(item) {
     newspaper: "newspaper",
     lohnabrechnung: "lohnabrechnung",
     lohnjournal: "lohnjournal",
+    lohnsteuertabelle: "lohnsteuertabelle",
     bescheid: "bescheid",
     anlagenkarte: "anlagenkarte",
     wertpapiere: "wertpapiere",
@@ -4349,6 +4350,12 @@ const EXPORT_CONFIG = {
     firmaSelect: "datenLohnabrechnung",
     praep: "von",
   },
+  lohnsteuertabelle: {
+    id: "lohnsteuertabelleContainer",
+    name: "lohnsteuertabelle",
+    label: "Lohnsteuertabelle",
+    firmaSelect: null,
+  },
 };
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -6244,11 +6251,6 @@ const BELEG_APPLY_CONFIG = {
       const genBruttogehalt = () =>
         (Math.round(Math.random() * 4000 + 2000) / 100) * 100;
 
-      const berechneSteuern = (brutto, steuerklasse) => {
-        const satz = { I: 0.19, III: 0.11, IV: 0.14 }[steuerklasse] || 0;
-        return brutto * satz;
-      };
-
       const berechneSozialversicherung = (brutto) => {
         // Source-derived values; review when the underlying legal basis changes.
         // monatlichen Grenzen gelten aktuell laut BEITRAGSBEMESSUNGSGRENZEN
@@ -6274,7 +6276,11 @@ const BELEG_APPLY_CONFIG = {
         }
 
         const brutto = genBruttogehalt();
-        const steuern = berechneSteuern(brutto, ausgewählt[i].steuerklasse);
+        const steuern = berechneLohnsteuer(
+          brutto,
+          ausgewählt[i].steuerklasse,
+          ausgewählt[i].freibetrag,
+        );
         const sv = berechneSozialversicherung(brutto);
         const anBeitrag = sv * 0.5;
         const agBeitrag = sv * 0.5;
@@ -6306,11 +6312,18 @@ const BELEG_APPLY_CONFIG = {
       // Source-derived values; review when the underlying legal basis changes.
       const anzahlMitarbeiter = Math.floor(Math.random() * 31) + 15; // 15-45
       let summeBrutto = 0;
+      let summeSteuern = 0;
       for (let i = 0; i < anzahlMitarbeiter; i++) {
-        summeBrutto += genBruttogehalt();
+        const brutto = genBruttogehalt();
+        const mitarbeiterDaten =
+          mitarbeiter[Math.floor(Math.random() * mitarbeiter.length)];
+        summeBrutto += brutto;
+        summeSteuern += berechneLohnsteuer(
+          brutto,
+          mitarbeiterDaten.steuerklasse,
+          mitarbeiterDaten.freibetrag,
+        );
       }
-
-      const summeSteuern = berechneSteuern(summeBrutto, "IV");
       const summeSV = berechneSozialversicherung(summeBrutto);
       const summeANBeitrag = summeSV * 0.5;
       const summeAGBeitrag = summeSV * 0.5;
@@ -6759,116 +6772,212 @@ function generateMitarbeiterDaten(
   };
 }
 
-// Lohnsteuer-Berechnung (vereinfachte Tarifformel)
-// Source-derived values; review when the underlying legal basis changes.
- /**
-  * Calculates simplified wage tax (Lohnsteuer).
-  *
-  * @param {number} brutto Monthly gross salary.
-  * @param {string} steuerklasse Tax class (e.g. "I", "VI").
-  * @param {string|number} kinderfreibetrag Child allowance value.
-  * @returns {number} Tax rounded to two decimals.
-  */
-function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
+// Lohnsteuer-Berechnung nach § 39b EStG / PAP 2026; Parameter siehe
+// LOHNSTEUER_PARAMETER in js/utils.js.
+
+/**
+ * Tax tariff according to § 32a EStG (PAP 2026), rounded down to full euros.
+ *
+ * @param {number} x Taxable income.
+ * @returns {number} Annual tax in euros.
+ */
+function lohnsteuerTarifBetrag(x) {
   const T = EINKOMMENSTEUERTARIF;
+  if (x < T.grundfreibetragLedig + 1) {
+    return 0;
+  }
+  if (x < T.zone1Bis + 1) {
+    const y = (x - T.grundfreibetragLedig) / 10000;
+    return Math.floor((T.formel.zone1.a * y + T.formel.zone1.b) * y);
+  }
+  if (x < T.zone2Bis + 1) {
+    const z = (x - T.zone1Bis) / 10000;
+    return Math.floor(
+      (T.formel.zone2.a * z + T.formel.zone2.b) * z +
+        T.formel.zone2.c,
+    );
+  }
+  if (x < T.proportionalBis + 1) {
+    return Math.floor(
+      (T.spitzensteuersatz / 100) * x - T.formel.proportional.abzug,
+    );
+  }
+  return Math.floor(
+    (T.reichensteuersatz / 100) * x - T.formel.reichensteuer.abzug,
+  );
+}
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // (0,5 = ein Kind anteilig, 1,0 = ein Kind). In Steuerklasse VI
-  // Source-derived values; review when the underlying legal basis changes.
-  const freibetragAnteile =
-    parseFloat(String(kinderfreibetrag).replace(",", ".")) || 0;
-  const kinderFreibetragJaehrlich =
-    steuerklasse === "VI"
-      ? 0
-      : freibetragAnteile * KINDERFREIBETRAG.einschlBeaEUR; // Source-derived values; review when the underlying legal basis changes.
-  const jahresbrutto = Math.max(0, brutto * 12 - kinderFreibetragJaehrlich);
+/**
+ * Lohnsteuer formula for tax classes V and VI (§ 39b Abs. 2 Satz 7 EStG).
+ *
+ * @param {number} zx Taxable income.
+ * @returns {number} Annual tax in euros.
+ */
+function lohnsteuerStkl56(zx) {
+  const P = LOHNSTEUER_PARAMETER;
+  const st1 = lohnsteuerTarifBetrag(Math.floor(zx * 1.25));
+  const st2 = lohnsteuerTarifBetrag(Math.floor(zx * 0.75));
+  const diff = (st1 - st2) * 2;
+  const mindeststeuer = Math.floor(zx * 0.14);
+  return Math.max(diff, mindeststeuer);
+}
 
-   /**
-     * Computes the annual tax using the base (Grund) tariff for `zvE`.
-     *
-     * @param {number} zvE Tax base.
-     * @returns {number} Calculated annual tax for the base tariff.
-     */
-   function estGrundtarif(zvE) {
-    // Source-derived values; review when the underlying legal basis changes.
-    const grundfreibetrag = T.grundfreibetragLedig;
-    if (zvE <= grundfreibetrag) {
+/**
+ * Internal calculation returning both the monthly wage tax and the monthly
+ * assessment base for Soli/Kirchensteuer (after Kinderfreibetrag, § 51a EStG).
+ *
+ * @param {number} brutto Monthly gross salary.
+ * @param {string} steuerklasse Tax class ("I" to "VI").
+ * @param {string|number} kinderfreibetrag Kinderfreibetrag (0 = childless).
+ * @returns {{lohnsteuer: number, zuschlagsbasis: number}} Monthly amounts.
+ */
+function berechneLohnsteuerDetails(brutto, steuerklasse, kinderfreibetrag = "0") {
+  const b = parseFloat(String(brutto ?? "0").replace(",", "."));
+  const stkl = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[
+    String(steuerklasse || "").toUpperCase()
+  ];
+  if (!Number.isFinite(b) || b <= 0 || !stkl) {
+    return { lohnsteuer: 0, zuschlagsbasis: 0 };
+  }
+
+  const P = LOHNSTEUER_PARAMETER;
+  const T = EINKOMMENSTEUERTARIF;
+  const freibetragAnteile = Math.max(
+    0,
+    parseFloat(String(kinderfreibetrag ?? "0").replace(",", ".")) || 0,
+  );
+  const hatKind = freibetragAnteile > 0;
+  const zre4 = b * 12;
+
+  // Feste Tabellenfreibeträge und Kinderfreibetrag
+  let kztab = 1;
+  let anp = 0;
+  let sap = 0;
+  let efa = 0;
+  let kfbFaktor = 0;
+  switch (stkl) {
+    case 1:
+      anp = P.arbeitnehmerPauschbetrag;
+      sap = P.sonderausgabenPauschbetrag;
+      kfbFaktor = KINDERFREIBETRAG.einschlBeaEUR;
+      break;
+    case 2:
+      anp = P.arbeitnehmerPauschbetrag;
+      sap = P.sonderausgabenPauschbetrag;
+      efa = ENTLASTUNGSBETRAG_ALLEINERZIEHENDE;
+      kfbFaktor = KINDERFREIBETRAG.einschlBeaEUR;
+      break;
+    case 3:
+      anp = P.arbeitnehmerPauschbetrag;
+      sap = P.sonderausgabenPauschbetrag;
+      kztab = 2;
+      kfbFaktor = KINDERFREIBETRAG.einschlBeaEUR;
+      break;
+    case 4:
+      anp = P.arbeitnehmerPauschbetrag;
+      sap = P.sonderausgabenPauschbetrag;
+      kfbFaktor = KINDERFREIBETRAG.jeElternteilEUR;
+      break;
+    case 5:
+      anp = P.arbeitnehmerPauschbetrag;
+      sap = P.sonderausgabenPauschbetrag;
+      break;
+    case 6:
+      break;
+  }
+
+  // Vorsorgepauschale (§ 39b Abs. 2 Satz 5 Nr. 3 EStG, Stand 2026)
+  const V = P.vorsorgepauschale;
+  const kvSatzAn = V.kvSatzAnBasis + V.zusatzbeitragSatz / 2 / 100;
+  const pvSatzAn = hatKind ? V.pvSatzAnMitKind : V.pvSatzAnKinderlos;
+  const baseRvAlv = Math.min(zre4, V.bbgRvAlv);
+  const vspr = baseRvAlv * V.rvSatzAn;
+  const vspalv = baseRvAlv * V.alvSatzAn;
+  const baseKvPv = Math.min(zre4, V.bbgKvPv);
+  const vspkvpv = baseKvPv * (kvSatzAn + pvSatzAn);
+  let vsp = Math.ceil(vspkvpv + vspr);
+  if (stkl !== 6) {
+    const vsphb = Math.min(vspalv + vspkvpv, V.alvHoechstbetrag);
+    const vspn = Math.ceil(vspr + vsphb);
+    if (vspn > vsp) {
+      vsp = vspn;
+    }
+  }
+
+  const zve = zre4 - (anp + sap + efa) - vsp;
+  const jahressteuer = (steuerbasis) => {
+    if (steuerbasis < 1) {
       return 0;
     }
-
-    // Progressionszone 1
-    if (zvE <= T.zone1Bis) {
-      const f = T.formel.zone1;
-      const y = (zvE - grundfreibetrag) / 10000;
-      return (f.a * y + f.b) * y;
+    const x = steuerbasis / kztab;
+    if (stkl < 5) {
+      return lohnsteuerTarifBetrag(x) * kztab;
     }
-
-    // Progressionszone 2
-    if (zvE <= T.zone2Bis) {
-      const f = T.formel.zone2;
-      const z = (zvE - T.zone1Bis) / 10000;
-      return (f.a * z + f.b) * z + f.c;
+    if (x <= P.w1stkl5) {
+      return lohnsteuerStkl56(x);
     }
-
-    // Proportionalzone (Spitzensteuersatz)
-    if (zvE <= T.proportionalBis) {
-      return (T.spitzensteuersatz / 100) * zvE - T.formel.proportional.abzug;
-    }
-
-    // Reichensteuer
-    return (T.reichensteuersatz / 100) * zvE - T.formel.reichensteuer.abzug;
-  }
-
-   /**
-     * Computes the annual tax using the splitting tariff for `zvE`.
-     *
-     * @param {number} zvE Tax base.
-     * @returns {number} Calculated annual tax for splitting tariff.
-     */
-   function estSplittingtarif(zvE) {
-    const halb = zvE / 2;
-    return estGrundtarif(halb) * 2;
-  }
-
-  let jahressteuer = 0;
-
-  switch (steuerklasse) {
-    case "I":
-    case "IV":
-      jahressteuer = estGrundtarif(jahresbrutto);
-      break;
-
-    case "II":
-      // Source-derived values; review when the underlying legal basis changes.
-      jahressteuer = estGrundtarif(
-        Math.max(0, jahresbrutto - ENTLASTUNGSBETRAG_ALLEINERZIEHENDE),
+    if (x <= P.w2stkl5) {
+      return Math.floor(
+        Math.min(
+          lohnsteuerStkl56(P.w1stkl5) + (x - P.w1stkl5) * 0.42,
+          lohnsteuerStkl56(x),
+        ),
       );
-      break;
+    }
+    let st = lohnsteuerStkl56(P.w2stkl5);
+    if (x > P.w3stkl5) {
+      st += (P.w3stkl5 - P.w2stkl5) * 0.42 + (x - P.w3stkl5) * 0.45;
+    } else {
+      st += (x - P.w2stkl5) * 0.42;
+    }
+    return Math.floor(st);
+  };
 
-    case "III":
-      jahressteuer = estSplittingtarif(jahresbrutto);
-      break;
+  const zuschlagsJahr =
+    freibetragAnteile > 0 && kfbFaktor > 0
+      ? jahressteuer(zve - freibetragAnteile * kfbFaktor)
+      : jahressteuer(zve);
+  const lohnsteuerJahr = jahressteuer(zve);
+  const monatsanteil = (jahr) =>
+    FormatHelper.roundToTwo(
+      Math.floor((Math.max(0, jahr) * 100) / 12 + 1e-7) / 100,
+    );
 
-    case "V":
-      // Source-derived values; review when the underlying legal basis changes.
-      jahressteuer = estGrundtarif(jahresbrutto) * 1.25;
-      break;
+  return {
+    lohnsteuer: monatsanteil(lohnsteuerJahr),
+    zuschlagsbasis: monatsanteil(zuschlagsJahr),
+  };
+}
 
-    case "VI":
-      // Source-derived values; review when the underlying legal basis changes.
-      jahressteuer = estGrundtarif(jahresbrutto) * 1.1;
-      break;
-  }
+/**
+ * Calculates monthly wage tax (Lohnsteuer) for 2026.
+ *
+ * @param {number} brutto Monthly gross salary.
+ * @param {string} steuerklasse Tax class (e.g. "I", "VI").
+ * @param {string|number} kinderfreibetrag Kinderfreibetrag (0 = childless).
+ * @returns {number} Tax rounded to two decimals.
+ */
+function berechneLohnsteuer(brutto, steuerklasse, kinderfreibetrag = "0") {
+  return berechneLohnsteuerDetails(brutto, steuerklasse, kinderfreibetrag)
+    .lohnsteuer;
+}
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-
-  jahressteuer = Math.max(0, jahressteuer);
-
-  const monatlicheLohnsteuer = jahressteuer / 12;
-
-  return FormatHelper.roundToTwo(monatlicheLohnsteuer);
+/**
+ * Monthly assessment base for Soli/Kirchensteuer after deducting the
+ * Kinderfreibetrag (§ 51a EStG).
+ *
+ * @param {number} brutto Monthly gross salary.
+ * @param {string} steuerklasse Tax class (e.g. "I", "VI").
+ * @param {string|number} kinderfreibetrag Kinderfreibetrag.
+ * @returns {number} Monthly base rounded to two decimals.
+ */
+function berechneLohnsteuerZuschlagsbasis(
+  brutto,
+  steuerklasse,
+  kinderfreibetrag = "0",
+) {
+  return berechneLohnsteuerDetails(brutto, steuerklasse, kinderfreibetrag)
+    .zuschlagsbasis;
 }
 
 // Source-derived values; review when the underlying legal basis changes.

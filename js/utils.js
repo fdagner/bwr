@@ -341,8 +341,36 @@ const EINKOMMENSTEUERTARIF = {
 // Entlastungsbetrag für Alleinerziehende (§ 24b EStG), € per year.
 const ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = 4260.0;
 
+// ============================================================================
+// WAGE TAX PARAMETERS (Lohnsteuer, currently valid year: 2026)
+// ============================================================================
+// Fixed table allowances and Vorsorgepauschale according to § 39b EStG /
+// PAP 2026. Simply replace HERE once the legal basis changes.
+// Source-derived values; review when the underlying legal basis changes.
+// ============================================================================
+const LOHNSTEUER_PARAMETER = {
+  jahr: 2026,
+  arbeitnehmerPauschbetrag: 1230.0, // Arbeitnehmer-Pauschbetrag, € per year
+  sonderausgabenPauschbetrag: 36.0, // Sonderausgaben-Pauschbetrag, € per year
+  vorsorgepauschale: {
+    bbgKvPv: 69750.0, // BBG KV/PV, € per year
+    bbgRvAlv: 101400.0, // BBG RV/ALV, € per year
+    rvSatzAn: 0.093, // Rentenversicherung AN-Anteil (9,3 %)
+    alvSatzAn: 0.013, // Arbeitslosenversicherung AN-Anteil (1,3 %)
+    kvSatzAnBasis: 0.07, // Krankenversicherung AN-Basisanteil (7 %)
+    zusatzbeitragSatz: 2.9, // Zusatzbeitrag KV gesamt (%), halb vom AN
+    pvSatzAnMitKind: 0.018, // Pflegeversicherung AN-Anteil mit Kind (1,8 %)
+    pvSatzAnKinderlos: 0.024, // Pflegeversicherung AN-Anteil kinderlos (2,4 %)
+    alvHoechstbetrag: 1900.0, // Höchstbetrag ALV in der Vorsorgepauschale, €
+  },
+  w1stkl5: 14071.0, // W1 StKl V/VI, €
+  w2stkl5: 34939.0, // W2 StKl V/VI, €
+  w3stkl5: 222260.0, // W3 StKl V/VI, €
+};
+
 window.EINKOMMENSTEUERTARIF = EINKOMMENSTEUERTARIF;
 window.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = ENTLASTUNGSBETRAG_ALLEINERZIEHENDE;
+window.LOHNSTEUER_PARAMETER = LOHNSTEUER_PARAMETER;
 
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

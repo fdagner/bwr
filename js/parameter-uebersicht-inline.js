@@ -307,6 +307,120 @@
     },
   ]);
 
+  // Lohnsteuer
+  const lst = LOHNSTEUER_PARAMETER;
+  const vsp = lst.vorsorgepauschale;
+  const lstVerwendung = [
+    { label: "belege", url: "belege.html" },
+  ];
+  out += section("Lohnsteuer (§ 39b EStG / PAP " + lst.jahr + ")" + gueltigAb(lst.jahr), [
+    {
+      name: "LOHNSTEUER_PARAMETER.arbeitnehmerPauschbetrag",
+      fachbegriff: "Arbeitnehmer-Pauschbetrag",
+      wert: fmt(lst.arbeitnehmerPauschbetrag) + " €",
+      beschreibung: "Pauschbetrag für Werbungskosten, je Jahr",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.sonderausgabenPauschbetrag",
+      fachbegriff: "Sonderausgaben-Pauschbetrag",
+      wert: fmt(lst.sonderausgabenPauschbetrag) + " €",
+      beschreibung: "Pauschbetrag für Sonderausgaben, je Jahr",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.bbgKvPv",
+      fachbegriff: "BBG KV/PV (Lohnsteuer)",
+      wert: fmt(vsp.bbgKvPv) + " €",
+      beschreibung: "Beitragsbemessungsgrenze KV/PV in der Vorsorgepauschale, je Jahr",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.bbgRvAlv",
+      fachbegriff: "BBG RV/ALV (Lohnsteuer)",
+      wert: fmt(vsp.bbgRvAlv) + " €",
+      beschreibung: "Beitragsbemessungsgrenze RV/ALV in der Vorsorgepauschale, je Jahr",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.rvSatzAn",
+      fachbegriff: "Rentenversicherung (AN-Anteil)",
+      wert: fmt(vsp.rvSatzAn * 100) + " %",
+      beschreibung: "Arbeitnehmeranteil in der Vorsorgepauschale",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.alvSatzAn",
+      fachbegriff: "Arbeitslosenversicherung (AN-Anteil)",
+      wert: fmt(vsp.alvSatzAn * 100) + " %",
+      beschreibung: "Arbeitnehmeranteil in der Vorsorgepauschale",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.kvSatzAnBasis",
+      fachbegriff: "Krankenversicherung (AN-Basisanteil)",
+      wert: fmt(vsp.kvSatzAnBasis * 100) + " %",
+      beschreibung: "Arbeitnehmer-Basisanteil in der Vorsorgepauschale",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.zusatzbeitragSatz",
+      fachbegriff: "Zusatzbeitrag KV (gesamt)",
+      wert: fmt(vsp.zusatzbeitragSatz) + " %",
+      beschreibung: "Kassenindividueller Zusatzbeitrag, je zur Hälfte von AN/AG getragen",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.pvSatzAnMitKind",
+      fachbegriff: "Pflegeversicherung (mit Kind)",
+      wert: fmt(vsp.pvSatzAnMitKind * 100) + " %",
+      beschreibung: "Arbeitnehmeranteil, wenn ein Kinderfreibetrag > 0 gewählt ist",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.pvSatzAnKinderlos",
+      fachbegriff: "Pflegeversicherung (kinderlos)",
+      wert: fmt(vsp.pvSatzAnKinderlos * 100) + " %",
+      beschreibung: "Arbeitnehmeranteil ohne Kinderfreibetrag (Kinderlosenzuschlag)",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.vorsorgepauschale.alvHoechstbetrag",
+      fachbegriff: "ALV-Höchstbetrag (Vorsorgepauschale)",
+      wert: fmt(vsp.alvHoechstbetrag) + " €",
+      beschreibung: "Höchstbetrag für ALV + KV/PV im Vorsorgepauschalen-Teilbetrag, je Jahr",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.w1stkl5",
+      fachbegriff: "W1 (Steuerklassen V/VI)",
+      wert: fmt(lst.w1stkl5) + " €",
+      beschreibung: "Tarifgrenze W1 für die Sonderformel der Steuerklassen V/VI",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.w2stkl5",
+      fachbegriff: "W2 (Steuerklassen V/VI)",
+      wert: fmt(lst.w2stkl5) + " €",
+      beschreibung: "Tarifgrenze W2 für die Sonderformel der Steuerklassen V/VI",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "LOHNSTEUER_PARAMETER.w3stkl5",
+      fachbegriff: "W3 (Steuerklassen V/VI)",
+      wert: fmt(lst.w3stkl5) + " €",
+      beschreibung: "Tarifgrenze W3 für die Sonderformel der Steuerklassen V/VI",
+      verwendung: lstVerwendung,
+    },
+    {
+      name: "ENTLASTUNGSBETRAG_ALLEINERZIEHENDE",
+      fachbegriff: "Entlastungsbetrag Alleinerziehende",
+      wert: fmt(ENTLASTUNGSBETRAG_ALLEINERZIEHENDE) + " €",
+      beschreibung: "Entlastungsbetrag für Alleinerziehende (§ 24b EStG), Steuerklasse II, je Jahr",
+      verwendung: lstVerwendung,
+    },
+  ]);
+
   // Kontenplan
   out += section("Kontenplan (KONTENPLAN)", [
     {

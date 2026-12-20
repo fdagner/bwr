@@ -234,6 +234,16 @@ const URL_PARAM_CONFIG = {
     unternehmen: { elementId: "datenLohnjournal", type: "select" },
   },
 
+  // ========== FICTIONAL WAGE TAX TABLE ==========
+  lohnsteuertabelle: {
+    brutto: { elementId: "lohnsteuertabelleBruttoInput", type: "input" },
+    zeilen: { elementId: "lohnsteuertabelleZeilenInput", type: "input" },
+    kinderfreibetrag: {
+      elementId: "lohnsteuertabelleFreibetragInput",
+      type: "input",
+    },
+  },
+
   // ========== OFFICIAL NOTICE ==========
   bescheid: {
     // Property tax
@@ -380,6 +390,8 @@ const TAB_MAPPING = {
   lohnabrechnung: "lohnabrechnung",
   gehaltsabrechnung: "lohnabrechnung",
   lohnjournal: "lohnjournal",
+  lohnsteuertabelle: "lohnsteuertabelle",
+  lohnsteuer: "lohnsteuertabelle",
   bescheid: "bescheid",
   insolvenz: "insolvenz",
   insolvenzverfahren: "insolvenz",
@@ -407,6 +419,7 @@ const APPLY_FUNCTIONS = {
   newspaper: null, // Uses a dedicated button
   lohnabrechnung: "lohnabrechnungApplySVGholen",
   lohnjournal: "journalApplySVGholen",
+  lohnsteuertabelle: "lohnsteuertabelleErstellen",
   bescheid: "bescheidApplySVGholen",
   insolvenz: "insolvenzApplySVGholen",
   mahnung: "mahnungApplySVGholen",

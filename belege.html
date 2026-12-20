@@ -111,7 +111,7 @@
     <script src="js/menu.js?v=16"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=19"></script>
+    <script src="js/utils.js?v=20"></script>
     <script src="js/libraries/clipboard.min.js"></script>
   </head>
 
@@ -179,6 +179,12 @@
           data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnjournal"]}]'
         >
           Lohn-/Gehaltsjournal
+        </button>
+        <button
+          class="tablinks"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnsteuertabelle"]}]'
+        >
+          Lohnsteuertabelle
         </button>
         <button
           class="tablinks"
@@ -2497,6 +2503,151 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
+      <section id="lohnsteuertabelle" class="tabcontent">
+        <header>
+          <h2>Lohnsteuertabelle</h2>
+        </header>
+
+        <form class="box lohnsteuertabelle-form">
+          <p>
+            Erstellt eine Lohnsteuertabelle mit vereinfachten Werten rund um den
+            eingegebenen Bruttolohn.
+          </p>
+
+          <section class="form-section">
+            <div class="grid3">
+              <fieldset class="lohn-daten-gruppe">
+                <legend>Eingaben</legend>
+
+                <div class="form-field">
+                  <label for="lohnsteuertabelleBruttoInput"
+                    >Bruttolohn/-gehalt (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="lohnsteuertabelleBruttoInput"
+                    value="3500"
+                    min="0"
+                    max="100000"
+                    step="0.01"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lohnsteuertabelleZeilenInput"
+                    >Zeilen davor/danach (je)</label
+                  >
+                  <input
+                    type="number"
+                    id="lohnsteuertabelleZeilenInput"
+                    value="1"
+                    min="0"
+                    max="10"
+                    step="1"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="lohnsteuertabelleFreibetragInput"
+                    >Kinderfreibeträge bis</label
+                  >
+                  <input
+                    type="number"
+                    id="lohnsteuertabelleFreibetragInput"
+                    value="2"
+                    min="0"
+                    max="3"
+                    step="0.5"
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Aktionen -->
+          <section class="form-section form-actions">
+            <button
+              type="button"
+              class="btn-uebernehmen"
+              data-on-click='[{"fn":"lohnsteuertabelleErstellen","args":[]}]'
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 640 640"
+                fill="currentColor"
+                height="16"
+                width="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320C528 205.1 434.9 112 320 112zM390.7 233.9C398.5 223.2 413.5 220.8 424.2 228.6C434.9 236.4 437.3 251.4 429.5 262.1L307.4 430.1C303.3 435.8 296.9 439.4 289.9 439.9C282.9 440.4 276 437.9 271.1 433L215.2 377.1C205.8 367.7 205.8 352.5 215.2 343.2C224.6 333.9 239.8 333.8 249.1 343.2L285.1 379.2L390.7 234z"
+                />
+              </svg>
+              Daten übernehmen
+            </button>
+          </section>
+        </form>
+
+        <!-- Vorschau -->
+        <section class="preview-section">
+          <div
+            id="lohnsteuertabelleContainer"
+            style="min-width: 330px"
+            contenteditable="true"
+          ></div>
+        </section>
+
+        <!-- Export-Buttons -->
+        <nav class="exportButtons" aria-label="Export-Optionen">
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lohnsteuertabelle","png"]}]'
+            data-tooltip="Als PNG herunterladen"
+            aria-label="Als PNG herunterladen"
+          >
+            PNG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lohnsteuertabelle","svg"]}]'
+            data-tooltip="Als SVG herunterladen"
+            aria-label="Als SVG herunterladen"
+          >
+            SVG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["lohnsteuertabelle","clipboard"]}]'
+            data-tooltip="Als SVG-Code in Zwischenablage kopieren"
+            aria-label="Als SVG-Code in Zwischenablage kopieren"
+          >
+            SVG-Code
+          </button>
+
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"kopiereGrafikInZwischenablage","args":["lohnsteuertabelle"]}]'
+            data-tooltip="Beleg-Grafik in die Zwischenablage kopieren"
+            aria-label="Beleg-Grafik in die Zwischenablage kopieren"
+          >
+            Zwischenablage
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"belegZurSammlung","args":["lohnsteuertabelleContainer"]}]'
+            data-tooltip="Zur Sammlung hinzufügen"
+            aria-label="Zur Sammlung hinzufügen"
+          >
+            + Sammlung
+          </button>
+        </nav>
+      </section>
+
       <section id="bescheid" class="tabcontent">
         <header>
           <h2>Bescheid</h2>
@@ -3969,10 +4120,11 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=75"></script>
+    <script src="js/belege.js?v=78"></script>
     <script src="js/collection.js?v=36"></script>
-    <script src="js/belege-zufall.js?v=27"></script>
-    <script src="js/beleg_url_parameter.js?v=33"></script>
+    <script src="js/belege-zufall.js?v=28"></script>
+    <script src="js/lohnsteuertabelle.js?v=17"></script>
+    <script src="js/beleg_url_parameter.js?v=36"></script>
     <script src="js/beleg_import.js?v=13"></script>
     <script src="js/belege-inline.js?v=5"></script>
   </body>
