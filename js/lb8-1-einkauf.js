@@ -1342,6 +1342,12 @@ function erzeugeURLFuerGeschaeftsfall(
     return `belege.html?${params.toString()}`;
   }
 
+  if (typ === "lieferantenbewertung") {
+    params.set("beleg", "lieferantenbewertung");
+    if (lieferantenName) params.set("unternehmen", lieferantenName);
+    return `belege.html?${params.toString()}`;
+  }
+
   // Source-derived values; review when the underlying legal basis changes.
   const lieferantenName2 = lieferantenName;
 
@@ -1603,6 +1609,27 @@ function erstelleKontoauszugSkontoButtonEinkauf(
             style="width: 100%; padding: 10px 12px; font-size: 14px;"
         >
             🏦 ${nummer}${buchstabe}. Kontoauszug erstellen
+        </button>
+    `;
+}
+
+/**
+ * Creates the button that opens the supplier rating for the task's supplier.
+ *
+ * @param {any} nummer Task number.
+ * @param {any} daten Task data.
+ * @returns {string} Button markup.
+ */
+function erstelleLieferantenbewertungButton(nummer, daten) {
+  const url = erzeugeURLFuerGeschaeftsfall(daten, "lieferantenbewertung");
+  return `
+        <button
+            class="geschaeftsfall-beleg-button"
+            data-url="${url.replace(/&/g, "&amp;")}" data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+            title="Lieferantenbewertung für den Lieferer von Aufgabe ${nummer} öffnen"
+            style="width: 100%; padding: 10px 12px; font-size: 14px;"
+        >
+            ⭐ ${nummer}a. Lieferantenbewertung
         </button>
     `;
 }
@@ -1902,6 +1929,8 @@ function zeigeZufaelligenSatz() {
         ${erstelleAngebotButton(currentI, geschaeftsfallDaten, "a")}
         <div style="margin-top:8px;"></div>
         ${erstelleRechnungButton(currentI, geschaeftsfallDaten, "b")}
+        <div style="margin-top:8px;"></div>
+        ${erstelleLieferantenbewertungButton(currentI, geschaeftsfallDaten)}
     `;
     } else if (getModus() === "skontobuchungssatz") {
       buttonDiv.innerHTML = `
