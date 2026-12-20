@@ -1109,7 +1109,7 @@ function portfolioSchreibeAufgabenEditor() {
   });
   html += `</tbody></table>`;
   if (letztePortfolioAufgabe2) {
-    html += `<p style="margin-top:1.4em;"><strong>2.</strong> ${portfolioAufgabe2Text(letztePortfolioAufgabe2)} (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)</p>`;
+    html += `<p style="margin-top:1.4em;"><strong>2.</strong> ${portfolioAufgabe2Text(letztePortfolioAufgabe2)}</p>`;
   }
   html += `<h2 class="loesung">Lösung</h2>`;
   html += portfolioBepunktungTag();
@@ -1392,7 +1392,7 @@ function paBaueKiFrageHtml(aufgaben, aufgabe2) {
     html +=
       `<p style="margin-top:1.2em;"><strong>2.</strong> ` +
       paEsc(portfolioAufgabe2Text(aufgabe2)) +
-      ` (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)</p>`;
+      `</p>`;
   }
   const matrix = portfolioMatrixHtml();
   if (matrix) html += `<p><strong>BCG-Matrix:</strong></p>${matrix}`;
