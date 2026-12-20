@@ -306,12 +306,114 @@ function getRandomRuecksendung() {
 
 // Source-derived values; review when the underlying legal basis changes.
 /**
+ * Liefert die in der YAML hinterlegte Preisspanne für einen Werkstoff.
+ *
+ * @param {string} werkstoffName Anzeigename des Werkstoffs.
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @returns {{min: number, max: number}|null} Preisspanne oder null.
+ */
+function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
+  if (
+    typeof yamlData === "undefined" ||
+    !Array.isArray(yamlData) ||
+    !werkstoffName
+  )
+    return null;
+  const normalisiere = (wert) =>
+    String(wert || "")
+      .replace(/^von\s+/i, "")
+      .trim()
+      .toLowerCase();
+  const gesucht = normalisiere(werkstoffName);
+  if (!gesucht) return null;
+  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
+  const reihenfolge =
+    kuerzel && kuerzelListe.includes(kuerzel)
+      ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
+      : kuerzelListe;
+
+  for (const key of reihenfolge) {
+    for (const eintrag of yamlData) {
+      const liste = eintrag.unternehmen?.werkstoffe?.[key];
+      if (!Array.isArray(liste)) continue;
+      for (const werkstoff of liste) {
+        if (
+          !werkstoff ||
+          typeof werkstoff !== "object" ||
+          normalisiere(werkstoff.name) !== gesucht
+        )
+          continue;
+        const min = Number(String(werkstoff.preis_min ?? "").replace(",", "."));
+        const max = Number(String(werkstoff.preis_max ?? "").replace(",", "."));
+        if (Number.isFinite(min) && Number.isFinite(max) && max >= min && max > 0)
+          return { min, max };
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Implements generateRandomNettoWert.
  *
- * @returns {unknown}
+ * @param {string} [werkstoffName] Anzeigename des Werkstoffs.
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel.
+ * @returns {number} Zufälliger Listenpreis in Euro.
  */
-function generateRandomNettoWert() {
+function generateRandomNettoWert(werkstoffName, kuerzel) {
+  const spanne = getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel);
+  if (spanne) {
+    const min = Math.ceil(spanne.min);
+    const max = Math.floor(spanne.max);
+    if (max >= min) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    return Math.round(spanne.min * 100) / 100;
+  }
   return Math.round(Math.random() * 49 + 2) * 100;
+}
+
+/**
+ * Wählt eine realistische Bestellmenge passend zur Einheit und Preisspanne.
+ * Ohne YAML-Preisspanne bleibt es bei Menge 1 (bisheriges Verhalten).
+ *
+ * @param {string} einheit Einheit des Werkstoffs.
+ * @param {number} einzelpreis Einzelpreis in Euro.
+ * @param {boolean} hatPreisspanne Ob eine YAML-Preisspanne gefunden wurde.
+ * @returns {number} Bestellmenge.
+ */
+function generateRandomMengeEinkauf(einheit, einzelpreis, hatPreisspanne) {
+  if (!hatPreisspanne) return 1;
+  const e = String(einheit || "").trim().toLowerCase();
+  let kandidaten;
+  if (e === "liter" || e === "l") {
+    kandidaten = [50, 100, 150, 200];
+  } else if (
+    e === "kg" ||
+    e === "m²" ||
+    e === "m2" ||
+    e === "m" ||
+    e === "m³" ||
+    e === "m3" ||
+    e === "rm"
+  ) {
+    kandidaten = [20, 50, 100, 200];
+  } else if (e === "mwh") {
+    kandidaten = [5, 10, 20, 50];
+  } else if (e === "krt." || e === "karton") {
+    kandidaten = [10, 20, 30, 50];
+  } else if (e === "eimer" || e === "set" || e === "t") {
+    kandidaten = [5, 10, 20, 30];
+  } else {
+    kandidaten = [10, 20, 50, 100];
+  }
+  const passend = kandidaten.filter(
+    (menge) => menge * einzelpreis <= 50000,
+  );
+  if (passend.length > 0) {
+    return passend[Math.floor(Math.random() * passend.length)];
+  }
+  return Math.max(2, Math.floor(50000 / Math.max(1, einzelpreis)));
 }
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -535,8 +637,29 @@ function erstelleZufallssatz() {
     : Math.random() < 0.5
       ? "Netto"
       : "Brutto";
-  const Wert = generateRandomNettoWert();
+  const spanneWerkstoff = getWerkstoffPreisspanneEinkauf(
+    werkstoffAnzeigeName,
+    letzteWerkstoffKuerzelEinkauf,
+  );
+  const einheitWerkstoff =
+    getWerkstoffEinheitEinkauf(
+      werkstoffAnzeigeName,
+      letzteWerkstoffKuerzelEinkauf,
+    ) || "PAL";
+  const einzelpreis = generateRandomNettoWert(
+    werkstoffAnzeigeName,
+    letzteWerkstoffKuerzelEinkauf,
+  );
+  const menge = generateRandomMengeEinkauf(
+    einheitWerkstoff,
+    einzelpreis,
+    !!spanneWerkstoff,
+  );
+  const Wert = menge * einzelpreis;
   const nettoWert = formatCurrency(Wert);
+  const einzelpreisWert = formatCurrency(einzelpreis);
+  const mengeFormatiert = menge.toLocaleString("de-DE");
+  const mengenEinheitText = `${mengeFormatiert} ${einheitWerkstoff}`;
   let bruttoWert = formatCurrency(Math.round((Wert * UST_REGEL) / 100 + Wert));
   let randomNettowert;
 
@@ -653,22 +776,22 @@ function erstelleZufallssatz() {
   let angebotSatz;
   angebotSatz = `<ol style="list-style-type: lower-latin;">`;
   if (randomAngebotSatz < 0.33) {
-    angebotSatz += `<li>${randomAngebot} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} akzeptiert das Angebot ${randomZahlung}.</li>`;
+    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} akzeptiert das Angebot ${randomZahlung}.</li>`;
   } else if (randomAngebotSatz < 0.66) {
-    angebotSatz += `<li>${randomAngebot} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} gibt die Bestellung in Auftrag ${randomZahlung}.</li>`;
+    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} gibt die Bestellung in Auftrag ${randomZahlung}.</li>`;
   } else {
-    angebotSatz += `<li>${randomAngebot} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>${kunde} nimmt das Angebot an ${randomZahlung}. Bilde den Buchungssatz!</li>`;
+    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>${kunde} nimmt das Angebot an ${randomZahlung}. Bilde den Buchungssatz!</li>`;
   }
   angebotSatz += `</ol>`;
 
   let zufaelligerSatz;
   const randomValue = Math.random();
   if (randomValue < 0.33) {
-    zufaelligerSatz = `${randomSubjekt} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt} ${randomSupply_Bezugskosten}.`;
   } else if (randomValue < 0.66) {
-    zufaelligerSatz = `${randomSubjekt} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowert} ${randomZahlung} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowert} ${randomZahlung} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
   } else {
-    zufaelligerSatz = `${randomSubjekt} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
   }
 
   let ruecksendungSatz;
@@ -786,6 +909,9 @@ function erstelleZufallssatz() {
     zieleinkaufspreis_Ruecksendung,
     berechnung_bruttoWertRuecksendung,
     werkstoffAnzeigeName,
+    menge,
+    einzelpreisWert,
+    einheitWerkstoff,
   ];
 }
 
@@ -872,6 +998,66 @@ function getBelegtypAusKonto(konto_2) {
 // versendet das Angebot an das Modellunternehmen mit Listenpreis, ggf. Rabatt
 // und Skonto (analog zur Verkaufskalkulation).
 /**
+ * Liefert die in der YAML hinterlegte Einheit für einen Werkstoff.
+ *
+ * @param {string} werkstoffName Anzeigename des Werkstoffs.
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @returns {string|null} Einheit oder null, wenn keine eindeutige Einheit gefunden wurde.
+ */
+function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
+  if (
+    typeof yamlData === "undefined" ||
+    !Array.isArray(yamlData) ||
+    !werkstoffName
+  )
+    return null;
+  const normalisiere = (wert) =>
+    String(wert || "")
+      .replace(/^von\s+/i, "")
+      .trim()
+      .toLowerCase();
+  const gesucht = normalisiere(werkstoffName);
+  if (!gesucht) return null;
+  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
+  const reihenfolge =
+    kuerzel && kuerzelListe.includes(kuerzel)
+      ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
+      : kuerzelListe;
+
+  for (const key of reihenfolge) {
+    for (const eintrag of yamlData) {
+      const liste = eintrag.unternehmen?.werkstoffe?.[key];
+      if (!Array.isArray(liste)) continue;
+      for (const werkstoff of liste) {
+        if (
+          werkstoff &&
+          typeof werkstoff === "object" &&
+          werkstoff.einheit &&
+          normalisiere(werkstoff.name) === gesucht
+        ) {
+          return String(werkstoff.einheit).trim();
+        }
+      }
+    }
+  }
+
+  // Fallback: Einheit nur dann automatisch übernehmen, wenn sie in der
+  // gesamten Kategorie eindeutig ist.
+  for (const key of reihenfolge) {
+    const einheiten = new Set();
+    for (const eintrag of yamlData) {
+      const liste = eintrag.unternehmen?.werkstoffe?.[key];
+      if (!Array.isArray(liste)) continue;
+      for (const werkstoff of liste) {
+        if (werkstoff?.einheit) einheiten.add(String(werkstoff.einheit).trim());
+      }
+    }
+    if (einheiten.size === 1) return [...einheiten][0];
+  }
+  return null;
+}
+
+/**
  * Implements erzeugeEinkaufAngebotText.
  *
  * @param {any} daten
@@ -887,9 +1073,21 @@ function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   const listeneinkaufspreis = daten.listeneinkaufspreis || "";
   const rabattSatz = daten.rabattSatz || "0";
   const skontoSatz = daten.skontoSatz || "0";
+  const einheit =
+    daten.einheit ||
+    getWerkstoffEinheitEinkauf(
+      daten.werkstoff || werkstoff,
+      daten.werkstoffKuerzel,
+    ) ||
+    "PAL";
+  const listenpreis =
+    daten.einzelpreis || daten.listeneinkaufspreis || "";
+  const mengeText = daten.menge
+    ? `${Number(daten.menge).toLocaleString("de-DE")} ${einheit} `
+    : "";
 
-  let text = `vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen ein Angebot über ${werkstoff}: `;
-  text += `Der Listenpreis beträgt ${listeneinkaufspreis} je PAL. `;
+  let text = `vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen ein Angebot über ${mengeText}${werkstoff}: `;
+  text += `Der Listenpreis beträgt ${listenpreis} je ${einheit}. `;
   if (parseFloat(rabattSatz) > 0) {
     text += `Bei dieser Abnahmemenge gewähren wir Ihnen einen Rabatt von ${rabattSatz} %. `;
   }
@@ -907,12 +1105,14 @@ function erzeugeURLFuerGeschaeftsfall(
 ) {
   const params = new URLSearchParams();
 
-  // Belegtyp aus konto_2 ableiten
+  // Belegtyp aus konto_2 ableiten (Angebote öffnen immer die Rechnungs-Vorlage)
   const belegtyp = isGutschrift
     ? "gutschrift"
-    : typ !== "rechnung" && typ !== "angebot"
-      ? typ
-      : getBelegtypAusKonto(geschaeftsfallDaten.konto_2 || "");
+    : typ === "angebot"
+      ? "rechnung"
+      : typ !== "rechnung"
+        ? typ
+        : getBelegtypAusKonto(geschaeftsfallDaten.konto_2 || "");
   params.set("beleg", belegtyp);
 
   if (typ === "angebot") params.set("vorlage", "angebot1.svg");
@@ -1188,7 +1388,10 @@ function erzeugeURLFuerGeschaeftsfall(
     if (geschaeftsfallDaten.listeneinkaufspreis)
       params.set(
         "einzelpreis1",
-        parseNumericValue(geschaeftsfallDaten.listeneinkaufspreis),
+        parseNumericValue(
+          geschaeftsfallDaten.einzelpreis ||
+            geschaeftsfallDaten.listeneinkaufspreis,
+        ),
       );
     if (geschaeftsfallDaten.rabattSatz)
       params.set("rabatt", geschaeftsfallDaten.rabattSatz);
@@ -1209,8 +1412,13 @@ function erzeugeURLFuerGeschaeftsfall(
       params.set("lieferer", lieferantenName);
     }
 
-    params.set("menge1", "1");
-    params.set("einheit1", "PAL");
+    params.set("menge1", String(geschaeftsfallDaten.menge || 1));
+    params.set(
+      "einheit1",
+      geschaeftsfallDaten.einheit ||
+        getWerkstoffEinheitEinkauf(werkstoffName, geschaeftsfallDaten.werkstoffKuerzel) ||
+        "PAL",
+    );
     params.set("umsatzsteuer", "19");
     params.set("tag", tag);
     params.set("monat", monat);
@@ -1506,6 +1714,9 @@ function zeigeZufaelligenSatz() {
       zieleinkaufspreis_Ruecksendung,
       berechnung_bruttoWertRuecksendung,
       werkstoffAnzeigeName,
+      menge,
+      einzelpreisWert,
+      einheitWerkstoff,
     ] = erstelleZufallssatz();
 
     // Source-derived values; review when the underlying legal basis changes.
@@ -1662,6 +1873,9 @@ function zeigeZufaelligenSatz() {
       skontoSatz: antwort_skontoSatz,
       werkstoff: werkstoffAnzeigeName,
       werkstoffKuerzel: letzteWerkstoffKuerzelEinkauf,
+      einheit: einheitWerkstoff || "PAL",
+      menge: menge,
+      einzelpreis: einzelpreisWert,
       konto_2: konto_2,
       bruttoBetrag: betrag_2,
       ueberweisungsbetrag: antwort_ueberweisungsbetrag,
@@ -1697,12 +1911,17 @@ function zeigeZufaelligenSatz() {
     `;
     } else {
       // Source-derived values; review when the underlying legal basis changes.
-      const buttonHtml = erstelleGeschaeftsfallButton(
-        currentI,
-        geschaeftsfallDaten,
-        false,
-      );
-      buttonDiv.innerHTML = buttonHtml;
+      const basisButton =
+        getBelegtypAusKonto(geschaeftsfallDaten.konto_2 || "") === "rechnung"
+          ? erstelleRechnungButton(currentI, geschaeftsfallDaten, "b")
+          : erstelleGeschaeftsfallButton(currentI, geschaeftsfallDaten, false);
+      buttonDiv.innerHTML = `
+        ${erstelleAngebotMailButton(currentI, geschaeftsfallDaten)}
+        <div style="margin-top:8px;"></div>
+        ${erstelleAngebotButton(currentI, geschaeftsfallDaten, "a")}
+        <div style="margin-top:8px;"></div>
+        ${basisButton}
+      `;
     }
 
     // Source-derived values; review when the underlying legal basis changes.
