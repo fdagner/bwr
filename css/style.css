@@ -2687,6 +2687,50 @@ select:focus {
     width: auto !important;
     max-width: none !important;
   }
+  /* BAB-Tabelle: feste Spaltenbreiten in Prozent und etwas kleinere Schrift,
+     damit die Eurobeträge auf der Druckseite nicht abgeschnitten werden. */
+  :is(.druck-bereich, #Container, .jodit-wysiwyg) table.bab-tabelle {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    font-size: 10pt !important;
+    line-height: 1.5 !important;
+  }
+  :is(.druck-bereich, #Container, .jodit-wysiwyg)
+    table.bab-tabelle
+    thead
+    tr:first-child
+    th:nth-child(1) {
+    width: 19% !important;
+  }
+  :is(.druck-bereich, #Container, .jodit-wysiwyg)
+    table.bab-tabelle
+    thead
+    tr:first-child
+    th:nth-child(2) {
+    width: 14% !important;
+  }
+  :is(.druck-bereich, #Container, .jodit-wysiwyg)
+    table.bab-tabelle
+    thead
+    tr:first-child
+    th:nth-child(3) {
+    width: 13% !important;
+  }
+  :is(.druck-bereich, #Container, .jodit-wysiwyg)
+    table.bab-tabelle
+    thead
+    tr:first-child
+    th:nth-child(4) {
+    width: 54% !important;
+  }
+  :is(.druck-bereich, #Container, .jodit-wysiwyg) table.bab-tabelle td,
+  :is(.druck-bereich, #Container, .jodit-wysiwyg) table.bab-tabelle th {
+    width: auto !important;
+    max-width: none !important;
+    padding: 1px 3px !important;
+    overflow-wrap: break-word;
+  }
   /**phrase Beleg-Karten (Schatten-/Rahmen-Wrapper) im Druck ohne Rahmen und ohne
      Innenpadding: was sonst deutlich niedriger ist als die Druckseite, zieht
      sonst den Restrahmen als leeres Kästchen auf die Folgeseite. */
