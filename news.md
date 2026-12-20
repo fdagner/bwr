@@ -1,5 +1,6 @@
 ## 2026-12-20 | Dezember 2026
 
+- [update] **Aufgabe in der Portfolio-Analyse** - In der [Portfolio-Analyse](lb8-3-portfolioanalyse.html) gibt es neben „Nur Grafik“ jetzt eine Aufgabe mit Produktnamen aus dem Modellunternehmen, Lösung, ByCS-Export und KI-Assistent-Prompt.
 - [update] **Parameter 2027** - In der [Parameterübersicht](parameter-uebersicht.html) folgende zum 1. Januar 2027 geltenden Werte aktualisiert: Beitragsbemessungsgrenzen KV/PV 6.375 € monatlich (76.500 € jährlich) sowie RV/ALV 8.850 € monatlich (106.200 € jährlich) und Mindestausbildungsvergütung 764 €, 902 €, 1.031 € und 1.070 € im 1. bis 4. Ausbildungsjahr.
 
 ## 2026-12-18 | Dezember 2026
