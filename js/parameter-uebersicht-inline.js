@@ -21,7 +21,7 @@
    * @returns {unknown}
    */
   function section(titel, rows) {
-    let html = `<h3 style="display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;">${titel}</h3><table style="border-collapse:collapse;width:100%;max-width:960px;margin:0 0 1.5rem;table-layout:fixed;">`;
+    let html = `<h3 style="display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;">${titel}</h3><div style="overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:960px; margin:0 0 1.5rem;"><table style="border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed;margin:0;">`;
     html +=
       '<thead><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:35%;">Fachbegriff</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:15%;">Wert</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:30%;">Beschreibung</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:20%;">Verwendet in</th></tr></thead><tbody>';
     rows.forEach((r) => {
@@ -34,7 +34,7 @@
         .join(" ");
       html += `<tr><td style="padding:6px;border-bottom:1px solid #eee;font-weight:600;" title="Konstante: ${r.name}">${r.fachbegriff || r.name}</td><td style="padding:6px;border-bottom:1px solid #eee;font-weight:600;">${r.wert}</td><td style="padding:6px;border-bottom:1px solid #eee;color:#555;">${r.beschreibung}</td><td style="padding:6px;border-bottom:1px solid #eee;font-size:0.85rem;">${verw || "–"}</td></tr>`;
     });
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
     return html;
   }
 
