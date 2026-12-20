@@ -1144,8 +1144,7 @@ const MOODLE_PA_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
 const MOODLE_PA_PUNKTE_AUFGABE2 = 3; // 1 P Marktanteil (hoch/niedrig), 1 P Marktwachstum (hoch/niedrig), 1 P Zuordnung
 const MOODLE_PA_ANWEISUNG =
   "<strong>Arbeitsauftrag:</strong> Ordne jeder Aussage zur Portfolio-Analyse " +
-  "zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
-  "Je Aussage gibt es 1 Punkt.";
+  "zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.";
 
 /**
  * Escapes a value for XML text nodes.
@@ -1380,14 +1379,10 @@ function paBaueKiFrageHtml(aufgaben, aufgabe2) {
     "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
     "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
     "Entscheidung kurz.</p>";
-  html +=
-    `<p>Je Aussage gibt es ${MOODLE_PA_PUNKTE_KI} Punkte: 1 Punkt für die ` +
-    "richtige Entscheidung und 1 Punkt für die richtige Begründung.</p>";
-  html += "<ol>";
-  aufgaben.forEach(({ aussage }) => {
-    html += `<li style="margin-bottom:0.8em;">${paEsc(aussage)}</li>`;
+  const buchstaben = ["A", "B", "C", "D"];
+  aufgaben.forEach(({ aussage }, index) => {
+    html += `<p style="margin-bottom:0.8em;"><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(aussage)}</p>`;
   });
-  html += "</ol>";
   if (aufgabe2) {
     html +=
       `<p style="margin-top:1.2em;"><strong>2.</strong> ` +
