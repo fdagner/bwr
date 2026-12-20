@@ -548,7 +548,7 @@
         style="display: none; margin-top: 24px"
       ></div>
 
-      <!-- Export-Buttons: Zuordnung, KI-Freitext, KI-Feedback -->
+      <!-- Export-Buttons: Zuordnung, Freitext, KI-Freitext, KI-Feedback -->
       <div
         id="portfolioExportBox"
         class="ki-assistent-box export-aktivitaeten"
@@ -570,7 +570,9 @@
             enthält nur die Wahr/Falsch-Aussagen (Aufgabe 1): Die Aussagen sind
             vorgegeben, <strong>wahr</strong> oder <strong>falsch</strong> wird
             zugeordnet und automatisch bewertet (1 Punkt je Aussage). Der
-            <strong>KI-Freitext</strong> und das <strong>KI-Feedback</strong>
+            <strong>Fragetyp Freitext</strong> enthält alle Aufgaben zur
+            manuellen Bewertung. Der <strong>KI-Freitext</strong> und das
+            <strong>KI-Feedback</strong>
             enthalten alle Aufgaben – die Wahr/Falsch-Aussagen mit Begründung
             (2 Punkte je Aussage) und Aufgabe 2 zur Charakterisierung der
             Position eines Modells (3 Punkte). Für die automatische Rückmeldung
@@ -588,6 +590,15 @@
             aria-label="Moodle-Fragetyp (Zuordnung)"
           >
             Fragetyp Zuordnung
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext, ohne KI)"
+            aria-label="Moodle-Fragetyp (Freitext, ohne KI)"
+          >
+            Fragetyp Freitext
           </button>
           <button
             type="button"
@@ -692,7 +703,7 @@
       <!-- Ende KI-Assistent -->
     </main>
     <script src="js/moodle-aitext.js?v=7"></script>
-    <script src="js/lb8-3-portfolioanalyse.js?v=29"></script>
+    <script src="js/lb8-3-portfolioanalyse.js?v=30"></script>
     <script src="js/export-buttons.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
   </body>

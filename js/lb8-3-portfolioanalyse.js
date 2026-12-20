@@ -1539,8 +1539,76 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2) {
 }
 
 /**
- * Baut das vollständige Moodle-XML für die aktuellen Aussagen und Aufgabe 2
- * (`aitext`).
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (essay, ohne KI)
+ * inkl. Aufgabenstellung, BCG-Matrix, Bewertungshinweis und Lösung.
+ *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
+ * @param {Object|null} [aufgabe2] Modell für Aufgabe 2 (oder `null`).
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function paBaueEssayXml(aufgaben, aufgabe2) {
+  const punkte =
+    aufgaben.length * MOODLE_PA_PUNKTE_KI +
+    (aufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
+  const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}${MOODLE_PA_TITELENDE}-Freitext`;
+  const frageHtml = paBaueKiFrageHtml(aufgaben, aufgabe2);
+  let frage = { html: frageHtml, dateien: [] };
+  if (
+    typeof MoodleAiText !== "undefined" &&
+    typeof MoodleAiText.grafikenAlsDateien === "function"
+  ) {
+    frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
+  }
+  const loesungHtml = paBaueKiGraderHtml(aufgaben, aufgabe2);
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}${paDateienXml(frage.dateien)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${paCdata(loesungHtml)}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (essay, ohne KI)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (
+    !Array.isArray(letztePortfolioAussagen) ||
+    !letztePortfolioAussagen.length
+  ) {
+    zeigeModal(
+      'Bitte zuerst eine Aufgabe vom Aufgabentyp „Portfolioanalyse“ erstellen.',
+    );
+    return;
+  }
+  paLadeXml(
+    paBaueEssayXml(letztePortfolioAussagen, letztePortfolioAufgabe2),
+    paDateiname("portfolioanalyse-freitext"),
+  );
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp `aitext`
+ * (KI-Freitext, mit automatischem Feedback) inkl. Aufgabenstellung,
+ * BCG-Matrix, Bewertungs-Prompt und Bepunktungsschema.
  *
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @param {Object|null} [aufgabe2] Modell für Aufgabe 2 (oder `null`).
@@ -1624,6 +1692,7 @@ async function kopiereMoodleKiPrompt() {
 }
 
 window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 

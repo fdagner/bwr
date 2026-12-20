@@ -28,6 +28,137 @@ const UEFE = kontoLabel("5000"); // Source-derived values; review when the under
 const GUV = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const EK = kontoLabel("3000"); // Eigenkapital
 
+let letzteGuvDaten = null;
+
+/**
+ * Builds the empty GuV T-account table used as answer template.
+ *
+ * @returns {string} HTML markup.
+ */
+function guvLeeresTkontoHtml() {
+  let html = `<div style="width:100%">`;
+  html += `<table style="margin: 0 auto !important;border-collapse: collapse;table-layout:fixed;width:650px !important;max-width:100% !important;background-color:#fff"><tbody>`;
+  html += `<tr><th style="width:25%;text-align:left">Soll</th><th style="text-align:center;" colspan="2">${GUV}</th><th style="width:25%;text-align:right;">Haben</th></tr>`;
+  for (let i = 0; i < 6; i++) {
+    html += `<tr style="border-top: 2px solid #AAAAAA">`;
+    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
+    html += `<td style="border-top: 2px solid #AAAAAA;border-right: 2px solid #AAAAAA;width:25%; text-align:right; padding-right: 2px; height: 2em; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
+    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; border-left: 1px solid #AAAAAA; padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
+    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp; </td>`;
+    html += `</tr>`;
+  }
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+/**
+ * Builds the question text with the account balances and task instruction.
+ *
+ * @param {Object} daten Current GuV task data.
+ * @returns {string} HTML markup.
+ */
+function guvBaueFrageHtml(daten) {
+  let html = "<h2>Aufgabe</h2>";
+  html += `<p>Das Unternehmen weist zum Bilanzstichtag folgende Salden aus:</p>`;
+  html += `<ul style="line-height:1.6; margin-bottom:1.5em;">`;
+  Object.keys(daten.salden).forEach((konto) => {
+    html += `<li><strong>${konto}:</strong> ${formatBetrag(daten.salden[konto])} €</li>`;
+  });
+  html += `</ul>`;
+  html += `<p>Übertrage die Salden in das GuV-Konto, schließ es ab und ermittle Art und Höhe des Unternehmenserfolgs.</p>`;
+  return html;
+}
+
+/**
+ * Escapes XML special characters.
+ *
+ * @param {any} s Raw text.
+ * @returns {string} Escaped text.
+ */
+function guvXmlEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Wraps text in CDATA.
+ *
+ * @param {any} s Raw text.
+ * @returns {string} CDATA block.
+ */
+function guvXmlCdata(s) {
+  return (
+    "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
+  );
+}
+
+/**
+ * Builds the Moodle XML essay question (Freitext, without AI) for the
+ * current GuV task. The empty GuV T-account is included as response template.
+ *
+ * @returns {string|null} Complete quiz XML or null without task data.
+ */
+function baueGuvFreitextXml() {
+  const daten = letzteGuvDaten;
+  if (!daten) return null;
+
+  const frageHtml = guvBaueFrageHtml(daten);
+  const vorlage = guvLeeresTkontoHtml();
+  const loesung = daten.loesungHtml || "";
+  const titel = `8.1-meinBwR-GuV-Abschluss-${Date.now()}`;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${guvXmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${guvXmlCdata(frageHtml)}</text>\n    </questiontext>\n`;
+  xml += `    <defaultgrade>6</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${guvXmlCdata(vorlage)}</text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${guvXmlCdata(loesung)}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n`;
+  xml += `</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Downloads the current GuV task as a Moodle essay question (Freitext, XML).
+ *
+ * @returns {void}
+ */
+function exportiereGuvFreitext() {
+  const xml = baueGuvFreitextXml();
+  if (!xml) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `freitext-guv-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+window.exportiereGuvFreitext = exportiereGuvFreitext;
+
 /**
  * Implements erstelleZufaelligenAbschluss.
  *
@@ -80,28 +211,10 @@ function zeigeZufaelligenAbschluss() {
     erstelleZufaelligenAbschluss();
 
   // Source-derived values; review when the underlying legal basis changes.
-  let html = "<h2>Aufgabe</h2>";
-  html += `<p>Das Unternehmen weist zum Bilanzstichtag folgende Salden aus:</p>`;
-  html += `<ul style="line-height:1.6; margin-bottom:1.5em;">`;
-  Object.keys(salden).forEach((konto) => {
-    html += `<li><strong>${konto}:</strong> ${formatBetrag(salden[konto])} €</li>`;
-  });
-  html += `</ul>`;
-  html += `<p>Übertrage die Salden in das GuV-Konto, schließ es ab und ermittle Art und Höhe des Unternehmenserfolgs.</p>`;
+  let html = guvBaueFrageHtml({ salden });
 
-  // Leeres T-Konto
-  html += `<div style="width:100%">`;
-  html += `<table style="margin: 0 auto !important;border-collapse: collapse;table-layout:fixed;width:650px !important;max-width:100% !important;background-color:#fff"><tbody>`;
-  html += `<tr><th style="width:25%;text-align:left">Soll</th><th style="text-align:center;" colspan="2">${GUV}</th><th style="width:25%;text-align:right;">Haben</th></tr>`;
-  for (let i = 0; i < 6; i++) {
-    html += `<tr style="border-top: 2px solid #AAAAAA">`;
-    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
-    html += `<td style="border-top: 2px solid #AAAAAA;border-right: 2px solid #AAAAAA;width:25%; text-align:right; padding-right: 2px; height: 2em; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
-    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; border-left: 1px solid #AAAAAA; padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp;</td>`;
-    html += `<td style="border-top: 2px solid #AAAAAA;width:25%; text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px">&nbsp; </td>`;
-    html += `</tr>`;
-  }
-  html += `</tbody></table></div>`;
+  // Leeres T-Konto als Antwortvorlage
+  html += guvLeeresTkontoHtml();
 
   // Source-derived values; review when the underlying legal basis changes.
   html += '<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>';
@@ -260,6 +373,26 @@ function zeigeZufaelligenAbschluss() {
   html += `</p>`;
 
   container.innerHTML = html;
+
+  let loesungHtml = "";
+  const loesungTitel = container.querySelector("h2.loesung");
+  if (loesungTitel) {
+    const teile = [];
+    let knoten = loesungTitel;
+    while (knoten) {
+      if (knoten.nodeType === 1) teile.push(knoten.outerHTML);
+      else if (knoten.nodeType === 3) teile.push(knoten.textContent);
+      knoten = knoten.nextSibling;
+    }
+    loesungHtml = teile.join("");
+  }
+  letzteGuvDaten = {
+    salden,
+    erfolg,
+    erfolgArt,
+    erfolgHoehe,
+    loesungHtml,
+  };
 }
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
