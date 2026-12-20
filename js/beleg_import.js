@@ -26,6 +26,7 @@ const BELEG_SVG_ID_MAPPING = {
   kassenbonSVG: "kassenbon",
   emailSVG: "email",
   lohnjournalSVG: "lohnjournal",
+  lohnsteuertabelleSVG: "lohnsteuertabelle",
   bescheidSVG: "bescheid",
   mahnungSVG: "mahnung",
   anlagenkarteSVG: "anlagenkarte",
@@ -84,6 +85,15 @@ const BELEG_DETECTION_PATTERNS = {
   lohnjournal: {
     ids: ["lohnjournalMonat", "lohnjournalBrutto1", "lohnjournalNetto1"],
     texts: ["Lohnjournal", "Gehaltsjournal"],
+    minMatches: 2,
+  },
+  lohnsteuertabelle: {
+    ids: [
+      "lohnsteuertabelleBrutto",
+      "lohnsteuertabelleZeilen",
+      "lohnsteuertabelleFreibetrag",
+    ],
+    texts: ["Lohnsteuertabelle", "Kinderfreibetrag"],
     minMatches: 2,
   },
   bescheid: {
@@ -320,6 +330,11 @@ function showImportSummary(belegType, extractedData, tabName) {
       "mahnungSumme",
     ],
     lohnjournal: ["lohnjournalName", "lohnjournalMonat"],
+    lohnsteuertabelle: [
+      "lohnsteuertabelleBrutto",
+      "lohnsteuertabelleZeilen",
+      "lohnsteuertabelleFreibetrag",
+    ],
     lohnabrechnung: [
       "lohnabrechnungFirmaName",
       "lohnabrechnungMonat",
@@ -377,6 +392,9 @@ function showImportSummary(belegType, extractedData, tabName) {
     mahnungBetrag: "Rechnungsbetrag",
     mahnungSumme: "Gesamtforderung",
     lohnjournalMonat: "Monat",
+    lohnsteuertabelleBrutto: "Bruttolohn/-gehalt",
+    lohnsteuertabelleZeilen: "Zeilen davor/danach (je)",
+    lohnsteuertabelleFreibetrag: "Kinderfreibeträge bis",
     lohnabrechnungMonat: "Monat",
     lohnabrechnungBrutto: "Brutto",
     lohnabrechnungNetto: "Netto",
@@ -404,6 +422,7 @@ function showImportSummary(belegType, extractedData, tabName) {
     wertpapiere: "Wertpapiere",
     bescheid: "Bescheid",
     lohnjournal: "Lohnjournal",
+    lohnsteuertabelle: "Lohnsteuertabelle",
     lohnabrechnung: "Lohnabrechnung",
     mahnung: "Mahnung",
     email: "E-Mail",
@@ -1229,6 +1248,13 @@ async function fillFormWithExtractedData(belegType, extractedData) {
           }
         }
       }
+    }
+  }
+
+  // Lohnsteuertabelle: Vorschau nach dem Übernehmen der Eingaben neu aufbauen
+  if (belegType === "lohnsteuertabelle") {
+    if (typeof window.lohnsteuertabelleErstellen === "function") {
+      window.lohnsteuertabelleErstellen();
     }
   }
 

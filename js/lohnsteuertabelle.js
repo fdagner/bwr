@@ -149,9 +149,14 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
 
   const teile = [];
   teile.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" ` +
+    `<svg id="lohnsteuertabelleSVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" ` +
       `style="width:100%;max-width:${breite}px;height:auto;background-color:#fff" ` +
       `font-family="Helvetica, Arial, sans-serif">`,
+    `<metadata>` +
+      `<desc id="lohnsteuertabelleBrutto">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(brutto))}</desc>` +
+      `<desc id="lohnsteuertabelleZeilen">${lohnsteuertabelleEsc(String(zeilen))}</desc>` +
+      `<desc id="lohnsteuertabelleFreibetrag">${lohnsteuertabelleEsc(maxFreibetrag.toLocaleString("de-DE", { maximumFractionDigits: 1 }))}</desc>` +
+      `</metadata>`,
   );
 
   // Rahmen
