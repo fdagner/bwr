@@ -7,6 +7,21 @@
 
 const svgWidth = 550;
 const svgHeight = 380;
+const PORTFOLIO_NAME_MAX_LAENGE = 30;
+
+/**
+ * Shortens a portfolio label to the maximum input length (30 characters).
+ *
+ * @param {string} name Raw label.
+ * @returns {string} Limited label.
+ */
+function portfolioKuerzeName(name) {
+  const text = String(name ?? "").trim();
+  if (text.length <= PORTFOLIO_NAME_MAX_LAENGE) return text;
+  return (
+    text.slice(0, PORTFOLIO_NAME_MAX_LAENGE - 1).trimEnd() + "…"
+  );
+}
 const minRadius = 6;
 const maxRadius = 36; // bei Umsatz 10
 
@@ -78,7 +93,7 @@ function initPortfolioInputs() {
         ${removeBtn}
       </div>
       <label>Bezeichnung:</label>
-      <input type="text" class="port-name" value="${entry.emoji || ""}${entry.label}" maxlength="30"><br>
+      <input type="text" class="port-name" value="${portfolioKuerzeName(`${entry.emoji || ""}${entry.label}`)}" maxlength="${PORTFOLIO_NAME_MAX_LAENGE}"><br>
       
       <label>Rel. Marktanteil (0–200):</label>
       <input type="number" class="port-x" value="${entry.defaultX}" min="0" max="200" step="1"><br>
@@ -150,7 +165,9 @@ function generatePortfolio() {
   const entryElements = document.querySelectorAll(".portfolio-entry");
 
   entryElements.forEach((el) => {
-    const name = el.querySelector(".port-name").value.trim();
+    const nameFeld = el.querySelector(".port-name");
+    const name = portfolioKuerzeName(nameFeld.value);
+    if (nameFeld.value !== name) nameFeld.value = name;
     const xVal = parseFloat(el.querySelector(".port-x").value);
     const yVal = parseFloat(el.querySelector(".port-y").value);
     const umsatz = parseInt(el.querySelector(".port-u").value) || 5;
@@ -250,7 +267,9 @@ function validateAllInputs() {
     const x = parseFloat(el.querySelector(".port-x").value);
     const y = parseFloat(el.querySelector(".port-y").value);
     const u = parseInt(el.querySelector(".port-u").value);
-    const name = el.querySelector(".port-name").value.trim();
+    const nameFeld = el.querySelector(".port-name");
+    const name = portfolioKuerzeName(nameFeld.value);
+    if (nameFeld.value !== name) nameFeld.value = name;
 
     if (
       isNaN(x) ||
@@ -262,8 +281,7 @@ function validateAllInputs() {
       isNaN(u) ||
       u < 1 ||
       u > 10 ||
-      name.length < 1 ||
-      name.length > 30
+      name.length < 1
     ) {
       zeigeModal(
         "Bitte prüfen:\n• Marktanteil: 0–200\n• Wachstum: 0–40\n• Umsatz: 1–10\n• Name: max. 30 Zeichen",
@@ -560,29 +578,56 @@ function portfolioKopiereInZwischenablage() {
  * @returns {unknown}
  */
 function portfolioHerunterladenAlsPNG() {
-  const container =
-    document.getElementById("portfolioContainer") ||
-    document.getElementById("portfolioSVG");
-  if (!container || typeof html2canvas !== "function") {
-    zeigeModal("html2canvas nicht geladen oder Container nicht gefunden.");
+  const svg = document.getElementById("portfolioSVG");
+  if (!svg) {
+    zeigeModal("Portfolio-Diagramm nicht gefunden.");
     return;
   }
 
-  html2canvas(container, {
-    backgroundColor: "#ffffff",
-    scale: 2,
-  })
-    .then((canvas) => {
-      const link = document.createElement("a");
-      link.download = window.exportDateiname("png");
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    })
-    .catch((err) => {
-      console.error("PNG-Export fehlgeschlagen:", err);
-      zeigeModal("Fehler beim PNG-Export.");
-    });
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  const width = vb && vb.width > 0 ? vb.width : 720;
+  const height = vb && vb.height > 0 ? vb.height : 440;
+  const scale = 2;
+
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+  clone.setAttribute("width", width);
+  clone.setAttribute("height", height);
+  clone.setAttribute(
+    "font-family",
+    '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+  );
+  clone.removeAttribute("style");
+
+  const data = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const link = document.createElement("a");
+    link.download = window.exportDateiname("png");
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+  img.onerror = () => {
+    console.error("PNG-Export fehlgeschlagen");
+    zeigeModal("Fehler beim PNG-Export.");
+  };
+  img.src =
+    "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
 }
+
+// Die Export-Buttons der Seite nutzen window.exportPNG aus export-buttons.js.
+// Für die Portfolioanalyse soll stattdessen die SVG-basierte PNG-Ausgabe
+// verwendet werden, damit exakt die Diagrammgröße (ohne Leerraum) entsteht.
+window.exportPNGCustom = portfolioHerunterladenAlsPNG;
 
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
@@ -921,7 +966,7 @@ function portfolioLeseEintraege() {
     const rohName = String(nameFeld.value || "")
       .replace(/^[^\p{L}\p{N}]+/u, "")
       .trim();
-    const name = rohName || `Modell ${index + 1}`;
+    const name = portfolioKuerzeName(rohName) || `Modell ${index + 1}`;
     eintraege.push({ name, x, y, feldKey: portfolioFeldKey(x, y) });
   });
   return eintraege;
@@ -1248,11 +1293,11 @@ function portfolioMatrixKopieHtml() {
   kopie
     .querySelectorAll("[data-on-load]")
     .forEach((el) => el.removeAttribute("data-on-load"));
-  kopie.setAttribute("width", 780);
+  kopie.setAttribute("width", 720);
   kopie.setAttribute("height", 440);
   kopie.setAttribute(
     "style",
-    "width:100%;max-width:780px;height:auto;display:block;margin:0 auto 16px;background-color:#fff;",
+    "width:100%;max-width:720px;height:auto;display:block;margin:0 auto 16px;background-color:#fff;",
   );
   return kopie.outerHTML;
 }
@@ -1707,9 +1752,12 @@ function portfolioProduktBezeichnungen() {
   const firmenName = select && select.value ? select.value.trim() : "";
   if (!firmenName) return null;
   const namen = portfolioProduktNamen();
-  if (namen.length >= 4) return namen.slice(0, 4);
+  if (namen.length >= 4)
+    return namen.slice(0, 4).map(portfolioKuerzeName);
   if (namen.length >= 1) {
-    return ["1", "2", "3", "4"].map((b) => `${namen[0]} ${b}`);
+    return ["1", "2", "3", "4"].map((b) =>
+      portfolioKuerzeName(`${namen[0]} ${b}`),
+    );
   }
   return ["Modell 1", "Modell 2", "Modell 3", "Modell 4"];
 }

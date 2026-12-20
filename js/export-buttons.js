@@ -73,6 +73,10 @@ function exportSource() {
  * @returns {void}
  */
 function exportPNG() {
+  if (typeof window.exportPNGCustom === "function") {
+    window.exportPNGCustom();
+    return;
+  }
   const container = document.getElementById("Container");
   html2canvas(container).then((canvas) => {
     const dataURL = canvas.toDataURL("image/png");
