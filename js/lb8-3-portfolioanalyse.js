@@ -390,7 +390,7 @@ function randomInRange(min, max) {
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 let gitterLabelsVisible = true;
-let kreisGroesseAktiv = true;
+let kreisGroesseAktiv = false;
 
 /**
  * Sets the visibility of all elements matching a selector.
