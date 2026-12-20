@@ -1483,6 +1483,8 @@ function exportPNG(
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
   clone.querySelectorAll("script").forEach((s) => s.remove());
+  const transparentHintergrund =
+    svg.getAttribute("data-transparent-background") === "true";
 
   const data = new XMLSerializer().serializeToString(clone);
   const img = new Image();
@@ -1492,8 +1494,10 @@ function exportPNG(
     canvas.width = w * scale;
     canvas.height = h * scale;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!transparentHintergrund) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     download(canvas);
   };
