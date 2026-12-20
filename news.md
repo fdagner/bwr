@@ -1,7 +1,7 @@
 ## 2026-12-20 | Dezember 2026
 
 - [neu] **Lohnsteuertabelle** - In den [Belegen](belege.html?beleg=lohnsteuertabelle) kann eine Lohnsteuertabelle für einen Bruttolohn mit allen Steuerklassen I–VI erstellt werden – inklusive einstellbarer Zeilen davor/danach.
-- [neu] **Lieferantenbewertung** - In den [Belegen](belege.html?beleg=lieferantenbewertung) kann eine Lieferantenbewertung mit Unternehmen, Platznummer, Gesamtbewertung und Kategorie-Sternen erstellt werden – wahlweise mit manuellen Werten oder Zufallswerten und in drei Layouts.
+- [neu] **Lieferantenbewertung** - Neuer [Beleg](belege.html?beleg=lieferantenbewertung) mit drei Layouts, Platznummer, Sternen und Zufallswerten.
 - [update] **Angebots-Belege beim Einkauf** - Im [Einkauf](lb8-1-einkauf.html) stehen bei „Aufwand buchen“ neben Eingangsrechnung, Kontoauszug oder Quittung jetzt auch das Angebot als Beleg und als E-Mail zur Verfügung. Einheit, Preisspanne und realistische Menge der Werkstoffe werden aus der YAML übernommen; der Gesamtpreis ergibt sich aus Menge × Einzelpreis.
 - [update] **Aufgabe in der Portfolio-Analyse** - In der [Portfolio-Analyse](lb8-3-portfolioanalyse.html) gibt es neben „Nur Grafik“ jetzt eine Aufgabe mit Produktnamen aus dem Modellunternehmen, Lösung, ByCS-Export und KI-Assistent-Prompt.
 - [update] **Parameter 2027** - In der [Parameterübersicht](parameter-uebersicht.html) folgende zum 1. Januar 2027 geltenden Werte aktualisiert: Beitragsbemessungsgrenzen KV/PV 6.375 € monatlich (76.500 € jährlich) sowie RV/ALV 8.850 € monatlich (106.200 € jährlich) und Mindestausbildungsvergütung 764 €, 902 €, 1.031 € und 1.070 € im 1. bis 4. Ausbildungsjahr.
