@@ -56,6 +56,17 @@ Standard-Konfiguration abweicht. Bei einem Jodit-Update (`jodit.min.js`,
 - **Bei Update:** Button in `buttons` und `controls` beibehalten,
   `toggleLoesung` nicht entfernen.
 
+### 1.7 `window.print`-Guard (am Dateiende, vor `initAll`)
+- **Marker:** `// JODIT-CUSTOM: window.print-Guard`
+- **Was:** Das Überschreiben von `window.print` (für Druck-Kopien via
+  `beforeprint`/`afterprint`) steht in einem `try/catch`. Ist `window.print`
+  schreibgeschützt (z. B. im OpenCode-In-App-Browser), wird der Fehler
+  ignoriert, statt das Skript abzubrechen.
+- **Warum:** Ohne Guard bricht das IIFE vor `initAll` ab und der Jodit-Editor
+  wird in solchen Webviews gar nicht initialisiert.
+- **Bei Update:** `try/catch` um die `window.print`-Zuweisung beibehalten;
+  die `beforeprint`/`afterprint`-Listener bleiben außerhalb.
+
 ## 2. `css/style.css`
 
 - `.output-wrapper .jodit-container { min-width: 580px !important; }`
@@ -81,5 +92,6 @@ Standard-Konfiguration abweicht. Bei einem Jodit-Update (`jodit.min.js`,
 3. [ ] Cloudflare-Optionen (1.4) beibehalten
 4. [ ] Belege-Guard (1.1) beibehalten
 5. [ ] Stale-Cleanup (1.2) beibehalten
-6. [ ] Testen: Belege einfügen, Editor-Init, Mobilansicht
-7. [ ] Browser-Cache leeren / Cache-Bust erhöhen
+6. [ ] `window.print`-Guard (1.7) beibehalten
+7. [ ] Testen: Belege einfügen, Editor-Init, Mobilansicht
+8. [ ] Browser-Cache leeren / Cache-Bust erhöhen

@@ -139,7 +139,40 @@
       </div>
 
       <div id="Container" class="container-680" contenteditable="true"></div>
-      <div class="export-buttons" data-exports="moodle" data-moodle-label="Moodle-Fragetyp (Freitext, XML)" data-moodle-title="Moodle-Fragetyp (Freitext)"></div>
+
+      <!-- Export für Aktivitäten in ByCS -->
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>Moodle-Fragetyp zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+          </div>
+        </div>
+
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – der
+            <strong>Fragetyp Freitext</strong> (ohne KI) enthält die
+            Aufgabenstellung mit den unsortierten Bilanzposten. Die leere
+            <strong>Bilanz</strong> steht als Antwortvorlage im Editor; die
+            Lösung steht in den Bewerterinformationen.
+          </span>
+        </div>
+
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
+            title="Moodle-Fragetyp (Freitext, ohne KI)"
+            aria-label="Moodle-Fragetyp (Freitext, ohne KI)"
+          >
+            Fragetyp Freitext
+          </button>
+        </div>
+      </div>
 
       <!-- ══════════════════════════════════════════════════════════════
        KI-ASSISTENT PROMPT

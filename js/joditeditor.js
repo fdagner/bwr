@@ -1576,15 +1576,23 @@
   window.addEventListener("beforeprint", druckKopienAnlegen);
   window.addEventListener("afterprint", druckKopienEntfernen);
 
-  const nativePrint = window.print.bind(window);
-  window.print = function () {
-    druckKopienAnlegen();
-    try {
-      nativePrint();
-    } finally {
-      druckKopienEntfernen();
-    }
-  };
+  // JODIT-CUSTOM: window.print-Guard (nicht entfernen bei Updates)
+  // In eingebetteten Webviews kann window.print schreibgeschützt sein
+  // (z. B. OpenCode-In-App-Browser). Dann darf das Skript nicht abbrechen,
+  // sonst wird die Editor-Initialisierung (initAll) nie erreicht.
+  try {
+    const nativePrint = window.print.bind(window);
+    window.print = function () {
+      druckKopienAnlegen();
+      try {
+        nativePrint();
+      } finally {
+        druckKopienEntfernen();
+      }
+    };
+  } catch (e) {
+    /* window.print nicht überschreibbar – beforeprint/afterprint übernehmen das */
+  }
 
   // Source-derived values; review when the underlying legal basis changes.
   /**
