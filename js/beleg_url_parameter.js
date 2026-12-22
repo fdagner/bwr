@@ -5,8 +5,13 @@
  * names to tab IDs and to their "apply" functions, and applies the parameters
  * of the current page URL to the matching receipt form.
  *
+ * Special parameter `rechnungsnummer`: overrides the invoice number computed in
+ * belege.js (see window.setRechnungsnummerOverride), so invoice and bank
+ * statement can show the same number.
+ *
  * Depends on: UST_REGEL, cleanValueForInput() (beleg_import.js), yamlData,
- *   window.applySVGholen() and the receipt-specific apply functions
+ *   window.applySVGholen(), window.setRechnungsnummerOverride() (belege.js) and
+ *   the receipt-specific apply functions
  * Used by: belege.html (included together with js/belege.js)
  */
 
@@ -820,6 +825,16 @@ function initializeURLParameters() {
 
     // 5. Verarbeite spezielle Datum-Parameter
     processDatumParameter(params, belegType);
+
+    // Rechnungsnummer aus der URL hat Vorrang vor der Berechnung in belege.js
+    // (z. B. damit Rechnung und Kontoauszug dieselbe Nummer nennen). Die Nummer
+    // steckt in einem SVG-<tspan> und wird daher als Override gemerkt, bis
+    // aktualisiereRechnungsnummerNachDatum() sie nach dem Template-Laden setzt.
+    if (params.has("rechnungsnummer")) {
+      if (typeof window.setRechnungsnummerOverride === "function") {
+        window.setRechnungsnummerOverride(params.get("rechnungsnummer"));
+      }
+    }
 
     // Source-derived values; review when the underlying legal basis changes.
     setTimeout(() => {

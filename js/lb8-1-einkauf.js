@@ -1430,6 +1430,10 @@ function erzeugeURLFuerGeschaeftsfall(
     params.set("monat", monat);
   }
 
+  if (geschaeftsfallDaten.rechnungsnummer) {
+    params.set("rechnungsnummer", geschaeftsfallDaten.rechnungsnummer);
+  }
+
   return `belege.html?${params.toString()}`;
 }
 /**
@@ -1576,7 +1580,16 @@ function erzeugeKontoauszugSkontoUrlEinkauf(daten) {
   if (kaeuferSelect?.value) {
     params.set("kontoinhaber", kaeuferSelect.value.trim());
   }
-  params.set("vorgang1", `Rechnung inkl. ${daten.skontoSatz} % Skonto`);
+  const rechnungsnummerText = daten.rechnungsnummer
+    ? ` Nr. ${daten.rechnungsnummer}`
+    : "";
+  params.set(
+    "vorgang1",
+    `Rechnung${rechnungsnummerText} inkl. ${daten.skontoSatz} % Skonto`,
+  );
+  if (daten.rechnungsnummer) {
+    params.set("rechnungsnummer", daten.rechnungsnummer);
+  }
   params.set(
     "wertstellung1",
     `-${parseNumericValue(daten.ueberweisungsbetrag)}`,
@@ -1893,6 +1906,7 @@ function zeigeZufaelligenSatz() {
     // Source-derived values; review when the underlying legal basis changes.
 
     // Rechnungs-Button immer
+    const nowFuerBeleg = new Date();
     const geschaeftsfallDaten = {
       listeneinkaufspreis: listeneinkaufspreis,
       rabattSatz: antwort_rabattSatz,
@@ -1907,6 +1921,17 @@ function zeigeZufaelligenSatz() {
       bruttoBetrag: betrag_2,
       ueberweisungsbetrag: antwort_ueberweisungsbetrag,
       mailRuecksendung: mailTextRuecksendungLV,
+      // Gleiche Rechnungsnummer für Eingangsrechnung und Kontoauszug;
+      // Endziffern = Aufgabennummer → keine doppelten Nummern in einem Satz.
+      rechnungsnummer:
+        getModus() === "skontobuchungssatz"
+          ? rechnungsnummerAusDatum(
+              nowFuerBeleg.getDate(),
+              nowFuerBeleg.getMonth() + 1,
+              nowFuerBeleg.getFullYear(),
+              currentI,
+            )
+          : null,
     };
 
     const buttonDiv = document.createElement("div");

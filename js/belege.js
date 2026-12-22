@@ -284,30 +284,30 @@ function rechnungsnummerNachDatum() {
     ? Number.parseInt(jahrInput, 10)
     : new Date().getFullYear();
 
-  if (!Number.isInteger(tag) || !Number.isInteger(monat)) return null;
-
-  const datum = new Date(Date.UTC(jahr, monat - 1, tag));
-  if (
-    datum.getUTCFullYear() !== jahr ||
-    datum.getUTCMonth() !== monat - 1 ||
-    datum.getUTCDate() !== tag
-  ) {
-    return null;
-  }
-
-  const jahresbeginn = Date.UTC(jahr, 0, 1);
-  const tagDesJahres =
-    Math.floor((datum.getTime() - jahresbeginn) / 86400000) + 1;
-  const zufallsanteil = Math.floor(Math.random() * 100)
-    .toString()
-    .padStart(2, "0");
-
-  return `${String(tagDesJahres).padStart(3, "0")}${zufallsanteil}`;
+  return rechnungsnummerAusDatum(tag, monat, jahr);
 }
+
+// Rechnungsnummer aus der URL (Parameter `rechnungsnummer`). Sie hat Vorrang
+// vor der Berechnung, damit Rechnung und Kontoauszug dieselbe Nummer zeigen.
+let rechnungsnummerOverride = null;
+
+/**
+ * Sets the invoice number passed via URL parameter. It takes precedence over
+ * the date-based calculation until the page is reloaded.
+ *
+ * @param {string|null} nummer Invoice number from the URL (empty = reset).
+ * @returns {void}
+ */
+function setRechnungsnummerOverride(nummer) {
+  const wert = String(nummer ?? "").trim();
+  rechnungsnummerOverride = wert || null;
+  aktualisiereRechnungsnummerNachDatum();
+}
+window.setRechnungsnummerOverride = setRechnungsnummerOverride;
 
 function aktualisiereRechnungsnummerNachDatum() {
   const element = document.getElementById("rechnungsNummer");
-  const nummer = rechnungsnummerNachDatum();
+  const nummer = rechnungsnummerOverride || rechnungsnummerNachDatum();
   if (element && nummer !== null) element.textContent = nummer;
 }
 

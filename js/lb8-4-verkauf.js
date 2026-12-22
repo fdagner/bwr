@@ -1070,6 +1070,7 @@ function verkaufZeigeZufaelligenSatz() {
         "verkauf-button-column nicht gefunden → Buttons werden nicht angezeigt",
       );
     } else {
+      const nowFuerBeleg = new Date();
       const geschaeftsfallDaten = {
         listenverkaufspreis: verkaufListenverkaufspreis,
         rabattSatz: verkaufAntwort_rabattSatz,
@@ -1083,6 +1084,17 @@ function verkaufZeigeZufaelligenSatz() {
         einzelpreis: verkaufAktuellerStueckpreis,
         einheit: verkaufAktuelleEinheit,
         ueberweisungsbetrag: verkaufAntwort_ueberweisungsbetrag,
+        // Gleiche Rechnungsnummer für Ausgangsrechnung und Kontoauszug;
+        // Endziffern = Aufgabennummer → keine doppelten Nummern in einem Satz.
+        rechnungsnummer:
+          verkaufGetModus() === "verkaufSkontobuchungssatz"
+            ? rechnungsnummerAusDatum(
+                nowFuerBeleg.getDate(),
+                nowFuerBeleg.getMonth() + 1,
+                nowFuerBeleg.getFullYear(),
+                i,
+              )
+            : null,
       };
 
       const buttonDiv = document.createElement("div");
@@ -1620,6 +1632,10 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   params.set("tag", now.getDate().toString().padStart(2, "0"));
   params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
 
+  if (geschaeftsfallDaten.rechnungsnummer) {
+    params.set("rechnungsnummer", geschaeftsfallDaten.rechnungsnummer);
+  }
+
   return `belege.html?${params.toString()}`;
 }
 
@@ -1751,7 +1767,16 @@ function verkaufErzeugeKontoauszugSkontoURL(daten) {
   if (liefererSelect?.value) {
     params.set("kontoinhaber", liefererSelect.value.trim());
   }
-  params.set("vorgang1", `Rechnung inkl. ${daten.skontoSatz} % Skonto`);
+  const rechnungsnummerText = daten.rechnungsnummer
+    ? ` Nr. ${daten.rechnungsnummer}`
+    : "";
+  params.set(
+    "vorgang1",
+    `Rechnung${rechnungsnummerText} inkl. ${daten.skontoSatz} % Skonto`,
+  );
+  if (daten.rechnungsnummer) {
+    params.set("rechnungsnummer", daten.rechnungsnummer);
+  }
   params.set(
     "wertstellung1",
     verkaufParseNumericValue(daten.ueberweisungsbetrag),

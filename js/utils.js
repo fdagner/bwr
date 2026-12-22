@@ -546,6 +546,53 @@ function roundToTwoDecimals(num) {
 }
 
 /**
+ * Creates an invoice number with an exact day-of-year prefix and random
+ * suffix. This guarantees chronological ordering while allowing up to 100
+ * invoice numbers per day.
+ *
+ * Shared by `belege.js` (invoice form) and the task generators (e.g.
+ * `lb8-1-einkauf.js`), so that invoice and bank statement can show the same
+ * number via the `rechnungsnummer` URL parameter.
+ *
+ * @param {number} tag Day of month (1-31).
+ * @param {number} monat Month (1-12).
+ * @param {number} jahr Four-digit year.
+ * @param {number} [laufendeNummer] Optional running number (e.g. task number).
+ *   When set, it is used as the two-digit suffix instead of a random value,
+ *   so tasks of one set never share an invoice number.
+ * @returns {string|null} Generated invoice number or null for an invalid date.
+ */
+function rechnungsnummerAusDatum(tag, monat, jahr, laufendeNummer = null) {
+  if (
+    !Number.isInteger(tag) ||
+    !Number.isInteger(monat) ||
+    !Number.isInteger(jahr)
+  ) {
+    return null;
+  }
+
+  const datum = new Date(Date.UTC(jahr, monat - 1, tag));
+  if (
+    datum.getUTCFullYear() !== jahr ||
+    datum.getUTCMonth() !== monat - 1 ||
+    datum.getUTCDate() !== tag
+  ) {
+    return null;
+  }
+
+  const jahresbeginn = Date.UTC(jahr, 0, 1);
+  const tagDesJahres =
+    Math.floor((datum.getTime() - jahresbeginn) / 86400000) + 1;
+  const endziffern = Number.isInteger(laufendeNummer)
+    ? String(laufendeNummer % 100).padStart(2, "0")
+    : Math.floor(Math.random() * 100)
+        .toString()
+        .padStart(2, "0");
+
+  return `${String(tagDesJahres).padStart(3, "0")}${endziffern}`;
+}
+
+/**
  * Parse a German number string (e.g. "1.234,56 €") into a numeric string with
  * a dot as decimal separator.
  *
