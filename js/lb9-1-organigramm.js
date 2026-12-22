@@ -124,6 +124,20 @@ const FARBSCHEMEN = {
 };
 const farbeEbene = (schema, key) =>
   (FARBSCHEMEN[schema] || FARBSCHEMEN.weiss)[key] || ["#ffffff", "#000000"];
+// Eigene Symbolfarben, wo die Textfarbe des Farbschemas für alle Ebenen gleich
+// (und damit zu dunkel/uneindeutig) wäre – z. B. Retro.
+const SYMBOLFARBEN = {
+  retro: {
+    0: "#b45309",
+    1: "#c2410c",
+    2: "#b91c1c",
+    produkt: "#6d28d9",
+    stab: "#57534e",
+  },
+};
+const symbolFarbeFuer = (schema, key, f, t) =>
+  (SYMBOLFARBEN[schema] && SYMBOLFARBEN[schema][key]) ||
+  (t === "#ffffff" ? f : t);
 
 // Nur Platzhalter, falls weder localStorage noch js/unternehmen.yml Daten liefern
 const FALLBACK_UNTERNEHMEN = [
@@ -553,18 +567,21 @@ function baueKanten(o) {
     stabX,
     ln,
     pf,
-    W,
+    topW,
+    colW,
+    gy,
+    gx,
   } = o;
   const leitung = S - 1; // Index der Geschäftsleitung (letzte Ebene der Spitze)
   let kanten = "";
 
   // Organe über der Geschäftsleitung (z. B. Gesellschafter → Geschäftsführer)
-  const c0 = ceoX + W / 2;
+  const c0 = ceoX + topW / 2;
   for (let i = 0; i < leitung; i++)
     kanten += `<path d="M${c0} ${yL[i] + hL[i]}V${yL[i + 1]}" ${ln} ${pf}/>`;
 
   // Geschäftsleitung → Abteilungen
-  const mid = yL[leitung] + hL[leitung] + GY / 2;
+  const mid = yL[leitung] + hL[leitung] + gy / 2;
   kanten += `<path d="M${c0} ${yL[leitung] + hL[leitung]}V${mid}" ${ln}/><path d="M${cx(0)} ${mid}H${cx(n - 1)}" ${ln}/>`;
   for (let i = 0; i < n; i++)
     kanten += `<path d="M${cx(i)} ${mid}V${yL[S]}" ${ln} ${pf}/>`;
@@ -578,9 +595,9 @@ function baueKanten(o) {
     for (let l = S + 1; l < S + E; l++) {
       const my = yL[l] + hL[l] / 2;
       letzteMitte = my;
-      kanten += `<path d="M${trunkX} ${my}H${pX}" ${ln} ${pf}/><path d="M${pX + W} ${my}H${x0}" ${ln} ${pf}/>`;
+      kanten += `<path d="M${trunkX} ${my}H${pX}" ${ln} ${pf}/><path d="M${pX + colW} ${my}H${x0}" ${ln} ${pf}/>`;
       for (let i = 0; i < n - 1; i++)
-        kanten += `<path d="M${x0 + i * (W + GX) + W} ${my}H${x0 + (i + 1) * (W + GX)}" ${ln} ${pf}/>`;
+        kanten += `<path d="M${x0 + i * (colW + gx) + colW} ${my}H${x0 + (i + 1) * (colW + gx)}" ${ln} ${pf}/>`;
     }
     kanten += `<path d="M${ceoX} ${yL[leitung] + hL[leitung] / 2}H${trunkX}V${letzteMitte}" ${ln}/>`;
   } else {
@@ -597,12 +614,51 @@ function baueKanten(o) {
     }
   }
   if (mitStab)
-    kanten += `<path d="M${ceoX + W} ${yL[leitung] + hL[leitung] / 2}H${stabX}" ${ln}/>`;
+    kanten += `<path d="M${ceoX + topW} ${yL[leitung] + hL[leitung] / 2}H${stabX}" ${ln}/>`;
   return kanten;
 }
 
 // Source-derived values; review when the underlying legal basis changes.
 // Zeichnung (SVG)
+
+/**
+ * Zeichnet eine Reihe kleiner Personensymbole für ein stilisiertes
+ * Organigramm.
+ *
+ * @param {number} centerX Mittelpunkt der Reihe (x).
+ * @param {number} centerY Mittelpunkt der Reihe (y).
+ * @param {number} maxW Verfügbare Breite.
+ * @param {number} maxH Verfügbare Höhe.
+ * @param {number} anzahl Anzahl der Personen.
+ * @param {string} farbe Füllfarbe der Symbole.
+ * @returns {string} SVG-Markup.
+ */
+function personenReihe(centerX, centerY, maxW, maxH, anzahl, farbe) {
+  const n = Math.max(1, Math.round(anzahl) || 1);
+  const basisW = 24;
+  const basisH = 36;
+  const gap = n > 2 ? 8 : 12;
+  const maxSizeByWidth =
+    (maxW - 12 - (n - 1) * gap) / (n * (basisW / basisH));
+  const size = Math.max(16, Math.min(46, maxH - 14, maxSizeByWidth));
+  const s = size / basisH;
+  const symbolW = basisW * s;
+  const gesamtW = n * symbolW + (n - 1) * gap;
+  const startX = centerX - gesamtW / 2;
+  const topY = centerY - size / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const x = startX + i * (symbolW + gap);
+    return (
+      `<g transform="translate(${x} ${topY}) scale(${s})" fill="${farbe}">` +
+      `<circle cx="12" cy="4.8" r="4"/>` +
+      `<rect x="4.5" y="10" width="15" height="10.5" rx="4"/>` +
+      `<rect x="8.5" y="10" width="7" height="14" rx="2.5"/>` +
+      `<rect x="8.6" y="22" width="2.9" height="12" rx="1.45"/>` +
+      `<rect x="12.5" y="22" width="2.9" height="12" rx="1.45"/>` +
+      `</g>`
+    );
+  }).join("");
+}
 
 /**
  * Implements baueSvg.
@@ -614,7 +670,12 @@ function baueSvg() {
     mitStab = $("stab").checked,
     mitTitel = $("titel").checked;
   const ohneLinien = !!$("keineLinien")?.checked; // nur Karten sichtbar: keine Pfeile/Linien
+  const stilisiert = !!$("stilisiert")?.checked; // nur Spitze mit Namen, sonst Personensymbole
   const schema = $("farbschema")?.value || "weiss";
+  // Im stilisierten Modus kleinere Symbole → kompaktere Abstände und Maße.
+  const gx = stilisiert ? 20 : GX;
+  const gy = stilisiert ? 38 : GY;
+  const ICON_H = 44;
   const matrix = typ === "matrix",
     produkte = matrix ? modell.produkte : [];
   const spitze = modell.spitze,
@@ -630,17 +691,40 @@ function baueSvg() {
     ...produkte,
     ...(mitStab ? [modell.stab] : []),
   ];
-  const maxLen = Math.max(
-    ...alle.flatMap((nd) => nd.lines.map((z) => z.length)),
-  );
-  const W = Math.max(160, Math.ceil(maxLen * 7.6) + 24);
+  const maxTextBreite = (nodes) =>
+    Math.max(...nodes.flatMap((nd) => nd.lines.map((z) => z.length)));
+  const textBreite = (len) => Math.max(160, Math.ceil(len * 7.6) + 24);
+  let topW, colW;
+  if (stilisiert) {
+    // Untere Ebenen zeigen nur Symbole: Spaltenbreite richtet sich nach der
+    // größten Personenzahl, nicht nach den ausgeblendeten Bezeichnungen.
+    const symbolNodes = [
+      ...modell.ebenen.flat(),
+      ...produkte,
+      ...(mitStab ? [modell.stab] : []),
+    ];
+    const maxPersonen = Math.max(
+      1,
+      ...symbolNodes.map((nd) => (nd.namen || []).length),
+    );
+    colW = Math.max(80, maxPersonen * 20 + (maxPersonen - 1) * 8 + 12);
+    topW = textBreite(maxTextBreite(spitze));
+  } else {
+    colW = textBreite(maxTextBreite(alle));
+    topW = colW;
+  }
   const hL = [
     ...spitze.map((nd) => Math.max(64, nd.lines.length * ZH + 24)),
     ...modell.ebenen.map((eb) =>
-      Math.max(64, Math.max(...eb.map((nd) => nd.lines.length)) * ZH + 24),
+      stilisiert
+        ? ICON_H
+        : Math.max(
+            64,
+            Math.max(...eb.map((nd) => nd.lines.length)) * ZH + 24,
+          ),
     ),
   ];
-  if (mitStab)
+  if (mitStab && !stilisiert)
     hL[leitung] = Math.max(hL[leitung], modell.stab.lines.length * ZH + 24);
 
   const top = mitTitel ? 48 : M;
@@ -648,29 +732,41 @@ function baueSvg() {
   let acc = top;
   hL.forEach((h, l) => {
     yL[l] = acc;
-    acc += h + GY;
+    acc += h + gy;
   });
-  const hoehe = acc - GY + M;
+  const hoehe = acc - gy + M;
 
   const pX = M + 36,
     trunkX = M + 10; // Source-derived values; review when the underlying legal basis changes.
-  const x0 = matrix ? pX + W + GX : M;
-  const gridW = n * W + (n - 1) * GX;
-  const cx = (i) => x0 + i * (W + GX) + W / 2;
-  const ceoX = x0 + (gridW - W) / 2,
-    stabX = ceoX + W + 50;
-  const breite = Math.max(x0 + gridW + M, mitStab ? stabX + W + M : 0);
+  const x0 = matrix ? pX + colW + gx : M;
+  const gridW = n * colW + (n - 1) * gx;
+  const cx = (i) => x0 + i * (colW + gx) + colW / 2;
+  const ceoX = Math.max(M, x0 + (gridW - topW) / 2),
+    stabX = ceoX + topW + 50;
+  const breite = Math.max(
+    x0 + gridW + M,
+    ceoX + topW + M,
+    mitStab ? stabX + colW + M : 0,
+  );
 
   const ln = 'fill="none" stroke="#000" stroke-width="1.5"';
   const pf = 'marker-end="url(#pfeil)"';
-  const box = (x, yy, h, lines, fuellung = "#fff", textfarbe = "#000") => {
+  const box = (
+    x,
+    yy,
+    h,
+    lines,
+    fuellung = "#fff",
+    textfarbe = "#000",
+    w = colW,
+  ) => {
     const y0 = yy + h / 2 - ((lines.length - 1) * ZH) / 2 + 5;
     return (
-      `<rect x="${x}" y="${yy}" width="${W}" height="${h}" fill="${fuellung}" stroke="#000" stroke-width="2"/>` +
+      `<rect x="${x}" y="${yy}" width="${w}" height="${h}" fill="${fuellung}" stroke="#000" stroke-width="2"/>` +
       lines
         .map(
           (z, k) =>
-            `<text x="${x + W / 2}" y="${y0 + k * ZH}" text-anchor="middle" fill="${textfarbe}"${k === 0 ? ' font-weight="bold"' : ""}>${esc(z)}</text>`,
+            `<text x="${x + w / 2}" y="${y0 + k * ZH}" text-anchor="middle" fill="${textfarbe}"${k === 0 ? ' font-weight="bold"' : ""}>${esc(z)}</text>`,
         )
         .join("")
     );
@@ -696,28 +792,64 @@ function baueSvg() {
       stabX,
       ln,
       pf,
-      W,
+      topW,
+      colW,
+      gy,
+      gx,
     });
 
   let boxen = "";
   spitze.forEach((nd, i) => {
     const [f, t] = farbeEbene(schema, 0);
-    boxen += box(ceoX, yL[i], hL[i], nd.lines, f, t);
+    boxen += box(ceoX, yL[i], hL[i], nd.lines, f, t, topW);
   });
   modell.ebenen.forEach((eb, i) =>
     eb.forEach((nd, j) => {
       const lvl = Math.min(i + 1, 2);
       const [f, t] = farbeEbene(schema, lvl);
-      boxen += box(cx(j) - W / 2, yL[S + i], hL[S + i], nd.lines, f, t);
+      if (stilisiert) {
+        boxen += personenReihe(
+          cx(j),
+          yL[S + i] + hL[S + i] / 2,
+          colW,
+          hL[S + i],
+          (nd.namen || []).length,
+          symbolFarbeFuer(schema, lvl, f, t),
+        );
+      } else {
+        boxen += box(cx(j) - colW / 2, yL[S + i], hL[S + i], nd.lines, f, t);
+      }
     }),
   );
   produkte.forEach((nd, r) => {
     const [f, t] = farbeEbene(schema, "produkt");
-    boxen += box(pX, yL[r + S + 1], hL[r + S + 1], nd.lines, f, t);
+    if (stilisiert) {
+      boxen += personenReihe(
+        pX + colW / 2,
+        yL[r + S + 1] + hL[r + S + 1] / 2,
+        colW,
+        hL[r + S + 1],
+        (nd.namen || []).length,
+        symbolFarbeFuer(schema, "produkt", f, t),
+      );
+    } else {
+      boxen += box(pX, yL[r + S + 1], hL[r + S + 1], nd.lines, f, t);
+    }
   });
   if (mitStab) {
     const [f, t] = farbeEbene(schema, "stab");
-    boxen += box(stabX, yL[leitung], hL[leitung], modell.stab.lines, f, t);
+    if (stilisiert) {
+      boxen += personenReihe(
+        stabX + colW / 2,
+        yL[leitung] + hL[leitung] / 2,
+        colW,
+        ICON_H,
+        (modell.stab.namen || []).length,
+        symbolFarbeFuer(schema, "stab", f, t),
+      );
+    } else {
+      boxen += box(stabX, yL[leitung], hL[leitung], modell.stab.lines, f, t);
+    }
   }
 
   const titel = mitTitel
@@ -763,6 +895,7 @@ async function startOrganigramm() {
     }),
   );
   $("keineLinien").addEventListener("change", zeichne);
+  $("stilisiert").addEventListener("change", zeichne);
   $("farbschema").addEventListener("change", zeichne);
   $("firma").addEventListener("input", () => {
     modell.firma = $("firma").value;

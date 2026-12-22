@@ -235,12 +235,17 @@
 
             <label
               ><input type="checkbox" id="keineLinien" name="keineLinien" />Alle
-              Pfeile und Linien ausblenden (nur Karten)</label
+              Pfeile und Linien ausblenden (nur Kästen/Symbole)</label
             ><br /><br />
 
             <label
               ><input type="checkbox" id="titel" name="titel" checked />
               Firmenname als Überschrift</label
+            >
+            <br /><br />
+            <label
+              ><input type="checkbox" id="stilisiert" name="stilisiert" />
+              Stilisiertes Organigramm (nur oben Name, sonst Personensymbole)</label
             >
             <br /><br />
             <label for="farbschema">Farbschema:</label>
@@ -304,7 +309,7 @@
       <div class="export-buttons" data-exports="png,svg,source"></div>
     </main>
 
-    <script src="js/lb9-1-organigramm.js?v=6"></script>
+    <script src="js/lb9-1-organigramm.js?v=10"></script>
     <script src="js/export-buttons.js?v=5"></script>
     <div w3-include-html="footer.html"></div>
   </body>
