@@ -627,7 +627,7 @@ function renderAufgaben() {
     <div class="aufgaben-section">
       <h2>Kauf von Sachanlagen</h2>
 
-      <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+      <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
         <strong>Geschäftsfall:</strong><br>
         ${erstelleGeschaeftsfallText(d)}
