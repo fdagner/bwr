@@ -62,6 +62,37 @@ function inlineMarkdown(text) {
     });
 }
 
+function stripMarkdown(text) {
+  return String(text ?? "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractHeadline(text) {
+  const strong = String(text ?? "").match(/^\*\*(.+?)\*\*/);
+  const raw = strong ? strong[1] : String(text ?? "");
+  const plain = stripMarkdown(raw);
+  return plain.length > 90 ? plain.slice(0, 87).trimEnd() + "…" : plain;
+}
+
+function buildTitle(section) {
+  const headlines = section.punkte.map((p) => extractHeadline(p.text));
+  const joined = headlines.join(" · ");
+  if (joined.length <= 100) return joined;
+  return headlines[0] + " u. a.";
+}
+
+function buildSummary(section) {
+  return section.punkte
+    .map((p) => {
+      const label = TYP_LABEL[p.typ] || "Info";
+      return `[${label}] ${stripMarkdown(p.text)}`;
+    })
+    .join("\n\n");
+}
+
 function formatLongDate(iso) {
   const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return iso;
@@ -118,7 +149,8 @@ function buildFeed(sections) {
   const items = sections
     .map((section) => {
       const link = `${NEWS_URL}#news-${section.datum}`;
-      const title = `Neuigkeiten vom ${formatLongDate(section.datum)}`;
+      const title = buildTitle(section);
+      const summary = buildSummary(section);
       const description = buildDescription(section).replace(
         /\]\]>/g,
         "]]]]><![CDATA[>",
@@ -129,7 +161,8 @@ function buildFeed(sections) {
         `      <link>${xmlEsc(link)}</link>`,
         `      <guid isPermaLink="true">${xmlEsc(link)}</guid>`,
         `      <pubDate>${toRfc822(section.datum)}</pubDate>`,
-        `      <description><![CDATA[${description}]]></description>`,
+        `      <description>${xmlEsc(summary)}</description>`,
+        `      <content:encoded><![CDATA[${description}]]></content:encoded>`,
         "    </item>",
       ].join("\n");
     })
@@ -139,7 +172,7 @@ function buildFeed(sections) {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
     "  <channel>",
     "    <title>meinbwr.de – Neuigkeiten</title>",
     `    <link>${NEWS_URL}</link>`,
