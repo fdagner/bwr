@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>meinbwr.de – Neuigkeiten</title>
+    <link>https://www.meinbwr.de/news.html</link>
+    <atom:link href="https://www.meinbwr.de/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst.</description>
+    <language>de</language>
+    <lastBuildDate>Wed, 23 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <generator>meinbwr.de</generator>
+    <item>
+      <title>Neuigkeiten vom 23. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-23</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-23</guid>
+      <pubDate>Wed, 23 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>SCORM-Pakete für Buchungssätze</strong> – In der 7. Jahrgangsstufe können für <a href="https://www.meinbwr.de/lb7-3-buchungsatz.html">Buchungssätze Bestandskonten</a>, <a href="https://www.meinbwr.de/lb7-4-einkauf.html">Einkauf</a> und <a href="https://www.meinbwr.de/lb7-4-verkauf.html">Verkauf</a> SCORM-Pakete für den Import in die Lernplattform generiert werden, um Buchungssätze interaktiv zu üben und Aktivitätsabschlüsse zu nutzen. Nach einer Testphase wird das auch für die Jahrgangsstufen 8–10 zur Verfügung stehen.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 20. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-20</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-20</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Lohnsteuertabelle</strong> - In den <a href="https://www.meinbwr.de/belege.html?beleg=lohnsteuertabelle">Belegen</a> kann eine Lohnsteuertabelle für einen Bruttolohn mit allen Steuerklassen I–VI erstellt werden – inklusive einstellbarer Zeilen davor/danach.</li><li><strong>[Neu]</strong> <strong>Lieferantenbewertung</strong> - Neuer <a href="https://www.meinbwr.de/belege.html?beleg=lieferantenbewertung">Beleg</a> mit drei Layouts, Platznummer, Sternen und Zufallswerten.</li><li><strong>[Update]</strong> <strong>Angebots-Belege beim Einkauf</strong> - Im <a href="https://www.meinbwr.de/lb8-1-einkauf.html">Einkauf</a> stehen bei „Aufwand buchen“ neben Eingangsrechnung, Kontoauszug oder Quittung jetzt auch das Angebot als Beleg und als E-Mail zur Verfügung. Einheit, Preisspanne und realistische Menge der Werkstoffe werden aus der YAML übernommen; der Gesamtpreis ergibt sich aus Menge × Einzelpreis.</li><li><strong>[Update]</strong> <strong>Aufgabe in der Portfolio-Analyse</strong> - In der <a href="https://www.meinbwr.de/lb8-3-portfolioanalyse.html">Portfolio-Analyse</a> gibt es neben „Nur Grafik“ jetzt eine Aufgabe mit Produktnamen aus dem Modellunternehmen, Lösung, ByCS-Export und KI-Assistent-Prompt.</li><li><strong>[Update]</strong> <strong>Parameter 2027</strong> - In der <a href="https://www.meinbwr.de/parameter-uebersicht.html">Parameterübersicht</a> folgende zum 1. Januar 2027 geltenden Werte aktualisiert: Beitragsbemessungsgrenzen KV/PV 6.375 € monatlich (76.500 € jährlich) sowie RV/ALV 8.850 € monatlich (106.200 € jährlich) und Mindestausbildungsvergütung 764 €, 902 €, 1.031 € und 1.070 € im 1. bis 4. Ausbildungsjahr.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 18. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-18</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Logo-Generator für eigene Modellunternehmen</strong> - Beim Anlegen und Bearbeiten eines eigenen Unternehmens erzeugt der Button „🎨 Logo erstellen“ ein Logo in der Akzentfarbe. Das generierte Logo wird in Belegen und im Überblick verwendet. <a href="https://www.meinbwr.de/hilfe.html?tab=anleitungen&amp;anleitung=logo">Anleitung</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 17. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-17</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-17</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Update]</strong> <strong>Kontoauszug zur Rechnung mit Skonto</strong> - In <a href="https://www.meinbwr.de/lb8-1-einkauf.html">Einkauf</a> und <a href="https://www.meinbwr.de/lb8-4-verkauf.html">Verkauf</a> kann im Skontobuchungssatz neben der Rechnung (1a) jetzt auch der passende Kontoauszug (1b) für die Überweisung inkl. Skonto erstellt werden. Die Buchung erscheint als „Rechnung inkl. x % Skonto“.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 13. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-13</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-13</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Update]</strong> <strong>Neue Aufgabentypen im Kontenplan</strong> - Die Aufgabe <a href="https://www.meinbwr.de/lb8-1-kontenplan.html">Kontenplan</a> bietet im Dropdown „Aufgabentyp“ jetzt zusätzlich die Zuordnung der Kontenklassen (0–8) sowie „Kontoart und Abschlusskonto“ (1.1 aktives/passives Bestandskonto, Aufwands- oder Ertragskonto; 1.2 Abschluss über 8010 SBK oder 8020 GUV). Aus „Anzahl Zeilen“ wird „Anzahl Konten“; Moodle-Export und KI-Prompt passen sich dem gewählten Aufgabentyp an.</li><li><strong>[Update]</strong> <strong>Eröffnungsbilanz mit Berechnungsaufgabe</strong> - Die Aufgabe <a href="https://www.meinbwr.de/lb7-3-bilanz7.html">Bilanz 7</a> hat jetzt ein Dropdown „Aufgabentyp“: <strong>Bilanz (ohne Aufgabe)</strong> zeigt die Bilanz mit allen Werten, <strong>Bilanz (Berechnung)</strong> blendet das Eigenkapital aus und ergänzt Aufgabenstellung, Lösung mit 3 Punkten sowie den Export für ByCS (KI-Freitext, Lückentext, KI-Feedback). Der Firmenname in der Aufgabenstellung stammt aus der Unternehmensauswahl.</li><li><strong>[Update]</strong> <strong>Rechnung Elegant und Rechnungsnummern</strong> - Die Vorlage <a href="https://www.meinbwr.de/belege.html?beleg=rechnung">Rechnung Elegant</a> wurde grundlegend überarbeitet. Zusätzlich werden Rechnungsnummern jetzt datumsabhängig berechnet und mit einem zufälligen Anteil ergänzt, sodass spätere Rechnungen chronologisch höher bleiben und mehrere Rechnungen pro Tag möglich sind.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 12. Dezember 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-12</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-12</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Lösung im Editor ausblenden</strong> - Neuer Toolbar-Button blendet Lösungsteile aus. So können Aufgaben direkt ohne Lösung exportiert oder gedruckt werden.</li><li><strong>[Neu]</strong> <strong>Unternehmensüberblick auf der Startseite</strong> - Beim Auswählen eines Unternehmens wird ein formatierter Überblick mit Logo, Unternehmensdaten, Fertigerzeugnissen und Werkstoffen angezeigt. Export als HTML-Datei, formatiert für Office/Word oder als Quelltext. <a href="https://www.meinbwr.de/index.html">Startseite</a></li><li><strong>[Neu]</strong> <strong>Aufgabe Lieferantenkredit LB 9.3</strong> - <a href="https://www.meinbwr.de/lb9-3-lieferantenkredit.html">Lieferantenkredit und Skonto</a> mit Zeitstrahl, Kontokorrentzinsen, effektivem Jahreszins, Buchungssätzen sowie Eingangsrechnung und Kontoauszug als Beleg.</li><li><strong>[Update]</strong> <strong>Bepunktung und Export für ByCS-Aktivitäten</strong> - Schrittweise erhalten die Aufgaben eine Bepunktung je Teilaufgabe (als grauer Tag in der Lösung sichtbar) und einen Kasten "Export für Aktivitäten in ByCS": Moodle-Fragetypen zum direkten Import in die ByCS-Aktivität "Test" (u. a. KI-Freitext, Zuordnung, Kurzantwort, Lückentext und Freitext) samt Bepunktungsschema sowie ein Bewertungs-Prompt für KI-Feedback zum Kopieren. Bereits umgesetzt: <a href="https://www.meinbwr.de/lb9-2-sachanlagen.html">Sachanlagen</a>, <a href="https://www.meinbwr.de/lb9-2-abschreibungen.html">Abschreibungen</a>, <a href="https://www.meinbwr.de/lb9-2-investitionsrechnung.html">Investitionsrechnung</a>, <a href="https://www.meinbwr.de/lb8-2-bestellmenge.html">Optimale Bestellmenge</a>, <a href="https://www.meinbwr.de/lb8-1-abschlussbuchungssaetze.html">Abschlussbuchungen</a>, <a href="https://www.meinbwr.de/lb7-4-buchungslesen-werkstoffe.html">Buchungslesen Werkstoffe</a>, <a href="https://www.meinbwr.de/lb8-1-kontenplan.html">Kontenplan</a>, <a href="https://www.meinbwr.de/lb8-1-anfangsbestand.html">Bestandskonten eröffnen</a>, <a href="https://www.meinbwr.de/lb8-3-preisstrategien.html">Preisstrategien</a>, <a href="https://www.meinbwr.de/lb7-1-einkommensarten.html">Einkommensarten</a>, <a href="https://www.meinbwr.de/lb7-1-prozentrechnen.html">Prozentrechnen</a>, <a href="https://www.meinbwr.de/lb7-2-unternehmensziele.html">Unternehmensziele</a>, <a href="https://www.meinbwr.de/lb7-2-leitbild.html">Leitbild</a>, <a href="https://www.meinbwr.de/lb7-2-funktionsbereiche.html">Funktionsbereiche</a>, <a href="https://www.meinbwr.de/lb7-5-eigenkapitalvergleich.html">Eigenkapitalvergleich</a> und <a href="https://www.meinbwr.de/lb7-3-bilanz7.html">Bilanz 7</a>. Die übrigen Aufgabenseiten folgen sukzessive.</li><li><strong>[Update]</strong> <strong>Organigramm nach Rechtsform</strong> - Die Spitze des Organigramms richtet sich jetzt nach der Rechtsform des Modellunternehmens: Inhaber/-in beim Einzelunternehmen, Gesellschafter → Geschäftsführer/-in bei GmbH und OHG, Komplementäre → Geschäftsführer/-in bei der KG, Hauptversammlung → Aufsichtsrat → Vorstand bei der AG, Mitgliederversammlung → Vorstand beim e. V. Die Stabsstelle hängt an der Geschäftsleitung. <a href="https://www.meinbwr.de/lb9-1-organigramm.html">Organigramm</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 28. November 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-11-28</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-11-28</guid>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Aufgabe laufende Buchungen LB 8.1</strong> - <a href="https://www.meinbwr.de/lb8-1-laufende-buchung.html">Laufende Buchungen</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 15. November 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-11-15</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-11-15</guid>
+      <pubDate>Sun, 15 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Export zu E-Rechnungen</strong> - Rechnungsbelege können nun auch als offizielle E-Rechnung exportiert werden (XRechnung, XML-Format). Mit einem E-Rechnungs-Viewer können diese Daten gelesen werden, z. B. <a href="https://e-rechnung-anzeigen.de/oeffnen/">E-Rechnung-Anzeigen</a>, <a href="https://www.elster.de/eportal/e-rechnung">Elster</a>, <a href="https://sevdesk.de/e-rechnung-viewer/">sevdesk</a> oder per Software, z. B. mit <a href="https://quba-viewer.org/">Quba</a></li><li><strong>[Neu]</strong> <strong>Belege Insolvenz</strong> - <a href="https://www.meinbwr.de/belege.html?beleg=insolvenz">Insolvenz</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 8. November 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-11-08</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-11-08</guid>
+      <pubDate>Sun, 08 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Belege-Vorlagen</strong> - Neue Vorlagen, die digitale Software nachbilden, zum Beispiel in <a href="https://www.meinbwr.de/belege.html?beleg=rechnung">Rechnung</a>, <a href="https://www.meinbwr.de/belege.html?beleg=anlagenkarte">Anlagenkarte</a>, <a href="https://www.meinbwr.de/belege.html?beleg=kassenbon">Kassenbon</a></li><li><strong>[Neu]</strong> <strong>Neue Aufgabe in LB 8.1: Abschlussbuchungssätze</strong> - <a href="https://www.meinbwr.de/lb8-1-abschlussbuchungssaetze.html">Abschlussbuchungssätze</a></li><li><strong>[Neu]</strong> <strong>Beleg: Kraftfahrzeugsteuer</strong> - <a href="https://www.meinbwr.de/belege.html?beleg=bescheid&amp;art=bescheid4.svg">Belege</a></li><li><strong>[Update]</strong> <strong>Beleg Kassenbon</strong> - jetzt drei Artikel möglich <a href="https://www.meinbwr.de/belege.html?beleg=kassenbon">Kassenbon</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 6. November 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-11-06</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-11-06</guid>
+      <pubDate>Fri, 06 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Neue Aufgabe Amortisation und Kostenvergleichsrechnung</strong> - <a href="https://www.meinbwr.de/lb9-2-investitionsrechnung.html">Investitionsrechnung</a></li><li><strong>[Neu]</strong> <strong>Neuer Beleg</strong> - <a href="https://www.meinbwr.de/belege.html?beleg=mahnung">Mahnung</a></li><li><strong>[Neu]</strong> <strong>Neue Aufgabe</strong> - <a href="https://www.meinbwr.de/lb8-1-anfangsbestand.html">Eröffnung Bestandskonten</a></li><li><strong>[Update]</strong> <strong>Aufgabe Einkauf 8</strong> - Rücksendung der Leihverpackung integriert <a href="https://www.meinbwr.de/lb8-1-einkauf.html">Einkauf</a></li><li><strong>[Update]</strong> <strong>Aufgabe Aktien</strong> - Buchung Dividende <a href="https://www.meinbwr.de/lb9-4-aktienkurs.html">Aktien</a></li><li><strong>[Update]</strong> <strong>Aufgabe Verkauf 8</strong> - Rücksendungen integriert <a href="https://www.meinbwr.de/lb8-4-verkauf.html">Verkauf</a></li><li><strong>[Update]</strong> <strong>Aufgabe Gewinnschwelle</strong> - Grafische Ermittlung <a href="https://www.meinbwr.de/lb10-4-gewinnschwelle.html">Gewinnschwelle</a></li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 2. November 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-11-02</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-11-02</guid>
+      <pubDate>Mon, 02 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Fertigerzeugnisse und Stammlieferer</strong> - Unternehmen können nun Angaben zu Fertigerzeugnissen und Stammlieferanten erhalten. So können Aufgaben und Belege noch effizienter erstellt werden.</li><li><strong>[Neu]</strong> <strong>Belege-Sammlung</strong> – Belege können in einer Sammlung gespeichert, gesichert und wieder bearbeitet werden. <a href="https://www.meinbwr.de/sammlung.html">+ Sammlung</a></li><li><strong>[Neu]</strong> <strong>Texteditor</strong> – Rich-Text-Editor in Aufgabenbereichen mit Formatierung, Beleg-Einfügen aus der Sammlung, Kopierfunktion, Druck und HTML-Export.</li><li><strong>[Update]</strong> <strong>Belege: Komplettüberarbeitung der Vorlagen für Mail</strong></li><li><strong>[Update]</strong> <strong>Lohn- und Gehaltsabrechung</strong> - Neue Vorlage Ausbildungsvergütung; Berücksichtigung aktueller Werte von Mindestausbildungsvergütung, Beitragsbemessungsgrenzen und Freibeträgen <a href="https://www.meinbwr.de/belege.html?beleg=lohnabrechnung">Lohn-/Gehaltsabrechnung</a></li><li><strong>[Update]</strong> <strong>Zinsberechnung</strong> - Berücksichtigen des Hauptrefinanzierungssatzes bei Zinsangaben im Kreditbereich. <a href="https://www.meinbwr.de/lb9-3-kreditvergleich.html">Kreditvergleich</a></li><li><strong>[Info]</strong> <strong>Export-Buttons</strong> – Alle Icon-Buttons wurden durch sprechende Text-Buttons (z. B. PNG, SVG, HTML-Code, Moodle-Fragetyp...) ersetzt.</li><li><strong>[Info]</strong> <strong>Neue Datenbank für Unternehmen</strong> – Die Datenbank wurde neu strukturiert. Bitte Daten zurücksetzen und eigene Unternehmen daran anpassen.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 28. Oktober 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-10-28</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-10-28</guid>
+      <pubDate>Wed, 28 Oct 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Aufgaben im Lernbereich 9.3</strong> - <a href="https://www.meinbwr.de/lb9-3-kreditvergleich.html">Kreditvergleich</a>, <a href="https://www.meinbwr.de/lb9-3-buchungenkreditbereich.html">Buchungen im Kreditbereich</a>, <a href="https://www.meinbwr.de/lb9-3-darlehen.html">Darlehensarten</a>.</li><li><strong>[Neu]</strong> <strong>Aufgabe im Lernbereich 8.1</strong> - <a href="https://www.meinbwr.de/lb8-1-bestandskonten.html">Abschluss Bestandskonten</a>.</li><li><strong>[Neu]</strong> <strong>Aufgabe im Lernbereich 8.2</strong> - <a href="https://www.meinbwr.de/lb8-2-bestellmenge.html">Optimale Bestellmenge</a>.</li><li><strong>[Neu]</strong> <strong>Aufgabe im Lernbereich 8.5</strong> - <a href="https://www.meinbwr.de/lb8-5-personalzusatzkosten.html">Personalzusatzkosten</a>.</li><li><strong>[Update]</strong> <strong>Exportfunktion Moodle-Fragetyp</strong> - <a href="https://www.meinbwr.de/lb9-1-fuehrungsstil.html">Führungsstil</a>, <a href="https://www.meinbwr.de/lb9-1-aufbauorganisation.html">Aufbauorganisation</a></li><li><strong>[Update]</strong> <strong>Aufgabe Fremdbezug oder Eigenfertigung</strong> - Aufgabenlayout verbessert, Werte können manuell eingegeben werden: <a href="https://www.meinbwr.de/lb10-4-fremdbezug.html">Fremdbezug oder Eigenfertigung</a>.</li><li><strong>[Update]</strong> <strong>Organigramm direkt erstellen</strong> - <a href="https://www.meinbwr.de/lb9-1-organigramm.html">Organigramm</a>.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 25. Oktober 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-10-25</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-10-25</guid>
+      <pubDate>Sun, 25 Oct 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Neue Exportfunktion: Moodle-Fragetyp</strong> – Generierte Fragen für <a href="https://www.meinbwr.de/lb7-1-prozentrechnen.html">Prozentrechnen</a>, <a href="https://www.meinbwr.de/lb7-1-zahlungsverkehr">Zahlungsarten</a>, <a href="https://www.meinbwr.de/lb7-1-prozentdiagramm.html">Prozentrechnen mit Diagramm</a>, <a href="https://www.meinbwr.de/lb7-2-unternehmensziele.html">Unternehmensziele</a>, <a href="https://www.meinbwr.de/lb7-4-buchungslesen-werkstoffe.html">Buchungslesen Werkstoffe</a>, <a href="https://www.meinbwr.de/lb8-3-preisstrategien.html">Preisstrategien</a>, <a href="https://www.meinbwr.de/lb8-3-preisdifferenzierung.html">Preisdifferenzierungen</a> können nun als Moodle-Fragetyp exportiert werden.</li><li><strong>[Neu]</strong> <strong>Neue Belege-Vorlage: Rechnung (Auszug)</strong> – Auszug einer Rechnung (nur Beträge und Gegenstand der Leistung).</li><li><strong>[Neu]</strong> <strong>Aufgabe zu Entgeltformen</strong> - Lernbereich 8.5 <a href="https://www.meinbwr.de/lb8-5-entgeltformen.html">Entgeltformen</a>.</li><li><strong>[Update]</strong> <strong>Aufgabe LB7 Zahlungsarten</strong> – Aufgabe <a href="https://www.meinbwr.de/lb7-1-zahlungsverkehr">Zahlungsarten</a> wurde vereinfacht.</li><li><strong>[Info]</strong> <strong>Navigation</strong> – Vorlagen und Sonstiges wurden in der Navigation zusammengefasst. Das Menü wurde für mobile Ansicht optimiert.</li></ul>]]></description>
+    </item>
+    <item>
+      <title>Neuigkeiten vom 23. Oktober 2026</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-10-23</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-10-23</guid>
+      <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Neue Exportfunktion: Druck-Button</strong> – Viele Aufgaben können nun direkt als Arbeitsblatt gedruckt werden, bei denen Aufgaben und Lösungen getrennt werden.</li><li><strong>[Update]</strong> <strong>Belege: Optimierung des SVG-Formats</strong> – Unternehmerlogos werden in die SVG besser eingebunden, bessere Unterstützung für Druck- und PDF-Export der SVG-Dateien in Only-Office, Einzel-Ansicht im Browser verbessert. Das Datums-Script wird nun nur eingebunden, wenn es auch tatsächlich verwendet wird. Verbesserung der Import-Funktion.</li><li><strong>[Update]</strong> <strong>KI-Assistent – System-Prompt</strong> – Mehrere System-Prompts bei Aufgaben zu Buchungssätzen wurden optimiert.</li><li><strong>[Update]</strong> <strong>Neues Modellunternehmen</strong> – Neues Modellunternehmen TSE (Tobias Steinbach Elektrogabelstapler) wurde hinzugefügt.</li></ul>]]></description>
+    </item>
+  </channel>
+</rss>

@@ -86,7 +86,7 @@
         <a href="news.html">Alle Neuigkeiten ansehen →</a>
       </p>`
       : "";
-    return `<article class="news-entry">
+    return `<article class="news-entry" id="news-${n.datum}">
       <div class="news-meta">
         <time class="news-date" datetime="${n.datum}">${fmt(n.datum)}</time>
       </div>
@@ -126,8 +126,15 @@
           });
         }
       }
-      if (fullList)
+      if (fullList) {
         fullList.innerHTML = news.map((n) => renderArticle(n)).join("");
+        if (location.hash) {
+          const target = document.getElementById(
+            decodeURIComponent(location.hash.slice(1)),
+          );
+          if (target) target.scrollIntoView();
+        }
+      }
     })
     .catch((err) => {
       console.warn("News konnten nicht geladen werden:", err);
