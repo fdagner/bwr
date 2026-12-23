@@ -1,0 +1,914 @@
+/**
+ * @file Zufallsgenerator für Aufgaben zur kaufmännischen Zinsrechnung.
+ *
+ * Verwendet die kaufmännische Zinsformel
+ *   Z = K · p · t / (100 · 360)
+ * mit 360-Tage-Jahr und 30 Tagen je Monat.
+ *
+ * Enthält die Aufgabenarten aus dem Unterrichtsmaterial:
+ * - Zinsen aus K, p und t (Tagen) berechnen
+ * - Laufzeit aus K, p und Z berechnen (Darlehen / Geldanlage)
+ * - Zinsen mit Datumsangabe berechnen (K, p, Zeitraum)
+ * - Kapital mit Datumsangabe berechnen (p, Zeitraum, Z)
+ *
+ * Sowie die Anzeige im Jodit-Editor und den ByCS-Export (KI-Freitext /
+ * KI-Feedback) über `js/moodle-aitext.js`.
+ */
+
+// ============================================================================
+// BEPUNKTUNG (Anzeige und Moodle-Export)
+// ============================================================================
+
+const ZINS_BEPUNKTUNG = {
+  tage: {
+    punkte: 1,
+    posten: [{ label: "Ergebnis mit Einheit", punkte: 1 }],
+    bewertung:
+      "1 Punkt für das richtige Ergebnis mit Einheit (€ bzw. Tage). " +
+      "Für die Formel, das Umstellen der Formel und das Einsetzen gibt es " +
+      "keinen zusätzlichen Punkt.",
+  },
+  datum: {
+    punkte: 1,
+    posten: [
+      {
+        label: "Tageberechnung und Ergebnis mit Einheit",
+        punkte: 1,
+      },
+    ],
+    bewertung:
+      "1 Punkt für die richtige Berechnung der Tage mit kaufmännischer " +
+      "Tageszählung (30 Tage je Monat, erster Tag wird nicht mitgezählt, " +
+      "letzter Tag schon) und das richtige Ergebnis mit Einheit (€). Für die " +
+      "Formel, das Umstellen der Formel und das Einsetzen gibt es keinen " +
+      "zusätzlichen Punkt.",
+  },
+};
+
+/** Zuletzt erzeugte Aufgabendaten (Liste der Aufgaben einer Serie). */
+let zinsLetzteDaten = [];
+
+/** Signatur der zuletzt erzeugten Aufgabenserie, damit „Neue Aufgabe“ variiert. */
+let zinsLetzteSignatur = "";
+
+const ZINS_TYPEN = [
+  "z_einfach",
+  "t_darlehen",
+  "t_geldanlage",
+  "z_datum",
+  "k_datum",
+];
+
+const ZINS_TYP_CHECKBOXEN = {
+  z_einfach: "zinsTyp_z_einfach",
+  t_darlehen: "zinsTyp_t_darlehen",
+  t_geldanlage: "zinsTyp_t_geldanlage",
+  z_datum: "zinsTyp_z_datum",
+  k_datum: "zinsTyp_k_datum",
+};
+
+// ============================================================================
+// HILFSFUNKTIONEN
+// ============================================================================
+
+/**
+ * Ganzzahlige Zufallszahl von min bis max (jeweils einschließlich).
+ *
+ * @param {number} min Untergrenze.
+ * @param {number} max Obergrenze.
+ * @returns {number} Zufallszahl.
+ */
+function zinsZufallInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Wählt ein zufälliges Element aus einer nicht leeren Liste.
+ *
+ * @param {Array} liste Liste.
+ * @returns {*} Zufälliges Element.
+ */
+function zinsZufallElement(liste) {
+  return liste[zinsZufallInt(0, liste.length - 1)];
+}
+
+/**
+ * Mischt eine Liste zufällig (Fisher-Yates) und gibt sie zurück.
+ *
+ * @param {Array} liste Liste.
+ * @returns {Array} Gemischte Liste.
+ */
+function zinsMische(liste) {
+  for (let i = liste.length - 1; i > 0; i--) {
+    const j = zinsZufallInt(0, i);
+    const tmp = liste[i];
+    liste[i] = liste[j];
+    liste[j] = tmp;
+  }
+  return liste;
+}
+
+/**
+ * Baut eine eindeutige Signatur für die Aufgabendaten.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {string} Signatur.
+ */
+function zinsSignatur(d) {
+  return [
+    d.typ,
+    d.K,
+    d.p10,
+    d.t,
+    d.startTag,
+    d.startMonat,
+    d.endTag,
+    d.endMonat,
+  ].join("|");
+}
+
+/**
+ * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt“ oder „3 Punkte“.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} Beschriftung.
+ */
+function zinsPunkteText(n) {
+  return n === 1 ? "1 Punkt" : `${n} Punkte`;
+}
+
+/**
+ * Listet die Einzelposten der Bepunktung auf.
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>}} bep Bepunktung.
+ * @returns {string} Aufzählung der Posten.
+ */
+function zinsPostenText(bep) {
+  return bep.posten
+    .map((p) => `${p.label} ${zinsPunkteText(p.punkte)}`)
+    .join(", ");
+}
+
+/**
+ * Baut den grauen Punkte-Tag (Badge) mit der Bepunktung für die Lösung.
+ *
+ * @param {{posten: Array<{label: string, punkte: number}>, punkte: number}} bep
+ *   Bepunktung der Aufgabe.
+ * @returns {string} HTML des Tags.
+ */
+function zinsBepunktungTag(bep) {
+  return (
+    `<span title="${zinsPostenText(bep)}" style="display:inline-block; ` +
+    "padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; " +
+    "font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; " +
+    `white-space:nowrap;">${zinsPunkteText(bep.punkte)}</span>`
+  );
+}
+
+/**
+ * Formatiert einen Zinssatz in Prozent mit einer Nachkommastelle.
+ *
+ * @param {number} p10 Zinssatz in Zehntelprozent (z. B. 63 für 6,3 %).
+ * @returns {string} Formatierter Zinssatz ohne Prozentzeichen.
+ */
+function zinsZinssatzText(p10) {
+  return formatNumber(p10 / 10, 1, 1);
+}
+
+/**
+ * Formatiert ein Datum im Kurzformat TT.MM. (z. B. „09.07.“).
+ *
+ * @param {number} tag Tag (1–30).
+ * @param {number} monat Monat (1–12).
+ * @returns {string} Kurzdatum.
+ */
+function zinsDatumKurz(tag, monat) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(tag)}.${p(monat)}.`;
+}
+
+// ============================================================================
+// ZUFALLSWERTE
+// ============================================================================
+
+/**
+ * Zufälliges Kapital in ganzen Euro (Vielfache von 50 €).
+ *
+ * @returns {number} Kapital in Euro.
+ */
+function zinsZufallsKapital() {
+  const min = 10000;
+  const max = 95000;
+  const schritt = 50;
+  const anzahl = Math.floor((max - min) / schritt);
+  return min + zinsZufallInt(0, anzahl) * schritt;
+}
+
+/**
+ * Zufälliger Zinssatz in Zehntelprozent (1,0 % bis 8,5 %).
+ *
+ * @returns {number} Zinssatz in Zehntelprozent.
+ */
+function zinsZufallsZinssatz10() {
+  return zinsZufallInt(10, 85);
+}
+
+/**
+ * Prüft, ob die Zinsen bei K, p10 und t exakt auf Cent aufgehen.
+ * Berechnung in ganzen Zahlen: Z_Cent = K · p10 · t / 3600.
+ *
+ * @param {number} K Kapital in Euro.
+ * @param {number} p10 Zinssatz in Zehntelprozent.
+ * @param {number} t Tage.
+ * @returns {boolean} true, wenn Zinsen exakt auf Cent aufgehen.
+ */
+function zinsGehtExaktAuf(K, p10, t) {
+  return (K * p10 * t) % 3600 === 0;
+}
+
+/**
+ * Erzeugt Kapital, Zinssatz und Tage, sodass die Zinsen exakt auf Cent
+ * aufgehen.
+ *
+ * @param {number} tMin Minimale Anzahl Tage.
+ * @param {number} tMax Maximale Anzahl Tage.
+ * @returns {{K: number, p10: number, t: number, Z: number}} Werte.
+ */
+function zinsWerteMitTagen(tMin, tMax) {
+  for (let i = 0; i < 4000; i++) {
+    const t = zinsZufallInt(tMin, tMax);
+    const p10 = zinsZufallsZinssatz10();
+    const K = zinsZufallsKapital();
+    if (zinsGehtExaktAuf(K, p10, t)) {
+      return { K, p10, t, Z: (K * p10 * t) / 360000 };
+    }
+  }
+  // Fallback: p10 = 72 (7,2 %) teilt 3600; bei K als Vielfaches von 50
+  // gehen die Zinsen immer exakt auf Cent auf.
+  const t = zinsZufallInt(tMin, tMax);
+  const p10 = 72;
+  const K = zinsZufallsKapital();
+  return { K, p10, t, Z: (K * p10 * t) / 360000 };
+}
+
+/**
+ * Erzeugt einen zufälligen Zeitraum im selben Jahr mit kaufmännischer
+ * Tageszählung (30 Tage je Monat).
+ *
+ * @returns {{startTag: number, startMonat: number, endTag: number, endMonat: number, t: number}}
+ *   Zeitraum und Anzahl Tage.
+ */
+function zinsZufallsZeitraum() {
+  for (let i = 0; i < 2000; i++) {
+    const startMonat = zinsZufallInt(1, 11);
+    const endMonat = zinsZufallInt(startMonat, 12);
+    const maxStartTag = startMonat === 2 ? 28 : 30;
+    const maxEndTag = endMonat === 2 ? 28 : 30;
+    const startTag = zinsZufallInt(1, maxStartTag);
+    const endTag = zinsZufallInt(1, maxEndTag);
+    const t = endMonat * 30 + endTag - (startMonat * 30 + startTag);
+    if (t >= 15 && t <= 330) {
+      return { startTag, startMonat, endTag, endMonat, t };
+    }
+  }
+  return { startTag: 9, startMonat: 7, endTag: 22, endMonat: 9, t: 73 };
+}
+
+/**
+ * Erzeugt Zeitraum, Kapital und Zinssatz, sodass die Zinsen exakt auf Cent
+ * aufgehen.
+ *
+ * @returns {{startTag: number, startMonat: number, endTag: number, endMonat: number, t: number, K: number, p10: number, Z: number}}
+ *   Werte.
+ */
+function zinsWerteFuerZeitraum() {
+  for (let i = 0; i < 4000; i++) {
+    const zeitraum = zinsZufallsZeitraum();
+    const p10 = zinsZufallsZinssatz10();
+    const K = zinsZufallsKapital();
+    if (zinsGehtExaktAuf(K, p10, zeitraum.t)) {
+      return Object.assign({}, zeitraum, {
+        K,
+        p10,
+        Z: (K * p10 * zeitraum.t) / 360000,
+      });
+    }
+  }
+  const zeitraum = zinsZufallsZeitraum();
+  const p10 = 72;
+  const K = zinsZufallsKapital();
+  return Object.assign({}, zeitraum, {
+    K,
+    p10,
+    Z: (K * p10 * zeitraum.t) / 360000,
+  });
+}
+
+/**
+ * Erzeugt die Daten einer Aufgabe für den angegebenen Aufgabentyp.
+ *
+ * @param {string} typ Aufgabentyp oder „zufall“.
+ * @returns {Object} Aufgabendaten.
+ */
+function zinsErzeugeDaten(typ) {
+  if (typ === "zufall" || !ZINS_TYPEN.includes(typ)) {
+    typ = zinsZufallElement(ZINS_TYPEN);
+  }
+
+  if (typ === "z_einfach") {
+    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(30, 300));
+  }
+  if (typ === "t_darlehen" || typ === "t_geldanlage") {
+    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(40, 330));
+  }
+  if (typ === "z_datum" || typ === "k_datum") {
+    return Object.assign({ typ, bepArt: "datum" }, zinsWerteFuerZeitraum());
+  }
+  return Object.assign(
+    { typ: "z_einfach", bepArt: "tage" },
+    zinsWerteMitTagen(30, 300),
+  );
+}
+
+// ============================================================================
+// AUFGABEN- UND LÖSUNGSTEXT
+// ============================================================================
+
+/**
+ * Baut die HTML-Formelzeile für die kaufmännische Tageszählung.
+ *
+ * @param {{startTag: number, startMonat: number, endTag: number, endMonat: number, t: number}} d
+ *   Aufgabendaten.
+ * @returns {string} Rechenzeile für t.
+ */
+function zinsTageRechnung(d) {
+  const s = d.startTag;
+  const e = d.endTag;
+  if (d.startMonat === d.endMonat) {
+    return `t = ${e} − ${s} = ${d.t} Tage`;
+  }
+  const volleMonate = d.endMonat - d.startMonat - 1;
+  if (volleMonate === 0) {
+    return `t = (30 − ${s}) + ${e} = ${d.t} Tage`;
+  }
+  if (volleMonate === 1) {
+    return `t = (30 − ${s}) + 30 + ${e} = ${d.t} Tage`;
+  }
+  return `t = (30 − ${s}) + 30 · ${volleMonate} + ${e} = ${d.t} Tage`;
+}
+
+/**
+ * Baut den HTML-Block „Tage berechnen“ für Datumsaufgaben.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {string} HTML.
+ */
+function zinsTageBlockHtml(d) {
+  return (
+    "<h4>Tage berechnen (kaufmännische Tageszählung)</h4>" +
+    '<p style="margin: 4px 0;">Der erste Tag wird nicht mitgezählt, der letzte Tag schon; jeder Monat hat 30 Tage.</p>' +
+    `<p style="margin: 4px 0;"><strong>${zinsTageRechnung(d)}</strong></p>`
+  );
+}
+
+/**
+ * Liefert die Bepunktung passend zur Aufgabenart.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {{punkte: number, posten: Array<Object>, bewertung: string}} Bepunktung.
+ */
+function zinsBepunktungFuer(d) {
+  return d.bepArt === "datum" ? ZINS_BEPUNKTUNG.datum : ZINS_BEPUNKTUNG.tage;
+}
+
+/**
+ * Baut Aufgabentext und Lösung einer einzelnen Aufgabe als HTML-Bausteine.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {{aufgabeHtml: string, loesungHtml: string, bep: Object}} Bausteine.
+ */
+function zinsBaueBausteine(d) {
+  const Ktxt = formatCurrency(d.K);
+  const ptxt = zinsZinssatzText(d.p10);
+  const Ztxt = formatCurrency(d.Z);
+  const t = d.t;
+
+  let aufgabe = "";
+  let loesung = "";
+
+  if (d.typ === "z_einfach") {
+    aufgabe =
+      `<p>Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ` +
+      `${ptxt} % p. a. für ${t} Tage angelegt. ` +
+      "Berechne die Zinsen.</p>";
+    loesung =
+      "<h4>Zinsen berechnen</h4>" +
+      '<p style="margin: 4px 0;"><strong>Z = (K · p · t) / (100 · 360)</strong></p>' +
+      `<p style="margin: 4px 0;">Z = (${Ktxt} · ${ptxt} · ${t}) / (100 · 360)</p>` +
+      `<p style="margin: 4px 0;"><strong>Z = ${Ztxt}</strong></p>`;
+  } else if (d.typ === "t_darlehen") {
+    aufgabe =
+      `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
+      `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
+      "Wie viele Tage wurde das Darlehen in Anspruch genommen?</p>";
+    loesung =
+      "<h4>Laufzeit berechnen</h4>" +
+      '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
+      `<p style="margin: 4px 0;">t = (${Ztxt} · 100 · 360) / (${Ktxt} · ${ptxt})</p>` +
+      `<p style="margin: 4px 0;"><strong>t = ${t} Tage</strong></p>`;
+  } else if (d.typ === "t_geldanlage") {
+    aufgabe =
+      `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
+      `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
+      "Wie viele Tage war das Geld angelegt?</p>";
+    loesung =
+      "<h4>Laufzeit berechnen</h4>" +
+      '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
+      `<p style="margin: 4px 0;">t = (${Ztxt} · 100 · 360) / (${Ktxt} · ${ptxt})</p>` +
+      `<p style="margin: 4px 0;"><strong>t = ${t} Tage</strong></p>`;
+  } else if (d.typ === "z_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    aufgabe =
+      `<p>Ein Darlehen über ${Ktxt} wird vom ${start} bis ` +
+      `${ende} bei einem Zinssatz von ${ptxt} % p. a. ` +
+      "in Anspruch genommen. Berechne die Zinsen.</p>";
+    loesung =
+      zinsTageBlockHtml(d) +
+      "<h4>Zinsen berechnen</h4>" +
+      '<p style="margin: 4px 0;"><strong>Z = (K · p · t) / (100 · 360)</strong></p>' +
+      `<p style="margin: 4px 0;">Z = (${Ktxt} · ${ptxt} · ${t}) / (100 · 360)</p>` +
+      `<p style="margin: 4px 0;"><strong>Z = ${Ztxt}</strong></p>`;
+  } else if (d.typ === "k_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    aufgabe =
+      `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
+      `${start} bis ${ende} Zinsen in Höhe von ` +
+      `${Ztxt} berechnet. Berechne das Darlehenskapital.</p>`;
+    loesung =
+      zinsTageBlockHtml(d) +
+      "<h4>Kapital berechnen</h4>" +
+      '<p style="margin: 4px 0;"><strong>K = (Z · 100 · 360) / (p · t)</strong></p>' +
+      `<p style="margin: 4px 0;">K = (${Ztxt} · 100 · 360) / (${ptxt} · ${t})</p>` +
+      `<p style="margin: 4px 0;"><strong>K = ${Ktxt}</strong></p>`;
+  }
+
+  return {
+    aufgabeHtml: aufgabe,
+    loesungHtml: loesung,
+    bep: zinsBepunktungFuer(d),
+  };
+}
+
+/**
+ * Baut die vollständige Ausgabe (Aufgabenliste + Lösungen) als HTML.
+ *
+ * @param {Array<Object>} datenListe Aufgabendaten der Serie.
+ * @returns {string} HTML für den Jodit-Editor.
+ */
+function zinsBaueAufgabenHtml(datenListe) {
+  const bausteine = datenListe.map(zinsBaueBausteine);
+
+  let html =
+    "<h2>Aufgaben zur Zinsrechnung</h2>" +
+    '<ol style="padding-left: 1.6rem; line-height: 1.8;">';
+  bausteine.forEach((b) => {
+    html += `<li>${b.aufgabeHtml}</li>`;
+  });
+  html += "</ol>";
+
+  html += '<h2 class="loesung">Lösung</h2>';
+  bausteine.forEach((b, i) => {
+    html +=
+      '<div style="background:white;border:1px solid #ddd;border-radius:6px;padding:14px;margin-bottom:12px;line-height:1.7;">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">' +
+      `<strong>Aufgabe ${i + 1}:</strong>${zinsBepunktungTag(b.bep)}</div>` +
+      b.loesungHtml +
+      "</div>";
+  });
+  return html;
+}
+
+// ============================================================================
+// AUSGABE / EDITOR
+// ============================================================================
+
+/**
+ * Schreibt HTML in den Jodit-Container und initialisiert den Editor bei Bedarf.
+ *
+ * @param {string} html Anzuzeigendes HTML.
+ * @returns {void}
+ */
+function zinsSetzeInhalt(html) {
+  const el = document.getElementById("Container");
+  if (!el) return;
+
+  if (window.JoditEditor && el._jodit) {
+    window.JoditEditor.setContent(el, html);
+  } else {
+    el.innerHTML = html;
+  }
+
+  if (window.JoditEditor && !el._jodit) {
+    el.setAttribute("data-jodit-init", "1");
+    try {
+      window.JoditEditor.init(el);
+    } catch (e) {
+      console.warn("Editor-Init fehlgeschlagen", e);
+    }
+  }
+}
+
+/**
+ * Liest die aktuell angehakten Aufgabentypen aus.
+ *
+ * @returns {string[]} Aktive Aufgabentypen.
+ */
+function zinsAktiveTypen() {
+  return ZINS_TYPEN.filter((typ) => {
+    const cb = document.getElementById(ZINS_TYP_CHECKBOXEN[typ]);
+    return cb && cb.checked;
+  });
+}
+
+/**
+ * Erzeugt eine neue Zufallsserie (1–20 gemischte Aufgaben) und zeigt sie mit
+ * Lösung an.
+ *
+ * @returns {void}
+ */
+function zinsNeueAufgabe() {
+  const aktiveTypen = zinsAktiveTypen();
+  if (aktiveTypen.length === 0) {
+    zinsLetzteDaten = [];
+    zinsLetzteSignatur = "";
+    zinsSetzeInhalt(
+      '<p style="color:#b03030;font-weight:600;">Bitte mindestens einen Aufgabentyp auswählen.</p>',
+    );
+    return;
+  }
+
+  const anzahlSelect = document.getElementById("zinsAnzahl");
+  let anzahl = anzahlSelect ? parseInt(anzahlSelect.value, 10) : 5;
+  if (!Number.isFinite(anzahl)) anzahl = 5;
+  anzahl = Math.max(1, Math.min(20, anzahl));
+
+  // Gleichmäßig auf die aktiven Typen verteilen und anschließend mischen.
+  const typen = [];
+  for (let i = 0; i < anzahl; i++) {
+    typen.push(aktiveTypen[i % aktiveTypen.length]);
+  }
+  zinsMische(typen);
+
+  let datenListe;
+  let signatur;
+  let versuche = 0;
+  do {
+    const verwendet = new Set();
+    datenListe = typen.map((typ) => {
+      let daten;
+      let sig;
+      let einzelVersuche = 0;
+      do {
+        daten = zinsErzeugeDaten(typ);
+        sig = zinsSignatur(daten);
+        einzelVersuche++;
+      } while (verwendet.has(sig) && einzelVersuche < 12);
+      verwendet.add(sig);
+      return daten;
+    });
+    signatur = datenListe.map(zinsSignatur).join(";");
+    versuche++;
+  } while (signatur === zinsLetzteSignatur && versuche < 10);
+
+  zinsLetzteSignatur = signatur;
+  zinsLetzteDaten = datenListe;
+  zinsSetzeInhalt(zinsBaueAufgabenHtml(datenListe));
+}
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_ZINS_PRAEFIX = "9.4-03#T";
+const MOODLE_ZINS_TITELENDE = "meinBwR-Zinsformel-KI";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function zinsIdBasis() {
+  const SCHLUESSEL = "moodleZinsLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den aktuellen Container-Inhalt und trennt Aufgabe und Lösung am
+ * Element mit der Klasse `loesung`.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
+ */
+function zinsLeseInhalt() {
+  const container = document.getElementById("Container");
+  if (!container) return null;
+  const html =
+    window.JoditEditor && container._jodit
+      ? window.JoditEditor.getHTML(container)
+      : container.innerHTML;
+  let aufgabeHtml = html;
+  let loesungHtml = "";
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(
+      '<div id="root">' + html + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const loesungEl = root ? root.querySelector(".loesung") : null;
+    if (loesungEl) {
+      const loesungOuter = loesungEl.outerHTML;
+      const idx = html.indexOf(loesungOuter);
+      if (idx >= 0) {
+        aufgabeHtml = html.substring(0, idx);
+        loesungHtml = html.substring(idx);
+      } else {
+        const txt = loesungEl.textContent.trim();
+        const pos = html.indexOf(txt);
+        if (pos >= 0) {
+          const h2pos = html.lastIndexOf("<h2", pos);
+          if (h2pos >= 0) {
+            aufgabeHtml = html.substring(0, h2pos);
+            loesungHtml = html.substring(h2pos);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+  if (!loesungHtml) {
+    const low = html.toLowerCase();
+    const pos = low.indexOf("lösung");
+    if (pos >= 0) {
+      const h2pos = html.lastIndexOf("<h2", pos);
+      if (h2pos >= 0) {
+        aufgabeHtml = html.substring(0, h2pos);
+        loesungHtml = html.substring(h2pos);
+      }
+    }
+  }
+  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+}
+
+/**
+ * Ermittelt die Bepunktung je angezeigter Aufgabe. Maßgeblich sind die zuletzt
+ * erzeugten Aufgaben; fehlen sie (z. B. nach einem Neuladen), wird sie aus dem
+ * Aufgabentext abgeleitet.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @returns {Array<Object>} Bepunktungen in Aufgabenreihenfolge.
+ */
+function zinsErmittleBepunktungen(inhalt) {
+  if (Array.isArray(zinsLetzteDaten) && zinsLetzteDaten.length) {
+    return zinsLetzteDaten.map(zinsBepunktungFuer);
+  }
+
+  let anzahl = 1;
+  try {
+    const doc = new DOMParser().parseFromString(
+      '<div id="root">' + (inhalt.aufgabeHtml || "") + "</div>",
+      "text/html",
+    );
+    const root = doc.getElementById("root");
+    const lis = root ? root.querySelectorAll("ol li") : [];
+    if (lis.length) anzahl = lis.length;
+  } catch (e) {
+    console.warn("DOM-Parse fehlgeschlagen", e);
+  }
+
+  if (anzahl === 1) {
+    const text = `${inhalt.aufgabeHtml || ""} ${
+      inhalt.loesungHtml || ""
+    }`.toLowerCase();
+    if (
+      text.indexOf("tage berechnen") >= 0 ||
+      text.indexOf(" bis ") >= 0 ||
+      text.indexOf("tageberechnung") >= 0
+    ) {
+      return [ZINS_BEPUNKTUNG.datum];
+    }
+  }
+  return new Array(anzahl).fill(ZINS_BEPUNKTUNG.tage);
+}
+
+/**
+ * Summiert die Punkte einer Aufgabenreihe.
+ *
+ * @param {Array<{punkte: number}>} bepListe Bepunktungen.
+ * @returns {number} Gesamtpunkte.
+ */
+function zinsGesamtPunkte(bepListe) {
+  return bepListe.reduce((summe, bep) => summe + (bep ? bep.punkte : 0), 0);
+}
+
+/**
+ * Formuliert die Anzahl der Aufgaben grammatisch korrekt.
+ *
+ * @param {number} anzahl Anzahl der Aufgaben.
+ * @returns {string} z. B. „1 Aufgabe“ oder „5 Aufgaben“.
+ */
+function zinsAufgabenText(anzahl) {
+  return `${anzahl} ${anzahl === 1 ? "Aufgabe" : "Aufgaben"}`;
+}
+
+/**
+ * Baut den Fragetext für den Export.
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @returns {string} HTML des Fragetexts.
+ */
+function zinsBaueKiFrageHtml(inhalt) {
+  const html = String(inhalt.aufgabeHtml || "").trim();
+  if (html) return html;
+  return "<p><strong>Arbeitsauftrag:</strong> Berechne die gesuchte Größe.</p>";
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<{punkte: number}>} bepListe Bepunktungen der Aufgaben.
+ * @returns {string} HTML der Lösung.
+ */
+function zinsBaueKiGraderHtml(inhalt, bepListe) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(/<h2[^>]*>\s*Lösung\s*<\/h2>/i, "<h3>Lösung</h3>");
+  const gesamt = zinsGesamtPunkte(bepListe);
+  html += "<h3>Bepunktung</h3><ul>";
+  bepListe.forEach((bep, i) => {
+    html += `<li><strong>Aufgabe ${i + 1}:</strong> ${zinsPunkteText(
+      bep.punkte,
+    )}</li>`;
+  });
+  html += `</ul><p><strong>Gesamt:</strong> ${zinsPunkteText(
+    gesamt,
+  )} (${zinsAufgabenText(bepListe.length)})</p>`;
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<Object>} bepListe Bepunktungen der Aufgaben.
+ * @returns {string} Bepunktungsschema.
+ */
+function zinsErstelleKiMarkscheme(inhalt, bepListe) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+  const gesamt = zinsGesamtPunkte(bepListe);
+
+  let ms = "KAUFMÄNNISCHE ZINSRECHNUNG (360 TAGE)\n";
+  ms += `Für die Aufgaben gibt es insgesamt ${zinsPunkteText(gesamt)} in ${zinsAufgabenText(
+    bepListe.length,
+  )}.\n\n`;
+  ms += "PUNKTE JE AUFGABE\n";
+  bepListe.forEach((bep, i) => {
+    ms += `Aufgabe ${i + 1}: ${zinsPunkteText(bep.punkte)} – ${zinsPostenText(
+      bep,
+    )}.\n`;
+  });
+  ms += "\nAUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms += "- Die genannten Bewertungsposten werden je Aufgabe nur einmal vergeben.\n";
+  ms += "- Bei Datumsaufgaben die kaufmännische Tageszählung (30 Tage je Monat,\n";
+  ms += "  erster Tag wird nicht mitgezählt, letzter Tag schon) prüfen.\n";
+  ms += `GESAMT: ${zinsPunkteText(gesamt)} (${zinsAufgabenText(
+    bepListe.length,
+  )})\n\n`;
+
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
+  ms += "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Nullen sind kein Fehler.\n";
+  ms += "- Es gilt die kaufmännische Zinsrechnung mit 360 Tagen pro Jahr und 30 Tagen\n";
+  ms += "  pro Monat; der erste Tag eines Zeitraums wird nicht mitgezählt, der letzte Tag schon.\n";
+  ms += "- Eine abweichende Tageszählung (z. B. 365 Tage) ist fachlich falsch.\n";
+  ms += "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber methodisch\n";
+  ms += "  richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Aufgaben (Feedback-Blöcke).
+ * @returns {string} Prompt-Text.
+ */
+function zinsErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(Math.max(1, anzahl || 1), {
+    typen: ["rechnen"],
+    bereich:
+      "Kaufmännische Zinsrechnung mit 360-Tage-Jahr und 30 Tagen pro Monat " +
+      "(Z = K · p · t / (100 · 360))",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Lösung mit Rechenweg und Einheit nennen.\n" +
+      "- Bei Datumsaufgaben die kaufmännische Tageszählung (30 Tage pro Monat,\n" +
+      "  erster Tag wird nicht mitgezählt) prüfen.",
+  });
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabenreihe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Array<Object>} bepListe Bepunktungen der Aufgaben.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function zinsBaueKiXml(inhalt, bepListe) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_ZINS_PRAEFIX}${zinsIdBasis()}${MOODLE_ZINS_TITELENDE}`,
+    frageHtml: zinsBaueKiFrageHtml(inhalt),
+    graderHtml: zinsBaueKiGraderHtml(inhalt, bepListe),
+    aiprompt: zinsErstelleKiPrompt(bepListe.length),
+    markscheme: zinsErstelleKiMarkscheme(inhalt, bepListe),
+    punkte: zinsGesamtPunkte(bepListe),
+    dateiPraefix: "zinsformel",
+  });
+}
+
+/**
+ * Lädt die aktuelle Aufgabenreihe als Moodle-Fragetyp `aitext` (KI-Freitext)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = zinsLeseInhalt();
+  if (!inhalt || !String(inhalt.loesungHtml || "").trim()) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const bepListe = zinsErmittleBepunktungen(inhalt);
+  const xml = zinsBaueKiXml(inhalt, bepListe);
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("zinsformel-ki"));
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = zinsLeseInhalt();
+  if (!inhalt || !String(inhalt.loesungHtml || "").trim()) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const bepListe = zinsErmittleBepunktungen(inhalt);
+  const text = MoodleAiText.promptText(
+    zinsErstelleKiPrompt(bepListe.length),
+    zinsErstelleKiMarkscheme(inhalt, bepListe),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+
+window.zinsNeueAufgabe = zinsNeueAufgabe;
+window.exportiereMoodleKi = exportiereMoodleKi;
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// INIT
+// ============================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  zinsNeueAufgabe();
+});

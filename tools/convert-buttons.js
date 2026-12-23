@@ -53,8 +53,8 @@ const MAP = {
   'vollkostenrechnung.html': [
     { key: { onclick: 'updateChart()' }, expect: 'diagramme aktualisieren', action: 'check', label: L_UEBERNEHMEN }
   ],
-  'zinsformel.html': [
-    { key: { onclick: 'umstellen()' }, expect: 'formel aktualisieren', action: 'check', label: L_UEBERNEHMEN }
+  'lb9-4-zinsformel.html': [
+    { key: { onclick: 'zinsNeueAufgabe()' }, expect: 'neue aufgabe', action: 'dice', label: L_NEUE }
   ],
   'belege.html': [
     { key: { onclick: 'applySVGholen()' }, expect: 'alle daten übernehmen', action: 'check', label: L_UEBERNEHMEN },
