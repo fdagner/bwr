@@ -1416,6 +1416,51 @@ function zeigeZufaelligeGeschaeftsfaelleW() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Exports the currently generated purchase cases as SCORM package.
+ *
+ * @returns {void}
+ */
+function exportiereScormW() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteGfListeW.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+
+  const faelle = letzteGenerierteGfListeW.map((gf) => {
+    const soll = [{ konto: gf.sollKto, betrag: gf.nettoBetrag }];
+    let habenBetrag = gf.nettoBetrag;
+    if (gf.typ.typ === "einfach_ust") {
+      soll.push({ konto: "VORST", betrag: gf.Vorsteuer });
+      habenBetrag = gf.bruttoBetrag;
+    }
+    return {
+      text: String(gf.text || "").replace(/<[^>]*>/g, ""),
+      soll: soll,
+      haben: [{ konto: gf.habenKto, betrag: habenBetrag }],
+    };
+  });
+
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Einkauf Werkstoffe – Buchungssätze üben",
+    dateiPraefix: "einkauf-buchungssaetze",
+    konten: window.KONTEN_KLASSE7 || [],
+    maxVersuche: 3,
+    faelle: faelle,
+  });
+}
+window.exportiereScormW = exportiereScormW;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

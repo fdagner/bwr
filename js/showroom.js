@@ -17,6 +17,7 @@
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
     { id: "kichatbots", label: "Feedback mit KI" },
+    { id: "scorm", label: "SCORM" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -239,6 +240,15 @@
       link: "lb8-1-einkauf.html",
     },
     {
+      id: "scorm-einkauf-7",
+      category: "scorm",
+      title: "Einkauf 7",
+      description:
+        "Interaktives SCORM-Paket für ByCS: Einkauf von Werkstoffen mit Buchungssatz-Eingabe, Konten-Dropdown, drei Versuchen und Punkteübergabe an die Lernplattform.",
+      image: "showroom/scorm-einkauf-7.png",
+      link: "lb7-4-einkauf.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -385,7 +395,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "20";
+  const PREVIEW_VERSION = "21";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";

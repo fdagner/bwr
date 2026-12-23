@@ -1681,6 +1681,149 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Converts a generated booking case into the SCORM player's solution shape.
+ *
+ * @param {Object} gf Generated business case.
+ * @returns {{soll: Array<{konto: string, betrag: number}>, haben: Array<{konto: string, betrag: number}>}}
+ */
+function baueScormBuchungssatz(gf) {
+  const t = gf.typ;
+
+  switch (t.typ) {
+    case "einfach":
+      return {
+        soll: [{ konto: t.soll, betrag: gf.nettoBetrag }],
+        haben: [{ konto: t.haben, betrag: gf.nettoBetrag }],
+      };
+
+    case "einfach_ust":
+      return {
+        soll: [
+          { konto: t.soll, betrag: gf.nettoBetrag },
+          { konto: "VORST", betrag: gf.Vorsteuer },
+        ],
+        haben: [{ konto: t.haben, betrag: gf.bruttoBetrag }],
+      };
+
+    case "verkauf_ust":
+      return {
+        soll: [{ konto: t.soll, betrag: gf.bruttoBetrag }],
+        haben: [
+          { konto: t.haben, betrag: gf.nettoBetrag },
+          { konto: "UST", betrag: gf.Vorsteuer },
+        ],
+      };
+
+    case "zusammengesetzt":
+      switch (t.id) {
+        case "kauf_lw_ka_ve":
+          return {
+            soll: [
+              { konto: "FP", betrag: gf.nettoBetrag },
+              { konto: "VORST", betrag: gf.Vorsteuer },
+            ],
+            haben: [
+              { konto: "KA", betrag: gf.anteil1 },
+              { konto: "VE", betrag: gf.anteil2 },
+            ],
+          };
+        case "kauf_lw_bk_ve":
+          return {
+            soll: [
+              { konto: "FP", betrag: gf.nettoBetrag },
+              { konto: "VORST", betrag: gf.Vorsteuer },
+            ],
+            haben: [
+              { konto: "BK", betrag: gf.anteil1 },
+              { konto: "VE", betrag: gf.anteil2 },
+            ],
+          };
+        case "kauf_ma_bk_ve":
+          return {
+            soll: [
+              { konto: "MA", betrag: gf.nettoBetrag },
+              { konto: "VORST", betrag: gf.Vorsteuer },
+            ],
+            haben: [
+              { konto: "BK", betrag: gf.anteil1 },
+              { konto: "VE", betrag: gf.anteil2 },
+            ],
+          };
+        case "verkauf_bm_ka_bk":
+          return {
+            soll: [
+              { konto: "KA", betrag: gf.anteil1 },
+              { konto: "BK", betrag: gf.anteil2 },
+            ],
+            haben: [
+              { konto: "BM", betrag: gf.nettoBetrag },
+              { konto: "UST", betrag: gf.Vorsteuer },
+            ],
+          };
+        case "tilgung_ve_ka_bk":
+          return {
+            soll: [{ konto: "VE", betrag: gf.nettoBetrag }],
+            haben: [
+              { konto: "KA", betrag: gf.anteil1 },
+              { konto: "BK", betrag: gf.anteil2 },
+            ],
+          };
+        default:
+          break;
+      }
+      break;
+
+    default:
+      break;
+  }
+
+  return {
+    soll: [{ konto: t.soll, betrag: gf.nettoBetrag }],
+    haben: [{ konto: t.haben, betrag: gf.nettoBetrag }],
+  };
+}
+
+/**
+ * Exports the currently generated booking cases as SCORM package.
+ *
+ * @returns {void}
+ */
+function exportiereScorm() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteGeschaeftsfaelle.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+
+  const faelle = letzteGenerierteGeschaeftsfaelle.map((gf) => {
+    const bs = baueScormBuchungssatz(gf);
+    return {
+      text: String(gf.text || "").replace(/<[^>]*>/g, ""),
+      soll: bs.soll,
+      haben: bs.haben,
+    };
+  });
+
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Buchungssätze – Bestandskonten üben",
+    dateiPraefix: "buchungssaetze-bestandskonten",
+    konten: window.KONTEN_KLASSE7 || [],
+    maxVersuche: 3,
+    faelle: faelle,
+  });
+}
+window.exportiereScorm = exportiereScorm;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

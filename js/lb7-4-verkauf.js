@@ -1049,6 +1049,46 @@ function zeigeZufaelligeGeschaeftsfaelleV() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Exports the currently generated sales cases as SCORM package.
+ *
+ * @returns {void}
+ */
+function exportiereScormV() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteGfListeV.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+
+  const faelle = letzteGenerierteGfListeV.map((gf) => ({
+    text: String(gf.text || "").replace(/<[^>]*>/g, ""),
+    soll: [{ konto: gf.sollKto, betrag: gf.bruttoBetrag }],
+    haben: [
+      { konto: gf.habenKto, betrag: gf.nettoBetrag },
+      { konto: "UST", betrag: gf.Umsatzsteuer },
+    ],
+  }));
+
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Verkauf – Buchungssätze üben",
+    dateiPraefix: "verkauf-buchungssaetze",
+    konten: window.KONTEN_KLASSE7 || [],
+    maxVersuche: 3,
+    faelle: faelle,
+  });
+}
+window.exportiereScormV = exportiereScormV;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

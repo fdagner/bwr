@@ -959,6 +959,11 @@ summary:hover {
   color: #3f6212;
 }
 
+.showroom-badge-scorm {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .showroom .showroom-card-title {
   display: block;
   padding: 0;

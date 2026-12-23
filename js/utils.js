@@ -1246,6 +1246,48 @@ KONTENPLAN.forEach((k) => {
   if (!KONTENPLAN_NACH_ABK[k.abk]) KONTENPLAN_NACH_ABK[k.abk] = k;
 });
 
+// ============================================================================
+// KONTENLISTE JAHRGANGSSTUFE 7
+// ----------------------------------------------------------------------------
+// Accounts used in Lernbereich 7: Bilanz/Inventar, Buchungssatz sowie
+// Beschaffung und Absatz von Werkstoffen. Derived from KONTENPLAN so account
+// number, abbreviation and long name remain consistent with the chart of
+// accounts. Later grade levels can use KONTENPLAN directly.
+// Source-derived values; review when the underlying curriculum changes.
+// ============================================================================
+const KONTEN_KLASSE7_ABK = [
+  // Bestandskonten (Bilanz, Inventar, Buchungssatz)
+  "GR",
+  "BVG",
+  "MA",
+  "FP",
+  "BM",
+  "BGA",
+  "FO",
+  "VORST",
+  "BK",
+  "KA",
+  "EK",
+  "KBKV",
+  "LBKV",
+  "VE",
+  "UST",
+  // Erfolgskonten (Werkstoffe, Verkauf)
+  "UEFE",
+  "AWR",
+  "AWF",
+  "AWH",
+  "AWB",
+];
+
+const KONTEN_KLASSE7 = KONTEN_KLASSE7_ABK.map((abk) => {
+  const konto = KONTENPLAN_NACH_ABK[abk];
+  return konto || { nr: "", abk: abk, name: "" };
+});
+
+window.KONTEN_KLASSE7_ABK = KONTEN_KLASSE7_ABK;
+window.KONTEN_KLASSE7 = KONTEN_KLASSE7;
+
 /**
  * Resolve an account identifier: '2800' / 2800 / 'BK' / '2800 BK' / account
  * object → account object from KONTENPLAN, otherwise `null`.

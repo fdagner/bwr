@@ -1,3 +1,7 @@
+## 2026-12-23 | Dezember 2026
+
+- [neu] **SCORM-Pakete für Buchungssätze** – In der 7. Jahrgangsstufe können für [Buchungssätze Bestandskonten](lb7-3-buchungsatz.html), [Einkauf](lb7-4-einkauf.html) und [Verkauf](lb7-4-verkauf.html) SCORM-Pakete für den Import in die Lernplattform generiert werden, um Buchungssätze interaktiv zu üben und Aktivitätsabschlüsse zu nutzen. Nach einer Testphase wird das auch für die Jahrgangsstufen 8–10 zur Verfügung stehen.
+
 ## 2026-12-20 | Dezember 2026
 
 - [neu] **Lohnsteuertabelle** - In den [Belegen](belege.html?beleg=lohnsteuertabelle) kann eine Lohnsteuertabelle für einen Bruttolohn mit allen Steuerklassen I–VI erstellt werden – inklusive einstellbarer Zeilen davor/danach.
