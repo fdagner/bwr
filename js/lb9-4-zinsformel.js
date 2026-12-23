@@ -115,6 +115,7 @@ function zinsMische(liste) {
 function zinsSignatur(d) {
   return [
     d.typ,
+    d.variante,
     d.K,
     d.p10,
     d.t,
@@ -314,17 +315,24 @@ function zinsErzeugeDaten(typ) {
   }
 
   if (typ === "z_einfach") {
-    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(30, 300));
+    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(30, 300), {
+      variante: zinsZufallInt(0, 2),
+    });
   }
   if (typ === "t_darlehen" || typ === "t_geldanlage") {
-    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(40, 330));
+    return Object.assign({ typ, bepArt: "tage" }, zinsWerteMitTagen(40, 330), {
+      variante: zinsZufallInt(0, 2),
+    });
   }
   if (typ === "z_datum" || typ === "k_datum") {
-    return Object.assign({ typ, bepArt: "datum" }, zinsWerteFuerZeitraum());
+    return Object.assign({ typ, bepArt: "datum" }, zinsWerteFuerZeitraum(), {
+      variante: zinsZufallInt(0, 2),
+    });
   }
   return Object.assign(
     { typ: "z_einfach", bepArt: "tage" },
     zinsWerteMitTagen(30, 300),
+    { variante: zinsZufallInt(0, 2) },
   );
 }
 
@@ -380,6 +388,66 @@ function zinsBepunktungFuer(d) {
 }
 
 /**
+ * Baut den Aufgabentext (Fallbeispiel) in einer von drei Formulierungen.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {string} HTML des Aufgabentexts.
+ */
+function zinsAufgabeStellungHtml(d) {
+  const Ktxt = formatCurrency(d.K);
+  const ptxt = zinsZinssatzText(d.p10);
+  const Ztxt = formatCurrency(d.Z);
+  const t = d.t;
+  const v = ((d.variante || 0) % 3 + 3) % 3;
+
+  if (d.typ === "z_einfach") {
+    const texte = [
+      `Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.`,
+      `Ein Betrag von ${Ktxt} wird zu einem Zinssatz von ${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.`,
+      `Für eine Geldanlage von ${Ktxt} fallen bei einem Zinssatz von ${ptxt} % p. a. für ${t} Tage Zinsen an. Berechne die Zinsen.`,
+    ];
+    return `<p>${texte[v]}</p>`;
+  }
+  if (d.typ === "t_darlehen") {
+    const texte = [
+      `Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+      `Ein Darlehen über ${Ktxt} wurde mit ${ptxt} % p. a. verzinst; die Zinsen betragen ${Ztxt}. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+      `Für ein Darlehen von ${Ktxt} sind bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt} angefallen. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+    ];
+    return `<p>${texte[v]}</p>`;
+  }
+  if (d.typ === "t_geldanlage") {
+    const texte = [
+      `Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt}. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+      `Ein Kapital von ${Ktxt} wurde zu ${ptxt} % p. a. angelegt und brachte Zinsen in Höhe von ${Ztxt}. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+      `Für eine Geldanlage von ${Ktxt} wurden bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt} gutgeschrieben. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+    ];
+    return `<p>${texte[v]}</p>`;
+  }
+  if (d.typ === "z_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    const texte = [
+      `Ein Darlehen über ${Ktxt} wird vom ${start} bis ${ende} bei einem Zinssatz von ${ptxt} % p. a. in Anspruch genommen. Berechne die Zinsen.`,
+      `Ein Kunde nimmt vom ${start} bis ${ende} ein Darlehen über ${Ktxt} zu einem Zinssatz von ${ptxt} % p. a. auf. Berechne die Zinsen.`,
+      `Für ein Darlehen über ${Ktxt}, das vom ${start} bis ${ende} besteht, gilt ein Zinssatz von ${ptxt} % p. a. Berechne die Zinsen.`,
+    ];
+    return `<p>${texte[v]}</p>`;
+  }
+  if (d.typ === "k_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    const texte = [
+      `Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ${start} bis ${ende} Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Höhe des Darlehens.`,
+      `Ein Darlehen wird vom ${start} bis ${ende} mit ${ptxt} % p. a. verzinst; die Zinsen betragen ${Ztxt}. Berechne die Höhe des Darlehens.`,
+      `Für ein Darlehen, das vom ${start} bis ${ende} läuft, fallen bei einem Zinssatz von ${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} an. Berechne die Höhe des Darlehens.`,
+    ];
+    return `<p>${texte[v]}</p>`;
+  }
+  return "";
+}
+
+/**
  * Baut Aufgabentext und Lösung einer einzelnen Aufgabe als HTML-Bausteine.
  *
  * @param {Object} d Aufgabendaten.
@@ -390,47 +458,29 @@ function zinsBaueBausteine(d) {
   const ptxt = zinsZinssatzText(d.p10);
   const Ztxt = formatCurrency(d.Z);
   const t = d.t;
+  const aufgabe = zinsAufgabeStellungHtml(d);
 
-  let aufgabe = "";
   let loesung = "";
 
   if (d.typ === "z_einfach") {
-    aufgabe =
-      `<p>Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ` +
-      `${ptxt} % p. a. für ${t} Tage angelegt. ` +
-      "Berechne die Zinsen.</p>";
     loesung =
       "<h4>Zinsen berechnen</h4>" +
       '<p style="margin: 4px 0;"><strong>Z = (K · p · t) / (100 · 360)</strong></p>' +
       `<p style="margin: 4px 0;">Z = (${Ktxt} · ${ptxt} · ${t}) / (100 · 360)</p>` +
       `<p style="margin: 4px 0;"><strong>Z = ${Ztxt}</strong></p>`;
   } else if (d.typ === "t_darlehen") {
-    aufgabe =
-      `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
-      `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.</p>";
     loesung =
       "<h4>Laufzeit berechnen</h4>" +
       '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
       `<p style="margin: 4px 0;">t = (${Ztxt} · 100 · 360) / (${Ktxt} · ${ptxt})</p>` +
       `<p style="margin: 4px 0;"><strong>t = ${t} Tage</strong></p>`;
   } else if (d.typ === "t_geldanlage") {
-    aufgabe =
-      `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
-      `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
-      "Berechne die Anzahl der Tage, für die das Geld angelegt war.</p>";
     loesung =
       "<h4>Laufzeit berechnen</h4>" +
       '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
       `<p style="margin: 4px 0;">t = (${Ztxt} · 100 · 360) / (${Ktxt} · ${ptxt})</p>` +
       `<p style="margin: 4px 0;"><strong>t = ${t} Tage</strong></p>`;
   } else if (d.typ === "z_datum") {
-    const start = zinsDatumKurz(d.startTag, d.startMonat);
-    const ende = zinsDatumKurz(d.endTag, d.endMonat);
-    aufgabe =
-      `<p>Ein Darlehen über ${Ktxt} wird vom ${start} bis ` +
-      `${ende} bei einem Zinssatz von ${ptxt} % p. a. ` +
-      "in Anspruch genommen. Berechne die Zinsen.</p>";
     loesung =
       zinsTageBlockHtml(d) +
       "<h4>Zinsen berechnen</h4>" +
@@ -438,12 +488,6 @@ function zinsBaueBausteine(d) {
       `<p style="margin: 4px 0;">Z = (${Ktxt} · ${ptxt} · ${t}) / (100 · 360)</p>` +
       `<p style="margin: 4px 0;"><strong>Z = ${Ztxt}</strong></p>`;
   } else if (d.typ === "k_datum") {
-    const start = zinsDatumKurz(d.startTag, d.startMonat);
-    const ende = zinsDatumKurz(d.endTag, d.endMonat);
-    aufgabe =
-      `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
-      `${start} bis ${ende} Zinsen in Höhe von ` +
-      `${Ztxt} berechnet. Berechne die Höhe des Darlehens.</p>`;
     loesung =
       zinsTageBlockHtml(d) +
       "<h4>Kapital berechnen</h4>" +
@@ -991,56 +1035,23 @@ function zinsClozeTageVarianten(t) {
  * @returns {string} HTML der Lückentext-Aufgabe.
  */
 function zinsClozeAufgabeHtml(d) {
-  const Ktxt = formatCurrency(d.K);
-  const ptxt = zinsZinssatzText(d.p10);
-  const Ztxt = formatCurrency(d.Z);
   const t = d.t;
   const tFeld = zinsClozeFeld(zinsClozeTageVarianten(t));
   const zFeld = zinsClozeFeld(zinsClozeGeldVarianten(d.Z));
   const kFeld = zinsClozeFeld(zinsClozeGeldVarianten(d.K));
+  const stellung = zinsAufgabeStellungHtml(d);
 
   if (d.typ === "z_einfach") {
-    return (
-      `<p>Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ` +
-      `${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.</p>` +
-      `<p>Z = ${zFeld}</p>`
-    );
+    return stellung + `<p>Z = ${zFeld}</p>`;
   }
-  if (d.typ === "t_darlehen") {
-    return (
-      `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
-      `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.</p>" +
-      `<p>t = ${tFeld} Tage</p>`
-    );
-  }
-  if (d.typ === "t_geldanlage") {
-    return (
-      `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
-      `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
-      "Berechne die Anzahl der Tage, für die das Geld angelegt war.</p>" +
-      `<p>t = ${tFeld} Tage</p>`
-    );
+  if (d.typ === "t_darlehen" || d.typ === "t_geldanlage") {
+    return stellung + `<p>t = ${tFeld} Tage</p>`;
   }
   if (d.typ === "z_datum") {
-    const start = zinsDatumKurz(d.startTag, d.startMonat);
-    const ende = zinsDatumKurz(d.endTag, d.endMonat);
-    return (
-      `<p>Ein Darlehen über ${Ktxt} wird vom ${start} bis ${ende} ` +
-      `bei einem Zinssatz von ${ptxt} % p. a. in Anspruch genommen. ` +
-      "Berechne die Zinsen.</p>" +
-      `<p>t = ${tFeld} Tage, Z = ${zFeld}</p>`
-    );
+    return stellung + `<p>t = ${tFeld} Tage, Z = ${zFeld}</p>`;
   }
   if (d.typ === "k_datum") {
-    const start = zinsDatumKurz(d.startTag, d.startMonat);
-    const ende = zinsDatumKurz(d.endTag, d.endMonat);
-    return (
-      `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
-      `${start} bis ${ende} Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Berechne die Höhe des Darlehens.</p>" +
-      `<p>t = ${tFeld} Tage, K = ${kFeld}</p>`
-    );
+    return stellung + `<p>t = ${tFeld} Tage, K = ${kFeld}</p>`;
   }
   return "";
 }
