@@ -29,19 +29,17 @@ const ZINS_BEPUNKTUNG = {
       "keinen zusätzlichen Punkt.",
   },
   datum: {
-    punkte: 1,
+    punkte: 2,
     posten: [
-      {
-        label: "Tageberechnung und Ergebnis mit Einheit",
-        punkte: 1,
-      },
+      { label: "Tageberechnung (kaufmännische Tageszählung)", punkte: 1 },
+      { label: "Ergebnis mit Einheit", punkte: 1 },
     ],
     bewertung:
       "1 Punkt für die richtige Berechnung der Tage mit kaufmännischer " +
       "Tageszählung (30 Tage je Monat, erster Tag wird nicht mitgezählt, " +
-      "letzter Tag schon) und das richtige Ergebnis mit Einheit (€). Für die " +
-      "Formel, das Umstellen der Formel und das Einsetzen gibt es keinen " +
-      "zusätzlichen Punkt.",
+      "letzter Tag schon) und 1 Punkt für das richtige Ergebnis mit Einheit " +
+      "(€). Für die Formel, das Umstellen der Formel und das Einsetzen gibt " +
+      "es keinen zusätzlichen Punkt.",
   },
 };
 
