@@ -443,7 +443,7 @@ function zinsBaueBausteine(d) {
     aufgabe =
       `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
       `${start} bis ${ende} Zinsen in Höhe von ` +
-      `${Ztxt} berechnet. Berechne das Darlehenskapital.</p>`;
+      `${Ztxt} berechnet. Berechne die Höhe des Darlehens.</p>`;
     loesung =
       zinsTageBlockHtml(d) +
       "<h4>Kapital berechnen</h4>" +
@@ -1038,7 +1038,7 @@ function zinsClozeAufgabeHtml(d) {
     return (
       `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
       `${start} bis ${ende} Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Berechne das Darlehenskapital.</p>" +
+      "Berechne die Höhe des Darlehens.</p>" +
       `<p>t = ${tFeld} Tage, K = ${kFeld}</p>`
     );
   }
