@@ -216,7 +216,7 @@
         <div id="Container" class="container-680" contenteditable="true"></div>
       </div>
 
-      <!-- Export-Buttons: KI-Freitext, KI-Feedback -->
+      <!-- Export-Buttons: KI-Freitext, Lückentext, KI-Feedback -->
       <div class="ki-assistent-box export-aktivitaeten">
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
@@ -241,11 +241,12 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>KI-Freitext</strong> für die Aktivität „Test“: Die
-            Rechenwege der aktuellen Zinsaufgabe werden von einer KI bewertet;
-            die Bepunktung steht in der Lösung. Für die automatische
-            Rückmeldung in der Aktivität „Aufgabe“ lässt sich der
-            Bewertungs-Prompt mit Bepunktungsschema kopieren.
+            <strong>Lückentext (Cloze)</strong> für automatisch bewertete
+            Tests oder als <strong>KI-Freitext</strong>: Die Rechenwege der
+            aktuellen Zinsaufgaben werden von einer KI bewertet; die Bepunktung
+            steht in der Lösung. Für die automatische Rückmeldung in der
+            Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
+            Bepunktungsschema kopieren.
           </span>
         </div>
 
@@ -262,6 +263,15 @@
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleCloze","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext)"
+            aria-label="Moodle-Fragetyp (Lückentext)"
+          >
+            Fragetyp Lückentext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
             title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
             aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
@@ -270,9 +280,78 @@
           </button>
         </div>
       </div>
+
+      <!-- KI-Assistent -->
+      <div class="ki-assistent-box">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">🤖</span>
+          <div>
+            <h3>KI-Assistent – System-Prompt</h3>
+            <p>
+              Prompt für einen lernförderlichen Chatbot (z.&nbsp;B. KI-Persona
+              in ByCS, AIS.chat&nbsp;…)<sup
+                style="font-size: 0.9em; line-height: 0; margin-left: 2px"
+                ><a
+                  href="#hinweis"
+                  title="Siehe Hinweis und Haftungsausschluss im Footer"
+                  aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
+                  style="text-decoration: none"
+                  >ⓘ</a
+                ></sup
+              >
+            </p>
+          </div>
+        </div>
+
+        <div class="ki-assistent-body">
+          <div class="ki-hinweis">
+            <span class="hinweis-icon">💡</span>
+            <span>
+              Kopieren Sie den Prompt und fügen Sie ihn als
+              <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
+              hilft Schülerinnen und Schülern mit gezielten Hinweisen – ohne
+              Lösungen vorwegzunehmen.
+            </span>
+          </div>
+
+          <div class="ki-chips">
+            <span class="ki-chip">📚 BwR Realschule</span>
+            <span class="ki-chip">💰 Zinsrechnung</span>
+            <span class="ki-chip">📅 360-Tage-Methode</span>
+            <span class="ki-chip">✅ Sokratische Methode</span>
+            <span class="ki-chip">🔒 Keine direkten Lösungen</span>
+          </div>
+
+          <div class="ki-actions" style="margin-top: 14px">
+            <button
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              id="kiPromptKopierenBtn"
+              data-on-click='[{"fn":"kopiereZinsKiPrompt","args":[]}]'
+              title="Prompt in die Zwischenablage kopieren"
+            >
+              📋 Prompt kopieren
+            </button>
+            <button
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              id="kiPromptToggleBtn"
+              data-on-click='[{"fn":"toggleZinsKiPromptVorschau","args":[]}]'
+            >
+              Prompt anzeigen ▼
+            </button>
+          </div>
+
+          <div class="ki-prompt-vorschau-wrapper">
+            <textarea
+              id="kiPromptVorschau"
+              readonly
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+      </div>
     </main>
     <script src="js/moodle-aitext.js?v=7"></script>
-    <script src="js/lb9-4-zinsformel.js?v=6"></script>
+    <script src="js/lb9-4-zinsformel.js?v=7"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

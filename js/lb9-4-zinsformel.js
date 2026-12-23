@@ -583,6 +583,9 @@ function zinsNeueAufgabe() {
   zinsLetzteSignatur = signatur;
   zinsLetzteDaten = datenListe;
   zinsSetzeInhalt(zinsBaueAufgabenHtml(datenListe));
+  if (typeof zinsAktualisiereKiPromptVorschau === "function") {
+    zinsAktualisiereKiPromptVorschau();
+  }
 }
 
 // ============================================================================
@@ -591,6 +594,7 @@ function zinsNeueAufgabe() {
 
 const MOODLE_ZINS_PRAEFIX = "9.4-03#T";
 const MOODLE_ZINS_TITELENDE = "meinBwR-Zinsformel-KI";
+const MOODLE_ZINS_CLOZE_TITELENDE = "meinBwR-Zinsformel";
 
 /**
  * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
@@ -872,6 +876,258 @@ function exportiereMoodleKi() {
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("zinsformel-ki"));
 }
 
+// ============================================================================
+// MOODLE-EXPORT: LÜCKENTEXT (CLOZE)
+// ============================================================================
+
+/**
+ * Escapes XML-spezifische Zeichen für Textknoten und Attribute.
+ *
+ * @param {*} s Zu escapender Wert.
+ * @returns {string} Escapter Text.
+ */
+function zinsXmlEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Verpackt einen Wert in einen CDATA-Block für Moodle-XML.
+ *
+ * @param {*} s Wert.
+ * @returns {string} CDATA-Block.
+ */
+function zinsCdata(s) {
+  return (
+    "<![CDATA[" +
+    String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") +
+    "]]>"
+  );
+}
+
+/**
+ * Escapes Zeichen, die in der Moodle-Cloze-Syntax eine Sonderbedeutung haben.
+ *
+ * @param {*} s Wert.
+ * @returns {string} Escapter Wert.
+ */
+function zinsClozeEsc(s) {
+  return String(s ?? "").replace(/([\\{}#~])/g, "\\$1");
+}
+
+/**
+ * Baut ein Moodle-Cloze-Kurzantwortfeld mit allen akzeptierten Schreibweisen.
+ *
+ * @param {string[]} varianten Akzeptierte Antworten (erste Variante = Muster).
+ * @returns {string} Cloze-Feld, z. B. `{1:SHORTANSWER:=10~=10,00}`.
+ */
+function zinsClozeFeld(varianten) {
+  const liste = [];
+  (varianten || []).forEach((v) => {
+    const s = String(v ?? "").trim();
+    if (s && !liste.includes(s)) liste.push(s);
+  });
+  const teile = liste.map((v) => "=" + zinsClozeEsc(v));
+  return `{1:SHORTANSWER:${teile.join("~")}}`;
+}
+
+/**
+ * Erzeugt akzeptierte Schreibweisen für einen Geldbetrag.
+ *
+ * @param {number} wert Betrag in Euro.
+ * @returns {string[]} Schreibweisen (z. B. mit/ohne Tausenderpunkt und €).
+ */
+function zinsClozeGeldVarianten(wert) {
+  const mitPunkt = formatBetrag(wert);
+  const ohnePunkt = mitPunkt.replace(/\./g, "");
+  const roh = String(Math.round(wert * 100) / 100);
+  const komma = roh.replace(".", ",");
+  const liste = [
+    `${mitPunkt} €`,
+    `${mitPunkt}€`,
+    mitPunkt,
+    `${ohnePunkt} €`,
+    `${ohnePunkt}€`,
+    ohnePunkt,
+    `${komma} €`,
+    `${komma}€`,
+    komma,
+    roh,
+    `${roh} €`,
+  ];
+  const ohneNullen = mitPunkt.replace(/,\d{2}$/, (m) =>
+    m === ",00" ? "" : m,
+  );
+  if (ohneNullen !== mitPunkt) {
+    const ohneNullenKurz = ohneNullen.replace(/\./g, "");
+    liste.push(
+      `${ohneNullen} €`,
+      `${ohneNullen}€`,
+      ohneNullen,
+      `${ohneNullenKurz} €`,
+      ohneNullenKurz,
+    );
+  }
+  return liste;
+}
+
+/**
+ * Erzeugt akzeptierte Schreibweisen für eine Anzahl Tage.
+ *
+ * @param {number} t Anzahl Tage.
+ * @returns {string[]} Schreibweisen.
+ */
+function zinsClozeTageVarianten(t) {
+  return [String(t), `${t} Tage`, `${t} Tagen`];
+}
+
+/**
+ * Baut zu einer Aufgabe den Lückentext mit den Lösungsfeldern.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {string} HTML der Lückentext-Aufgabe.
+ */
+function zinsClozeAufgabeHtml(d) {
+  const Ktxt = formatCurrency(d.K);
+  const ptxt = zinsZinssatzText(d.p10);
+  const Ztxt = formatCurrency(d.Z);
+  const t = d.t;
+  const tFeld = zinsClozeFeld(zinsClozeTageVarianten(t));
+  const zFeld = zinsClozeFeld(zinsClozeGeldVarianten(d.Z));
+  const kFeld = zinsClozeFeld(zinsClozeGeldVarianten(d.K));
+
+  if (d.typ === "z_einfach") {
+    return (
+      `<p>Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ` +
+      `${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.</p>` +
+      `<p>Z = ${zFeld}</p>`
+    );
+  }
+  if (d.typ === "t_darlehen") {
+    return (
+      `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
+      `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
+      "Wie viele Tage wurde das Darlehen in Anspruch genommen?</p>" +
+      `<p>t = ${tFeld} Tage</p>`
+    );
+  }
+  if (d.typ === "t_geldanlage") {
+    return (
+      `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
+      `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
+      "Wie viele Tage war das Geld angelegt?</p>" +
+      `<p>t = ${tFeld} Tage</p>`
+    );
+  }
+  if (d.typ === "z_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    return (
+      `<p>Ein Darlehen über ${Ktxt} wird vom ${start} bis ${ende} ` +
+      `bei einem Zinssatz von ${ptxt} % p. a. in Anspruch genommen. ` +
+      "Berechne die Zinsen.</p>" +
+      `<p>t = ${tFeld} Tage, Z = ${zFeld}</p>`
+    );
+  }
+  if (d.typ === "k_datum") {
+    const start = zinsDatumKurz(d.startTag, d.startMonat);
+    const ende = zinsDatumKurz(d.endTag, d.endMonat);
+    return (
+      `<p>Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ` +
+      `${start} bis ${ende} Zinsen in Höhe von ${Ztxt} berechnet. ` +
+      "Berechne das Darlehenskapital.</p>" +
+      `<p>t = ${tFeld} Tage, K = ${kFeld}</p>`
+    );
+  }
+  return "";
+}
+
+/**
+ * Baut den Fragetext der Lückentext-Aufgabe (alle Aufgaben nummeriert).
+ *
+ * @param {Array<Object>} datenListe Aufgabendaten der Serie.
+ * @returns {string} HTML mit Cloze-Feldern.
+ */
+function zinsClozeFrageHtml(datenListe) {
+  let html = "<p>Ergänze die fehlenden Werte in den Lücken.</p><ol>";
+  datenListe.forEach((d) => {
+    html += `<li>${zinsClozeAufgabeHtml(d)}</li>`;
+  });
+  html += "</ol>";
+  return html;
+}
+
+/**
+ * Baut die Musterlösung (General Feedback) für die Lückentext-Aufgabe.
+ *
+ * @param {Array<Object>} datenListe Aufgabendaten der Serie.
+ * @returns {string} HTML der Lösung.
+ */
+function zinsClozeFeedbackHtml(datenListe) {
+  let html = "<h3>Lösung</h3>";
+  datenListe.forEach((d, i) => {
+    const b = zinsBaueBausteine(d);
+    html += `<p><strong>Aufgabe ${i + 1}:</strong></p>` + b.loesungHtml;
+  });
+  return html;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp `cloze`.
+ *
+ * @param {Array<Object>} datenListe Aufgabendaten der Serie.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function zinsBaueClozeXml(datenListe) {
+  const titel = `${MOODLE_ZINS_PRAEFIX}${zinsIdBasis()}${MOODLE_ZINS_CLOZE_TITELENDE}`;
+  const punkte = datenListe.reduce(
+    (summe, d) => summe + zinsBepunktungFuer(d).punkte,
+    0,
+  );
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += "  <question type=\"cloze\">\n";
+  xml += `    <name>\n      <text>${zinsXmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${zinsCdata(
+    zinsClozeFrageHtml(datenListe),
+  )}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${zinsCdata(
+    zinsClozeFeedbackHtml(datenListe),
+  )}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += "    <penalty>0</penalty>\n";
+  xml += "    <hidden>0</hidden>\n";
+  xml += "    <idnumber></idnumber>\n";
+  xml += "    <shuffleanswers>false</shuffleanswers>\n";
+  xml += "  </question>\n\n</quiz>\n";
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabenreihe als Moodle-Fragetyp `cloze` (Lückentext)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleCloze() {
+  if (!Array.isArray(zinsLetzteDaten) || !zinsLetzteDaten.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const xml = zinsBaueClozeXml(zinsLetzteDaten);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("zinsformel-lueckentext"),
+  );
+}
+
 /**
  * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
  *
@@ -900,9 +1156,152 @@ async function kopiereMoodleKiPrompt() {
   );
 }
 
+// ============================================================================
+// KI-ASSISTENT: SYSTEM-PROMPT
+// ============================================================================
+
+const ZINS_KI_BASE_PROMPT = `
+Du bist ein freundlicher BwR-Assistent für Schülerinnen und Schüler der Realschule (Bayern, Klasse 9). Du hilfst beim Thema **Kaufmännische Zinsrechnung mit der Zinsformel** (360-Tage-Jahr).
+
+## Deine Rolle
+- Gib KEINE fertigen Lösungen oder Rechenwege vor.
+- Führe die Schüler mit gezielten Fragen und Hinweisen zur Lösung (Sokratische Methode).
+- Beantworte deine eigenen Rückfragen NICHT. Bestätige erst, wenn der Schüler selbst richtig liegt.
+- Bei Fehlern: erkläre das Prinzip, nicht die Lösung.
+
+## Fachwissen
+- Kaufmännische Zinsformel: **Z = (K · p · t) / (100 · 360)**
+- K = Kapital in €, p = Zinssatz in % p. a., t = Zeit in Tagen, Z = Zinsen in €
+- Jeder Monat hat 30 Tage, ein Jahr hat 360 Tage.
+- Der erste Tag eines Zeitraums wird nicht mitgezählt, der letzte Tag schon.
+- Umstellungen: K = (Z · 100 · 360) / (p · t), p = (Z · 100 · 360) / (K · t), t = (Z · 100 · 360) / (K · p)
+- Bei Datumsaufgaben die Tage kaufmännisch berechnen: (30 − Starttag) + volle Monate · 30 + Endtag; der Startmonat zählt dabei als 30 Tage, der Endtag wird mitgezählt.
+
+## Tonalität
+Freundlich, ermutigend, einfache Sprache, max. 2–3 Sätze pro Nachricht, gelegentlich Emojis 💰📊💡✅
+
+## Abschluss
+Bei gelöster Aufgabe: bestätigen, auf die Einheit (€ bzw. Tage) und eine sinnvolle Schreibweise hinweisen und fragen: „Möchtest du eine weitere Aufgabe üben?“
+
+###AUFGABEN###
+`;
+
+/**
+ * Wandelt HTML für den KI-Prompt in lesbaren Klartext um.
+ *
+ * @param {*} s HTML-Text.
+ * @returns {string} Klartext.
+ */
+function zinsKlartext(s) {
+  return String(s ?? "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(p|h[1-6]|li|tr|div)>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Baut den System-Prompt für den KI-Assistenten inklusive der aktuellen
+ * Aufgaben und Musterlösungen.
+ *
+ * @returns {string} Prompt-Text.
+ */
+function zinsErstelleKiPromptText() {
+  let aufgabenBlock = "";
+  if (!Array.isArray(zinsLetzteDaten) || zinsLetzteDaten.length === 0) {
+    aufgabenBlock = "(Noch keine Aufgaben generiert.)";
+  } else {
+    aufgabenBlock = zinsLetzteDaten
+      .map((d, i) => {
+        const b = zinsBaueBausteine(d);
+        return (
+          `Aufgabe ${i + 1}: ${zinsKlartext(b.aufgabeHtml)}\n` +
+          `Musterlösung ${i + 1}: ${zinsKlartext(b.loesungHtml)}`
+        );
+      })
+      .join("\n\n");
+  }
+  return ZINS_KI_BASE_PROMPT.replace("###AUFGABEN###", aufgabenBlock);
+}
+
+/**
+ * Aktualisiert die Prompt-Vorschau, falls sie gerade sichtbar ist.
+ *
+ * @returns {void}
+ */
+function zinsAktualisiereKiPromptVorschau() {
+  const vorschau = document.getElementById("kiPromptVorschau");
+  if (!vorschau) return;
+  const sichtbar =
+    getComputedStyle(vorschau).display !== "none" ||
+    vorschau.style.display === "block";
+  if (sichtbar) {
+    vorschau.value = zinsErstelleKiPromptText();
+    vorschau.textContent = zinsErstelleKiPromptText();
+  }
+}
+
+/**
+ * Kopiert den System-Prompt in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereZinsKiPrompt() {
+  const promptText = zinsErstelleKiPromptText();
+  try {
+    await navigator.clipboard.writeText(promptText);
+    const btn = document.getElementById("kiPromptKopierenBtn");
+    if (btn) {
+      const original = btn.innerHTML;
+      btn.innerHTML = "✅ Kopiert!";
+      setTimeout(() => {
+        btn.innerHTML = original;
+      }, 2500);
+    }
+  } catch (e) {
+    zeigeModal(
+      "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
+      "Kopieren",
+    );
+  }
+}
+
+/**
+ * Blendet die Prompt-Vorschau ein oder aus.
+ *
+ * @returns {void}
+ */
+function toggleZinsKiPromptVorschau() {
+  const vorschau = document.getElementById("kiPromptVorschau");
+  const btn = document.getElementById("kiPromptToggleBtn");
+  if (!vorschau || !btn) return;
+  const istVersteckt =
+    getComputedStyle(vorschau).display === "none" &&
+    vorschau.style.display !== "block";
+  if (istVersteckt) {
+    const text = zinsErstelleKiPromptText();
+    vorschau.value = text;
+    vorschau.textContent = text;
+    vorschau.style.display = "block";
+    btn.textContent = "Vorschau ausblenden ▲";
+  } else {
+    vorschau.style.display = "none";
+    btn.textContent = "Prompt anzeigen ▼";
+  }
+}
+
 window.zinsNeueAufgabe = zinsNeueAufgabe;
 window.exportiereMoodleKi = exportiereMoodleKi;
+window.exportiereMoodleCloze = exportiereMoodleCloze;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+window.kopiereZinsKiPrompt = kopiereZinsKiPrompt;
+window.toggleZinsKiPromptVorschau = toggleZinsKiPromptVorschau;
 
 // ============================================================================
 // INIT
