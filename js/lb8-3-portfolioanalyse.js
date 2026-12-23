@@ -687,13 +687,18 @@ function portfolioZeigeAussagenEditor(sichtbar) {
   ziel.style.display = sichtbar ? "block" : "none";
 }
 
-/** Felder der BCG-Matrix mit Beschreibung und passender Marketingmaßnahme. */
+/**
+ * Felder der BCG-Matrix mit Beschreibung und passender Marketingmaßnahme.
+ * `falscheMassnahmen` enthält die Felder, deren Maßnahme für dieses Feld
+ * eindeutig unpassend ist (keine Überschneidung mit den Optionen des Felds).
+ */
 const PORTFOLIO_FELDER = {
   stars: {
     label: "Stars",
     beschreibung: "einen hohen relativen Marktanteil und ein hohes Marktwachstum",
     massnahme:
       "der Ausbau des Marktanteils durch Investitionen in Werbung und Vertrieb",
+    falscheMassnahmen: ["cashcows", "poordogs"],
   },
   cashcows: {
     label: "Cash Cows",
@@ -701,18 +706,24 @@ const PORTFOLIO_FELDER = {
       "einen hohen relativen Marktanteil und ein niedriges Marktwachstum",
     massnahme:
       "das Abschöpfen der Erträge durch Kostensenkung und stabile Preise",
+    falscheMassnahmen: ["stars", "questionmarks", "poordogs"],
   },
   questionmarks: {
     label: "Question Marks",
     beschreibung:
       "einen niedrigen relativen Marktanteil und ein hohes Marktwachstum",
     massnahme: "die Produktdifferenzierung",
+    // Stars („Ausbau durch Investitionen“) und Poor Dogs („Aufgabe“) sind für
+    // Question Marks vertretbar und daher nicht als falsche Maßnahme geeignet.
+    falscheMassnahmen: ["cashcows"],
   },
   poordogs: {
     label: "Poor Dogs",
     beschreibung:
       "einen niedrigen relativen Marktanteil und ein niedriges Marktwachstum",
     massnahme: "die Desinvestition bzw. die Produktelimination",
+    // „Abschöpfen“ (Cash Cows) ist auch bei Poor Dogs eine übliche Strategie.
+    falscheMassnahmen: ["stars", "questionmarks"],
   },
 };
 
@@ -1022,15 +1033,20 @@ function portfolioWaehleAussagen(eintraege) {
   const massnahmeKorrekt = Math.random() < 0.5;
   const genannteMassnahme =
     PORTFOLIO_FELDER[
-      massnahmeKorrekt ? modell.feldKey : portfolioZufallsElement(andereFelder)
+      massnahmeKorrekt
+        ? modell.feldKey
+        : portfolioZufallsElement(feld.falscheMassnahmen)
     ];
   const massnahmeAussage = {
     aussage: `Für das Modell „${modell.name}“ bietet sich unter anderem ${genannteMassnahme.massnahme} als Marketingmaßnahme an.`,
     korrekt: massnahmeKorrekt,
     bereich: "Strategien in der BCG-Matrix",
     begruendung: massnahmeKorrekt
-      ? `Das Modell „${modell.name}“ gehört zum Feld „${feld.label}“. Dafür passt ${feld.massnahme}.`
-      : `Das Modell „${modell.name}“ gehört zum Feld „${feld.label}“; ${genannteMassnahme.massnahme} passt nicht dazu.`,
+      ? `Das Modell „${modell.name}“ gehört zum Feld „${feld.label}“. Dafür passt ${feld.massnahme}.` +
+        (modell.feldKey === "questionmarks"
+          ? " Bei schlechten Aussichten ist auch die Aufgabe des Produkts möglich."
+          : "")
+      : `Das Modell „${modell.name}“ gehört zum Feld „${feld.label}“; ${genannteMassnahme.massnahme} passt zu ${genannteMassnahme.label} und nicht dazu. Dafür passt ${feld.massnahme}.`,
   };
 
   const allgemeinKorrekt =
