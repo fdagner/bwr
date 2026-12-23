@@ -395,17 +395,17 @@ function bsEinfachUstV(gf) {
       startRow("Listenverkaufspreis netto", listennetto) +
       opRow(`- Rabatt ${rabattProzent} %`, "", rabattBetrag) +
       resRow("Zielverkaufspreis", nettoBetrag) +
-      opRow("+ Umsatzsteuer (${UST_REGEL} %)", "+", Umsatzsteuer) +
+      opRow(`+ Umsatzsteuer (${UST_REGEL} %)`, "+", Umsatzsteuer) +
       resRow("Rechnungsbetrag", bruttoBetrag);
   } else if (!rabatt && angabeIstBrutto) {
     rows =
       startRow("Rechnungsbetrag", bruttoBetrag) +
-      opRow("- Umsatzsteuer (${UST_REGEL} %)", "", Umsatzsteuer) +
+      opRow(`- Umsatzsteuer (${UST_REGEL} %)`, "", Umsatzsteuer) +
       resRow("Verkaufspreis netto", nettoBetrag);
   } else {
     rows =
       startRow("Verkaufspreis netto", nettoBetrag) +
-      opRow("+ Umsatzsteuer (${UST_REGEL} %)", "+", Umsatzsteuer) +
+      opRow(`+ Umsatzsteuer (${UST_REGEL} %)`, "+", Umsatzsteuer) +
       resRow("Rechnungsbetrag", bruttoBetrag);
   }
 
@@ -716,19 +716,19 @@ function erstelleLoesungsTextV(gf) {
       fmtLine("Listenverkaufspreis netto", gf.listennetto),
       fmtLine(`- Rabatt ${gf.rabattProzent} %`, gf.rabattBetrag, "- "),
       fmtLine("= Zielverkaufspreis (netto)", gf.nettoBetrag),
-      fmtLine("+ Umsatzsteuer (${UST_REGEL} %)", gf.Umsatzsteuer, "+ "),
+      fmtLine(`+ Umsatzsteuer (${UST_REGEL} %)`, gf.Umsatzsteuer, "+ "),
       fmtLine("= Rechnungsbetrag", gf.bruttoBetrag),
     ].join("\n");
   } else if (gf.angabeIstBrutto) {
     nr = [
       fmtLine("Rechnungsbetrag", gf.bruttoBetrag),
-      fmtLine("- Umsatzsteuer (${UST_REGEL} %)", gf.Umsatzsteuer, "- "),
+      fmtLine(`- Umsatzsteuer (${UST_REGEL} %)`, gf.Umsatzsteuer, "- "),
       fmtLine("= Verkaufspreis netto", gf.nettoBetrag),
     ].join("\n");
   } else {
     nr = [
       fmtLine("Verkaufspreis netto", gf.nettoBetrag),
-      fmtLine("+ Umsatzsteuer (${UST_REGEL} %)", gf.Umsatzsteuer, "+ "),
+      fmtLine(`+ Umsatzsteuer (${UST_REGEL} %)`, gf.Umsatzsteuer, "+ "),
       fmtLine("= Rechnungsbetrag", gf.bruttoBetrag),
     ].join("\n");
   }

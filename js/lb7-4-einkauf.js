@@ -585,7 +585,7 @@ function bsEinfachUstW(gf) {
     const ustLP = roundToTwoDecimalsW((listennetto * UST_REGEL) / 100);
     rows =
       startRow("Rechnungsbetrag", listenbrutto) +
-      opRow("- Umsatzsteuer (${UST_REGEL} %)", "", ustLP) +
+      opRow(`- Umsatzsteuer (${UST_REGEL} %)`, "", ustLP) +
       resRow("Listeneinkaufspreis netto", listennetto) +
       opRow(`Rabatt ${rabattProzent} %`, "", rabattBetrag) +
       resRow("Bezugspreis", nettoBetrag) +
@@ -596,17 +596,17 @@ function bsEinfachUstW(gf) {
       startRow("Listeneinkaufspreis netto", listennetto) +
       opRow(`- Rabatt ${rabattProzent} %`, "", rabattBetrag) +
       resRow("Bezugspreis", nettoBetrag) +
-      opRow("+ Umsatzsteuer (${UST_REGEL} %)", "", Vorsteuer) +
+      opRow(`+ Umsatzsteuer (${UST_REGEL} %)`, "", Vorsteuer) +
       resRow("Rechnungsbetrag", bruttoBetrag);
   } else if (!rabatt && angabeIstBrutto) {
     rows =
       startRow("Rechnungsbetrag", bruttoBetrag) +
-      opRow("- Umsatzsteuer (${UST_REGEL} %)", "", Vorsteuer) +
+      opRow(`- Umsatzsteuer (${UST_REGEL} %)`, "", Vorsteuer) +
       resRow("Listeneinkaufspreis netto", nettoBetrag);
   } else {
     rows =
       startRow("Bezugspreis", nettoBetrag) +
-      opRow("+ Umsatzsteuer (${UST_REGEL} %)", "+", Vorsteuer) +
+      opRow(`+ Umsatzsteuer (${UST_REGEL} %)`, "+", Vorsteuer) +
       resRow("Rechnungsbetrag", bruttoBetrag);
   }
 
@@ -1030,14 +1030,14 @@ function erstelleLoesungsTextW(gf) {
     nr = [
       fmtLine("Rechnungsbetrag (Listenpreis brutto)", gf.listenbrutto),
       fmtLine(
-        "- Umsatzsteuer (${UST_REGEL} %)",
+        `- Umsatzsteuer (${UST_REGEL} %)`,
         roundToTwoDecimalsW((gf.listennetto * UST_REGEL) / 100),
         "- ",
       ),
       fmtLine("= Listeneinkaufspreis netto", gf.listennetto),
       fmtLine(`- Rabatt ${gf.rabattProzent} %`, gf.rabattBetrag, "- "),
       fmtLine("= Bezugspreis (netto)", gf.nettoBetrag),
-      fmtLine("+ Umsatzsteuer (${UST_REGEL} %)", gf.Vorsteuer, "+ "),
+      fmtLine(`+ Umsatzsteuer (${UST_REGEL} %)`, gf.Vorsteuer, "+ "),
       fmtLine("= Rechnungsbetrag", gf.bruttoBetrag),
     ].join("\n");
   } else if (gf.rabatt && !gf.angabeIstBrutto) {
@@ -1045,19 +1045,19 @@ function erstelleLoesungsTextW(gf) {
       fmtLine("Listeneinkaufspreis netto", gf.listennetto),
       fmtLine(`- Rabatt ${gf.rabattProzent} %`, gf.rabattBetrag, "- "),
       fmtLine("= Bezugspreis (netto)", gf.nettoBetrag),
-      fmtLine("+ Umsatzsteuer (${UST_REGEL} %)", gf.Vorsteuer, "+ "),
+      fmtLine(`+ Umsatzsteuer (${UST_REGEL} %)`, gf.Vorsteuer, "+ "),
       fmtLine("= Rechnungsbetrag", gf.bruttoBetrag),
     ].join("\n");
   } else if (!gf.rabatt && gf.angabeIstBrutto) {
     nr = [
       fmtLine("Rechnungsbetrag", gf.bruttoBetrag),
-      fmtLine("- Umsatzsteuer (${UST_REGEL} %)", gf.Vorsteuer, "- "),
+      fmtLine(`- Umsatzsteuer (${UST_REGEL} %)`, gf.Vorsteuer, "- "),
       fmtLine("= Listenpreis netto (= Bezugspreis)", gf.nettoBetrag),
     ].join("\n");
   } else {
     nr = [
       fmtLine("Bezugspreis (= Listenpreis netto)", gf.nettoBetrag),
-      fmtLine("+ Umsatzsteuer (${UST_REGEL} %)", gf.Vorsteuer, "+ "),
+      fmtLine(`+ Umsatzsteuer (${UST_REGEL} %)`, gf.Vorsteuer, "+ "),
       fmtLine("= Rechnungsbetrag", gf.bruttoBetrag),
     ].join("\n");
   }
