@@ -408,7 +408,7 @@ function zinsBaueBausteine(d) {
     aufgabe =
       `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
       `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Wie viele Tage wurde das Darlehen in Anspruch genommen?</p>";
+      "Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.</p>";
     loesung =
       "<h4>Laufzeit berechnen</h4>" +
       '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
@@ -418,7 +418,7 @@ function zinsBaueBausteine(d) {
     aufgabe =
       `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
       `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
-      "Wie viele Tage war das Geld angelegt?</p>";
+      "Berechne die Anzahl der Tage, für die das Geld angelegt war.</p>";
     loesung =
       "<h4>Laufzeit berechnen</h4>" +
       '<p style="margin: 4px 0;"><strong>t = (Z · 100 · 360) / (K · p)</strong></p>' +
@@ -1010,7 +1010,7 @@ function zinsClozeAufgabeHtml(d) {
     return (
       `<p>Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ` +
       `${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. ` +
-      "Wie viele Tage wurde das Darlehen in Anspruch genommen?</p>" +
+      "Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.</p>" +
       `<p>t = ${tFeld} Tage</p>`
     );
   }
@@ -1018,7 +1018,7 @@ function zinsClozeAufgabeHtml(d) {
     return (
       `<p>Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ` +
       `${ptxt} % p. a. Zinsen von ${Ztxt}. ` +
-      "Wie viele Tage war das Geld angelegt?</p>" +
+      "Berechne die Anzahl der Tage, für die das Geld angelegt war.</p>" +
       `<p>t = ${tFeld} Tage</p>`
     );
   }
