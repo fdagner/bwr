@@ -880,8 +880,19 @@
   // -------------------------------------------------------------------------
   // Manifest und Paket
   // -------------------------------------------------------------------------
-  function baueManifest(titel, id) {
+  function baueManifest(titel, id, dateien) {
     let t = xmlEscape(titel);
+    let liste =
+      Array.isArray(dateien) && dateien.length
+        ? dateien.map(function (name) {
+            return String(name);
+          })
+        : ["index.html", "styles.css", "player.js", "data.js"];
+    let dateiZeilen = liste
+      .map(function (name) {
+        return '      <file href="' + xmlEscape(name) + '"/>\n';
+      })
+      .join("");
     return (
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<manifest identifier="' +
@@ -911,10 +922,7 @@
       "  </organizations>\n" +
       "  <resources>\n" +
       '    <resource identifier="res_1" type="webcontent" adlcp:scormtype="sco" href="index.html">\n' +
-      '      <file href="index.html"/>\n' +
-      '      <file href="styles.css"/>\n' +
-      '      <file href="player.js"/>\n' +
-      '      <file href="data.js"/>\n' +
+      dateiZeilen +
       "    </resource>\n" +
       "  </resources>\n" +
       "</manifest>\n"
@@ -1015,6 +1023,53 @@
     });
   }
 
+  function erstelleScormPaketBlob(opts) {
+    opts = opts || {};
+    let titel = String(opts.titel || "SCORM-Paket");
+    let id =
+      String(opts.id || "").trim() ||
+      "scorm_" +
+        Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 8);
+    let dateien = (Array.isArray(opts.dateien) ? opts.dateien : [])
+      .map(function (datei) {
+        return {
+          name: String((datei && datei.name) || "").trim(),
+          data:
+            datei && datei.data !== undefined && datei.data !== null
+              ? String(datei.data)
+              : "",
+        };
+      })
+      .filter(function (datei) {
+        return datei.name.length > 0;
+      });
+    if (
+      !dateien.some(function (datei) {
+        return datei.name === "index.html";
+      })
+    ) {
+      throw new Error("SCORM-Paket benötigt eine index.html.");
+    }
+    let manifest = baueManifest(
+      titel,
+      id,
+      dateien.map(function (datei) {
+        return datei.name;
+      }),
+    );
+    let blob = erstelleZip(
+      [{ name: "imsmanifest.xml", data: manifest }].concat(dateien),
+    );
+    return {
+      blob: blob,
+      dateiname: String(
+        opts.dateiname ||
+          erstelleDateiname(opts.dateiPraefix || opts.titel || "paket"),
+      ),
+    };
+  }
+
   function ladeHerunter(blob, dateiname) {
     let url = URL.createObjectURL(blob);
     let a = document.createElement("a");
@@ -1060,6 +1115,7 @@
   window.SCORMExport = {
     normalisiereFall: normalisiereFall,
     erstellePaketBlob: erstellePaketBlob,
+    erstelleScormPaketBlob: erstelleScormPaketBlob,
     exportiereScormPaket: exportiereScormPaket,
     setzeFaelle: setzeFaelle,
   };

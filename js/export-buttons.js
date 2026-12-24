@@ -144,6 +144,20 @@ function exportPrint() {
 
 // Source-derived values; review when the underlying legal basis changes.
 /**
+ * Triggers the page-specific SCORM export (calls `window.exportiereKontleScorm()`).
+ *
+ * @returns {void}
+ */
+function exportScorm() {
+  if (typeof window.exportiereKontleScorm === "function") {
+    window.exportiereKontleScorm();
+  } else {
+    zeigeModal("SCORM-Export für diese Seite nicht verfügbar.");
+  }
+}
+
+// Source-derived values; review when the underlying legal basis changes.
+/**
  * Triggers the page-specific Moodle XML export (calls `window.exportiereMoodle()`).
  *
  * @returns {void}
@@ -201,6 +215,11 @@ const EXPORT_LABELS = {
     label: "Quelltext",
     title: "Als HTML-Code in Zwischenablage",
     fn: "exportSource",
+  },
+  scorm: {
+    label: "SCORM-Paket (ZIP)",
+    title: "SCORM-Paket für ByCS exportieren",
+    fn: "exportScorm",
   },
   print: {
     label: "Drucken",
@@ -269,6 +288,7 @@ window.exportPNG = exportPNG;
 window.exportSVG = exportSVG;
 window.exportOffice = exportOffice;
 window.exportPrint = exportPrint;
+window.exportScorm = exportScorm;
 window.exportMoodle = exportMoodle;
 window.exportMoodleAi = exportMoodleAi;
 window.exportMoodlePrompt = exportMoodlePrompt;

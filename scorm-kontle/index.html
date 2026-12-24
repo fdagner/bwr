@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BwR-Kontle</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar">
+        <div class="topbar-text">
+          <h1 id="titel">BwR-Kontle</h1>
+          <p id="untertitel"></p>
+        </div>
+        <div class="topbar-rechts">
+          <div class="hud" aria-label="Spielstand">
+            <div class="stat">
+              <span>Runde</span>
+              <strong id="hud-runde">1 / 3</strong>
+            </div>
+            <div class="stat">
+              <span>Punkte</span>
+              <strong id="hud-punkte">0</strong>
+            </div>
+            <div class="stat">
+              <span>Dein Highscore</span>
+              <strong id="hud-highscore">–</strong>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="vollbild-btn"
+            class="btn btn-leicht btn-vollbild"
+            title="Vollbildmodus"
+            aria-label="Vollbildmodus umschalten"
+            aria-pressed="false"
+          >
+            ⛶ Vollbild
+          </button>
+        </div>
+      </header>
+
+      <section id="spiel-ansicht">
+        <div class="karte">
+          <h2 class="spiel-titel">Welche Kontonummer wird gesucht?</h2>
+          <p class="spiel-hinweis">
+            Errate die 4-stellige Kontonummer in höchstens
+            <span id="hinweis-versuche">6</span> Versuchen. Je schneller du
+            errätst, desto mehr Punkte erhältst du.
+          </p>
+          <div class="wordle">
+            <div id="grid"></div>
+            <div id="keyboard"></div>
+            <div id="hinweis" class="hinweis" role="status" hidden></div>
+            <div id="runden-ergebnis" class="runden-ergebnis" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ende-ansicht" hidden>
+        <div class="karte ergebnis">
+          <div class="ergebnis-icon">🏁</div>
+          <h2>Spielrunde abgeschlossen!</h2>
+          <p id="ergebnis-text"></p>
+          <p id="ergebnis-runden" class="ergebnis-runden"></p>
+          <p id="ergebnis-highscore" class="ergebnis-highscore"></p>
+          <button type="button" id="nochmal-btn" class="btn btn-primary">
+            Nochmal spielen
+          </button>
+        </div>
+      </section>
+
+      <footer id="scorm-status" class="scorm-status"></footer>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="player.js"></script>
+  </body>
+</html>
