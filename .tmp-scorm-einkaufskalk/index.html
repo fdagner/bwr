@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buchungssätze üben</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar">
+        <div class="topbar-text">
+          <h1 id="titel"></h1>
+          <p id="untertitel"></p>
+        </div>
+        <div class="topbar-rechts">
+          <div class="fortschritt-wrap">
+            <span id="fortschritt-text"></span>
+            <div class="bar" aria-hidden="true">
+              <div id="fortschritt-bar"></div>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="vollbild-btn"
+            class="btn btn-leicht btn-vollbild"
+            title="Vollbildmodus"
+            aria-label="Vollbildmodus umschalten"
+            aria-pressed="false"
+          >
+            ⛶ Vollbild
+          </button>
+        </div>
+      </header>
+
+      <section id="aufgabe-ansicht">
+        <div class="karte">
+          <div class="fall-nr" id="fall-nr"></div>
+          <p id="fall-text"></p>
+        </div>
+
+        <form id="buchung-form" class="karte" autocomplete="off">
+          <h2 class="buchung-titel">Buchungssatz</h2>
+          <div id="teile-container"></div>
+
+          <div class="actions">
+            <button type="button" id="zurueck-btn" class="btn" hidden>
+              ← Zurück
+            </button>
+            <button type="submit" id="pruefen-btn" class="btn btn-primary">
+              Prüfen
+            </button>
+            <button type="button" id="weiter-btn" class="btn btn-primary" hidden>
+              Weiter
+            </button>
+            <button type="button" id="uebersicht-btn" class="btn" hidden>
+              Zur Übersicht
+            </button>
+          </div>
+          <div id="feedback" class="feedback" hidden></div>
+          <div id="loesung" class="loesung" hidden></div>
+          <p id="versuch-hinweis" class="versuch-hinweis"></p>
+        </form>
+      </section>
+
+      <section id="ende-ansicht" hidden>
+        <div class="karte ergebnis">
+          <h2>Fertig!</h2>
+          <p id="ergebnis-text"></p>
+          <div id="ergebnis-liste"></div>
+          <div class="actions">
+            <button
+              type="button"
+              id="durchblaettern-btn"
+              class="btn btn-primary"
+            >
+              Aufgaben durchblättern
+            </button>
+          </div>
+          <p class="ergebnis-hinweis">
+            Du kannst die Aktivität neu starten, um noch einmal zu üben.
+          </p>
+        </div>
+      </section>
+
+      <footer id="scorm-status" class="scorm-status"></footer>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="player.js"></script>
+  </body>
+</html>
