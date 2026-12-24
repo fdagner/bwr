@@ -625,6 +625,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
       ],
     };
   });
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleKapital);
+  }
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;

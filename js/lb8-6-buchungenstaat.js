@@ -745,6 +745,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
       },
     ],
   }));
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleStaat);
+  }
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;

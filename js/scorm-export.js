@@ -117,6 +117,61 @@
     };
   }
 
+  function bereinigeBelegMarkup(markup) {
+    let text = String(markup || "")
+      .replace(/^\s*<\?xml[\s\S]*?\?>/i, "")
+      .trim();
+    if (!text) return "";
+    let doc;
+    try {
+      doc = new DOMParser().parseFromString(text, "text/html");
+    } catch (e) {
+      return "";
+    }
+    doc
+      .querySelectorAll("script,iframe,object,embed,link,meta,base,form")
+      .forEach(function (el) {
+        el.remove();
+      });
+    doc.querySelectorAll("*").forEach(function (el) {
+      Array.prototype.slice.call(el.attributes || []).forEach(function (attr) {
+        let name = String(attr.name || "").toLowerCase();
+        let val = String(attr.value || "")
+          .trim()
+          .toLowerCase();
+        if (name.indexOf("on") === 0 || val.indexOf("javascript:") === 0) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return (doc.body && doc.body.innerHTML ? doc.body.innerHTML : "").trim();
+  }
+
+  function normalisiereBeleg(beleg) {
+    if (!beleg || typeof beleg !== "object") return null;
+    let art =
+      beleg.art === "png"
+        ? "png"
+        : beleg.art === "html"
+          ? "html"
+          : beleg.art === "text"
+            ? "text"
+            : "svg";
+    let inhalt = String(beleg.inhalt || "").trim();
+    if (!inhalt) return null;
+    if (art === "png") {
+      if (!/^data:image\//i.test(inhalt)) return null;
+    } else if (art !== "text") {
+      inhalt = bereinigeBelegMarkup(inhalt);
+      if (!inhalt) return null;
+    }
+    return {
+      titel: String(beleg.titel || "Beleg").trim() || "Beleg",
+      art: art,
+      inhalt: inhalt,
+    };
+  }
+
   function normalisiereFall(fall) {
     let teile;
     if (fall && Array.isArray(fall.teile) && fall.teile.length) {
@@ -138,11 +193,567 @@
     let maxPunkte = teile.reduce(function (sum, t) {
       return sum + (Number(t.punkte) || 0);
     }, 0);
-    return {
+    let beleg = normalisiereBeleg(fall && fall.beleg);
+    let ergebnis = {
       text: String((fall && fall.text) || ""),
       teile: teile,
       maxPunkte: Math.max(1, maxPunkte),
     };
+    if (beleg) ergebnis.beleg = beleg;
+    return ergebnis;
+  }
+
+  // -------------------------------------------------------------------------
+  // Beleg-Zuordnung aus der Sammlung
+  // -------------------------------------------------------------------------
+  let scormBelegState = {
+    faelle: [],
+    zuordnungen: {},
+    sammlung: { collections: [], items: [] },
+    geladen: false,
+    ladePromise: null,
+    uiInitialisiert: false,
+    picker: null,
+    hinweis: "",
+  };
+
+  function scormBelegStyle() {
+    if (document.getElementById("scorm-beleg-style")) return;
+    let style = document.createElement("style");
+    style.id = "scorm-beleg-style";
+    style.textContent = `
+.scorm-beleg-zuordnung { margin: 0 18px 14px; padding-top: 12px; border-top: 1px solid #d7e6f2; }
+.scorm-beleg-summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #2f6f96; font-size: 0.95rem; font-weight: 700; list-style: none; }
+.scorm-beleg-summary::-webkit-details-marker { display: none; }
+.scorm-beleg-summary::before { content: "▸"; font-size: 0.85em; transition: transform 0.15s ease; }
+.scorm-beleg-zuordnung[open] .scorm-beleg-summary::before { transform: rotate(90deg); }
+.scorm-beleg-summary-info { margin-left: auto; color: #555; font-size: 0.8rem; font-weight: 400; }
+.scorm-beleg-inhalt { padding-top: 10px; }
+.scorm-beleg-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.scorm-beleg-kopf p { margin: 0; color: #555; font-size: 0.84rem; line-height: 1.4; }
+.scorm-beleg-btn { border: 1px solid #c3dff1; background: #fff; color: #2f6f96; border-radius: 6px; padding: 4px 9px; font-size: 0.82rem; line-height: 1.3; cursor: pointer; }
+.scorm-beleg-btn:hover { background: #eef8fe; }
+.scorm-beleg-btn--primary { background: #2f6f96; border-color: #2f6f96; color: #fff; }
+.scorm-beleg-btn--primary:hover { background: #255a7a; }
+.scorm-beleg-status { margin: 7px 0 0; color: #555; font-size: 0.8rem; line-height: 1.4; }
+.scorm-beleg-empty { margin-top: 8px; padding: 8px 10px; border: 1px dashed #c3dff1; border-radius: 6px; background: #f7fbff; color: #555; font-size: 0.85rem; }
+.scorm-beleg-table-wrap { margin-top: 8px; overflow-x: auto; }
+.scorm-beleg-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.84rem; }
+.scorm-beleg-table th { text-align: left; padding: 5px 6px; background: #f2f8fd; color: #2f6f96; border-bottom: 1px solid #c3dff1; font-weight: 700; white-space: nowrap; }
+.scorm-beleg-table td { padding: 5px 6px; border-bottom: 1px solid #e8f1f7; vertical-align: top; }
+.scorm-beleg-text { color: #555; line-height: 1.35; max-width: 360px; overflow-wrap: anywhere; }
+.scorm-beleg-anzeige { font-weight: 600; color: #2f6f96; }
+.scorm-beleg-aktionen { display: flex; gap: 6px; flex-wrap: wrap; }
+.scorm-beleg-select { width: 100%; max-width: 230px; padding: 4px 6px; border: 1px solid #c3dff1; border-radius: 6px; background: #fff; color: #222; font-size: 0.82rem; }
+.scorm-beleg-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20, 40, 60, 0.45); }
+.scorm-beleg-dialog { width: 100%; max-width: 720px; max-height: 84vh; display: flex; flex-direction: column; background: #fff; border: 1px solid #c3dff1; border-radius: 10px; box-shadow: 0 10px 32px rgba(0,0,0,0.25); overflow: hidden; }
+.scorm-beleg-dialog-kopf { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #d7e6f2; background: #f7fbff; }
+.scorm-beleg-dialog-kopf strong { display: block; color: #2f6f96; font-size: 1rem; }
+.scorm-beleg-dialog-kopf p { margin: 3px 0 0; color: #555; font-size: 0.82rem; line-height: 1.35; max-height: 3.6em; overflow: hidden; }
+.scorm-beleg-schliessen { border: 0; background: transparent; color: #555; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+.scorm-beleg-dialog-liste { overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.scorm-beleg-gruppe { margin-top: 4px; color: #2f6f96; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.scorm-beleg-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid #d7e6f2; border-radius: 7px; background: #fff; color: #222; text-align: left; cursor: pointer; }
+.scorm-beleg-option:hover { background: #f0f8fd; border-color: #9fc8e0; }
+.scorm-beleg-option.is-selected { border-color: #2f6f96; background: #eaf5fc; }
+.scorm-beleg-option img { width: 46px; height: 46px; object-fit: contain; border: 1px solid #e6eef5; border-radius: 4px; background: #fff; flex: 0 0 auto; }
+.scorm-beleg-option-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.scorm-beleg-option-text strong { font-size: 0.9rem; overflow-wrap: anywhere; }
+.scorm-beleg-option-text span { font-size: 0.78rem; color: #666; }
+.scorm-beleg-dialog-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 14px; border-top: 1px solid #d7e6f2; background: #fafdff; }
+.scorm-beleg-dialog-fuss-rechts { display: flex; gap: 8px; flex-wrap: wrap; }
+.scorm-beleg-zuordnung [hidden] { display: none !important; }
+`;
+    document.head.appendChild(style);
+  }
+
+  function scormFallTextKurz(text) {
+    let s = String(text || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (s.length > 150) s = s.slice(0, 147) + "…";
+    return s;
+  }
+
+  function scormBelegItemFuerId(id) {
+    let items = scormBelegState.sammlung.items || [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].id === id) return items[i];
+    }
+    return null;
+  }
+
+  function scormBelegAusSammlungItem(item) {
+    if (!item) return null;
+    let content = item.content ? String(item.content) : "";
+    let art = "";
+    let inhalt = "";
+    if (item.svgContent && String(item.svgContent).trim()) {
+      art = "svg";
+      inhalt = String(item.svgContent);
+    } else if (
+      content &&
+      /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(content)
+    ) {
+      art = "svg";
+      inhalt = content;
+    } else if (item.htmlContent && String(item.htmlContent).trim()) {
+      art = "html";
+      inhalt = String(item.htmlContent);
+    } else if (content && /<[a-z][\s\S]*>/i.test(content)) {
+      art = /<svg[\s>]/i.test(content) ? "svg" : "html";
+      inhalt = content;
+    } else if (
+      item.pngContent &&
+      /^data:image\//i.test(String(item.pngContent))
+    ) {
+      art = "png";
+      inhalt = String(item.pngContent);
+    } else if (content && /^data:image\//i.test(content.trim())) {
+      art = "png";
+      inhalt = content.trim();
+    } else if (content.trim()) {
+      art = "text";
+      inhalt = content;
+    }
+    if (!inhalt) return null;
+    return normalisiereBeleg({
+      titel: item.title || "Beleg",
+      art: art,
+      inhalt: inhalt,
+    });
+  }
+
+  function scormBelegPickerSchliessen() {
+    if (scormBelegState.picker) {
+      scormBelegState.picker.remove();
+      scormBelegState.picker = null;
+    }
+  }
+
+  function scormBelegPickerInhalt() {
+    let picker = scormBelegState.picker;
+    if (!picker) return;
+    let liste = picker.querySelector("[data-scorm-beleg-dialog-liste]");
+    if (!liste) return;
+    liste.innerHTML = "";
+    if (!scormBelegState.geladen) {
+      let p = document.createElement("div");
+      p.className = "scorm-beleg-empty";
+      p.textContent = "Sammlung wird geladen …";
+      liste.appendChild(p);
+      return;
+    }
+    let items = scormBelegState.sammlung.items || [];
+    if (!items.length) {
+      let p = document.createElement("div");
+      p.className = "scorm-beleg-empty";
+      p.textContent =
+        "Noch keine Belege in der Sammlung. Erstellen Sie zuerst einen Beleg und speichern Sie ihn über „+ Sammlung“.";
+      liste.appendChild(p);
+      return;
+    }
+    let aktuellId = scormBelegState.zuordnungen[picker.dataset.fallIndex];
+    let proSammlung = {};
+    items.forEach(function (item) {
+      let cid = item.collectionId || "__ohne";
+      if (!proSammlung[cid]) proSammlung[cid] = [];
+      proSammlung[cid].push(item);
+    });
+    let sammlungen = (scormBelegState.sammlung.collections || []).slice();
+    Object.keys(proSammlung).forEach(function (cid) {
+      if (!sammlungen.some(function (c) { return c.id === cid; })) {
+        sammlungen.push({ id: cid, name: "Sammlung" });
+      }
+    });
+    sammlungen.forEach(function (col) {
+      let eintraege = proSammlung[col.id];
+      if (!eintraege || !eintraege.length) return;
+      let gruppe = document.createElement("div");
+      gruppe.className = "scorm-beleg-gruppe";
+      gruppe.textContent = col.name || "Sammlung";
+      liste.appendChild(gruppe);
+      eintraege.forEach(function (item) {
+        let btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "scorm-beleg-option" + (item.id === aktuellId ? " is-selected" : "");
+        if (item.pngContent && /^data:image\//i.test(item.pngContent)) {
+          let img = document.createElement("img");
+          img.src = item.pngContent;
+          img.alt = "";
+          btn.appendChild(img);
+        }
+        let textWrap = document.createElement("span");
+        textWrap.className = "scorm-beleg-option-text";
+        let titel = document.createElement("strong");
+        titel.textContent = item.title || "Beleg";
+        let meta = document.createElement("span");
+        meta.textContent =
+          (item.belegType ? String(item.belegType) : "Beleg") +
+          (item.id === aktuellId ? " · aktuell ausgewählt" : "");
+        textWrap.appendChild(titel);
+        textWrap.appendChild(meta);
+        btn.appendChild(textWrap);
+        btn.addEventListener("click", function () {
+          let idx = parseInt(picker.dataset.fallIndex, 10);
+          if (Number.isFinite(idx)) {
+            scormBelegState.zuordnungen[idx] = item.id;
+            scormBelegState.hinweis = "";
+          }
+          scormBelegTabelleRendern();
+          scormBelegPickerSchliessen();
+        });
+        liste.appendChild(btn);
+      });
+    });
+  }
+
+  function scormBelegPickerOeffnen(index) {
+    let fall = scormBelegState.faelle[index];
+    if (!fall) return;
+    scormBelegPickerSchliessen();
+    let overlay = document.createElement("div");
+    overlay.className = "scorm-beleg-modal";
+    overlay.dataset.fallIndex = String(index);
+    overlay.innerHTML =
+      '<div class="scorm-beleg-dialog" role="dialog" aria-modal="true" aria-labelledby="scorm-beleg-dialog-titel">' +
+      '<div class="scorm-beleg-dialog-kopf"><div><strong id="scorm-beleg-dialog-titel"></strong><p data-scorm-beleg-dialog-text></p></div><button type="button" class="scorm-beleg-schliessen" data-scorm-beleg-schliessen aria-label="Schließen">×</button></div>' +
+      '<div class="scorm-beleg-dialog-liste" data-scorm-beleg-dialog-liste></div>' +
+      '<div class="scorm-beleg-dialog-fuss"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-text>Text verwenden</button><div class="scorm-beleg-dialog-fuss-rechts"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-aktualisieren>Sammlung aktualisieren</button><button type="button" class="scorm-beleg-btn" data-scorm-beleg-schliessen>Schließen</button></div></div>' +
+      "</div>";
+    overlay.querySelector("#scorm-beleg-dialog-titel").textContent =
+      "Beleg für Geschäftsvorfall " + (index + 1) + " wählen";
+    overlay.querySelector("[data-scorm-beleg-dialog-text]").textContent =
+      scormFallTextKurz(fall.text) || "";
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) scormBelegPickerSchliessen();
+    });
+    Array.prototype.forEach.call(
+      overlay.querySelectorAll("[data-scorm-beleg-schliessen]"),
+      function (btn) {
+        btn.addEventListener("click", scormBelegPickerSchliessen);
+      },
+    );
+    overlay
+      .querySelector("[data-scorm-beleg-text]")
+      .addEventListener("click", function () {
+        delete scormBelegState.zuordnungen[index];
+        scormBelegState.hinweis = "";
+        scormBelegTabelleRendern();
+        scormBelegPickerSchliessen();
+      });
+    let aktBtn = overlay.querySelector("[data-scorm-beleg-aktualisieren]");
+    aktBtn.addEventListener("click", function () {
+      let original = aktBtn.textContent;
+      aktBtn.textContent = "Lädt …";
+      ladeSammlung(true).then(function () {
+        aktBtn.textContent = original;
+        scormBelegPickerInhalt();
+      });
+    });
+    document.body.appendChild(overlay);
+    scormBelegState.picker = overlay;
+    scormBelegPickerInhalt();
+    if (!scormBelegState.geladen) {
+      ladeSammlung(true).then(scormBelegPickerInhalt);
+    }
+  }
+
+  function scormBelegTabelleRendern() {
+    let body = document.querySelector("[data-scorm-beleg-body]");
+    if (!body) return;
+    body.innerHTML = "";
+    let wrap = document.querySelector("[data-scorm-beleg-wrap]");
+    let empty = document.querySelector("[data-scorm-beleg-empty]");
+    let status = document.querySelector("[data-scorm-beleg-status]");
+    let summaryInfo = document.querySelector("[data-scorm-beleg-summary-info]");
+    let faelle = scormBelegState.faelle || [];
+    if (summaryInfo) {
+      let zugeordnet = Object.keys(scormBelegState.zuordnungen).length;
+      summaryInfo.textContent = zugeordnet
+        ? zugeordnet +
+          (zugeordnet === 1 ? " Beleg zugeordnet" : " Belege zugeordnet")
+        : "";
+    }
+    if (!faelle.length) {
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "Bitte zuerst neue Aufgaben generieren.";
+      }
+      if (wrap) wrap.hidden = true;
+      if (status) status.textContent = "";
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (wrap) wrap.hidden = false;
+    faelle.forEach(function (fall, index) {
+      let tr = document.createElement("tr");
+      let tdNr = document.createElement("td");
+      tdNr.textContent = String(index + 1);
+      let tdText = document.createElement("td");
+      let spanText = document.createElement("div");
+      spanText.className = "scorm-beleg-text";
+      spanText.textContent = scormFallTextKurz(fall.text) || "—";
+      spanText.title = fall.text || "";
+      tdText.appendChild(spanText);
+      let tdAnzeige = document.createElement("td");
+      let item = scormBelegItemFuerId(scormBelegState.zuordnungen[index]);
+      let spanAnzeige = document.createElement("span");
+      spanAnzeige.className = item ? "scorm-beleg-anzeige" : "";
+      spanAnzeige.textContent = item ? "Beleg: " + (item.title || "Beleg") : "Text";
+      tdAnzeige.appendChild(spanAnzeige);
+      let tdAktion = document.createElement("td");
+      let select = document.createElement("select");
+      select.className = "scorm-beleg-select";
+      select.setAttribute(
+        "aria-label",
+        "Beleg aus Sammlung für Geschäftsvorfall " + (index + 1) + " wählen",
+      );
+      let optText = document.createElement("option");
+      optText.value = "";
+      optText.textContent = "Text (Standard)";
+      select.appendChild(optText);
+      let items = scormBelegState.sammlung.items || [];
+      let proSammlung = {};
+      items.forEach(function (it) {
+        let cid = it.collectionId || "__ohne";
+        if (!proSammlung[cid]) proSammlung[cid] = [];
+        proSammlung[cid].push(it);
+      });
+      let sammlungen = (scormBelegState.sammlung.collections || []).slice();
+      Object.keys(proSammlung).forEach(function (cid) {
+        if (!sammlungen.some(function (c) { return c.id === cid; })) {
+          sammlungen.push({ id: cid, name: "Sammlung" });
+        }
+      });
+      sammlungen.forEach(function (col) {
+        let eintraege = proSammlung[col.id];
+        if (!eintraege || !eintraege.length) return;
+        let group = document.createElement("optgroup");
+        group.label = col.name || "Sammlung";
+        eintraege.forEach(function (it) {
+          let opt = document.createElement("option");
+          opt.value = it.id;
+          opt.textContent = it.title || "Beleg";
+          group.appendChild(opt);
+        });
+        select.appendChild(group);
+      });
+      select.value = scormBelegState.zuordnungen[index] || "";
+      select.addEventListener("change", function () {
+        if (select.value) {
+          scormBelegState.zuordnungen[index] = select.value;
+        } else {
+          delete scormBelegState.zuordnungen[index];
+        }
+        scormBelegState.hinweis = "";
+        scormBelegTabelleRendern();
+      });
+      tdAktion.appendChild(select);
+      tr.appendChild(tdNr);
+      tr.appendChild(tdText);
+      tr.appendChild(tdAnzeige);
+      tr.appendChild(tdAktion);
+      body.appendChild(tr);
+    });
+    if (status) {
+      let anzahl = (scormBelegState.sammlung.items || []).length;
+      let text =
+        (scormBelegState.geladen
+          ? anzahl +
+            (anzahl === 1
+              ? " Beleg in der Sammlung"
+              : " Belege in der Sammlung")
+          : "Sammlung wird geladen …") +
+        (scormBelegState.hinweis ? " · " + scormBelegState.hinweis : "");
+      status.textContent = text;
+    }
+  }
+
+  function ladeSammlung(force) {
+    if (!window.Collection || typeof window.Collection.getAllItems !== "function") {
+      scormBelegState.geladen = true;
+      scormBelegTabelleRendern();
+      return Promise.resolve(scormBelegState.sammlung);
+    }
+    if (!force && scormBelegState.geladen) {
+      return Promise.resolve(scormBelegState.sammlung);
+    }
+    if (scormBelegState.ladePromise) return scormBelegState.ladePromise;
+    let pCols =
+      typeof window.Collection.getCollections === "function"
+        ? window.Collection.getCollections().catch(function () {
+            return [];
+          })
+        : Promise.resolve([]);
+    let pItems = window.Collection.getAllItems().catch(function () {
+      return [];
+    });
+    scormBelegState.ladePromise = Promise.all([pCols, pItems]).then(
+      function (res) {
+        let collections = Array.isArray(res[0]) ? res[0] : [];
+        let items = Array.isArray(res[1]) ? res[1] : [];
+        let colOrder = {};
+        collections.forEach(function (c, i) {
+          colOrder[c.id] = i;
+        });
+        items.sort(function (a, b) {
+          let ca = colOrder.hasOwnProperty(a.collectionId)
+            ? colOrder[a.collectionId]
+            : 9999;
+          let cb = colOrder.hasOwnProperty(b.collectionId)
+            ? colOrder[b.collectionId]
+            : 9999;
+          if (ca !== cb) return ca - cb;
+          if ((a.order || 0) !== (b.order || 0)) {
+            return (a.order || 0) - (b.order || 0);
+          }
+          return String(a.title || "").localeCompare(
+            String(b.title || ""),
+            "de",
+          );
+        });
+        scormBelegState.sammlung = { collections: collections, items: items };
+        scormBelegState.geladen = true;
+        let vorhanden = {};
+        items.forEach(function (item) {
+          vorhanden[item.id] = true;
+        });
+        let entfernt = false;
+        Object.keys(scormBelegState.zuordnungen).forEach(function (idx) {
+          if (!vorhanden[scormBelegState.zuordnungen[idx]]) {
+            delete scormBelegState.zuordnungen[idx];
+            entfernt = true;
+          }
+        });
+        if (entfernt) {
+          scormBelegState.hinweis =
+            "Ein zugeordneter Beleg wurde in der Sammlung nicht mehr gefunden und durch den Text ersetzt.";
+        } else {
+          scormBelegState.hinweis = "";
+        }
+        scormBelegTabelleRendern();
+        scormBelegPickerInhalt();
+        return scormBelegState.sammlung;
+      },
+    );
+    scormBelegState.ladePromise.then(function () {
+      scormBelegState.ladePromise = null;
+    });
+    return scormBelegState.ladePromise;
+  }
+
+  function initialisiereBelegUI() {
+    if (scormBelegState.uiInitialisiert) return;
+    let box = document.querySelector(".export-aktivitaeten");
+    if (!box) return;
+    scormBelegState.uiInitialisiert = true;
+    scormBelegStyle();
+    let wrap = document.createElement("details");
+    wrap.className = "scorm-beleg-zuordnung";
+    wrap.innerHTML =
+      '<summary class="scorm-beleg-summary"><span>Belege aus der Sammlung statt Text</span><span class="scorm-beleg-summary-info" data-scorm-beleg-summary-info></span></summary>' +
+      '<div class="scorm-beleg-inhalt">' +
+      '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
+      '<div class="scorm-beleg-status" data-scorm-beleg-status></div>' +
+      '<div class="scorm-beleg-empty" data-scorm-beleg-empty>Bitte zuerst neue Aufgaben generieren.</div>' +
+      '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
+      "</div>";
+    let anker = box.querySelector(".ki-hinweis");
+    if (anker && anker.parentNode === box) {
+      anker.insertAdjacentElement("afterend", wrap);
+    } else {
+      let aktionen = box.querySelector(".ki-actions");
+      if (aktionen && aktionen.parentNode === box) {
+        box.insertBefore(wrap, aktionen);
+      } else {
+        box.appendChild(wrap);
+      }
+    }
+    wrap
+      .querySelector("[data-scorm-beleg-refresh]")
+      .addEventListener("click", function () {
+        ladeSammlung(true);
+      });
+    document.addEventListener("collectionChanged", function () {
+      if (scormBelegState.uiInitialisiert) ladeSammlung(true);
+    });
+    window.addEventListener("focus", function () {
+      if (scormBelegState.uiInitialisiert) ladeSammlung(true);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && scormBelegState.uiInitialisiert) {
+        ladeSammlung(true);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && scormBelegState.picker) {
+        scormBelegPickerSchliessen();
+      }
+    });
+    ladeSammlung(true);
+    scormBelegTabelleRendern();
+  }
+
+  function setzeFaelle(faelle) {
+    scormBelegPickerSchliessen();
+    scormBelegState.faelle = (Array.isArray(faelle) ? faelle : []).map(
+      function (fall) {
+        return { text: String((fall && fall.text) || "") };
+      },
+    );
+    scormBelegState.zuordnungen = {};
+    scormBelegState.hinweis = "";
+    scormBelegTabelleRendern();
+    if (scormBelegState.uiInitialisiert) ladeSammlung(true);
+  }
+
+  function wendeBelegZuordnungenAn(faelle) {
+    let liste = Array.isArray(faelle) ? faelle : [];
+    let indizes = Object.keys(scormBelegState.zuordnungen);
+    if (
+      !indizes.length ||
+      !window.Collection ||
+      typeof window.Collection.getItem !== "function"
+    ) {
+      return Promise.resolve(liste);
+    }
+    let jobs = indizes.map(function (key) {
+      let idx = parseInt(key, 10);
+      if (!(idx >= 0 && idx < liste.length)) return Promise.resolve(null);
+      return window.Collection.getItem(scormBelegState.zuordnungen[key])
+        .then(function (item) {
+          return { idx: idx, item: item };
+        })
+        .catch(function () {
+          return null;
+        });
+    });
+    return Promise.all(jobs).then(function (ergebnisse) {
+      let kopie = liste.map(function (fall) {
+        return fall && typeof fall === "object" ? Object.assign({}, fall) : fall;
+      });
+      ergebnisse.forEach(function (res) {
+        if (!res || !res.item) return;
+        let beleg = scormBelegAusSammlungItem(res.item);
+        if (!beleg) return;
+        kopie[res.idx] = Object.assign({}, kopie[res.idx], {
+          text: "",
+          beleg: beleg,
+        });
+      });
+      return kopie;
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialisiereBelegUI, {
+      once: true,
+    });
+  } else {
+    initialisiereBelegUI();
   }
 
   // -------------------------------------------------------------------------
@@ -344,62 +955,63 @@
 
   function erstellePaketBlob(opts) {
     opts = opts || {};
-    let faelle = (Array.isArray(opts.faelle) ? opts.faelle : []).map(
-      normalisiereFall,
-    );
-    if (faelle.length === 0) {
-      return Promise.reject(new Error("Keine Geschäftsvorfälle vorhanden."));
-    }
+    let rohFaelle = Array.isArray(opts.faelle) ? opts.faelle : [];
+    return wendeBelegZuordnungenAn(rohFaelle).then(function (faelleRoh) {
+      let faelle = faelleRoh.map(normalisiereFall);
+      if (faelle.length === 0) {
+        throw new Error("Keine Geschäftsvorfälle vorhanden.");
+      }
 
-    let titel = String(opts.titel || "Buchungssätze üben");
-    let daten = {
-      version: 1,
-      titel: titel,
-      maxVersuche: Math.max(1, Number(opts.maxVersuche) || 3),
-      konten: Array.isArray(opts.konten)
-        ? opts.konten
-            .map(function (k) {
-              let wert =
-                k && typeof k === "object"
-                  ? k.abk || k.konto || k.value || ""
-                  : k;
-              return String(wert).trim().toUpperCase();
-            })
-            .filter(function (k) {
-              return k.length > 0;
-            })
-        : [],
-      faelle: faelle,
-    };
-
-    let basis = new URL("scorm-player/", document.baseURI).href;
-    return Promise.all([
-      ladeText(basis + "index.html"),
-      ladeText(basis + "styles.css"),
-      ladeText(basis + "player.js"),
-    ]).then(function (templateTexte) {
-      let dataJs =
-        "window.SCORM_DATA = " +
-        JSON.stringify(daten).replace(/</g, "\\u003c") +
-        ";\n";
-      let id =
-        "meinbwr_scorm_" +
-        Date.now().toString(36) +
-        "_" +
-        Math.random().toString(36).slice(2, 8);
-      let manifest = baueManifest(titel, id);
-      let blob = erstelleZip([
-        { name: "imsmanifest.xml", data: manifest },
-        { name: "index.html", data: templateTexte[0] },
-        { name: "styles.css", data: templateTexte[1] },
-        { name: "player.js", data: templateTexte[2] },
-        { name: "data.js", data: dataJs },
-      ]);
-      return {
-        blob: blob,
-        dateiname: erstelleDateiname(opts.dateiPraefix),
-        daten: daten,
+      let titel = String(opts.titel || "Buchungssätze üben");
+      let daten = {
+        version: 1,
+        titel: titel,
+        maxVersuche: Math.max(1, Number(opts.maxVersuche) || 3),
+        konten: Array.isArray(opts.konten)
+          ? opts.konten
+              .map(function (k) {
+                let wert =
+                  k && typeof k === "object"
+                    ? k.abk || k.konto || k.value || ""
+                    : k;
+                return String(wert).trim().toUpperCase();
+              })
+              .filter(function (k) {
+                return k.length > 0;
+              })
+          : [],
+        faelle: faelle,
       };
+
+      let basis = new URL("scorm-player/", document.baseURI).href;
+      return Promise.all([
+        ladeText(basis + "index.html"),
+        ladeText(basis + "styles.css"),
+        ladeText(basis + "player.js"),
+      ]).then(function (templateTexte) {
+        let dataJs =
+          "window.SCORM_DATA = " +
+          JSON.stringify(daten).replace(/</g, "\\u003c") +
+          ";\n";
+        let id =
+          "meinbwr_scorm_" +
+          Date.now().toString(36) +
+          "_" +
+          Math.random().toString(36).slice(2, 8);
+        let manifest = baueManifest(titel, id);
+        let blob = erstelleZip([
+          { name: "imsmanifest.xml", data: manifest },
+          { name: "index.html", data: templateTexte[0] },
+          { name: "styles.css", data: templateTexte[1] },
+          { name: "player.js", data: templateTexte[2] },
+          { name: "data.js", data: dataJs },
+        ]);
+        return {
+          blob: blob,
+          dateiname: erstelleDateiname(opts.dateiPraefix),
+          daten: daten,
+        };
+      });
     });
   }
 
@@ -449,5 +1061,6 @@
     normalisiereFall: normalisiereFall,
     erstellePaketBlob: erstellePaketBlob,
     exportiereScormPaket: exportiereScormPaket,
+    setzeFaelle: setzeFaelle,
   };
 })();

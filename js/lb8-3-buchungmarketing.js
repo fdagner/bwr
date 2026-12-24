@@ -882,6 +882,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   }
 
   aufgabenHTML += "</ol>";
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleMarketing);
+  }
   container.innerHTML = aufgabenHTML + loesungenHTML;
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {

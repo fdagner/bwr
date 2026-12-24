@@ -2565,6 +2565,9 @@ function zeigeZufaelligenSatz() {
   mitRuecksendung.checked = origRueck;
   satzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
 
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleEinkauf);
+  }
   container.innerHTML = satzOutput + antwortOutput;
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {

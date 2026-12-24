@@ -941,6 +941,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   letzteGenerierteScormFaelleKredit = geschaeftsfaelle.map((gf) =>
     scormBaueFallKredit(gf),
   );
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleKredit);
+  }
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;

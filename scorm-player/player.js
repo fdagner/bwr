@@ -110,6 +110,25 @@
     };
   }
 
+  function normalisiereBeleg(beleg) {
+    if (!beleg || typeof beleg !== "object") return null;
+    let art =
+      beleg.art === "png"
+        ? "png"
+        : beleg.art === "html"
+          ? "html"
+          : beleg.art === "text"
+            ? "text"
+            : "svg";
+    let inhalt = String(beleg.inhalt || "").trim();
+    if (!inhalt) return null;
+    return {
+      titel: String(beleg.titel || "Beleg").trim() || "Beleg",
+      art: art,
+      inhalt: inhalt,
+    };
+  }
+
   function normalisiereFall(fall) {
     if (!fall) return { text: "", teile: [], maxPunkte: 1 };
     let teile = [];
@@ -132,11 +151,14 @@
     let summe = teile.reduce(function (s, t) {
       return s + teilMaxPunkte(t);
     }, 0);
-    return {
+    let beleg = normalisiereBeleg(fall.beleg);
+    let ergebnis = {
       text: String(fall.text || ""),
       teile: teile,
       maxPunkte: Math.max(1, summe),
     };
+    if (beleg) ergebnis.beleg = beleg;
+    return ergebnis;
   }
 
   let faelle = (Array.isArray(DATA.faelle) ? DATA.faelle : []).map(
@@ -346,7 +368,10 @@
       return { cls: "" };
     });
     let treffer = 0;
+    let kontenTreffer = 0;
+    let extra = 0;
 
+    // Zuerst exakte Treffer (Konto und Betrag) zuordnen.
     rows.forEach(function (row, i) {
       let konto = row.konto;
       let betrag = parseBetrag(row.betragRoh);
@@ -374,45 +399,54 @@
       if (exactIdx >= 0) {
         used[exactIdx] = true;
         treffer++;
+        kontenTreffer++;
         status[i].cls = "ok";
+      }
+    });
+
+    // Danach restliche Konten prüfen: passendes Konto mit falschem Betrag
+    // oder überzähliges/nicht notwendiges Konto.
+    rows.forEach(function (row, i) {
+      if (status[i].cls) return;
+      let konto = row.konto;
+      if (!konto && !row.betragRoh) return;
+      if (!konto) {
+        status[i].cls = "betrag-bad";
         return;
       }
 
-      let kontoPasst = expected.some(function (e) {
-        return normalisiereKonto(e.konto) === konto;
-      });
-      status[i].cls = kontoPasst ? "konto-ok" : "konto-bad";
-    });
-
-    return { treffer: treffer, status: status };
-  }
-
-  function kontenStimmen(expected, rows) {
-    expected = Array.isArray(expected) ? expected : [];
-    let expectedKonten = expected.map(function (e) {
-      return normalisiereKonto(e.konto);
-    });
-    let usedRows = rows.map(function () {
-      return false;
-    });
-
-    for (let i = 0; i < expectedKonten.length; i++) {
-      let idx = -1;
-      for (let j = 0; j < rows.length; j++) {
-        if (!usedRows[j] && rows[j].konto === expectedKonten[i]) {
-          idx = j;
+      let kontoIdx = -1;
+      for (let j = 0; j < expected.length; j++) {
+        if (used[j]) continue;
+        if (normalisiereKonto(expected[j].konto) === konto) {
+          kontoIdx = j;
           break;
         }
       }
-      if (idx < 0) return false;
-      usedRows[idx] = true;
-    }
 
-    for (let k = 0; k < rows.length; k++) {
-      if (!rows[k].konto) continue;
-      if (expectedKonten.indexOf(rows[k].konto) === -1) return false;
-    }
-    return true;
+      if (kontoIdx >= 0) {
+        used[kontoIdx] = true;
+        kontenTreffer++;
+        status[i].cls = "konto-ok";
+      } else {
+        extra++;
+        status[i].cls = "konto-bad";
+      }
+    });
+
+    return {
+      treffer: treffer,
+      status: status,
+      extra: extra,
+      kontenTreffer: kontenTreffer,
+      kontoAnzahl: expected.length,
+    };
+  }
+
+  function kontenStimmen(ergebnis) {
+    return (
+      ergebnis.extra === 0 && ergebnis.kontenTreffer === ergebnis.kontoAnzahl
+    );
   }
 
   function zeilenAusEingabe(raw) {
@@ -448,19 +482,23 @@
         return !r.betragRoh;
       });
 
+    let extraKonten = sollRes.extra + habenRes.extra;
     let kontenRichtig =
       alleBetraegeLeer &&
-      kontenStimmen(sollExp, sollRows) &&
-      kontenStimmen(habenExp, habenRows);
+      kontenStimmen(sollRes) &&
+      kontenStimmen(habenRes);
     let exakt = sollRes.treffer + habenRes.treffer;
-    let punkte = kontenRichtig ? Math.min(1, max) : exakt;
+    let punkteBasis = kontenRichtig ? Math.min(1, max) : exakt;
+    // Jedes zu viel oder nicht notwendig gebuchte Konto kostet einen Punkt.
+    let punkte = Math.max(0, punkteBasis - extraKonten);
 
     return {
       typ: "buchungssatz",
       punkte: punkte,
       maxPunkte: max,
-      geloest: exakt === max && !kontenRichtig,
+      geloest: punkte >= max && !kontenRichtig,
       kontenNur: kontenRichtig,
+      extraKonten: extraKonten,
       sollStatus: sollRes.status,
       habenStatus: habenRes.status,
     };
@@ -537,13 +575,31 @@
       ergebnisse.every(function (r) {
         return r.kontenNur === true;
       });
+    let extraKonten = ergebnisse.reduce(function (s, r) {
+      return s + (Number(r.extraKonten) || 0);
+    }, 0);
     return {
       punkte: punkte,
       maxPunkte: maxPunkte,
       geloest: geloest,
       kontenNur: kontenNur,
+      extraKonten: extraKonten,
       teile: ergebnisse,
     };
+  }
+
+  function abzugHinweis(anzahl) {
+    if (!anzahl) return "";
+    return (
+      " (" +
+      anzahl +
+      (anzahl === 1 ? " Punkt" : " Punkte") +
+      " Abzug für " +
+      (anzahl === 1
+        ? "ein zu viel oder nicht notwendiges Konto"
+        : "zu viele oder nicht notwendige Konten") +
+      ")"
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -1313,7 +1369,8 @@
           gespeichertePunkte +
           " von " +
           max +
-          " Punkten.",
+          " Punkten." +
+          abzugHinweis(auswertung.extraKonten),
         gespeichertePunkte > 0 ? "warn" : "fehler",
       );
     }
@@ -1327,6 +1384,53 @@
   // -------------------------------------------------------------------------
   // Ablauf
   // -------------------------------------------------------------------------
+  function renderBeleg(beleg) {
+    let host = document.getElementById("fall-beleg");
+    if (!host) return;
+    host.innerHTML = "";
+    host.hidden = true;
+    if (!beleg || !beleg.inhalt) return;
+    host.hidden = false;
+    let titel = document.createElement("div");
+    titel.className = "fall-beleg-titel";
+    titel.textContent = beleg.titel || "Beleg";
+    host.appendChild(titel);
+    let rahmen = document.createElement("div");
+    rahmen.className = "fall-beleg-rahmen";
+    host.appendChild(rahmen);
+    if (beleg.art === "png") {
+      let img = document.createElement("img");
+      img.src = beleg.inhalt;
+      img.alt = beleg.titel || "Beleg";
+      rahmen.appendChild(img);
+      return;
+    }
+    if (beleg.art === "text") {
+      let pre = document.createElement("pre");
+      pre.className = "fall-beleg-text";
+      pre.textContent = beleg.inhalt;
+      rahmen.appendChild(pre);
+      return;
+    }
+    let ziel = rahmen;
+    if (rahmen.attachShadow) {
+      ziel = rahmen.attachShadow({ mode: "open" });
+    }
+    let style = document.createElement("style");
+    style.textContent =
+      ":host{display:block;font-family:Arial,Helvetica,sans-serif;color:#222;line-height:1.35;}" +
+      "*{box-sizing:border-box;}" +
+      "svg{display:block;max-width:100%;height:auto;}" +
+      "img{max-width:100%;height:auto;}" +
+      "table{border-collapse:collapse;}" +
+      "pre{white-space:pre-wrap;font-family:inherit;margin:0;}";
+    ziel.appendChild(style);
+    let inhalt = document.createElement("div");
+    inhalt.className = "fall-beleg-inhalt";
+    inhalt.innerHTML = beleg.inhalt;
+    ziel.appendChild(inhalt);
+  }
+
   function renderFall() {
     let fall = faelle[state.idx];
     if (!fall) {
@@ -1344,8 +1448,13 @@
       fallNr.textContent =
         "Geschäftsvorfall " + (state.idx + 1) + " von " + faelle.length;
     }
+    let hatBeleg = !!(fall.beleg && fall.beleg.inhalt);
     let fallText = document.getElementById("fall-text");
-    if (fallText) fallText.textContent = fall.text || "";
+    if (fallText) {
+      fallText.textContent = hatBeleg ? "" : fall.text || "";
+      fallText.hidden = hatBeleg;
+    }
+    renderBeleg(hatBeleg ? fall.beleg : null);
 
     let kopf = document.querySelector(".buchung-titel");
     if (kopf) {
@@ -1465,6 +1574,7 @@
           " von " +
           auswertung.maxPunkte +
           " Punkten." +
+          abzugHinweis(auswertung.extraKonten) +
           (letzter
             ? " Das war der letzte Versuch – dieser Stand zählt."
             : " Du hast noch " +

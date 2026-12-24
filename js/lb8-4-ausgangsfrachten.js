@@ -646,6 +646,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   }
 
   aufgabenHTML += "</ol>";
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleFrachten);
+  }
   container.innerHTML = aufgabenHTML + loesungenHTML;
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {
