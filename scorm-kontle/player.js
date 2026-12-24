@@ -47,6 +47,7 @@
   let keyboardButtons = new Map();
   let keyboardAlleButtons = [];
   let pageExitDone = false;
+  let vorname = "";
 
   // -------------------------------------------------------------------------
   // SCORM 1.2 API
@@ -546,6 +547,118 @@
     }
   }
 
+  function xmlEscape(value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function ermittleVorname() {
+    if (!scorm.isConnected()) return "";
+    let name = String(scorm.get("cmi.core.student_name") || "").trim();
+    if (!name) return "";
+    if (name.indexOf(",") !== -1) {
+      let teile = name.split(",");
+      let rest = teile.slice(1).join(",").trim();
+      return rest.split(/\s+/)[0] || "";
+    }
+    return name.split(/\s+/)[0] || "";
+  }
+
+  function erstelleHighscoreBadgeSvg(punkte, maxPunkte) {
+    let punkteWert = Math.max(
+      0,
+      Math.min(Number(maxPunkte) || 0, Number(punkte) || 0),
+    );
+    let maxWert = Number(maxPunkte) || 0;
+    let anzeigeName = String(vorname || "").trim();
+    if (anzeigeName.length > 18) {
+      anzeigeName = anzeigeName.slice(0, 17) + "…";
+    }
+    let nameGroesse =
+      anzeigeName.length <= 10 ? 18 : anzeigeName.length <= 14 ? 16 : 13;
+    let titel =
+      "BwR-Kontle Highscore-Badge" +
+      (anzeigeName ? " für " + anzeigeName : "") +
+      ": " +
+      punkteWert +
+      " von " +
+      maxWert +
+      " Punkten";
+    let zeilen = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="' +
+        xmlEscape(titel) +
+        '">',
+      "  <title>" + xmlEscape(titel) + "</title>",
+      "  <defs>",
+      '    <linearGradient id="badge-gruen" x1="0" y1="0" x2="0" y2="1">',
+      '      <stop offset="0%" stop-color="#3d7a3e"/>',
+      '      <stop offset="100%" stop-color="#244b25"/>',
+      "    </linearGradient>",
+      '    <linearGradient id="badge-gold" x1="0" y1="0" x2="1" y2="1">',
+      '      <stop offset="0%" stop-color="#f8e08e"/>',
+      '      <stop offset="100%" stop-color="#dfa62f"/>',
+      "    </linearGradient>",
+      "  </defs>",
+      '  <rect x="12" y="12" width="616" height="376" rx="28" fill="#ffffff" stroke="#2c5f2d" stroke-width="6"/>',
+      '  <rect x="20" y="20" width="176" height="360" rx="21" fill="url(#badge-gruen)"/>',
+      '  <circle cx="108" cy="150" r="64" fill="url(#badge-gold)" stroke="#ffffff" stroke-width="5"/>',
+      '  <circle cx="108" cy="150" r="49" fill="#2c5f2d"/>',
+      '  <polygon points="108,116 120,142 148,146 128,166 133,194 108,181 83,194 88,166 68,146 96,142" fill="#f8e08e"/>',
+      '  <text x="108" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#ffffff">BwR</text>',
+      '  <text x="108" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#cfe6cf">KONTLE</text>',
+    ];
+    if (anzeigeName) {
+      zeilen.push(
+        '  <text x="108" y="324" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#cfe6cf">FÜR</text>',
+        '  <text x="108" y="348" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="' +
+          nameGroesse +
+          '" font-weight="700" fill="#ffffff">' +
+          xmlEscape(anzeigeName) +
+          "</text>",
+      );
+    }
+    zeilen.push(
+      '  <text x="230" y="84" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="700" fill="#2c5f2d">Highscore-Badge</text>',
+      '  <text x="232" y="118" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2.5" fill="#708271">BWR-KONTLE</text>',
+      '  <line x1="232" y1="140" x2="590" y2="140" stroke="#b9d8ba" stroke-width="2"/>',
+      '  <text x="232" y="244" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="700" fill="#2c5f2d">' +
+        punkteWert +
+        " / " +
+        maxWert +
+        "</text>",
+      '  <text x="236" y="282" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#556356">Punkte</text>',
+      '  <text x="236" y="328" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#465448">Dein persönlicher Highscore</text>',
+      '  <text x="236" y="354" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#879487">' +
+        RUNDEN +
+        " Runden · schnell erraten = mehr Punkte</text>",
+      '  <text x="606" y="368" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#9aa79b">meinbwr.de</text>',
+      "</svg>",
+    );
+    return zeilen.join("\n");
+  }
+
+  function ladeHighscoreBadgeHerunter() {
+    let punkte = state.highscore === null ? state.gesamt : state.highscore;
+    let svg = erstelleHighscoreBadgeSvg(punkte, GESAMT_MAX);
+    let blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement("a");
+    a.href = url;
+    a.download =
+      "bwr-kontle-highscore-" + punkte + "-von-" + GESAMT_MAX + ".svg";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 2000);
+  }
+
   function zeigeHinweis(text, typ) {
     let el = document.getElementById("hinweis");
     if (!el) return;
@@ -910,6 +1023,7 @@
       if (!status || status === "not attempted") {
         scorm.set("cmi.core.lesson_status", "incomplete");
       }
+      vorname = ermittleVorname();
     }
     if (!restoreState()) {
       starteNeuesSpiel(false);
@@ -935,6 +1049,10 @@
       nochmalBtn.addEventListener("click", function () {
         starteNeuesSpiel(true);
       });
+    }
+    let badgeBtn = document.getElementById("badge-btn");
+    if (badgeBtn) {
+      badgeBtn.addEventListener("click", ladeHighscoreBadgeHerunter);
     }
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("pagehide", handlePageExit);

@@ -382,6 +382,13 @@ html:-webkit-full-screen #app {
   color: var(--gruen);
 }
 
+.ergebnis-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
 .scorm-status {
   margin-top: 6px;
   text-align: center;
