@@ -75,7 +75,7 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
   const werkstoffe = eintrag?.unternehmen?.werkstoffe;
   if (!werkstoffe) return;
 
-  ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
+  ["AWR", "AWF", "AWH"].forEach((konto) => {
     const liste = werkstoffe[konto];
     if (!Array.isArray(liste)) return;
     [0, 1, 2].forEach((i) => {
@@ -98,7 +98,7 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
  * @returns {unknown}
  */
 function leereBezeichnungsfelder() {
-  ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
+  ["AWR", "AWF", "AWH"].forEach((konto) => {
     [0, 1, 2].forEach((i) => {
       const el = document.getElementById(`bezeichnung${konto}_${i}`);
       if (el) el.value = "";
@@ -139,12 +139,10 @@ function getWerkstoffAnzeigeName(werkstoffTyp) {
     Rohstoffe: "AWR",
     Fremdbauteile: "AWF",
     Hilfsstoffe: "AWH",
-    Betriebsstoffe: "AWB",
     // auch _2-Varianten abfangen
     "von Rohstoffen": "AWR",
     "von Fremdbauteilen": "AWF",
     "von Hilfsstoffen": "AWH",
-    "von Betriebsstoffen": "AWB",
   };
   const kuerzel = kuerzelMap[werkstoffTyp];
   if (!kuerzel) return werkstoffTyp;
@@ -164,11 +162,9 @@ function getWerkstoffKuerzel(werkstoffTyp) {
     Rohstoffe: "AWR",
     Fremdbauteile: "AWF",
     Hilfsstoffe: "AWH",
-    Betriebsstoffe: "AWB",
     "von Rohstoffen": "AWR",
     "von Fremdbauteilen": "AWF",
     "von Hilfsstoffen": "AWH",
-    "von Betriebsstoffen": "AWB",
   };
   return (
     kuerzelMap[werkstoffTyp] ||
@@ -309,7 +305,7 @@ function getRandomRuecksendung() {
  * Liefert die in der YAML hinterlegte Preisspanne für einen Werkstoff.
  *
  * @param {string} werkstoffName Anzeigename des Werkstoffs.
- * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH).
  * @returns {{min: number, max: number}|null} Preisspanne oder null.
  */
 function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
@@ -326,7 +322,7 @@ function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
       .toLowerCase();
   const gesucht = normalisiere(werkstoffName);
   if (!gesucht) return null;
-  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
+  const kuerzelListe = ["AWR", "AWF", "AWH"];
   const reihenfolge =
     kuerzel && kuerzelListe.includes(kuerzel)
       ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
@@ -443,11 +439,6 @@ const kontenWerkstoffe = {
     Unterkonto: kontoLabel("6021"),
     Nachlasskonto: kontoLabel("6022"),
   },
-  Betriebsstoffe: {
-    Hauptkonto: kontoLabel("6030"),
-    Unterkonto: kontoLabel("6031"),
-    Nachlasskonto: kontoLabel("6032"),
-  },
 };
 
 const kontenWerkstoffe_2 = {
@@ -465,11 +456,6 @@ const kontenWerkstoffe_2 = {
     Hauptkonto: kontoLabel("6020"),
     Unterkonto: kontoLabel("6021"),
     Nachlasskonto: kontoLabel("6022"),
-  },
-  "von Betriebsstoffen": {
-    Hauptkonto: kontoLabel("6030"),
-    Unterkonto: kontoLabel("6031"),
-    Nachlasskonto: kontoLabel("6032"),
   },
 };
 
@@ -589,12 +575,6 @@ function erstelleZufallssatz() {
       ? array_Werkstoffe_2
       : array_Werkstoffe;
   let selectedarray_Werkstoffe = selectedarray_WerkstoffeBasis;
-  // Source-derived values; review when the underlying legal basis changes.
-  if (getModus() === "leihverpackung") {
-    selectedarray_Werkstoffe = selectedarray_Werkstoffe.filter(
-      (w) => !w.includes("Betriebsstoffe"),
-    );
-  }
   const selectedarray_Angebot =
     selectedarray_Werkstoffe === array_Werkstoffe
       ? array_Subjekt_3
@@ -1001,7 +981,7 @@ function getBelegtypAusKonto(konto_2) {
  * Liefert die in der YAML hinterlegte Einheit für einen Werkstoff.
  *
  * @param {string} werkstoffName Anzeigename des Werkstoffs.
- * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH).
  * @returns {string|null} Einheit oder null, wenn keine eindeutige Einheit gefunden wurde.
  */
 function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
@@ -1018,7 +998,7 @@ function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
       .toLowerCase();
   const gesucht = normalisiere(werkstoffName);
   if (!gesucht) return null;
-  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
+  const kuerzelListe = ["AWR", "AWF", "AWH"];
   const reihenfolge =
     kuerzel && kuerzelListe.includes(kuerzel)
       ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
@@ -1159,7 +1139,7 @@ function erzeugeURLFuerGeschaeftsfall(
 
     if (modellUnternehmenEintrag?.unternehmen?.werkstoffe) {
       const werkstoffe = modellUnternehmenEintrag.unternehmen.werkstoffe;
-      for (const kontoKey of ["AWR", "AWF", "AWH", "AWB"]) {
+      for (const kontoKey of ["AWR", "AWF", "AWH"]) {
         const liste = werkstoffe[kontoKey];
         if (Array.isArray(liste)) {
           const gefunden = liste.find((w) => {
@@ -1190,7 +1170,7 @@ function erzeugeURLFuerGeschaeftsfall(
     for (const eintrag of yamlData) {
       const werkstoffe = eintrag.unternehmen?.werkstoffe;
       if (!werkstoffe) continue;
-      for (const kontoKey of ["AWR", "AWF", "AWH", "AWB"]) {
+      for (const kontoKey of ["AWR", "AWF", "AWH"]) {
         const liste = werkstoffe[kontoKey];
         if (Array.isArray(liste)) {
           const gefunden = liste.find((w) =>
@@ -1214,7 +1194,7 @@ function erzeugeURLFuerGeschaeftsfall(
 
   // 1b. Kategorie-basierte Ermittlung (Fallback, falls der Anzeigename des
   //     Werkstoffs kein konkreter YAML-Werkstoffname ist, z. B. bei Leihverpackung).
-  //     Der Stammlieferant ist pro Kategorie (AWR/AWF/AWH/AWB) einheitlich.
+  //     Der Stammlieferant ist pro Kategorie (AWR/AWF/AWH) einheitlich.
   if (!lieferantenId) {
     let kuerzel = geschaeftsfallDaten?.werkstoffKuerzel || null;
     if (!kuerzel) {
@@ -1222,18 +1202,16 @@ function erzeugeURLFuerGeschaeftsfall(
         Rohstoffe: "AWR",
         Fremdbauteile: "AWF",
         Hilfsstoffe: "AWH",
-        Betriebsstoffe: "AWB",
         "von Rohstoffen": "AWR",
         "von Fremdbauteilen": "AWF",
         "von Hilfsstoffen": "AWH",
-        "von Betriebsstoffen": "AWB",
       };
       kuerzel =
         kuerzelMap[werkstoffName] ||
         kuerzelMap[(werkstoffName || "").replace(/^von\s+/i, "")] ||
         null;
       if (!kuerzel) {
-        for (const k of ["AWR", "AWF", "AWH", "AWB"]) {
+        for (const k of ["AWR", "AWF", "AWH"]) {
           if (getBezeichnungFuerKonto(k) === werkstoffName) {
             kuerzel = k;
             break;
@@ -1276,7 +1254,7 @@ function erzeugeURLFuerGeschaeftsfall(
       }
     }
     if (!lieferantenId && modellEintrag?.unternehmen?.werkstoffe) {
-      for (const k of ["AWR", "AWF", "AWH", "AWB"]) {
+      for (const k of ["AWR", "AWF", "AWH"]) {
         const liste = modellEintrag.unternehmen.werkstoffe[k];
         if (Array.isArray(liste)) {
           const gefunden = liste.find(
@@ -2729,7 +2707,7 @@ Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (B
 
 Wichtige Regeln (streng einhalten!):
 - Gib **KEINE** fertigen Buchungssätze, KEINE Beträge, KEINE Konten und KEINE fertigen Nebenrechnungen vor.
-- Sage dem Schüler **nie**, welches Konto (AWR, AWH, AWF, AWB, VORST, VE, BK etc.) er verwenden soll.
+- Sage dem Schüler **nie**, welches Konto (AWR, AWH, AWF, VORST, VE, BK etc.) er verwenden soll.
 - Gib keine Hinweise wie „Du brauchst das Konto für Rohstoffe" oder „Denk an die Vorsteuer".
 - Führe den Schüler ausschließlich durch **gezielte, offene Fragen** und kurze Denkanstöße.
 - Warte immer auf die richtige Antwort des Schülers, bevor du die nächste Frage stellst.
@@ -2760,13 +2738,11 @@ Aufwandskonten Werkstoffe (immer im SOLL):
 - 6000 AWR – Aufwand für Rohstoffe
 - 6010 AWF – Aufwand für Fremdbauteile
 - 6020 AWH – Aufwand für Hilfsstoffe
-- 6030 AWB – Aufwand für Betriebsstoffe
 
 Bezugskostenkonten (immer im SOLL, nur wenn Bezugskosten anfallen):
 - 6001 BZKR – Bezugskosten Rohstoffe
 - 6011 BZKF – Bezugskosten Fremdbauteile
 - 6021 BZKH – Bezugskosten Hilfsstoffe
-- 6031 BZKB – Bezugskosten Betriebsstoffe
 
 Vorsteuer (immer im SOLL):
 - 2600 VORST – Vorsteuer ${UST_REGEL} %
@@ -2871,7 +2847,6 @@ Nachlass-/Skontokonten (immer im HABEN beim Skontobuchungssatz):
 - 6002 NR – Nachlässe auf Rohstoffe
 - 6012 NF – Nachlässe auf Fremdbauteile
 - 6022 NH – Nachlässe auf Hilfsstoffe
-- 6032 NB – Nachlässe auf Betriebsstoffe
 
 Häufige Schülerfehler Skontobuchungssatz:
 - Skonto brutto statt netto beim Nachlasskonto einsetzen
@@ -2963,11 +2938,11 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 ## Skontobuchungssatz (Aufgabentyp 3)
 
-<h2>Aufgaben</h2><ol><li><div>Mayer Möbel kauft Reinigungsmittel, wobei eine Eingangsrechnung eingeht in Höhe von 4.400,00 € netto.</div><div style="margin: 8px 0 20px;"><ol style="list-style-type: lower-latin;"><li>Bilde den Buchungssatz zum Geschäftsfall.</li><li>Der Rechnungsausgleich erfolgt mit 2 % Skonto per Bank. Bilde den Buchungssatz.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
+<h2>Aufgaben</h2><ol><li><div>Mayer Möbel kauft Schrauben, wobei eine Eingangsrechnung eingeht in Höhe von 4.400,00 € netto.</div><div style="margin: 8px 0 20px;"><ol style="list-style-type: lower-latin;"><li>Bilde den Buchungssatz zum Geschäftsfall.</li><li>Der Rechnungsausgleich erfolgt mit 2 % Skonto per Bank. Bilde den Buchungssatz.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
       <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px; margin-top:10px;">
         <tbody>
           <tr>
-            <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6030 AWB</td>
+            <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6020 AWH</td>
             <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">4.400,00&nbsp;€</td>
             <td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1"></td>
             <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px; text-align:right" tabindex="1"></td>
@@ -3010,7 +2985,7 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
               <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1"></td>
               <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1"></td>
               <td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1"></td>
-              <td style="text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6032 NB</td>
+              <td style="text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6022 NH</td>
               <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">88,00&nbsp;€</td>
             </tr>
             <tr>

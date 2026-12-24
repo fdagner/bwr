@@ -267,6 +267,15 @@
       link: "lb8-4-verkauf.html",
     },
     {
+      id: "scorm-buchungen-kreditbereich",
+      category: "scorm",
+      title: "Buchungen Kreditbereich",
+      description:
+        "Interaktives SCORM-Paket für ByCS: Kreditaufnahme, Zinsen und Gebühren, Kreditumwandlung, Tilgung sowie Disagio mit Nebenrechnung – mit drei Versuchen und Punkteübergabe an die Lernplattform.",
+      image: "showroom/scorm-buchungen-kreditbereich.png",
+      link: "lb9-3-buchungenkreditbereich.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -413,7 +422,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "23";
+  const PREVIEW_VERSION = "25";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
