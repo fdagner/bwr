@@ -258,6 +258,15 @@
       link: "lb8-1-einkauf.html",
     },
     {
+      id: "scorm-skontobuchungssatz-verkauf",
+      category: "scorm",
+      title: "Skontobuchungssatz Verkauf",
+      description:
+        "Interaktives SCORM-Paket für ByCS: Verkauf buchen und Rechnungsausgleich mit Skonto inklusive Nebenrechnung – mit a)/b)-Aufgaben, drei Versuchen und Punkteübergabe an die Lernplattform.",
+      image: "showroom/scorm-skontobuchungssatz-verkauf.png",
+      link: "lb8-4-verkauf.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -404,7 +413,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "22";
+  const PREVIEW_VERSION = "23";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";
