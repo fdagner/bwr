@@ -839,6 +839,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
       ],
     };
   });
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleWeitere);
+  }
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;

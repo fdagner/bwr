@@ -114,6 +114,38 @@ html:-webkit-full-screen #app {
   white-space: pre-line;
 }
 
+.fall-beleg {
+  margin-top: 4px;
+}
+
+.fall-beleg-titel {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--akzent-dunkel);
+}
+
+.fall-beleg-rahmen {
+  border: 1px solid var(--akzent-rand);
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.fall-beleg-rahmen img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.fall-beleg-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
 .buchung-titel {
   margin: 0 0 10px;
   font-size: 1.05rem;

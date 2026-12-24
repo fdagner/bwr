@@ -1500,6 +1500,11 @@
       const gf = erstelleZufallsGeschaeftsfall(ausgewaehlte);
       if (gf) letzteGeschaeftsfaelle.push(gf);
     }
+    if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+      window.SCORMExport.setzeFaelle(
+        letzteGeschaeftsfaelle.map((gf) => ({ text: gf.text || "" })),
+      );
+    }
 
     // Datum und Unternehmen einmal pro Generierung ermitteln, nicht pro Beleg.
     const datums = datumsTeileHeute();

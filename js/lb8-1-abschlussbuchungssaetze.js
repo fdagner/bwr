@@ -316,6 +316,9 @@ function generiereAufgabe() {
     };
   });
   letzteGefaehlle = gefaehlle;
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(erstelleScormFaelleAbschluss());
+  }
 
   const container = document.getElementById("Container");
   if (container) container.innerHTML = renderAufgabeHtml(gefaehlle);
@@ -609,17 +612,8 @@ window.exportiereMoodle = exportiereMoodle;
  *
  * @returns {void}
  */
-function exportiereScormAbschluss() {
-  if (!window.SCORMExport) {
-    zeigeModal("SCORM-Export ist nicht geladen.");
-    return;
-  }
-  if (!letzteGefaehlle || letzteGefaehlle.length === 0) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
-    return;
-  }
-
-  const faelle = letzteGefaehlle
+function erstelleScormFaelleAbschluss() {
+  return (letzteGefaehlle || [])
     .filter((g) => !!g.satz)
     .map((g) => ({
       text:
@@ -633,6 +627,19 @@ function exportiereScormAbschluss() {
       soll: [{ konto: g.satz.soll, betrag: g.saldo }],
       haben: [{ konto: g.satz.haben, betrag: g.saldo }],
     }));
+}
+
+function exportiereScormAbschluss() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGefaehlle || letzteGefaehlle.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+
+  const faelle = erstelleScormFaelleAbschluss();
 
   if (!faelle.length) {
     zeigeModal("Keine exportierbaren Aufgaben vorhanden.");

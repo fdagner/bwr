@@ -1430,6 +1430,11 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     if (gf) letzteGenerierteGeschaeftsfaelle.push(gf);
   }
   const geschaeftsfaelle = letzteGenerierteGeschaeftsfaelle;
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(
+      geschaeftsfaelle.map((gf) => ({ text: gf.text || "" })),
+    );
+  }
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;

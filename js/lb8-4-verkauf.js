@@ -1640,6 +1640,9 @@ function verkaufZeigeZufaelligenSatz() {
   verkaufMitBezugskosten.checked = origBezug;
   verkaufSatzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
 
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleVerkauf);
+  }
   // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("Container").innerHTML =
     verkaufSatzOutput + verkaufAntwortOutput;

@@ -1029,6 +1029,11 @@ function zeigeZufaelligeGeschaeftsfaelleV() {
 
   // Source-derived values; review when the underlying legal basis changes.
   letzteGenerierteGfListeV = liste;
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(
+      liste.map((gf) => ({ text: gf.text || "" })),
+    );
+  }
 
   liste.forEach((gf, idx) => {
     const i = idx + 1;

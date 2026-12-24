@@ -90,6 +90,9 @@ function zeigeZufaelligeBestandsveraenderungen() {
 
   const bestandsdaten = erstelleZufaelligeBestandsveraenderungen();
   letzteBestandsdaten = bestandsdaten;
+  if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+    window.SCORMExport.setzeFaelle(erstelleScormFaelleBestand());
+  }
 
   // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
@@ -302,21 +305,11 @@ function scormText(wert) {
     .trim();
 }
 
-function exportiereScormBestand() {
-  if (!window.SCORMExport) {
-    zeigeModal("SCORM-Export ist nicht geladen.");
-    return;
-  }
+function erstelleScormFaelleBestand() {
   const buchungsfaelle = (letzteBestandsdaten || []).filter(
     (d) => d && d.veraenderung !== 0,
   );
-  if (!buchungsfaelle.length) {
-    zeigeModal(
-      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
-    );
-    return;
-  }
-  const faelle = buchungsfaelle.map((d) => {
+  return buchungsfaelle.map((d) => {
     const sollKonto = d.veraenderung > 0 ? d.bestand : d.aufwand;
     const habenKonto = d.veraenderung > 0 ? d.aufwand : d.bestand;
     return {
@@ -327,6 +320,20 @@ function exportiereScormBestand() {
       haben: [{ konto: habenKonto, betrag: scormZahl(d.betrag) }],
     };
   });
+}
+
+function exportiereScormBestand() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const faelle = erstelleScormFaelleBestand();
+  if (!faelle.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
   const konten = (window.KONTENPLAN || []).map((konto) =>
     kontoLabel(konto.nr),
   );
