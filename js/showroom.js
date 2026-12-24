@@ -16,7 +16,7 @@
     { id: "grafiken", label: "Grafik" },
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
-    { id: "kichatbots", label: "Feedback mit KI" },
+    { id: "kichatbots", label: "KI-Feedback" },
     { id: "scorm", label: "SCORM" },
   ];
 
@@ -249,6 +249,15 @@
       link: "lb7-4-einkauf.html",
     },
     {
+      id: "scorm-einkaufskalkulation",
+      category: "scorm",
+      title: "Einkaufskalkulation",
+      description:
+        "Interaktives SCORM-Paket für ByCS: Einkaufskalkulation mit zwei Prozentspalten, drei Rechenschritten, Buchungssatz-Eingabe und Punkteübergabe an die Lernplattform.",
+      image: "showroom/scorm-einkaufskalkulation.png",
+      link: "lb8-1-einkauf.html",
+    },
+    {
       id: "buchungssaetze-bestandskonten",
       category: "buchungssaetze",
       title: "Buchungssätze zu Bestandskonten",
@@ -395,7 +404,7 @@
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "21";
+  const PREVIEW_VERSION = "22";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";

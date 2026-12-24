@@ -9,6 +9,7 @@
 
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
+let letzteGenerierteScormFaelleMarketing = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 const KOM = kontoLabel("6820"); // Kommunikationsaufwendungen
@@ -803,6 +804,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeMarketing = [];
+  letzteGenerierteScormFaelleMarketing = [];
   if (typeof moodleReset === "function") moodleReset();
 
   let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
@@ -825,6 +827,31 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     letzteGenerierteGfListeMarketing.push({
       aufgabe: klartext(geschaeftsfall.text),
       loesung,
+    });
+
+    const scormSoll = [
+      { konto: gk, betrag: scormZahl(geschaeftsfall.nettoFormatted) },
+    ];
+    if (geschaeftsfall.typDaten.mitVorsteuer) {
+      scormSoll.push({
+        konto: VORST,
+        betrag: scormZahl(geschaeftsfall.vorsteuerFormatted),
+      });
+    }
+    const scormHaben = [
+      {
+        konto: zk,
+        betrag: scormZahl(
+          geschaeftsfall.typDaten.mitVorsteuer
+            ? geschaeftsfall.bruttoFormatted
+            : geschaeftsfall.nettoFormatted,
+        ),
+      },
+    ];
+    letzteGenerierteScormFaelleMarketing.push({
+      text: scormText(geschaeftsfall.text),
+      soll: scormSoll,
+      haben: scormHaben,
     });
 
     if (typeof moodleErfasseMarketing === "function") {
@@ -919,6 +946,42 @@ function fillCompanyDropdowns() {
 
 // Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeMarketing = [];
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormMarketing() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleMarketing.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Marketing – Buchungssätze üben",
+    dateiPraefix: "buchungmarketing",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleMarketing,
+  });
+}
+window.exportiereScormMarketing = exportiereScormMarketing;
 
 /**
  * Implements erstelleKiPromptText.

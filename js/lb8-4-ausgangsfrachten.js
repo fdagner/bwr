@@ -9,6 +9,7 @@
 
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
+let letzteGenerierteScormFaelleFrachten = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 const AWVM = kontoLabel("6040"); // Source-derived values; review when the underlying legal basis changes.
@@ -570,6 +571,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeFrachten = [];
+  letzteGenerierteScormFaelleFrachten = [];
   if (typeof moodleReset === "function") moodleReset();
 
   let aufgabenHTML =
@@ -589,6 +591,33 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     letzteGenerierteGfListeFrachten.push({
       aufgabe: klartext(geschaeftsfall.text),
       loesung: `Buchungssatz: ${geschaeftsfall.typDaten.konto} ${geschaeftsfall.nettoFormatted} / ${VORST} ${geschaeftsfall.vorsteuerFormatted} an ${geschaeftsfall.zahlungsart.konto} ${geschaeftsfall.bruttoFormatted}`,
+    });
+
+    const scormSoll = [
+      {
+        konto: geschaeftsfall.typDaten.konto,
+        betrag: scormZahl(geschaeftsfall.nettoFormatted),
+      },
+    ];
+    if (geschaeftsfall.typDaten.mitVorsteuer) {
+      scormSoll.push({
+        konto: VORST,
+        betrag: scormZahl(geschaeftsfall.vorsteuerFormatted),
+      });
+    }
+    letzteGenerierteScormFaelleFrachten.push({
+      text: scormText(geschaeftsfall.text),
+      soll: scormSoll,
+      haben: [
+        {
+          konto: geschaeftsfall.zahlungsart.konto,
+          betrag: scormZahl(
+            geschaeftsfall.typDaten.mitVorsteuer
+              ? geschaeftsfall.bruttoFormatted
+              : geschaeftsfall.nettoFormatted,
+          ),
+        },
+      ],
     });
     if (typeof moodleErfasseAusgangsfrachten === "function") {
       moodleErfasseAusgangsfrachten({
@@ -680,6 +709,42 @@ function fillCompanyDropdowns() {
 
 // Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeFrachten = [];
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormAusgangsfrachten() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleFrachten.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Ausgangsfrachten – Buchungssätze üben",
+    dateiPraefix: "ausgangsfrachten",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleFrachten,
+  });
+}
+window.exportiereScormAusgangsfrachten = exportiereScormAusgangsfrachten;
 
 /**
  * Implements erstelleKiPromptText.

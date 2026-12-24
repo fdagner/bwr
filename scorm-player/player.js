@@ -2,20 +2,161 @@
   "use strict";
 
   let DATA = window.SCORM_DATA || {};
-  let faelle = Array.isArray(DATA.faelle) ? DATA.faelle : [];
-  let konten = Array.isArray(DATA.konten) ? DATA.konten : [];
   let maxVersuche = Math.max(1, Number(DATA.maxVersuche) || 3);
   let MAX_ZEILEN = 10;
+
+  function normalisiereKonto(konto) {
+    return String(konto || "")
+      .trim()
+      .toUpperCase();
+  }
+
+  function normalisierePosten(liste) {
+    if (!Array.isArray(liste)) return [];
+    return liste
+      .map(function (p) {
+        return {
+          konto: normalisiereKonto(p && p.konto),
+          betrag: round2(Number(p && p.betrag) || 0),
+        };
+      })
+      .filter(function (p) {
+        return p.konto.length > 0;
+      });
+  }
+
+  function teilMaxPunkte(teil) {
+    if (!teil) return 1;
+    if (teil.typ === "tabelle") {
+      let anzahl =
+        Array.isArray(teil.schritte) && teil.schritte.length
+          ? teil.schritte.length
+          : Number(teil.punkte) || 1;
+      return Math.max(1, anzahl);
+    }
+    if (Number.isFinite(Number(teil.punkte)) && Number(teil.punkte) > 0) {
+      return Number(teil.punkte);
+    }
+    let anzahl =
+      (Array.isArray(teil.soll) ? teil.soll.length : 0) +
+      (Array.isArray(teil.haben) ? teil.haben.length : 0);
+    return Math.max(1, anzahl);
+  }
+
+  function normalisiereTeil(teil) {
+    if (!teil) return null;
+    if (teil.typ === "tabelle") {
+      return {
+        typ: "tabelle",
+        titel: String(teil.titel || "Tabelle"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        spalten: Array.isArray(teil.spalten)
+          ? teil.spalten.map(String)
+          : [],
+        zeilen: Array.isArray(teil.zeilen)
+          ? teil.zeilen.map(function (z) {
+              return {
+                label: String((z && z.label) || ""),
+                trenn: !!(z && z.trenn),
+                zellen: Array.isArray(z && z.zellen)
+                  ? z.zellen.map(function (c) {
+                      let art =
+                        c && c.art === "prozent"
+                          ? "prozent"
+                          : c && c.art === "leer"
+                            ? "leer"
+                            : "betrag";
+                      if (!c || art === "leer") return { art: "leer" };
+                      if (c.verweis) {
+                        return { art: art, verweis: String(c.verweis) };
+                      }
+                      let zelle = {
+                        art: art,
+                        wert: round2(Number(c.wert) || 0),
+                        fest: !!c.fest,
+                      };
+                      if (!c.fest) {
+                        zelle.id = String(c.id || "");
+                      }
+                      return zelle;
+                    })
+                  : [],
+              };
+            })
+          : [],
+        schritte: Array.isArray(teil.schritte)
+          ? teil.schritte.map(function (s) {
+              return {
+                felder: Array.isArray(s && s.felder)
+                  ? s.felder.map(String)
+                  : [],
+              };
+            })
+          : [],
+        punkte: Number(teil.punkte) || 1,
+      };
+    }
+    let soll = normalisierePosten(teil.soll);
+    let haben = normalisierePosten(teil.haben);
+    return {
+      typ: "buchungssatz",
+      titel: String(teil.titel || "Buchungssatz"),
+      gruppe: String(teil.gruppe || ""),
+      text: String(teil.text || ""),
+      soll: soll,
+      haben: haben,
+      punkte: Math.max(1, soll.length + haben.length),
+    };
+  }
+
+  function normalisiereFall(fall) {
+    if (!fall) return { text: "", teile: [], maxPunkte: 1 };
+    let teile = [];
+    if (Array.isArray(fall.teile) && fall.teile.length) {
+      teile = fall.teile.map(normalisiereTeil).filter(Boolean);
+    } else {
+      let soll = normalisierePosten(fall.soll);
+      let haben = normalisierePosten(fall.haben);
+      teile = [
+        {
+          typ: "buchungssatz",
+          titel: "Buchungssatz",
+          text: "",
+          soll: soll,
+          haben: haben,
+          punkte: Math.max(1, soll.length + haben.length),
+        },
+      ];
+    }
+    let summe = teile.reduce(function (s, t) {
+      return s + teilMaxPunkte(t);
+    }, 0);
+    return {
+      text: String(fall.text || ""),
+      teile: teile,
+      maxPunkte: Math.max(1, summe),
+    };
+  }
+
+  let faelle = (Array.isArray(DATA.faelle) ? DATA.faelle : []).map(
+    normalisiereFall,
+  );
+  let konten = Array.isArray(DATA.konten)
+    ? DATA.konten.map(function (k) {
+        return String(k).trim();
+      })
+    : [];
 
   function fallMaxPunkte(fall) {
     if (!fall) return 1;
     if (Number.isFinite(Number(fall.maxPunkte)) && Number(fall.maxPunkte) > 0) {
       return Number(fall.maxPunkte);
     }
-    let anzahl =
-      (Array.isArray(fall.soll) ? fall.soll.length : 0) +
-      (Array.isArray(fall.haben) ? fall.haben.length : 0);
-    return Math.max(1, anzahl);
+    let summe = (fall.teile || []).reduce(function (s, t) {
+      return s + teilMaxPunkte(t);
+    }, 0);
+    return Math.max(1, summe);
   }
 
   let gesamtMax = faelle.reduce(function (s, f) {
@@ -26,8 +167,10 @@
     idx: 0,
     versuch: 1,
     ergebnisse: [],
+    antworten: [],
     inputs: null,
     fertig: false,
+    modus: "spielen",
   };
   let gesperrt = false;
 
@@ -149,6 +292,21 @@
     );
   }
 
+  function formatProzent(value) {
+    let n = Number(value);
+    if (!Number.isFinite(n)) return "";
+    return (
+      n.toLocaleString("de-DE", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }) + " %"
+    );
+  }
+
+  function formatWert(wert, art) {
+    return art === "prozent" ? formatProzent(wert) : formatEuro(wert);
+  }
+
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   }
@@ -158,7 +316,7 @@
     let t = String(str)
       .trim()
       .replace(/\s/g, "")
-      .replace(/€/g, "");
+      .replace(/[€%]/g, "");
     if (!t) return null;
     if (t.indexOf(",") !== -1) {
       t = t.replace(/\./g, "").replace(",", ".");
@@ -168,12 +326,6 @@
     if (!/^\d+(\.\d+)?$/.test(t)) return null;
     let n = Number(t);
     return Number.isFinite(n) ? round2(n) : null;
-  }
-
-  function normalisiereKonto(konto) {
-    return String(konto || "")
-      .trim()
-      .toUpperCase();
   }
 
   function getPunkte() {
@@ -263,28 +415,48 @@
     return true;
   }
 
-  function bewerteFall(fall, eingaben) {
-    let sollExp = Array.isArray(fall.soll) ? fall.soll : [];
-    let habenExp = Array.isArray(fall.haben) ? fall.haben : [];
-    let max = fallMaxPunkte(fall);
-    let sollRes = bewerteSeite(sollExp, eingaben.soll);
-    let habenRes = bewerteSeite(habenExp, eingaben.haben);
+  function zeilenAusEingabe(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (r) {
+      if (Array.isArray(r)) {
+        return {
+          konto: normalisiereKonto(r[0]),
+          betragRoh: String(r[1] === null || r[1] === undefined ? "" : r[1]).trim(),
+        };
+      }
+      return {
+        konto: normalisiereKonto(r && r.konto),
+        betragRoh: String(
+          r && r.betragRoh !== undefined ? r.betragRoh : r && r.betrag,
+        ).trim(),
+      };
+    });
+  }
 
-    let alleBetraegeLeer = eingaben.soll
-      .concat(eingaben.haben)
+  function bewerteBuchungTeil(teil, eingabe) {
+    let sollExp = Array.isArray(teil.soll) ? teil.soll : [];
+    let habenExp = Array.isArray(teil.haben) ? teil.haben : [];
+    let max = teilMaxPunkte(teil);
+    let sollRows = zeilenAusEingabe(eingabe && eingabe.soll);
+    let habenRows = zeilenAusEingabe(eingabe && eingabe.haben);
+    let sollRes = bewerteSeite(sollExp, sollRows);
+    let habenRes = bewerteSeite(habenExp, habenRows);
+
+    let alleBetraegeLeer = sollRows
+      .concat(habenRows)
       .every(function (r) {
         return !r.betragRoh;
       });
 
     let kontenRichtig =
       alleBetraegeLeer &&
-      kontenStimmen(sollExp, eingaben.soll) &&
-      kontenStimmen(habenExp, eingaben.haben);
-
+      kontenStimmen(sollExp, sollRows) &&
+      kontenStimmen(habenExp, habenRows);
     let exakt = sollRes.treffer + habenRes.treffer;
     let punkte = kontenRichtig ? Math.min(1, max) : exakt;
 
     return {
+      typ: "buchungssatz",
       punkte: punkte,
       maxPunkte: max,
       geloest: exakt === max && !kontenRichtig,
@@ -294,39 +466,95 @@
     };
   }
 
+  function bewerteTabelleTeil(teil, eingabe) {
+    let felder = eingabe && eingabe.felder ? eingabe.felder : {};
+    let zellMap = {};
+    (teil.zeilen || []).forEach(function (z) {
+      (z.zellen || []).forEach(function (c) {
+        if (c.id && !c.fest && !c.verweis) zellMap[c.id] = c;
+      });
+    });
+    let schritte = Array.isArray(teil.schritte) ? teil.schritte : [];
+    let max = Math.max(1, schritte.length || teilMaxPunkte(teil));
+    let felderStatus = {};
+    let punkte = 0;
+
+    schritte.forEach(function (schritt) {
+      let ok = true;
+      (schritt.felder || []).forEach(function (feldId) {
+        let zelle = zellMap[feldId];
+        let roh =
+          felder[feldId] === null || felder[feldId] === undefined
+            ? ""
+            : String(felder[feldId]).trim();
+        let wert = parseBetrag(roh);
+        let richtig = false;
+        if (zelle && wert !== null) {
+          let loesung = round2(Number(zelle.wert) || 0);
+          let toleranz = zelle.art === "prozent" ? 0.01 : 0.005;
+          richtig = Math.abs(wert - loesung) <= toleranz;
+        }
+        felderStatus[feldId] = richtig ? "ok" : "bad";
+        if (!richtig) ok = false;
+      });
+      if (ok) punkte++;
+    });
+
+    return {
+      typ: "tabelle",
+      punkte: punkte,
+      maxPunkte: max,
+      geloest: punkte === max,
+      kontenNur: false,
+      felderStatus: felderStatus,
+    };
+  }
+
+  function bewerteFall(fall, eingaben) {
+    let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
+    let eingabeTeile =
+      eingaben && Array.isArray(eingaben.teile) ? eingaben.teile : [];
+    let ergebnisse = teile.map(function (teil, i) {
+      let eingabe = eingabeTeile[i] || null;
+      if (teil.typ === "tabelle") {
+        return bewerteTabelleTeil(teil, eingabe);
+      }
+      return bewerteBuchungTeil(teil, eingabe);
+    });
+    let punkte = ergebnisse.reduce(function (s, r) {
+      return s + r.punkte;
+    }, 0);
+    let maxPunkte = ergebnisse.reduce(function (s, r) {
+      return s + r.maxPunkte;
+    }, 0);
+    let geloest =
+      ergebnisse.length > 0 &&
+      ergebnisse.every(function (r) {
+        return r.geloest;
+      });
+    let kontenNur =
+      ergebnisse.length > 0 &&
+      ergebnisse.every(function (r) {
+        return r.kontenNur === true;
+      });
+    return {
+      punkte: punkte,
+      maxPunkte: maxPunkte,
+      geloest: geloest,
+      kontenNur: kontenNur,
+      teile: ergebnisse,
+    };
+  }
+
   // -------------------------------------------------------------------------
   // Eingabe / Darstellung
   // -------------------------------------------------------------------------
-  function leseSeite(side) {
-    let rows = Array.prototype.slice.call(
-      document.querySelectorAll("#" + side + "-zeilen .buchung-row"),
-    );
-    return rows.map(function (row) {
-      return {
-        konto: normalisiereKonto(row.querySelector("select").value),
-        betragRoh: String(row.querySelector("input").value || "").trim(),
-        row: row,
-      };
-    });
-  }
-
-  function liesEingaben() {
-    return { soll: leseSeite("soll"), haben: leseSeite("haben") };
-  }
-
-  function serialisiereEingaben(eingaben) {
-    function mapSide(rows) {
-      return rows.map(function (r) {
-        return [r.konto, r.betragRoh];
-      });
-    }
-    return { soll: mapSide(eingaben.soll), haben: mapSide(eingaben.haben) };
-  }
-
-  function filtereBetragsfeld(input) {
+  function filtereWertfeld(input) {
     if (!input) return;
+    let art = input.dataset.art || "betrag";
+    let regex = art === "prozent" ? /[^0-9., %]/g : /[^0-9., €]/g;
     let original = String(input.value || "");
-    let bereinigt = original.replace(/[^0-9., €]/g, "");
+    let bereinigt = original.replace(regex, "");
     if (bereinigt === original) return;
     let pos = null;
     try {
@@ -336,9 +564,7 @@
     }
     input.value = bereinigt;
     if (typeof pos === "number") {
-      let neuPos = original
-        .slice(0, pos)
-        .replace(/[^0-9., €]/g, "").length;
+      let neuPos = original.slice(0, pos).replace(regex, "").length;
       try {
         input.setSelectionRange(neuPos, neuPos);
       } catch (e) {
@@ -347,32 +573,36 @@
     }
   }
 
-  function formatiereBetragsfeld(input) {
+  function formatiereWertfeld(input) {
     if (!input) return;
+    let art = input.dataset.art || "betrag";
     let roh = String(input.value || "").trim();
     if (!roh) return;
     let n = parseBetrag(roh);
-    if (n !== null) input.value = formatEuro(n);
+    if (n !== null) {
+      input.value = art === "prozent" ? formatProzent(n) : formatEuro(n);
+    }
   }
 
-  function formatiereAlleBetraege() {
+  function formatiereAlleWerte() {
     document
-      .querySelectorAll("#buchung-form .betrag-input")
-      .forEach(formatiereBetragsfeld);
+      .querySelectorAll("#buchung-form .betrag-input, #buchung-form .wert-input")
+      .forEach(formatiereWertfeld);
   }
 
-  function captureAktuelleEingaben() {
-    if (state.fertig) return;
-    if (!document.getElementById("soll-zeilen")) return;
-    formatiereAlleBetraege();
-    let eingaben = liesEingaben();
-    state.inputs = serialisiereEingaben(eingaben);
+  function aktualisiereSpiegel(input) {
+    let block = input.closest(".tabelle-block");
+    if (!block) return;
+    let id = input.dataset.feldId;
+    block
+      .querySelectorAll('.tab-mirror[data-verweis="' + id + '"]')
+      .forEach(function (el) {
+        el.textContent = input.value;
+      });
   }
 
   function zeilenGesamt() {
-    return document.querySelectorAll(
-      "#soll-zeilen .buchung-row, #haben-zeilen .buchung-row",
-    ).length;
+    return document.querySelectorAll("#teile-container .buchung-row").length;
   }
 
   function updateAddButtons() {
@@ -383,8 +613,8 @@
     });
   }
 
-  function updateRemoveButtons(side) {
-    let container = document.getElementById(side + "-zeilen");
+  function updateRemoveButtons(block, side) {
+    let container = block.querySelector("." + side + "-zeilen");
     if (!container) return;
     let rows = Array.prototype.slice.call(
       container.querySelectorAll(".buchung-row"),
@@ -410,7 +640,9 @@
     });
   }
 
-  function appendZeile(side, container, vorhandeneWerte) {
+  function appendZeile(block, side, vorhandeneWerte) {
+    let container = block.querySelector("." + side + "-zeilen");
+    if (!container) return null;
     let row = document.createElement("div");
     row.className = "buchung-row";
     row.dataset.side = side;
@@ -431,6 +663,7 @@
     input.type = "text";
     input.inputMode = "decimal";
     input.className = "betrag-input";
+    input.dataset.art = "betrag";
     input.placeholder = "Betrag in €";
     input.maxLength = 24;
 
@@ -452,7 +685,7 @@
       let alle = container.querySelectorAll(".buchung-row");
       if (alle.length <= 1) return;
       row.remove();
-      updateRemoveButtons(side);
+      updateRemoveButtons(block, side);
       updateAddButtons();
     });
 
@@ -461,23 +694,23 @@
     }
     select.addEventListener("change", clearRowState);
     input.addEventListener("input", function () {
-      filtereBetragsfeld(input);
+      filtereWertfeld(input);
       clearRowState();
     });
     input.addEventListener("blur", function () {
-      formatiereBetragsfeld(input);
+      formatiereWertfeld(input);
     });
 
     row.appendChild(select);
     row.appendChild(input);
     row.appendChild(removeBtn);
     container.appendChild(row);
-    updateRemoveButtons(side);
+    updateRemoveButtons(block, side);
     return row;
   }
 
-  function renderZeilen(side, existingRows) {
-    let container = document.getElementById(side + "-zeilen");
+  function renderZeilenInBlock(block, side, existingRows) {
+    let container = block.querySelector("." + side + "-zeilen");
     if (!container) return;
     container.innerHTML = "";
     let zeilen =
@@ -485,19 +718,359 @@
         ? existingRows.slice(0, MAX_ZEILEN)
         : [["", ""]];
     zeilen.forEach(function (werte) {
-      appendZeile(side, container, werte);
+      appendZeile(block, side, werte);
     });
-    updateRemoveButtons(side);
+    updateRemoveButtons(block, side);
   }
 
-  function setRowStatus(side, statuses) {
+  function createBuchungTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block buchung-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (titelZeigen && teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let grid = document.createElement("div");
+    grid.className = "buchung-grid";
+    let seiten = [
+      { side: "soll", titel: "Soll" },
+      { side: "haben", titel: "Haben" },
+    ];
+    let sollSeite;
+    seiten.forEach(function (info, index) {
+      if (index === 1) {
+        let an = document.createElement("div");
+        an.className = "an";
+        an.textContent = "an";
+        grid.appendChild(an);
+      }
+      let seite = document.createElement("div");
+      seite.className = "seite";
+      let h3 = document.createElement("h3");
+      h3.textContent = info.titel;
+      seite.appendChild(h3);
+      let zeilen = document.createElement("div");
+      zeilen.className = info.side + "-zeilen";
+      seite.appendChild(zeilen);
+      let addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn-add-row";
+      addBtn.textContent = "+ Zeile hinzufügen";
+      addBtn.dataset.side = info.side;
+      addBtn.addEventListener("click", function () {
+        if (gesperrt || zeilenGesamt() >= MAX_ZEILEN) return;
+        let row = appendZeile(block, info.side, null);
+        updateAddButtons();
+        if (row) {
+          let select = row.querySelector("select");
+          if (select) {
+            try {
+              select.focus();
+            } catch (e) {
+              /* ignorieren */
+            }
+          }
+        }
+      });
+      seite.appendChild(addBtn);
+      grid.appendChild(seite);
+      if (info.side === "soll") sollSeite = seite;
+    });
+    block.appendChild(grid);
+
+    let rowsSoll =
+      gespeichert && Array.isArray(gespeichert.soll)
+        ? gespeichert.soll
+        : null;
+    let rowsHaben =
+      gespeichert && Array.isArray(gespeichert.haben)
+        ? gespeichert.haben
+        : null;
+    renderZeilenInBlock(block, "soll", rowsSoll);
+    renderZeilenInBlock(block, "haben", rowsHaben);
+    return block;
+  }
+
+  function createTabelleTeil(teil, ti, gespeichert, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block tabelle-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let wrap = document.createElement("div");
+    wrap.className = "tabelle-wrap";
+    let table = document.createElement("table");
+    table.className = "aufgabe-tabelle";
+    let maxCols = Array.isArray(teil.spalten) ? teil.spalten.length : 0;
+    (teil.zeilen || []).forEach(function (z) {
+      if (Array.isArray(z.zellen)) {
+        maxCols = Math.max(maxCols, z.zellen.length);
+      }
+    });
+    if (maxCols < 1) maxCols = 1;
+
+    if (Array.isArray(teil.spalten) && teil.spalten.length) {
+      let thead = document.createElement("thead");
+      let tr = document.createElement("tr");
+      let thLeer = document.createElement("th");
+      thLeer.className = "tab-label";
+      tr.appendChild(thLeer);
+      for (let c = 0; c < maxCols; c++) {
+        let th = document.createElement("th");
+        th.className = "tab-kopf";
+        th.textContent = teil.spalten[c] || "";
+        tr.appendChild(th);
+      }
+      thead.appendChild(tr);
+      table.appendChild(thead);
+    }
+
+    let tbody = document.createElement("tbody");
+    (teil.zeilen || []).forEach(function (zeile) {
+      let tr = document.createElement("tr");
+      if (zeile.trenn) tr.className = "tab-trenn";
+      let th = document.createElement("th");
+      th.className = "tab-label";
+      th.scope = "row";
+      th.textContent = zeile.label || "";
+      tr.appendChild(th);
+
+      let zellen = Array.isArray(zeile.zellen) ? zeile.zellen : [];
+      for (let ci = 0; ci < maxCols; ci++) {
+        let zelle = zellen[ci];
+        let td = document.createElement("td");
+        td.className = "tab-zelle";
+        if (!zelle || zelle.art === "leer") {
+          td.className += " tab-leer";
+        } else if (zelle.verweis) {
+          let span = document.createElement("span");
+          span.className = "tab-wert tab-mirror";
+          span.dataset.verweis = zelle.verweis;
+          let vorhandenerWert =
+            gespeichert &&
+            gespeichert.felder &&
+            gespeichert.felder[zelle.verweis] !== undefined
+              ? gespeichert.felder[zelle.verweis]
+              : "";
+          span.textContent = String(vorhandenerWert || "");
+          td.appendChild(span);
+        } else if (zelle.fest) {
+          td.className += " tab-fest";
+          td.textContent = formatWert(zelle.wert, zelle.art);
+        } else {
+          let input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.className = "wert-input";
+          input.dataset.art = zelle.art || "betrag";
+          input.dataset.feldId = zelle.id;
+          input.placeholder = zelle.art === "prozent" ? "%" : "Betrag";
+          input.maxLength = 18;
+          input.setAttribute(
+            "aria-label",
+            (zeile.label || "Wert") +
+              " " +
+              (zelle.art === "prozent" ? "Prozent" : "Betrag"),
+          );
+          if (
+            gespeichert &&
+            gespeichert.felder &&
+            gespeichert.felder[zelle.id] !== undefined
+          ) {
+            input.value = String(gespeichert.felder[zelle.id] || "");
+          }
+          input.addEventListener("input", function () {
+            filtereWertfeld(input);
+            input.classList.remove("ok", "bad");
+            aktualisiereSpiegel(input);
+          });
+          input.addEventListener("blur", function () {
+            formatiereWertfeld(input);
+            aktualisiereSpiegel(input);
+          });
+          td.appendChild(input);
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    block.appendChild(wrap);
+    return block;
+  }
+
+  function renderTeile(fall, vorhandene) {
+    let container = document.getElementById("teile-container");
+    if (!container) return;
+    container.innerHTML = "";
+    let vorhandeneTeile =
+      vorhandene && Array.isArray(vorhandene.teile)
+        ? vorhandene.teile
+        : null;
+    let titelZeigen = (fall.teile || []).length > 1;
+    let letzteGruppe = "";
+    (fall.teile || []).forEach(function (teil, ti) {
+      let gruppePrefix = "";
+      if (teil.gruppe && teil.gruppe !== letzteGruppe) {
+        gruppePrefix = teil.gruppe;
+        letzteGruppe = teil.gruppe;
+      }
+      let gespeichert = vorhandeneTeile ? vorhandeneTeile[ti] : null;
+      let block =
+        teil.typ === "tabelle"
+          ? createTabelleTeil(teil, ti, gespeichert, gruppePrefix)
+          : createBuchungTeil(
+              teil,
+              ti,
+              gespeichert,
+              titelZeigen,
+              gruppePrefix,
+            );
+      container.appendChild(block);
+    });
+    updateAddButtons();
+  }
+
+  function liesEingaben() {
+    let container = document.getElementById("teile-container");
+    let teile = [];
+    if (!container) return { teile: teile };
+    container.querySelectorAll(".teil-block").forEach(function (block) {
+      if (block.classList.contains("tabelle-block")) {
+        let felder = {};
+        block.querySelectorAll("input.wert-input").forEach(function (inp) {
+          felder[inp.dataset.feldId] = String(inp.value || "").trim();
+        });
+        teile.push({ typ: "tabelle", felder: felder });
+      } else {
+        function lese(side) {
+          return Array.prototype.slice
+            .call(block.querySelectorAll("." + side + "-zeilen .buchung-row"))
+            .map(function (row) {
+              return [
+                normalisiereKonto(row.querySelector("select").value),
+                String(row.querySelector("input").value || "").trim(),
+              ];
+            });
+        }
+        teile.push({
+          typ: "buchungssatz",
+          soll: lese("soll"),
+          haben: lese("haben"),
+        });
+      }
+    });
+    return { teile: teile };
+  }
+
+  function komprimiereEingaben(eingaben) {
+    let teile = Array.isArray(eingaben && eingaben.teile)
+      ? eingaben.teile
+      : [];
+    return {
+      teile: teile.map(function (t) {
+        if (t.typ === "tabelle") {
+          return { typ: "tabelle", felder: Object.assign({}, t.felder || {}) };
+        }
+        function filtere(rows) {
+          return (Array.isArray(rows) ? rows : [])
+            .filter(function (r) {
+              return r && (r[0] || r[1]);
+            })
+            .map(function (r) {
+              return [r[0], r[1]];
+            });
+        }
+        return {
+          typ: "buchungssatz",
+          soll: filtere(t.soll),
+          haben: filtere(t.haben),
+        };
+      }),
+    };
+  }
+
+  function normalisiereGespeicherteEingaben(fall, gespeichert) {
+    if (!gespeichert) return null;
+    if (Array.isArray(gespeichert.teile)) return gespeichert;
+    if (Array.isArray(gespeichert.soll) || Array.isArray(gespeichert.haben)) {
+      return {
+        teile: [
+          {
+            typ: "buchungssatz",
+            soll: Array.isArray(gespeichert.soll) ? gespeichert.soll : [],
+            haben: Array.isArray(gespeichert.haben) ? gespeichert.haben : [],
+          },
+        ],
+      };
+    }
+    return null;
+  }
+
+  function captureAktuelleEingaben() {
+    if (state.fertig) return;
+    let container = document.getElementById("teile-container");
+    if (!container) return;
+    formatiereAlleWerte();
+    state.inputs = liesEingaben();
+  }
+
+  function setRowStatus(block, side, statuses) {
     let rows = Array.prototype.slice.call(
-      document.querySelectorAll("#" + side + "-zeilen .buchung-row"),
+      block.querySelectorAll("." + side + "-zeilen .buchung-row"),
     );
     rows.forEach(function (row, i) {
       row.classList.remove("ok", "konto-ok", "konto-bad", "betrag-bad");
       let cls = statuses[i] && statuses[i].cls;
       if (cls) row.classList.add(cls);
+    });
+  }
+
+  function applyStatuses(auswertung) {
+    let blocks = document.querySelectorAll("#teile-container .teil-block");
+    (auswertung.teile || []).forEach(function (res, ti) {
+      let block = blocks[ti];
+      if (!block) return;
+      if (res.typ === "buchungssatz") {
+        setRowStatus(block, "soll", res.sollStatus || []);
+        setRowStatus(block, "haben", res.habenStatus || []);
+      } else {
+        block.querySelectorAll("input.wert-input").forEach(function (inp) {
+          inp.classList.remove("ok", "bad");
+          let st = res.felderStatus && res.felderStatus[inp.dataset.feldId];
+          if (st) inp.classList.add(st);
+        });
+      }
     });
   }
 
@@ -528,7 +1101,7 @@
     let bar = document.getElementById("fortschritt-bar");
     if (el) {
       el.textContent =
-        "Fall " +
+        "Geschäftsvorfall " +
         Math.min(state.idx + 1, Math.max(1, n)) +
         " von " +
         n +
@@ -551,52 +1124,204 @@
     let title = document.createElement("strong");
     title.textContent = "Auflösung";
     box.appendChild(title);
+    let titelZeigen = (fall.teile || []).length > 1;
+    let letzteGruppe = "";
 
-    let soll = Array.isArray(fall.soll) ? fall.soll : [];
-    let haben = Array.isArray(fall.haben) ? fall.haben : [];
-    let zeilen = Math.max(soll.length, haben.length);
-    let table = document.createElement("table");
-    table.className = "loesung-tabelle";
-    let tbody = document.createElement("tbody");
-
-    for (let i = 0; i < zeilen; i++) {
-      let tr = document.createElement("tr");
-      let tdSollKonto = document.createElement("td");
-      let tdSollBetrag = document.createElement("td");
-      let tdAn = document.createElement("td");
-      let tdHabenKonto = document.createElement("td");
-      let tdHabenBetrag = document.createElement("td");
-      tdSollBetrag.className = "betrag";
-      tdHabenBetrag.className = "betrag";
-
-      if (soll[i]) {
-        tdSollKonto.textContent = normalisiereKonto(soll[i].konto);
-        tdSollBetrag.textContent = formatEuro(soll[i].betrag);
+    (fall.teile || []).forEach(function (teil) {
+      let gruppePrefix = "";
+      if (teil.gruppe && teil.gruppe !== letzteGruppe) {
+        gruppePrefix = teil.gruppe;
+        letzteGruppe = teil.gruppe;
       }
-      if (haben[i]) {
-        tdHabenKonto.textContent = normalisiereKonto(haben[i].konto);
-        tdHabenBetrag.textContent = formatEuro(haben[i].betrag);
+      let kopfText = "";
+      if (
+        (titelZeigen || teil.typ === "tabelle") &&
+        teil.titel
+      ) {
+        if (gruppePrefix) kopfText += gruppePrefix + " ";
+        kopfText += teil.titel;
+      } else if (gruppePrefix) {
+        kopfText = gruppePrefix;
       }
-      if (i === 0) tdAn.textContent = "an";
-
-      tr.appendChild(tdSollKonto);
-      tr.appendChild(tdSollBetrag);
-      tr.appendChild(tdAn);
-      tr.appendChild(tdHabenKonto);
-      tr.appendChild(tdHabenBetrag);
-      tbody.appendChild(tr);
-    }
-    table.appendChild(tbody);
-    box.appendChild(table);
+      if (kopfText.trim()) {
+        let teilTitel = document.createElement("div");
+        teilTitel.className = "loesung-teil-titel";
+        teilTitel.textContent = kopfText.trim();
+        box.appendChild(teilTitel);
+      }
+      if (teil.typ === "buchungssatz") {
+        let soll = Array.isArray(teil.soll) ? teil.soll : [];
+        let haben = Array.isArray(teil.haben) ? teil.haben : [];
+        let zeilen = Math.max(soll.length, haben.length);
+        let table = document.createElement("table");
+        table.className = "loesung-tabelle";
+        let tbody = document.createElement("tbody");
+        for (let i = 0; i < zeilen; i++) {
+          let tr = document.createElement("tr");
+          let tdSollKonto = document.createElement("td");
+          let tdSollBetrag = document.createElement("td");
+          let tdAn = document.createElement("td");
+          let tdHabenKonto = document.createElement("td");
+          let tdHabenBetrag = document.createElement("td");
+          tdSollBetrag.className = "betrag";
+          tdHabenBetrag.className = "betrag";
+          if (soll[i]) {
+            tdSollKonto.textContent = normalisiereKonto(soll[i].konto);
+            tdSollBetrag.textContent = formatEuro(soll[i].betrag);
+          }
+          if (haben[i]) {
+            tdHabenKonto.textContent = normalisiereKonto(haben[i].konto);
+            tdHabenBetrag.textContent = formatEuro(haben[i].betrag);
+          }
+          if (i === 0) tdAn.textContent = "an";
+          tr.appendChild(tdSollKonto);
+          tr.appendChild(tdSollBetrag);
+          tr.appendChild(tdAn);
+          tr.appendChild(tdHabenKonto);
+          tr.appendChild(tdHabenBetrag);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        box.appendChild(table);
+      } else if (teil.typ === "tabelle") {
+        let loesungsMap = {};
+        (teil.zeilen || []).forEach(function (z) {
+          (z.zellen || []).forEach(function (c) {
+            if (c.id && !c.fest && !c.verweis) loesungsMap[c.id] = c.wert;
+          });
+        });
+        let maxCols = Array.isArray(teil.spalten) ? teil.spalten.length : 0;
+        (teil.zeilen || []).forEach(function (z) {
+          if (Array.isArray(z.zellen)) {
+            maxCols = Math.max(maxCols, z.zellen.length);
+          }
+        });
+        if (maxCols < 1) maxCols = 1;
+        let wrap = document.createElement("div");
+        wrap.className = "tabelle-wrap";
+        let table = document.createElement("table");
+        table.className = "aufgabe-tabelle loesung-tabelle-tab";
+        if (Array.isArray(teil.spalten) && teil.spalten.length) {
+          let thead = document.createElement("thead");
+          let trH = document.createElement("tr");
+          let thLeer = document.createElement("th");
+          thLeer.className = "tab-label";
+          trH.appendChild(thLeer);
+          for (let c = 0; c < maxCols; c++) {
+            let th = document.createElement("th");
+            th.className = "tab-kopf";
+            th.textContent = teil.spalten[c] || "";
+            trH.appendChild(th);
+          }
+          thead.appendChild(trH);
+          table.appendChild(thead);
+        }
+        let tbody = document.createElement("tbody");
+        (teil.zeilen || []).forEach(function (zeile) {
+          let tr = document.createElement("tr");
+          if (zeile.trenn) tr.className = "tab-trenn";
+          let th = document.createElement("th");
+          th.className = "tab-label";
+          th.scope = "row";
+          th.textContent = zeile.label || "";
+          tr.appendChild(th);
+          let zellen = Array.isArray(zeile.zellen) ? zeile.zellen : [];
+          for (let ci = 0; ci < maxCols; ci++) {
+            let zelle = zellen[ci];
+            let td = document.createElement("td");
+            td.className = "tab-zelle";
+            if (!zelle || zelle.art === "leer") {
+              td.className += " tab-leer";
+            } else {
+              let wert;
+              if (zelle.verweis) {
+                wert = loesungsMap[zelle.verweis];
+              } else {
+                wert = zelle.wert;
+              }
+              td.textContent = formatWert(wert, zelle.art || "betrag");
+              if (!zelle.fest && !zelle.verweis) {
+                td.className += " tab-loesung";
+              }
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        box.appendChild(wrap);
+      }
+    });
     box.hidden = false;
   }
 
-  function showFeedback(htmlOrText, type) {
+  function showFeedback(text, type) {
     let box = document.getElementById("feedback");
     if (!box) return;
     box.className = "feedback " + (type || "");
-    box.textContent = htmlOrText;
+    box.textContent = text;
     box.hidden = false;
+  }
+
+  function lockControls() {
+    gesperrt = true;
+    document
+      .querySelectorAll(
+        "#buchung-form select, #buchung-form input, #buchung-form .btn-add-row, #buchung-form .remove-row-btn",
+      )
+      .forEach(function (el) {
+        if (el.type === "submit" || el.type === "button") {
+          if (
+            el.id !== "pruefen-btn" &&
+            el.id !== "weiter-btn" &&
+            el.id !== "zurueck-btn" &&
+            el.id !== "uebersicht-btn"
+          ) {
+            el.disabled = true;
+          }
+        } else {
+          el.disabled = true;
+        }
+      });
+  }
+
+  function zeigeReviewStatus(fall, vorhandene) {
+    let auswertung = bewerteFall(fall, vorhandene || { teile: [] });
+    applyStatuses(auswertung);
+    let gespeichertePunkte = Number(state.ergebnisse[state.idx]) || 0;
+    let max = fallMaxPunkte(fall);
+    if (gespeichertePunkte === max) {
+      showFeedback(
+        "✓ Alles richtig! " +
+          gespeichertePunkte +
+          " von " +
+          max +
+          " Punkten.",
+        "ok",
+      );
+    } else if (auswertung.kontenNur) {
+      showFeedback(
+        "🔶 Die Konten sind richtig, aber die Beträge fehlen noch. Dafür gibt es " +
+          gespeichertePunkte +
+          (gespeichertePunkte === 1 ? " Punkt." : " Punkte."),
+        "warn",
+      );
+    } else {
+      showFeedback(
+        "❌ Noch nicht vollständig richtig: " +
+          gespeichertePunkte +
+          " von " +
+          max +
+          " Punkten.",
+        gespeichertePunkte > 0 ? "warn" : "fehler",
+      );
+    }
+    zeigeLoesung(fall);
+    lockControls();
+    let hinweis = document.getElementById("versuch-hinweis");
+    if (hinweis)
+      hinweis.textContent = "Abgeschlossener Geschäftsvorfall – nur Ansicht.";
   }
 
   // -------------------------------------------------------------------------
@@ -608,7 +1333,8 @@
       zeigeEnde();
       return;
     }
-    gesperrt = false;
+    let istReview = state.modus === "review";
+    gesperrt = istReview;
 
     document.getElementById("aufgabe-ansicht").hidden = false;
     document.getElementById("ende-ansicht").hidden = true;
@@ -616,25 +1342,29 @@
     let fallNr = document.getElementById("fall-nr");
     if (fallNr) {
       fallNr.textContent =
-        "Fall " + (state.idx + 1) + " von " + faelle.length;
+        "Geschäftsvorfall " + (state.idx + 1) + " von " + faelle.length;
     }
     let fallText = document.getElementById("fall-text");
     if (fallText) fallText.textContent = fall.text || "";
 
-    document.querySelectorAll(".btn-add-row").forEach(function (btn) {
-      btn.disabled = false;
-    });
+    let kopf = document.querySelector(".buchung-titel");
+    if (kopf) {
+      kopf.textContent =
+        fall.teile.length === 1 && fall.teile[0].typ === "buchungssatz"
+          ? "Buchungssatz"
+          : "Aufgabe";
+    }
 
-    let vorhandene = state.inputs || null;
-    renderZeilen(
-      "soll",
-      vorhandene && Array.isArray(vorhandene.soll) ? vorhandene.soll : null,
-    );
-    renderZeilen(
-      "haben",
-      vorhandene && Array.isArray(vorhandene.haben) ? vorhandene.haben : null,
-    );
-    updateAddButtons();
+    let vorhandene;
+    if (istReview) {
+      vorhandene = normalisiereGespeicherteEingaben(
+        fall,
+        Array.isArray(state.antworten) ? state.antworten[state.idx] : null,
+      );
+    } else {
+      vorhandene = normalisiereGespeicherteEingaben(fall, state.inputs);
+    }
+    renderTeile(fall, vorhandene);
 
     let feedback = document.getElementById("feedback");
     if (feedback) {
@@ -650,42 +1380,50 @@
 
     let pruefenBtn = document.getElementById("pruefen-btn");
     let weiterBtn = document.getElementById("weiter-btn");
+    let zurueckBtn = document.getElementById("zurueck-btn");
+    let uebersichtBtn = document.getElementById("uebersicht-btn");
     if (pruefenBtn) {
-      pruefenBtn.hidden = false;
+      pruefenBtn.hidden = istReview;
       pruefenBtn.disabled = false;
       pruefenBtn.textContent = "Prüfen";
     }
     if (weiterBtn) {
-      weiterBtn.hidden = true;
-      weiterBtn.disabled = false;
-      weiterBtn.textContent =
-        state.idx === faelle.length - 1 ? "Ergebnis anzeigen" : "Weiter";
+      weiterBtn.hidden = !istReview;
+      weiterBtn.disabled = istReview && state.idx >= faelle.length - 1;
+      weiterBtn.textContent = istReview
+        ? "Weiter →"
+        : state.idx === faelle.length - 1
+          ? "Ergebnis anzeigen"
+          : "Weiter";
+    }
+    if (zurueckBtn) {
+      zurueckBtn.hidden = !istReview;
+      zurueckBtn.disabled = state.idx <= 0;
+      zurueckBtn.textContent = "← Zurück";
+    }
+    if (uebersichtBtn) {
+      uebersichtBtn.hidden = !istReview;
+      uebersichtBtn.disabled = false;
+      uebersichtBtn.textContent = "Zur Übersicht";
     }
 
-    updateVersuchHinweis();
+    if (istReview) {
+      zeigeReviewStatus(fall, vorhandene);
+    } else {
+      updateVersuchHinweis();
+    }
     updateFortschritt();
 
-    let ersteSelect = document.querySelector(
-      "#soll-zeilen select, #haben-zeilen select",
+    let ersteEingabe = document.querySelector(
+      "#teile-container select, #teile-container input",
     );
-    if (ersteSelect && !state.inputs) {
+    if (ersteEingabe && !istReview && !state.inputs) {
       try {
-        ersteSelect.focus();
+        ersteEingabe.focus();
       } catch (e) {
         /* ignorieren */
       }
     }
-  }
-
-  function lockControls() {
-    gesperrt = true;
-    document
-      .querySelectorAll(
-        "#buchung-form select, #buchung-form input, #buchung-form .btn-add-row, #buchung-form .remove-row-btn",
-      )
-      .forEach(function (el) {
-        el.disabled = true;
-      });
   }
 
   function pruefen() {
@@ -693,21 +1431,19 @@
     let fall = faelle[state.idx];
     if (!fall) return;
 
-    formatiereAlleBetraege();
+    formatiereAlleWerte();
     let eingaben = liesEingaben();
     let auswertung = bewerteFall(fall, eingaben);
-
-    setRowStatus("soll", auswertung.sollStatus);
-    setRowStatus("haben", auswertung.habenStatus);
+    applyStatuses(auswertung);
 
     let versuch = state.versuch;
     let letzter = versuch >= maxVersuche;
     let geloest = auswertung.geloest;
-    state.inputs = serialisiereEingaben(eingaben);
+    state.inputs = eingaben;
 
     if (geloest) {
       showFeedback(
-        "✅ Alles richtig! " +
+        "✓ Alles richtig! " +
           auswertung.punkte +
           " von " +
           auswertung.maxPunkte +
@@ -716,7 +1452,9 @@
       );
     } else if (auswertung.kontenNur) {
       showFeedback(
-        "🔶 Die Konten sind richtig, aber die Beträge fehlen noch. Dafür gibt es 1 Punkt." +
+        "🔶 Die Konten sind richtig, aber die Beträge fehlen noch. Dafür gibt es " +
+          auswertung.punkte +
+          (auswertung.punkte === 1 ? " Punkt." : " Punkte.") +
           (letzter ? " Das war der letzte Versuch." : ""),
         "warn",
       );
@@ -738,6 +1476,7 @@
 
     if (geloest || letzter) {
       state.ergebnisse[state.idx] = auswertung.punkte;
+      state.antworten[state.idx] = komprimiereEingaben(eingaben);
       zeigeLoesung(fall);
       lockControls();
       let pruefenBtn = document.getElementById("pruefen-btn");
@@ -779,8 +1518,47 @@
     saveState();
   }
 
+  function oeffneDurchblaettern(startIdx) {
+    state.modus = "review";
+    state.fertig = true;
+    state.idx = Math.max(
+      0,
+      Math.min(faelle.length - 1, Number(startIdx) || 0),
+    );
+    gesperrt = false;
+    renderFall();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      /* ignorieren */
+    }
+  }
+
+  function vorherigerReviewFall() {
+    if (state.modus !== "review" || state.idx <= 0) return;
+    state.idx--;
+    renderFall();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      /* ignorieren */
+    }
+  }
+
+  function naechsterReviewFall() {
+    if (state.modus !== "review" || state.idx >= faelle.length - 1) return;
+    state.idx++;
+    renderFall();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      /* ignorieren */
+    }
+  }
+
   function zeigeEnde() {
     state.fertig = true;
+    state.modus = "spielen";
     document.getElementById("aufgabe-ansicht").hidden = true;
     document.getElementById("ende-ansicht").hidden = false;
 
@@ -805,12 +1583,18 @@
         let p = Number(state.ergebnisse[i]) || 0;
         let row = document.createElement("div");
         row.className = "ergebnis-zeile";
-        let label = document.createElement("span");
-        label.textContent = "Fall " + (i + 1);
+        let link = document.createElement("a");
+        link.href = "#";
+        link.className = "ergebnis-link";
+        link.textContent = "Geschäftsvorfall " + (i + 1);
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          oeffneDurchblaettern(i);
+        });
         let wert = document.createElement("span");
         wert.textContent =
-          p + " von " + max + " Punkten " + (p === max ? "✅" : "");
-        row.appendChild(label);
+          p + " von " + max + " Punkten " + (p === max ? "✓" : "");
+        row.appendChild(link);
         row.appendChild(wert);
         liste.appendChild(row);
       });
@@ -833,6 +1617,7 @@
       e: state.ergebnisse.map(function (n) {
         return Number(n) || 0;
       }),
+      r: state.antworten || [],
       d: state.fertig ? 1 : 0,
       x: state.inputs || null,
     };
@@ -863,6 +1648,7 @@
             return Number(n) || 0;
           })
         : [];
+      state.antworten = Array.isArray(obj.r) ? obj.r : [];
       state.fertig = !!obj.d || state.idx >= faelle.length;
       state.inputs = obj.x && typeof obj.x === "object" ? obj.x : null;
       return true;
@@ -948,7 +1734,7 @@
         (faelle.length === 1 ? " Geschäftsvorfall" : " Geschäftsvorfälle") +
         " · max. " +
         maxVersuche +
-        " Versuche pro Fall";
+        " Versuche pro Geschäftsvorfall";
     }
 
     let verbunden = scorm.init();
@@ -974,28 +1760,31 @@
       });
     }
     initVollbild();
+
     let weiterBtn = document.getElementById("weiter-btn");
     if (weiterBtn) {
-      weiterBtn.addEventListener("click", naechsterFall);
-    }
-    document.querySelectorAll(".btn-add-row").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (gesperrt || zeilenGesamt() >= MAX_ZEILEN) return;
-        let side = btn.getAttribute("data-side");
-        let container = document.getElementById(side + "-zeilen");
-        if (!container) return;
-        let row = appendZeile(side, container, null);
-        updateAddButtons();
-        let select = row.querySelector("select");
-        if (select) {
-          try {
-            select.focus();
-          } catch (e) {
-            /* ignorieren */
-          }
+      weiterBtn.addEventListener("click", function () {
+        if (state.modus === "review") {
+          naechsterReviewFall();
+        } else {
+          naechsterFall();
         }
       });
-    });
+    }
+    let zurueckBtn = document.getElementById("zurueck-btn");
+    if (zurueckBtn) {
+      zurueckBtn.addEventListener("click", vorherigerReviewFall);
+    }
+    let uebersichtBtn = document.getElementById("uebersicht-btn");
+    if (uebersichtBtn) {
+      uebersichtBtn.addEventListener("click", zeigeEnde);
+    }
+    let durchblaetternBtn = document.getElementById("durchblaettern-btn");
+    if (durchblaetternBtn) {
+      durchblaetternBtn.addEventListener("click", function () {
+        oeffneDurchblaettern(0);
+      });
+    }
 
     function handlePageExit() {
       if (state.fertig) return;

@@ -9,6 +9,7 @@
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
+let letzteGenerierteScormFaelleStaat = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 const GRST = kontoLabel("7020"); // Grundsteuer
@@ -732,6 +733,18 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     if (gf) letzteGenerierteGeschaeftsfaelle.push(gf);
   }
   const geschaeftsfaelle = letzteGenerierteGeschaeftsfaelle;
+  letzteGenerierteScormFaelleStaat = geschaeftsfaelle.map((gf) => ({
+    text: scormText(gf.text),
+    soll: [
+      { konto: gf.typDaten.konto, betrag: scormZahl(gf.betragFormatted) },
+    ],
+    haben: [
+      {
+        konto: gf.zahlungsart.konto,
+        betrag: scormZahl(gf.betragFormatted),
+      },
+    ],
+  }));
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
@@ -817,6 +830,42 @@ function fillCompanyDropdowns() {
 
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 }
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormStaat() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleStaat.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Staat und Steuern – Buchungssätze üben",
+    dateiPraefix: "buchungen-staat",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleStaat,
+  });
+}
+window.exportiereScormStaat = exportiereScormStaat;
 
 // ============================================================================
 // KI-ASSISTENT PROMPT

@@ -6,6 +6,8 @@
 // js/bestand.js
 
 // Source-derived values; review when the underlying legal basis changes.
+let letzteBestandsdaten = [];
+
 const werkstoffe = [
   {
     name: "Rohstoffe",
@@ -87,6 +89,7 @@ function zeigeZufaelligeBestandsveraenderungen() {
   container.innerHTML = "";
 
   const bestandsdaten = erstelleZufaelligeBestandsveraenderungen();
+  letzteBestandsdaten = bestandsdaten;
 
   // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
@@ -286,6 +289,56 @@ function toggleKiPromptVorschau() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormBestand() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const buchungsfaelle = (letzteBestandsdaten || []).filter(
+    (d) => d && d.veraenderung !== 0,
+  );
+  if (!buchungsfaelle.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const faelle = buchungsfaelle.map((d) => {
+    const sollKonto = d.veraenderung > 0 ? d.bestand : d.aufwand;
+    const habenKonto = d.veraenderung > 0 ? d.aufwand : d.bestand;
+    return {
+      text: scormText(
+        `${d.name}: Anfangsbestand ${formatCurrency(d.anfangs)}, Schlussbestand ${formatCurrency(d.schluss)}. Berechne die Bestandsveränderung und bilde den Buchungssatz.`,
+      ),
+      soll: [{ konto: sollKonto, betrag: scormZahl(d.betrag) }],
+      haben: [{ konto: habenKonto, betrag: scormZahl(d.betrag) }],
+    };
+  });
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Bestandsveränderungen – Buchungssätze üben",
+    dateiPraefix: "bestandsveraenderungen",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: faelle,
+  });
+}
+window.exportiereScormBestand = exportiereScormBestand;
 
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligeBestandsveraenderungen();

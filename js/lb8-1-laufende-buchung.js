@@ -1737,6 +1737,128 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     if (anzeige) anzeige.textContent = `${UST_SATZ} %`;
   }
 
+  // ==========================================================================
+  // SCORM-EXPORT
+  // ==========================================================================
+
+  /**
+   * Converts a generated booking case into the SCORM player's solution shape.
+   *
+   * @param {Object} gf Generated business case.
+   * @returns {{soll: Array<{konto: string, betrag: number}>, haben: Array<{konto: string, betrag: number}>}}
+   */
+  function baueScormBuchungssatz(gf) {
+    const t = gf.typ;
+    const konto = (nr) => k(nr);
+
+    if (t.typ === "einfach") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.betrag }],
+        haben: [{ konto: konto(t.haben), betrag: gf.betrag }],
+      };
+    }
+
+    if (t.typ === "einfach_ust") {
+      return {
+        soll: [
+          { konto: konto(t.soll), betrag: gf.nettoBetrag },
+          { konto: konto("2600"), betrag: gf.ustBetrag },
+        ],
+        haben: [{ konto: konto(t.haben), betrag: gf.bruttoBetrag }],
+      };
+    }
+
+    if (t.typ === "verkauf_ust") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.bruttoBetrag }],
+        haben: [
+          { konto: konto(t.haben), betrag: gf.nettoBetrag },
+          { konto: konto("4800"), betrag: gf.ustBetrag },
+        ],
+      };
+    }
+
+    if (t.form === "kauf_teilzahlung") {
+      return {
+        soll: [
+          { konto: konto(t.soll), betrag: gf.nettoBetrag },
+          { konto: konto("2600"), betrag: gf.ustBetrag },
+        ],
+        haben: [
+          { konto: konto(t.haben[0]), betrag: gf.anteil1 },
+          { konto: konto(t.haben[1]), betrag: gf.anteil2 },
+        ],
+      };
+    }
+
+    if (t.form === "verkauf_teilzahlung") {
+      return {
+        soll: [
+          { konto: konto(t.soll[0]), betrag: gf.anteil1 },
+          { konto: konto(t.soll[1]), betrag: gf.anteil2 },
+        ],
+        haben: [
+          { konto: konto(t.haben), betrag: gf.nettoBetrag },
+          { konto: konto("4800"), betrag: gf.ustBetrag },
+        ],
+      };
+    }
+
+    if (t.form === "tilgung_teilzahlung") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.nettoBetrag }],
+        haben: [
+          { konto: konto(t.haben[0]), betrag: gf.anteil1 },
+          { konto: konto(t.haben[1]), betrag: gf.anteil2 },
+        ],
+      };
+    }
+
+    return {
+      soll: [{ konto: konto(t.soll), betrag: gf.betrag }],
+      haben: [{ konto: konto(t.haben), betrag: gf.betrag }],
+    };
+  }
+
+  /**
+   * Exports the currently generated booking cases as SCORM package.
+   *
+   * @returns {void}
+   */
+  function exportiereScorm() {
+    if (!window.SCORMExport) {
+      zeigeModal("SCORM-Export ist nicht geladen.");
+      return;
+    }
+    if (!letzteGeschaeftsfaelle.length) {
+      zeigeModal(
+        "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+      );
+      return;
+    }
+
+    const faelle = letzteGeschaeftsfaelle.map((gf) => {
+      const bs = baueScormBuchungssatz(gf);
+      return {
+        text: String(gf.text || "").replace(/<[^>]*>/g, ""),
+        soll: bs.soll,
+        haben: bs.haben,
+      };
+    });
+
+    const konten = (window.KONTENPLAN || []).map((konto) =>
+      kontoLabel(konto.nr),
+    );
+
+    window.SCORMExport.exportiereScormPaket({
+      titel: "Laufende Buchungen – Buchungssätze üben",
+      dateiPraefix: "laufende-buchungen",
+      konten: konten,
+      maxVersuche: 3,
+      faelle: faelle,
+    });
+  }
+
   /**
    * Implements init.
    *
@@ -1779,6 +1901,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
   window.lb8LaufendAlleKontenAbwaehlen = alleKontenAbwaehlen;
   window.lb8LaufendKopiereKiPrompt = kopiereKiPrompt;
   window.lb8LaufendToggleKiPromptVorschau = toggleKiPromptVorschau;
+  window.lb8LaufendExportiereScorm = exportiereScorm;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });

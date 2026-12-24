@@ -5,6 +5,7 @@
  */
 // Source-derived values; review when the underlying legal basis changes.
 let lieferer = "<i>[Modellunternehmen]</i>";
+let letzteGenerierteScormFaelleVerkauf = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 let verkaufModusUeberschreibung = null;
@@ -874,6 +875,7 @@ function verkaufZeigeZufaelligenSatz() {
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeVerkauf = [];
+  letzteGenerierteScormFaelleVerkauf = [];
   if (typeof moodleReset === "function") moodleReset();
 
   let verkaufSatzOutput = "<h2>Aufgaben</h2>";
@@ -1037,6 +1039,328 @@ function verkaufZeigeZufaelligenSatz() {
       i < verkaufAnzahl;
 
     // Source-derived values; review when the underlying legal basis changes.
+
+    const scormModus = verkaufGetModus();
+    const scormAngebotTeile = Array.from(
+      verkaufFormattedAngebot.matchAll(/<li>([\s\S]*?)<\/li>/g),
+    ).map((m) => scormText(m[1]));
+    const scormSkontoTeile = Array.from(
+      verkaufFormattedSkonto.matchAll(/<li>([\s\S]*?)<\/li>/g),
+    ).map((m) => scormText(m[1]));
+
+    if (scormModus === "verkaufskalkulation") {
+      const scormTabelle = scormVerkaufskalkulationTabelle({
+        selbstkosten: verkaufAntwort_Selbstkostenpreis,
+        gewinnWert: verkaufAntwort_GewinnWert,
+        gewinnSatz: verkaufAntwort_GewinnSatz,
+        barverkaufspreis: verkaufAntwort_barverkaufspreis,
+        skontoBetrag: verkaufAntwort_skontoBetrag,
+        skontoSatz: verkaufAntwort_skontoSatz,
+        zielverkaufspreis: Zielverkaufspreis,
+        rabattWert: verkaufAntwort_rabattWert,
+        rabattSatz: verkaufAntwort_rabattSatz,
+        listenverkaufspreis: verkaufListenverkaufspreis,
+      });
+      scormTabelle.gruppe = "a)";
+      const scormBlockB = scormBuchungBlock(
+        "Buchungssatz",
+        scormAngebotTeile[1] || "Bilde den Buchungssatz.",
+        [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
+        [
+          {
+            konto: verkaufKonto_1,
+            betrag: scormZahl(Zielverkaufspreis),
+          },
+          { konto: UST, betrag: scormZahl(verkaufUSTWert) },
+        ],
+      );
+      scormBlockB.gruppe = "b)";
+      letzteGenerierteScormFaelleVerkauf.push({
+        text:
+          scormAngebotTeile[0] || scormText(verkaufFormattedAngebot),
+        teile: [scormTabelle, scormBlockB],
+      });
+    } else if (scormModus === "verkaufDifferenzkalkulation") {
+      letzteGenerierteScormFaelleVerkauf.push({
+        text: scormText(verkaufFormattedDifferenz),
+        teile: [
+          {
+            typ: "tabelle",
+            titel: "Differenzkalkulation",
+            text: "Berechne die fehlenden Werte und entscheide, ob die Anfrage angenommen werden kann.",
+            spalten: ["Betrag", "%"],
+            zeilen: [
+              {
+                label: "Listenverkaufspreis",
+                zellen: [
+                  {
+                    art: "betrag",
+                    wert: scormZahl(verkaufListenverkaufspreis),
+                    fest: true,
+                  },
+                  { art: "leer" },
+                ],
+              },
+              {
+                label: "- Kundenrabatt",
+                zellen: [
+                  {
+                    art: "betrag",
+                    id: "rabatt",
+                    wert: scormZahl(verkaufAntwort_rabattWert),
+                  },
+                  {
+                    art: "prozent",
+                    wert: scormZahl(verkaufAntwort_rabattSatz),
+                    fest: true,
+                  },
+                ],
+              },
+              {
+                label: "= Zielverkaufspreis",
+                zellen: [
+                  {
+                    art: "betrag",
+                    id: "zielverkaufspreis",
+                    wert: scormZahl(Zielverkaufspreis),
+                  },
+                  { art: "leer" },
+                ],
+              },
+              {
+                label: "- Skonto",
+                zellen: [
+                  {
+                    art: "betrag",
+                    id: "skonto",
+                    wert: scormZahl(verkaufAntwort_skontoBetrag),
+                  },
+                  {
+                    art: "prozent",
+                    wert: scormZahl(verkaufAntwort_skontoSatz),
+                    fest: true,
+                  },
+                ],
+              },
+              {
+                label: "= Barverkaufspreis",
+                zellen: [
+                  {
+                    art: "betrag",
+                    id: "barverkaufspreis",
+                    wert: scormZahl(verkaufAntwort_barverkaufspreis),
+                  },
+                  { art: "leer" },
+                ],
+              },
+              {
+                label: "- Selbstkostenpreis",
+                zellen: [
+                  {
+                    art: "betrag",
+                    wert: scormZahl(verkaufAntwort_Selbstkostenpreis),
+                    fest: true,
+                  },
+                  { art: "leer" },
+                ],
+              },
+              {
+                label: "= Gewinn",
+                zellen: [
+                  {
+                    art: "betrag",
+                    id: "gewinn",
+                    wert: scormZahl(verkaufAntwort_GewinnWert),
+                  },
+                  {
+                    art: "prozent",
+                    id: "gewinnProzent",
+                    wert: scormZahl(verkaufAntwort_Gewinn_berechnet),
+                  },
+                ],
+              },
+            ],
+            schritte: [
+              { felder: ["rabatt", "zielverkaufspreis"] },
+              { felder: ["skonto", "barverkaufspreis"] },
+              { felder: ["gewinn", "gewinnProzent"] },
+            ],
+          },
+        ],
+      });
+    } else if (scormModus === "verkaufSkontobuchungssatz") {
+      const scormBlockA = scormBuchungBlock(
+        "Buchungssatz",
+        scormSkontoTeile[0] || "Bilde den Buchungssatz zum Geschäftsfall.",
+        [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
+        [
+          {
+            konto: verkaufKonto_1,
+            betrag: scormZahl(Zielverkaufspreis),
+          },
+          { konto: UST, betrag: scormZahl(verkaufUSTWert) },
+        ],
+      );
+      scormBlockA.gruppe = "a)";
+      const scormSkontoTabelle = {
+        typ: "tabelle",
+        titel: "Nebenrechnung Skonto",
+        gruppe: "b)",
+        text: scormSkontoTeile[1] || "Bilde den Buchungssatz.",
+        spalten: ["Betrag", "%"],
+        zeilen: [
+          {
+            label: "Rechnungsbetrag",
+            zellen: [
+              {
+                art: "betrag",
+                wert: scormZahl(verkaufBetrag_2),
+                fest: true,
+              },
+              { art: "leer" },
+            ],
+          },
+          {
+            label: "- Skonto (brutto)",
+            zellen: [
+              {
+                art: "betrag",
+                id: "skontoBrutto",
+                wert: scormZahl(verkaufAntwort_skontoBetrag_brutto),
+              },
+              {
+                art: "prozent",
+                wert: scormZahl(verkaufAntwort_skontoSatz),
+                fest: true,
+              },
+            ],
+          },
+          {
+            label: "= Überweisungsbetrag",
+            zellen: [
+              {
+                art: "betrag",
+                id: "ueberweisung",
+                wert: scormZahl(verkaufAntwort_ueberweisungsbetrag),
+              },
+              { art: "leer" },
+            ],
+          },
+          {
+            label: "Skonto (brutto)",
+            trenn: true,
+            zellen: [
+              { art: "betrag", verweis: "skontoBrutto" },
+              {
+                art: "prozent",
+                wert: 100 + UST_REGEL,
+                fest: true,
+              },
+            ],
+          },
+          {
+            label: "- Umsatzsteuer",
+            zellen: [
+              {
+                art: "betrag",
+                id: "umsatzsteuer",
+                wert: scormZahl(verkaufAntwort_vorsteuer_berichtigung),
+              },
+              { art: "prozent", wert: UST_REGEL, fest: true },
+            ],
+          },
+          {
+            label: "= Skonto (netto)",
+            zellen: [
+              {
+                art: "betrag",
+                id: "skontoNetto",
+                wert: scormZahl(verkaufAntwort_skontoBetrag),
+              },
+              { art: "prozent", wert: 100, fest: true },
+            ],
+          },
+        ],
+        schritte: [
+          { felder: ["skontoBrutto", "ueberweisung"] },
+          { felder: ["umsatzsteuer", "skontoNetto"] },
+        ],
+      };
+      const scormBlockB = scormBuchungBlock(
+        "Buchungssatz",
+        "",
+        [
+          {
+            konto: BK,
+            betrag: scormZahl(verkaufAntwort_ueberweisungsbetrag),
+          },
+          {
+            konto: verkaufKonto_Skontobuchungssatz,
+            betrag: scormZahl(verkaufAntwort_skontoBetrag),
+          },
+          {
+            konto: UST,
+            betrag: scormZahl(verkaufAntwort_vorsteuer_berichtigung),
+          },
+        ],
+        [{ konto: FO, betrag: scormZahl(verkaufBetrag_2) }],
+      );
+      scormBlockB.gruppe = "b)";
+      letzteGenerierteScormFaelleVerkauf.push({
+        text: scormText(verkaufFormattedSatz),
+        teile: [scormBlockA, scormSkontoTabelle, scormBlockB],
+      });
+    } else if (mitRuecksendung) {
+      const scormBlockA = scormBuchungBlock(
+        "Buchungssatz",
+        "Bilde den Buchungssatz zum Geschäftsfall.",
+        [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
+        [
+          {
+            konto: verkaufKonto_1,
+            betrag: scormZahl(Zielverkaufspreis),
+          },
+          { konto: UST, betrag: scormZahl(verkaufUSTWert) },
+        ],
+      );
+      scormBlockA.gruppe = "a)";
+      const scormBlockB = scormBuchungBlock(
+        "Buchungssatz",
+        scormText(
+          `${verkaufRuecksendungSatz}aus Geschäftsfall ${i} zurück und erhält dafür eine Gutschrift. Bilde den Buchungssatz.`,
+        ),
+        [
+          {
+            konto: UEFE,
+            betrag: scormZahl(verkaufZielverkaufspreisRuecksendung),
+          },
+          { konto: UST, betrag: scormZahl(verkaufUSTRuecksendung) },
+        ],
+        [
+          {
+            konto: FO,
+            betrag: scormZahl(verkaufBruttoRuecksendungFormatted),
+          },
+        ],
+      );
+      scormBlockB.gruppe = "b)";
+      letzteGenerierteScormFaelleVerkauf.push({
+        text: scormText(verkaufFormattedSatz),
+        teile: [scormBlockA, scormBlockB],
+      });
+    } else {
+      letzteGenerierteScormFaelleVerkauf.push({
+        text: scormText(verkaufFormattedSatz),
+        soll: [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
+        haben: [
+          {
+            konto: verkaufKonto_1,
+            betrag: scormZahl(Zielverkaufspreis),
+          },
+          { konto: UST, betrag: scormZahl(verkaufUSTWert) },
+        ],
+      });
+    }
 
     verkaufSatzOutput += `<li>`;
 
@@ -1857,6 +2181,174 @@ function autoSelectMyCompany() {
     }
   });
 }
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function scormBuchungBlock(titel, text, soll, haben) {
+  return {
+    typ: "buchungssatz",
+    titel: titel,
+    text: text || "",
+    soll: soll,
+    haben: haben,
+  };
+}
+
+function scormVerkaufskalkulationTabelle(d) {
+  const gewinnSatz = scormZahl(d.gewinnSatz);
+  const skontoSatz = scormZahl(d.skontoSatz);
+  const rabattSatz = scormZahl(d.rabattSatz);
+  return {
+    typ: "tabelle",
+    titel: "Verkaufskalkulation",
+    text: "Ergänze die fehlenden Beträge und Prozentsätze.",
+    spalten: ["Betrag", "% (Selbstkosten)", "% (Basis)"],
+    zeilen: [
+      {
+        label: "Selbstkostenpreis",
+        zellen: [
+          {
+            art: "betrag",
+            wert: scormZahl(d.selbstkosten),
+            fest: true,
+          },
+          { art: "prozent", wert: 100, fest: true },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "+ Gewinn",
+        zellen: [
+          {
+            art: "betrag",
+            id: "gewinn",
+            wert: scormZahl(d.gewinnWert),
+          },
+          { art: "prozent", wert: gewinnSatz, fest: true },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "= Barverkaufspreis",
+        zellen: [
+          {
+            art: "betrag",
+            id: "barverkaufspreis",
+            wert: scormZahl(d.barverkaufspreis),
+          },
+          {
+            art: "prozent",
+            id: "barSelbstkostenProzent",
+            wert: 100 + gewinnSatz,
+          },
+          {
+            art: "prozent",
+            id: "barBasisProzent",
+            wert: 100 - skontoSatz,
+          },
+        ],
+      },
+      {
+        label: "+ Kundenskonto",
+        zellen: [
+          {
+            art: "betrag",
+            id: "skonto",
+            wert: scormZahl(d.skontoBetrag),
+          },
+          { art: "leer" },
+          { art: "prozent", wert: skontoSatz, fest: true },
+        ],
+      },
+      {
+        label: "= Zielverkaufspreis",
+        zellen: [
+          {
+            art: "betrag",
+            id: "zielverkaufspreis",
+            wert: scormZahl(d.zielverkaufspreis),
+          },
+          {
+            art: "prozent",
+            id: "zielProzent",
+            wert: 100 - rabattSatz,
+          },
+          { art: "prozent", wert: 100, fest: true },
+        ],
+      },
+      {
+        label: "+ Kundenrabatt",
+        zellen: [
+          {
+            art: "betrag",
+            id: "rabatt",
+            wert: scormZahl(d.rabattWert),
+          },
+          { art: "prozent", wert: rabattSatz, fest: true },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "= Listenverkaufspreis",
+        zellen: [
+          {
+            art: "betrag",
+            id: "listenverkaufspreis",
+            wert: scormZahl(d.listenverkaufspreis),
+          },
+          { art: "prozent", wert: 100, fest: true },
+          { art: "leer" },
+        ],
+      },
+    ],
+    schritte: [
+      {
+        felder: [
+          "gewinn",
+          "barverkaufspreis",
+          "barSelbstkostenProzent",
+          "barBasisProzent",
+        ],
+      },
+      { felder: ["skonto", "zielverkaufspreis", "zielProzent"] },
+      { felder: ["rabatt", "listenverkaufspreis"] },
+    ],
+  };
+}
+
+function exportiereScormVerkauf() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleVerkauf.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Verkauf – Buchungssätze und Kalkulation üben",
+    dateiPraefix: "verkauf",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleVerkauf,
+  });
+}
+window.exportiereScormVerkauf = exportiereScormVerkauf;
 
 // Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeVerkauf = [];

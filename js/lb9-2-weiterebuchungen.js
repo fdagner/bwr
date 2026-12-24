@@ -9,6 +9,7 @@
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
+let letzteGenerierteScormFaelleWeitere = [];
 let verwendeteSchluessel = new Set();
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -810,6 +811,34 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     if (gf) letzteGenerierteGeschaeftsfaelle.push(gf);
   }
   const geschaeftsfaelle = letzteGenerierteGeschaeftsfaelle;
+  letzteGenerierteScormFaelleWeitere = geschaeftsfaelle.map((gf) => {
+    const typ = gf.typDaten;
+    const mitVst = !!(typ.mitVorsteuer && gf.vstBetrag > 0);
+    const soll = [
+      {
+        konto: typ.konto,
+        betrag: scormZahl(
+          mitVst ? gf.nettoFormatted : gf.betragFormatted,
+        ),
+      },
+    ];
+    if (mitVst) {
+      soll.push({
+        konto: typ.vstKonto,
+        betrag: scormZahl(gf.vstFormatted),
+      });
+    }
+    return {
+      text: scormText(gf.text),
+      soll: soll,
+      haben: [
+        {
+          konto: gf.zahlungsart.konto,
+          betrag: scormZahl(gf.betragFormatted),
+        },
+      ],
+    };
+  });
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
@@ -850,6 +879,43 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormWeitereBuchungen() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleWeitere.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Weitere Buchungen – Buchungssätze üben",
+    dateiPraefix: "weitere-buchungen",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleWeitere,
+  });
+}
+window.exportiereScormWeitereBuchungen = exportiereScormWeitereBuchungen;
+
 /**
  * Implements fillCompanyDropdowns.
  *

@@ -41,43 +41,24 @@
 
         <form id="buchung-form" class="karte" autocomplete="off">
           <h2 class="buchung-titel">Buchungssatz</h2>
-          <div class="buchung-grid">
-            <div class="seite">
-              <h3>Soll</h3>
-              <div id="soll-zeilen"></div>
-              <button
-                type="button"
-                class="btn-add-row"
-                data-side="soll"
-              >
-                + Zeile hinzufügen
-              </button>
-            </div>
-            <div class="an">an</div>
-            <div class="seite">
-              <h3>Haben</h3>
-              <div id="haben-zeilen"></div>
-              <button
-                type="button"
-                class="btn-add-row"
-                data-side="haben"
-              >
-                + Zeile hinzufügen
-              </button>
-            </div>
-          </div>
-
-          <div id="feedback" class="feedback" hidden></div>
-          <div id="loesung" class="loesung" hidden></div>
+          <div id="teile-container"></div>
 
           <div class="actions">
+            <button type="button" id="zurueck-btn" class="btn" hidden>
+              ← Zurück
+            </button>
             <button type="submit" id="pruefen-btn" class="btn btn-primary">
               Prüfen
             </button>
             <button type="button" id="weiter-btn" class="btn btn-primary" hidden>
               Weiter
             </button>
+            <button type="button" id="uebersicht-btn" class="btn" hidden>
+              Zur Übersicht
+            </button>
           </div>
+          <div id="feedback" class="feedback" hidden></div>
+          <div id="loesung" class="loesung" hidden></div>
           <p id="versuch-hinweis" class="versuch-hinweis"></p>
         </form>
       </section>
@@ -87,6 +68,15 @@
           <h2>Fertig!</h2>
           <p id="ergebnis-text"></p>
           <div id="ergebnis-liste"></div>
+          <div class="actions">
+            <button
+              type="button"
+              id="durchblaettern-btn"
+              class="btn btn-primary"
+            >
+              Aufgaben durchblättern
+            </button>
+          </div>
           <p class="ergebnis-hinweis">
             Du kannst die Aktivität neu starten, um noch einmal zu üben.
           </p>

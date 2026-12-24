@@ -37,14 +37,111 @@
       });
   }
 
-  function normalisiereFall(fall) {
-    let soll = normalisierePosten(fall && fall.soll);
-    let haben = normalisierePosten(fall && fall.haben);
+  function normalisiereTeil(teil) {
+    if (!teil) return null;
+    if (teil.typ === "tabelle") {
+      let zeilen = Array.isArray(teil.zeilen)
+        ? teil.zeilen.map(function (z, ri) {
+            return {
+              label: String((z && z.label) || ""),
+              trenn: !!(z && z.trenn),
+              zellen: (Array.isArray(z && z.zellen) ? z.zellen : []).map(
+                function (c, ci) {
+                  let art =
+                    c && c.art === "prozent"
+                      ? "prozent"
+                      : c && c.art === "leer"
+                        ? "leer"
+                        : "betrag";
+                  if (!c || art === "leer") return { art: "leer" };
+                  if (c.verweis) {
+                    return { art: art, verweis: String(c.verweis) };
+                  }
+                  let zelle = {
+                    art: art,
+                    wert: round2(Number(c.wert) || 0),
+                    fest: !!c.fest,
+                  };
+                  if (!c.fest) {
+                    zelle.id = String(c.id || `feld_${ri}_${ci}`);
+                  }
+                  return zelle;
+                },
+              ),
+            };
+          })
+        : [];
+      let schritte = Array.isArray(teil.schritte)
+        ? teil.schritte
+            .map(function (s) {
+              return {
+                felder: Array.isArray(s && s.felder)
+                  ? s.felder.map(String)
+                  : [],
+              };
+            })
+            .filter(function (s) {
+              return s.felder.length > 0;
+            })
+        : [];
+      let punkte = Math.max(
+        1,
+        schritte.length || Number(teil.punkte) || 1,
+      );
+      return {
+        typ: "tabelle",
+        titel: String(teil.titel || "Tabelle"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        spalten: Array.isArray(teil.spalten)
+          ? teil.spalten.map(String)
+          : [],
+        zeilen: zeilen,
+        schritte: schritte,
+        punkte: punkte,
+      };
+    }
+    let soll = normalisierePosten(teil.soll);
+    let haben = normalisierePosten(teil.haben);
     return {
-      text: String((fall && fall.text) || ""),
+      typ: "buchungssatz",
+      titel: String(teil.titel || "Buchungssatz"),
+      gruppe: String(teil.gruppe || ""),
+      text: String(teil.text || ""),
       soll: soll,
       haben: haben,
-      maxPunkte: Math.max(1, soll.length + haben.length),
+      punkte: Math.max(
+        1,
+        Number(teil.punkte) || soll.length + haben.length || 1,
+      ),
+    };
+  }
+
+  function normalisiereFall(fall) {
+    let teile;
+    if (fall && Array.isArray(fall.teile) && fall.teile.length) {
+      teile = fall.teile.map(normalisiereTeil).filter(Boolean);
+    } else {
+      let soll = normalisierePosten(fall && fall.soll);
+      let haben = normalisierePosten(fall && fall.haben);
+      teile = [
+        {
+          typ: "buchungssatz",
+          titel: "Buchungssatz",
+          text: "",
+          soll: soll,
+          haben: haben,
+          punkte: Math.max(1, soll.length + haben.length),
+        },
+      ];
+    }
+    let maxPunkte = teile.reduce(function (sum, t) {
+      return sum + (Number(t.punkte) || 0);
+    }, 0);
+    return {
+      text: String((fall && fall.text) || ""),
+      teile: teile,
+      maxPunkte: Math.max(1, maxPunkte),
     };
   }
 

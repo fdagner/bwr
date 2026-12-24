@@ -9,6 +9,7 @@
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
+let letzteGenerierteScormFaelleKapital = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 const ZE = kontoLabel("5710"); // Source-derived values; review when the underlying legal basis changes.
@@ -585,6 +586,45 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     if (gf) letzteGenerierteGeschaeftsfaelle.push(gf);
   }
   const geschaeftsfaelle = letzteGenerierteGeschaeftsfaelle;
+  letzteGenerierteScormFaelleKapital = geschaeftsfaelle.map((gf) => {
+    const typ = gf.typDaten;
+    if (typ.mitUSt) {
+      return {
+        text: scormText(gf.text),
+        soll: [
+          {
+            konto: gf.zahlungsart.konto,
+            betrag: scormZahl(gf.betragFormatted),
+          },
+        ],
+        haben: [
+          {
+            konto: typ.konto,
+            betrag: scormZahl(gf.nettoFormatted),
+          },
+          {
+            konto: typ.ustKonto,
+            betrag: scormZahl(gf.ustFormatted),
+          },
+        ],
+      };
+    }
+    return {
+      text: scormText(gf.text),
+      soll: [
+        {
+          konto: gf.zahlungsart.konto,
+          betrag: scormZahl(gf.betragFormatted),
+        },
+      ],
+      haben: [
+        {
+          konto: typ.konto,
+          betrag: scormZahl(gf.betragFormatted),
+        },
+      ],
+    };
+  });
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
@@ -609,6 +649,42 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function exportiereScormKapitalanlage() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleKapital.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Kapitalanlage – Buchungssätze üben",
+    dateiPraefix: "buchungen-kapitalanlage",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleKapital,
+  });
+}
+window.exportiereScormKapitalanlage = exportiereScormKapitalanlage;
+
 /**
  * Implements fillCompanyDropdowns.
  *

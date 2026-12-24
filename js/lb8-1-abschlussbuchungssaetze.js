@@ -600,6 +600,59 @@ function exportiereMoodle() {
 }
 window.exportiereMoodle = exportiereMoodle;
 
+// ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Exports the currently generated closing booking cases as SCORM package.
+ *
+ * @returns {void}
+ */
+function exportiereScormAbschluss() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGefaehlle || letzteGefaehlle.length === 0) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+
+  const faelle = letzteGefaehlle
+    .filter((g) => !!g.satz)
+    .map((g) => ({
+      text:
+        "Am Bilanzstichtag liegen Salden im Hauptbuch vor. Bilde für das Konto " +
+        g.label +
+        " (" +
+        g.name +
+        ") den Buchungssatz zur Vorabschluss- bzw. Abschlussbuchung bei einem Saldo von " +
+        formatBetrag(g.saldo) +
+        " €.",
+      soll: [{ konto: g.satz.soll, betrag: g.saldo }],
+      haben: [{ konto: g.satz.haben, betrag: g.saldo }],
+    }));
+
+  if (!faelle.length) {
+    zeigeModal("Keine exportierbaren Aufgaben vorhanden.");
+    return;
+  }
+
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Abschlussbuchungssätze – Buchungssätze üben",
+    dateiPraefix: "abschlussbuchungssaetze",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: faelle,
+  });
+}
+window.exportiereScormAbschluss = exportiereScormAbschluss;
+
 /**
  * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
  *

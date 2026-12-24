@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta
+      http-equiv="Cache-Control"
+      content="no-cache, no-store, must-revalidate"
+    />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
@@ -232,6 +238,47 @@
         <!-- ══════════════════════════════════════════════════════════════
          KI-ASSISTENT PROMPT
     ══════════════════════════════════════════════════════════════ -->
+        <!-- Export-Buttons: ByCS / SCORM -->
+        <div class="ki-assistent-box export-aktivitaeten">
+          <div class="ki-assistent-header">
+            <span class="ki-icon">📤</span>
+            <div>
+              <h3>Export für Aktivitäten in ByCS</h3>
+              <p>
+                SCORM-Paket zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup>
+              </p>
+            </div>
+          </div>
+
+          <div class="ki-hinweis">
+            <span class="hinweis-icon">🎯</span>
+            <span>
+              <strong>Interaktiv üben in ByCS</strong> – die zuletzt generierten Geschäftsvorfälle werden als <strong>SCORM-Paket (ZIP)</strong> exportiert (Fremdinstandhaltung, Miete/Pacht und Versicherungsbeiträge, mit und ohne Vorsteuer). Die Schülerinnen und Schüler bilden die Buchungssätze direkt im Paket;
+              Die Punktzahl wird an die Lernplattform übergeben.
+              <br /><br />
+              <strong>Hinweis:</strong> Exportiert wird ausschließlich die zuletzt
+              über „Neue Aufgabe“ generierte Liste der Geschäftsvorfälle in der
+              ursprünglichen Reihenfolge. Manuelle Änderungen oder Umsortierungen im
+              Ausgabebereich werden <strong>nicht</strong> übernommen. Geänderte
+              Einstellungen (Anzahl, Konten, Unternehmen) wirken erst nach
+              erneutem Klick auf „Neue Aufgabe“.
+            </span>
+          </div>
+
+          <div class="ki-actions">
+            <button
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereScormWeitereBuchungen","args":[]}]'
+              title="SCORM-Paket (ZIP) für ByCS exportieren"
+              aria-label="SCORM-Paket (ZIP) für ByCS exportieren"
+            >
+              SCORM-Paket (ZIP)
+            </button>
+          </div>
+        </div>
+
+
         <div class="ki-assistent-box">
           <div class="ki-assistent-header">
             <span class="ki-icon">🤖</span>
@@ -312,7 +359,8 @@
       </div>
     </main>
 
-    <script src="js/lb9-2-weiterebuchungen.js"></script>
+    <script src="js/scorm-export.js?v=9"></script>
+    <script src="js/lb9-2-weiterebuchungen.js?v=2"></script>
     <script src="js/moodle-export.js"></script>
     <script src="js/moodle-export-weiterebuchungen.js"></script>
     <div w3-include-html="footer.html"></div>

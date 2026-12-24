@@ -9,6 +9,7 @@
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
+let letzteGenerierteScormFaelleKredit = [];
 
 // Source-derived values; review when the underlying legal basis changes.
 const KBKV = kontoLabel("4200"); // Kurzfristige Bankverbindlichkeiten
@@ -937,6 +938,9 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     if (gf) letzteGenerierteGeschaeftsfaelle.push(gf);
   }
   const geschaeftsfaelle = letzteGenerierteGeschaeftsfaelle;
+  letzteGenerierteScormFaelleKredit = geschaeftsfaelle.map((gf) =>
+    scormBaueFallKredit(gf),
+  );
 
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
@@ -962,6 +966,155 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
+function scormZahl(wert) {
+  return Number(parseNumericValue(wert)) || 0;
+}
+
+function scormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+function scormBaueFallKredit(gf) {
+  const typ = gf.typDaten;
+
+  if (typ.mitDisagio) {
+    const disagioSatz = Number(gf.disagioSatz) || 0;
+    const disagioTabelle = {
+      typ: "tabelle",
+      titel: "Nebenrechnung Disagio",
+      gruppe: "a)",
+      text: "Berechne Disagio und Auszahlungsbetrag.",
+      spalten: ["Betrag", "%"],
+      zeilen: [
+        {
+          label: "Kreditsumme",
+          zellen: [
+            {
+              art: "betrag",
+              wert: scormZahl(gf.kreditsummeFormatted),
+              fest: true,
+            },
+            { art: "prozent", wert: 100, fest: true },
+          ],
+        },
+        {
+          label: "- Disagio",
+          zellen: [
+            {
+              art: "betrag",
+              id: "disagio",
+              wert: scormZahl(gf.disagioFormatted),
+            },
+            { art: "prozent", wert: disagioSatz, fest: true },
+          ],
+        },
+        {
+          label: "= Auszahlung",
+          zellen: [
+            {
+              art: "betrag",
+              id: "auszahlung",
+              wert: scormZahl(gf.auszahlungFormatted),
+            },
+            {
+              art: "prozent",
+              wert: 100 - disagioSatz,
+              fest: true,
+            },
+          ],
+        },
+      ],
+      schritte: [{ felder: ["disagio", "auszahlung"] }],
+    };
+    const buchungBlock = {
+      typ: "buchungssatz",
+      titel: "Buchungssatz",
+      gruppe: "b)",
+      text: "",
+      soll: [
+        {
+          konto: BK,
+          betrag: scormZahl(gf.auszahlungFormatted),
+        },
+        {
+          konto: ZAW,
+          betrag: scormZahl(gf.disagioFormatted),
+        },
+      ],
+      haben: [
+        {
+          konto: typ.habenKonto,
+          betrag: scormZahl(gf.kreditsummeFormatted),
+        },
+      ],
+    };
+    return {
+      text: scormText(gf.text),
+      teile: [disagioTabelle, buchungBlock],
+    };
+  }
+
+  if (gf.zusammengesetzt && Array.isArray(gf.bestandteile)) {
+    return {
+      text: scormText(gf.text),
+      soll: gf.bestandteile.map((teil) => ({
+        konto: teil.konto,
+        betrag: scormZahl(teil.formatted),
+      })),
+      haben: [
+        {
+          konto: typ.habenKonto,
+          betrag: scormZahl(gf.gesamtFormatted),
+        },
+      ],
+    };
+  }
+
+  return {
+    text: scormText(gf.text),
+    soll: [
+      {
+        konto: typ.sollKonto,
+        betrag: scormZahl(gf.betragFormatted),
+      },
+    ],
+    haben: [
+      {
+        konto: typ.habenKonto,
+        betrag: scormZahl(gf.betragFormatted),
+      },
+    ],
+  };
+}
+
+function exportiereScormKreditbereich() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGenerierteScormFaelleKredit.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Kreditbereich – Buchungssätze üben",
+    dateiPraefix: "buchungen-kreditbereich",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: letzteGenerierteScormFaelleKredit,
+  });
+}
+window.exportiereScormKreditbereich = exportiereScormKreditbereich;
+
 /**
  * Implements fillCompanyDropdowns.
  *

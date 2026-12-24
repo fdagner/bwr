@@ -1,7 +1,8 @@
 :root {
-  --gruen: #2c5f2d;
-  --gruen-hell: #eaf3ea;
-  --blau: #1e4877;
+  --akzent: #6bb6e3;
+  --akzent-dunkel: #2f6f96;
+  --akzent-hell: #eef8fe;
+  --akzent-rand: #c3dff1;
   --rot: #b3261e;
   --rot-hell: #fdecea;
   --gelb: #8a6d00;
@@ -15,7 +16,7 @@
 body {
   margin: 0;
   padding: 16px;
-  background: #f4f6f4;
+  background: #ffffff;
   color: #222;
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.45;
@@ -38,7 +39,7 @@ body {
 .topbar-text h1 {
   margin: 0 0 2px;
   font-size: 1.35rem;
-  color: var(--gruen);
+  color: var(--akzent-dunkel);
 }
 
 .topbar-text p {
@@ -76,7 +77,7 @@ html:-webkit-full-screen #app {
 
 .bar {
   height: 8px;
-  background: #d9e2d9;
+  background: #e4f1fa;
   border-radius: 999px;
   overflow: hidden;
   margin-top: 4px;
@@ -85,23 +86,23 @@ html:-webkit-full-screen #app {
 #fortschritt-bar {
   height: 100%;
   width: 0;
-  background: var(--gruen);
+  background: var(--akzent);
   transition: width 0.2s ease;
 }
 
 .karte {
   background: #fff;
-  border: 1px solid #d8ded8;
+  border: 1px solid var(--akzent-rand);
   border-radius: 10px;
   padding: 18px;
   margin-bottom: 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 4px rgba(47, 111, 150, 0.08);
 }
 
 .fall-nr {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--gruen);
+  color: var(--akzent-dunkel);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   margin-bottom: 6px;
@@ -110,11 +111,132 @@ html:-webkit-full-screen #app {
 #fall-text {
   margin: 0;
   font-size: 1.02rem;
+  white-space: pre-line;
 }
 
 .buchung-titel {
   margin: 0 0 10px;
   font-size: 1.05rem;
+}
+
+.teil-block + .teil-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e6f0f7;
+}
+
+.teil-titel {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--akzent-dunkel);
+}
+
+.teil-text {
+  margin: 0 0 8px;
+  font-size: 0.93rem;
+  color: #444;
+  white-space: pre-line;
+}
+
+.tabelle-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.aufgabe-tabelle {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.92rem;
+}
+
+.aufgabe-tabelle th,
+.aufgabe-tabelle td {
+  padding: 6px 8px;
+  border: 1px solid #d6e7f3;
+  vertical-align: middle;
+}
+
+.aufgabe-tabelle .tab-label {
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  background: #f7fbff;
+  white-space: nowrap;
+}
+
+.aufgabe-tabelle .tab-kopf {
+  text-align: right;
+  font-weight: 600;
+  color: var(--akzent-dunkel);
+  background: var(--akzent-hell);
+  font-size: 0.85rem;
+}
+
+.aufgabe-tabelle .tab-zelle {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.aufgabe-tabelle .tab-zelle input.wert-input {
+  width: 120px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #c4d9e8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.aufgabe-tabelle .tab-zelle input.wert-input:focus {
+  outline: 2px solid rgba(107, 182, 227, 0.4);
+  outline-offset: 1px;
+}
+
+input.wert-input.ok {
+  border-color: var(--akzent) !important;
+  background: var(--akzent-hell) !important;
+}
+
+input.wert-input.bad {
+  border-color: var(--rot) !important;
+  background: var(--rot-hell) !important;
+}
+
+.tab-wert {
+  display: inline-block;
+  min-width: 80px;
+  text-align: right;
+}
+
+.tab-mirror {
+  min-width: 80px;
+  color: #333;
+}
+
+.tab-trenn th,
+.tab-trenn td {
+  border-top: 2px solid #9fcee8;
+}
+
+.tab-leer {
+  background: #fff;
+}
+
+.tab-loesung {
+  font-weight: 600;
+  color: var(--akzent-dunkel);
+}
+
+.loesung-teil-titel {
+  margin: 10px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #555;
 }
 
 .buchung-grid {
@@ -150,7 +272,7 @@ html:-webkit-full-screen #app {
   width: 100%;
   padding: 8px 9px;
   font-size: 0.95rem;
-  border: 1px solid #b9c3b9;
+  border: 1px solid #c4d9e8;
   border-radius: 5px;
   background: #fff;
 }
@@ -160,7 +282,7 @@ html:-webkit-full-screen #app {
 .btn:focus,
 .btn-add-row:focus,
 .remove-row-btn:focus {
-  outline: 2px solid rgba(44, 95, 45, 0.35);
+  outline: 2px solid rgba(107, 182, 227, 0.4);
   outline-offset: 1px;
 }
 
@@ -189,15 +311,15 @@ html:-webkit-full-screen #app {
   margin-top: 2px;
   padding: 5px 10px;
   font-size: 0.8rem;
-  border: 1px dashed #9fb49f;
+  border: 1px dashed #9cc9e5;
   border-radius: 5px;
-  background: var(--gruen-hell);
-  color: var(--gruen);
+  background: var(--akzent-hell);
+  color: var(--akzent-dunkel);
   cursor: pointer;
 }
 
 .btn-add-row:hover {
-  background: #dfeedf;
+  background: #dcf0fb;
 }
 
 .btn-add-row:disabled,
@@ -208,13 +330,13 @@ html:-webkit-full-screen #app {
 
 .buchung-row.ok select,
 .buchung-row.ok input {
-  border-color: #2e7d32;
-  background: #eef8ee;
+  border-color: var(--akzent);
+  background: var(--akzent-hell);
 }
 
 .buchung-row.konto-ok select {
-  border-color: #2e7d32;
-  background: #eef8ee;
+  border-color: var(--akzent);
+  background: var(--akzent-hell);
 }
 
 .buchung-row.konto-ok input,
@@ -238,9 +360,9 @@ html:-webkit-full-screen #app {
 }
 
 .feedback.ok {
-  background: #e7f4e7;
-  border-color: #9ccc9c;
-  color: #1d5c21;
+  background: var(--akzent-hell);
+  border-color: var(--akzent-rand);
+  color: #235d80;
 }
 
 .feedback.warn {
@@ -258,8 +380,8 @@ html:-webkit-full-screen #app {
 .loesung {
   margin-top: 10px;
   padding: 10px 12px;
-  background: #f4f7fb;
-  border: 1px solid #cbd7e6;
+  background: #f5fbff;
+  border: 1px solid var(--akzent-rand);
   border-radius: 6px;
   font-size: 0.93rem;
 }
@@ -296,30 +418,31 @@ html:-webkit-full-screen #app {
   padding: 9px 16px;
   font-size: 0.95rem;
   border-radius: 6px;
-  border: 1px solid #b9c3b9;
+  border: 1px solid #c4d9e8;
   background: #fff;
   color: #222;
   cursor: pointer;
 }
 
 .btn:hover {
-  background: #f0f4f0;
+  background: #f3faff;
 }
 
 .btn-primary {
-  background: var(--gruen);
-  border-color: var(--gruen);
-  color: #fff;
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: #0d3b57;
+  font-weight: 600;
 }
 
 .btn-primary:hover {
-  background: #234b24;
+  background: #4ea5d5;
 }
 
 .btn-leicht {
-  background: var(--gruen-hell);
-  border-color: #b8d4b8;
-  color: var(--gruen);
+  background: var(--akzent-hell);
+  border-color: var(--akzent-rand);
+  color: var(--akzent-dunkel);
 }
 
 .btn:disabled {
@@ -335,7 +458,7 @@ html:-webkit-full-screen #app {
 
 .ergebnis h2 {
   margin: 0 0 8px;
-  color: var(--gruen);
+  color: var(--akzent-dunkel);
 }
 
 .ergebnis-liste {
@@ -344,11 +467,29 @@ html:-webkit-full-screen #app {
 
 .ergebnis-zeile {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #e6f0f7;
   font-size: 0.9rem;
+}
+
+.ergebnis-link {
+  color: var(--akzent-dunkel);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ergebnis-link:hover {
+  color: var(--akzent);
+}
+
+.ergebnis-link:focus-visible {
+  outline: 2px solid rgba(107, 182, 227, 0.4);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .ergebnis-hinweis {
@@ -396,6 +537,28 @@ html:-webkit-full-screen #app {
   .an {
     padding-top: 0;
     text-align: center;
+  }
+
+  .aufgabe-tabelle {
+    font-size: 0.82rem;
+  }
+
+  .aufgabe-tabelle th,
+  .aufgabe-tabelle td {
+    padding: 5px 5px;
+  }
+
+  .aufgabe-tabelle .tab-label {
+    white-space: normal;
+  }
+
+  .aufgabe-tabelle .tab-zelle input.wert-input {
+    width: 92px;
+    font-size: 0.82rem;
+  }
+
+  .tab-wert {
+    min-width: 64px;
   }
 }
 
