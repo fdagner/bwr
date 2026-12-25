@@ -1145,7 +1145,7 @@ const KONTENPLAN = [
   { nr: "3001", abk: "P", name: "Privatkonto" },
   { nr: "3670", abk: "EWB", name: "Einzelwertberichtigung" },
   { nr: "3680", abk: "PWB", name: "Pauschalwertberichtigung" },
-  { nr: "3900", abk: "RST", name: "Rückstellungen" },
+  { nr: "3900", abk: "SORST", name: "Sonstige Rückstellungen" },
   // Account class 4 (liabilities)
   { nr: "4200", abk: "KBKV", name: "Kurzfristige Bankverbindlichkeiten" },
   { nr: "4250", abk: "LBKV", name: "Langfristige Bankverbindlichkeiten" },
@@ -1197,6 +1197,7 @@ const KONTENPLAN = [
   { nr: "6520", abk: "ABSA", name: "Abschr. auf Sachanlagen" },
   { nr: "6540", abk: "ABGWG", name: "Abschreibungen auf GWG" },
   { nr: "6700", abk: "AWMP", name: "Mieten, Pachten" },
+  { nr: "6710", abk: "LS", name: "Leasingraten" },
   { nr: "6730", abk: "GEB", name: "Gebühren" },
   { nr: "6750", abk: "KGV", name: "Kosten des Geldverkehrs" },
   { nr: "6760", abk: "PROV", name: "Provisionen" },
