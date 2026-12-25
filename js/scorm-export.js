@@ -88,7 +88,7 @@
         1,
         schritte.length || Number(teil.punkte) || 1,
       );
-      return {
+      let ergebnis = {
         typ: "tabelle",
         titel: String(teil.titel || "Tabelle"),
         gruppe: String(teil.gruppe || ""),
@@ -100,10 +100,13 @@
         schritte: schritte,
         punkte: punkte,
       };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
     }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
-    return {
+    let ergebnis = {
       typ: "buchungssatz",
       titel: String(teil.titel || "Buchungssatz"),
       gruppe: String(teil.gruppe || ""),
@@ -115,6 +118,9 @@
         Number(teil.punkte) || soll.length + haben.length || 1,
       ),
     };
+    let beleg = normalisiereBeleg(teil.beleg);
+    if (beleg) ergebnis.beleg = beleg;
+    return ergebnis;
   }
 
   function bereinigeBelegMarkup(markup) {
@@ -208,6 +214,7 @@
   // -------------------------------------------------------------------------
   let scormBelegState = {
     faelle: [],
+    ziele: [],
     zuordnungen: {},
     sammlung: { collections: [], items: [] },
     geladen: false,
@@ -216,6 +223,57 @@
     picker: null,
     hinweis: "",
   };
+
+  function ermittleBelegZiele(faelle) {
+    let ziele = [];
+    (Array.isArray(faelle) ? faelle : []).forEach(function (fall, index) {
+      let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
+      let gruppen = [];
+      teile.forEach(function (teil) {
+        let gruppe = String((teil && teil.gruppe) || "").trim();
+        if (gruppe && gruppen.indexOf(gruppe) === -1) gruppen.push(gruppe);
+      });
+      if (gruppen.length < 2) {
+        let text = String((fall && fall.text) || "");
+        ziele.push({
+          key: String(index),
+          label: String(index + 1),
+          gruppe: "",
+          text: text,
+        });
+        return;
+      }
+      gruppen.forEach(function (gruppe, gruppenIndex) {
+        let texte = [];
+        let titel = [];
+        teile.forEach(function (teil) {
+          if (
+            !teil ||
+            String(teil.gruppe || "").trim() !== gruppe
+          ) {
+            return;
+          }
+          let t = String(teil.text || "").trim();
+          if (t) texte.push(t);
+          let tit = String(teil.titel || "").trim();
+          if (tit && titel.indexOf(tit) === -1) titel.push(tit);
+        });
+        if (gruppenIndex === 0) {
+          let fallText = String((fall && fall.text) || "").trim();
+          if (fallText) texte.unshift(fallText);
+        }
+        let text = texte.join(" ");
+        if (!text) text = titel.join(" · ");
+        ziele.push({
+          key: index + ":" + gruppe,
+          label: String(index + 1) + gruppe.replace(/\)\s*$/, ""),
+          gruppe: gruppe,
+          text: text,
+        });
+      });
+    });
+    return ziele;
+  }
 
   function scormBelegStyle() {
     if (document.getElementById("scorm-beleg-style")) return;
@@ -319,7 +377,7 @@
     }
     if (!inhalt) return null;
     return normalisiereBeleg({
-      titel: item.title || "Beleg",
+      titel: "Es liegt folgender Beleg vor.",
       art: art,
       inhalt: inhalt,
     });
@@ -354,7 +412,7 @@
       liste.appendChild(p);
       return;
     }
-    let aktuellId = scormBelegState.zuordnungen[picker.dataset.fallIndex];
+    let aktuellId = scormBelegState.zuordnungen[picker.dataset.targetKey];
     let proSammlung = {};
     items.forEach(function (item) {
       let cid = item.collectionId || "__ohne";
@@ -397,9 +455,9 @@
         textWrap.appendChild(meta);
         btn.appendChild(textWrap);
         btn.addEventListener("click", function () {
-          let idx = parseInt(picker.dataset.fallIndex, 10);
-          if (Number.isFinite(idx)) {
-            scormBelegState.zuordnungen[idx] = item.id;
+          let targetKey = picker.dataset.targetKey;
+          if (targetKey) {
+            scormBelegState.zuordnungen[targetKey] = item.id;
             scormBelegState.hinweis = "";
           }
           scormBelegTabelleRendern();
@@ -410,13 +468,15 @@
     });
   }
 
-  function scormBelegPickerOeffnen(index) {
-    let fall = scormBelegState.faelle[index];
-    if (!fall) return;
+  function scormBelegPickerOeffnen(targetKey) {
+    let ziel = (scormBelegState.ziele || []).find(function (z) {
+      return z.key === targetKey;
+    });
+    if (!ziel) return;
     scormBelegPickerSchliessen();
     let overlay = document.createElement("div");
     overlay.className = "scorm-beleg-modal";
-    overlay.dataset.fallIndex = String(index);
+    overlay.dataset.targetKey = targetKey;
     overlay.innerHTML =
       '<div class="scorm-beleg-dialog" role="dialog" aria-modal="true" aria-labelledby="scorm-beleg-dialog-titel">' +
       '<div class="scorm-beleg-dialog-kopf"><div><strong id="scorm-beleg-dialog-titel"></strong><p data-scorm-beleg-dialog-text></p></div><button type="button" class="scorm-beleg-schliessen" data-scorm-beleg-schliessen aria-label="Schließen">×</button></div>' +
@@ -424,9 +484,13 @@
       '<div class="scorm-beleg-dialog-fuss"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-text>Text verwenden</button><div class="scorm-beleg-dialog-fuss-rechts"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-aktualisieren>Sammlung aktualisieren</button><button type="button" class="scorm-beleg-btn" data-scorm-beleg-schliessen>Schließen</button></div></div>' +
       "</div>";
     overlay.querySelector("#scorm-beleg-dialog-titel").textContent =
-      "Beleg für Geschäftsvorfall " + (index + 1) + " wählen";
+      (ziel.gruppe
+        ? "Beleg für Teilaufgabe "
+        : "Beleg für Geschäftsvorfall ") +
+      ziel.label +
+      " wählen";
     overlay.querySelector("[data-scorm-beleg-dialog-text]").textContent =
-      scormFallTextKurz(fall.text) || "";
+      scormFallTextKurz(ziel.text) || "";
     overlay.addEventListener("click", function (e) {
       if (e.target === overlay) scormBelegPickerSchliessen();
     });
@@ -439,7 +503,7 @@
     overlay
       .querySelector("[data-scorm-beleg-text]")
       .addEventListener("click", function () {
-        delete scormBelegState.zuordnungen[index];
+        delete scormBelegState.zuordnungen[targetKey];
         scormBelegState.hinweis = "";
         scormBelegTabelleRendern();
         scormBelegPickerSchliessen();
@@ -469,7 +533,7 @@
     let empty = document.querySelector("[data-scorm-beleg-empty]");
     let status = document.querySelector("[data-scorm-beleg-status]");
     let summaryInfo = document.querySelector("[data-scorm-beleg-summary-info]");
-    let faelle = scormBelegState.faelle || [];
+    let ziele = scormBelegState.ziele || [];
     if (summaryInfo) {
       let zugeordnet = Object.keys(scormBelegState.zuordnungen).length;
       summaryInfo.textContent = zugeordnet
@@ -477,7 +541,7 @@
           (zugeordnet === 1 ? " Beleg zugeordnet" : " Belege zugeordnet")
         : "";
     }
-    if (!faelle.length) {
+    if (!ziele.length) {
       if (empty) {
         empty.hidden = false;
         empty.textContent = "Bitte zuerst neue Aufgaben generieren.";
@@ -488,18 +552,18 @@
     }
     if (empty) empty.hidden = true;
     if (wrap) wrap.hidden = false;
-    faelle.forEach(function (fall, index) {
+    ziele.forEach(function (ziel) {
       let tr = document.createElement("tr");
       let tdNr = document.createElement("td");
-      tdNr.textContent = String(index + 1);
+      tdNr.textContent = ziel.label;
       let tdText = document.createElement("td");
       let spanText = document.createElement("div");
       spanText.className = "scorm-beleg-text";
-      spanText.textContent = scormFallTextKurz(fall.text) || "—";
-      spanText.title = fall.text || "";
+      spanText.textContent = scormFallTextKurz(ziel.text) || "—";
+      spanText.title = ziel.text || "";
       tdText.appendChild(spanText);
       let tdAnzeige = document.createElement("td");
-      let item = scormBelegItemFuerId(scormBelegState.zuordnungen[index]);
+      let item = scormBelegItemFuerId(scormBelegState.zuordnungen[ziel.key]);
       let spanAnzeige = document.createElement("span");
       spanAnzeige.className = item ? "scorm-beleg-anzeige" : "";
       spanAnzeige.textContent = item ? "Beleg: " + (item.title || "Beleg") : "Text";
@@ -509,7 +573,10 @@
       select.className = "scorm-beleg-select";
       select.setAttribute(
         "aria-label",
-        "Beleg aus Sammlung für Geschäftsvorfall " + (index + 1) + " wählen",
+        "Beleg aus Sammlung für " +
+          (ziel.gruppe ? "Teilaufgabe " : "Geschäftsvorfall ") +
+          ziel.label +
+          " wählen",
       );
       let optText = document.createElement("option");
       optText.value = "";
@@ -541,12 +608,12 @@
         });
         select.appendChild(group);
       });
-      select.value = scormBelegState.zuordnungen[index] || "";
+      select.value = scormBelegState.zuordnungen[ziel.key] || "";
       select.addEventListener("change", function () {
         if (select.value) {
-          scormBelegState.zuordnungen[index] = select.value;
+          scormBelegState.zuordnungen[ziel.key] = select.value;
         } else {
-          delete scormBelegState.zuordnungen[index];
+          delete scormBelegState.zuordnungen[ziel.key];
         }
         scormBelegState.hinweis = "";
         scormBelegTabelleRendern();
@@ -656,10 +723,10 @@
     wrap.innerHTML =
       '<summary class="scorm-beleg-summary"><span>Belege aus der Sammlung statt Text</span><span class="scorm-beleg-summary-info" data-scorm-beleg-summary-info></span></summary>' +
       '<div class="scorm-beleg-inhalt">' +
-      '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
+      '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall bzw. eine Teilaufgabe (z.&nbsp;B. 1a oder 1b) im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. Bei mehreren Teilaufgaben legen Sie den Beleg für jede Teilaufgabe passend fest. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
       '<div class="scorm-beleg-status" data-scorm-beleg-status></div>' +
       '<div class="scorm-beleg-empty" data-scorm-beleg-empty>Bitte zuerst neue Aufgaben generieren.</div>' +
-      '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
+      '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall / Teilaufgabe</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
       "</div>";
     let anker = box.querySelector(".ki-hinweis");
     if (anker && anker.parentNode === box) {
@@ -701,9 +768,21 @@
     scormBelegPickerSchliessen();
     scormBelegState.faelle = (Array.isArray(faelle) ? faelle : []).map(
       function (fall) {
-        return { text: String((fall && fall.text) || "") };
+        return {
+          text: String((fall && fall.text) || ""),
+          teile: Array.isArray(fall && fall.teile)
+            ? fall.teile.map(function (teil) {
+                return {
+                  titel: String((teil && teil.titel) || ""),
+                  gruppe: String((teil && teil.gruppe) || ""),
+                  text: String((teil && teil.text) || ""),
+                };
+              })
+            : [],
+        };
       },
     );
+    scormBelegState.ziele = ermittleBelegZiele(scormBelegState.faelle);
     scormBelegState.zuordnungen = {};
     scormBelegState.hinweis = "";
     scormBelegTabelleRendern();
@@ -712,20 +791,22 @@
 
   function wendeBelegZuordnungenAn(faelle) {
     let liste = Array.isArray(faelle) ? faelle : [];
-    let indizes = Object.keys(scormBelegState.zuordnungen);
+    let keys = Object.keys(scormBelegState.zuordnungen);
     if (
-      !indizes.length ||
+      !keys.length ||
       !window.Collection ||
       typeof window.Collection.getItem !== "function"
     ) {
       return Promise.resolve(liste);
     }
-    let jobs = indizes.map(function (key) {
-      let idx = parseInt(key, 10);
+    let jobs = keys.map(function (key) {
+      let teile = key.split(":");
+      let idx = parseInt(teile[0], 10);
+      let gruppe = teile.slice(1).join(":");
       if (!(idx >= 0 && idx < liste.length)) return Promise.resolve(null);
       return window.Collection.getItem(scormBelegState.zuordnungen[key])
         .then(function (item) {
-          return { idx: idx, item: item };
+          return { idx: idx, gruppe: gruppe, item: item };
         })
         .catch(function () {
           return null;
@@ -733,16 +814,48 @@
     });
     return Promise.all(jobs).then(function (ergebnisse) {
       let kopie = liste.map(function (fall) {
-        return fall && typeof fall === "object" ? Object.assign({}, fall) : fall;
+        if (!fall || typeof fall !== "object") return fall;
+        let f = Object.assign({}, fall);
+        if (Array.isArray(fall.teile)) {
+          f.teile = fall.teile.map(function (teil) {
+            return teil && typeof teil === "object"
+              ? Object.assign({}, teil)
+              : teil;
+          });
+        }
+        return f;
       });
       ergebnisse.forEach(function (res) {
         if (!res || !res.item) return;
         let beleg = scormBelegAusSammlungItem(res.item);
         if (!beleg) return;
-        kopie[res.idx] = Object.assign({}, kopie[res.idx], {
-          text: "",
-          beleg: beleg,
+        let fall = kopie[res.idx];
+        if (!fall || typeof fall !== "object") return;
+        if (!res.gruppe) {
+          fall.text = "";
+          fall.beleg = beleg;
+          return;
+        }
+        let teile = Array.isArray(fall.teile) ? fall.teile : [];
+        let ersteGruppe = "";
+        teile.forEach(function (teil) {
+          let g = String((teil && teil.gruppe) || "").trim();
+          if (g && !ersteGruppe) ersteGruppe = g;
         });
+        if (ersteGruppe === res.gruppe) fall.text = "";
+        let erstesTeil = null;
+        teile.forEach(function (teil) {
+          if (!teil || typeof teil !== "object") return;
+          if (String(teil.gruppe || "").trim() !== res.gruppe) return;
+          teil.text = "";
+          if (!erstesTeil) erstesTeil = teil;
+        });
+        if (erstesTeil) {
+          erstesTeil.beleg = beleg;
+        } else {
+          fall.text = "";
+          fall.beleg = beleg;
+        }
       });
       return kopie;
     });

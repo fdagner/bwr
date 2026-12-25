@@ -45,8 +45,9 @@
 
   function normalisiereTeil(teil) {
     if (!teil) return null;
+    let beleg = normalisiereBeleg(teil.beleg);
     if (teil.typ === "tabelle") {
-      return {
+      let ergebnis = {
         typ: "tabelle",
         titel: String(teil.titel || "Tabelle"),
         gruppe: String(teil.gruppe || ""),
@@ -96,10 +97,12 @@
           : [],
         punkte: Number(teil.punkte) || 1,
       };
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
     }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
-    return {
+    let ergebnis = {
       typ: "buchungssatz",
       titel: String(teil.titel || "Buchungssatz"),
       gruppe: String(teil.gruppe || ""),
@@ -108,6 +111,8 @@
       haben: haben,
       punkte: Math.max(1, soll.length + haben.length),
     };
+    if (beleg) ergebnis.beleg = beleg;
+    return ergebnis;
   }
 
   function normalisiereBeleg(beleg) {
@@ -440,6 +445,13 @@
       extra: extra,
       kontenTreffer: kontenTreffer,
       kontoAnzahl: expected.length,
+      fehlend: expected
+        .filter(function (_, j) {
+          return !used[j];
+        })
+        .map(function (p) {
+          return normalisiereKonto(p.konto);
+        }),
     };
   }
 
@@ -467,6 +479,23 @@
     });
   }
 
+  function zaehleFalscheSeite(rows, seiteRes, gegenRes) {
+    let fehlend = Array.isArray(gegenRes.fehlend)
+      ? gegenRes.fehlend.slice()
+      : [];
+    let anzahl = 0;
+    rows.forEach(function (row, i) {
+      let st = seiteRes.status[i];
+      if (!st || st.cls !== "konto-bad") return;
+      let idx = fehlend.indexOf(row.konto);
+      if (idx !== -1) {
+        fehlend.splice(idx, 1);
+        anzahl++;
+      }
+    });
+    return anzahl;
+  }
+
   function bewerteBuchungTeil(teil, eingabe) {
     let sollExp = Array.isArray(teil.soll) ? teil.soll : [];
     let habenExp = Array.isArray(teil.haben) ? teil.haben : [];
@@ -482,7 +511,16 @@
         return !r.betragRoh;
       });
 
-    let extraKonten = sollRes.extra + habenRes.extra;
+    // Ein Konto, das auf der anderen Seite fehlt und stattdessen auf dieser
+    // Seite gebucht wurde, ist kein zusätzliches Konto: Der fehlende Eintrag
+    // auf der richtigen Seite kostet bereits den Punkt.
+    let falscheSeite =
+      zaehleFalscheSeite(sollRows, sollRes, habenRes) +
+      zaehleFalscheSeite(habenRows, habenRes, sollRes);
+    let extraKonten = Math.max(
+      0,
+      sollRes.extra + habenRes.extra - falscheSeite
+    );
     let kontenRichtig =
       alleBetraegeLeer &&
       kontenStimmen(sollRes) &&
@@ -596,8 +634,8 @@
       (anzahl === 1 ? " Punkt" : " Punkte") +
       " Abzug für " +
       (anzahl === 1
-        ? "ein zu viel oder nicht notwendiges Konto"
-        : "zu viele oder nicht notwendige Konten") +
+        ? "ein zu viel oder nicht notwendiges Konto – es könnte auch auf der falschen Seite gebucht sein"
+        : "zu viele oder nicht notwendige Konten – sie könnten auch auf der falschen Seite gebucht sein") +
       ")"
     );
   }
@@ -793,6 +831,10 @@
       titel.textContent = kopfText.trim();
       block.appendChild(titel);
     }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
     if (teil.text) {
       let text = document.createElement("p");
       text.className = "teil-text";
@@ -874,6 +916,10 @@
       titel.className = "teil-titel";
       titel.textContent = kopfText.trim();
       block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
     }
     if (teil.text) {
       let text = document.createElement("p");
@@ -1384,16 +1430,10 @@
   // -------------------------------------------------------------------------
   // Ablauf
   // -------------------------------------------------------------------------
-  function renderBeleg(beleg) {
-    let host = document.getElementById("fall-beleg");
-    if (!host) return;
-    host.innerHTML = "";
-    host.hidden = true;
-    if (!beleg || !beleg.inhalt) return;
-    host.hidden = false;
+  function fuelltBeleg(host, beleg) {
     let titel = document.createElement("div");
     titel.className = "fall-beleg-titel";
-    titel.textContent = beleg.titel || "Beleg";
+    titel.textContent = "Es liegt folgender Beleg vor.";
     host.appendChild(titel);
     let rahmen = document.createElement("div");
     rahmen.className = "fall-beleg-rahmen";
@@ -1401,7 +1441,7 @@
     if (beleg.art === "png") {
       let img = document.createElement("img");
       img.src = beleg.inhalt;
-      img.alt = beleg.titel || "Beleg";
+      img.alt = "Beleg";
       rahmen.appendChild(img);
       return;
     }
@@ -1429,6 +1469,24 @@
     inhalt.className = "fall-beleg-inhalt";
     inhalt.innerHTML = beleg.inhalt;
     ziel.appendChild(inhalt);
+  }
+
+  function erstelleBelegBlock(beleg, zusatzKlasse) {
+    if (!beleg || !beleg.inhalt) return null;
+    let host = document.createElement("div");
+    host.className = "fall-beleg" + (zusatzKlasse ? " " + zusatzKlasse : "");
+    fuelltBeleg(host, beleg);
+    return host;
+  }
+
+  function renderBeleg(beleg) {
+    let host = document.getElementById("fall-beleg");
+    if (!host) return;
+    host.innerHTML = "";
+    host.hidden = true;
+    if (!beleg || !beleg.inhalt) return;
+    host.hidden = false;
+    fuelltBeleg(host, beleg);
   }
 
   function renderFall() {

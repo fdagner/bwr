@@ -116,6 +116,11 @@ html:-webkit-full-screen #app {
 
 .fall-beleg {
   margin-top: 4px;
+  max-width: 400px;
+}
+
+.fall-beleg.teil-beleg {
+  margin: 0 0 10px;
 }
 
 .fall-beleg-titel {

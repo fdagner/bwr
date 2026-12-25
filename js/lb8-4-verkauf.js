@@ -1311,42 +1311,46 @@ function verkaufZeigeZufaelligenSatz() {
         teile: [scormBlockA, scormSkontoTabelle, scormBlockB],
       });
     } else if (mitRuecksendung) {
-      const scormBlockA = scormBuchungBlock(
-        "Buchungssatz",
-        "Bilde den Buchungssatz zum Geschäftsfall.",
-        [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
-        [
-          {
-            konto: verkaufKonto_1,
-            betrag: scormZahl(Zielverkaufspreis),
-          },
-          { konto: UST, betrag: scormZahl(verkaufUSTWert) },
-        ],
-      );
-      scormBlockA.gruppe = "a)";
-      const scormBlockB = scormBuchungBlock(
-        "Buchungssatz",
-        scormText(
-          `${verkaufRuecksendungSatz}aus Geschäftsfall ${i} zurück und erhält dafür eine Gutschrift. Bilde den Buchungssatz.`,
-        ),
-        [
-          {
-            konto: UEFE,
-            betrag: scormZahl(verkaufZielverkaufspreisRuecksendung),
-          },
-          { konto: UST, betrag: scormZahl(verkaufUSTRuecksendung) },
-        ],
-        [
-          {
-            konto: FO,
-            betrag: scormZahl(verkaufBruttoRuecksendungFormatted),
-          },
-        ],
-      );
-      scormBlockB.gruppe = "b)";
       letzteGenerierteScormFaelleVerkauf.push({
         text: scormText(verkaufFormattedSatz),
-        teile: [scormBlockA, scormBlockB],
+        teile: [
+          scormBuchungBlock(
+            "Buchungssatz",
+            "",
+            [{ konto: verkaufKonto_2, betrag: scormZahl(verkaufBetrag_2) }],
+            [
+              {
+                konto: verkaufKonto_1,
+                betrag: scormZahl(Zielverkaufspreis),
+              },
+              { konto: UST, betrag: scormZahl(verkaufUSTWert) },
+            ],
+          ),
+        ],
+      });
+      letzteGenerierteScormFaelleVerkauf.push({
+        text: scormText(
+          `${verkaufRuecksendungSatz}aus Geschäftsfall ${i} zurück und erhält dafür eine Gutschrift.`,
+        ),
+        teile: [
+          scormBuchungBlock(
+            "Buchungssatz",
+            "",
+            [
+              {
+                konto: UEFE,
+                betrag: scormZahl(verkaufZielverkaufspreisRuecksendung),
+              },
+              { konto: UST, betrag: scormZahl(verkaufUSTRuecksendung) },
+            ],
+            [
+              {
+                konto: FO,
+                betrag: scormZahl(verkaufBruttoRuecksendungFormatted),
+              },
+            ],
+          ),
+        ],
       });
     } else {
       letzteGenerierteScormFaelleVerkauf.push({

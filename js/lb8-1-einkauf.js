@@ -2218,46 +2218,44 @@ function zeigeZufaelligenSatz() {
       ];
 
       if (scormKombiRuecksendung) {
-        scormAufgabeText = scormText(formattedSatz);
-        const scormBlockA = scormBuchungBlock(
-          "Buchungssatz",
-          "Bilde den Buchungssatz zum Geschäftsfall.",
-          ersterSoll,
-          ersterHaben,
-        );
-        scormBlockA.gruppe = "a)";
-        scormTeile.push(scormBlockA);
-        const scormBlockB = scormBuchungBlock(
-          "Buchungssatz",
-          scormText(
-            `${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift. Bilde den Buchungssatz.`,
+        letzteGenerierteScormFaelleEinkauf.push({
+          text: scormText(formattedSatz),
+          teile: [
+            scormBuchungBlock("Buchungssatz", "", ersterSoll, ersterHaben),
+          ],
+        });
+        letzteGenerierteScormFaelleEinkauf.push({
+          text: scormText(
+            `${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift.`,
           ),
-          [
-            {
-              konto: konto_2,
-              betrag: scormZahl(berechnung_bruttoWertRuecksendung),
-            },
+          teile: [
+            scormBuchungBlock(
+              "Buchungssatz",
+              "",
+              [
+                {
+                  konto: konto_2,
+                  betrag: scormZahl(berechnung_bruttoWertRuecksendung),
+                },
+              ],
+              [
+                { konto: VORST, betrag: scormZahl(USTWertRuecksendung) },
+                {
+                  konto: konto_1,
+                  betrag: scormZahl(zieleinkaufspreis_Ruecksendung),
+                },
+              ],
+            ),
           ],
-          [
-            { konto: VORST, betrag: scormZahl(USTWertRuecksendung) },
-            {
-              konto: konto_1,
-              betrag: scormZahl(zieleinkaufspreis_Ruecksendung),
-            },
-          ],
-        );
-        scormBlockB.gruppe = "b)";
-        scormTeile.push(scormBlockB);
+        });
       } else {
-        scormAufgabeText = scormText(formattedSatz);
-        scormTeile.push(
-          scormBuchungBlock("Buchungssatz", "", ersterSoll, ersterHaben),
-        );
+        letzteGenerierteScormFaelleEinkauf.push({
+          text: scormText(formattedSatz),
+          teile: [
+            scormBuchungBlock("Buchungssatz", "", ersterSoll, ersterHaben),
+          ],
+        });
       }
-      letzteGenerierteScormFaelleEinkauf.push({
-        text: scormAufgabeText,
-        teile: scormTeile,
-      });
     } else if (scormModus === "leihverpackung") {
       scormAufgabeText = scormText(formattedSatz);
       const scormBlockA = scormBuchungBlock(
@@ -2304,14 +2302,18 @@ function zeigeZufaelligenSatz() {
         teile: scormTeile,
       });
     } else if (scormModus === "einkaufskalkulation") {
-      scormAufgabeText = scormText(formattedAngebot);
+      const scormAngebotTeile = Array.from(
+        formattedAngebot.matchAll(/<li>([\s\S]*?)<\/li>/g),
+      ).map((m) => scormText(m[1]));
+      scormAufgabeText = scormAngebotTeile[0] || scormText(formattedAngebot);
       const scormRabattSatz = scormZahl(antwort_rabattSatz);
       const scormSkontoSatz = scormZahl(antwort_skontoSatz);
 
       scormTeile.push({
         typ: "tabelle",
         titel: "Einkaufskalkulation",
-        text: "Ergänze die fehlenden Beträge und Prozentsätze.",
+        gruppe: "a)",
+        text: "",
         spalten: ["Betrag", "% (Listenpreis)", "% (Basis)"],
         zeilen: [
           {
@@ -2424,14 +2426,14 @@ function zeigeZufaelligenSatz() {
         });
       }
       kalkSoll.push({ konto: VORST, betrag: scormZahl(USTWert) });
-      scormTeile.push(
-        scormBuchungBlock(
-          "Buchungssatz",
-          "",
-          kalkSoll,
-          [{ konto: konto_2, betrag: scormZahl(betrag_2) }],
-        ),
+      const scormKalkBuchung = scormBuchungBlock(
+        "Buchungssatz",
+        scormAngebotTeile[1] || "Bilde den Buchungssatz.",
+        kalkSoll,
+        [{ konto: konto_2, betrag: scormZahl(betrag_2) }],
       );
+      scormKalkBuchung.gruppe = "b)";
+      scormTeile.push(scormKalkBuchung);
       letzteGenerierteScormFaelleEinkauf.push({
         text: scormAufgabeText,
         teile: scormTeile,
