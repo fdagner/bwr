@@ -7,7 +7,7 @@
  * calculates overhead allocation rates.
  *
  * Depends on: `document` and an element with id `babBody`.
- * Used by: pages that display the BAB widget (e.g. bab.html).
+ * Used by: pages that display the BAB widget (e.g. lb10-3-betriebsabrechnungsbogen.html).
  */
 
 /**
