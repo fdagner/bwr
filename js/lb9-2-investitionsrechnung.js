@@ -1904,7 +1904,7 @@ function toggleKiPromptVorschau() {
  *
  * @returns {string} Bepunktungsschema.
  */
-function erstelleMarkschemeInvest() {
+function erstelleMarkschemeInvest(inhalt) {
   const d = letzteMoodleDaten;
   if (!d) return "";
   const gesamt = d.teile.reduce((s, t) => s + (t.punkte || 0), 0);
@@ -1912,15 +1912,22 @@ function erstelleMarkschemeInvest() {
   let ms = `${d.titel}\n\n`;
   if (d.daten) ms += `DATEN\n${d.daten}\n\n`;
 
-  d.teile.forEach((t, i) => {
-    ms += `TEILAUFGABE ${i + 1} (${MoodleAiText.punkteText(t.punkte || 0)})\n`;
-    ms += `Aufgabenstellung: ${MoodleAiText.klartext(t.text)}\n`;
-    ms += `Musterlösung: ${MoodleAiText.klartext(t.loesung)}\n`;
-    (t.kriterien || []).forEach((k) => {
-      ms += `  ${k}\n`;
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    d.teile.forEach((t, i) => {
+      ms += `TEILAUFGABE ${i + 1} (${MoodleAiText.punkteText(t.punkte || 0)})\n`;
+      ms += `Aufgabenstellung: ${MoodleAiText.klartext(t.text)}\n`;
+      ms += `Musterlösung: ${MoodleAiText.klartext(t.loesung)}\n`;
+      (t.kriterien || []).forEach((k) => {
+        ms += `  ${k}\n`;
+      });
+      ms += "\n";
     });
-    ms += "\n";
-  });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(gesamt)} (${gesamt})\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -1945,23 +1952,17 @@ function erstelleMarkschemeInvest() {
  *
  * @returns {string} Vollständiges Quiz-XML.
  */
-function erstelleMoodleAiXmlInvest() {
+function erstelleMoodleAiXmlInvest(inhalt) {
   const d = letzteMoodleDaten;
   if (!d) return "";
-  const container = document.getElementById("Container");
-  if (!container) return "";
-  const html = container.innerHTML;
-  const trenner = html.indexOf('<h2 class="loesung"');
-  const frageHtml = trenner > 0 ? html.slice(0, trenner) : html;
-  const graderHtml = trenner > 0 ? html.slice(trenner) : "";
   const punkte = d.teile.reduce((s, t) => s + (t.punkte || 0), 0);
 
   return MoodleAiText.erstelleXml({
     titel: d.titel,
-    frageHtml: frageHtml,
-    graderHtml: graderHtml,
+    frageHtml: inhalt ? inhalt.aufgabeHtml : "",
+    graderHtml: inhalt ? inhalt.loesungHtml : "",
     aiprompt: MoodleAiText.basisPrompt(d.teile.length),
-    markscheme: erstelleMarkschemeInvest(),
+    markscheme: erstelleMarkschemeInvest(inhalt),
     punkte: punkte,
     dateiPraefix: "beleg",
   });
@@ -1979,9 +1980,15 @@ async function kopiereMoodleKiPrompt() {
     );
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     MoodleAiText.basisPrompt(letzteMoodleDaten.teile.length),
-    erstelleMarkschemeInvest(),
+    erstelleMarkschemeInvest(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
@@ -2004,7 +2011,13 @@ function exportiereMoodle() {
     );
     return;
   }
-  const xml = erstelleMoodleAiXmlInvest();
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = erstelleMoodleAiXmlInvest(inhalt);
   MoodleAiText.herunterladen(
     xml,
     MoodleAiText.dateiname("investitionsrechnung"),

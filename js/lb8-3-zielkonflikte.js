@@ -1169,22 +1169,29 @@ function zkBaueKiGraderHtml(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
  * @returns {string} Bepunktungsschema.
  */
-function zkErstelleKiMarkscheme(aufgaben) {
+function zkErstelleKiMarkscheme(aufgaben, inhalt) {
   const anzahl = aufgaben.length;
   let ms = "ZIELBEZIEHUNGEN ZWISCHEN MARKETINGZIELEN\n";
   ms += "Je Zielpaar sind 2 Punkte zu vergeben: 1 Punkt für die richtige\n";
   ms += "Zielbeziehung und 1 Punkt für eine schlüssige Begründung.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `ZIELPAAR ${i + 1} (${MOODLE_ZK_PUNKTE_KI} Punkte)\n`;
-    ms += `Ziele: ${a.z1.label} & ${a.z2.label}\n`;
-    ms += `Zielbeziehung: ${zkTypLabel(a.beziehung.typ)}\n`;
-    ms += `Musterbegründung: ${a.beziehung.erklaerung}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Zielbeziehung; 1 P Begründung, die den genannten\n";
-    ms +=
-      "  Zusammenhang in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `ZIELPAAR ${i + 1} (${MOODLE_ZK_PUNKTE_KI} Punkte)\n`;
+      ms += `Ziele: ${a.z1.label} & ${a.z2.label}\n`;
+      ms += `Zielbeziehung: ${zkTypLabel(a.beziehung.typ)}\n`;
+      ms += `Musterbegründung: ${a.beziehung.erklaerung}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Zielbeziehung; 1 P Begründung, die den genannten\n";
+      ms +=
+        "  Zusammenhang in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_ZK_PUNKTE_KI)} (${anzahl} Zielpaare × ${MOODLE_ZK_PUNKTE_KI} Punkte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -1209,13 +1216,13 @@ function zkErstelleKiMarkscheme(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Zielpaare.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function zkBaueKiXml(aufgaben) {
+function zkBaueKiXml(aufgaben, inhalt) {
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_ZK_PRAEFIX}${zkIdBasis()}${MOODLE_ZK_TITELENDE}-KI`,
-    frageHtml: zkBaueKiFrageHtml(aufgaben),
-    graderHtml: zkBaueKiGraderHtml(aufgaben),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : zkBaueKiFrageHtml(aufgaben),
+    graderHtml: inhalt ? inhalt.loesungHtml : zkBaueKiGraderHtml(aufgaben),
     aiprompt: zkErstelleKiPrompt(aufgaben.length),
-    markscheme: zkErstelleKiMarkscheme(aufgaben),
+    markscheme: zkErstelleKiMarkscheme(aufgaben, inhalt),
     punkte: aufgaben.length * MOODLE_ZK_PUNKTE_KI,
     dateiPraefix: "zielpaar",
   });
@@ -1235,7 +1242,13 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = zkBaueKiXml(letzteZielbeziehungen);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = zkBaueKiXml(letzteZielbeziehungen, inhalt);
   zkLadeXml(xml, zkDateiname("zielbeziehungen-ki"));
 }
 
@@ -1253,9 +1266,15 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     zkErstelleKiPrompt(letzteZielbeziehungen.length),
-    zkErstelleKiMarkscheme(letzteZielbeziehungen),
+    zkErstelleKiMarkscheme(letzteZielbeziehungen, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

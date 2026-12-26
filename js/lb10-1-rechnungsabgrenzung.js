@@ -1725,7 +1725,7 @@ function rapErstelleKiPrompt() {
   });
 }
 
-function rapErstelleMarkscheme() {
+function rapErstelleMarkscheme(inhalt) {
   const anzahl = letzteGenerierteFaelleRap.length;
   if (!anzahl) return "";
   const gesamt = letzteGenerierteFaelleRap.reduce(function (s, fall) {
@@ -1741,16 +1741,24 @@ function rapErstelleMarkscheme() {
   ms +=
     "  Bei vertauschten Seiten (Soll/Haben) gibt es für die betroffenen Konten keinen Punkt.\n\n";
   ms += "AUFGABENSTELLUNG\n";
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    ms += `${index + 1}. ${fall.text}\n`;
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n`;
+  } else {
+    letzteGenerierteFaelleRap.forEach(function (fall, index) {
+      ms += `${index + 1}. ${fall.text}\n`;
+    });
+  }
   ms += "\nMUSTERLÖSUNGEN\n";
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    const punkte = rapFallPunkte(fall);
-    ms += `FALL ${index + 1} (${punkte} ${punkte === 1 ? "Punkt" : "Punkte"})\n`;
-    ms += `${fall.loesungText}\n`;
-    ms += `Bewertung: ${rapPunkteBeschreibung(fall)}.\n\n`;
-  });
+  if (inhalt && inhalt.loesungHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    letzteGenerierteFaelleRap.forEach(function (fall, index) {
+      const punkte = rapFallPunkte(fall);
+      ms += `FALL ${index + 1} (${punkte} ${punkte === 1 ? "Punkt" : "Punkte"})\n`;
+      ms += `${fall.loesungText}\n`;
+      ms += `Bewertung: ${rapPunkteBeschreibung(fall)}.\n\n`;
+    });
+  }
   ms += `GESAMT: ${gesamt} Punkte\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
@@ -1763,6 +1771,24 @@ function rapErstelleMarkscheme() {
   return ms;
 }
 
+function rapLeseMoodleInhalt() {
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  if (!inhalt || !inhalt.loesungGefunden || !inhalt.loesungHtml.trim()) {
+    zeigeModal(
+      (inhalt && inhalt.hinweis) ||
+        "Bitte zuerst neue Aufgaben generieren und eine Lösung anzeigen.",
+    );
+    return null;
+  }
+  if (!inhalt.aufgabeHtml.trim()) {
+    zeigeModal(
+      "Vor der Lösungsüberschrift steht keine Aufgabenstellung. Bitte den Editorinhalt prüfen.",
+    );
+    return null;
+  }
+  return inhalt;
+}
+
 function exportiereMoodleKi() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1772,15 +1798,17 @@ function exportiereMoodleKi() {
     zeigeModal("Bitte zuerst neue Aufgaben generieren.");
     return;
   }
+  const inhalt = rapLeseMoodleInhalt();
+  if (!inhalt) return;
   const punkte = letzteGenerierteFaelleRap.reduce(function (s, fall) {
     return s + rapFallPunkte(fall);
   }, 0);
   const xml = MoodleAiText.erstelleXml({
     titel: rapMoodleFrageName(),
-    frageHtml: rapErstelleFrageHtml(),
-    graderHtml: rapErstelleGraderHtml(),
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: rapErstelleKiPrompt(),
-    markscheme: rapErstelleMarkscheme(),
+    markscheme: rapErstelleMarkscheme(inhalt),
     punkte: punkte,
     dateiPraefix: "rechnungsabgrenzung",
   });
@@ -1797,9 +1825,11 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst neue Aufgaben generieren.");
     return;
   }
+  const inhalt = rapLeseMoodleInhalt();
+  if (!inhalt) return;
   const text = MoodleAiText.promptText(
     rapErstelleKiPrompt(),
-    rapErstelleMarkscheme(),
+    rapErstelleMarkscheme(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

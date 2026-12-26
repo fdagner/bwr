@@ -678,7 +678,7 @@ function akBaueKiGraderHtml(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Bepunktungsschema.
  */
-function akErstelleKiMarkscheme(aufgaben) {
+function akErstelleKiMarkscheme(aufgaben, inhalt) {
   const anzahl = aufgaben.length;
   let ms = "WAHR/FALSCH-AUSSAGEN – ABSCHREIBUNGSKREISLAUF\n";
   ms +=
@@ -686,16 +686,23 @@ function akErstelleKiMarkscheme(aufgaben) {
   ms +=
     "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `AUSSAGE ${i + 1} (${MOODLE_AK_PUNKTE_KI} Punkte)\n`;
-    ms += `Aussage: ${a.aussage}\n`;
-    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
-    ms += `Bereich: ${a.bereich}\n`;
-    ms += `Musterbegründung: ${a.begruendung}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
-    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `AUSSAGE ${i + 1} (${MOODLE_AK_PUNKTE_KI} Punkte)\n`;
+      ms += `Aussage: ${a.aussage}\n`;
+      ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+      ms += `Bereich: ${a.bereich}\n`;
+      ms += `Musterbegründung: ${a.begruendung}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+      ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_AK_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_AK_PUNKTE_KI} Punkte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -719,14 +726,14 @@ function akErstelleKiMarkscheme(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function akBaueKiXml(aufgaben) {
+function akBaueKiXml(aufgaben, inhalt) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_AK_PRAEFIX}${basis}${MOODLE_AK_TITELENDE}-KI`,
-    frageHtml: akBaueKiFrageHtml(aufgaben),
-    graderHtml: akBaueKiGraderHtml(aufgaben),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : akBaueKiFrageHtml(aufgaben),
+    graderHtml: inhalt ? inhalt.loesungHtml : akBaueKiGraderHtml(aufgaben),
     aiprompt: akErstelleKiPrompt(aufgaben.length),
-    markscheme: akErstelleKiMarkscheme(aufgaben),
+    markscheme: akErstelleKiMarkscheme(aufgaben, inhalt),
     punkte: aufgaben.length * MOODLE_AK_PUNKTE_KI,
     dateiPraefix: "abschreibung",
   });
@@ -749,7 +756,13 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = akBaueKiXml(letzteGenerierteAussagen);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = akBaueKiXml(letzteGenerierteAussagen, inhalt);
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschreibungskreislauf-ki"));
 }
 
@@ -770,10 +783,16 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const aufgaben = letzteGenerierteAussagen;
   const text = MoodleAiText.promptText(
     akErstelleKiPrompt(aufgaben.length),
-    akErstelleKiMarkscheme(aufgaben),
+    akErstelleKiMarkscheme(aufgaben, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

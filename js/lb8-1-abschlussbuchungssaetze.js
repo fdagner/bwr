@@ -521,7 +521,7 @@ function moodleFrageName() {
  *
  * @returns {string} Bepunktungsschema.
  */
-function erstelleMarkschemeAbschluss() {
+function erstelleMarkschemeAbschluss(inhalt) {
   if (!letzteGefaehlle || letzteGefaehlle.length === 0) return "";
 
   let ms = "ABSCHLUSSBUCHUNGSSÄTZE\n";
@@ -530,14 +530,21 @@ function erstelleMarkschemeAbschluss() {
     "Die hier genannten Konten und Beträge sind verbindlich. Sie sind mit den\n";
   ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
 
-  letzteGefaehlle.forEach((g, i) => {
-    if (!g.satz) return;
-    ms += `TEILAUFGABE ${i + 1} (2 Punkte)\n`;
-    ms += `Aufgabenstellung: Bilde den Buchungssatz für ${g.label} (${g.name}) bei einem Saldo von ${formatBetrag(g.saldo)} €.\n`;
-    ms += `Musterlösung: ${g.satz.soll} an ${g.satz.haben} ${formatBetrag(g.saldo)}\n`;
-    ms += "Bewertung: 1 P – Soll- und Habenkonto richtig;\n";
-    ms += "  1 P – Betrag auf beiden Seiten richtig\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    letzteGefaehlle.forEach((g, i) => {
+      if (!g.satz) return;
+      ms += `TEILAUFGABE ${i + 1} (2 Punkte)\n`;
+      ms += `Aufgabenstellung: Bilde den Buchungssatz für ${g.label} (${g.name}) bei einem Saldo von ${formatBetrag(g.saldo)} €.\n`;
+      ms += `Musterlösung: ${g.satz.soll} an ${g.satz.haben} ${formatBetrag(g.saldo)}\n`;
+      ms += "Bewertung: 1 P – Soll- und Habenkonto richtig;\n";
+      ms += "  1 P – Betrag auf beiden Seiten richtig\n\n";
+    });
+  }
 
   const anzahl = letzteGefaehlle.filter((g) => !!g.satz).length;
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * 2)} (${anzahl * 2})\n\n`;
@@ -566,36 +573,22 @@ function exportiereMoodle() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const container = document.getElementById("Container");
-  const html = container ? container.innerHTML : "";
-  const marke = html.indexOf('class="loesung"');
-  let frageHtml = html;
-  let graderHtml = "";
-  if (marke > 0) {
-    const schnitt = html.lastIndexOf("<h2", marke);
-    if (schnitt > 0) {
-      frageHtml = html.slice(0, schnitt);
-      graderHtml = html.slice(schnitt);
-    }
-  }
-  if (!graderHtml) {
-    zeigeModal("Lösung noch nicht bereit – bitte die Aufgabe neu erzeugen.");
+  const inhalt = MoodleAiText.leseEditorInhalt("Container", {
+    ohneSeitenumbrueche: true,
+  });
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
     return;
   }
-  // Seitenumbruch-Platzhalter des Editors entfernen (nur für den Druck gedacht).
-  const ohneUmbruch = function (s) {
-    return s.replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "");
-  };
-  frageHtml = ohneUmbruch(frageHtml);
-  graderHtml = ohneUmbruch(graderHtml);
 
   const anzahl = letzteGefaehlle.filter((g) => !!g.satz).length;
   const xml = MoodleAiText.erstelleXml({
     titel: moodleFrageName(),
-    frageHtml: frageHtml,
-    graderHtml: graderHtml,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: MoodleAiText.basisPrompt(anzahl),
-    markscheme: erstelleMarkschemeAbschluss(),
+    markscheme: erstelleMarkschemeAbschluss(inhalt),
     punkte: anzahl * 2,
     dateiPraefix: "abschluss",
   });
@@ -670,9 +663,17 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container", {
+    ohneSeitenumbrueche: true,
+  });
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     MoodleAiText.basisPrompt(letzteGefaehlle.length),
-    erstelleMarkschemeAbschluss(),
+    erstelleMarkschemeAbschluss(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

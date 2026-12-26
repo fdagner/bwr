@@ -1492,7 +1492,7 @@ function paBaueKiGraderHtml(aufgaben, aufgabe2) {
  * @param {Object|null} [aufgabe2] Modell für Aufgabe 2 (oder `null`).
  * @returns {string} Bepunktungsschema.
  */
-function paErstelleKiMarkscheme(aufgaben, aufgabe2) {
+function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
   const anzahl = aufgaben.length;
   const punkteAufgabe1 = anzahl * MOODLE_PA_PUNKTE_KI;
   const punkteGesamt =
@@ -1504,34 +1504,41 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2) {
   ms +=
     "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `AUSSAGE ${i + 1} (${MOODLE_PA_PUNKTE_KI} Punkte)\n`;
-    ms += `Aussage: ${a.aussage}\n`;
-    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
-    ms += `Bereich: ${a.bereich}\n`;
-    ms += `Musterbegründung: ${a.begruendung}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
-    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `AUSSAGE ${i + 1} (${MOODLE_PA_PUNKTE_KI} Punkte)\n`;
+      ms += `Aussage: ${a.aussage}\n`;
+      ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+      ms += `Bereich: ${a.bereich}\n`;
+      ms += `Musterbegründung: ${a.begruendung}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+      ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+    });
 
-  if (aufgabe2) {
-    ms += `AUFGABE 2 – POSITION DES MODELLS CHARAKTERISIEREN (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)\n`;
-    ms += `Aufgabe: ${portfolioAufgabe2Text(aufgabe2)}\n`;
-    ms += `Modell: ${aufgabe2.name}\n`;
-    ms += `Feld: ${PORTFOLIO_FELDER[aufgabe2.feldKey].label}\n`;
-    ms += `Relativer Marktanteil: ${aufgabe2.x} % (${aufgabe2.x > 100 ? "hoch" : "niedrig"})\n`;
-    ms += `Marktwachstum: ${aufgabe2.y} % (${aufgabe2.y > 20 ? "hoch" : "niedrig"})\n`;
-    ms += `Musterlösung: ${portfolioAufgabe2Loesung(aufgabe2)}\n`;
-    ms +=
-      "Bewertung: 1 P Angabe des relativen Marktanteils (hoch/niedrig), 1 P Angabe\n";
-    ms +=
-      "  des Marktwachstums (hoch/niedrig), 1 P Zuordnung zum Feld (Stars/\n";
-    ms +=
-      "  Cash Cows/Question Marks/Poor Dogs). Für die Punkte müssen die Angaben\n";
-    ms +=
-      "  hoch/niedrig jeweils ausdrücklich genannt sein (nicht nur der Zahlenwert).\n";
-    ms += "  Sinngemäß richtige Formulierungen sind zulässig.\n\n";
+    if (aufgabe2) {
+      ms += `AUFGABE 2 – POSITION DES MODELLS CHARAKTERISIEREN (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)\n`;
+      ms += `Aufgabe: ${portfolioAufgabe2Text(aufgabe2)}\n`;
+      ms += `Modell: ${aufgabe2.name}\n`;
+      ms += `Feld: ${PORTFOLIO_FELDER[aufgabe2.feldKey].label}\n`;
+      ms += `Relativer Marktanteil: ${aufgabe2.x} % (${aufgabe2.x > 100 ? "hoch" : "niedrig"})\n`;
+      ms += `Marktwachstum: ${aufgabe2.y} % (${aufgabe2.y > 20 ? "hoch" : "niedrig"})\n`;
+      ms += `Musterlösung: ${portfolioAufgabe2Loesung(aufgabe2)}\n`;
+      ms +=
+        "Bewertung: 1 P Angabe des relativen Marktanteils (hoch/niedrig), 1 P Angabe\n";
+      ms +=
+        "  des Marktwachstums (hoch/niedrig), 1 P Zuordnung zum Feld (Stars/\n";
+      ms +=
+        "  Cash Cows/Question Marks/Poor Dogs). Für die Punkte müssen die Angaben\n";
+      ms +=
+        "  hoch/niedrig jeweils ausdrücklich genannt sein (nicht nur der Zahlenwert).\n";
+      ms += "  Sinngemäß richtige Formulierungen sind zulässig.\n\n";
+    }
   }
 
   const teile =
@@ -1630,17 +1637,21 @@ function exportiereMoodleFreitext() {
  * @param {Object|null} [aufgabe2] Modell für Aufgabe 2 (oder `null`).
  * @returns {string} Vollständiges Quiz-XML.
  */
-function paBaueKiXml(aufgaben, aufgabe2) {
+function paBaueKiXml(aufgaben, aufgabe2, inhalt) {
   const punkte =
     aufgaben.length * MOODLE_PA_PUNKTE_KI +
     (aufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
   const feedbackBloecke = aufgabe2 ? 2 : aufgaben.length;
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_PA_PRAEFIX}${paIdBasis()}${MOODLE_PA_TITELENDE}-KI`,
-    frageHtml: paBaueKiFrageHtml(aufgaben, aufgabe2),
-    graderHtml: paBaueKiGraderHtml(aufgaben, aufgabe2),
+    frageHtml: inhalt
+      ? inhalt.aufgabeHtml
+      : paBaueKiFrageHtml(aufgaben, aufgabe2),
+    graderHtml: inhalt
+      ? inhalt.loesungHtml
+      : paBaueKiGraderHtml(aufgaben, aufgabe2),
     aiprompt: paErstelleKiPrompt(feedbackBloecke, !!aufgabe2),
-    markscheme: paErstelleKiMarkscheme(aufgaben, aufgabe2),
+    markscheme: paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt),
     punkte,
     dateiPraefix: "portfolio",
   });
@@ -1666,7 +1677,17 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = paBaueKiXml(letztePortfolioAussagen, letztePortfolioAufgabe2);
+  const inhalt = MoodleAiText.leseEditorInhalt("portfolioAussagenBlock");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = paBaueKiXml(
+    letztePortfolioAussagen,
+    letztePortfolioAufgabe2,
+    inhalt,
+  );
   MoodleAiText.herunterladen(
     xml,
     MoodleAiText.dateiname("portfolioanalyse-ki"),
@@ -1692,12 +1713,18 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("portfolioAussagenBlock");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const aufgaben = letztePortfolioAussagen;
   const aufgabe2 = letztePortfolioAufgabe2;
   const feedbackBloecke = aufgabe2 ? 2 : aufgaben.length;
   const text = MoodleAiText.promptText(
     paErstelleKiPrompt(feedbackBloecke, !!aufgabe2),
-    paErstelleKiMarkscheme(aufgaben, aufgabe2),
+    paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

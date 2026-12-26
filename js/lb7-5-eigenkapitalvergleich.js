@@ -796,7 +796,7 @@ function ekBaueKiGraderHtml(aufgabe) {
  * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
  * @returns {string} Bepunktungsschema.
  */
-function ekErstelleKiMarkscheme(aufgabe) {
+function ekErstelleKiMarkscheme(aufgabe, inhalt) {
   const anzahl = aufgabe.jahre.length;
   let ms = "EIGENKAPITALVERGLEICH – FEHLENDE WERTE\n";
   ms +=
@@ -808,12 +808,19 @@ function ekErstelleKiMarkscheme(aufgabe) {
     "- Erfolg = EK am 31.12. − EK am 01.01. (keine Einlagen und Entnahmen)\n";
   ms += "- Gewinn erhöht das Eigenkapital, Verlust mindert es.\n\n";
 
-  aufgabe.jahre.forEach((j) => {
-    ms += `GESCHÄFTSJAHR ${j.jahr} (1 Punkt)\n`;
-    ms += `Fehlender Wert: ${FELD_LABEL[j.fehlt]}\n`;
-    ms += `Lösung: ${eur(j[j.fehlt])}\n`;
-    ms += `Rechenweg: ${rechenwegZeilen(j).join(" ")}\n\n`;
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgabe.jahre.forEach((j) => {
+      ms += `GESCHÄFTSJAHR ${j.jahr} (1 Punkt)\n`;
+      ms += `Fehlender Wert: ${FELD_LABEL[j.fehlt]}\n`;
+      ms += `Lösung: ${eur(j[j.fehlt])}\n`;
+      ms += `Rechenweg: ${rechenwegZeilen(j).join(" ")}\n\n`;
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl)} (${anzahl} fehlende Werte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -839,13 +846,13 @@ function ekErstelleKiMarkscheme(aufgabe) {
  * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function ekBaueKiXml(aufgabe) {
+function ekBaueKiXml(aufgabe, inhalt) {
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_EK_PRAEFIX}${mxIdBasis()}${MOODLE_EK_TITELENDE}-KI`,
-    frageHtml: ekBaueKiFrageHtml(aufgabe),
-    graderHtml: ekBaueKiGraderHtml(aufgabe),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : ekBaueKiFrageHtml(aufgabe),
+    graderHtml: inhalt ? inhalt.loesungHtml : ekBaueKiGraderHtml(aufgabe),
     aiprompt: ekErstelleKiPrompt(aufgabe.jahre.length),
-    markscheme: ekErstelleKiMarkscheme(aufgabe),
+    markscheme: ekErstelleKiMarkscheme(aufgabe, inhalt),
     punkte: aufgabe.jahre.length,
     dateiPraefix: "tabelle",
   });
@@ -865,7 +872,13 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = ekBaueKiXml(letzteEkAufgaben[0]);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = ekBaueKiXml(letzteEkAufgaben[0], inhalt);
   MoodleAiText.herunterladen(
     xml,
     MoodleAiText.dateiname("eigenkapitalvergleich-ki"),
@@ -886,10 +899,16 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const aufgabe = letzteEkAufgaben[0];
   const text = MoodleAiText.promptText(
     ekErstelleKiPrompt(aufgabe.jahre.length),
-    ekErstelleKiMarkscheme(aufgabe),
+    ekErstelleKiMarkscheme(aufgabe, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

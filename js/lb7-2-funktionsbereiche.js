@@ -658,7 +658,7 @@ function fbBaueKiGraderHtml(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Bepunktungsschema.
  */
-function fbErstelleKiMarkscheme(aufgaben) {
+function fbErstelleKiMarkscheme(aufgaben, inhalt) {
   const anzahl = aufgaben.length;
   let ms = "WAHR/FALSCH-AUSSAGEN – FUNKTIONSBEREICHE\n";
   ms +=
@@ -666,16 +666,23 @@ function fbErstelleKiMarkscheme(aufgaben) {
   ms +=
     "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `AUSSAGE ${i + 1} (${MOODLE_FB_PUNKTE_KI} Punkte)\n`;
-    ms += `Aussage: ${a.aussage}\n`;
-    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
-    ms += `Bereich: ${a.bereich}\n`;
-    ms += `Musterbegründung: ${a.begruendung}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
-    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `AUSSAGE ${i + 1} (${MOODLE_FB_PUNKTE_KI} Punkte)\n`;
+      ms += `Aussage: ${a.aussage}\n`;
+      ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+      ms += `Bereich: ${a.bereich}\n`;
+      ms += `Musterbegründung: ${a.begruendung}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+      ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_FB_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_FB_PUNKTE_KI} Punkte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -699,14 +706,14 @@ function fbErstelleKiMarkscheme(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function fbBaueKiXml(aufgaben) {
+function fbBaueKiXml(aufgaben, inhalt) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_FB_PRAEFIX}${basis}${MOODLE_FB_TITELENDE}-KI`,
-    frageHtml: fbBaueKiFrageHtml(aufgaben),
-    graderHtml: fbBaueKiGraderHtml(aufgaben),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : fbBaueKiFrageHtml(aufgaben),
+    graderHtml: inhalt ? inhalt.loesungHtml : fbBaueKiGraderHtml(aufgaben),
     aiprompt: fbErstelleKiPrompt(aufgaben.length),
-    markscheme: fbErstelleKiMarkscheme(aufgaben),
+    markscheme: fbErstelleKiMarkscheme(aufgaben, inhalt),
     punkte: aufgaben.length * MOODLE_FB_PUNKTE_KI,
     dateiPraefix: "organigramm",
   });
@@ -729,7 +736,13 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = fbBaueKiXml(letzteGenerierteFunktionsbereiche);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = fbBaueKiXml(letzteGenerierteFunktionsbereiche, inhalt);
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("funktionsbereiche-ki"));
 }
 
@@ -750,10 +763,16 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const aufgaben = letzteGenerierteFunktionsbereiche;
   const text = MoodleAiText.promptText(
     fbErstelleKiPrompt(aufgaben.length),
-    fbErstelleKiMarkscheme(aufgaben),
+    fbErstelleKiMarkscheme(aufgaben, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

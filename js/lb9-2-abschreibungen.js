@@ -1157,7 +1157,7 @@ function autoSelectMyCompany() {
  * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
  * @returns {string} Bepunktungsschema.
  */
-function erstelleMarkschemeAfa(d) {
+function erstelleMarkschemeAfa(d, inhalt) {
   const { anlage, ak, nd, afaBetrag, aufgaben } = d;
   const p = aufgaben.reduce((s, a) => s + (a.punkte || 0), 0);
   const f = formatEuro;
@@ -1179,12 +1179,19 @@ function erstelleMarkschemeAfa(d) {
     "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
   ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    const loesung = MoodleAiText.klartext(a.loesung);
-    ms += `AUFGABE ${i + 1} (${MoodleAiText.punkteText(a.punkte || 0)})\n`;
-    ms += `Aufgabenstellung: ${MoodleAiText.klartext(a.text)}\n`;
-    ms += `Musterlösung: ${loesung}\n\n`;
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      const loesung = MoodleAiText.klartext(a.loesung);
+      ms += `AUFGABE ${i + 1} (${MoodleAiText.punkteText(a.punkte || 0)})\n`;
+      ms += `Aufgabenstellung: ${MoodleAiText.klartext(a.text)}\n`;
+      ms += `Musterlösung: ${loesung}\n\n`;
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(p)} (${p})\n\n`;
 
@@ -1220,21 +1227,14 @@ function erstelleMarkschemeAfa(d) {
  * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
  * @returns {string} Vollständiges Quiz-XML.
  */
-function erstelleMoodleAiXmlAfa(d) {
-  const container = document.getElementById("Container");
-  if (!container) return "";
-  const aufgabenEl = container.querySelector(".aufgaben-section");
-  const loesungEl = container.querySelector(".loesung-section");
-  const frageText = aufgabenEl ? aufgabenEl.outerHTML : container.innerHTML;
-  const graderInfo = loesungEl ? loesungEl.innerHTML : "";
+function erstelleMoodleAiXmlAfa(d, inhalt) {
   const punkte = d.aufgaben.reduce((s, a) => s + (a.punkte || 0), 0);
-
   return MoodleAiText.erstelleXml({
     titel: `Abschreibung – ${d.anlage.bezeichnung}`,
-    frageHtml: frageText,
-    graderHtml: graderInfo,
+    frageHtml: inhalt ? inhalt.aufgabeHtml : "",
+    graderHtml: inhalt ? inhalt.loesungHtml : "",
     aiprompt: MoodleAiText.basisPrompt(d.aufgaben.length),
-    markscheme: erstelleMarkschemeAfa(d),
+    markscheme: erstelleMarkschemeAfa(d, inhalt),
     punkte: punkte,
     dateiPraefix: "beleg",
   });
@@ -1250,9 +1250,15 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     MoodleAiText.basisPrompt(letzteAfaAufgabe.aufgaben.length),
-    erstelleMarkschemeAfa(letzteAfaAufgabe),
+    erstelleMarkschemeAfa(letzteAfaAufgabe, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
@@ -1273,7 +1279,13 @@ function exportiereMoodle() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const xml = erstelleMoodleAiXmlAfa(letzteAfaAufgabe);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = erstelleMoodleAiXmlAfa(letzteAfaAufgabe, inhalt);
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("abschreibung"));
 }
 

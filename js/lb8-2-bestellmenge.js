@@ -1469,7 +1469,24 @@ window.exportiereMoodle = exportiereMoodle;
  * @param {string} fallTyp Variante der Aufgabe ("1", "2", "3").
  * @returns {string} Klartext-Bepunktungsschema.
  */
-function erstelleMarkschemeBestellmenge(fallTyp) {
+function erstelleMarkschemeBestellmenge(fallTyp, inhalt) {
+  let ms = "OPTIMALE BESTELLMENGE\n";
+
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "\nAUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+    ms += "ALLGEMEINE REGELN\n";
+    ms +=
+      "- Höchstpunktzahl je Teilaufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+    ms +=
+      "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+    ms += "- Andere zulässige Formulierungen und Einheiten sind kein Fehler.\n";
+    ms += "- Teilaufgabe nicht erfasst: 0 Punkte.\n";
+    return ms;
+  }
+
   const menge = parseInt(
     document.getElementById("optimaleBestellmenge")?.value,
     10,
@@ -1486,7 +1503,6 @@ function erstelleMarkschemeBestellmenge(fallTyp) {
   const lagerGes = roundToTwoDecimals(durchschnitt * lager);
   const gesamt = roundToTwoDecimals(bestellGes + lagerGes);
 
-  let ms = "OPTIMALE BESTELLMENGE\n";
   ms += `Optimale Bestellmenge: ${formatNumberWithSpace(menge)} Stück\n`;
   ms += `Optimale Bestellhäufigkeit: ${haeuf} Bestellungen pro Jahr\n`;
   ms += `Jahresbedarf: ${formatNumberWithSpace(bedarfL)} Stück\n`;
@@ -1603,24 +1619,10 @@ function exportiereMoodleKi() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen („Neue Aufgabe“).");
     return;
   }
-  const container = document.getElementById("Container");
-  // Frage- und Lösungsteil sauber trennen: am Beginn des <h2 class="loesung">
-  // schneiden (nicht mitten im Tag).
-  const html = container ? container.innerHTML : "";
-  let frageHtml = html;
-  let graderHtml = "";
-  const marke = html.indexOf('class="loesung"');
-  if (marke > 0) {
-    const schnitt = html.lastIndexOf("<h2", marke);
-    if (schnitt > 0) {
-      frageHtml = html.slice(0, schnitt);
-      graderHtml = html.slice(schnitt);
-    }
-  }
-  if (!graderHtml) {
-    zeigeModal(
-      "Lösung noch nicht bereit – bitte kurz warten oder die Aufgabe neu erzeugen.",
-    );
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
     return;
   }
   const punkte = fallTyp === "1" ? 8 : 3;
@@ -1635,10 +1637,10 @@ function exportiereMoodleKi() {
 
   const xml = MoodleAiText.erstelleXml({
     titel: titel,
-    frageHtml: frageHtml,
-    graderHtml: graderHtml,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: MoodleAiText.basisPrompt(anzahl, { buchungen: false }),
-    markscheme: erstelleMarkschemeBestellmenge(fallTyp),
+    markscheme: erstelleMarkschemeBestellmenge(fallTyp, inhalt),
     punkte: punkte,
     dateiPraefix: "bestellmenge",
   });
@@ -1663,10 +1665,16 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen („Neue Aufgabe“).");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const anzahl = fallTyp === "1" ? 3 : 2;
   const text = MoodleAiText.promptText(
     MoodleAiText.basisPrompt(anzahl, { buchungen: false }),
-    erstelleMarkschemeBestellmenge(fallTyp),
+    erstelleMarkschemeBestellmenge(fallTyp, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

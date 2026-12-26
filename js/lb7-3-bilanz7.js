@@ -605,7 +605,7 @@ function bilanz7FrageHtml(stand) {
  * @param {Object} stand Aktuelle Bilanz.
  * @returns {string} Bepunktungsschema.
  */
-function bilanz7ErstelleKiMarkscheme(stand) {
+function bilanz7ErstelleKiMarkscheme(stand, inhalt) {
   const wege = bilanz7Rechenwege(stand);
   let ms = "ERÖFFNUNGSBILANZ – BERECHNUNGEN\n";
   ms +=
@@ -617,17 +617,24 @@ function bilanz7ErstelleKiMarkscheme(stand) {
   ms +=
     "- Eigenkapital = Bilanzsumme − Fremdkapital (die Bilanzsumme steht in der Bilanz)\n\n";
 
-  ms += "AUFGABE 1: ANLAGEVERMÖGEN (1 Punkt)\n";
-  ms += `Lösung: ${bilanz7Betrag(stand.avSumme)}\n`;
-  ms += `Rechenweg: ${wege.av}\n\n`;
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    ms += "AUFGABE 1: ANLAGEVERMÖGEN (1 Punkt)\n";
+    ms += `Lösung: ${bilanz7Betrag(stand.avSumme)}\n`;
+    ms += `Rechenweg: ${wege.av}\n\n`;
 
-  ms += "AUFGABE 2: EIGENKAPITAL (1 Punkt)\n";
-  ms += `Lösung: ${bilanz7Betrag(stand.ek)}\n`;
-  ms += `Rechenweg: ${wege.ek}\n\n`;
+    ms += "AUFGABE 2: EIGENKAPITAL (1 Punkt)\n";
+    ms += `Lösung: ${bilanz7Betrag(stand.ek)}\n`;
+    ms += `Rechenweg: ${wege.ek}\n\n`;
 
-  ms += "AUFGABE 3: FREMDKAPITAL (1 Punkt)\n";
-  ms += `Lösung: ${bilanz7Betrag(stand.fkSumme)}\n`;
-  ms += `Rechenweg: ${wege.fk}\n\n`;
+    ms += "AUFGABE 3: FREMDKAPITAL (1 Punkt)\n";
+    ms += `Lösung: ${bilanz7Betrag(stand.fkSumme)}\n`;
+    ms += `Rechenweg: ${wege.fk}\n\n`;
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(BILANZ7_PUNKTE)} (drei gesuchte Größen)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -650,13 +657,13 @@ function bilanz7ErstelleKiMarkscheme(stand) {
  * @param {Object} stand Aktuelle Bilanz.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function bilanz7BaueKiXml(stand) {
+function bilanz7BaueKiXml(stand, inhalt) {
   return MoodleAiText.erstelleXml({
     titel: `${BILANZ7_MOODLE_PRAEFIX}${bilanz7IdBasis()}${BILANZ7_MOODLE_TITELENDE}`,
-    frageHtml: bilanz7FrageHtml(stand),
-    graderHtml: bilanz7LoesungHtml(stand),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : bilanz7FrageHtml(stand),
+    graderHtml: inhalt ? inhalt.loesungHtml : bilanz7LoesungHtml(stand),
     aiprompt: bilanz7ErstelleKiPrompt(),
-    markscheme: bilanz7ErstelleKiMarkscheme(stand),
+    markscheme: bilanz7ErstelleKiMarkscheme(stand, inhalt),
     punkte: BILANZ7_PUNKTE,
     dateiPraefix: "bilanz",
   });
@@ -682,8 +689,14 @@ function exportiereBilanz7MoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("bilanz7Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   MoodleAiText.herunterladen(
-    bilanz7BaueKiXml(bilanz7Stand),
+    bilanz7BaueKiXml(bilanz7Stand, inhalt),
     MoodleAiText.dateiname("bilanz-berechnung-ki"),
   );
 }
@@ -708,9 +721,15 @@ async function kopiereBilanz7MoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("bilanz7Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     bilanz7ErstelleKiPrompt(),
-    bilanz7ErstelleKiMarkscheme(bilanz7Stand),
+    bilanz7ErstelleKiMarkscheme(bilanz7Stand, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
