@@ -176,6 +176,35 @@ html:-webkit-full-screen #app {
   white-space: pre-line;
 }
 
+.wert-eingabe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wert-eingabe label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.wert-eingabe input.wert-input {
+  width: 170px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #c4d9e8;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.95rem;
+  text-align: right;
+}
+
+.wert-eingabe input.wert-input:focus {
+  outline: 2px solid rgba(107, 182, 227, 0.4);
+  outline-offset: 1px;
+}
+
 .tabelle-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -426,6 +455,60 @@ input.wert-input.bad {
 .loesung strong {
   display: block;
   margin-bottom: 4px;
+}
+
+.fall-loesung-zusatz {
+  margin: 6px 0 10px;
+}
+
+.fall-loesung-zusatz svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.fall-loesung-zusatz .rap-zeitstrahl {
+  margin: 6px 0 8px;
+}
+
+.fall-loesung-zusatz .rap-netto {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  color: #555;
+}
+
+.fall-loesung-zusatz .rap-rechnung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 10px;
+  font-size: 0.95rem;
+}
+
+.fall-loesung-zusatz .rap-bruch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.fall-loesung-zusatz .rap-zaehler {
+  border-bottom: 1.5px solid #333;
+  padding: 0 8px 2px;
+  white-space: nowrap;
+}
+
+.fall-loesung-zusatz .rap-nenner {
+  padding: 2px 8px 0;
+  white-space: nowrap;
+}
+
+.loesung-wert {
+  margin: 4px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .loesung-tabelle {

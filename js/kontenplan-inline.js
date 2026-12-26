@@ -26,7 +26,7 @@ const myList = [
   "3001 P (Privatkonto)",
   "3670 EWB (Einzelwertberichtigung)",
   "3680 PWB (Pauschalwertberichtigung)",
-  "3900 RST (Rückstellungen)",
+  "3900 SORST (Sonstige Rückstellungen)",
   "4200 KBKV (Kurzfristige Bankverbindlichkeiten)",
   "4250 LBKV (Langfristige Bankverbindlichkeiten)",
   "4400 VE (Verbindlichkeiten aus LL)",

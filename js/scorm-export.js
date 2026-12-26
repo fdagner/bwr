@@ -39,6 +39,21 @@
 
   function normalisiereTeil(teil) {
     if (!teil) return null;
+    if (teil.typ === "wert") {
+      let ergebnis = {
+        typ: "wert",
+        titel: String(teil.titel || "Wert"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        label: String(teil.label || "Wert"),
+        id: String(teil.id || "wert"),
+        wert: round2(Number(teil.wert) || 0),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     if (teil.typ === "tabelle") {
       let zeilen = Array.isArray(teil.zeilen)
         ? teil.zeilen.map(function (z, ri) {
@@ -206,6 +221,8 @@
       maxPunkte: Math.max(1, maxPunkte),
     };
     if (beleg) ergebnis.beleg = beleg;
+    let loesungHtml = String((fall && fall.loesungHtml) || "").trim();
+    if (loesungHtml) ergebnis.loesungHtml = loesungHtml;
     return ergebnis;
   }
 

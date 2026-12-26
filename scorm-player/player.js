@@ -27,6 +27,9 @@
 
   function teilMaxPunkte(teil) {
     if (!teil) return 1;
+    if (teil.typ === "wert") {
+      return Math.max(1, Number(teil.punkte) || 1);
+    }
     if (teil.typ === "tabelle") {
       let anzahl =
         Array.isArray(teil.schritte) && teil.schritte.length
@@ -46,6 +49,20 @@
   function normalisiereTeil(teil) {
     if (!teil) return null;
     let beleg = normalisiereBeleg(teil.beleg);
+    if (teil.typ === "wert") {
+      let ergebnis = {
+        typ: "wert",
+        titel: String(teil.titel || "Wert"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        label: String(teil.label || "Wert"),
+        id: String(teil.id || "wert"),
+        wert: round2(Number(teil.wert) || 0),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     if (teil.typ === "tabelle") {
       let ergebnis = {
         typ: "tabelle",
@@ -163,6 +180,8 @@
       maxPunkte: Math.max(1, summe),
     };
     if (beleg) ergebnis.beleg = beleg;
+    let loesungHtml = String(fall.loesungHtml || "").trim();
+    if (loesungHtml) ergebnis.loesungHtml = loesungHtml;
     return ergebnis;
   }
 
@@ -586,12 +605,38 @@
     };
   }
 
+  function bewerteWertTeil(teil, eingabe) {
+    let feldId = String((teil && teil.id) || "wert");
+    let roh =
+      eingabe && eingabe.wert !== undefined && eingabe.wert !== null
+        ? String(eingabe.wert).trim()
+        : "";
+    let wert = parseBetrag(roh);
+    let loesung = round2(Number(teil && teil.wert) || 0);
+    let richtig =
+      wert !== null && Math.abs(wert - loesung) <= 0.005;
+    let max = teilMaxPunkte(teil);
+    let felderStatus = {};
+    felderStatus[feldId] = richtig ? "ok" : "bad";
+    return {
+      typ: "wert",
+      punkte: richtig ? max : 0,
+      maxPunkte: max,
+      geloest: richtig,
+      kontenNur: false,
+      felderStatus: felderStatus,
+    };
+  }
+
   function bewerteFall(fall, eingaben) {
     let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
     let eingabeTeile =
       eingaben && Array.isArray(eingaben.teile) ? eingaben.teile : [];
     let ergebnisse = teile.map(function (teil, i) {
       let eingabe = eingabeTeile[i] || null;
+      if (teil.typ === "wert") {
+        return bewerteWertTeil(teil, eingabe);
+      }
       if (teil.typ === "tabelle") {
         return bewerteTabelleTeil(teil, eingabe);
       }
@@ -815,6 +860,64 @@
       appendZeile(block, side, werte);
     });
     updateRemoveButtons(block, side);
+  }
+
+  function createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block wert-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (titelZeigen && teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let wrap = document.createElement("div");
+    wrap.className = "wert-eingabe";
+    let feldId = String(teil.id || "wert");
+    let inputId = "wert-input-" + ti;
+    let label = document.createElement("label");
+    label.htmlFor = inputId;
+    label.textContent = teil.label || "Wert";
+    let input = document.createElement("input");
+    input.type = "text";
+    input.id = inputId;
+    input.inputMode = "decimal";
+    input.className = "wert-input";
+    input.dataset.art = "betrag";
+    input.dataset.feldId = feldId;
+    input.placeholder = "Betrag in €";
+    input.maxLength = 18;
+    input.setAttribute("aria-label", (teil.label || "Wert") + " in Euro");
+    if (gespeichert && gespeichert.wert !== undefined) {
+      input.value = String(gespeichert.wert || "");
+    }
+    input.addEventListener("input", function () {
+      filtereWertfeld(input);
+      input.classList.remove("ok", "bad");
+    });
+    input.addEventListener("blur", function () {
+      formatiereWertfeld(input);
+    });
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    block.appendChild(wrap);
+    return block;
   }
 
   function createBuchungTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
@@ -1051,13 +1154,15 @@
       let block =
         teil.typ === "tabelle"
           ? createTabelleTeil(teil, ti, gespeichert, gruppePrefix)
-          : createBuchungTeil(
-              teil,
-              ti,
-              gespeichert,
-              titelZeigen,
-              gruppePrefix,
-            );
+          : teil.typ === "wert"
+            ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
+            : createBuchungTeil(
+                teil,
+                ti,
+                gespeichert,
+                titelZeigen,
+                gruppePrefix,
+              );
       container.appendChild(block);
     });
     updateAddButtons();
@@ -1068,7 +1173,13 @@
     let teile = [];
     if (!container) return { teile: teile };
     container.querySelectorAll(".teil-block").forEach(function (block) {
-      if (block.classList.contains("tabelle-block")) {
+      if (block.classList.contains("wert-block")) {
+        let inp = block.querySelector("input.wert-input");
+        teile.push({
+          typ: "wert",
+          wert: inp ? String(inp.value || "").trim() : "",
+        });
+      } else if (block.classList.contains("tabelle-block")) {
         let felder = {};
         block.querySelectorAll("input.wert-input").forEach(function (inp) {
           felder[inp.dataset.feldId] = String(inp.value || "").trim();
@@ -1101,6 +1212,9 @@
       : [];
     return {
       teile: teile.map(function (t) {
+        if (t.typ === "wert") {
+          return { typ: "wert", wert: String(t.wert || "").trim() };
+        }
         if (t.typ === "tabelle") {
           return { typ: "tabelle", felder: Object.assign({}, t.felder || {}) };
         }
@@ -1226,6 +1340,12 @@
     let title = document.createElement("strong");
     title.textContent = "Auflösung";
     box.appendChild(title);
+    if (fall.loesungHtml) {
+      let zusatz = document.createElement("div");
+      zusatz.className = "fall-loesung-zusatz";
+      zusatz.innerHTML = fall.loesungHtml;
+      box.appendChild(zusatz);
+    }
     let titelZeigen = (fall.teile || []).length > 1;
     let letzteGruppe = "";
 
@@ -1353,6 +1473,11 @@
         table.appendChild(tbody);
         wrap.appendChild(table);
         box.appendChild(wrap);
+      } else if (teil.typ === "wert") {
+        let wertBox = document.createElement("div");
+        wertBox.className = "loesung-wert";
+        wertBox.textContent = formatEuro(teil.wert);
+        box.appendChild(wertBox);
       }
     });
     box.hidden = false;

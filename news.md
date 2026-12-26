@@ -1,3 +1,8 @@
+## 2026-12-26 | Dezember 2026
+
+- [neu] **Aufgabe Rechnungsabgrenzung und Rückstellungen** - Neuer Generator [Rechnungsabgrenzung und Rückstellungen](lb10-1-rechnungsabgrenzung.html) für die Jahrgangsstufe 10: ARA, PRA und Rückstellungen per Häkchen auswählbar, mit Zeitstrahl, Nebenrechnung, Buchungssatz, Beleg-Buttons (E-Mail, Kontoauszug, Kostenvoranschlag, Rechnung Anwalt), SCORM-Paket, KI-Freitext und KI-Feedback.
+- [neu] **Belege: Kostenvoranschlag und Kostenvoranschlag Anwalt** - Neue Vorlagen in den [Belegen](belege.html?beleg=rechnung): [Kostenvoranschlag](belege.html?beleg=rechnung&vorlage=kostenvoranschlag.svg) und [Kostenvoranschlag Anwalt](belege.html?beleg=rechnung&vorlage=kostenvoranschlag_anwalt.svg). Die passenden Fälle in der Aufgabe [Rechnungsabgrenzung und Rückstellungen](lb10-1-rechnungsabgrenzung.html) öffnen die Vorlagen direkt über Beleg-Buttons.
+
 ## 2026-12-23 | Dezember 2026
 
 - [neu] **SCORM-Pakete für Buchungssätze** – In der 7. Jahrgangsstufe können für [Buchungssätze Bestandskonten](lb7-3-buchungsatz.html), [Einkauf](lb7-4-einkauf.html) und [Verkauf](lb7-4-verkauf.html) SCORM-Pakete für den Import in die Lernplattform generiert werden, um Buchungssätze interaktiv zu üben und Aktivitätsabschlüsse zu nutzen. Nach einer Testphase wird das auch für die Jahrgangsstufen 8–10 zur Verfügung stehen.

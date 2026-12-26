@@ -4551,7 +4551,11 @@ let xrechnungErsatzNummer = null;
 function xrechnungBelegart() {
   const vorlage = document.getElementById("svgDropdown")?.value || "";
   if (vorlage.startsWith("gutschrift")) return "creditnote";
-  if (vorlage.startsWith("angebot")) return "angebot";
+  if (
+    vorlage.startsWith("angebot") ||
+    vorlage.startsWith("kostenvoranschlag")
+  )
+    return "angebot";
   return "invoice";
 }
 
