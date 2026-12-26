@@ -43,6 +43,33 @@ const RAP_MONATE_KURZ = [
   "Dez",
 ];
 
+const RAP_INSTANDHALTUNG_OBJEKTE = [
+  {
+    name: "Kreissäge",
+    praeposition: "an der",
+    genitiv: "der Kreissäge",
+    fahrzeug: false,
+  },
+  {
+    name: "Gabelstapler",
+    praeposition: "am",
+    genitiv: "des Gabelstaplers",
+    fahrzeug: true,
+  },
+  {
+    name: "LKW",
+    praeposition: "am",
+    genitiv: "des LKW",
+    fahrzeug: true,
+  },
+  {
+    name: "Firmenwagen",
+    praeposition: "am",
+    genitiv: "des Firmenwagens",
+    fahrzeug: true,
+  },
+];
+
 const MOODLE_RAP_PRAEFIX = "10.1-01#B";
 const MOODLE_RAP_TITELENDE = "meinBwR-Buchen";
 
@@ -149,6 +176,28 @@ function rapPartnerName(fallback) {
   const u = rapZufallAus(kandidaten);
   const rechtsform = u.rechtsform ? " " + u.rechtsform : "";
   return { wert: u.name, anzeige: u.name + rechtsform };
+}
+
+function rapPartnerAusYaml(name, fallbackAnzeige) {
+  let eintrag = null;
+  if (typeof yamlData !== "undefined" && Array.isArray(yamlData)) {
+    eintrag = yamlData.find(function (e) {
+      return e && e.unternehmen && e.unternehmen.name === name;
+    });
+  }
+  if (!eintrag) {
+    return { wert: name, anzeige: fallbackAnzeige || name };
+  }
+  const u = eintrag.unternehmen;
+  const rechtsform = u.rechtsform ? " " + u.rechtsform : "";
+  return { wert: u.name, anzeige: u.name + rechtsform };
+}
+
+function rapPartnerRbk() {
+  return rapZufallAus([
+    rapPartnerAusYaml("Meininger und Partner", "Meininger und Partner"),
+    rapPartnerAusYaml("RechtsSchutz", "RechtsSchutz GmbH"),
+  ]);
 }
 
 function rapErstelleFallObjekt(cfg) {
@@ -282,6 +331,9 @@ function rapErstelleRueckFall(cfg) {
     berechnung: cfg.berechnung || null,
     loesungHtml: cfg.loesungHtml || "",
     email: cfg.email || null,
+    belegArtikel: cfg.belegArtikel || "",
+    rechnungArtikel: cfg.rechnungArtikel || "",
+    rechnungNetto: cfg.rechnungNetto,
     buchungText: cfg.buchungText || "Bilde den Buchungssatz.",
   };
   fall.loesungText = "";
@@ -534,7 +586,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Leasingrate Computeranlage ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr, netto)`,
+        kontoauszugVorgang: `Leasingrate Computer ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
         email: null,
       });
     },
@@ -732,10 +784,10 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-prozess-bilden",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "kostenvoranschlag_anwalt"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Rechtsanwaltskanzlei Dr. Brand");
+      const partner = rapPartnerRbk();
       const netto = rapZufallInt(25, 90) * 100;
       const brutto = rapRunde(netto * (1 + RAP_UST_SATZ / 100));
       const text =
@@ -770,10 +822,10 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-prozess-mehrkosten",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "rechnung_anwalt"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Rechtsanwaltskanzlei Dr. Brand");
+      const partner = rapPartnerRbk();
       const provision = rapZufallInt(20, 70) * 100;
       const mehr = rapZufallInt(3, 25) * 100;
       const netto = provision + mehr;
@@ -782,12 +834,14 @@ const RAP_TEMPLATES = [
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit mit einem Lieferanten eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Anfang Januar verliert ${unternehmen} den Prozess. Die Rechnung über ${rapBetragText(netto)} netto für Prozess- und Anwaltskosten geht ein. Bilde den Buchungssatz.`;
       const emailText =
-        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(netto)} netto (${rapBetragText(brutto)} brutto) in Rechnung. Die im Vorjahr gebildete Rückstellung in Höhe von ${rapBetragText(provision)} reicht zur Deckung nicht aus.`;
+        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(netto)} netto (${rapBetragText(brutto)} brutto) in Rechnung. Die Kosten sind höher ausgefallen als ursprünglich geschätzt.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Inanspruchnahme mit periodenfremdem Aufwand",
         text: text,
         belege: this.belege,
+        rechnungArtikel: "Prozess- und Anwaltskosten",
+        rechnungNetto: netto,
         berechnung: {
           titel: "Berechnung",
           text: "Berechne den periodenfremden Aufwand.",
@@ -825,10 +879,10 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-prozess-gleich",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "rechnung_anwalt"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Rechtsanwaltskanzlei Dr. Brand");
+      const partner = rapPartnerRbk();
       const provision = rapZufallInt(20, 80) * 100;
       const netto = provision;
       const brutto = rapRunde(netto * (1 + RAP_UST_SATZ / 100));
@@ -836,12 +890,14 @@ const RAP_TEMPLATES = [
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Anfang Januar verliert ${unternehmen} den Prozess. Die Rechnung für Prozess- und Anwaltskosten über ${rapBetragText(brutto)} brutto geht ein. Bilde den Buchungssatz.`;
       const emailText =
-        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(brutto)} brutto (netto ${rapBetragText(netto)}) in Rechnung. Die im Vorjahr gebildete Rückstellung in Höhe von ${rapBetragText(provision)} entspricht dem Nettobetrag.`;
+        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(brutto)} brutto (netto ${rapBetragText(netto)}) in Rechnung. Die Kosten entsprechen unserer ursprünglichen Kostenschätzung.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Inanspruchnahme in Höhe der Rückstellung",
         text: text,
         belege: this.belege,
+        rechnungArtikel: "Prozess- und Anwaltskosten",
+        rechnungNetto: netto,
         berechnung: {
           titel: "Berechnung",
           text: "Berechne die Vorsteuer.",
@@ -868,10 +924,10 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-prozess-netto",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "kostenvoranschlag_anwalt"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Rechtsanwaltskanzlei Dr. Brand");
+      const partner = rapPartnerRbk();
       const netto = rapZufallInt(15, 60) * 100;
       const text =
         `${unternehmen} befindet sich zum 31.12. in einem schwebenden Gerichtsverfahren gegen einen Kunden. Die voraussichtlichen Prozess- und Anwaltskosten werden auf ${rapBetragText(netto)} netto geschätzt. Bilde den Buchungssatz zum Bilanzstichtag.`;
@@ -908,24 +964,17 @@ const RAP_TEMPLATES = [
     belege: ["email"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Rechtsanwaltskanzlei Dr. Brand");
+      const partner = rapPartnerRbk();
       const provision = rapZufallInt(20, 80) * 100;
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit mit einem Lieferanten eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Im Januar wird das Gerichtsverfahren zu unseren Gunsten abgeschlossen; es entstehen keine Prozess- oder Anwaltskosten. Bilde den Buchungssatz.`;
       const emailText =
-        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten. Die im Vorjahr gebildete Rückstellung in Höhe von ${rapBetragText(provision)} ist erfolgswirksam aufzulösen.`;
+        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Auflösung",
         text: text,
         belege: this.belege,
-        berechnung: {
-          titel: "Berechnung",
-          text: "Berechne die aufzulösende Rückstellung.",
-          label: "Aufzulösende Rückstellung",
-          id: "rueckstellung",
-          wert: provision,
-        },
         soll: [{ konto: kontoLabel("3900"), betrag: provision }],
         haben: [{ konto: kontoLabel("5490"), betrag: provision }],
         loesungHtml: "",
@@ -942,19 +991,24 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-instandhaltung-bilden",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "kostenvoranschlag"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Maschinenbau Weber GmbH");
+      const objekt = rapZufallAus(RAP_INSTANDHALTUNG_OBJEKTE);
+      const partner = rapPartnerAusYaml(
+        objekt.fahrzeug ? "AutoLog Service" : "BauMeister",
+        objekt.fahrzeug ? "AutoLog Service GmbH" : "BauMeister KG",
+      );
       const betrag = rapZufallInt(4, 20) * 100;
       const text =
-        `Am 20. Dezember wurde an der Kreissäge von ${unternehmen} ein Defekt festgestellt. Aufgrund der Feiertage kann die Reparatur erst im nächsten Jahr erfolgen. Der Kostenvoranschlag beläuft sich auf ${rapBetragText(betrag)} netto. Bilde den Buchungssatz zum Bilanzstichtag.`;
-      const emailText = `für die Reparatur der Kreissäge veranschlagen wir ${rapBetragText(betrag)} netto.`;
+        `Am 20. Dezember wurde ${objekt.praeposition} ${objekt.name} von ${unternehmen} ein Defekt festgestellt. Aufgrund der Feiertage kann die Reparatur erst im nächsten Jahr erfolgen. Der Kostenvoranschlag beläuft sich auf ${rapBetragText(betrag)} netto. Bilde den Buchungssatz zum Bilanzstichtag.`;
+      const emailText = `für die Reparatur ${objekt.genitiv} veranschlagen wir ${rapBetragText(betrag)} netto.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung für unterlassene Instandhaltung (Bildung)",
         text: text,
         belege: this.belege,
+        belegArtikel: `Reparatur ${objekt.name}`,
         berechnung: {
           titel: "Berechnung",
           text: "Berechne die Rückstellung.",
@@ -969,7 +1023,7 @@ const RAP_TEMPLATES = [
         email: {
           absender: partner.wert,
           empfaenger: unternehmen,
-          betreff: "Kostenvoranschlag Reparatur Kreissäge",
+          betreff: `Kostenvoranschlag Reparatur ${objekt.name}`,
           text: emailText,
         },
       });
@@ -978,10 +1032,14 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-instandhaltung-abrechnung",
     typ: "RUE",
-    belege: ["email"],
+    belege: ["email", "rechnung"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
-      const partner = rapPartnerName("Maschinenbau Weber GmbH");
+      const objekt = rapZufallAus(RAP_INSTANDHALTUNG_OBJEKTE);
+      const partner = rapPartnerAusYaml(
+        objekt.fahrzeug ? "AutoLog Service" : "BauMeister",
+        objekt.fahrzeug ? "AutoLog Service GmbH" : "BauMeister KG",
+      );
       const provision = rapZufallInt(5, 20) * 100;
       const faktoren = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85];
       let netto = Math.round((provision * rapZufallAus(faktoren)) / 10) * 10;
@@ -990,14 +1048,16 @@ const RAP_TEMPLATES = [
       const ust = rapRunde(brutto - netto);
       const diff = rapRunde(provision - netto);
       const text =
-        `Anfang Januar ist die Reparatur der Kreissäge abgeschlossen. Für diese Reparatur wurde im Vorjahr eine Rückstellung in Höhe von ${rapBetragText(provision)} netto gebildet. Die Rechnung über ${rapBetragText(brutto)} brutto geht ein. Bilde den Buchungssatz.`;
+        `Anfang Januar ist die Reparatur ${objekt.genitiv} abgeschlossen. Für diese Reparatur wurde im Vorjahr eine Rückstellung in Höhe von ${rapBetragText(provision)} netto gebildet. Die Rechnung über ${rapBetragText(brutto)} brutto geht ein. Bilde den Buchungssatz.`;
       const emailText =
-        `die Reparatur der Kreissäge ist abgeschlossen. Wir stellen Ihnen ${rapBetragText(brutto)} brutto (${rapBetragText(netto)} netto) in Rechnung. Die im Vorjahr gebildete Rückstellung in Höhe von ${rapBetragText(provision)} netto ist höher als der tatsächliche Aufwand.`;
+        `die Reparatur ${objekt.genitiv} ist abgeschlossen. Wir stellen Ihnen ${rapBetragText(brutto)} brutto (${rapBetragText(netto)} netto) in Rechnung. Die Reparatur ist um ${rapBetragText(diff)} netto günstiger ausgefallen als im Kostenvoranschlag veranschlagt.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Instandhaltung – Abrechnung mit periodenfremdem Ertrag",
         text: text,
         belege: this.belege,
+        rechnungArtikel: `Reparatur ${objekt.name}`,
+        rechnungNetto: netto,
         berechnung: {
           titel: "Berechnung",
           text: "Berechne den periodenfremden Ertrag.",
@@ -1028,7 +1088,7 @@ const RAP_TEMPLATES = [
         email: {
           absender: partner.wert,
           empfaenger: unternehmen,
-          betreff: "Rechnung Reparatur Kreissäge",
+          betreff: `Rechnung Reparatur ${objekt.name}`,
           text: emailText,
         },
       });
@@ -1195,12 +1255,18 @@ function rapBuchungHtml(fall) {
 // Belege (E-Mail und Kontoauszug)
 // ============================================================================
 
+function rapKontoauszugVorgang(text) {
+  const wert = String(text || "").trim();
+  if (wert.length <= 45) return wert;
+  return wert.slice(0, 44).trimEnd() + "…";
+}
+
 function rapBelegUrl(fall, art) {
   const params = new URLSearchParams();
   if (art === "kontoauszug") {
     params.set("beleg", "kontoauszug");
     params.set("kontoinhaber", fall.unternehmen);
-    params.set("vorgang1", fall.kontoauszugVorgang);
+    params.set("vorgang1", rapKontoauszugVorgang(fall.kontoauszugVorgang));
     params.set("wertstellung1", fall.wertstellung);
     params.set("tag", String(fall.payment.day));
     params.set("monat", String(fall.payment.month));
@@ -1217,19 +1283,170 @@ function rapBelegUrl(fall, art) {
   return "belege.html?" + params.toString();
 }
 
+function rapKostenvoranschlagUrl(fall) {
+  const params = new URLSearchParams();
+  const netto = fall.berechnung ? fall.berechnung.wert : 0;
+  const lieferer =
+    fall.email && fall.email.absender ? fall.email.absender : "";
+  const kunde =
+    fall.email && fall.email.empfaenger
+      ? fall.email.empfaenger
+      : fall.unternehmen;
+  params.set("beleg", "rechnung");
+  params.set("vorlage", "kostenvoranschlag.svg");
+  params.set("artikel1", fall.belegArtikel || "Reparatur Kreissäge");
+  params.set("menge1", "1");
+  params.set("einheit1", "Stk.");
+  params.set("einzelpreis1", String(rapRunde(netto)));
+  params.set("rabatt", "0");
+  params.set("bezugskosten", "0");
+  params.set("umsatzsteuer", String(RAP_UST_SATZ));
+  params.set("zahlungsziel", "0");
+  params.set("skonto", "0");
+  params.set("skontofrist", "0");
+  if (lieferer) params.set("lieferer", lieferer);
+  if (kunde) params.set("kunde", kunde);
+  params.set("tag", "20");
+  params.set("monat", "12");
+  params.set("jahr", String(new Date().getFullYear()));
+  return "belege.html?" + params.toString();
+}
+
+function rapKostenvoranschlagAnwaltUrl(fall) {
+  const params = new URLSearchParams();
+  const netto = fall.berechnung ? fall.berechnung.wert : 0;
+  const lieferer =
+    fall.email && fall.email.absender ? fall.email.absender : "";
+  const kunde =
+    fall.email && fall.email.empfaenger
+      ? fall.email.empfaenger
+      : fall.unternehmen;
+  params.set("beleg", "rechnung");
+  params.set("vorlage", "kostenvoranschlag_anwalt.svg");
+  params.set("artikel1", "Prozess- und Anwaltskosten");
+  params.set("menge1", "1");
+  params.set("einheit1", "Stk.");
+  params.set("einzelpreis1", String(rapRunde(netto)));
+  params.set("rabatt", "0");
+  params.set("bezugskosten", "0");
+  params.set("umsatzsteuer", String(RAP_UST_SATZ));
+  params.set("zahlungsziel", "0");
+  params.set("skonto", "0");
+  params.set("skontofrist", "0");
+  if (lieferer) params.set("lieferer", lieferer);
+  if (kunde) params.set("kunde", kunde);
+  params.set("tag", "20");
+  params.set("monat", "12");
+  params.set("jahr", String(new Date().getFullYear()));
+  return "belege.html?" + params.toString();
+}
+
+function rapRechnungUrl(fall) {
+  const params = new URLSearchParams();
+  const netto =
+    fall.rechnungNetto !== undefined
+      ? fall.rechnungNetto
+      : fall.berechnung
+        ? fall.berechnung.wert
+        : 0;
+  const lieferer =
+    fall.email && fall.email.absender ? fall.email.absender : "";
+  const kunde =
+    fall.email && fall.email.empfaenger
+      ? fall.email.empfaenger
+      : fall.unternehmen;
+  params.set("beleg", "rechnung");
+  params.set("vorlage", "template7.svg");
+  params.set("artikel1", fall.rechnungArtikel || "Reparatur");
+  params.set("menge1", "1");
+  params.set("einheit1", "Stk.");
+  params.set("einzelpreis1", String(rapRunde(netto)));
+  params.set("umsatzsteuer", String(RAP_UST_SATZ));
+  if (lieferer) params.set("lieferer", lieferer);
+  if (kunde) params.set("kunde", kunde);
+  params.set("tag", "5");
+  params.set("monat", "1");
+  params.set("jahr", String(new Date().getFullYear()));
+  return "belege.html?" + params.toString();
+}
+
+function rapRechnungAnwaltUrl(fall) {
+  const params = new URLSearchParams();
+  const netto =
+    fall.rechnungNetto !== undefined
+      ? fall.rechnungNetto
+      : fall.berechnung
+        ? fall.berechnung.wert
+        : 0;
+  const lieferer =
+    fall.email && fall.email.absender ? fall.email.absender : "";
+  const kunde =
+    fall.email && fall.email.empfaenger
+      ? fall.email.empfaenger
+      : fall.unternehmen;
+  params.set("beleg", "rechnung");
+  params.set("vorlage", "template8.svg");
+  params.set("artikel1", fall.rechnungArtikel || "Prozess- und Anwaltskosten");
+  params.set("menge1", "1");
+  params.set("einheit1", "Stk.");
+  params.set("einzelpreis1", String(rapRunde(netto)));
+  params.set("rabatt", "0");
+  params.set("bezugskosten", "0");
+  params.set("umsatzsteuer", String(RAP_UST_SATZ));
+  params.set("zahlungsziel", "30");
+  params.set("skonto", "0");
+  params.set("skontofrist", "20");
+  if (lieferer) params.set("lieferer", lieferer);
+  if (kunde) params.set("kunde", kunde);
+  params.set("tag", "5");
+  params.set("monat", "1");
+  params.set("jahr", String(new Date().getFullYear()));
+  return "belege.html?" + params.toString();
+}
+
 function rapBelegButtonHtml(nummer, fall, art) {
-  const url = rapBelegUrl(fall, art);
   const istEmail = art === "email";
-  const label = istEmail ? "E-Mail" : "Kontoauszug";
+  const istKostenvoranschlag = art === "kostenvoranschlag";
+  const istKostenvoranschlagAnwalt = art === "kostenvoranschlag_anwalt";
+  const istRechnung = art === "rechnung";
+  const istRechnungAnwalt = art === "rechnung_anwalt";
+  const url = istKostenvoranschlag
+    ? rapKostenvoranschlagUrl(fall)
+    : istKostenvoranschlagAnwalt
+      ? rapKostenvoranschlagAnwaltUrl(fall)
+      : istRechnungAnwalt
+        ? rapRechnungAnwaltUrl(fall)
+        : istRechnung
+          ? rapRechnungUrl(fall)
+          : rapBelegUrl(fall, art);
+  const label = istEmail
+    ? "E-Mail"
+    : istKostenvoranschlag
+      ? "Kostenvoranschlag"
+      : istKostenvoranschlagAnwalt
+        ? "Kostenvoranschlag Anwalt"
+        : istRechnungAnwalt
+          ? "Rechnung Anwalt"
+          : istRechnung
+            ? "Rechnung"
+            : "Kontoauszug";
   const titel = istEmail
     ? `E-Mail für Aufgabe ${nummer} öffnen`
-    : `Kontoauszug für Aufgabe ${nummer} öffnen`;
+    : istKostenvoranschlag
+      ? `Kostenvoranschlag für Aufgabe ${nummer} öffnen`
+      : istKostenvoranschlagAnwalt
+        ? `Kostenvoranschlag Anwalt für Aufgabe ${nummer} öffnen`
+        : istRechnungAnwalt
+          ? `Rechnung Anwalt für Aufgabe ${nummer} öffnen`
+          : istRechnung
+            ? `Rechnung für Aufgabe ${nummer} öffnen`
+            : `Kontoauszug für Aufgabe ${nummer} öffnen`;
   return (
     `<button type="button" class="geschaeftsfall-beleg-button" ` +
     `data-url="${url.replace(/&/g, "&amp;")}" ` +
     `data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]' ` +
     `title="${titel}" ` +
-    `style="width:100%;padding:10px 12px;font-size:14px;margin-bottom:8px;">` +
+    `style="width:100%;padding:10px 12px;font-size:14px;margin-bottom:8px;justify-content:flex-start;text-align:left;line-height:1.25;">` +
     `${nummer}. ${label} erstellen</button>`
   );
 }

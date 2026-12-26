@@ -405,6 +405,7 @@ const URL_PARAM_CONFIG = {
 const TAB_MAPPING = {
   rechnung: "rechnung",
   angebot: "rechnung",
+  kostenvoranschlag: "rechnung",
   gutschrift: "rechnung",
   "rechnung/angebot/gutschrift": "rechnung",
   kontoauszug: "kontoauszug",

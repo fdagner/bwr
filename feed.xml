@@ -6,8 +6,18 @@
     <atom:link href="https://www.meinbwr.de/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst.</description>
     <language>de</language>
-    <lastBuildDate>Wed, 23 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 12:00:00 GMT</lastBuildDate>
     <generator>meinbwr.de</generator>
+    <item>
+      <title>Aufgabe Rechnungsabgrenzung und Rückstellungen u. a.</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-26</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-26</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate>
+      <description>[Neu] Aufgabe Rechnungsabgrenzung und Rückstellungen - Neuer Generator Rechnungsabgrenzung und Rückstellungen für die Jahrgangsstufe 10: ARA, PRA und Rückstellungen per Häkchen auswählbar, mit Zeitstrahl, Nebenrechnung, Buchungssatz, Beleg-Buttons (E-Mail, Kontoauszug, Kostenvoranschlag, Rechnung Anwalt), SCORM-Paket, KI-Freitext und KI-Feedback.
+
+[Neu] Belege: Kostenvoranschlag und Kostenvoranschlag Anwalt - Neue Vorlagen in den Belegen: Kostenvoranschlag und Kostenvoranschlag Anwalt. Die passenden Fälle in der Aufgabe Rechnungsabgrenzung und Rückstellungen öffnen die Vorlagen direkt über Beleg-Buttons.</description>
+      <content:encoded><![CDATA[<ul><li><strong>[Neu]</strong> <strong>Aufgabe Rechnungsabgrenzung und Rückstellungen</strong> - Neuer Generator <a href="https://www.meinbwr.de/lb10-1-rechnungsabgrenzung.html">Rechnungsabgrenzung und Rückstellungen</a> für die Jahrgangsstufe 10: ARA, PRA und Rückstellungen per Häkchen auswählbar, mit Zeitstrahl, Nebenrechnung, Buchungssatz, Beleg-Buttons (E-Mail, Kontoauszug, Kostenvoranschlag, Rechnung Anwalt), SCORM-Paket, KI-Freitext und KI-Feedback.</li><li><strong>[Neu]</strong> <strong>Belege: Kostenvoranschlag und Kostenvoranschlag Anwalt</strong> - Neue Vorlagen in den <a href="https://www.meinbwr.de/belege.html?beleg=rechnung">Belegen</a>: <a href="https://www.meinbwr.de/belege.html?beleg=rechnung&amp;vorlage=kostenvoranschlag.svg">Kostenvoranschlag</a> und <a href="https://www.meinbwr.de/belege.html?beleg=rechnung&amp;vorlage=kostenvoranschlag_anwalt.svg">Kostenvoranschlag Anwalt</a>. Die passenden Fälle in der Aufgabe <a href="https://www.meinbwr.de/lb10-1-rechnungsabgrenzung.html">Rechnungsabgrenzung und Rückstellungen</a> öffnen die Vorlagen direkt über Beleg-Buttons.</li></ul>]]></content:encoded>
+    </item>
     <item>
       <title>SCORM-Pakete für Buchungssätze</title>
       <link>https://www.meinbwr.de/news.html#news-2026-12-23</link>
