@@ -969,7 +969,7 @@ const RAP_TEMPLATES = [
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit mit einem Lieferanten eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Im Januar wird das Gerichtsverfahren zu unseren Gunsten abgeschlossen; es entstehen keine Prozess- oder Anwaltskosten. Bilde den Buchungssatz.`;
       const emailText =
-        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten.`;
+        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten. Die ursprünglich veranschlagten Kosten in Höhe von ${rapBetragText(provision)} sind nicht angefallen.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Auflösung",
@@ -1268,8 +1268,8 @@ function rapBelegUrl(fall, art) {
     params.set("kontoinhaber", fall.unternehmen);
     params.set("vorgang1", rapKontoauszugVorgang(fall.kontoauszugVorgang));
     params.set("wertstellung1", fall.wertstellung);
-    params.set("tag", String(fall.payment.day));
-    params.set("monat", String(fall.payment.month));
+    params.set("tag", String(fall.payment.day).padStart(2, "0"));
+    params.set("monat", String(fall.payment.month).padStart(2, "0"));
     params.set("jahr", String(fall.jahr));
   } else if (art === "email" && fall.email) {
     params.set("beleg", "email");
@@ -1364,8 +1364,8 @@ function rapRechnungUrl(fall) {
   params.set("umsatzsteuer", String(RAP_UST_SATZ));
   if (lieferer) params.set("lieferer", lieferer);
   if (kunde) params.set("kunde", kunde);
-  params.set("tag", "5");
-  params.set("monat", "1");
+  params.set("tag", "05");
+  params.set("monat", "01");
   params.set("jahr", String(new Date().getFullYear()));
   return "belege.html?" + params.toString();
 }
@@ -1398,8 +1398,8 @@ function rapRechnungAnwaltUrl(fall) {
   params.set("skontofrist", "20");
   if (lieferer) params.set("lieferer", lieferer);
   if (kunde) params.set("kunde", kunde);
-  params.set("tag", "5");
-  params.set("monat", "1");
+  params.set("tag", "10");
+  params.set("monat", "02");
   params.set("jahr", String(new Date().getFullYear()));
   return "belege.html?" + params.toString();
 }

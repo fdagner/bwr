@@ -18,7 +18,7 @@
   <text x="10" y="75" font-family="Verdana" font-size="16" fill="#333333">IBAN: <tspan id="kontoauszugIban">DE89370400440532013000</tspan> BIC: <tspan id="kontoauszugBic">COBADEFFXXX</tspan></text>
   <text x="750" y="75" font-family="Verdana" font-size="16" fill="#333333" text-anchor="end">Auszug Nr. <tspan id="kontoauszugNummer">12</tspan>/<tspan class="aktuellesJahrKontoauszug">2026</tspan></text>
   <text x="10" y="350" font-family="Verdana" font-size="16" fill="#333333" text-anchor="start">Kontoinhaber</text>
-  <text x="10" y="370" font-family="Verdana" font-size="16" fill="#333333" text-anchor="start"><tspan id="kontoauszugName">Alpenrad GmbH</tspan></text>
+  <text x="10" y="370" font-family="Verdana" font-size="16" fill="#333333" text-anchor="start"><tspan id="kontoauszugName">Erna Kistner</tspan></text>
   <text x="10" y="390" font-family="Verdana" font-size="16" fill="#333333" text-anchor="start"><tspan id="kontoauszugAdresse">Schwabacher Weg 50</tspan></text>
   <text x="10" y="410" font-family="Verdana" font-size="16" fill="#333333" text-anchor="start"><tspan id="kontoauszugOrt">85049 Ingolstadt</tspan></text>
 
