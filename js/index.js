@@ -70,6 +70,102 @@ function dedupliziereUnternehmen(liste) {
   return out;
 }
 
+/**
+ * Vergibt eine neue, noch nicht verwendete Unternehmens-ID.
+ *
+ * @param {number[]} verwendeteIds Bereits belegte IDs.
+ * @param {Object[]} weitere Unternehmen, die ebenfalls IDs belegen.
+ * @returns {number} Neue ID.
+ */
+function neueUnternehmensId(verwendeteIds, weitere = []) {
+  const belegt = new Set(verwendeteIds || []);
+  (weitere || []).forEach((c) => {
+    if (c?.unternehmen?.id !== undefined) belegt.add(c.unternehmen.id);
+  });
+  let maxId = 0;
+  belegt.forEach((id) => {
+    const n = Number(id) || 0;
+    if (n > maxId) maxId = n;
+  });
+  let neueId = maxId + 1;
+  while (belegt.has(neueId)) neueId++;
+  return neueId;
+}
+
+/**
+ * Übernimmt Unternehmen aus dem früheren Speicher
+ * `uploadedYamlCompanyData` in die Liste der eigenen Unternehmen, damit
+ * Importe unter „Meine hinzugefügten Unternehmen“ erscheinen und beim
+ * Zurücksetzen der Core-Daten erhalten bleiben.
+ *
+ * @param {Array<Object>} coreData Unternehmen aus der Core-Datei.
+ * @returns {number} Anzahl übernommener Unternehmen.
+ */
+function migrateUploadedCompaniesToUserCompanies(coreData) {
+  const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
+  if (!uploadedJSON) return 0;
+
+  let uploaded;
+  try {
+    uploaded = JSON.parse(uploadedJSON);
+  } catch (err) {
+    console.warn("uploadedYamlCompanyData korrupt → entfernt", err);
+    localStorage.removeItem("uploadedYamlCompanyData");
+    return 0;
+  }
+
+  if (!Array.isArray(uploaded)) {
+    localStorage.removeItem("uploadedYamlCompanyData");
+    return 0;
+  }
+
+  const userCompanies = getUserCompanies();
+  const verwendeteIds = new Set(
+    [...(coreData || []), ...userCompanies].map((c) => c?.unternehmen?.id),
+  );
+  let uebernommen = 0;
+
+  for (const u of uploaded) {
+    if (!u || !u.unternehmen) continue;
+    if (existiertInCore(u, coreData)) continue;
+
+    const name = String(u.unternehmen.name ?? "")
+      .trim()
+      .toLowerCase();
+    const bereitsInUserListe = userCompanies.some((c) => {
+      const vorhandenerName = String(c?.unternehmen?.name ?? "")
+        .trim()
+        .toLowerCase();
+      return (
+        unternehmenSchluessel(c) === unternehmenSchluessel(u) ||
+        (name && vorhandenerName === name)
+      );
+    });
+    if (bereitsInUserListe) continue;
+
+    const kopie = JSON.parse(JSON.stringify(u));
+    if (verwendeteIds.has(kopie.unternehmen.id)) {
+      kopie.unternehmen.id = neueUnternehmensId(verwendeteIds);
+    }
+    verwendeteIds.add(kopie.unternehmen.id);
+    kopie._permanentlyValid = true;
+    kopie._imported = true;
+    delete kopie._obsolete;
+    userCompanies.push(kopie);
+    uebernommen++;
+  }
+
+  saveUserCompanies(userCompanies);
+  localStorage.removeItem("uploadedYamlCompanyData");
+  if (uebernommen > 0) {
+    console.log(
+      uebernommen,
+      "importierte Unternehmen in „Meine hinzugefügten Unternehmen“ übernommen",
+    );
+  }
+  return uebernommen;
+}
+
 // Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads core YAML companies, merges uploaded + user-defined companies,
@@ -103,64 +199,12 @@ async function initializeYamlData() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  let zusaetzliche = [];
-  const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
-  if (uploadedJSON) {
-    try {
-      const uploaded = JSON.parse(uploadedJSON);
-      if (Array.isArray(uploaded)) {
-        const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
-        for (const u of uploaded) {
-          if (existiertInCore(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
-          if (verwendeteIds.has(u?.unternehmen?.id)) {
-            const maxId = Math.max(
-              0,
-              ...[...coreData, ...zusaetzliche].map(
-                (c) => Number(c?.unternehmen?.id) || 0,
-              ),
-            );
-            let neueId = maxId + 1;
-            while (
-              verwendeteIds.has(neueId) ||
-              zusaetzliche.some((x) => x?.unternehmen?.id === neueId)
-            )
-              neueId++;
-            if (u.unternehmen) u.unternehmen.id = neueId;
-            verwendeteIds.add(neueId);
-          } else {
-            verwendeteIds.add(u?.unternehmen?.id);
-          }
-          zusaetzliche.push(u);
-        }
-        if (zusaetzliche.length === 0) {
-          localStorage.removeItem("uploadedYamlCompanyData");
-        } else {
-          localStorage.setItem(
-            "uploadedYamlCompanyData",
-            JSON.stringify(zusaetzliche),
-          );
-          if (zusaetzliche.length !== uploaded.length) {
-            console.log(
-              "Hochgeladene Datei bereinigt: nur",
-              zusaetzliche.length,
-              "zusätzliche Unternehmen gespeichert",
-            );
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("uploadedYamlCompanyData korrupt → entfernt", err);
-      localStorage.removeItem("uploadedYamlCompanyData");
-    }
-  }
+  // Alte importierte Unternehmen aus dem früheren Speicher in die Liste
+  // „Meine hinzugefügten Unternehmen“ übernehmen.
+  migrateUploadedCompaniesToUserCompanies(coreData);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  yamlData = dedupliziereUnternehmen([...coreData, ...zusaetzliche]);
+  yamlData = dedupliziereUnternehmen([...coreData]);
 
-  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
   markObsoleteUserCompanies();
   displayUserCompanies();
@@ -169,7 +213,7 @@ async function initializeYamlData() {
   console.log(
     "Finale yamlData hat jetzt",
     yamlData.length,
-    "Unternehmen (Core + zusätzliche + eigene)",
+    "Unternehmen (Core + eigene/importierte)",
   );
   console.log(
     "[index] Eigene Unternehmen:",
@@ -890,56 +934,76 @@ function handleFileUpload() {
             }
           }
 
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
+          // Frühere Importe in die eigene Unternehmensliste übernehmen.
+          migrateUploadedCompaniesToUserCompanies(coreData);
+
+          const userCompanies = getUserCompanies();
           const verwendeteIds = new Set(
-            coreData.map((c) => c?.unternehmen?.id),
+            [...coreData, ...userCompanies].map((c) => c?.unternehmen?.id),
+          );
+          const vorhandeneNamen = new Set(
+            [...coreData, ...userCompanies]
+              .map((c) =>
+                String(c?.unternehmen?.name ?? "")
+                  .trim()
+                  .toLowerCase(),
+              )
+              .filter(Boolean),
           );
           const zusaetzliche = [];
+          let bereitsImCore = 0;
+          let bereitsVorhanden = 0;
+
           for (const u of uploadedYamlCompanyData) {
-            if (existiertInCore(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
-            if (verwendeteIds.has(u?.unternehmen?.id)) {
-              const maxId = Math.max(
-                0,
-                ...[...coreData, ...zusaetzliche].map(
-                  (c) => Number(c?.unternehmen?.id) || 0,
-                ),
-              );
-              let neueId = maxId + 1;
-              while (
-                verwendeteIds.has(neueId) ||
-                zusaetzliche.some((x) => x?.unternehmen?.id === neueId)
-              )
-                neueId++;
-              const copy = JSON.parse(JSON.stringify(u));
-              if (copy.unternehmen) copy.unternehmen.id = neueId;
-              verwendeteIds.add(neueId);
-              zusaetzliche.push(copy);
-            } else {
-              verwendeteIds.add(u?.unternehmen?.id);
-              zusaetzliche.push(u);
+            if (!u || !u.unternehmen) continue;
+            if (existiertInCore(u, coreData)) {
+              bereitsImCore++;
+              continue;
             }
+            const name = String(u.unternehmen.name ?? "")
+              .trim()
+              .toLowerCase();
+            if (name && vorhandeneNamen.has(name)) {
+              bereitsVorhanden++;
+              continue;
+            }
+            const copy = JSON.parse(JSON.stringify(u));
+            if (verwendeteIds.has(copy.unternehmen.id)) {
+              copy.unternehmen.id = neueUnternehmensId(
+                verwendeteIds,
+                zusaetzliche,
+              );
+            }
+            verwendeteIds.add(copy.unternehmen.id);
+            if (name) vorhandeneNamen.add(name);
+            copy._permanentlyValid = true;
+            copy._imported = true;
+            delete copy._obsolete;
+            zusaetzliche.push(copy);
           }
+
+          if (zusaetzliche.length > 0) {
+            userCompanies.push(...zusaetzliche);
+            saveUserCompanies(userCompanies);
+          }
+          localStorage.removeItem("uploadedYamlCompanyData");
+
           if (zusaetzliche.length === 0) {
-            localStorage.removeItem("uploadedYamlCompanyData");
             updateLocalStorageStatus(
-              "Alle Unternehmen der Datei sind bereits im Core vorhanden – nichts zusätzlich gespeichert.",
+              "Alle Unternehmen der Datei sind bereits vorhanden – nichts zusätzlich gespeichert.",
             );
           } else {
-            localStorage.setItem(
-              "uploadedYamlCompanyData",
-              JSON.stringify(zusaetzliche),
-            );
+            const bereitsAnzahl = bereitsImCore + bereitsVorhanden;
             updateLocalStorageStatus(
               "Daten hochgeladen: " +
                 zusaetzliche.length +
-                " zusätzliche Unternehmen gespeichert (" +
-                (uploadedYamlCompanyData.length - zusaetzliche.length) +
-                " bereits im Core).",
+                " Unternehmen unter „Meine hinzugefügten Unternehmen“ gespeichert" +
+                (bereitsAnzahl > 0
+                  ? " (" + bereitsAnzahl + " bereits vorhanden)."
+                  : "."),
             );
           }
 
-          // Source-derived values; review when the underlying legal basis changes.
           await initializeYamlData();
           zeigeModal("Datei erfolgreich hochgeladen!");
         } else {
@@ -2155,6 +2219,15 @@ function displayUserCompanies() {
     h4.textContent = (u.name || "") + " " + (u.rechtsform || "");
     leftDiv.appendChild(h4);
 
+    if (company._imported === true) {
+      const importedBadge = document.createElement("span");
+      importedBadge.style.cssText =
+        "margin-left: 8px; padding: 2px 8px; border-radius: 10px; " +
+        "background: #eaf4fb; color: #1a5276; font-size: 0.75em; font-weight: 600;";
+      importedBadge.textContent = "importiert";
+      h4.appendChild(importedBadge);
+    }
+
     if (isObsolete) {
       const badge = document.createElement("span");
       badge.style.cssText = "color:#dc3545; font-weight:bold; font-size:0.9em;";
@@ -2260,23 +2333,27 @@ function editUserCompany(index) {
   const isObsolete = company._obsolete === true;
 
   // Source-derived values; review when the underlying legal basis changes.
-  document.getElementById("newCompanyName").value = u.name;
-  document.getElementById("newCompanyRechtsform").value = u.rechtsform;
-  document.getElementById("newCompanyBranche").value = u.branche;
-  document.getElementById("newCompanyMotto").value = u.motto;
-  document.getElementById("newCompanyInhaber").value = u.inhaber;
-  document.getElementById("newCompanyStrasse").value = u.adresse.strasse;
-  document.getElementById("newCompanyPLZ").value = u.adresse.plz;
-  document.getElementById("newCompanyOrt").value = u.adresse.ort;
-  document.getElementById("newCompanyTelefon").value = u.kontakt.telefon;
-  document.getElementById("newCompanyEmail").value = u.kontakt.email;
-  document.getElementById("newCompanyInternet").value = u.kontakt.internet;
-  document.getElementById("newCompanyBank").value = u.bank;
-  document.getElementById("newCompanyIBAN").value = u.iban;
-  document.getElementById("newCompanyBIC").value = u.bic;
-  document.getElementById("newCompanyUstID").value = u.ust_id;
-  document.getElementById("newCompanySteuernummer").value = u.steuernummer;
-  document.getElementById("newCompanyAkzent").value = u.akzent;
+  document.getElementById("newCompanyName").value = u.name || "";
+  document.getElementById("newCompanyRechtsform").value = u.rechtsform || "";
+  document.getElementById("newCompanyBranche").value = u.branche || "";
+  document.getElementById("newCompanyMotto").value = u.motto || "";
+  document.getElementById("newCompanyInhaber").value = u.inhaber || "";
+  document.getElementById("newCompanyStrasse").value =
+    u.adresse?.strasse || "";
+  document.getElementById("newCompanyPLZ").value = u.adresse?.plz || "";
+  document.getElementById("newCompanyOrt").value = u.adresse?.ort || "";
+  document.getElementById("newCompanyTelefon").value =
+    u.kontakt?.telefon || "";
+  document.getElementById("newCompanyEmail").value = u.kontakt?.email || "";
+  document.getElementById("newCompanyInternet").value =
+    u.kontakt?.internet || "";
+  document.getElementById("newCompanyBank").value = u.bank || "";
+  document.getElementById("newCompanyIBAN").value = u.iban || "";
+  document.getElementById("newCompanyBIC").value = u.bic || "";
+  document.getElementById("newCompanyUstID").value = u.ust_id || "";
+  document.getElementById("newCompanySteuernummer").value =
+    u.steuernummer || "";
+  document.getElementById("newCompanyAkzent").value = u.akzent || "";
 
   // Source-derived values; review when the underlying legal basis changes.
   /**
@@ -2555,14 +2632,11 @@ document.addEventListener("DOMContentLoaded", function () {
 function deleteAndLoadDefaultData() {
   if (
     !confirm(
-      "Möchten Sie wirklich die Daten zurücksetzen? Ihre eigenen Unternehmen bleiben erhalten.",
+      "Möchten Sie wirklich die Daten zurücksetzen? Dabei wird nur die Standard-Liste (Core) neu geladen. Ihre eigenen und importierten Unternehmen bleiben erhalten.",
     )
   ) {
     return;
   }
-
-  // Source-derived values; review when the underlying legal basis changes.
-  localStorage.removeItem("uploadedYamlCompanyData");
 
   // Source-derived values; review when the underlying legal basis changes.
   sessionStorage.removeItem("standardYamlData");
@@ -2576,10 +2650,10 @@ function deleteAndLoadDefaultData() {
   loadStandardYamlData();
 
   updateLocalStorageStatus(
-    "Daten wurden zurückgesetzt. Standard-Liste wird vom Server geladen.",
+    "Daten wurden zurückgesetzt. Standard-Liste (Core) wird vom Server geladen. Eigene und importierte Unternehmen bleiben erhalten.",
   );
   zeigeModal(
-    "Daten erfolgreich zurückgesetzt. Standard-Liste wurde aktualisiert.",
+    "Daten erfolgreich zurückgesetzt. Standard-Liste (Core) wurde aktualisiert. Eigene und importierte Unternehmen bleiben erhalten.",
   );
 }
 

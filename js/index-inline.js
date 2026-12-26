@@ -57,13 +57,16 @@ function updateLocalStorageStatus(status) {
  */
 function loadUploadedDataFromLocalStorage() {
   const uploadedDataJSON = localStorage.getItem("uploadedYamlCompanyData");
-  if (uploadedDataJSON) {
-    updateLocalStorageStatus("Daten werden aus dem Browserspeicher verwendet.");
+  const userCompaniesJSON = localStorage.getItem("userCompanies");
+  if (uploadedDataJSON || userCompaniesJSON) {
+    updateLocalStorageStatus(
+      "Standarddaten und eigene/importierte Unternehmen werden verwendet.",
+    );
     try {
-      const uploadedData = JSON.parse(uploadedDataJSON);
-      // Source-derived values; review when the underlying legal basis changes.
+      if (uploadedDataJSON) JSON.parse(uploadedDataJSON);
+      if (userCompaniesJSON) JSON.parse(userCompaniesJSON);
     } catch (error) {
-      console.error("Error parsing uploaded data from Local Storage:", error);
+      console.error("Error parsing stored company data from Local Storage:", error);
     }
   } else {
     updateLocalStorageStatus("Standarddaten werden verwendet.");
