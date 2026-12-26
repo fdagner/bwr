@@ -10,11 +10,12 @@
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      Bilanz Klasse 10 mit Kennzahlen – Zufalls-Generator | meinbwr.de BwR
+      Bilanzanalyse Klasse 10 mit Kennzahlen – Aufgaben-Generator | meinbwr.de
+      BwR
     </title>
     <meta
       name="description"
-      content="Kostenloses BwR-Tool: Erstelle eine Bilanz der 10. Klasse mit Zufallswerten, die exakt in Kennzahlen-Bereiche passen. Ideal für Bilanzanalyse, Kennzahlen-Übungen Realschule Bayern."
+      content="Kostenloses BwR-Tool: Erstelle Aufgaben zur Bilanzanalyse mit Barliquidität, Einzugsliquidität, Anlagendeckung I und II sowie Eigenkapitalrentabilität – inklusive Vergleichswerten, Beurteilung und konkreter Maßnahmen."
     />
     <link rel="canonical" href="https://www.meinbwr.de/bilanz10.html" />
     <meta name="robots" content="index, follow" />
@@ -22,11 +23,11 @@
     <!-- Open Graph -->
     <meta
       property="og:title"
-      content="Bilanz Klasse 10 – Kennzahlen-gesteuert | meinbwr.de"
+      content="Bilanzanalyse Klasse 10 – Kennzahlen berechnen und beurteilen | meinbwr.de"
     />
     <meta
       property="og:description"
-      content="Generiere Bilanzen, bei denen Barliquidität, Einzugsliquidität und Anlagendeckung I/II in deinen gewünschten Prozent-Bereichen liegen. Perfekt für BwR 10 Realschule Bayern."
+      content="Berechne Barliquidität, Einzugsliquidität, Anlagendeckung I/II und Eigenkapitalrentabilität, beurteile sie anhand von Vergleichswerten und leite Maßnahmen ab. Ideal für BwR 10 Realschule Bayern."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.meinbwr.de/bilanz10.html" />
@@ -40,11 +41,11 @@
     <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
-      content="Bilanz Klasse 10 – Kennzahlen-gesteuert | meinbwr.de"
+      content="Bilanzanalyse Klasse 10 – Kennzahlen-Aufgaben | meinbwr.de"
     />
     <meta
       name="twitter:description"
-      content="Erstelle Bilanzen mit kontrollierten Kennzahlen (Barliquidität, Anlagendeckung I/II). Ideal für Abschlussprüfung BwR Realschule Bayern – Klasse 10."
+      content="Bilanzanalyse mit Barliquidität, Einzugsliquidität, Anlagendeckung I/II und Eigenkapitalrentabilität: Aufgabe mit Vergleichswerten und Lösung inklusive Maßnahmen."
     />
 
     <!-- Theme -->
@@ -56,8 +57,8 @@
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "Bilanz Klasse 10 mit Kennzahlen",
-        "description": "Kostenloses BwR-Tool: Erstelle eine Bilanz der 10. Klasse mit Zufallswerten, die exakt in Kennzahlen-Bereiche passen. Ideal für Bilanzanalyse, Kennzahlen-Übungen Realschule Bayern.",
+        "name": "Bilanzanalyse Klasse 10 mit Kennzahlen",
+        "description": "Kostenloses BwR-Tool: Erstelle Aufgaben zur Bilanzanalyse mit Barliquidität, Einzugsliquidität, Anlagendeckung I und II sowie Eigenkapitalrentabilität – inklusive Vergleichswerten, Beurteilung und konkreter Maßnahmen.",
         "url": "https://www.meinbwr.de/bilanz10.html",
         "inLanguage": "de-DE",
         "isPartOf": {
@@ -83,7 +84,7 @@
             {
               "@type": "ListItem",
               "position": 3,
-              "name": "Bilanz Klasse 10",
+              "name": "Bilanzanalyse mit Kennzahlen",
               "item": "https://www.meinbwr.de/bilanz10.html"
             }
           ]
@@ -96,128 +97,281 @@
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
+    <script src="js/company-loader.js"></script>
     <script src="js/utils.js?v=20"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
     <script src="js/joditeditor.js?v=88"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/menu.js?v=15"></script>
+    <style>
+      .kennzahl-auswahl {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .kennzahl-option {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 8px 10px;
+        background: #fff;
+        border: 1px solid #cbd8e6;
+        border-radius: 6px;
+      }
+      .kennzahl-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 230px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .kennzahl-name input {
+        width: 18px;
+        height: 18px;
+        accent-color: #2c5f2d;
+      }
+      .kennzahl-ziel {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        color: #333;
+        font-size: 0.95rem;
+      }
+      .kennzahl-ziel input {
+        width: 74px;
+        padding: 4px 6px;
+        border: 1px solid #b8c4d2;
+        border-radius: 4px;
+        text-align: right;
+        font-size: 0.95rem;
+      }
+      .kennzahl-hinweis {
+        margin: 12px 0 0;
+        color: #555;
+        font-size: 0.9rem;
+      }
+      .bilanz10-unternehmen {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .bilanz10-unternehmen label {
+        font-weight: 600;
+      }
+      .bilanz10-unternehmen select {
+        min-width: 280px;
+        max-width: 100%;
+        padding: 6px 8px;
+        border: 1px solid #b8c4d2;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        background: #fff;
+      }
+      .bilanz10-unternehmen .kennzahl-hinweis {
+        flex-basis: 100%;
+        margin: 0;
+      }
+      #Container {
+        min-height: 180px;
+        padding: 8px 12px;
+        overflow-x: auto;
+      }
+    </style>
   </head>
   <body>
     <main>
       <div w3-include-html="navigation.html"></div>
-      <h2>Bilanz 10 (beta)</h2>
+      <h2>Bilanzanalyse mit Kennzahlen</h2>
 
       <div class="box">
         <p>
-          Sie können hier eine aufbereitete Bilanz mit Zufallszahlen erstellen,
-          die auf vorgegebenen Kennzahlen-Bereichen basiert.
+          Wählen Sie eine oder mehrere Kennzahlen aus und passen Sie die
+          Zielwerte bei Bedarf an. Der Generator erstellt daraus eine neue
+          Aufgabe mit Bilanz, GuV-Angabe und Zielwerten. In der Lösung stehen
+          die Berechnung, die Beurteilung anhand der Zielwerte und konkrete
+          Maßnahmen zur Verbesserung.
         </p>
 
+        <div class="bilanz10-unternehmen">
+          <label for="bilanz10Unternehmen">Modellunternehmen:</label>
+          <select
+            id="bilanz10Unternehmen"
+            class="meinUnternehmen"
+            data-on-change='[{"fn":"generateBilanzUndKennzahlen","args":[]}]'
+          ></select>
+          <p class="kennzahl-hinweis">
+            Die Bilanzwerte richten sich nach dem Preisniveau der
+            Fertigerzeugnisse des gewählten Unternehmens.
+          </p>
+        </div>
+
         <div class="kennzahlen-eingabe">
-          <h3>Kennzahlen-Bereiche festlegen (%)</h3>
+          <h3>Kennzahlen und Zielwerte auswählen</h3>
+          <div
+            class="kennzahl-auswahl"
+            role="group"
+            aria-label="Kennzahlen und Zielwerte auswählen"
+          >
+            <div class="kennzahl-option">
+              <label class="kennzahl-name" for="wahl-barLiq">
+                <input type="checkbox" id="wahl-barLiq" checked />
+                Barliquidität
+              </label>
+              <span class="kennzahl-ziel">
+                Zielkorridor:
+                <input
+                  type="number"
+                  id="ziel-barLiq-min"
+                  value="10"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Barliquidität Zielkorridor von"
+                />
+                % bis
+                <input
+                  type="number"
+                  id="ziel-barLiq-max"
+                  value="30"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Barliquidität Zielkorridor bis"
+                />
+                %
+              </span>
+            </div>
 
-          <div class="kennzahl-row">
-            <label for="barLiq-min">Barliquidität:</label>
-            <input
-              type="number"
-              id="barLiq-min"
-              value="20"
-              min="5"
-              max="100"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["barLiq"]}]'
-            />
-            <span>bis</span>
-            <input
-              type="number"
-              id="barLiq-max"
-              value="50"
-              min="5"
-              max="100"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["barLiq"]}]'
-            />
-            <span>%</span>
-            <span class="kennzahl-wert" id="kennzahl-barliquiditaet">–</span>
-          </div>
+            <div class="kennzahl-option">
+              <label class="kennzahl-name" for="wahl-einzugsLiq">
+                <input type="checkbox" id="wahl-einzugsLiq" checked />
+                Einzugsliquidität
+              </label>
+              <span class="kennzahl-ziel">
+                Zielkorridor:
+                <input
+                  type="number"
+                  id="ziel-einzugsLiq-min"
+                  value="100"
+                  min="0"
+                  max="200"
+                  step="1"
+                  aria-label="Einzugsliquidität Zielkorridor von"
+                />
+                % bis
+                <input
+                  type="number"
+                  id="ziel-einzugsLiq-max"
+                  value="120"
+                  min="0"
+                  max="200"
+                  step="1"
+                  aria-label="Einzugsliquidität Zielkorridor bis"
+                />
+                %
+              </span>
+            </div>
 
-          <div class="kennzahl-row">
-            <label for="einzugsLiq-min">Einzugsliquidität:</label>
-            <input
-              type="number"
-              id="einzugsLiq-min"
-              value="80"
-              min="5"
-              max="200"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["einzugsLiq"]}]'
-            />
-            <span>bis</span>
-            <input
-              type="number"
-              id="einzugsLiq-max"
-              value="120"
-              min="5"
-              max="200"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["einzugsLiq"]}]'
-            />
-            <span>%</span>
-            <span class="kennzahl-wert" id="kennzahl-einzugsliquiditaet"
-              >–</span
-            >
-          </div>
+            <div class="kennzahl-option">
+              <label class="kennzahl-name" for="wahl-deckung1">
+                <input type="checkbox" id="wahl-deckung1" checked />
+                Anlagendeckung I
+              </label>
+              <span class="kennzahl-ziel">
+                Zielkorridor:
+                <input
+                  type="number"
+                  id="ziel-deckung1-min"
+                  value="70"
+                  min="0"
+                  max="200"
+                  step="1"
+                  aria-label="Anlagendeckung I Zielkorridor von"
+                />
+                % bis
+                <input
+                  type="number"
+                  id="ziel-deckung1-max"
+                  value="100"
+                  min="0"
+                  max="200"
+                  step="1"
+                  aria-label="Anlagendeckung I Zielkorridor bis"
+                />
+                %
+              </span>
+            </div>
 
-          <div class="kennzahl-row">
-            <label for="deckung1-min">Anlagendeckung I:</label>
-            <input
-              type="number"
-              id="deckung1-min"
-              value="60"
-              min="5"
-              max="100"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["deckung1"]}]'
-            />
-            <span>bis</span>
-            <input
-              type="number"
-              id="deckung1-max"
-              value="90"
-              min="5"
-              max="100"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["deckung1"]}]'
-            />
-            <span>%</span>
-            <span class="kennzahl-wert" id="kennzahl-anlagendeckung1">–</span>
-          </div>
+            <div class="kennzahl-option">
+              <label class="kennzahl-name" for="wahl-deckung2">
+                <input type="checkbox" id="wahl-deckung2" checked />
+                Anlagendeckung II
+              </label>
+              <span class="kennzahl-ziel">
+                gut über
+                <input
+                  type="number"
+                  id="ziel-deckung2-grenze"
+                  value="100"
+                  min="0"
+                  max="300"
+                  step="1"
+                  aria-label="Anlagendeckung II Zielwert"
+                />
+                %
+              </span>
+            </div>
 
-          <div class="kennzahl-row">
-            <label for="deckung2-min">Anlagendeckung II:</label>
-            <input
-              type="number"
-              id="deckung2-min"
-              value="100"
-              min="5"
-              max="200"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["deckung2"]}]'
-            />
-            <span>bis</span>
-            <input
-              type="number"
-              id="deckung2-max"
-              value="130"
-              min="5"
-              max="200"
-              step="5"
-              data-on-input='[{"fn":"validateRange","args":["deckung2"]}]'
-            />
-            <span>%</span>
-            <span class="kennzahl-wert" id="kennzahl-anlagendeckung2">–</span>
+            <div class="kennzahl-option">
+              <label class="kennzahl-name" for="wahl-ekRent">
+                <input type="checkbox" id="wahl-ekRent" checked />
+                Eigenkapitalrentabilität
+              </label>
+              <span class="kennzahl-ziel">
+                schwach unter
+                <input
+                  type="number"
+                  id="ziel-ekRent-schwach"
+                  value="6"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Eigenkapitalrentabilität schwach unter"
+                />
+                % · solide ab
+                <input
+                  type="number"
+                  id="ziel-ekRent-solide"
+                  value="10"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Eigenkapitalrentabilität solide ab"
+                />
+                % · gut über
+                <input
+                  type="number"
+                  id="ziel-ekRent-gut"
+                  value="15"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Eigenkapitalrentabilität gut über"
+                />
+                %
+              </span>
+            </div>
           </div>
+          <p class="kennzahl-hinweis">
+            Mindestens eine Kennzahl auswählen.
+          </p>
         </div>
 
         <button
@@ -242,166 +396,163 @@
       </div>
       <br />
 
-      <div id="Container" style="margin: 0 auto" contenteditable="true">
-        <table
-          style="
-            border-collapse: collapse;
-            font-family: calibri;
-            background-color: #fff;
-            width: 800px;
-            line-height: 2;
-          "
-        >
-          <tbody>
-            <tr style="background-color: #ccc">
-              <th style="width: 25%; text-align: left; padding-left: 6px">
-                Aktiva
-              </th>
-              <th colspan="2" style="text-align: center">Bilanz</th>
-              <th style="width: 25%; text-align: right; padding-right: 6px">
-                Passiva
-              </th>
-            </tr>
+      <div
+        id="Container"
+        contenteditable="true"
+        style="margin: 0 auto"
+      ></div>
 
-            <tr style="border-top: 2px solid #888">
-              <td style="width: 25%; padding-left: 4px">
-                <b>I. Anlagevermögen (AV)</b>
-              </td>
-              <td
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">📤</span>
+          <div>
+            <h3>Export für Aktivitäten in ByCS</h3>
+            <p>
+              Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup
                 style="
-                  text-align: right;
-                  padding-right: 8px;
-                  font-weight: bold;
-                  width: 25%;
+                  font-size: 0.9em;
+                  line-height: 0;
+                  margin-left: 2px;
                 "
-                id="value-AV"
-              ></td>
-              <td
-                style="
-                  width: 25%;
-                  border-left: 1px solid #aaa;
-                  padding-left: 4px;
-                "
+                ><a
+                  href="#hinweis"
+                  title="Siehe Hinweis und Haftungsausschluss im Footer"
+                  aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
+                  style="text-decoration: none"
+                  >ⓘ</a
+                ></sup
               >
-                <b>I. Eigenkapital</b>
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-EK"
-              ></td>
-            </tr>
+            </p>
+          </div>
+        </div>
 
-            <tr>
-              <td style="width: 25%; padding-left: 4px">
-                <b>II. Umlaufvermögen (UV)</b>
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-              ></td>
-              <td
-                style="
-                  border-left: 1px solid #aaa;
-                  width: 25%;
-                  padding-left: 4px;
-                "
-              >
-                <b>II. Fremdkapital (FK)</b>
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-              ></td>
-            </tr>
+        <div class="ki-hinweis">
+          <span class="hinweis-icon">🎯</span>
+          <span>
+            <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung, als
+            <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
+            und Bepunktungsschema) oder als <strong>Freitext</strong> (essay,
+            ohne KI). Bepunktung je Kennzahl: Beurteilung immer 2 Punkte,
+            Maßnahme 1 Punkt; Berechnung 1 Punkt (Barliquidität, Anlagendeckung
+            I), 2 Punkte (Einzugsliquidität, Anlagendeckung II) bzw. 3 Punkte
+            (Eigenkapitalrentabilität). Exportiert wird der aktuelle
+            Editorinhalt (Aufgabe und Lösung).
+          </span>
+        </div>
 
-            <tr>
-              <td style="padding-left: 20px">1. Vorräte</td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-VORR"
-              ></td>
-              <td
-                style="
-                  border-left: 1px solid #aaa;
-                  padding-left: 12px;
-                  width: 25%;
-                "
-              >
-                1. Langfristiges Fremdkapital
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-LFK"
-              ></td>
-            </tr>
-
-            <tr>
-              <td style="padding-left: 20px">2. Forderungen</td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-FORD"
-              ></td>
-              <td
-                style="
-                  border-left: 1px solid #aaa;
-                  padding-left: 12px;
-                  width: 25%;
-                "
-              >
-                2. Kurzfristiges Fremdkapital
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-KFK"
-              ></td>
-            </tr>
-
-            <tr>
-              <td style="padding-left: 20px; width: 25%">3. Flüssige Mittel</td>
-              <td
-                style="text-align: right; padding-right: 8px; width: 25%"
-                id="value-FLUS"
-              ></td>
-              <td
-                style="
-                  border-left: 1px solid #aaa;
-                  padding-left: 12px;
-                  width: 25%;
-                "
-              ></td>
-              <td></td>
-            </tr>
-
-            <tr
-              style="
-                border-top: 2px solid #888;
-                border-bottom: 6px double #888;
-                background-color: #f8f8f8;
-              "
-            >
-              <td><b>Summe Aktiva</b></td>
-              <td
-                style="text-align: right; padding-right: 8px; font-weight: bold"
-                id="value-SUM-A"
-              ></td>
-              <td
-                style="
-                  width: 25%;
-                  border-left: 1px solid #aaa;
-                  padding-left: 4px;
-                "
-              >
-                <b>Summe Passiva</b>
-              </td>
-              <td
-                style="text-align: right; padding-right: 8px; font-weight: bold"
-                id="value-SUM-P"
-              ></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+            title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+            aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext)"
+            aria-label="Moodle-Fragetyp (Freitext)"
+          >
+            Fragetyp Freitext
+          </button>
+        </div>
       </div>
 
-      <script src="js/bilanz10.js"></script>
+      <div class="ki-assistent-box">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">🤖</span>
+          <div>
+            <h3>KI-Assistent – System-Prompt</h3>
+            <p>
+              Prompt für einen lernfördernden Chatbot (z.&nbsp;B. KI-Persona
+              in ByCS, AIS.chat...)
+            </p>
+          </div>
+        </div>
+
+        <div class="ki-assistent-body">
+          <div class="ki-hinweis">
+            <span class="hinweis-icon">💡</span>
+            <span>
+              Kopieren Sie den Prompt und fügen Sie ihn als
+              <strong>System-Prompt</strong> in einen KI-Chatbot ein. Der Bot
+              hilft Schülerinnen und Schülern beim Berechnen und Beurteilen von
+              Bilanzkennzahlen mit gezielten Hinweisen – ohne Lösungen
+              vorwegzunehmen.
+            </span>
+          </div>
+
+          <div class="ki-chips">
+            <span class="ki-chip">📘 BwR Realschule</span>
+            <span class="ki-chip">📊 Bilanzanalyse</span>
+            <span class="ki-chip">🧮 Berechnen und Beurteilen</span>
+            <span class="ki-chip">💬 Sokrat. Methode</span>
+            <span class="ki-chip">🚫 Keine direkten Lösungen</span>
+          </div>
+
+          <div class="ki-actions" style="margin-top: 14px">
+            <button
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              id="kiPromptKopierenBtn"
+              data-on-click='[{"fn":"kopiereKiPrompt","args":[]}]'
+              title="Prompt in die Zwischenablage kopieren"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path
+                  d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                ></path>
+              </svg>
+              Prompt kopieren
+            </button>
+
+            <button
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              id="kiPromptToggleBtn"
+              data-on-click='[{"fn":"toggleKiPromptVorschau","args":[]}]'
+              title="Prompt-Text ein- oder ausblenden"
+            >
+              Prompt anzeigen ▾
+            </button>
+          </div>
+
+          <div class="ki-prompt-vorschau-wrapper">
+            <textarea
+              id="kiPromptVorschau"
+              readonly
+              spellcheck="false"
+              aria-label="KI-Assistent System-Prompt Vorschau"
+            ></textarea>
+          </div>
+        </div>
+      </div>
     </main>
     <div w3-include-html="footer.html"></div>
+    <script src="js/moodle-aitext.js?v=9"></script>
+    <script src="js/bilanz10.js?v=24"></script>
   </body>
 </html>

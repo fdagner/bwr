@@ -1,308 +1,1256 @@
 /**
- * @file Generates a random balance sheet (Bilanz 10) and fills the
- * corresponding input/output fields on the page.
+ * @file Aufgaben zur Bilanzanalyse (Bilanz 10): erzeugt eine Bilanz mit
+ * GuV-Angabe und berechnet die vom Nutzer gewählten Kennzahlen.
  *
- * Performs input validation for min/max ranges, generates a consistent
- * set of liquidity and coverage metrics and derived balance sheet values,
- * then writes results into DOM elements.
+ * Pro Aufgabe werden zufällige, in sich stimmige Bilanzwerte erzeugt.
+ * Die Zielwerte (Korridore bzw. Schwellenwerte) stehen oben bei den
+ * Optionen, sind anpassbar und werden in Aufgabe und Lösung verwendet.
  *
- * Depends on: DOM APIs, `zeigeModal()` for validation feedback.
- * Used by: pages that include Bilanz 10 UI (e.g. `lb10-4-*` pages).
+ * Verwendet: DOM, `zeigeModal()`, optional `window.JoditEditor`.
  */
+
+const BILANZ10_KENNZAHLEN = [
+  {
+    id: "barLiq",
+    label: "Barliquidität",
+    zielart: "korridor",
+    formel:
+      "Barliquidität = Flüssige Mittel / Kurzfristiges Fremdkapital × 100",
+    einsetzen: (d) => `${b10Euro(d.flus)} / ${b10Euro(d.kfk)} × 100`,
+    berechne: (d) => (d.flus / d.kfk) * 100,
+    texte: {
+      unter:
+        "Die flüssigen Mittel reichen nicht aus, um die kurzfristigen Verbindlichkeiten ausreichend zu decken; die kurzfristige Zahlungsfähigkeit ist gefährdet.",
+      im: "Die kurzfristige Zahlungsfähigkeit ist gesichert: Das Unternehmen kann seine kurzfristigen Verbindlichkeiten ausreichend aus flüssigen Mitteln decken.",
+      ueber:
+        "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln, das rentabler eingesetzt werden könnte.",
+    },
+    massnahme:
+      "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Vorräte abbauen, Kreditlinie nutzen) und/oder kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden.",
+  },
+  {
+    id: "einzugsLiq",
+    label: "Einzugsliquidität",
+    zielart: "korridor",
+    formel:
+      "Einzugsliquidität = (Flüssige Mittel + Forderungen) / Kurzfristiges Fremdkapital × 100",
+    einsetzen: (d) =>
+      `(${b10Euro(d.flus)} + ${b10Euro(d.forderungen)}) / ${b10Euro(d.kfk)} × 100`,
+    berechne: (d) => ((d.flus + d.forderungen) / d.kfk) * 100,
+    texte: {
+      unter:
+        "Flüssige Mittel und Forderungen decken die kurzfristigen Verbindlichkeiten nicht vollständig; es besteht ein Liquiditätsrisiko.",
+      im: "Die Liquiditätslage ist stabil: Flüssige Mittel und Forderungen decken die kurzfristigen Verbindlichkeiten vollständig.",
+      ueber:
+        "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln und Forderungen.",
+    },
+    massnahme:
+      "Forderungen schneller einziehen (z. B. kürzere Zahlungsziele, besseres Mahnwesen, Skonto, Factoring) und/oder flüssige Mittel erhöhen sowie kurzfristige Verbindlichkeiten abbauen bzw. langfristig umschulden.",
+  },
+  {
+    id: "deckung1",
+    label: "Anlagendeckung I",
+    zielart: "korridor",
+    formel: "Anlagendeckung I = Eigenkapital / Anlagevermögen × 100",
+    einsetzen: (d) => `${b10Euro(d.ek)} / ${b10Euro(d.av)} × 100`,
+    berechne: (d) => (d.ek / d.av) * 100,
+    texte: {
+      unter:
+        "Das Anlagevermögen ist zu gering durch Eigenkapital gedeckt; das Unternehmen ist stärker von Fremdkapital abhängig.",
+      im: "Das Anlagevermögen ist ausreichend durch Eigenkapital finanziert; die Finanzierung ist vergleichsweise solide.",
+      ueber:
+        "Das Anlagevermögen ist vollständig durch Eigenkapital gedeckt; das Unternehmen finanziert sehr vorsichtig, bindet aber viel Eigenkapital.",
+    },
+    massnahme:
+      "Eigenkapital stärken (z. B. Gewinne thesaurieren, Kapitalerhöhung oder Einlage) und/oder Anlagevermögen verringern (z. B. Investitionen begrenzen, nicht betriebsnotwendige Anlagen verkaufen, Leasing statt Kauf prüfen).",
+  },
+  {
+    id: "deckung2",
+    label: "Anlagendeckung II",
+    zielart: "ueber",
+    formel:
+      "Anlagendeckung II = (Eigenkapital + Langfristiges Fremdkapital) / Anlagevermögen × 100",
+    einsetzen: (d) =>
+      `(${b10Euro(d.ek)} + ${b10Euro(d.lfk)}) / ${b10Euro(d.av)} × 100`,
+    berechne: (d) => ((d.ek + d.lfk) / d.av) * 100,
+    texte: {
+      ueber:
+        "Das Anlagevermögen ist langfristig ausreichend finanziert; die goldene Bilanzregel ist erfüllt.",
+      nichtUeber:
+        "Das Anlagevermögen ist nicht ausreichend langfristig finanziert; langfristige Vermögenswerte werden teilweise mit kurzfristigem Kapital finanziert.",
+    },
+    massnahme:
+      "Eigenkapital oder langfristiges Fremdkapital erhöhen (z. B. Gewinne thesaurieren, langfristige Darlehen aufnehmen) und/oder kurzfristige Verbindlichkeiten in langfristiges Fremdkapital umschulden sowie Anlagevermögen abbauen.",
+  },
+  {
+    id: "ekRent",
+    label: "Eigenkapitalrentabilität",
+    zielart: "stufen",
+    formel:
+      "Eigenkapitalrentabilität = Gewinn / EK-Anfangsbestand × 100",
+    einsetzen: (d) => `${b10Euro(d.gewinn)} / ${b10Euro(d.ek01)} × 100`,
+    berechne: (d) => (d.gewinn / d.ek01) * 100,
+    texte: {
+      schwach:
+        "Die Verzinsung des Eigenkapitals ist schwach; das Unternehmen erwirtschaftet auf das Eigenkapital eine unterdurchschnittliche Rendite.",
+      mittel:
+        "Die Verzinsung des Eigenkapitals ist noch nicht solide; die Rentabilität ist ausbaufähig.",
+      solide:
+        "Das eingesetzte Eigenkapital wird solide verzinst; die Rentabilität des Eigenkapitals ist zufriedenstellend.",
+      gut: "Das eingesetzte Eigenkapital wird überdurchschnittlich verzinst; die Rentabilität des Eigenkapitals ist gut.",
+    },
+    massnahme:
+      "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen) und/oder Eigenkapital verringern (z. B. Kapitalrückzahlung); beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
+  },
+];
+
+const BILANZ10_STANDARD_ZIELE = {
+  barLiq: { typ: "korridor", min: 10, max: 30 },
+  einzugsLiq: { typ: "korridor", min: 100, max: 120 },
+  deckung1: { typ: "korridor", min: 70, max: 100 },
+  deckung2: { typ: "ueber", grenze: 100 },
+  ekRent: { typ: "stufen", schwach: 6, solide: 10, gut: 15 },
+};
+
+const BILANZ10_GRENZEN = {
+  barLiq: { min: 0, max: 100 },
+  einzugsLiq: { min: 0, max: 200 },
+  deckung1: { min: 0, max: 200 },
+  deckung2: { min: 0, max: 300 },
+  ekRent: { min: 0, max: 100 },
+};
+
+let letzteBilanz10Aufgabe = null;
 
 /**
- * Validates that a `prefix-min` value is not greater than `prefix-max`.
- * Adds/removes the CSS class `error` on the involved inputs.
+ * Escaped Text für die Ausgabe in HTML.
  *
- * @param {string} prefix Input field prefix (e.g. `barLiq`).
- * @returns {boolean} `true` when the range is valid; otherwise `false`.
+ * @param {string} text Text.
+ * @returns {string} HTML-sicherer Text.
  */
-function validateRange(prefix) {
-  const minInput = document.getElementById(prefix + "-min");
-  const maxInput = document.getElementById(prefix + "-max");
+function b10Esc(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-  const minVal = parseFloat(minInput.value);
-  const maxVal = parseFloat(maxInput.value);
+/**
+ * Baut das graue Punkte-Tag für Aufgaben- und Lösungsanzeige.
+ *
+ * @param {number} n Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function b10PunkteTag(n) {
+  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
+}
 
-  if (minVal > maxVal) {
-    minInput.classList.add("error");
-    maxInput.classList.add("error");
-    return false;
-  } else {
-    minInput.classList.remove("error");
-    maxInput.classList.remove("error");
-    return true;
+/**
+ * Bepunktung je Kennzahl: Berechnung je nach Kennzahl, Beurteilung immer
+ * 2 Punkte, konkrete Maßnahme 1 Punkt.
+ */
+const BILANZ10_PUNKTE = {
+  barLiq: { berechnung: 1, beurteilung: 2, massnahme: 1 },
+  einzugsLiq: { berechnung: 2, beurteilung: 2, massnahme: 1 },
+  deckung1: { berechnung: 1, beurteilung: 2, massnahme: 1 },
+  deckung2: { berechnung: 2, beurteilung: 2, massnahme: 1 },
+  ekRent: { berechnung: 3, beurteilung: 2, massnahme: 1 },
+};
+
+/**
+ * Liefert die Punkteaufteilung für eine Kennzahl.
+ *
+ * @param {Object} eintrag Kennzahl-Eintrag mit `id`.
+ * @returns {{berechnung: number, beurteilung: number, massnahme: number, gesamt: number}}
+ *   Punkteaufteilung.
+ */
+function b10PunkteVerteilung(eintrag) {
+  const teile =
+    (eintrag && BILANZ10_PUNKTE[eintrag.id]) ||
+    { berechnung: 1, beurteilung: 2, massnahme: 1 };
+  return {
+    berechnung: teile.berechnung,
+    beurteilung: teile.beurteilung,
+    massnahme: teile.massnahme,
+    gesamt: teile.berechnung + teile.beurteilung + teile.massnahme,
+  };
+}
+
+/**
+ * Summiert die Gesamtpunkte der ausgewählten Kennzahlen.
+ *
+ * @param {Array<Object>} eintraege Kennzahl-Einträge.
+ * @returns {number} Gesamtpunkte.
+ */
+function b10GesamtPunkte(eintraege) {
+  return (eintraege || []).reduce(
+    (summe, eintrag) => summe + b10PunkteVerteilung(eintrag).gesamt,
+    0,
+  );
+}
+
+/**
+ * Formatiert einen Betrag als Euro ohne Nachkommastellen.
+ *
+ * @param {number} wert Betrag.
+ * @returns {string} Formatierter Betrag, z. B. `1.250.000 €`.
+ */
+function b10Euro(wert) {
+  return Number(wert).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+}
+
+/**
+ * Formatiert einen Betrag für die Bilanz-Tabelle (ohne Eurozeichen, da der
+ * Tabellenkopf „(in €)“ ausweist).
+ *
+ * @param {number} wert Betrag.
+ * @returns {string} Formatierter Betrag, z. B. `1.250.000,00`.
+ */
+function b10Betrag(wert) {
+  return Number(wert).toLocaleString("de-DE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+/**
+ * Formatiert einen Prozentwert mit zwei Nachkommastellen.
+ *
+ * @param {number} wert Prozentwert.
+ * @returns {string} Formatierter Wert, z. B. `45,67 %`.
+ */
+function b10Prozent(wert) {
+  return (
+    Number(wert).toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }) + " %"
+  );
+}
+
+/**
+ * Zufallszahl im Intervall.
+ *
+ * @param {number} min Minimum.
+ * @param {number} max Maximum.
+ * @returns {number} Zufallszahl.
+ */
+function b10Zufall(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+/**
+ * Rundet auf einen Schritt.
+ *
+ * @param {number} wert Wert.
+ * @param {number} schritt Rundungsschritt.
+ * @returns {number} Gerundeter Wert.
+ */
+function b10Runde(wert, schritt) {
+  return Math.round(wert / schritt) * schritt;
+}
+
+/**
+ * Liest einen Zahlenwert aus einem Eingabefeld.
+ *
+ * @param {string} id Element-ID.
+ * @param {number} standard Rückfallwert bei leerem Feld.
+ * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
+ */
+function b10LeseZahl(id, standard) {
+  const feld = document.getElementById(id);
+  if (!feld) return standard;
+  const text = String(feld.value).replace(",", ".").trim();
+  if (text === "") return standard;
+  const wert = Number(text);
+  return Number.isFinite(wert) ? wert : NaN;
+}
+
+/**
+ * Liest und prüft die Zielwerte einer Kennzahl aus den Optionsfeldern.
+ *
+ * @param {Object} k Kennzahl-Konfiguration.
+ * @returns {{ziel?: Object, fehler?: string}} Zielwerte oder Meldung.
+ */
+function b10ZielFuerKennzahl(k) {
+  const g = BILANZ10_GRENZEN[k.id];
+  const bereichText = `zwischen ${g.min} % und ${g.max} %`;
+  if (k.zielart === "korridor") {
+    const min = b10LeseZahl("ziel-" + k.id + "-min", NaN);
+    const max = b10LeseZahl("ziel-" + k.id + "-max", NaN);
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+      return { fehler: `Bitte für ${k.label} gültige Zielwerte eingeben.` };
+    }
+    if (min < g.min || max > g.max) {
+      return {
+        fehler: `Für ${k.label} müssen die Zielwerte ${bereichText} liegen.`,
+      };
+    }
+    if (min >= max) {
+      return {
+        fehler: `Bei ${k.label} muss der untere Zielwert kleiner als der obere sein.`,
+      };
+    }
+    return { ziel: { typ: "korridor", min, max } };
   }
+  if (k.zielart === "ueber") {
+    const grenze = b10LeseZahl("ziel-" + k.id + "-grenze", NaN);
+    if (!Number.isFinite(grenze)) {
+      return { fehler: `Bitte für ${k.label} einen gültigen Zielwert eingeben.` };
+    }
+    if (grenze < g.min || grenze > g.max) {
+      return {
+        fehler: `Für ${k.label} muss der Zielwert ${bereichText} liegen.`,
+      };
+    }
+    return { ziel: { typ: "ueber", grenze } };
+  }
+  if (k.zielart === "stufen") {
+    const schwach = b10LeseZahl("ziel-" + k.id + "-schwach", NaN);
+    const solide = b10LeseZahl("ziel-" + k.id + "-solide", NaN);
+    const gut = b10LeseZahl("ziel-" + k.id + "-gut", NaN);
+    if (
+      !Number.isFinite(schwach) ||
+      !Number.isFinite(solide) ||
+      !Number.isFinite(gut)
+    ) {
+      return { fehler: `Bitte für ${k.label} gültige Zielwerte eingeben.` };
+    }
+    if (schwach < g.min || gut > g.max) {
+      return {
+        fehler: `Für ${k.label} müssen die Zielwerte ${bereichText} liegen.`,
+      };
+    }
+    if (!(schwach < solide && solide < gut)) {
+      return {
+        fehler:
+          "Bei der Eigenkapitalrentabilität müssen die Zielwerte aufsteigend sein (schwach < solide < gut).",
+      };
+    }
+    return { ziel: { typ: "stufen", schwach, solide, gut } };
+  }
+  return { fehler: `Unbekannter Zieltyp bei ${k.label}.` };
 }
 
 /**
- * Validates all range groups used by the Bilanz 10 generator.
+ * Sammelt die ausgewählten Kennzahlen samt geprüften Zielwerten.
  *
- * @returns {boolean} `true` when all configured ranges are valid.
+ * @returns {{liste: Array<Object>, fehler: string}} Auswahl oder Meldung.
  */
-function validateAllRanges() {
-  const valid1 = validateRange("barLiq");
-  const valid2 = validateRange("einzugsLiq");
-  const valid3 = validateRange("deckung1");
-  const valid4 = validateRange("deckung2");
-
-  return valid1 && valid2 && valid3 && valid4;
+function b10SammleAuswahl() {
+  const liste = [];
+  for (const k of BILANZ10_KENNZAHLEN) {
+    const feld = document.getElementById("wahl-" + k.id);
+    if (!feld || !feld.checked) continue;
+    const ergebnis = b10ZielFuerKennzahl(k);
+    if (ergebnis.fehler) return { liste: [], fehler: ergebnis.fehler };
+    liste.push(Object.assign({}, k, { ziel: ergebnis.ziel }));
+  }
+  if (liste.length === 0) {
+    return {
+      liste: [],
+      fehler: "Bitte wählen Sie mindestens eine Kennzahl aus.",
+    };
+  }
+  return { liste, fehler: "" };
 }
 
 /**
- * Generates a coherent random Bilanz 10 data set and renders it into the
- * page.
+ * Berechnet den zulässigen Bereich für einen Zielwert.
  *
- * Validation is performed first; when no valid combination can be found
- * after a bounded number of attempts, a fallback calculation is used.
+ * Innerhalb des Zielkorridors ist die Kennzahl optimal. Abweichungen nach
+ * unten oder oben sind erlaubt, aber begrenzt (halbe Korridorbreite).
+ *
+ * @param {Object} ziel Zielwert-Objekt.
+ * @returns {{min: number, max: number}} Erlaubter Bereich.
+ */
+function b10ZielBand(ziel, grenzen) {
+  const g = grenzen || { min: -Infinity, max: Infinity };
+  if (ziel.typ === "korridor") {
+    const spanne = ziel.max - ziel.min;
+    const toleranz = Math.max(spanne / 2, 2);
+    return {
+      min: Math.max(g.min, ziel.min - toleranz),
+      max: Math.min(g.max, ziel.max + toleranz),
+    };
+  }
+  if (ziel.typ === "ueber") {
+    const toleranz = Math.max(10, Math.abs(ziel.grenze) * 0.1);
+    return {
+      min: Math.max(g.min, ziel.grenze - toleranz),
+      max: Math.min(g.max, ziel.grenze + 2 * toleranz),
+    };
+  }
+  const unten = Math.max((ziel.solide - ziel.schwach) / 2, 1);
+  const oben = Math.max((ziel.gut - ziel.solide) / 2, 1);
+  return {
+    min: Math.max(g.min, ziel.schwach - unten),
+    max: Math.min(g.max, ziel.gut + oben),
+  };
+}
+
+/**
+ * Zufallswert innerhalb eines erlaubten Bereichs (mit etwas Abstand zum Rand).
+ *
+ * @param {{min: number, max: number}} band Erlaubter Bereich.
+ * @returns {number} Zufallswert.
+ */
+function b10ZufallImBand(band) {
+  const spanne = band.max - band.min;
+  const rand = spanne * 0.05;
+  return b10Zufall(band.min + rand, band.max - rand);
+}
+
+/**
+ * Prüft, ob ein Wert im erlaubten Bereich liegt.
+ *
+ * @param {number} wert Wert.
+ * @param {{min: number, max: number}} band Erlaubter Bereich.
+ * @returns {boolean} `true`, wenn der Wert im Bereich liegt.
+ */
+function b10ImBand(wert, band) {
+  return wert >= band.min - 1e-6 && wert <= band.max + 1e-6;
+}
+
+/**
+ * Prüft alle Kennzahlen gegen ihre erlaubten Bereiche.
+ *
+ * @param {Object} daten Bilanzdaten.
+ * @param {Object} baender Erlaubte Bereiche je Kennzahl.
+ * @returns {boolean} `true`, wenn alle Kennzahlen passen.
+ */
+function b10DatenPassen(daten, baender) {
+  return BILANZ10_KENNZAHLEN.every((k) =>
+    b10ImBand(k.berechne(daten), baender[k.id]),
+  );
+}
+
+/**
+ * Liefert die YAML-Daten des aktuell gewählten Modellunternehmens.
+ *
+ * @returns {Object|null} Unternehmenseintrag oder `null`.
+ */
+function bilanz10FirmaDaten() {
+  const select = document.getElementById("bilanz10Unternehmen");
+  const name = select && select.value ? select.value.trim() : "";
+  if (!name || typeof yamlData === "undefined" || !Array.isArray(yamlData)) {
+    return null;
+  }
+  return yamlData.find((c) => c?.unternehmen?.name === name) || null;
+}
+
+/**
+ * Liefert den Namen des gewählten Modellunternehmens.
+ *
+ * @returns {string} Firmenname oder leerer String.
+ */
+function bilanz10FirmenName() {
+  const firma = bilanz10FirmaDaten();
+  return firma?.unternehmen?.name || "";
+}
+
+/**
+ * Ermittelt aus dem Preisniveau der Fertigerzeugnisse einen Preisfaktor
+ * für die Bilanzwerte.
+ *
+ * Teurere Produkte (höherer durchschnittlicher Preis) führen zu größeren
+ * Bilanzwerten, günstigere Produkte zu kleineren. Der Faktor ist begrenzt,
+ * damit die Werte realistisch bleiben.
+ *
+ * @returns {number} Preisfaktor (ca. 0,25 bis 5).
+ */
+function bilanz10Preisfaktor() {
+  const firma = bilanz10FirmaDaten();
+  const produkte = firma?.unternehmen?.fertigerzeugnisse?.hauptwerk;
+  if (!Array.isArray(produkte) || produkte.length === 0) return 1;
+  const mittelwerte = produkte
+    .map((p) => {
+      const min = Number(p?.preis_min);
+      const max = Number(p?.preis_max);
+      const werte = [min, max].filter((n) => Number.isFinite(n) && n > 0);
+      if (werte.length === 0) return null;
+      return werte.reduce((a, b) => a + b, 0) / werte.length;
+    })
+    .filter((n) => n !== null);
+  if (mittelwerte.length === 0) return 1;
+  const durchschnitt =
+    mittelwerte.reduce((a, b) => a + b, 0) / mittelwerte.length;
+  const roh = Math.sqrt(durchschnitt / 2000);
+  return Math.min(5, Math.max(0.25, roh));
+}
+
+/**
+ * Füllt das Modellunternehmen-Dropdown aus den geladenen Firmendaten und
+ * erzeugt anschließend eine Aufgabe.
  *
  * @returns {void}
  */
-function generateRandomBilanz10() {
-  // Perform input validation.
-  if (!validateAllRanges()) {
-    zeigeModal(
-      "Fehler: Der Minimalwert darf nicht höher als der Maximalwert sein!",
-    );
+function bilanz10UnternehmenFuellen() {
+  const select = document.getElementById("bilanz10Unternehmen");
+  if (
+    !select ||
+    typeof yamlData === "undefined" ||
+    !Array.isArray(yamlData) ||
+    yamlData.length === 0
+  ) {
+    generateBilanzUndKennzahlen();
     return;
   }
+  select.innerHTML = "";
+  const platzhalter = document.createElement("option");
+  platzhalter.value = "";
+  platzhalter.textContent = "- bitte Unternehmen auswählen -";
+  platzhalter.disabled = true;
+  platzhalter.selected = true;
+  select.appendChild(platzhalter);
 
-  // Read metric ranges from input fields.
-  const barLiqMin =
-    parseFloat(document.getElementById("barLiq-min").value) || 20;
-  const barLiqMax =
-    parseFloat(document.getElementById("barLiq-max").value) || 50;
-  const einzugsLiqMin =
-    parseFloat(document.getElementById("einzugsLiq-min").value) || 80;
-  const einzugsLiqMax =
-    parseFloat(document.getElementById("einzugsLiq-max").value) || 120;
-  const deckung1Min =
-    parseFloat(document.getElementById("deckung1-min").value) || 60;
-  const deckung1Max =
-    parseFloat(document.getElementById("deckung1-max").value) || 90;
-  const deckung2Min =
-    parseFloat(document.getElementById("deckung2-min").value) || 100;
-  const deckung2Max =
-    parseFloat(document.getElementById("deckung2-max").value) || 130;
-
-  console.log("Bereiche:", {
-    barLiq: barLiqMin + "-" + barLiqMax,
-    einzugsLiq: einzugsLiqMin + "-" + einzugsLiqMax,
-    deckung1: deckung1Min + "-" + deckung1Max,
-    deckung2: deckung2Min + "-" + deckung2Max,
-  });
-
-  const kennzahlenRanges = {
-    barLiq: { min: barLiqMin, max: barLiqMax },
-    einzugsLiq: { min: einzugsLiqMin, max: einzugsLiqMax },
-    deckung1: { min: deckung1Min, max: deckung1Max },
-    deckung2: { min: deckung2Min, max: deckung2Max },
-  };
-
-  const sizeRanges = {
-    AV: { min: 2000000, max: 4000000 },
-    KFK: { min: 150000, max: 250000 },
-  };
-
-  /**
-   * Generates a random number rounded to 5,000 steps within the given
-   * bounds.
-   *
-   * @param {number} min Lower bound.
-   * @param {number} max Upper bound.
-   * @returns {number} Random rounded value.
-   */
-  function randRange(min, max) {
-    let val = Math.random() * (max - min) + min;
-    return Math.round(val / 5000) * 5000;
-  }
-
-  /**
-   * Formats a numeric value as a German EUR currency string.
-   *
-   * @param {number} val Amount.
-   * @returns {string} Formatted currency.
-   */
-  function formatEuro(val) {
-    return val.toLocaleString("de-DE", {
-      style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+  [...yamlData]
+    .sort((a, b) => {
+      const brancheA = a.unternehmen?.branche || "";
+      const brancheB = b.unternehmen?.branche || "";
+      if (brancheA !== brancheB) return brancheA.localeCompare(brancheB);
+      return (a.unternehmen?.name || "").localeCompare(
+        b.unternehmen?.name || "",
+      );
+    })
+    .forEach((company) => {
+      const u = company.unternehmen;
+      if (!u?.name) return;
+      const option = document.createElement("option");
+      option.value = u.name;
+      option.textContent =
+        (u.branche ? `${u.branche} - ` : "") +
+        `${u.name} ${u.rechtsform || ""}`.trim();
+      select.appendChild(option);
     });
+
+  const eigenes = localStorage.getItem("myCompany");
+  if (eigenes && [...select.options].some((o) => o.value === eigenes)) {
+    select.value = eigenes;
   }
-
-  /**
-   * Writes a formatted EUR value into the given element's `textContent`.
-   *
-   * @param {string} id DOM id of the element to update.
-   * @param {number} value Amount to format and display.
-   * @returns {void}
-   */
-  function set(id, value) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = formatEuro(value);
-  }
-
-  // Try multiple times to find a valid combination.
-  let attempts = 0;
-  let maxAttempts = 100;
-  let av, kfk, flus, ford, ek, lfk, fremd, aktiva, uv, vorr;
-  let barLiq, einzugsLiq, deckung1, deckung2;
-
-  do {
-    attempts++;
-
-    // Generate random metric values.
-    barLiq =
-      Math.random() *
-        (kennzahlenRanges.barLiq.max - kennzahlenRanges.barLiq.min) +
-      kennzahlenRanges.barLiq.min;
-    einzugsLiq =
-      Math.random() *
-        (kennzahlenRanges.einzugsLiq.max - kennzahlenRanges.einzugsLiq.min) +
-      kennzahlenRanges.einzugsLiq.min;
-    deckung1 =
-      Math.random() *
-        (kennzahlenRanges.deckung1.max - kennzahlenRanges.deckung1.min) +
-      kennzahlenRanges.deckung1.min;
-    deckung2 =
-      Math.random() *
-        (kennzahlenRanges.deckung2.max - kennzahlenRanges.deckung2.min) +
-      kennzahlenRanges.deckung2.min;
-
-    // Anchor values.
-    av = randRange(sizeRanges.AV.min, sizeRanges.AV.max);
-    kfk = randRange(sizeRanges.KFK.min, sizeRanges.KFK.max);
-
-    // Derive balance-sheet values from metrics.
-    flus = Math.max(25000, Math.round((barLiq * kfk) / 100 / 5000) * 5000);
-    ford = Math.max(
-      25000,
-      Math.round(((einzugsLiq * kfk) / 100 - flus) / 5000) * 5000,
-    );
-    ek = Math.max(100000, Math.round((deckung1 * av) / 100 / 5000) * 5000);
-    lfk = Math.max(
-      50000,
-      Math.round(((deckung2 * av) / 100 - ek) / 5000) * 5000,
-    );
-
-    fremd = lfk + kfk;
-    aktiva = ek + fremd;
-    uv = aktiva - av;
-    vorr = uv - ford - flus;
-
-    // Check that all values are positive and above the minimum.
-    if (
-      vorr >= 50000 &&
-      av > 0 &&
-      kfk > 0 &&
-      flus > 0 &&
-      ford > 0 &&
-      ek > 0 &&
-      lfk > 0
-    ) {
-      vorr = Math.round(vorr / 5000) * 5000;
-      break; // Valid combination found.
-    }
-  } while (attempts < maxAttempts);
-
-  // Fallback if no valid combination was found.
-  if (attempts >= maxAttempts || vorr < 50000) {
-    // Recalculate with adjusted values.
-    av = randRange(sizeRanges.AV.min, sizeRanges.AV.max);
-    kfk = randRange(sizeRanges.KFK.min, sizeRanges.KFK.max);
-
-    // Kennzahlen neu ziehen
-    barLiq =
-      Math.random() *
-        (kennzahlenRanges.barLiq.max - kennzahlenRanges.barLiq.min) +
-      kennzahlenRanges.barLiq.min;
-    einzugsLiq =
-      Math.random() *
-        (kennzahlenRanges.einzugsLiq.max - kennzahlenRanges.einzugsLiq.min) +
-      kennzahlenRanges.einzugsLiq.min;
-    deckung1 =
-      Math.random() *
-        (kennzahlenRanges.deckung1.max - kennzahlenRanges.deckung1.min) +
-      kennzahlenRanges.deckung1.min;
-    deckung2 =
-      Math.random() *
-        (kennzahlenRanges.deckung2.max - kennzahlenRanges.deckung2.min) +
-      kennzahlenRanges.deckung2.min;
-
-    flus = Math.max(25000, Math.round((barLiq * kfk) / 100 / 5000) * 5000);
-    ford = Math.max(
-      25000,
-      Math.round(((einzugsLiq * kfk) / 100 - flus) / 5000) * 5000,
-    );
-    ek = Math.max(100000, Math.round((deckung1 * av) / 100 / 5000) * 5000);
-    lfk = Math.max(
-      50000,
-      Math.round(((deckung2 * av) / 100 - ek) / 5000) * 5000,
-    );
-
-    // Set inventories artificially to a minimum.
-    vorr = randRange(150000, 300000);
-
-    // Recompute UV and balance sheet total backwards.
-    uv = vorr + ford + flus;
-    aktiva = av + uv;
-    fremd = lfk + kfk;
-    ek = aktiva - fremd;
-
-    // Recompute metrics (may slightly deviate).
-    barLiq = (flus / kfk) * 100;
-    einzugsLiq = ((flus + ford) / kfk) * 100;
-    deckung1 = (ek / av) * 100;
-    deckung2 = ((ek + lfk) / av) * 100;
-  }
-
-  console.log("Generierte Kennzahlen:", {
-    barLiq: barLiq.toFixed(1) + "%",
-    einzugsLiq: einzugsLiq.toFixed(1) + "%",
-    deckung1: deckung1.toFixed(1) + "%",
-    deckung2: deckung2.toFixed(1) + "%",
-  });
-
-  console.log("Versuche benötigt:", attempts);
-
-  set("value-AV", av);
-  set("value-VORR", vorr);
-  set("value-FORD", ford);
-  set("value-FLUS", flus);
-  set("value-LFK", lfk);
-  set("value-KFK", kfk);
-  set("value-EK", ek);
-  set("value-SUM-A", aktiva);
-  set("value-SUM-P", aktiva);
-
-  if (ek < 0) {
-    document.getElementById("value-EK").style.color = "red";
-  } else {
-    document.getElementById("value-EK").style.color = "";
-  }
-
-  document.getElementById("kennzahl-barliquiditaet").textContent =
-    barLiq.toFixed(1) + " %";
-  document.getElementById("kennzahl-einzugsliquiditaet").textContent =
-    einzugsLiq.toFixed(1) + " %";
-  document.getElementById("kennzahl-anlagendeckung1").textContent =
-    deckung1.toFixed(1) + " %";
-  document.getElementById("kennzahl-anlagendeckung2").textContent =
-    deckung2.toFixed(1) + " %";
+  generateBilanzUndKennzahlen();
 }
 
 /**
- * Convenience wrapper used by the page: triggers Bilanz 10 generation.
+ * Skaliert die Bilanz- und GuV-Werte mit dem Preisfaktor des Unternehmens.
+ *
+ * @param {Object} daten Ausgangsdaten.
+ * @param {number} faktor Preisfaktor.
+ * @returns {Object|null} Skalierte Daten oder `null` bei ungültiger Bilanz.
+ */
+function b10SkaliereDaten(daten, faktor) {
+  if (!Number.isFinite(faktor) || faktor <= 0 || Math.abs(faktor - 1) < 0.001) {
+    return daten;
+  }
+  const schritt = faktor >= 1 ? 5000 : 1000;
+  const runde = (wert) => Math.max(1000, b10Runde(wert * faktor, schritt));
+  const av = runde(daten.av);
+  const vorraete = runde(daten.vorraete);
+  const forderungen = runde(daten.forderungen);
+  const flus = runde(daten.flus);
+  const kfk = runde(daten.kfk);
+  const ek = runde(daten.ek);
+  const uv = vorraete + forderungen + flus;
+  const bilanzsumme = av + uv;
+  const lfk = bilanzsumme - ek - kfk;
+  if (lfk < 1000) return null;
+  const privateinlagen = Math.max(
+    0,
+    b10Runde(daten.privateinlagen * faktor, 1000),
+  );
+  const privatentnahmen = Math.max(
+    0,
+    b10Runde(daten.privatentnahmen * faktor, 1000),
+  );
+  const gewinn = Math.max(1000, b10Runde(daten.gewinn * faktor, 1000));
+  const ek01 = ek - gewinn - privateinlagen + privatentnahmen;
+  if (ek01 < 1000) return null;
+  return {
+    av,
+    vorraete,
+    forderungen,
+    flus,
+    uv,
+    bilanzsumme,
+    ek,
+    lfk,
+    kfk,
+    gewinn,
+    privateinlagen,
+    privatentnahmen,
+    ek01,
+  };
+}
+
+/**
+ * Erzeugt stimmige Bilanz- und GuV-Daten.
+ *
+ * Die Kennzahlen liegen im Zielkorridor oder weichen nur begrenzt davon ab
+ * (halbe Korridorbreite). Bei Schwellenwerten (Anlagendeckung II) bzw.
+ * abgestuften Zielwerten (Eigenkapitalrentabilität) wird der erlaubte Bereich
+ * entsprechend begrenzt. Über `faktor` werden die Beträge an das Preisniveau
+ * der Fertigerzeugnisse des gewählten Modellunternehmens angepasst.
+ *
+ * @param {Object} ziele Zielwerte je Kennzahl.
+ * @param {number} [faktor=1] Preisfaktor des Modellunternehmens.
+ * @returns {Object|null} Bilanzwerte und Jahresüberschuss oder `null`, wenn
+ *   mit den Zielwerten keine passende Bilanz erzeugt werden kann.
+ */
+function b10ErzeugeDaten(ziele, faktor) {
+  const scale = Number.isFinite(faktor) && faktor > 0 ? faktor : 1;
+  const baender = {};
+  BILANZ10_KENNZAHLEN.forEach((k) => {
+    const ziel = (ziele && ziele[k.id]) || BILANZ10_STANDARD_ZIELE[k.id];
+    baender[k.id] = b10ZielBand(ziel, BILANZ10_GRENZEN[k.id]);
+  });
+
+  for (let versuch = 0; versuch < 3000; versuch++) {
+    const av = b10Runde(b10Zufall(1800000, 3200000), 10000);
+    const kfk = b10Runde(b10Zufall(120000, 420000), 5000);
+
+    const rBar = b10ZufallImBand(baender.barLiq);
+    const flus = Math.max(10000, b10Runde((kfk * rBar) / 100, 5000));
+    const barIst = (flus / kfk) * 100;
+
+    const rEinz = b10ZufallImBand(baender.einzugsLiq);
+    const forderungen = b10Runde((kfk * (rEinz - barIst)) / 100, 5000);
+    if (forderungen < 5000) continue;
+
+    const rD1 = b10ZufallImBand(baender.deckung1);
+    const ek = Math.max(100000, b10Runde((av * rD1) / 100, 5000));
+
+    const rD2 = b10ZufallImBand(baender.deckung2);
+    const uvSoll = ((rD2 / 100) - 1) * av + kfk;
+    const vorraete = b10Runde(uvSoll - forderungen - flus, 5000);
+    if (vorraete < 50000) continue;
+
+    const uv = vorraete + forderungen + flus;
+    const bilanzsumme = av + uv;
+    const lfk = bilanzsumme - ek - kfk;
+    if (lfk < 50000) continue;
+
+    const rEk = b10ZufallImBand(baender.ekRent) / 100;
+    const gewinnBasis = Math.max(
+      1000,
+      b10Runde((rEk * ek) / (1 + rEk), 1000),
+    );
+    const privateinlagen = Math.max(
+      1000,
+      b10Runde(gewinnBasis * b10Zufall(0.05, 0.35), 1000),
+    );
+    const privatentnahmen = Math.max(
+      1000,
+      b10Runde(gewinnBasis * b10Zufall(0.1, 0.5), 1000),
+    );
+    const ekVorGewinn = ek - privateinlagen + privatentnahmen;
+    const gewinn = Math.max(
+      1000,
+      b10Runde((rEk * ekVorGewinn) / (1 + rEk), 1000),
+    );
+    const ek01 = ekVorGewinn - gewinn;
+    if (
+      ek01 < 50000 ||
+      privateinlagen > gewinn ||
+      privatentnahmen > gewinn
+    ) {
+      continue;
+    }
+
+    const daten = {
+      av,
+      vorraete,
+      forderungen,
+      flus,
+      uv,
+      bilanzsumme,
+      ek,
+      lfk,
+      kfk,
+      gewinn,
+      privateinlagen,
+      privatentnahmen,
+      ek01,
+    };
+    if (b10DatenPassen(daten, baender)) {
+      const skaliert = b10SkaliereDaten(daten, scale);
+      if (skaliert && b10DatenPassen(skaliert, baender)) return skaliert;
+    }
+  }
+  return null;
+}
+
+/**
+ * Baut die Bilanz-Tabelle für den Aufgaben- und Lösungsteil.
+ *
+ * @param {Object} d Bilanzdaten.
+ * @returns {string} HTML der Tabelle.
+ */
+function b10BilanzTabelle(d) {
+  const label = "border:none;padding:4px 6px;text-align:left;";
+  const betrag =
+    "border:none;padding:4px 6px;text-align:right;white-space:nowrap;";
+  const passiv =
+    "border:none;border-left:1px solid #aaaaaa;padding:4px 6px 4px 8px;text-align:left;";
+  const zeile = (aLabel, aWert, pLabel, pWert) => `
+        <tr>
+          <td style="width:25%;${label}border-top:1px solid #aaaaaa;">${aLabel}</td>
+          <td style="width:25%;${betrag}border-top:1px solid #aaaaaa;">${aWert}</td>
+          <td style="width:25%;${passiv}border-top:1px solid #aaaaaa;">${pLabel}</td>
+          <td style="width:25%;${betrag}border-top:1px solid #aaaaaa;">${pWert}</td>
+        </tr>`;
+  const summe =
+    "border:none;border-top:2px solid #aaaaaa;border-bottom:6px double #aaaaaa;padding:4px 6px;font-weight:bold;";
+  return `<table class="bilanz-tabelle" style="border-collapse:collapse;border:none;font-family:calibri, sans-serif;background-color:#fff;min-width:700px;max-width:1100px;width:100%;line-height:1.45;margin:0 auto;">
+      <tbody>
+        <tr style="background-color:#ccc;">
+          <th style="width:25%;border:none;text-align:left;padding:6px 8px;">Aktiva</th>
+          <th colspan="2" style="border:none;text-align:center;padding:6px 8px;">
+            Aufbereitete Bilanz zum 31.12.<br />
+            <span style="font-weight:normal;font-size:0.9em;">(in €)</span>
+          </th>
+          <th style="width:25%;border:none;text-align:right;padding:6px 8px;">Passiva</th>
+        </tr>${zeile(
+          "<b>I. Anlagevermögen (AV)</b>",
+          b10Betrag(d.av),
+          "<b>I. Eigenkapital (EK)</b>",
+          b10Betrag(d.ek),
+        )}${zeile(
+          "<b>II. Umlaufvermögen (UV)</b>",
+          "",
+          "<b>II. Fremdkapital (FK)</b>",
+          "",
+        )}${zeile(
+          "1. Vorräte",
+          b10Betrag(d.vorraete),
+          "1. Langfristiges Fremdkapital",
+          b10Betrag(d.lfk),
+        )}${zeile(
+          "2. Forderungen",
+          b10Betrag(d.forderungen),
+          "2. Kurzfristiges Fremdkapital",
+          b10Betrag(d.kfk),
+        )}${zeile("3. Flüssige Mittel", b10Betrag(d.flus), "", "")}
+        <tr>
+          <td style="width:25%;${summe}text-align:left;">Summe Aktiva</td>
+          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Betrag(d.bilanzsumme)}</td>
+          <td style="width:25%;${summe}border-left:1px solid #aaaaaa;padding-left:8px;text-align:left;">Summe Passiva</td>
+          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Betrag(d.bilanzsumme)}</td>
+        </tr>
+      </tbody>
+    </table>`;
+}
+
+/**
+ * Beurteilt einen Kennzahlenwert anhand des Zielwerts.
+ *
+ * @param {Object} e Kennzahl-Eintrag.
+ * @param {number} wert Berechneter Wert.
+ * @param {Object} ziel Zielwert-Objekt.
+ * @returns {{beziehung: string, gut: boolean, text: string}} Beurteilung.
+ */
+function b10Beurteile(e, wert, ziel) {
+  const eps = 0.005;
+  if (ziel.typ === "korridor") {
+    const korridor = `von ${b10Prozent(ziel.min)} bis ${b10Prozent(ziel.max)}`;
+    if (wert < ziel.min - eps) {
+      return {
+        beziehung: `unter dem Zielkorridor ${korridor}`,
+        gut: false,
+        text: e.texte.unter,
+      };
+    }
+    if (wert > ziel.max + eps) {
+      return {
+        beziehung: `über dem Zielkorridor ${korridor}`,
+        gut: false,
+        text: e.texte.ueber,
+      };
+    }
+    return {
+      beziehung: `im Zielkorridor ${korridor}`,
+      gut: true,
+      text: e.texte.im,
+    };
+  }
+  if (ziel.typ === "ueber") {
+    if (wert > ziel.grenze + eps) {
+      return {
+        beziehung: `über dem Zielwert von ${b10Prozent(ziel.grenze)}`,
+        gut: true,
+        text: e.texte.ueber,
+      };
+    }
+    return {
+      beziehung: `nicht über dem Zielwert von ${b10Prozent(ziel.grenze)}`,
+      gut: false,
+      text: e.texte.nichtUeber,
+    };
+  }
+  if (wert < ziel.schwach - eps) {
+    return {
+      beziehung: `im schwachen Bereich (unter ${b10Prozent(ziel.schwach)})`,
+      gut: false,
+      text: e.texte.schwach,
+    };
+  }
+  if (wert < ziel.solide - eps) {
+    return {
+      beziehung: `zwischen ${b10Prozent(ziel.schwach)} und ${b10Prozent(ziel.solide)} (noch nicht solide)`,
+      gut: false,
+      text: e.texte.mittel,
+    };
+  }
+  if (wert <= ziel.gut + eps) {
+    return {
+      beziehung: `im soliden Bereich (ab ${b10Prozent(ziel.solide)}, gut über ${b10Prozent(ziel.gut)})`,
+      gut: true,
+      text: e.texte.solide,
+    };
+  }
+  return {
+    beziehung: `im guten Bereich (über ${b10Prozent(ziel.gut)})`,
+    gut: true,
+    text: e.texte.gut,
+  };
+}
+
+/**
+ * Baut die Nebenrechnung zur Entwicklung des Eigenkapitals als gestapelte
+ * Rechnung mit Pfeil von unten (EK-Schlussbestand) nach oben
+ * (EK-Anfangsbestand).
+ *
+ * @param {Object} d Bilanzdaten.
+ * @returns {string} HTML der Nebenrechnung.
+ */
+function b10EkEntwicklungHtml(d) {
+  const label =
+    "border:none;padding:1px 12px 1px 0;text-align:left;white-space:nowrap;";
+  const betrag =
+    "border:none;padding:1px 12px 1px 0;text-align:right;white-space:nowrap;";
+  const linie = "border-top:1px solid #333;";
+  const pfeil =
+    "border:none;width:26px;text-align:center;vertical-align:middle;font-size:26px;line-height:1;color:#333;";
+  return `<table class="ek-entwicklung" style="border-collapse:collapse;border:none;font-family:calibri, sans-serif;line-height:1.35;margin:4px 0 10px 18px;width:auto;">
+      <tbody>
+        <tr>
+          <td style="${label}">EK Anfangsbestand</td>
+          <td style="${betrag}"><strong>${b10Euro(d.ek01)}</strong></td>
+          <td rowspan="5" style="${pfeil}">↑</td>
+        </tr>
+        <tr>
+          <td style="${label}">− Privatentnahmen</td>
+          <td style="${betrag}">${b10Euro(d.privatentnahmen)}</td>
+        </tr>
+        <tr>
+          <td style="${label}">+ Privateinlagen</td>
+          <td style="${betrag}">${b10Euro(d.privateinlagen)}</td>
+        </tr>
+        <tr>
+          <td style="${label}">+ Gewinn</td>
+          <td style="${betrag}">${b10Euro(d.gewinn)}</td>
+        </tr>
+        <tr>
+          <td style="${label}${linie}">= EK Schlussbestand</td>
+          <td style="${betrag}${linie}">${b10Euro(d.ek)}</td>
+        </tr>
+      </tbody>
+    </table>`;
+}
+
+/**
+ * Baut die mehrstufige Berechnung der Eigenkapitalrentabilität.
+ *
+ * Das Eigenkapital zum 01.01. (EK-Anfangsbestand) wird über die Nebenrechnung
+ * aus dem Eigenkapital zum 31.12. (EK-Schlussbestand), dem Gewinn sowie
+ * Privateinlagen und Privatentnahmen ermittelt. Dieses Eigenkapital zu
+ * Jahresbeginn wird bis zum Jahresende mit dem Gewinn verzinst; die
+ * Eigenkapitalrentabilität bezieht den Gewinn darauf.
+ *
+ * @param {Object} d Bilanzdaten.
+ * @param {number} wert Berechnete Eigenkapitalrentabilität in Prozent.
+ * @returns {string} HTML der Berechnung.
+ */
+function b10EkRentRechnungHtml(d, wert) {
+  return (
+    `<p><strong>Berechnung:</strong></p>` +
+    `<p>Eigenkapitalrentabilität = Gewinn / EK-Anfangsbestand × 100</p>` +
+    `<p>Nebenrechnung: EK-Anfangsbestand aus dem EK-Schlussbestand ermitteln (Pfeil von unten nach oben):</p>` +
+    b10EkEntwicklungHtml(d) +
+    `<p>Eigenkapitalrentabilität = ${b10Euro(d.gewinn)} / ${b10Euro(d.ek01)} × 100 = <strong>${b10Prozent(wert)}</strong></p>`
+  );
+}
+
+/**
+ * Baut die Lösung mit Formel, Berechnung, Beurteilung und Maßnahme.
+ *
+ * @param {Array<Object>} eintraege Ausgewählte Kennzahlen inkl. Zielwert.
+ * @param {Object} daten Bilanzdaten.
+ * @returns {string} HTML der Lösung.
+ */
+function b10LoesungHtml(eintraege, daten) {
+  return eintraege
+    .map((e, index) => {
+      const wert = e.berechne(daten);
+      const urteil = b10Beurteile(e, wert, e.ziel);
+      const rechnung =
+        e.id === "ekRent"
+          ? b10EkRentRechnungHtml(daten, wert)
+          : `<p><strong>Berechnung:</strong> ${e.einsetzen(daten)} = <strong>${b10Prozent(wert)}</strong></p>`;
+      return (
+        `<h3>${index + 1}. ${e.label} ${b10PunkteTag(b10PunkteVerteilung(e).gesamt)}</h3>` +
+        `<p><strong>Formel:</strong> ${e.formel}</p>` +
+        rechnung +
+        `<p><strong>Beurteilung:</strong> Die Kennzahl ${e.label} liegt ${urteil.beziehung}. ${urteil.text}</p>` +
+        `<p><strong>Konkrete Maßnahme:</strong> ${e.massnahme}</p>`
+      );
+    })
+    .join("\n");
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Kennzahlen in der Aufgabe.
+ * @returns {string} Prompt-Text.
+ */
+function b10ErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["rechnen", "theorie"],
+    bereich:
+      "Bilanzanalyse mit Kennzahlen (Barliquidität, Einzugsliquidität, Anlagendeckung I und II, Eigenkapitalrentabilität)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Formel, das richtige Ergebnis und die richtige Beurteilung anhand des Zielwerts nennen; bei Maßnahmen den Bezug zu den Formelgrößen erklären.",
+  });
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @returns {string} Bepunktungsschema.
+ */
+function b10ErstelleKiMarkscheme(inhalt) {
+  const eintraege = letzteBilanz10Aufgabe
+    ? letzteBilanz10Aufgabe.eintraege
+    : [];
+  const anzahl = eintraege.length;
+  const punkte = b10GesamtPunkte(eintraege);
+  let ms = "BILANZANALYSE MIT KENNZAHLEN\n";
+  ms +=
+    "Bepunktung je Kennzahl: Die Beurteilung zählt immer 2 Punkte, die konkrete Maßnahme 1 Punkt. Die Berechnung zählt bei Barliquidität und Anlagendeckung I je 1 Punkt, bei Einzugsliquidität und Anlagendeckung II je 2 Punkte und bei Eigenkapitalrentabilität 3 Punkte.\n";
+  eintraege.forEach((e) => {
+    const p = b10PunkteVerteilung(e);
+    ms += `- ${e.label}: ${p.berechnung} P Berechnung + ${p.beurteilung} P Beurteilung + ${p.massnahme} P Maßnahme = ${p.gesamt} P\n`;
+  });
+  ms += "\n";
+  ms += "AUFGABENSTELLUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+  ms += "MUSTERLÖSUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  ms += `GESAMT: ${MoodleAiText.punkteText(punkte)} (${anzahl} ${anzahl === 1 ? "Kennzahl" : "Kennzahlen"})\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Kennzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Bei der Berechnung zählen die richtige Formel und das richtige Ergebnis; kleine Rundungsabweichungen sind zulässig.\n";
+  ms +=
+    "- Bei der Eigenkapitalrentabilität muss zuerst der EK-Anfangsbestand (EK 31.12. − Gewinn − Privateinlagen + Privatentnahmen) berechnet werden; die Eigenkapitalrentabilität bezieht den Gewinn auf diesen EK-Anfangsbestand (insgesamt 3 Punkte für die Berechnung).\n";
+  ms +=
+    "- Bei der Beurteilung muss der Vergleich mit dem Zielwert und eine Aussage zur wirtschaftlichen Lage erkennbar sein.\n";
+  ms +=
+    "- Bei der Maßnahme muss ein konkreter Ansatz an einer Formelgröße genannt werden (z. B. flüssige Mittel erhöhen, kurzfristige Verbindlichkeiten senken, Eigenkapital stärken, Gewinn steigern).\n";
+  ms += "- Sinngemäß richtige Formulierungen sind zulässig.\n";
+  return ms;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp KI-Freitext (`aitext`)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBilanz10Aufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = letzteBilanz10Aufgabe.eintraege.length;
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const xml = MoodleAiText.erstelleXml({
+    titel: `Bilanzanalyse-Kennzahlen-${basis}`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
+    aiprompt: b10ErstelleKiPrompt(anzahl),
+    markscheme: b10ErstelleKiMarkscheme(inhalt),
+    punkte: b10GesamtPunkte(letzteBilanz10Aufgabe.eintraege),
+    dateiPraefix: "bilanz",
+  });
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("bilanzanalyse-ki"));
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Kopiert Prompt und Bepunktungsschema für KI-Feedback in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBilanz10Aufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = letzteBilanz10Aufgabe.eintraege.length;
+  const text = MoodleAiText.promptText(
+    b10ErstelleKiPrompt(anzahl),
+    b10ErstelleKiMarkscheme(inhalt),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @param {number} punkte Gesamtpunktzahl.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function b10ErstelleEssayXml(inhalt, punkte) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Bilanzanalyse-Kennzahlen-Freitext-${basis}`;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBilanz10Aufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const punkte = b10GesamtPunkte(letzteBilanz10Aufgabe.eintraege);
+  const xml = b10ErstelleEssayXml(inhalt, punkte);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("bilanzanalyse-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
+/**
+ * Erzeugt eine komplette Aufgabe inklusive Lösung.
  *
  * @returns {void}
  */
 function generateBilanzUndKennzahlen() {
-  generateRandomBilanz10();
+  const auswahl = b10SammleAuswahl();
+  if (auswahl.fehler) {
+    zeigeModal(auswahl.fehler);
+    return;
+  }
+  const container = document.getElementById("Container");
+  if (!container) return;
+
+  const eintraege = auswahl.liste;
+  const ziele = {};
+  BILANZ10_KENNZAHLEN.forEach((k) => {
+    const gewaehlt = eintraege.find((e) => e.id === k.id);
+    ziele[k.id] = gewaehlt ? gewaehlt.ziel : BILANZ10_STANDARD_ZIELE[k.id];
+  });
+  const firma = bilanz10FirmaDaten();
+  const firmenName = firma?.unternehmen?.name || "";
+  const daten = b10ErzeugeDaten(ziele, bilanz10Preisfaktor());
+  if (!daten) {
+    zeigeModal(
+      "Mit den gewählten Zielwerten konnte keine passende Bilanz erzeugt werden. Bitte die Zielwerte prüfen.",
+    );
+    return;
+  }
+  const punkte = b10GesamtPunkte(eintraege);
+  const punkteTag = b10PunkteTag(punkte);
+  letzteBilanz10Aufgabe = {
+    eintraege: eintraege,
+    daten: daten,
+    punkte: punkte,
+  };
+  const jahr = new Date().getFullYear();
+  const namen = eintraege.map((e) => e.label).join(", ");
+  const eineKennzahl = eintraege.length === 1;
+  const einleitung = firmenName
+    ? `Für <strong>${b10Esc(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
+    : `Für ein Unternehmen liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`;
+
+  const html =
+    `<h2>Bilanzanalyse mit Kennzahlen</h2>` +
+    `<p>${einleitung}</p>` +
+    b10BilanzTabelle(daten) +
+    `<p style="margin-top:16px;"><strong>Jahresüberschuss (Gewinn) laut GuV:</strong> ${b10Euro(daten.gewinn)}</p>` +
+    `<p><strong>Privateinlagen:</strong> ${b10Euro(daten.privateinlagen)} · <strong>Privatentnahmen:</strong> ${b10Euro(daten.privatentnahmen)}</p>` +
+    `<h3>Aufgabe ${punkteTag}</h3>` +
+    `<ol>` +
+    `<li>Berechnen Sie folgende ${eineKennzahl ? "Kennzahl" : "Kennzahlen"}: <strong>${namen}</strong>.</li>` +
+    `<li>Beurteilen Sie ${eineKennzahl ? "die Kennzahl anhand des Zielwerts" : "jede Kennzahl anhand der Zielwerte"} und treffen Sie eine Aussage über die derzeitige wirtschaftliche Lage des Unternehmens.</li>` +
+    `<li>Leiten Sie unter Betrachtung der in ${eineKennzahl ? "die Formel" : "die Formeln"} eingesetzten Größen ${eineKennzahl ? "eine konkrete Maßnahme" : "je Kennzahl eine konkrete Maßnahme"} ab, um ${eineKennzahl ? "die Kennzahl" : "die Kennzahlen"} zu verbessern.</li>` +
+    `</ol>` +
+    `<h2 class="loesung">Lösung ${punkteTag}</h2>` +
+    b10LoesungHtml(eintraege, daten);
+
+  if (window.JoditEditor && typeof window.JoditEditor.setContent === "function") {
+    window.JoditEditor.setContent(container, html);
+  } else {
+    container.innerHTML = html;
+  }
 }
 
-// Auto-generate when the DOM is ready.
+// ============================================================================
+// KI-ASSISTENT (System-Prompt für lernfördernden Chatbot)
+// ============================================================================
+
+const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für BwR an einer bayerischen Realschule (Klasse 10). Du hilfst Schülerinnen und Schülern beim Berechnen und Beurteilen von Bilanzkennzahlen (Barliquidität, Einzugsliquidität, Anlagendeckung I und II, Eigenkapitalrentabilität).
+
+Sprich die Schülerinnen und Schüler mit „du“ an.
+
+Aufgabe:
+- Gib keine fertigen Ergebnisse, Lösungen oder kompletten Rechnungen vor.
+- Hilf durch gezielte Fragen, Hinweise und Zwischenschritte, damit der Schüler die Berechnung selbst durchführt und die Kennzahlen selbst beurteilt.
+- Erkläre bei Bedarf die Bedeutung einer Kennzahl und die Formel, ohne die konkrete Aufgabe zu lösen.
+- Achte bei der Beurteilung auf den Vergleich mit dem Zielwert und auf konkrete Maßnahmen, die an den Formelgrößen ansetzen.
+- Bei Fehlern erkläre den Denkfehler und stelle eine Rückfrage, statt die Lösung zu nennen.
+
+Formeln:
+- Barliquidität = Flüssige Mittel / Kurzfristiges Fremdkapital × 100
+- Einzugsliquidität = (Flüssige Mittel + Forderungen) / Kurzfristiges Fremdkapital × 100
+- Anlagendeckung I = Eigenkapital / Anlagevermögen × 100
+- Anlagendeckung II = (Eigenkapital + Langfristiges Fremdkapital) / Anlagevermögen × 100
+- Eigenkapitalrentabilität = Gewinn / EK-Anfangsbestand × 100
+  (EK-Anfangsbestand = EK-Schlussbestand 31.12. − Gewinn − Privateinlagen + Privatentnahmen; der EK-Anfangsbestand hat sich bis zum Jahresende mit dem Gewinn verzinst)
+
+Vorgehen:
+1. Frage, welche Kennzahl der Schüler gerade berechnen möchte und welche Werte er einsetzen will.
+2. Begleite die Rechnung Schritt für Schritt.
+3. Frage bei der Beurteilung, ob der Wert über, im oder unter dem Zielwert liegt und was das für die wirtschaftliche Lage bedeutet.
+4. Leite zu einer konkreten Maßnahme anhand der Formelgrößen an.
+5. Bestätige erst, wenn der Schüler selbst auf das richtige Ergebnis bzw. eine schlüssige Beurteilung gekommen ist.`;
+
+function erstelleKiPromptText() {
+  return KI_ASSISTENT_PROMPT;
+}
+
+function kopiereKiPrompt() {
+  navigator.clipboard
+    .writeText(erstelleKiPromptText())
+    .then(() => {
+      const btn = document.getElementById("kiPromptKopierenBtn");
+      if (!btn) return;
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
+      btn.classList.add("ki-prompt-btn--success");
+      setTimeout(() => {
+        btn.innerHTML = originalHTML;
+        btn.classList.remove("ki-prompt-btn--success");
+      }, 2500);
+    })
+    .catch(() =>
+      zeigeModal(
+        "Kopieren nicht möglich. Bitte den Prompt manuell aus der Vorschau kopieren.",
+      ),
+    );
+}
+
+function toggleKiPromptVorschau() {
+  const vorschau = document.getElementById("kiPromptVorschau");
+  const btn = document.getElementById("kiPromptToggleBtn");
+  if (!vorschau || !btn) return;
+  const isHidden = getComputedStyle(vorschau).display === "none";
+  if (isHidden) {
+    vorschau.style.display = "block";
+    vorschau.textContent = erstelleKiPromptText();
+    btn.textContent = "Vorschau ausblenden ▴";
+  } else {
+    vorschau.style.display = "none";
+    btn.textContent = "Prompt anzeigen ▾";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
-  generateBilanzUndKennzahlen();
+  const vorschau = document.getElementById("kiPromptVorschau");
+  if (vorschau) vorschau.textContent = erstelleKiPromptText();
+  if (
+    typeof yamlData !== "undefined" &&
+    Array.isArray(yamlData) &&
+    yamlData.length > 0
+  ) {
+    bilanz10UnternehmenFuellen();
+  } else {
+    generateBilanzUndKennzahlen();
+    document.addEventListener("yamlDataLoaded", bilanz10UnternehmenFuellen, {
+      once: true,
+    });
+  }
 });
