@@ -1073,7 +1073,7 @@ function fdBaueKiGraderHtml(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
  * @returns {string} Bepunktungsschema.
  */
-function fdErstelleKiMarkscheme(aufgaben) {
+function fdErstelleKiMarkscheme(aufgaben, inhalt) {
   const anzahl = aufgaben.length;
   let ms = "PERSONALFÜHRUNGSTECHNIKEN\n";
   ms +=
@@ -1082,17 +1082,24 @@ function fdErstelleKiMarkscheme(aufgaben) {
     "Führungstechnik, 2 Punkte für zwei passende Vorteile und 2 Punkte für\n";
   ms += "zwei passende Nachteile des Fallbeispiels.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `AUFGABE ${i + 1} (${MOODLE_FD_PUNKTE_KI} Punkte)\n`;
-    ms += `Fallbeispiel: ${a.sachverhalt}\n`;
-    ms += `Führungstechnik: ${technikLabel(a.technik)}\n`;
-    ms += `Vorteile (je 1 P):\n${a.vorteile.map((v, j) => `  ${j + 1}. ${v}`).join("\n")}\n`;
-    ms += `Nachteile (je 1 P):\n${a.nachteile.map((n, j) => `  ${j + 1}. ${n}`).join("\n")}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Führungstechnik; je 1 P pro richtigem Vorteil\n";
-    ms +=
-      "  und Nachteil, sinngemäß richtig genügt (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `AUFGABE ${i + 1} (${MOODLE_FD_PUNKTE_KI} Punkte)\n`;
+      ms += `Fallbeispiel: ${a.sachverhalt}\n`;
+      ms += `Führungstechnik: ${technikLabel(a.technik)}\n`;
+      ms += `Vorteile (je 1 P):\n${a.vorteile.map((v, j) => `  ${j + 1}. ${v}`).join("\n")}\n`;
+      ms += `Nachteile (je 1 P):\n${a.nachteile.map((n, j) => `  ${j + 1}. ${n}`).join("\n")}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Führungstechnik; je 1 P pro richtigem Vorteil\n";
+      ms +=
+        "  und Nachteil, sinngemäß richtig genügt (nicht wortgleich nötig).\n\n";
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_FD_PUNKTE_KI)} (${anzahl} Aufgaben × ${MOODLE_FD_PUNKTE_KI} Punkte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -1115,13 +1122,13 @@ function fdErstelleKiMarkscheme(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aufgaben.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function fdBaueKiXml(aufgaben) {
+function fdBaueKiXml(aufgaben, inhalt) {
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_FD_PRAEFIX}${fdIdBasis()}${MOODLE_FD_TITELENDE_KI}`,
-    frageHtml: fdBaueKiFrageHtml(aufgaben),
-    graderHtml: fdBaueKiGraderHtml(aufgaben),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : fdBaueKiFrageHtml(aufgaben),
+    graderHtml: inhalt ? inhalt.loesungHtml : fdBaueKiGraderHtml(aufgaben),
     aiprompt: fdErstelleKiPrompt(aufgaben.length),
-    markscheme: fdErstelleKiMarkscheme(aufgaben),
+    markscheme: fdErstelleKiMarkscheme(aufgaben, inhalt),
     punkte: aufgaben.length * MOODLE_FD_PUNKTE_KI,
     dateiPraefix: "fallbeispiel",
   });
@@ -1142,7 +1149,13 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  fdLadeXml(fdBaueKiXml(aufgaben), fdDateiname("fuehrungstechnik-ki"));
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  fdLadeXml(fdBaueKiXml(aufgaben, inhalt), fdDateiname("fuehrungstechnik-ki"));
 }
 
 /**
@@ -1160,9 +1173,15 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     fdErstelleKiPrompt(aufgaben.length),
-    fdErstelleKiMarkscheme(aufgaben),
+    fdErstelleKiMarkscheme(aufgaben, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

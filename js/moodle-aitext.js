@@ -859,6 +859,206 @@ bewertet.`;
     );
   }
 
+  // ==========================================================================
+  // EDITOR-INHALT (gemeinsam für KI-Freitext und KI-Feedback)
+  // ==========================================================================
+
+  /**
+   * Normalisiert einen Text für die Erkennung der Lösungsüberschrift.
+   *
+   * @param {string} text Rohtext.
+   * @returns {string} Kleingeschriebener Text ohne überflüssige Leerzeichen.
+   */
+  function normalisiereText(text) {
+    return String(text || "")
+      .replace(/\u00a0/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  /**
+   * Liest den aktuellen HTML-Inhalt eines Editor-Containers.
+   *
+   * Nutzt Jodit, wenn der Editor initialisiert ist, sonst `innerHTML`.
+   *
+   * @param {string|HTMLElement} containerOrId Container oder Element-ID.
+   * @returns {string} Aktueller HTML-Inhalt (leer, wenn nicht gefunden).
+   */
+  function leseEditorHtml(containerOrId) {
+    const container =
+      typeof containerOrId === "string"
+        ? document.getElementById(containerOrId)
+        : containerOrId;
+    if (!container) return "";
+    try {
+      if (
+        global.JoditEditor &&
+        typeof global.JoditEditor.getHTML === "function" &&
+        (container._jodit || container.closest?.(".jodit-container"))
+      ) {
+        const html = global.JoditEditor.getHTML(container);
+        if (typeof html === "string") return html;
+      }
+      if (container._jodit && container._jodit.editor) {
+        return container._jodit.editor.innerHTML || "";
+      }
+    } catch (e) {
+      console.warn("Editor-Inhalt konnte nicht gelesen werden:", e);
+    }
+    return container.innerHTML || "";
+  }
+
+  /**
+   * Findet im Editor-Inhalt die Überschrift, ab der die Lösung beginnt.
+   *
+   * Erkannt werden:
+   * - Elemente mit Klasse `loesung` oder `loesung-section`
+   * - Überschriften (h1–h6), die mit „Lösung“, „Lösungen“ oder „Musterlösung“
+   *   beginnen (Groß-/Kleinschreibung und Umlaute egal)
+   * - Absätze/Textelemente, die genau „Lösung“ o. Ä. enthalten
+   *
+   * Das gefundene Element wird auf die oberste Ebene unter `root` gehoben,
+   * damit der HTML-Schnitt keine Tags zerschneidet.
+   *
+   * @param {HTMLElement} root Temporärer Container mit dem Editor-HTML.
+   * @returns {HTMLElement|null} Grenzelement oder `null`.
+   */
+  function findeLoesungsMarker(root) {
+    if (!root || !root.querySelector) return null;
+    let marker = root.querySelector(".loesung, .loesung-section");
+    if (!marker) {
+      marker = Array.from(root.querySelectorAll("h1,h2,h3,h4,h5,h6")).find(
+        (el) => /^(muster)?l(ö|oe)sung(en)?\b/.test(normalisiereText(el.textContent)),
+      );
+    }
+    if (!marker) {
+      marker = Array.from(
+        root.querySelectorAll("p,div,strong,b,span"),
+      ).find((el) => {
+        if (
+          el.querySelector(
+            "p,div,strong,b,span,h1,h2,h3,h4,h5,h6",
+          )
+        ) {
+          return false;
+        }
+        return /^(muster)?l(ö|oe)sung(en)?\s*[:\-–]?$/.test(
+          normalisiereText(el.textContent),
+        );
+      });
+    }
+    if (!marker) return null;
+    while (marker.parentElement && marker.parentElement !== root) {
+      marker = marker.parentElement;
+    }
+    return marker;
+  }
+
+  /**
+   * Trennt den Editor-Inhalt in Aufgabe und Lösung.
+   *
+   * Wenn keine Lösungsüberschrift gefunden wird, bleibt der gesamte Inhalt
+   * als Aufgabe erhalten und `loesungGefunden` ist `false`. Die aufrufende
+   * Seite kann dann eine verständliche Meldung anzeigen, statt kaputtes XML
+   * zu exportieren.
+   *
+   * @param {string} html HTML aus dem Editor.
+   * @returns {{html:string, aufgabeHtml:string, loesungHtml:string,
+   *   loesungGefunden:boolean, hinweis:string}} Aufgeteilter Inhalt.
+   */
+  function trenneAufgabeLoesung(html) {
+    const original = String(html || "").trim();
+    if (!original) {
+      return {
+        html: "",
+        aufgabeHtml: "",
+        loesungHtml: "",
+        loesungGefunden: false,
+        hinweis: "Der Editor ist leer. Bitte zuerst eine Aufgabe erstellen.",
+      };
+    }
+    const halter = document.createElement("div");
+    halter.innerHTML = original;
+    let marker = null;
+    try {
+      marker = findeLoesungsMarker(halter);
+    } catch (e) {
+      console.warn("Lösungsüberschrift konnte nicht gesucht werden:", e);
+    }
+    if (!marker) {
+      return {
+        html: original,
+        aufgabeHtml: original,
+        loesungHtml: "",
+        loesungGefunden: false,
+        hinweis:
+          "Keine Lösungsüberschrift im Editor gefunden. Bitte den Lösungsbereich mit einer Überschrift „Lösung“ (z. B. H2) kennzeichnen oder neu generieren. Der Export wurde abgebrochen.",
+      };
+    }
+    const vorher = document.createElement("div");
+    const nachher = document.createElement("div");
+    let imLoesungsteil = false;
+    Array.from(halter.childNodes).forEach((knoten) => {
+      if (knoten === marker) imLoesungsteil = true;
+      (imLoesungsteil ? nachher : vorher).appendChild(knoten.cloneNode(true));
+    });
+    return {
+      html: original,
+      aufgabeHtml: vorher.innerHTML.trim(),
+      loesungHtml: nachher.innerHTML.trim(),
+      loesungGefunden: true,
+      hinweis: "",
+    };
+  }
+
+  /**
+   * Liest den aktuellen Editor-Inhalt und trennt Aufgabe und Lösung.
+   *
+   * @param {string|HTMLElement} containerOrId Container oder Element-ID.
+   * @param {{ohneSeitenumbrueche?: boolean}} [optionen] Optionen.
+   * @returns {{html:string, aufgabeHtml:string, loesungHtml:string,
+   *   loesungGefunden:boolean, hinweis:string}|null} Inhalt oder `null`,
+   *   wenn der Container nicht existiert.
+   */
+  function leseEditorInhalt(containerOrId, optionen) {
+    const opts = optionen || {};
+    const container =
+      typeof containerOrId === "string"
+        ? document.getElementById(containerOrId)
+        : containerOrId;
+    if (!container) return null;
+    let html = leseEditorHtml(container);
+    if (opts.ohneSeitenumbrueche) {
+      html = html.replace(
+        /<div\b[^>]*class=["'][^"']*\bseitenumbruch\b[^"']*["'][^>]*>[\s\S]*?<\/div>/gi,
+        "",
+      );
+    }
+    return trenneAufgabeLoesung(html);
+  }
+
+  /**
+   * Prüft, ob der gelesene Editor-Inhalt für einen KI-Export geeignet ist.
+   *
+   * @param {Object|null} inhalt Ergebnis von `leseEditorInhalt()`.
+   * @returns {string} Leerer String, wenn alles in Ordnung ist, sonst eine
+   *   verständliche Fehlermeldung für den Nutzer.
+   */
+  function pruefeEditorInhalt(inhalt) {
+    if (!inhalt) return "Der Editor wurde nicht gefunden.";
+    if (!inhalt.loesungGefunden || !String(inhalt.loesungHtml || "").trim()) {
+      return (
+        inhalt.hinweis ||
+        "Keine Lösung im Editor gefunden. Bitte zuerst eine Aufgabe mit Lösung erstellen."
+      );
+    }
+    if (!String(inhalt.aufgabeHtml || "").trim()) {
+      return "Vor der Lösungsüberschrift steht keine Aufgabenstellung. Bitte den Editorinhalt prüfen.";
+    }
+    return "";
+  }
+
   global.MoodleAiText = {
     bauePrompt: bauePrompt,
     basisPrompt: basisPrompt,
@@ -877,5 +1077,9 @@ bewertet.`;
     dateiname: dateiname,
     promptText: promptText,
     kopiereInZwischenablage: kopiereInZwischenablage,
+    leseEditorHtml: leseEditorHtml,
+    trenneAufgabeLoesung: trenneAufgabeLoesung,
+    leseEditorInhalt: leseEditorInhalt,
+    pruefeEditorInhalt: pruefeEditorInhalt,
   };
 })(typeof window !== "undefined" ? window : this);

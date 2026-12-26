@@ -962,7 +962,7 @@ function moodleAiPunkteText(n) {
  * @param {Object} d Current task data (`letzteAufgabe`).
  * @returns {string} Markscheme text.
  */
-function erstelleMoodleMarkscheme(d) {
+function erstelleMoodleMarkscheme(d, inhalt) {
   const {
     conf,
     ap,
@@ -983,34 +983,41 @@ function erstelleMoodleMarkscheme(d) {
   const afaBetrag = monat === 1 ? afaJahr : afaErstesJahr;
 
   let ms = "BEPUNKTUNGSSCHEMA\n\n";
-  ms += "MUSTERLÖSUNG – VERBINDLICHE WERTE\n";
-  ms += "Aufgabe 1:\n";
-  ms += `  Anschaffungspreis (netto) ${formatEuro(ap)}\n`;
-  if (rbtProzent > 0) {
-    ms += `  − Anschaffungspreisminderung (Treuerabatt ${formatProzent(rbtProzent)}) ${formatEuro(rbt)}\n`;
-  }
-  if (nbk > 0) {
-    ms += `  + Anschaffungsnebenkosten (${conf.nebenkostenArt}) ${formatEuro(nbk)}\n`;
-  }
-  ms += `  Anschaffungskosten = ${formatEuro(ak)}\n`;
-  ms += "Aufgabe 2:\n";
-  ms += `${conf.konto} ${formatEuro(ak)}\n`;
-  ms += `${VORST} ${formatEuro(gesamtVorst)}\n`;
-  ms += "an\n";
-  ms += `${VE} ${formatEuro(gesamtBrutto)}\n\n`;
-  ms += "Aufgabe 3:\n";
-  if (monat !== 1) {
-    ms += `Kauf im ${monatName} (Monat ${monat}) → verbleibende Monate im Geschäftsjahr: ${monate}\n`;
-  }
-  ms += `Jahres-AfA = ${formatEuro(ak)} ÷ ${nd} Jahre = ${formatEuro(afaJahr)}\n`;
-  if (monat !== 1) {
-    ms += `AfA 1. Jahr = ${formatEuro(afaJahr)} × ${monate}/12 = ${formatEuro(afaErstesJahr)}\n`;
-  }
-  ms += `${ABSA} ${formatEuro(afaBetrag)} an ${conf.konto} ${formatEuro(afaBetrag)}\n\n`;
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    ms += "MUSTERLÖSUNG – VERBINDLICHE WERTE\n";
+    ms += "Aufgabe 1:\n";
+    ms += `  Anschaffungspreis (netto) ${formatEuro(ap)}\n`;
+    if (rbtProzent > 0) {
+      ms += `  − Anschaffungspreisminderung (Treuerabatt ${formatProzent(rbtProzent)}) ${formatEuro(rbt)}\n`;
+    }
+    if (nbk > 0) {
+      ms += `  + Anschaffungsnebenkosten (${conf.nebenkostenArt}) ${formatEuro(nbk)}\n`;
+    }
+    ms += `  Anschaffungskosten = ${formatEuro(ak)}\n`;
+    ms += "Aufgabe 2:\n";
+    ms += `${conf.konto} ${formatEuro(ak)}\n`;
+    ms += `${VORST} ${formatEuro(gesamtVorst)}\n`;
+    ms += "an\n";
+    ms += `${VE} ${formatEuro(gesamtBrutto)}\n\n`;
+    ms += "Aufgabe 3:\n";
+    if (monat !== 1) {
+      ms += `Kauf im ${monatName} (Monat ${monat}) → verbleibende Monate im Geschäftsjahr: ${monate}\n`;
+    }
+    ms += `Jahres-AfA = ${formatEuro(ak)} ÷ ${nd} Jahre = ${formatEuro(afaJahr)}\n`;
+    if (monat !== 1) {
+      ms += `AfA 1. Jahr = ${formatEuro(afaJahr)} × ${monate}/12 = ${formatEuro(afaErstesJahr)}\n`;
+    }
+    ms += `${ABSA} ${formatEuro(afaBetrag)} an ${conf.konto} ${formatEuro(afaBetrag)}\n\n`;
 
-  ms +=
-    "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
-  ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+    ms +=
+      "Die hier genannten Beträge und Konten sind verbindlich. Sie sind mit den\n";
+    ms += "Angaben der Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+  }
   ms += "ALLGEMEINE REGELN\n";
   ms +=
     "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
@@ -1108,23 +1115,14 @@ function erstelleMoodleMarkscheme(d) {
  * @param {Object} d Current task data (`letzteAufgabe`).
  * @returns {string} Complete quiz XML document.
  */
-function erstelleMoodleAiXml(d) {
-  const container = document.getElementById("Container");
-  if (!container) return "";
-
-  const aufgabenEl = container.querySelector(".aufgaben-section");
-  const loesungEl = container.querySelector(".loesung-section");
-  const frageText = aufgabenEl ? aufgabenEl.outerHTML : container.innerHTML;
-  const graderInfo = (loesungEl ? loesungEl.innerHTML : "")
-    .replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "")
-    .trim();
+function erstelleMoodleAiXml(d, inhalt) {
   const p = moodleAiPunkte(d);
   return MoodleAiText.erstelleXml({
     titel: `Kauf hochwertiger Sachanlagen – ${d.anlage.bezeichnung}`,
-    frageHtml: frageText,
-    graderHtml: graderInfo,
+    frageHtml: inhalt ? inhalt.aufgabeHtml : "",
+    graderHtml: inhalt ? inhalt.loesungHtml : "",
     aiprompt: MOODLE_AI_AIPROMPT,
-    markscheme: erstelleMoodleMarkscheme(d),
+    markscheme: erstelleMoodleMarkscheme(d, inhalt),
     punkte: p.gesamt,
     dateiPraefix: "beleg",
   });
@@ -1140,9 +1138,17 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container", {
+    ohneSeitenumbrueche: true,
+  });
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const text = MoodleAiText.promptText(
     MOODLE_AI_AIPROMPT,
-    erstelleMoodleMarkscheme(letzteAufgabe),
+    erstelleMoodleMarkscheme(letzteAufgabe, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
@@ -1164,7 +1170,15 @@ function exportiereMoodle() {
     return;
   }
 
-  const xml = erstelleMoodleAiXml(letzteAufgabe);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container", {
+    ohneSeitenumbrueche: true,
+  });
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = erstelleMoodleAiXml(letzteAufgabe, inhalt);
   MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("sachanlagen"));
 }
 

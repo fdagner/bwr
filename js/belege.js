@@ -318,7 +318,8 @@ const BELEG_FIELD_MAPPING = {
       kontoauszugIban: "unternehmen.iban",
       kontoauszugBic: "unternehmen.bic",
       kontoauszugName: (data) =>
-        `${data.unternehmen.name} ${data.unternehmen.rechtsform}`,
+        (data.unternehmen.inhaber || "").trim() ||
+        `${data.unternehmen.name} ${data.unternehmen.rechtsform}`.trim(),
       kontoauszugAdresse: "unternehmen.adresse.strasse",
       kontoauszugOrt: (data) =>
         `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,

@@ -1546,62 +1546,7 @@ function autoSelectMyCompany() {
  *   Getrennte Inhalte oder `null`, wenn kein Container vorhanden ist.
  */
 function aktienLeseInhalt() {
-  const container = document.getElementById("Container");
-  if (!container) return null;
-  // Source-derived values; review when the underlying legal basis changes.
-  // Jodit-Adopt die ausgeblendete Ursprungs-Kopie).
-  const html =
-    window.JoditEditor && container._jodit
-      ? window.JoditEditor.getHTML(container)
-      : container.innerHTML;
-  // DOM-basierte Trennung: loesung ueber class="loesung"
-  let aufgabeHtml = html;
-  let loesungHtml = "";
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(
-      '<div id="root">' + html + "</div>",
-      "text/html",
-    );
-    const root = doc.getElementById("root");
-    const loesungEl = root ? root.querySelector(".loesung") : null;
-    if (loesungEl) {
-      // aufgabe = alles vor dem loesung-element (outerHTML)
-      // Finde Position im Original-HTML
-      const loesungOuter = loesungEl.outerHTML;
-      const idx = html.indexOf(loesungOuter);
-      if (idx >= 0) {
-        aufgabeHtml = html.substring(0, idx);
-        loesungHtml = html.substring(idx);
-      } else {
-        // Fallback: suche nach dem Textinhalt des loesung elements
-        const txt = loesungEl.textContent.trim();
-        const pos = html.indexOf(txt);
-        if (pos >= 0) {
-          const h2pos = html.lastIndexOf("<h2", pos);
-          if (h2pos >= 0) {
-            aufgabeHtml = html.substring(0, h2pos);
-            loesungHtml = html.substring(h2pos);
-          }
-        }
-      }
-    }
-  } catch (e) {
-    console.warn("DOM-Parse fehlgeschlagen", e);
-  }
-  // Fallback: Textsuche
-  if (!loesungHtml) {
-    const low = html.toLowerCase();
-    const pos = low.indexOf("lösung");
-    if (pos >= 0) {
-      const h2pos = html.lastIndexOf("<h2", pos);
-      if (h2pos >= 0) {
-        aufgabeHtml = html.substring(0, h2pos);
-        loesungHtml = html.substring(h2pos);
-      }
-    }
-  }
-  return { aufgabeHtml: aufgabeHtml, loesungHtml: loesungHtml, html: html };
+  return MoodleAiText.leseEditorInhalt("Container");
 }
 
 /**

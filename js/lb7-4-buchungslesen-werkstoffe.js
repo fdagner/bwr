@@ -560,27 +560,19 @@ function exportiereMoodleKi() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const container = document.getElementById("Container");
-  const html = container ? container.innerHTML : "";
-  const marke = html.indexOf('class="loesung"');
-  let frageHtml = html;
-  let graderHtml = "";
-  if (marke > 0) {
-    const schnitt = html.lastIndexOf("<h2", marke);
-    if (schnitt > 0) {
-      frageHtml = html.slice(0, schnitt);
-      graderHtml = html.slice(schnitt);
-    }
-  }
-  if (!graderHtml) {
-    zeigeModal("Lösung noch nicht bereit – bitte die Aufgabe neu erzeugen.");
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  if (!inhalt || !inhalt.loesungGefunden || !inhalt.loesungHtml.trim()) {
+    zeigeModal(
+      (inhalt && inhalt.hinweis) ||
+        "Lösung noch nicht bereit – bitte die Aufgabe neu erzeugen.",
+    );
     return;
   }
 
   const xml = MoodleAiText.erstelleXml({
     titel: moodleGeschaeftsfallName(),
-    frageHtml: frageHtml,
-    graderHtml: graderHtml,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: MoodleAiText.basisPrompt(liste.length),
     markscheme: erstelleMarkschemeGeschaeftsfaelle(),
     punkte: liste.length * 3,

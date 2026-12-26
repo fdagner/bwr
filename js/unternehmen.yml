@@ -4558,7 +4558,7 @@
     steuernummer: "123/133/74531"
     iban: "DE89678400111238765234"
     bic: "GENODZO1NUE"
-    inhaber: ""
+    inhaber: "Ingo Maier"
     akzent: "#f5f5f5"
 
 - unternehmen:
@@ -4582,7 +4582,7 @@
     steuernummer: "123/133/22531"
     iban: "DE89678222311238765234"
     bic: "GENODZO5FUE"
-    inhaber: ""
+    inhaber: "Ayla Özdemir"
     akzent: "#f5f5f5"
 
 - unternehmen:
@@ -4606,7 +4606,7 @@
     steuernummer: "123/134/73451"
     iban: "DE89678345611238765234"
     bic: "GENODZO2ERL"
-    inhaber: ""
+    inhaber: "Anna Huber"
     akzent: "#f5f5f5"
 
 - unternehmen:
@@ -4630,7 +4630,7 @@
     steuernummer: "123/122/73451"
     iban: "DE89678345628376465234"
     bic: "GENODZO2ERL"
-    inhaber: ""
+    inhaber: "Thomas Müller"
     akzent: "#f5f5f5"
 - unternehmen:
     id: "505"

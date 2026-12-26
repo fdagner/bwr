@@ -651,7 +651,7 @@ function mdBaueKiGraderHtml(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Bepunktungsschema.
  */
-function mdErstelleKiMarkscheme(aufgaben) {
+function mdErstelleKiMarkscheme(aufgaben, inhalt) {
   const anzahl = aufgaben.length;
   let ms = "WAHR/FALSCH-AUSSAGEN – MAGISCHES DREIECK DER GELDANLAGE\n";
   ms +=
@@ -659,16 +659,23 @@ function mdErstelleKiMarkscheme(aufgaben) {
   ms +=
     "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
 
-  aufgaben.forEach((a, i) => {
-    ms += `AUSSAGE ${i + 1} (${MOODLE_MD_PUNKTE_KI} Punkte)\n`;
-    ms += `Aussage: ${a.aussage}\n`;
-    ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
-    ms += `Bereich: ${a.bereich}\n`;
-    ms += `Musterbegründung: ${a.begruendung}\n`;
-    ms +=
-      "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
-    ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgaben.forEach((a, i) => {
+      ms += `AUSSAGE ${i + 1} (${MOODLE_MD_PUNKTE_KI} Punkte)\n`;
+      ms += `Aussage: ${a.aussage}\n`;
+      ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
+      ms += `Bereich: ${a.bereich}\n`;
+      ms += `Musterbegründung: ${a.begruendung}\n`;
+      ms +=
+        "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
+      ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+    });
+  }
 
   ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * MOODLE_MD_PUNKTE_KI)} (${anzahl} Aussagen × ${MOODLE_MD_PUNKTE_KI} Punkte)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -692,13 +699,13 @@ function mdErstelleKiMarkscheme(aufgaben) {
  * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function mdBaueKiXml(aufgaben) {
+function mdBaueKiXml(aufgaben, inhalt) {
   return MoodleAiText.erstelleXml({
     titel: `${MOODLE_MD_PRAEFIX}${mdIdBasis()}${MOODLE_MD_TITELENDE}-KI`,
-    frageHtml: mdBaueKiFrageHtml(aufgaben),
-    graderHtml: mdBaueKiGraderHtml(aufgaben),
+    frageHtml: inhalt ? inhalt.aufgabeHtml : mdBaueKiFrageHtml(aufgaben),
+    graderHtml: inhalt ? inhalt.loesungHtml : mdBaueKiGraderHtml(aufgaben),
     aiprompt: mdErstelleKiPrompt(aufgaben.length),
-    markscheme: mdErstelleKiMarkscheme(aufgaben),
+    markscheme: mdErstelleKiMarkscheme(aufgaben, inhalt),
     punkte: aufgaben.length * MOODLE_MD_PUNKTE_KI,
     dateiPraefix: "aussage",
   });
@@ -721,8 +728,14 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   mdLadeXml(
-    mdBaueKiXml(letzteAusgewaehlteAussagen),
+    mdBaueKiXml(letzteAusgewaehlteAussagen, inhalt),
     mdDateiname("magisches-dreieck-ki"),
   );
 }
@@ -744,10 +757,16 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   const aufgaben = letzteAusgewaehlteAussagen;
   const text = MoodleAiText.promptText(
     mdErstelleKiPrompt(aufgaben.length),
-    mdErstelleKiMarkscheme(aufgaben),
+    mdErstelleKiMarkscheme(aufgaben, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

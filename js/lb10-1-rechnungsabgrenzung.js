@@ -969,7 +969,7 @@ const RAP_TEMPLATES = [
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit mit einem Lieferanten eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Im Januar wird das Gerichtsverfahren zu unseren Gunsten abgeschlossen; es entstehen keine Prozess- oder Anwaltskosten. Bilde den Buchungssatz.`;
       const emailText =
-        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten.`;
+        `das Gerichtsverfahren wurde zu Ihren Gunsten abgeschlossen. Es entstehen keine Prozess- oder Anwaltskosten. Die ursprünglich veranschlagten Kosten in Höhe von ${rapBetragText(provision)} sind nicht angefallen.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Auflösung",
@@ -1268,8 +1268,8 @@ function rapBelegUrl(fall, art) {
     params.set("kontoinhaber", fall.unternehmen);
     params.set("vorgang1", rapKontoauszugVorgang(fall.kontoauszugVorgang));
     params.set("wertstellung1", fall.wertstellung);
-    params.set("tag", String(fall.payment.day));
-    params.set("monat", String(fall.payment.month));
+    params.set("tag", String(fall.payment.day).padStart(2, "0"));
+    params.set("monat", String(fall.payment.month).padStart(2, "0"));
     params.set("jahr", String(fall.jahr));
   } else if (art === "email" && fall.email) {
     params.set("beleg", "email");
@@ -1364,8 +1364,8 @@ function rapRechnungUrl(fall) {
   params.set("umsatzsteuer", String(RAP_UST_SATZ));
   if (lieferer) params.set("lieferer", lieferer);
   if (kunde) params.set("kunde", kunde);
-  params.set("tag", "5");
-  params.set("monat", "1");
+  params.set("tag", "05");
+  params.set("monat", "01");
   params.set("jahr", String(new Date().getFullYear()));
   return "belege.html?" + params.toString();
 }
@@ -1398,8 +1398,8 @@ function rapRechnungAnwaltUrl(fall) {
   params.set("skontofrist", "20");
   if (lieferer) params.set("lieferer", lieferer);
   if (kunde) params.set("kunde", kunde);
-  params.set("tag", "5");
-  params.set("monat", "1");
+  params.set("tag", "10");
+  params.set("monat", "02");
   params.set("jahr", String(new Date().getFullYear()));
   return "belege.html?" + params.toString();
 }
@@ -1725,7 +1725,7 @@ function rapErstelleKiPrompt() {
   });
 }
 
-function rapErstelleMarkscheme() {
+function rapErstelleMarkscheme(inhalt) {
   const anzahl = letzteGenerierteFaelleRap.length;
   if (!anzahl) return "";
   const gesamt = letzteGenerierteFaelleRap.reduce(function (s, fall) {
@@ -1741,16 +1741,24 @@ function rapErstelleMarkscheme() {
   ms +=
     "  Bei vertauschten Seiten (Soll/Haben) gibt es für die betroffenen Konten keinen Punkt.\n\n";
   ms += "AUFGABENSTELLUNG\n";
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    ms += `${index + 1}. ${fall.text}\n`;
-  });
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n`;
+  } else {
+    letzteGenerierteFaelleRap.forEach(function (fall, index) {
+      ms += `${index + 1}. ${fall.text}\n`;
+    });
+  }
   ms += "\nMUSTERLÖSUNGEN\n";
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    const punkte = rapFallPunkte(fall);
-    ms += `FALL ${index + 1} (${punkte} ${punkte === 1 ? "Punkt" : "Punkte"})\n`;
-    ms += `${fall.loesungText}\n`;
-    ms += `Bewertung: ${rapPunkteBeschreibung(fall)}.\n\n`;
-  });
+  if (inhalt && inhalt.loesungHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    letzteGenerierteFaelleRap.forEach(function (fall, index) {
+      const punkte = rapFallPunkte(fall);
+      ms += `FALL ${index + 1} (${punkte} ${punkte === 1 ? "Punkt" : "Punkte"})\n`;
+      ms += `${fall.loesungText}\n`;
+      ms += `Bewertung: ${rapPunkteBeschreibung(fall)}.\n\n`;
+    });
+  }
   ms += `GESAMT: ${gesamt} Punkte\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
@@ -1763,6 +1771,24 @@ function rapErstelleMarkscheme() {
   return ms;
 }
 
+function rapLeseMoodleInhalt() {
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  if (!inhalt || !inhalt.loesungGefunden || !inhalt.loesungHtml.trim()) {
+    zeigeModal(
+      (inhalt && inhalt.hinweis) ||
+        "Bitte zuerst neue Aufgaben generieren und eine Lösung anzeigen.",
+    );
+    return null;
+  }
+  if (!inhalt.aufgabeHtml.trim()) {
+    zeigeModal(
+      "Vor der Lösungsüberschrift steht keine Aufgabenstellung. Bitte den Editorinhalt prüfen.",
+    );
+    return null;
+  }
+  return inhalt;
+}
+
 function exportiereMoodleKi() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1772,15 +1798,17 @@ function exportiereMoodleKi() {
     zeigeModal("Bitte zuerst neue Aufgaben generieren.");
     return;
   }
+  const inhalt = rapLeseMoodleInhalt();
+  if (!inhalt) return;
   const punkte = letzteGenerierteFaelleRap.reduce(function (s, fall) {
     return s + rapFallPunkte(fall);
   }, 0);
   const xml = MoodleAiText.erstelleXml({
     titel: rapMoodleFrageName(),
-    frageHtml: rapErstelleFrageHtml(),
-    graderHtml: rapErstelleGraderHtml(),
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: rapErstelleKiPrompt(),
-    markscheme: rapErstelleMarkscheme(),
+    markscheme: rapErstelleMarkscheme(inhalt),
     punkte: punkte,
     dateiPraefix: "rechnungsabgrenzung",
   });
@@ -1797,9 +1825,11 @@ async function kopiereMoodleKiPrompt() {
     zeigeModal("Bitte zuerst neue Aufgaben generieren.");
     return;
   }
+  const inhalt = rapLeseMoodleInhalt();
+  if (!inhalt) return;
   const text = MoodleAiText.promptText(
     rapErstelleKiPrompt(),
-    rapErstelleMarkscheme(),
+    rapErstelleMarkscheme(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
