@@ -1,3 +1,9 @@
+## 2026-12-27 | Dezember 2026
+
+- [neu] **Aufgabe Begriffe abgrenzen** - Neue Aufgabe [Begriffe abgrenzen](lb10-1-begriffe-abgrenzen.html) für die Jahrgangsstufe 10 (Lernbereich 1): vollständige Geschäftsvorfälle zum Ankreuzen von Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam, inklusive Lösung mit Begründungen, Lückentext (Cloze), KI-Freitext, KI-Feedback und KI-Assistent.
+- [neu] **Aufgabe Kennzahlen im Zeitvergleich** - Neue Aufgabe [Kennzahlen im Zeitvergleich](lb10-2-kennzahlen-zeitvergleich.html) für die Jahrgangsstufe 10 (Lernbereich 2): zufällige 5-Jahres-Werte für fünf Kennzahlen, wählbare Entwicklung, bearbeitbare Tabelle inkl. Branchendurchschnitt, Liniendiagramm mit Download als PNG/SVG, Aufgabe im Editor mit eingebettetem Diagramm sowie KI-Freitext, KI-Feedback und KI-Assistent.
+- [update] **Anwaltsbeleg Kostenschätzung** - Der Beleg „Kostenvoranschlag Anwalt“ heißt jetzt [Kostenschätzung Anwalt](belege.html?beleg=rechnung&vorlage=kostenvoranschlag_anwalt.svg); Leerzeichen im Datum wurde entfernt.
+
 ## 2026-12-26 | Dezember 2026
 
 - [neu] **Aufgabe Rechnungsabgrenzung und Rückstellungen** - Neuer Generator [Rechnungsabgrenzung und Rückstellungen](lb10-1-rechnungsabgrenzung.html) für die Jahrgangsstufe 10: ARA, PRA und Rückstellungen per Häkchen auswählbar, mit Zeitstrahl, Nebenrechnung, Buchungssatz, Beleg-Buttons (E-Mail, Kontoauszug, Kostenvoranschlag, Rechnung Anwalt), SCORM-Paket, KI-Freitext und KI-Feedback.
