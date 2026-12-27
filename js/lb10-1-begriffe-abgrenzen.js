@@ -1,0 +1,773 @@
+/**
+ * @file Aufgaben „Begriffe abgrenzen“ (BwR 10, Lernbereich 10.1): erzeugt
+ * vollständige Geschäftsvorfälle, die nach Ausgabe/Aufwand, Einnahme/Ertrag
+ * sowie bestandswirksam/erfolgswirksam eingeordnet werden müssen.
+ *
+ * Verwendet: DOM, `zeigeModal()`, `yamlData`/`yamlDataLoaded`,
+ * `window.JoditEditor`, `MoodleAiText`.
+ */
+
+const BA_FAELLE = [
+  {
+    id: "barkauf-material",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft Büromaterial für ${baBetrag(b)} netto und bezahlt per Lastschrift.`,
+    bereich: [80, 400, 10],
+    ausgabe: true,
+    aufwand: true,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "erfolg",
+    begruendung:
+      "Die Bank nimmt um den Bruttobetrag ab → Ausgabe. Der Verbrauch des Büromaterials wird als Aufwand gebucht (die Vorsteuer ist kein Aufwand). Erfolgswirksam.",
+  },
+  {
+    id: "maschine-ziel",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft eine neue Maschine für ${baBetrag(b)} netto auf Ziel; die Rechnung wird erst im nächsten Monat bezahlt.`,
+    bereich: [25000, 60000, 1000],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Es fließt noch kein Geld → keine Ausgabe. Die Maschine wird aktiviert, es entsteht kein Verbrauch → kein Aufwand. Bilanzverlängerung (Maschine +, Verbindlichkeit +) → bestandswirksam.",
+  },
+  {
+    id: "maschine-bar",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft eine neue Maschine für ${baBetrag(b)} netto und bezahlt den Rechnungsbetrag sofort per Bank.`,
+    bereich: [20000, 50000, 1000],
+    ausgabe: true,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Die Bank nimmt ab → Ausgabe. Die Maschine wird aktiviert → kein Aufwand. Es handelt sich um einen Aktivtausch → bestandswirksam.",
+  },
+  {
+    id: "rohstoffe-ziel",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft Rohstoffe für ${baBetrag(b)} netto auf Ziel. Die Rohstoffe werden im Lager eingelagert und erst im nächsten Monat verbraucht.`,
+    bereich: [5000, 20000, 1000],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Es fließt noch kein Geld → keine Ausgabe. Die Rohstoffe werden eingelagert und erst später verbraucht → noch kein Aufwand. Bestandswirksam.",
+  },
+  {
+    id: "rohstoffe-verbrauch",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft Rohstoffe für ${baBetrag(b)} netto auf Ziel. Die Rohstoffe werden noch im selben Monat in der Produktion verbraucht.`,
+    bereich: [5000, 20000, 1000],
+    ausgabe: false,
+    aufwand: true,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "erfolg",
+    begruendung:
+      "Es fließt noch kein Geld → keine Ausgabe. Die Rohstoffe werden verbraucht → Aufwand. Erfolgswirksam.",
+  },
+  {
+    id: "gehalt",
+    text: (f, b) =>
+      `Das Unternehmen ${f} überweist die Gehälter für November in Höhe von ${baBetrag(b)} brutto per Bank an die Beschäftigten.`,
+    bereich: [8000, 25000, 500],
+    ausgabe: true,
+    aufwand: true,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "erfolg",
+    begruendung:
+      "Die Bank nimmt ab → Ausgabe. Der Personalaufwand wird als Aufwand gebucht. Erfolgswirksam.",
+  },
+  {
+    id: "miete",
+    text: (f, b) =>
+      `Das Unternehmen ${f} überweist die Miete für Dezember in Höhe von ${baBetrag(b)} per Bank.`,
+    bereich: [1500, 4500, 100],
+    ausgabe: true,
+    aufwand: true,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "erfolg",
+    begruendung:
+      "Die Bank nimmt ab → Ausgabe. Der Mietaufwand wird als Aufwand gebucht. Erfolgswirksam.",
+  },
+  {
+    id: "versicherung-ara",
+    text: (f, b) =>
+      `Das Unternehmen ${f} überweist am 28. Dezember die Versicherungsprämie für Januar des Folgejahres in Höhe von ${baBetrag(b)} per Bank.`,
+    bereich: [800, 2400, 100],
+    ausgabe: true,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Die Bank nimmt ab → Ausgabe. Der Aufwand entsteht erst im Januar; im Dezember wird der Betrag als aktiver Rechnungsabgrenzungsposten (ARA) abgegrenzt → kein Aufwand, bestandswirksam.",
+  },
+  {
+    id: "verkauf-ziel",
+    text: (f, b) =>
+      `Das Unternehmen ${f} verkauft Fertigerzeugnisse für ${baBetrag(b)} netto auf Ziel.`,
+    bereich: [6000, 30000, 500],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: false,
+    ertrag: true,
+    wirkung: "erfolg",
+    begruendung:
+      "Es fließt noch kein Geld → keine Einnahme. Mit Rechnungsstellung wird der Umsatzerlös gebucht → Ertrag. Erfolgswirksam.",
+  },
+  {
+    id: "barverkauf",
+    text: (f, b) =>
+      `Das Unternehmen ${f} verkauft Fertigerzeugnisse für ${baBetrag(b)} netto und erhält den Rechnungsbetrag sofort auf das Bankkonto.`,
+    bereich: [2000, 9000, 100],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: true,
+    ertrag: true,
+    wirkung: "erfolg",
+    begruendung:
+      "Die Bank nimmt zu → Einnahme. Der Umsatzerlös wird als Ertrag gebucht. Erfolgswirksam.",
+  },
+  {
+    id: "zinsertrag",
+    text: (f, b) =>
+      `Die Bank schreibt dem Unternehmen ${f} Zinsen für ein Festgeldkonto in Höhe von ${baBetrag(b)} gut.`,
+    bereich: [150, 900, 10],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: true,
+    ertrag: true,
+    wirkung: "erfolg",
+    begruendung:
+      "Die Bank schreibt die Zinsen gut → Einnahme. Der Zinsertrag wird als Ertrag gebucht. Erfolgswirksam.",
+  },
+  {
+    id: "anlagenverkauf-buchwert",
+    text: (f, b) =>
+      `Das Unternehmen ${f} verkauft eine nicht mehr benötigte Maschine zum Buchwert von ${baBetrag(b)} und erhält den Betrag auf das Bankkonto.`,
+    bereich: [5000, 20000, 1000],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: true,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Die Bank nimmt zu → Einnahme. Der Verkauf zum Buchwert erzielt keinen Erfolg → kein Ertrag. Aktivtausch → bestandswirksam.",
+  },
+  {
+    id: "abschreibung",
+    text: (f, b) =>
+      `Das Unternehmen ${f} schreibt eine Maschine planmäßig mit ${baBetrag(b)} ab.`,
+    bereich: [1200, 4800, 100],
+    ausgabe: false,
+    aufwand: true,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "erfolg",
+    begruendung:
+      "Es fließt kein Geld → keine Ausgabe. Der Wertverzehr wird als Aufwand gebucht. Erfolgswirksam.",
+  },
+  {
+    id: "forderung-eingang",
+    text: (f, b) =>
+      `Ein Kunde überweist eine offene Rechnung in Höhe von ${baBetrag(b)} auf das Bankkonto des Unternehmens ${f}.`,
+    bereich: [800, 4500, 100],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: true,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Der Kunde überweist → Einnahme. Der Ertrag wurde bereits bei der Rechnungsstellung gebucht → kein Ertrag. Aktivtausch → bestandswirksam.",
+  },
+  {
+    id: "lieferantenrechnung-zahlung",
+    text: (f, b) =>
+      `Das Unternehmen ${f} bezahlt eine offene Lieferantenrechnung in Höhe von ${baBetrag(b)} per Bank.`,
+    bereich: [800, 6000, 100],
+    ausgabe: true,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Wir überweisen den Betrag → Ausgabe. Der Aufwand wurde bereits mit dem Rechnungseingang verbucht → kein Aufwand. Passivtausch → bestandswirksam.",
+  },
+  {
+    id: "darlehen-aufnahme",
+    text: (f, b) =>
+      `Das Unternehmen ${f} nimmt bei der Bank ein Darlehen über ${baBetrag(b)} auf; der Betrag wird dem Bankkonto gutgeschrieben.`,
+    bereich: [10000, 50000, 1000],
+    ausgabe: false,
+    aufwand: false,
+    einnahme: true,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Der Darlehensbetrag wird dem Bankkonto gutgeschrieben → Einnahme. Es entsteht kein Ertrag, da das Darlehen zurückgezahlt werden muss → kein Ertrag. Bilanzverlängerung → bestandswirksam.",
+  },
+  {
+    id: "darlehen-tilgung",
+    text: (f, b) =>
+      `Das Unternehmen ${f} tilgt ein Darlehen über ${baBetrag(b)} per Banküberweisung.`,
+    bereich: [5000, 25000, 1000],
+    ausgabe: true,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Die Bank wird belastet → Ausgabe. Es entsteht kein Aufwand, da nur das Darlehen zurückgezahlt wird → kein Aufwand. Bilanzverkürzung → bestandswirksam.",
+  },
+  {
+    id: "grundstueck-kauf",
+    text: (f, b) =>
+      `Das Unternehmen ${f} kauft ein unbebautes Grundstück für ${baBetrag(b)} und bezahlt den Kaufpreis per Bank.`,
+    bereich: [30000, 90000, 5000],
+    ausgabe: true,
+    aufwand: false,
+    einnahme: false,
+    ertrag: false,
+    wirkung: "bestand",
+    begruendung:
+      "Die Bank nimmt ab → Ausgabe. Das Grundstück wird aktiviert → kein Aufwand. Aktivtausch → bestandswirksam.",
+  },
+];
+
+const BA_OHNE_KREUZ_IDS = ["maschine-ziel", "rohstoffe-ziel"];
+
+let letzteBegriffeFaelle = [];
+
+/**
+ * Escaped Text für die HTML-Ausgabe.
+ *
+ * @param {string} text Text.
+ * @returns {string} HTML-sicherer Text.
+ */
+function baEsc(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Formatiert einen Betrag mit zwei Nachkommastellen und Eurozeichen.
+ *
+ * @param {number} wert Betrag.
+ * @returns {string} Formatierter Betrag, z. B. `1.250,00 €`.
+ */
+function baBetrag(wert) {
+  return Number(wert).toLocaleString("de-DE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }) + " €";
+}
+
+/**
+ * Zufälliger Betrag im angegebenen Bereich.
+ *
+ * @param {number} min Minimum.
+ * @param {number} max Maximum.
+ * @param {number} schritt Schrittweite.
+ * @returns {number} Betrag.
+ */
+function baZufallsBetrag(min, max, schritt) {
+  const anzahl = Math.floor((max - min) / schritt);
+  return min + Math.floor(Math.random() * (anzahl + 1)) * schritt;
+}
+
+/**
+ * Mischt eine Liste (Fisher-Yates).
+ *
+ * @param {Array} liste Liste.
+ * @returns {Array} Gemischte Kopie.
+ */
+function baMische(liste) {
+  const kopie = liste.slice();
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
+
+/**
+ * Wählt Fälle ohne Wiederholung aus; höchstens zwei Fälle ohne Kreuz.
+ *
+ * @param {number} anzahl Anzahl der gewünschten Fälle.
+ * @returns {Array<Object>} Ausgewählte Fälle.
+ */
+function baWaehleFaelle(anzahl) {
+  const gemischt = baMische(BA_FAELLE);
+  const auswahl = [];
+  let ohneKreuz = 0;
+  for (let i = 0; i < gemischt.length && auswahl.length < anzahl; i++) {
+    const fall = gemischt[i];
+    if (BA_OHNE_KREUZ_IDS.includes(fall.id)) {
+      if (ohneKreuz >= 2) continue;
+      ohneKreuz++;
+    }
+    auswahl.push(fall);
+  }
+  return baMische(auswahl);
+}
+
+/**
+ * Grauer Punkte-Tag für den Lösungskopf.
+ *
+ * @param {number} punkte Punkte.
+ * @returns {string} HTML.
+ */
+function baPunkteTag(punkte) {
+  return (
+    `<span style="display:inline-block;padding:2px 10px;border-radius:12px;` +
+    `background:#eceff3;color:#5a6672;font-size:12px;font-weight:600;` +
+    `line-height:1.7;letter-spacing:0.02em;white-space:nowrap;vertical-align:middle;">` +
+    `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}</span>`
+  );
+}
+
+/**
+ * Baut die Ankreuztabelle für Aufgabe oder Lösung.
+ *
+ * @param {Array<Object>} faelle Fälle mit Text.
+ * @param {boolean} loesung `true` für die Lösungstabelle.
+ * @returns {string} HTML.
+ */
+function baTabelleHtml(faelle, loesung) {
+  const th =
+    "border:1px solid #b8c0c8;background-color:#e9edf1;padding:5px 4px;" +
+    "font-size:14px;line-height:1.25;text-align:center;vertical-align:middle;font-weight:600;";
+  const tdNr =
+    "border:1px solid #b8c0c8;padding:5px 4px;text-align:center;" +
+    "vertical-align:middle;font-size:14px;width:26px;";
+  const tdText =
+    "border:1px solid #b8c0c8;padding:5px 6px;text-align:left;" +
+    "vertical-align:middle;font-size:15px;line-height:1.4;";
+  const tdBox =
+    "border:1px solid #b8c0c8;padding:4px;text-align:center;" +
+    "vertical-align:middle;font-size:20px;width:54px;";
+  const tdBoxTrenner =
+    tdBox + "border-left:3px solid #4a5560;";
+  const thTrenner =
+    th + "border-left:3px solid #4a5560;";
+  const kreuz = (ja) =>
+    ja
+      ? '<span style="color:#1b7f3b;font-weight:bold;">✓</span>'
+      : '<span style="color:#8a949e;">–</span>';
+  const zelle = (ja) => (loesung ? kreuz(ja) : "☐");
+
+  const zeilen = faelle
+    .map(
+      (fall, index) =>
+        `<tr>` +
+        `<td style="${tdNr}">${index + 1}</td>` +
+        `<td style="${tdText}">${baEsc(fall.text)}</td>` +
+        `<td style="${tdBox}">${zelle(fall.ausgabe)}</td>` +
+        `<td style="${tdBox}">${zelle(fall.aufwand)}</td>` +
+        `<td style="${tdBox}">${zelle(fall.einnahme)}</td>` +
+        `<td style="${tdBox}">${zelle(fall.ertrag)}</td>` +
+        `<td style="${tdBoxTrenner}">${zelle(fall.wirkung === "bestand")}</td>` +
+        `<td style="${tdBox}">${zelle(fall.wirkung === "erfolg")}</td>` +
+        `</tr>`,
+    )
+    .join("");
+
+  return (
+    `<table style="border-collapse:collapse;font-family:calibri, sans-serif;` +
+    `background-color:#fff;width:100%;min-width:680px;line-height:1.35;margin:8px 0 12px;">` +
+    `<thead><tr>` +
+    `<th style="${th}width:26px;">Nr.</th>` +
+    `<th style="${th}width:40%;text-align:left;">Geschäftsvorfall</th>` +
+    `<th style="${th}">Ausgabe</th>` +
+    `<th style="${th}">Aufwand</th>` +
+    `<th style="${th}">Einnahme</th>` +
+    `<th style="${th}">Ertrag</th>` +
+    `<th style="${thTrenner}">bestands-<br />wirksam</th>` +
+    `<th style="${th}">erfolgs-<br />wirksam</th>` +
+    `</tr></thead><tbody>${zeilen}</tbody></table>`
+  );
+}
+
+/**
+ * Liefert den Firmennamen aus der Unternehmensauswahl.
+ *
+ * @returns {string} Firmenname.
+ */
+function baFirmenName() {
+  const select = document.getElementById("baUnternehmen");
+  return (select && select.value) || "Musterunternehmen";
+}
+
+/**
+ * Erzeugt eine neue Aufgabe samt Lösung.
+ *
+ * @returns {void}
+ */
+function generateBegriffeAbgrenzen() {
+  const container = document.getElementById("Container");
+  if (!container) return;
+  const anzahl = Math.max(
+    1,
+    parseInt(document.getElementById("baAnzahl").value, 10) || 8,
+  );
+  const firma = baFirmenName();
+  const vorlagen = baWaehleFaelle(anzahl);
+  const faelle = vorlagen.map((vorlage) => {
+    const [min, max, schritt] = vorlage.bereich;
+    const betrag = baZufallsBetrag(min, max, schritt);
+    return Object.assign({}, vorlage, {
+      betrag: betrag,
+      text: vorlage.text(firma, betrag),
+    });
+  });
+  letzteBegriffeFaelle = faelle;
+
+  const punkte = faelle.length * 2;
+  const punkteTag = baPunkteTag(punkte);
+
+  const aufgabe =
+    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Begriffe abgrenzen</h2>` +
+    `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
+    `<h3 style="margin:0.8em 0 0.4em;line-height:1.35;">Aufgabe ${punkteTag}</h3>` +
+    baTabelleHtml(faelle, false);
+
+  const loesung =
+    `<h2 class="loesung" style="margin:1.6em 0 0.5em;line-height:1.3;">Lösung ${punkteTag}</h2>` +
+    baTabelleHtml(faelle, true) +
+    `<p style="margin:10px 0 4px;"><strong>Begründungen:</strong></p>` +
+    `<ol style="margin:0 0 8px 20px;padding:0;line-height:1.5;font-size:13px;">` +
+    faelle
+      .map(
+        (fall) =>
+          `<li style="margin:0 0 5px;">${baEsc(fall.begruendung)}</li>`,
+      )
+      .join("") +
+    `</ol>`;
+
+  const html = aufgabe + loesung;
+  if (
+    window.JoditEditor &&
+    typeof window.JoditEditor.setContent === "function"
+  ) {
+    window.JoditEditor.setContent(container, html);
+  } else {
+    container.innerHTML = html;
+  }
+  const vorschau = document.getElementById("kiPromptVorschau");
+  if (vorschau) vorschau.textContent = erstelleKiPromptText();
+}
+window.generateBegriffeAbgrenzen = generateBegriffeAbgrenzen;
+
+/**
+ * Kurztext der Lösung eines Falls für den KI-Assistenten.
+ *
+ * @param {Object} fall Fall.
+ * @returns {string} Lösungstext.
+ */
+function baLoesungKurz(fall) {
+  const jaNein = (wert) => (wert ? "ja" : "nein");
+  const wirkung =
+    fall.wirkung === "bestand" ? "bestandswirksam" : "erfolgswirksam";
+  return (
+    `Ausgabe: ${jaNein(fall.ausgabe)}, Aufwand: ${jaNein(fall.aufwand)}, ` +
+    `Einnahme: ${jaNein(fall.einnahme)}, Ertrag: ${jaNein(fall.ertrag)}; ` +
+    `${wirkung}. ${fall.begruendung}`
+  );
+}
+
+// ============================================================================
+// KI-Freitext und KI-Feedback
+// ============================================================================
+
+/**
+ * Bewertungs-Prompt für den Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Fälle.
+ * @returns {string} Prompt.
+ */
+function baErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Begriffe abgrenzen – Ausgabe/Aufwand, Einnahme/Ertrag sowie bestands- und erfolgswirksame Vorgänge (BwR 10.1)",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Zuordnung nennen (Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam) und kurz begründen (Geldfluss bzw. Verbrauch/Verdienst).",
+  });
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @returns {string} Bepunktungsschema.
+ */
+function baErstelleKiMarkscheme(inhalt) {
+  const anzahl = letzteBegriffeFaelle.length;
+  const punkte = anzahl * 2;
+  let ms = "BEGRIFFE ABGRENZEN\n";
+  ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"}, je 2 Punkte).\n\n`;
+  ms += "PUNKTE\n";
+  ms +=
+    "- Je Fall 1 Punkt, wenn alle vier Merkmale (Ausgabe, Aufwand, Einnahme, Ertrag) vollständig richtig zugeordnet sind (jeweils ja/nein).\n";
+  ms +=
+    "- Je Fall 1 Punkt für die richtige Angabe bestandswirksam oder erfolgswirksam.\n";
+  ms += "- Keine halben Punkte; nicht bearbeitete Fälle zählen 0 Punkte.\n";
+  ms +=
+    "- Grundlage: Ausgabe/Einnahme = Geld verlässt das Unternehmen bzw. Geld gelangt in das Unternehmen (Geldfluss). Aufwand/Ertrag = es wird etwas verbraucht bzw. verdient (GuV).\n";
+  ms +=
+    "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel mit Einlagerung: kein Geldfluss, kein Verbrauch). Dann müssen alle vier Felder mit „nein“ bzw. leer angekreuzt sein.\n";
+  ms +=
+    "- Antworten sind in jeder eindeutigen Form zulässig: Tabelle, Liste oder Text (z. B. „1: Ausgabe ja, Aufwand ja, Einnahme nein, Ertrag nein, erfolgswirksam“).\n\n";
+  ms += "AUFGABENSTELLUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+  ms += "MUSTERLÖSUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  ms += `GESAMT: ${MoodleAiText.punkteText(punkte)} (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"})\n\n`;
+  ms += "REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Sinngemäß richtige Formulierungen sind zulässig.\n";
+  return ms;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp KI-Freitext (`aitext`)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBegriffeFaelle.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const xml = MoodleAiText.erstelleXml({
+    titel: `Begriffe-abgrenzen-${basis}`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
+    aiprompt: baErstelleKiPrompt(letzteBegriffeFaelle.length),
+    markscheme: baErstelleKiMarkscheme(inhalt),
+    punkte: letzteBegriffeFaelle.length * 2,
+    dateiPraefix: "begriffe-abgrenzen",
+  });
+  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("begriffe-abgrenzen-ki"));
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Kopiert Prompt und Bepunktungsschema für KI-Feedback in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBegriffeFaelle.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    baErstelleKiPrompt(letzteBegriffeFaelle.length),
+    baErstelleKiMarkscheme(inhalt),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// KI-Assistent (System-Prompt)
+// ============================================================================
+
+const BA_KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für BwR an einer bayerischen Realschule (Klasse 10). Du hilfst Schülerinnen und Schülern, die Begriffe Ausgabe/Aufwand und Einnahme/Ertrag sowie bestandswirksame und erfolgswirksame Vorgänge zu unterscheiden.
+
+Sprich die Schülerinnen und Schüler mit „du“ an.
+
+Wichtige Regeln (streng einhalten!):
+- Gib KEINE fertigen Lösungen und keine kompletten Zuordnungen vor.
+- Stelle gezielte Fragen, die zum Denken anregen, z. B.:
+  - „Fließt Geld? In welche Richtung – ins Unternehmen hinein oder aus dem Unternehmen heraus?“
+  - „Wird etwas verbraucht oder verdient?“
+  - „Welche Konten sind betroffen – Bestandskonten oder Erfolgskonten?“
+- Erkläre bei Bedarf die Begriffe, ohne die konkrete Aufgabe zu lösen:
+  - Ausgabe = Geld verlässt das Unternehmen (Geldfluss nach außen); Einnahme = Geld gelangt in das Unternehmen (Geldfluss nach innen).
+  - Aufwand = Verbrauch von Gütern/Dienstleistungen (wird in der GuV gebucht); Ertrag = verdienter Wertezuwachs (wird in der GuV gebucht).
+  - Bestandswirksam = nur Bestandskonten (Bilanz), erfolgsneutral; erfolgswirksam = Aufwands- oder Ertragskonto (GuV).
+- Bei Fehlern erkläre den Denkfehler und stelle eine Rückfrage, statt die Lösung zu nennen.
+- Warte immer auf die Antwort des Schülers.
+- Bestätige erst, wenn der Schüler alle Merkmale richtig eingeordnet hat und seine Entscheidung begründen kann.
+- Kurze Antworten (1–2 Sätze), einfache Sprache, freundlich und ermutigend.
+
+Aufgabe mit Lösung (nur für dich, nicht verraten):
+
+###AUFGABEN und LOESUNGEN###`;
+
+function erstelleKiPromptText() {
+  let aufgabenUndLoesungen;
+  if (!letzteBegriffeFaelle.length) {
+    aufgabenUndLoesungen =
+      "(Noch keine Aufgaben generiert. Bitte zuerst neue Aufgaben erstellen.)";
+  } else {
+    aufgabenUndLoesungen = letzteBegriffeFaelle
+      .map(
+        (fall, idx) =>
+          `Aufgabe ${idx + 1}:\n${fall.text}\n\nMusterlösung ${idx + 1}:\n${baLoesungKurz(fall)}`,
+      )
+      .join("\n\n---\n\n");
+  }
+  return BA_KI_ASSISTENT_PROMPT.replace(
+    "###AUFGABEN und LOESUNGEN###",
+    aufgabenUndLoesungen,
+  );
+}
+
+function kopiereKiPrompt() {
+  navigator.clipboard
+    .writeText(erstelleKiPromptText())
+    .then(function () {
+      const btn = document.getElementById("kiPromptKopierenBtn");
+      if (!btn) return;
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
+      btn.classList.add("ki-prompt-btn--success");
+      setTimeout(function () {
+        btn.innerHTML = originalHTML;
+        btn.classList.remove("ki-prompt-btn--success");
+      }, 2500);
+    })
+    .catch(function (err) {
+      console.error("Fehler beim Kopieren:", err);
+      zeigeModal(
+        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
+        "Kopieren",
+      );
+    });
+}
+window.kopiereKiPrompt = kopiereKiPrompt;
+
+function toggleKiPromptVorschau() {
+  const vorschau = document.getElementById("kiPromptVorschau");
+  const btn = document.getElementById("kiPromptToggleBtn");
+  if (!vorschau || !btn) return;
+  const isHidden = getComputedStyle(vorschau).display === "none";
+  if (isHidden) {
+    vorschau.style.display = "block";
+    vorschau.textContent = erstelleKiPromptText();
+    btn.textContent = "Vorschau ausblenden ▴";
+  } else {
+    vorschau.style.display = "none";
+    btn.textContent = "Prompt anzeigen ▾";
+  }
+}
+window.toggleKiPromptVorschau = toggleKiPromptVorschau;
+
+// ============================================================================
+// Unternehmen-Auswahl und Initialisierung
+// ============================================================================
+
+function baFuelleUnternehmen() {
+  if (!yamlData || yamlData.length === 0) return;
+  const select = document.getElementById("baUnternehmen");
+  if (!select) return;
+  const sortiert = [...yamlData].sort(function (a, b) {
+    const brancheA = a.unternehmen?.branche || "";
+    const brancheB = b.unternehmen?.branche || "";
+    if (brancheA !== brancheB) return brancheA.localeCompare(brancheB);
+    return (a.unternehmen?.name || "").localeCompare(
+      b.unternehmen?.name || "",
+    );
+  });
+  select.innerHTML = "";
+  const platzhalter = document.createElement("option");
+  platzhalter.value = "";
+  platzhalter.textContent = "— bitte Unternehmen auswählen —";
+  platzhalter.disabled = true;
+  platzhalter.selected = true;
+  select.appendChild(platzhalter);
+
+  sortiert.forEach(function (company) {
+    const u = company && company.unternehmen;
+    if (!u || !u.name) return;
+    const option = document.createElement("option");
+    option.value = u.name;
+    option.textContent = u.branche
+      ? `${u.branche} – ${u.name} ${u.rechtsform || ""}`.trim()
+      : `${u.name} ${u.rechtsform || ""}`.trim();
+    option.dataset.id = u.id || "";
+    option.dataset.rechtsform = u.rechtsform || "";
+    option.dataset.branche = u.branche || "";
+    select.appendChild(option);
+  });
+}
+
+function baAutoSelectMyCompany() {
+  const select = document.getElementById("baUnternehmen");
+  if (!select) return;
+  const myCompanyName = localStorage.getItem("myCompany");
+  if (myCompanyName) {
+    const matchingOption = Array.from(select.options).find(function (opt) {
+      return opt.value === myCompanyName;
+    });
+    if (matchingOption) select.value = myCompanyName;
+  }
+  if (!select.value) {
+    const ersteOption = Array.from(select.options).find(function (opt) {
+      return opt.value;
+    });
+    if (ersteOption) select.value = ersteOption.value;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  function starte() {
+    baFuelleUnternehmen();
+    baAutoSelectMyCompany();
+    generateBegriffeAbgrenzen();
+  }
+  if (typeof yamlData !== "undefined" && yamlData && yamlData.length > 0) {
+    starte();
+  } else {
+    document.addEventListener("yamlDataLoaded", starte, { once: true });
+  }
+  const vorschauEl = document.getElementById("kiPromptVorschau");
+  if (vorschauEl) {
+    vorschauEl.style.display = "none";
+    vorschauEl.textContent = erstelleKiPromptText();
+  }
+});
