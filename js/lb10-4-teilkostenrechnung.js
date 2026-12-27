@@ -2971,6 +2971,65 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @param {number} punkte Gesamtpunktzahl.
+ * @param {string} titelVariante Bezeichnung der Aufgabenvariante.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function teilkostenErstelleEssayXml(inhalt, punkte, titelVariante) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Teilkostenrechnung-${titelVariante}-Freitext-${basis}`;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`)
+ * herunter. Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const info = teilkostenPunkteInfo();
+  const xml = teilkostenErstelleEssayXml(inhalt, info.punkte, info.titel);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("teilkostenrechnung-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================

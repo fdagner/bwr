@@ -449,7 +449,9 @@
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
             <strong>KI-Freitext</strong> (Aufgabe als Fragetext, Lösung als
-            Musterlösung und Bewertungsgrundlage) oder als
+            Musterlösung und Bewertungsgrundlage), als
+            <strong>Freitext</strong> (Moodle-Fragetyp essay; Aufgabe als
+            Fragetext, Lösung in den Bewerterinformationen) oder als
             <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt und
             Bepunktungsschema inklusive Musterlösung). Verwendet wird jeweils der
             aktuelle Editorinhalt; die Bepunktung passt sich der gewählten
@@ -475,6 +477,15 @@
             aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
           >
             KI-Feedback (Aufgabe)
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext/essay)"
+            aria-label="Moodle-Fragetyp (Freitext/essay)"
+          >
+            Fragetyp Freitext
           </button>
         </div>
       </div>
@@ -560,7 +571,7 @@
     </main>
 
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-4-teilkostenrechnung.js?v=6"></script>
+    <script src="js/lb10-4-teilkostenrechnung.js?v=7"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>
