@@ -99,6 +99,7 @@
                         wert: round2(Number(c.wert) || 0),
                         fest: !!c.fest,
                       };
+                      if (c.einheit) zelle.einheit = String(c.einheit);
                       if (!c.fest) {
                         zelle.id = String(c.id || "");
                       }
@@ -382,20 +383,22 @@
     );
   }
 
-  function formatMenge(value) {
+  function formatMenge(value, einheit) {
     let n = Number(value);
     if (!Number.isFinite(n)) return "";
     return (
       n.toLocaleString("de-DE", {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
-      }) + " Stück"
+      }) +
+      " " +
+      (einheit || "Stück")
     );
   }
 
-  function formatWert(wert, art) {
+  function formatWert(wert, art, einheit) {
     if (art === "prozent") return formatProzent(wert);
-    if (art === "menge") return formatMenge(wert);
+    if (art === "menge") return formatMenge(wert, einheit);
     return formatEuro(wert);
   }
 
@@ -409,7 +412,7 @@
       .trim()
       .replace(/\s/g, "")
       .replace(/[€%]/g, "")
-      .replace(/stück|stueck/gi, "")
+      .replace(/[A-Za-zÄÖÜäöüß²³]+/g, "")
       .replace(/−/g, "-");
     if (!t) return null;
     let negativ = false;
@@ -805,7 +808,7 @@
         art === "prozent"
           ? formatProzent(n)
           : art === "menge"
-            ? formatMenge(n)
+            ? formatMenge(n, input.dataset.einheit)
             : formatEuro(n);
     }
   }
@@ -1185,6 +1188,7 @@
           input.className = "wert-input";
           input.dataset.art = zelle.art || "betrag";
           input.dataset.feldId = zelle.id;
+          if (zelle.einheit) input.dataset.einheit = zelle.einheit;
           input.placeholder =
             zelle.art === "prozent"
               ? "%"
@@ -1199,7 +1203,7 @@
               (zelle.art === "prozent"
                 ? "Prozent"
                 : zelle.art === "menge"
-                  ? "Menge in Stück"
+                  ? "Menge in " + (zelle.einheit || "Stück")
                   : "Betrag"),
           );
           if (
@@ -1635,7 +1639,11 @@
               } else {
                 wert = zelle.wert;
               }
-              td.textContent = formatWert(wert, zelle.art || "betrag");
+              td.textContent = formatWert(
+                wert,
+                zelle.art || "betrag",
+                zelle.einheit,
+              );
               if (!zelle.fest && !zelle.verweis) {
                 td.className += " tab-loesung";
               }

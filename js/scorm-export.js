@@ -79,6 +79,7 @@
                     wert: round2(Number(c.wert) || 0),
                     fest: !!c.fest,
                   };
+                  if (c.einheit) zelle.einheit = String(c.einheit);
                   if (!c.fest) {
                     zelle.id = String(c.id || `feld_${ri}_${ci}`);
                   }

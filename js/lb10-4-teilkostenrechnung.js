@@ -8,6 +8,7 @@
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
+let letzteTeilkostenDaten = null;
 
 // ============================================================================
 // EINPRODUKT-MODUS HELPER
@@ -639,13 +640,7 @@ function aktualisiereYamlModus() {
     info.textContent =
       "Es ist nur ein Fertigerzeugnis hinterlegt – für zwei Produkte gelten die manuellen Eingaben.";
   } else {
-    info.textContent =
-      "Produkte werden zufällig gezogen aus: " +
-      liste.map((p) => p.name).join(", ") +
-      ". Produktname, Einheit und NVP-Preisspanne stammen aus den Unternehmensdaten – " +
-      "die variablen Kosten orientieren sich am Nettoverkaufspreis (Deckungsbeitrag je Einheit " +
-      "30 bis 60 % des Preises), die Mengen kommen aus dem Mengenbereich und die Fixkosten " +
-      "richten sich am Geschäftsvolumen aus.";
+    info.textContent = "";
   }
 }
 
@@ -736,6 +731,73 @@ const S = {
     `display:inline-block; background:${color}; color:#fff; border-radius:3px; padding:1px 7px; font-size:0.82em; font-weight:600; margin-left:6px; vertical-align:middle;`,
 };
 
+/**
+ * Baut den Rechenweg-Block für die Lösung im SCORM-Paket.
+ *
+ * @param {string} text Rechenweg-Inhalt (HTML).
+ * @returns {string} HTML-Block.
+ */
+function tkRechenwegHtml(text) {
+  return `<div style="${S.rechenweg}"><strong>Rechenweg:</strong><br>${text}</div>`;
+}
+
+/**
+ * Baut die kompakte Tabelle für „Zusatzauftrag (kurz)“ – normalerweise mit
+ * leerer Spalte „Zusatzauftrag“ für die Angabe/Antwortvorlage oder mit
+ * eingetragenen Zusatzwerten für die Lösung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @param {boolean} [mitZusatz=false] Zusatzwerte in der rechten Spalte zeigen.
+ * @returns {string} HTML-Tabelle.
+ */
+function tkKurzTabelleHtml(daten, mitZusatz = false) {
+  const leer = `<td style="${S.tdR}">&nbsp;</td>`;
+  const leer2 = `<td style="${S.tdR2}">&nbsp;</td>`;
+  const dbStk1 = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  const dbStk2 = daten.einProdukt
+    ? null
+    : Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+  const dbGesamt = daten.einProdukt ? daten.db1 : daten.gesamtDB;
+  const zelle = (wert, r2 = false) =>
+    `<td style="${r2 ? S.tdR2 : S.tdR}">${fmt(wert)} €</td>`;
+
+  let kopf;
+  let zeilen;
+  if (daten.einProdukt) {
+    kopf =
+      `<th style="${S.thL}"></th>` +
+      `<th style="${S.thR}">„${daten.p1}“</th>` +
+      `<th style="${S.thR}">Zusatzauftrag</th>`;
+    zeilen =
+      `<tr><td style="${S.tdL}">Nettoverkaufspreis</td>${zelle(daten.nvp1)}${mitZusatz ? zelle(daten.nvpZrabatt) : leer}</tr>` +
+      `<tr><td style="${S.tdL2}">- variable Kosten je Stück</td>${zelle(daten.vk1, true)}${mitZusatz ? zelle(daten.vkZ, true) : leer2}</tr>` +
+      `<tr><td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>${zelle(dbStk1)}${mitZusatz ? zelle(daten.dbZStk) : leer}</tr>` +
+      `<tr><td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>${zelle(daten.db1)}${mitZusatz ? zelle(daten.dbZgesamt) : leer}</tr>` +
+      `<tr><td style="${S.tdL}">- fixe Kosten</td>${zelle(daten.fixKosten)}${mitZusatz ? `<td style="${S.tdR}">–</td>` : leer}</tr>` +
+      `<tr><td style="${S.tdBeL}">${daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn"}</td>${zelle(daten.be)}${mitZusatz ? zelle(daten.beMit) : leer}</tr>`;
+  } else {
+    kopf =
+      `<th style="${S.thL}"></th>` +
+      `<th style="${S.thR}">„${daten.p1}“</th>` +
+      `<th style="${S.thR}">„${daten.p2}“</th>` +
+      `<th style="${S.thR}">gesamt</th>` +
+      `<th style="${S.thR}">Zusatzauftrag</th>`;
+    zeilen =
+      `<tr><td style="${S.tdL}">Nettoverkaufspreis</td>${zelle(daten.nvp1)}${zelle(daten.nvp2)}${leer}${mitZusatz ? zelle(daten.nvpZrabatt) : leer}</tr>` +
+      `<tr><td style="${S.tdL2}">- variable Kosten je Stück</td>${zelle(daten.vk1, true)}${zelle(daten.vk2, true)}${leer2}${mitZusatz ? zelle(daten.vkZ, true) : leer2}</tr>` +
+      `<tr><td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>${zelle(dbStk1)}${zelle(dbStk2)}${leer}${mitZusatz ? zelle(daten.dbZStk) : leer}</tr>` +
+      `<tr><td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>${zelle(daten.db1)}${zelle(daten.db2)}${zelle(dbGesamt)}${mitZusatz ? zelle(daten.dbZgesamt) : leer}</tr>` +
+      `<tr><td style="${S.tdL}">- fixe Kosten</td>${leer}${leer}${zelle(daten.fixKosten)}${mitZusatz ? `<td style="${S.tdR}">–</td>` : leer}</tr>` +
+      `<tr><td style="${S.tdBeL}">${daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn"}</td>${leer}${leer}${zelle(daten.be)}${mitZusatz ? zelle(daten.beMit) : leer}</tr>`;
+  }
+  return (
+    `<table style="${S.table}">` +
+    `<thead><tr>${kopf}</tr></thead>` +
+    `<tbody>${zeilen}</tbody>` +
+    `</table>`
+  );
+}
+
 // ============================================================================
 // DISPATCHER
 // ============================================================================
@@ -762,7 +824,10 @@ function generiereAufgabe() {
       isEinProdukt() ? generiereFixkosten1P() : generiereFixkosten();
       break;
     case "zusatzauftrag":
-      isEinProdukt() ? generiereZusatzauftrag1P() : generiereZusatzauftrag();
+      isEinProdukt() ? generiereZusatzauftrag1P(false) : generiereZusatzauftrag(false);
+      break;
+    case "zusatzauftrag_kurz":
+      isEinProdukt() ? generiereZusatzauftrag1P(true) : generiereZusatzauftrag(true);
       break;
     default:
       isEinProdukt()
@@ -817,39 +882,44 @@ function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
 function loesungsSchema1P(
   pr1,
   menge1,
-  nve1,
-  gVK1,
+  nvp1,
+  vk1,
   db1,
   fixKosten,
   beLabel,
   beWert,
 ) {
+  const dbStk = Math.round((nvp1 - vk1) * 100) / 100;
   return (
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${pr1.name}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">„${pr1.name}“</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdR}">${fmt(nve1)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdR}">${fmt(nvp1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK1)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
     `</tr>` +
     `<tr>` +
     `<td style="${S.tdBeL}">${beLabel}</td>` +
-    `<td style="${S.tdBeR}">${beWert}</td>` +
+    `<td style="${S.tdBeR}">${beWert} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`
@@ -889,6 +959,9 @@ function generiereBetriebsergebnis() {
   const istGewinn = be >= 0;
   const beLabel = istGewinn ? "Gewinn" : "Verlust";
   const beColor = istGewinn ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const dbStk2 = Math.round((nvp2 - vk2) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
 
   const container = document.getElementById("Container");
   if (!container) return;
@@ -918,27 +991,65 @@ function generiereBetriebsergebnis() {
       e.pr2,
       menge1,
       menge2,
-      nve1,
-      nve2,
-      gesamtVK1,
-      gesamtVK2,
+      nvp1,
+      nvp2,
+      vk1,
+      vk2,
       db1,
       db2,
       gesamtDB,
       fixKosten,
-      `Betriebsergebnis (${beLabel})`,
+      beWort,
       fmt(be),
     ) +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
-    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
-    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} €<br>` +
-    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} €<br>` +
+    `DB/Stück „${e.p1}“: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+    `DB/Stück „${e.p2}“: ${fmt(nvp2)} − ${fmt(vk2)} = ${fmt(dbStk2)} €<br>` +
+    `DB gesamt „${e.p1}“: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+    `DB gesamt „${e.p2}“: ${fmtInt(menge2)} × ${fmt(dbStk2)} = ${fmt(db2)} €<br>` +
     `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
-    `BE: ${fmt(gesamtDB)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
+    `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+    `${beWort}: ${fmt(gesamtDB)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "betriebsergebnis",
+    einProdukt: false,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    p2: e.p2,
+    pr1: e.pr1,
+    pr2: e.pr2,
+    nvp1,
+    nvp2,
+    vk1,
+    vk2,
+    menge1,
+    menge2,
+    fixKosten,
+    nve1,
+    nve2,
+    gesamtVK1,
+    gesamtVK2,
+    db1,
+    db2,
+    gesamtDB,
+    be,
+    istGewinn,
+    loesungExtraHtml: tkRechenwegHtml(
+      `DB/Stück „${e.p1}“: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+        `DB/Stück „${e.p2}“: ${fmt(nvp2)} − ${fmt(vk2)} = ${fmt(dbStk2)} €<br>` +
+        `DB gesamt „${e.p1}“: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+        `DB gesamt „${e.p2}“: ${fmtInt(menge2)} × ${fmt(dbStk2)} = ${fmt(db2)} €<br>` +
+        `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
+        `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+        `${beWort}: ${fmt(gesamtDB)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>`,
+    ),
+  };
 }
 
 // ============================================================================
@@ -967,6 +1078,8 @@ function generiereBetriebsergebnis1P() {
   const istGewinn = be >= 0;
   const beLabel = istGewinn ? "Gewinn" : "Verlust";
   const beColor = istGewinn ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
 
   const container = document.getElementById("Container");
   if (!container) return;
@@ -984,21 +1097,46 @@ function generiereBetriebsergebnis1P() {
     loesungsSchema1P(
       e.pr1,
       menge1,
-      nve1,
-      gesamtVK1,
+      nvp1,
+      vk1,
       db1,
       fixKosten,
-      `Betriebsergebnis (${beLabel})`,
+      beWort,
       fmt(be),
     ) +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
-    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
-    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} €<br>` +
-    `BE: ${fmt(db1)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
+    `DB/Stück: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+    `DB gesamt: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+    `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+    `${beWort}: ${fmt(db1)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "betriebsergebnis",
+    einProdukt: true,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    pr1: e.pr1,
+    nvp1,
+    vk1,
+    menge1,
+    fixKosten,
+    nve1,
+    gesamtVK1,
+    db1,
+    be,
+    istGewinn,
+    loesungExtraHtml: tkRechenwegHtml(
+      `DB/Stück: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+        `DB gesamt: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+        `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+        `${beWort}: ${fmt(db1)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>`,
+    ),
+  };
 }
 
 // ============================================================================
@@ -1080,6 +1218,13 @@ function generierePreisuntergrenze() {
   const db1_loes = gesuchterIstP1 ? dbG : dbB;
   const db2_loes = gesuchterIstP1 ? dbB : dbG;
   const gesamtDB_loes = db1_loes + db2_loes;
+  const nvp1_loes = gesuchterIstP1 ? nvpG_exakt : nvpB;
+  const nvp2_loes = gesuchterIstP1 ? nvpB : nvpG_exakt;
+  const dbStk1_loes = Math.round((nvp1_loes - vk1) * 100) / 100;
+  const dbStk2_loes = Math.round((nvp2_loes - vk2) * 100) / 100;
+  const nvpG_rund = Math.round(nvpG_exakt * 100) / 100;
+  const dbStkB = Math.round((nvpB - vkB) * 100) / 100;
+  const dbStkG = Math.round((nvpG_rund - vkG) * 100) / 100;
 
   const quartal = zufallsQuartal();
 
@@ -1115,46 +1260,50 @@ function generierePreisuntergrenze() {
     `</tbody>` +
     `</table>`;
 
-  const loesBE_label = `Betriebsergebnis (= 0, da Preisuntergrenze)`;
-
   const loesungsTabelle =
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
+    `<th style="${S.thR}">„${p1}“</th>` +
+    `<th style="${S.thR}">„${p2}“</th>` +
+    `<th style="${S.thR}">gesamt</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${gesuchterIstP1 ? S.tdGesuchtR : S.tdR}">${fmt(nve1_loes)}</td>` +
-    `<td style="${gesuchterIstP1 ? S.tdR : S.tdGesuchtR}">${fmt(nve2_loes)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${gesuchterIstP1 ? S.tdGesuchtR : S.tdR}">${fmt(nvp1_loes)} €</td>` +
+    `<td style="${gesuchterIstP1 ? S.tdR : S.tdGesuchtR}">${fmt(nvp2_loes)} €</td>` +
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK1_loes)}</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK2_loes)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
+    `<td style="${S.tdR2}">${fmt(vk2)} €</td>` +
     `<td style="${S.tdR2}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1_loes)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(db2_loes)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(gesamtDB_loes)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1_loes)} €</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk2_loes)} €</td>` +
+    `<td style="${S.tdDbR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1_loes)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(db2_loes)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(gesamtDB_loes)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">${loesBE_label}</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">Betriebsgewinn</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR}">0,00</td>` +
+    `<td style="${S.tdBeR}">0,00 €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1162,18 +1311,17 @@ function generierePreisuntergrenze() {
   const ergebnisZeile =
     `<div style="margin-top:14px; padding:10px 14px; background:#e8f0fe; border:1px solid #b0c4ef; border-radius:5px; font-size:0.97em;">` +
     `<strong>Langfristige Preisuntergrenze für „${pGes}":</strong><br>` +
-    `NVE<sub>${pGes}</sub> = Gesamtdeckungsbeitrag − DB<sub>${pBek}</sub> + variable Kosten<sub>${pGes}</sub><br>` +
-    `NVE<sub>${pGes}</sub> = ${fmt(fixKosten)} − ${fmt(dbB)} + ${fmt(vkG * mengeG)} = ${fmt(nveG)} €<br>` +
-    `<strong>NVP<sub>${pGes}</sub> = NVE<sub>${pGes}</sub> ÷ Menge = ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <span style="color:#1a56a0;">${preisText(nvpG_exakt, prG)}</span></strong>` +
+    `Benötigter DB gesamt „${pGes}“ = Fixkosten − DB gesamt „${pBek}“ = ${fmt(fixKosten)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `DB/Stück „${pGes}“ = ${fmt(dbG)} ÷ ${fmtInt(mengeG)} = ${fmt(dbStkG)} €<br>` +
+    `<strong>NVP „${pGes}“ = VK/Stück + DB/Stück = ${fmt(vkG)} + ${fmt(dbStkG)} = <span style="color:#1a56a0;">${preisText(nvpG_exakt, prG)}</span></strong>` +
     `</div>`;
 
   const rechenwegText =
-    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} €<br>` +
-    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} €<br>` +
-    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} €<br>` +
-    `Benötigter DB ${pGes}: ${fmt(fixKosten)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
-    `NVE ${pGes}: ${fmt(vkG * mengeG)} + ${fmt(dbG)} = ${fmt(nveG)} €<br>` +
-    `NVP ${pGes}: ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <strong>${preisText(nvpG_exakt, prG)}</strong>`;
+    `DB/Stück „${pBek}“: ${fmt(nvpB)} − ${fmt(vkB)} = ${fmt(dbStkB)} €<br>` +
+    `DB gesamt „${pBek}“: ${fmtInt(mengeB)} × ${fmt(dbStkB)} = ${fmt(dbB)} €<br>` +
+    `Benötigter DB gesamt „${pGes}“: ${fmt(fixKosten)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `DB/Stück „${pGes}“: ${fmt(dbG)} ÷ ${fmtInt(mengeG)} = ${fmt(dbStkG)} €<br>` +
+    `NVP „${pGes}“: ${fmt(vkG)} + ${fmt(dbStkG)} = <strong>${preisText(nvpG_exakt, prG)}</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
@@ -1186,12 +1334,46 @@ function generierePreisuntergrenze() {
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
-    ergebnisZeile +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "preisuntergrenze",
+    einProdukt: false,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    p2: e.p2,
+    pr1: e.pr1,
+    pr2: e.pr2,
+    pGes,
+    pBek,
+    gesuchterIstP1,
+    nvp1,
+    nvp2,
+    nvp1_loes,
+    nvp2_loes,
+    vk1,
+    vk2,
+    menge1,
+    menge2,
+    fixKosten,
+    nve1_loes,
+    nve2_loes,
+    gVK1_loes,
+    gVK2_loes,
+    db1_loes,
+    db2_loes,
+    gesamtDB_loes,
+    nvpG_exakt,
+    prG,
+    prB,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1223,6 +1405,8 @@ function generierePreisuntergrenze1P() {
   const nve1 = gesamtVK1 + fixKosten; // Source-derived values; review when the underlying legal basis changes.
   const nvp1_exakt = nve1 / menge1;
   const db1 = fixKosten; // DB = Fixkosten
+  const nvp1_rund = Math.round(nvp1_exakt * 100) / 100;
+  const dbStk1 = Math.round((nvp1_rund - vk1) * 100) / 100;
 
   const quartal = zufallsQuartal();
   const container = document.getElementById("Container");
@@ -1258,28 +1442,32 @@ function generierePreisuntergrenze1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}“</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdGesuchtR}">${fmt(nve1)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdGesuchtR}">${fmt(nvp1_exakt)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">Betriebsergebnis (= 0, da Preisuntergrenze)</td>` +
-    `<td style="${S.tdBeR}">0,00</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">Betriebsgewinn</td>` +
+    `<td style="${S.tdBeR}">0,00 €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1287,10 +1475,15 @@ function generierePreisuntergrenze1P() {
   const ergebnisZeile =
     `<div style="margin-top:14px; padding:10px 14px; background:#e8f0fe; border:1px solid #b0c4ef; border-radius:5px; font-size:0.97em;">` +
     `<strong>Langfristige Preisuntergrenze für „${e.p1}":</strong><br>` +
-    `Bedingung: BE = 0 → Deckungsbeitrag = Fixkosten = ${fmt(fixKosten)} €<br>` +
-    `NVE = variable Kosten gesamt + Fixkosten = ${fmt(gesamtVK1)} + ${fmt(fixKosten)} = ${fmt(nve1)} €<br>` +
-    `<strong>NVP = NVE ÷ Menge = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <span style="color:#1a56a0;">${preisText(nvp1_exakt, pr1)}</span></strong>` +
+    `Bedingung: BE = 0 → DB gesamt = Fixkosten = ${fmt(fixKosten)} €<br>` +
+    `DB/Stück = Fixkosten ÷ Menge = ${fmt(fixKosten)} ÷ ${fmtInt(menge1)} = ${fmt(dbStk1)} €<br>` +
+    `<strong>NVP = VK/Stück + DB/Stück = ${fmt(vk1)} + ${fmt(dbStk1)} = <span style="color:#1a56a0;">${preisText(nvp1_exakt, pr1)}</span></strong>` +
     `</div>`;
+
+  const rechenwegText =
+    `DB gesamt (= Fixkosten, da BE = 0): ${fmt(fixKosten)} €<br>` +
+    `DB/Stück: ${fmt(fixKosten)} ÷ ${fmtInt(menge1)} = ${fmt(dbStk1)} €<br>` +
+    `NVP: ${fmt(vk1)} + ${fmt(dbStk1)} = <strong>${preisText(nvp1_exakt, pr1)}</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
@@ -1303,14 +1496,31 @@ function generierePreisuntergrenze1P() {
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
-    ergebnisZeile +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
-    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `NVE = ${fmt(gesamtVK1)} + ${fmt(fixKosten)} = ${fmt(nve1)} €<br>` +
-    `NVP = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <strong>${preisText(nvp1_exakt, pr1)}</strong>` +
+    rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "preisuntergrenze",
+    einProdukt: true,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    pr1,
+    pGes: e.p1,
+    prG: pr1,
+    menge1,
+    vk1,
+    fixKosten,
+    gesamtVK1,
+    nve1,
+    nvp1_exakt,
+    db1,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1411,6 +1621,13 @@ function generiereNettoverkaufserloes() {
   const gVK2_loes = gesuchterIstP1 ? gesamtVKB : gesamtVKG;
   const db1_loes = gesuchterIstP1 ? dbG : dbB;
   const db2_loes = gesuchterIstP1 ? dbB : dbG;
+  const nvp1_loes = gesuchterIstP1 ? nvpG : nvpB;
+  const nvp2_loes = gesuchterIstP1 ? nvpB : nvpG;
+  const dbStk1_loes = Math.round((nvp1_loes - vk1) * 100) / 100;
+  const dbStk2_loes = Math.round((nvp2_loes - vk2) * 100) / 100;
+  const nvpG_rund = Math.round(nvpG * 100) / 100;
+  const dbStkB = Math.round((nvpB - vkB) * 100) / 100;
+  const dbStkG = Math.round((nvpG_rund - vkG) * 100) / 100;
 
   const quartal = zufallsQuartal();
   const container = document.getElementById("Container");
@@ -1452,40 +1669,46 @@ function generiereNettoverkaufserloes() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
+    `<th style="${S.thR}">„${p1}“</th>` +
+    `<th style="${S.thR}">„${p2}“</th>` +
+    `<th style="${S.thR}">gesamt</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${gesuchterIstP1 ? S.tdGesuchtR : S.tdR}">${fmt(nve1_loes)}</td>` +
-    `<td style="${gesuchterIstP1 ? S.tdR : S.tdGesuchtR}">${fmt(nve2_loes)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${gesuchterIstP1 ? S.tdGesuchtR : S.tdR}">${fmt(nvp1_loes)} €</td>` +
+    `<td style="${gesuchterIstP1 ? S.tdR : S.tdGesuchtR}">${fmt(nvp2_loes)} €</td>` +
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK1_loes)}</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK2_loes)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
+    `<td style="${S.tdR2}">${fmt(vk2)} €</td>` +
     `<td style="${S.tdR2}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1_loes)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(db2_loes)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1_loes)} €</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk2_loes)} €</td>` +
+    `<td style="${S.tdDbR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1_loes)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(db2_loes)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(gesamtDB)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">Betriebsergebnis (Gewinn)</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">Betriebsgewinn</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR}">${fmt(gewinn)}</td>` +
+    `<td style="${S.tdBeR}">${fmt(gewinn)} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1493,19 +1716,18 @@ function generiereNettoverkaufserloes() {
   const ergebnisZeile =
     `<div style="margin-top:14px; padding:10px 14px; background:#e8f0fe; border:1px solid #b0c4ef; border-radius:5px; font-size:0.97em;">` +
     `<strong>Nettoverkaufspreis ${istStueck(prG) ? "pro Stück" : "pro Einheit"} für „${pGes}":</strong><br>` +
-    `NVE<sub>${pGes}</sub> = ${fmt(nveG)} €<br>` +
-    `<strong>NVP<sub>${pGes}</sub> = NVE<sub>${pGes}</sub> ÷ Menge = ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <span style="color:#1a56a0;">${preisText(nvpG, prG)}</span></strong>` +
+    `DB gesamt „${pGes}“ = DB gesamt − DB „${pBek}“ = ${fmt(gesamtDB)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `DB/Stück „${pGes}“ = ${fmt(dbG)} ÷ ${fmtInt(mengeG)} = ${fmt(dbStkG)} €<br>` +
+    `<strong>NVP „${pGes}“ = VK/Stück + DB/Stück = ${fmt(vkG)} + ${fmt(dbStkG)} = <span style="color:#1a56a0;">${preisText(nvpG, prG)}</span></strong>` +
     `</div>`;
 
   const rechenwegText =
-    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} €<br>` +
-    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} €<br>` +
-    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} €<br>` +
-    `Gesamt-DB: ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(gesamtDB)} €<br>` +
-    `DB ${pGes}: ${fmt(gesamtDB)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
-    `VK ${pGes}: ${fmtInt(mengeG)} × ${fmt(vkG)} = ${fmt(gesamtVKG)} €<br>` +
-    `NVE ${pGes}: ${fmt(dbG)} + ${fmt(gesamtVKG)} = ${fmt(nveG)} €<br>` +
-    `NVP ${pGes}: ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <strong>${preisText(nvpG, prG)}</strong>`;
+    `DB/Stück „${pBek}“: ${fmt(nvpB)} − ${fmt(vkB)} = ${fmt(dbStkB)} €<br>` +
+    `DB gesamt „${pBek}“: ${fmtInt(mengeB)} × ${fmt(dbStkB)} = ${fmt(dbB)} €<br>` +
+    `DB gesamt: Gewinn + Fixkosten = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(gesamtDB)} €<br>` +
+    `DB gesamt „${pGes}“: ${fmt(gesamtDB)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `DB/Stück „${pGes}“: ${fmt(dbG)} ÷ ${fmtInt(mengeG)} = ${fmt(dbStkG)} €<br>` +
+    `NVP „${pGes}“: ${fmt(vkG)} + ${fmt(dbStkG)} = <strong>${preisText(nvpG, prG)}</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
@@ -1518,12 +1740,47 @@ function generiereNettoverkaufserloes() {
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
-    ergebnisZeile +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "nettoverkaufserloes",
+    einProdukt: false,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    p2: e.p2,
+    pr1: e.pr1,
+    pr2: e.pr2,
+    pGes,
+    pBek,
+    gesuchterIstP1,
+    nvp1,
+    nvp2,
+    nvp1_loes,
+    nvp2_loes,
+    vk1,
+    vk2,
+    menge1,
+    menge2,
+    fixKosten,
+    gewinn,
+    nve1_loes,
+    nve2_loes,
+    gVK1_loes,
+    gVK2_loes,
+    db1_loes,
+    db2_loes,
+    gesamtDB,
+    nvpG,
+    prG,
+    prB,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1580,6 +1837,8 @@ function generiereNettoverkaufserloes1P() {
     nve1 = db1 + gesamtVK1;
     nvp1 = nve1 / menge1;
   }
+  const nvp1_rund = Math.round(nvp1 * 100) / 100;
+  const dbStk1 = Math.round((nvp1_rund - vk1) * 100) / 100;
 
   const quartal = zufallsQuartal();
   const container = document.getElementById("Container");
@@ -1617,28 +1876,32 @@ function generiereNettoverkaufserloes1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}“</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdGesuchtR}">${fmt(nve1)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdGesuchtR}">${fmt(nvp1_rund)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">Betriebsergebnis (Gewinn)</td>` +
-    `<td style="${S.tdBeR}">${fmt(gewinn)}</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">Betriebsgewinn</td>` +
+    `<td style="${S.tdBeR}">${fmt(gewinn)} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1646,10 +1909,15 @@ function generiereNettoverkaufserloes1P() {
   const ergebnisZeile =
     `<div style="margin-top:14px; padding:10px 14px; background:#e8f0fe; border:1px solid #b0c4ef; border-radius:5px; font-size:0.97em;">` +
     `<strong>Nettoverkaufspreis ${istStueck(pr1) ? "pro Stück" : "pro Einheit"} für „${e.p1}":</strong><br>` +
-    `DB = Gewinn + Fixkosten = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} €<br>` +
-    `NVE = DB + variable Kosten gesamt = ${fmt(db1)} + ${fmt(gesamtVK1)} = ${fmt(nve1)} €<br>` +
-    `<strong>NVP = NVE ÷ Menge = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <span style="color:#1a56a0;">${preisText(nvp1, pr1)}</span></strong>` +
+    `DB gesamt = Gewinn + Fixkosten = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} €<br>` +
+    `DB/Stück = ${fmt(db1)} ÷ ${fmtInt(menge1)} = ${fmt(dbStk1)} €<br>` +
+    `<strong>NVP = VK/Stück + DB/Stück = ${fmt(vk1)} + ${fmt(dbStk1)} = <span style="color:#1a56a0;">${preisText(nvp1, pr1)}</span></strong>` +
     `</div>`;
+
+  const rechenwegText =
+    `DB gesamt: Gewinn + Fixkosten = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} €<br>` +
+    `DB/Stück: ${fmt(db1)} ÷ ${fmtInt(menge1)} = ${fmt(dbStk1)} €<br>` +
+    `NVP: ${fmt(vk1)} + ${fmt(dbStk1)} = <strong>${preisText(nvp1, pr1)}</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
@@ -1662,15 +1930,32 @@ function generiereNettoverkaufserloes1P() {
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
-    ergebnisZeile +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
-    `DB = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} €<br>` +
-    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `NVE = ${fmt(db1)} + ${fmt(gesamtVK1)} = ${fmt(nve1)} €<br>` +
-    `NVP = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <strong>${preisText(nvp1, pr1)}</strong>` +
+    rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "nettoverkaufserloes",
+    einProdukt: true,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    pr1,
+    pGes: e.p1,
+    prG: pr1,
+    menge1,
+    vk1,
+    fixKosten,
+    gewinn,
+    gesamtVK1,
+    db1,
+    nve1,
+    nvp1,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1708,6 +1993,9 @@ function generiereFixkosten() {
   const istGewinn = be >= 0;
   const beLabel = istGewinn ? "Gewinn" : "Verlust";
   const beColor = istGewinn ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const dbStk2 = Math.round((nvp2 - vk2) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
 
   const quartal = zufallsQuartal();
   const container = document.getElementById("Container");
@@ -1751,51 +2039,57 @@ function generiereFixkosten() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${e.p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}“</th>` +
+    `<th style="${S.thR}">„${e.p2}“</th>` +
+    `<th style="${S.thR}">gesamt</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdR}">${fmt(nve1)}</td>` +
-    `<td style="${S.tdR}">${fmt(nve2)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdR}">${fmt(nvp1)} €</td>` +
+    `<td style="${S.tdR}">${fmt(nvp2)} €</td>` +
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
-    `<td style="${S.tdR2}">${fmt(gesamtVK2)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
+    `<td style="${S.tdR2}">${fmt(vk2)} €</td>` +
     `<td style="${S.tdR2}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(db2)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1)} €</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk2)} €</td>` +
+    `<td style="${S.tdDbR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdGesuchtR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(db2)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(gesamtDB)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">Betriebsergebnis (${beLabel})</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdGesuchtR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">${beWort}</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
+    `<td style="${S.tdBeR}">${fmt(be)} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
 
   const rechenwegText =
-    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
-    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} €<br>` +
-    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} €<br>` +
+    `DB/Stück „${e.p1}“: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+    `DB/Stück „${e.p2}“: ${fmt(nvp2)} − ${fmt(vk2)} = ${fmt(dbStk2)} €<br>` +
+    `DB gesamt „${e.p1}“: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+    `DB gesamt „${e.p2}“: ${fmtInt(menge2)} × ${fmt(dbStk2)} = ${fmt(db2)} €<br>` +
     `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
-    `Fixkosten: ${fmt(gesamtDB)} − ${fmt(be)} = <strong>${fmt(fixKosten)} €</strong>`;
+    `Fixe Kosten: ${fmt(gesamtDB)} ${istGewinn ? "−" : "+"} ${fmt(Math.abs(be))} = <strong>${fmt(fixKosten)} €</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Fixkosten</h2>` +
@@ -1813,6 +2107,35 @@ function generiereFixkosten() {
     rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "fixkosten",
+    einProdukt: false,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    p2: e.p2,
+    pr1: e.pr1,
+    pr2: e.pr2,
+    nvp1,
+    nvp2,
+    vk1,
+    vk2,
+    menge1,
+    menge2,
+    fixKosten,
+    nve1,
+    nve2,
+    gesamtVK1,
+    gesamtVK2,
+    db1,
+    db2,
+    gesamtDB,
+    be,
+    istGewinn,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1844,6 +2167,8 @@ function generiereFixkosten1P() {
   const istGewinn = be >= 0;
   const beLabel = istGewinn ? "Gewinn" : "Verlust";
   const beColor = istGewinn ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
 
   const quartal = zufallsQuartal();
   const container = document.getElementById("Container");
@@ -1883,31 +2208,40 @@ function generiereFixkosten1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}“</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdR}">${fmt(nve1)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdR}">${fmt(nvp1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdGesuchtR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}">Betriebsergebnis (${beLabel})</td>` +
-    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdGesuchtR}">${fmt(fixKosten)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdBeL}">${beWort}</td>` +
+    `<td style="${S.tdBeR}">${fmt(be)} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
+
+  const rechenwegText =
+    `DB/Stück: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+    `DB gesamt: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+    `Fixe Kosten: ${fmt(db1)} ${istGewinn ? "−" : "+"} ${fmt(Math.abs(be))} = <strong>${fmt(fixKosten)} €</strong>`;
 
   container.innerHTML =
     `<h2>Aufgabe – Fixkosten</h2>` +
@@ -1922,12 +2256,29 @@ function generiereFixkosten1P() {
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
-    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
-    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
-    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} €<br>` +
-    `Fixkosten: ${fmt(db1)} − ${fmt(be)} = <strong>${fmt(fixKosten)} €</strong>` +
+    rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: "fixkosten",
+    einProdukt: true,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    pr1,
+    nvp1,
+    vk1,
+    menge1,
+    fixKosten,
+    nve1,
+    gesamtVK1,
+    db1,
+    be,
+    istGewinn,
+    loesungExtraHtml: tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -1939,7 +2290,7 @@ function generiereFixkosten1P() {
  *
  * @returns {unknown}
  */
-function generiereZusatzauftrag() {
+function generiereZusatzauftrag(kurz = false) {
   const e = leseEingaben();
 
   const { nvp: nvp1, vk: vk1 } = erzeugePreisPaar(e.pr1);
@@ -1955,7 +2306,11 @@ function generiereZusatzauftrag() {
   const db2 = nve2 - gesamtVK2;
   const gesamtDB = db1 + db2;
 
-  const fixKosten = fixkostenAusDb(e, gesamtDB);
+  let fixKosten = fixkostenAusDb(e, gesamtDB);
+  if (kurz && fixKosten >= gesamtDB) {
+    const step = Math.max(1, e.fixStep || 1000);
+    fixKosten = Math.max(0, Math.floor((gesamtDB * 0.5) / step) * step);
+  }
   const be = gesamtDB - fixKosten;
   const istGewinn = be >= 0;
 
@@ -1993,7 +2348,7 @@ function generiereZusatzauftrag() {
   const dbZgesamt = Math.round(dbZStk * mengeZ * 100) / 100;
   const annehmenDB = dbZStk > 0;
 
-  const knappeKapazitaet = Math.random() < 0.3;
+  const knappeKapazitaet = !kurz && Math.random() < 0.3;
 
   let kapazitaet1, kapazitaet2, kapazitaetFreiZ, kapazitaetReicht;
   const stepZ = prZ.mengeStep;
@@ -2074,6 +2429,32 @@ function generiereZusatzauftrag() {
   const gesamtDB_mit = gesamtDB + dbZgesamt;
   const be_mit = gesamtDB_mit - fixKosten;
   const be_mit_color = be_mit >= 0 ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const dbStk2 = Math.round((nvp2 - vk2) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
+
+  const kurzWerte = {
+    einProdukt: false,
+    p1: e.p1,
+    p2: e.p2,
+    nvp1,
+    nvp2,
+    vk1,
+    vk2,
+    db1,
+    db2,
+    gesamtDB,
+    fixKosten,
+    be,
+    istGewinn,
+    nvpZrabatt,
+    vkZ,
+    dbZStk,
+    dbZgesamt,
+    beMit: be_mit,
+  };
+  const kurzTabelle = tkKurzTabelleHtml(kurzWerte, false);
+  const kurzLoesungsTabelle = tkKurzTabelleHtml(kurzWerte, true);
 
   const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
@@ -2156,41 +2537,109 @@ function generiereZusatzauftrag() {
     annehmenFinal,
     kapazitaetReicht,
     prZ,
+    kurz,
   );
 
-  const rechenwegText =
-    `Freie Kap. „${pZ}": ${fmtInt(zusatzIstP1 ? kapazitaet1 : kapazitaet2)} − ${fmtInt(mengeZ_normal)} = ${mengeText(kapazitaetFreiZ, prZ)} ` +
-    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, prZ)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
-    (kapazitaetReicht
-      ? `NVP Zusatz: ${fmt(nvpZ)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
-        `DB/${istStueck(prZ) ? "Stk." : prZ.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vkZ)} = ${fmt(dbZStk)} €<br>` +
-        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
-        `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
-      : `→ <strong>ablehnen (keine Kapazität)</strong>`);
+  const rechenwegText = kurz
+    ? `NVP Zusatz: ${fmt(nvpZ)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+      `DB/${istStueck(prZ) ? "Stk." : prZ.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vkZ)} = ${fmt(dbZStk)} €<br>` +
+      `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
+      `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
+    : `DB/Stück „${e.p1}“: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+      `DB/Stück „${e.p2}“: ${fmt(nvp2)} − ${fmt(vk2)} = ${fmt(dbStk2)} €<br>` +
+      `DB gesamt „${e.p1}“: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+      `DB gesamt „${e.p2}“: ${fmtInt(menge2)} × ${fmt(dbStk2)} = ${fmt(db2)} €<br>` +
+      `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
+      `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+      `${beWort}: ${fmt(gesamtDB)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong><br>` +
+      `Freie Kap. „${pZ}": ${fmtInt(zusatzIstP1 ? kapazitaet1 : kapazitaet2)} − ${fmtInt(mengeZ_normal)} = ${mengeText(kapazitaetFreiZ, prZ)} ` +
+      `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, prZ)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
+      (kapazitaetReicht
+        ? `NVP Zusatz: ${fmt(nvpZ)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+          `DB/${istStueck(prZ) ? "Stk." : prZ.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vkZ)} = ${fmt(dbZStk)} €<br>` +
+          `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
+          `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
+        : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2>Aufgabe – Zusatzauftrag</h2>` +
+    `<h2>Aufgabe – Zusatzauftrag${kurz ? " (kurz)" : ""}</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
-    aufgabeTabelle +
+    (kurz ? kurzTabelle : aufgabeTabelle) +
     `<br><p><strong>Aufgabe</strong></p>` +
-    `<ol>` +
-    `<li>Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses.</li>` +
-    `<li>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, prZ)} von „${pZ}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
-    `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.</li>` +
-    `</ol>` +
+    (kurz
+      ? `<p>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, prZ)} von „${pZ}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
+        `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll. Die Kapazität reicht dafür aus.</p>`
+      : `<ol>` +
+        `<li>Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses.</li>` +
+        `<li>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, prZ)} von „${pZ}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
+        `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.</li>` +
+        `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
-    loesungsTabelle +
-    kapazitaetBox +
+    kurzLoesungsTabelle +
+    (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: kurz ? "zusatzauftrag_kurz" : "zusatzauftrag",
+    einProdukt: false,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    p2: e.p2,
+    pr1: e.pr1,
+    pr2: e.pr2,
+    pZ,
+    prZ,
+    zusatzIstP1,
+    kundeStr,
+    nvp1,
+    nvp2,
+    vk1,
+    vk2,
+    menge1,
+    menge2,
+    mengeZ,
+    mengeZNormal: mengeZ_normal,
+    fixKosten,
+    be,
+    istGewinn,
+    beMit: be_mit,
+    nve1,
+    nve2,
+    gesamtVK1,
+    gesamtVK2,
+    gesamtDB,
+    db1,
+    db2,
+    nveZgesamt,
+    gesamtVKZ,
+    dbZStk,
+    dbZgesamt,
+    rabattPct,
+    nvpZ,
+    vkZ,
+    nvpZrabatt,
+    dbNormal,
+    annehmenDB,
+    kapazitaet1,
+    kapazitaet2,
+    kapazitaetFreiZ,
+    kapazitaetReicht,
+    annehmenFinal,
+    loesungExtraHtml:
+      (kurz ? entscheidungsBox : kapazitaetBox + entscheidungsBox) +
+      tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // ============================================================================
@@ -2202,7 +2651,7 @@ function generiereZusatzauftrag() {
  *
  * @returns {unknown}
  */
-function generiereZusatzauftrag1P() {
+function generiereZusatzauftrag1P(kurz = false) {
   const e = leseEingaben();
   const pr1 = e.pr1;
 
@@ -2213,7 +2662,11 @@ function generiereZusatzauftrag1P() {
   const gesamtVK1 = vk1 * menge1;
   const db1 = nve1 - gesamtVK1;
 
-  const fixKosten = fixkostenAusDb(e, db1);
+  let fixKosten = fixkostenAusDb(e, db1);
+  if (kurz && fixKosten >= db1) {
+    const step = Math.max(1, e.fixStep || 1000);
+    fixKosten = Math.max(0, Math.floor((db1 * 0.5) / step) * step);
+  }
   const be = db1 - fixKosten;
   const istGewinn = be >= 0;
 
@@ -2246,7 +2699,7 @@ function generiereZusatzauftrag1P() {
 
   // Source-derived values; review when the underlying legal basis changes.
   const stepZ = pr1.mengeStep;
-  const knappeKapazitaet = Math.random() < 0.3;
+  const knappeKapazitaet = !kurz && Math.random() < 0.3;
   let kapazitaet1, kapazitaetFreiZ, kapazitaetReicht;
 
   if (knappeKapazitaet) {
@@ -2308,6 +2761,29 @@ function generiereZusatzauftrag1P() {
     `</tbody>` +
     `</table>`;
 
+  const be_mit = be + dbZgesamt;
+  const be_mit_color = be_mit >= 0 ? "#2a7a2a" : "#a00";
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const beWort = istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
+
+  const kurzWerte = {
+    einProdukt: true,
+    p1: e.p1,
+    nvp1,
+    vk1,
+    db1,
+    fixKosten,
+    be,
+    istGewinn,
+    nvpZrabatt,
+    vkZ: vk1,
+    dbZStk,
+    dbZgesamt,
+    beMit: be_mit,
+  };
+  const kurzTabelle = tkKurzTabelleHtml(kurzWerte, false);
+  const kurzLoesungsTabelle = tkKurzTabelleHtml(kurzWerte, true);
+
   // Source-derived values; review when the underlying legal basis changes.
   const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
@@ -2315,9 +2791,6 @@ function generiereZusatzauftrag1P() {
   const tdZusDbR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusFkR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusBeR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
-
-  const be_mit = be + dbZgesamt;
-  const be_mit_color = be_mit >= 0 ? "#2a7a2a" : "#a00";
 
   const loesungsTabelle =
     `<table style="${S.table}">` +
@@ -2380,41 +2853,94 @@ function generiereZusatzauftrag1P() {
     annehmenFinal,
     kapazitaetReicht,
     pr1,
+    kurz,
   );
 
-  const rechenwegText =
-    `Freie Kap.: ${fmtInt(kapazitaet1)} − ${fmtInt(menge1)} = ${mengeText(kapazitaetFreiZ, pr1)} ` +
-    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, pr1)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
-    (kapazitaetReicht
-      ? `NVP Zusatz: ${fmt(nvp1)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
-        `DB/${istStueck(pr1) ? "Stk." : pr1.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vk1)} = ${fmt(dbZStk)} €<br>` +
-        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
-        `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
-      : `→ <strong>ablehnen (keine Kapazität)</strong>`);
+  const rechenwegText = kurz
+    ? `NVP Zusatz: ${fmt(nvp1)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+      `DB/${istStueck(pr1) ? "Stk." : pr1.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vk1)} = ${fmt(dbZStk)} €<br>` +
+      `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
+      `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
+    : `DB/Stück: ${fmt(nvp1)} − ${fmt(vk1)} = ${fmt(dbStk1)} €<br>` +
+      `DB gesamt: ${fmtInt(menge1)} × ${fmt(dbStk1)} = ${fmt(db1)} €<br>` +
+      `Fixe Kosten: ${fmt(fixKosten)} €<br>` +
+      `${beWort}: ${fmt(db1)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong><br>` +
+      `Freie Kap.: ${fmtInt(kapazitaet1)} − ${fmtInt(menge1)} = ${mengeText(kapazitaetFreiZ, pr1)} ` +
+      `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, pr1)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
+      (kapazitaetReicht
+        ? `NVP Zusatz: ${fmt(nvp1)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+          `DB/${istStueck(pr1) ? "Stk." : pr1.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vk1)} = ${fmt(dbZStk)} €<br>` +
+          `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
+          `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
+        : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2>Aufgabe – Zusatzauftrag</h2>` +
+    `<h2>Aufgabe – Zusatzauftrag${kurz ? " (kurz)" : ""}</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
-    aufgabeTabelle +
+    (kurz ? kurzTabelle : aufgabeTabelle) +
     `<br><p><strong>Aufgabe</strong></p>` +
-    `<ol>` +
-    `<li>Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses.</li>` +
-    `<li>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, pr1)} von „${e.p1}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
-    `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.</li>` +
-    `</ol>` +
+    (kurz
+      ? `<p>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, pr1)} von „${e.p1}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
+        `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll. Die Kapazität reicht dafür aus.</p>`
+      : `<ol>` +
+        `<li>Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses.</li>` +
+        `<li>${kundeStr} wäre bereit, ${mengeZusatzText(mengeZ, pr1)} von „${e.p1}" zu einem Rabatt von ${rabattPct} % abzunehmen. ` +
+        `Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.</li>` +
+        `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung</h2>` +
-    loesungsTabelle +
-    kapazitaetBox +
+    kurzLoesungsTabelle +
+    (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
+
+  letzteTeilkostenDaten = {
+    variante: kurz ? "zusatzauftrag_kurz" : "zusatzauftrag",
+    einProdukt: true,
+    unternehmen: e.unternehmen,
+    erzArt: e.erzArt,
+    quartal,
+    p1: e.p1,
+    pr1,
+    pZ: e.p1,
+    prZ: pr1,
+    kundeStr,
+    nvp1,
+    vk1,
+    menge1,
+    mengeZ,
+    fixKosten,
+    be,
+    istGewinn,
+    beMit: be_mit,
+    nve1,
+    gesamtVK1,
+    db1,
+    nveZgesamt,
+    gesamtVKZ,
+    dbZStk,
+    dbZgesamt,
+    rabattPct,
+    nvpZ: nvp1,
+    vkZ: vk1,
+    nvpZrabatt,
+    dbNormal,
+    annehmenDB,
+    kapazitaet1,
+    kapazitaetFreiZ,
+    kapazitaetReicht,
+    annehmenFinal,
+    loesungExtraHtml:
+      (kurz ? entscheidungsBox : kapazitaetBox + entscheidungsBox) +
+      tkRechenwegHtml(rechenwegText),
+  };
 }
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -2450,9 +2976,30 @@ function _entscheidungsBox(
   annehmenFinal,
   kapReicht,
   pr,
+  ohneKapazitaet = false,
 ) {
   let kapBegr, dbBegr, entscheidText, entscheidColor;
   const einheitKurz = istStueck(pr) ? "Stk." : pr.einheit;
+  const einheitLang = istStueck(pr) ? "Stück" : "Einheit";
+
+  if (ohneKapazitaet) {
+    if (!annehmenDB) {
+      dbBegr = `Der Deckungsbeitrag pro ${einheitLang} ist negativ (${fmt(dbZStk)} €) – das Unternehmen würde je Einheit einen Verlust erleiden.`;
+      entscheidText = `Der Zusatzauftrag <strong>soll abgelehnt werden</strong>: Der Deckungsbeitrag pro ${einheitLang} ist negativ (${fmt(dbZStk)} €).`;
+      entscheidColor = "#a00";
+    } else {
+      dbBegr = `Der Deckungsbeitrag pro ${einheitLang} ist positiv (${fmt(dbZStk)} €). Da die Fixkosten bereits gedeckt sind, verbessert jeder positive DB das Betriebsergebnis.`;
+      entscheidText = `Der Zusatzauftrag <strong>soll angenommen werden</strong>: Der Deckungsbeitrag pro ${einheitLang} ist positiv (${fmt(dbZStk)} €).`;
+      entscheidColor = "#2a7a2a";
+    }
+    return (
+      `<div style="margin-top:10px; padding:10px 14px; border:2px solid ${entscheidColor}; border-radius:5px; background:${annehmenFinal ? "#f0fff0" : "#fff0f0"}; font-size:0.97em;">` +
+      `<strong style="color:${entscheidColor};">Deckungsbeitragsanalyse:</strong><br>` +
+      `${dbBegr}<br><br>` +
+      `<strong style="color:${entscheidColor};">Entscheidung: ${entscheidText}</strong>` +
+      `</div>`
+    );
+  }
 
   if (!kapReicht) {
     kapBegr = `Die freie Kapazität für „${pZ}" beträgt nur ${mengeText(kapFrei, pr)} – der Zusatzauftrag über ${mengeText(mengeZ, pr)} <strong>kann nicht produziert werden</strong>.`;
@@ -2542,56 +3089,63 @@ function loesungsSchema(
   pr2,
   menge1,
   menge2,
-  nve1,
-  nve2,
-  gVK1,
-  gVK2,
+  nvp1,
+  nvp2,
+  vk1,
+  vk2,
   db1,
   db2,
   gesamtDB,
   fixKosten,
   beLabel,
   beWert,
-  beWertGesamt,
 ) {
+  const dbStk1 = Math.round((nvp1 - vk1) * 100) / 100;
+  const dbStk2 = Math.round((nvp2 - vk2) * 100) / 100;
   return (
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${pr1.name}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${pr2.name}"<br><span>(${mengeText(menge2, pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
+    `<th style="${S.thR}">„${pr1.name}“</th>` +
+    `<th style="${S.thR}">„${pr2.name}“</th>` +
+    `<th style="${S.thR}">gesamt</th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
-    `<td style="${S.tdL}">Nettoverkaufserlöse</td>` +
-    `<td style="${S.tdR}">${fmt(nve1)}</td>` +
-    `<td style="${S.tdR}">${fmt(nve2)}</td>` +
+    `<td style="${S.tdL}">Nettoverkaufspreis</td>` +
+    `<td style="${S.tdR}">${fmt(nvp1)} €</td>` +
+    `<td style="${S.tdR}">${fmt(nvp2)} €</td>` +
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK1)}</td>` +
-    `<td style="${S.tdR2}">${fmt(gVK2)}</td>` +
+    `<td style="${S.tdL2}">- variable Kosten je Stück</td>` +
+    `<td style="${S.tdR2}">${fmt(vk1)} €</td>` +
+    `<td style="${S.tdR2}">${fmt(vk2)} €</td>` +
     `<td style="${S.tdR2}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
-    `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(db2)}</td>` +
-    `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
+    `<td style="${S.tdDbL}">Deckungsbeitrag je Stück</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk1)} €</td>` +
+    `<td style="${S.tdDbR}">${fmt(dbStk2)} €</td>` +
+    `<td style="${S.tdDbR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}"></td>` +
-    `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
+    `<td style="${S.tdFkL}">Deckungsbeitrag gesamt</td>` +
+    `<td style="${S.tdFkR}">${fmt(db1)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(db2)} €</td>` +
+    `<td style="${S.tdFkR}">${fmt(gesamtDB)} €</td>` +
+    `</tr>` +
+    `<tr>` +
+    `<td style="${S.tdL}">- fixe Kosten</td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}"></td>` +
+    `<td style="${S.tdR}">${fmt(fixKosten)} €</td>` +
     `</tr>` +
     `<tr>` +
     `<td style="${S.tdBeL}">${beLabel}</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR}">${beWert}</td>` +
+    `<td style="${S.tdBeR}">${beWert} €</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`
@@ -2767,53 +3321,67 @@ function teilkostenPunkteInfo() {
     titel = "Langfristige Preisuntergrenze";
     regeln = einProdukt
       ? [
-          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
-          "1 Punkt: Nettoverkaufserlöse (variable Kosten + Fixkosten, da DB = Fixkosten)",
-          "1 Punkt: Nettoverkaufspreis je Stück (NVE ÷ Menge)",
+          "1 Punkt: Deckungsbeitrag je Stück (Fixkosten ÷ Menge)",
+          "1 Punkt: Deckungsbeitrag gesamt (= Fixkosten)",
+          "1 Punkt: Nettoverkaufspreis je Stück (VK/Stück + DB/Stück)",
         ]
       : [
-          "1 Punkt: Nettoverkaufserlöse des bekannten Produkts",
-          "1 Punkt: variable Kosten des bekannten Produkts",
-          "1 Punkt: Deckungsbeitrag des bekannten Produkts",
-          "1 Punkt: benötigter Deckungsbeitrag des gesuchten Produkts (Fixkosten − DB bekanntes Produkt)",
-          "1 Punkt: Nettoverkaufserlöse des gesuchten Produkts (variable Kosten + benötigter DB)",
-          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts (NVE ÷ Menge)",
+          "1 Punkt: Deckungsbeitrag je Stück des bekannten Produkts",
+          "1 Punkt: Deckungsbeitrag gesamt des bekannten Produkts",
+          "1 Punkt: benötigter Deckungsbeitrag gesamt des gesuchten Produkts (Fixkosten − DB gesamt bekanntes Produkt)",
+          "1 Punkt: Deckungsbeitrag je Stück des gesuchten Produkts",
+          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts",
         ];
   } else if (variante === "nettoverkaufserloes") {
     titel = "Nettoverkaufserlöse";
     regeln = einProdukt
       ? [
           "1 Punkt: Deckungsbeitrag gesamt (Gewinn + Fixkosten)",
-          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
-          "1 Punkt: Nettoverkaufserlöse (Deckungsbeitrag + variable Kosten)",
-          "1 Punkt: Nettoverkaufspreis je Stück (NVE ÷ Menge)",
+          "1 Punkt: Deckungsbeitrag je Stück",
+          "1 Punkt: Nettoverkaufspreis je Stück (VK/Stück + DB/Stück)",
         ]
       : [
-          "1 Punkt: Nettoverkaufserlöse des bekannten Produkts",
-          "1 Punkt: variable Kosten des bekannten Produkts",
-          "1 Punkt: Deckungsbeitrag des bekannten Produkts",
+          "1 Punkt: Deckungsbeitrag je Stück des bekannten Produkts",
+          "1 Punkt: Deckungsbeitrag gesamt des bekannten Produkts",
           "1 Punkt: Gesamtdeckungsbeitrag (Gewinn + Fixkosten)",
-          "1 Punkt: Deckungsbeitrag des gesuchten Produkts (Gesamt-DB − DB bekanntes Produkt)",
-          "1 Punkt: Nettoverkaufserlöse des gesuchten Produkts (variable Kosten + DB)",
-          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts (NVE ÷ Menge)",
+          "1 Punkt: Deckungsbeitrag gesamt des gesuchten Produkts (Gesamt-DB − DB bekanntes Produkt)",
+          "1 Punkt: Deckungsbeitrag je Stück des gesuchten Produkts",
+          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts",
         ];
   } else if (variante === "fixkosten") {
     titel = "Fixkosten";
     regeln = einProdukt
       ? [
-          "1 Punkt: Nettoverkaufserlöse (Menge × NVP)",
-          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
-          "1 Punkt: Deckungsbeitrag (NVE − variable Kosten)",
-          "1 Punkt: Fixkosten (Deckungsbeitrag − Betriebsergebnis)",
+          "1 Punkt: Deckungsbeitrag je Stück",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Fixkosten (DB gesamt − Betriebsergebnis)",
         ]
       : [
-          "1 Punkt: Nettoverkaufserlöse Produkt 1",
-          "1 Punkt: Nettoverkaufserlöse Produkt 2",
-          "1 Punkt: variable Kosten Produkt 1",
-          "1 Punkt: variable Kosten Produkt 2",
-          "1 Punkt: Deckungsbeitrag gesamt",
-          "1 Punkt: Fixkosten (Gesamt-DB − Betriebsergebnis)",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 1",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 2",
+          "1 Punkt: Deckungsbeitrag gesamt Produkt 1",
+          "1 Punkt: Deckungsbeitrag gesamt Produkt 2",
+          "1 Punkt: Deckungsbeitrag gesamt (Summe)",
+          "1 Punkt: Fixkosten (DB gesamt − Betriebsergebnis)",
         ];
+  } else if (variante === "zusatzauftrag_kurz") {
+    titel = "Zusatzauftrag (kurz)";
+    regeln = [
+      ...(einProdukt
+        ? [
+            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
+            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+            "1 Punkt: neues Betriebsergebnis",
+            "1 Punkt: Entscheidung mit Begründung",
+          ]
+        : [
+            "1 Punkt: Nettoverkaufspreis des Zusatzauftrags nach Rabatt",
+            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags",
+            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+            "1 Punkt: neues Betriebsergebnis",
+            "1 Punkt: Entscheidung mit Begründung",
+          ]),
+    ];
   } else if (variante === "zusatzauftrag") {
     titel = "Zusatzauftrag";
     regeln = [
@@ -2836,17 +3404,14 @@ function teilkostenPunkteInfo() {
     titel = "Betriebsergebnis";
     regeln = einProdukt
       ? [
-          "1 Punkt: Nettoverkaufserlöse (Menge × NVP)",
-          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
-          "1 Punkt: Deckungsbeitrag (NVE − variable Kosten)",
-          "1 Punkt: Betriebsergebnis (DB − Fixkosten) mit Angabe Gewinn/Verlust",
+          "1 Punkt: Deckungsbeitrag je Stück",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Betriebsergebnis (DB gesamt − Fixkosten) mit Angabe Gewinn/Verlust",
         ]
       : [
-          "1 Punkt: Nettoverkaufserlöse beider Produkte",
-          "1 Punkt: variable Kosten beider Produkte",
-          "1 Punkt: Deckungsbeiträge beider Produkte",
-          "1 Punkt: Fixkosten (nur einmal abgezogen)",
-          "1 Punkt: Betriebsergebnis (Gesamt-DB − Fixkosten) mit Angabe Gewinn/Verlust",
+          "1 Punkt: Deckungsbeitrag je Stück beider Produkte",
+          "1 Punkt: Deckungsbeitrag gesamt beider Produkte",
+          "1 Punkt: Betriebsergebnis (DB gesamt − Fixkosten) mit Angabe Gewinn/Verlust",
         ];
   }
   return {
@@ -2972,14 +3537,32 @@ async function kopiereMoodleKiPrompt() {
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 /**
+ * Baut die Antwortvorlage für den Fragetyp Freitext beim Zusatzauftrag (kurz):
+ * die bereits berechnete Tabelle mit einer leeren Spalte „Zusatzauftrag“.
+ *
+ * @param {?Object} daten Gespeicherte Aufgabendaten.
+ * @returns {string} HTML der Antwortvorlage oder "".
+ */
+function teilkostenAntwortVorlageHtml(daten) {
+  if (!daten || daten.variante !== "zusatzauftrag_kurz") return "";
+  return tkKurzTabelleHtml(daten, false);
+}
+
+/**
  * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
  *
  * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
  * @param {number} punkte Gesamtpunktzahl.
  * @param {string} titelVariante Bezeichnung der Aufgabenvariante.
+ * @param {string} [antwortVorlageHtml] HTML der Antwortvorlage.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function teilkostenErstelleEssayXml(inhalt, punkte, titelVariante) {
+function teilkostenErstelleEssayXml(
+  inhalt,
+  punkte,
+  titelVariante,
+  antwortVorlageHtml = "",
+) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `Teilkostenrechnung-${titelVariante}-Freitext-${basis}`;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -2998,7 +3581,7 @@ function teilkostenErstelleEssayXml(inhalt, punkte, titelVariante) {
   xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
   xml += `    <maxbytes>0</maxbytes>\n`;
   xml += `    <filetypeslist></filetypeslist>\n`;
-  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${antwortVorlageHtml ? MoodleAiText.cdata(antwortVorlageHtml) : ""}</text>\n    </responsetemplate>\n`;
   xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
   xml += `  </question>\n\n</quiz>\n`;
   return xml;
@@ -3022,13 +3605,1500 @@ function exportiereMoodleFreitext() {
     return;
   }
   const info = teilkostenPunkteInfo();
-  const xml = teilkostenErstelleEssayXml(inhalt, info.punkte, info.titel);
+  const vorlage = teilkostenAntwortVorlageHtml(letzteTeilkostenDaten);
+  const xml = teilkostenErstelleEssayXml(
+    inhalt,
+    info.punkte,
+    info.titel,
+    vorlage,
+  );
   MoodleAiText.herunterladen(
     xml,
     MoodleAiText.dateiname("teilkostenrechnung-freitext"),
   );
 }
 window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe)
+// ============================================================================
+
+/**
+ * Baut eine Betrag-Zelle für eine SCORM-Tabelle.
+ *
+ * @param {number} wert Erwarteter Wert.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zellen-Objekt.
+ */
+function tkScormBetrag(wert, id) {
+  return { art: "betrag", wert: wert, id: id };
+}
+
+/**
+ * Baut eine feste (vorgegebene) Betrag-Zelle für eine SCORM-Tabelle.
+ *
+ * @param {number} wert Vorgegebener Wert.
+ * @returns {Object} Zellen-Objekt.
+ */
+function tkScormBetragFest(wert) {
+  return { art: "betrag", wert: wert, fest: true };
+}
+
+/**
+ * Baut eine Mengen-Zelle für eine SCORM-Tabelle.
+ *
+ * @param {number} wert Erwarteter Wert.
+ * @param {string} id Feld-ID.
+ * @param {string} einheit Mengeneinheit.
+ * @returns {Object} Zellen-Objekt.
+ */
+function tkScormMenge(wert, id, einheit) {
+  return {
+    art: "menge",
+    wert: wert,
+    id: id,
+    einheit: einheit || "Stück",
+  };
+}
+
+/**
+ * Baut eine leere Zelle für eine SCORM-Tabelle.
+ *
+ * @returns {Object} Zellen-Objekt.
+ */
+function tkScormLeer() {
+  return { art: "leer" };
+}
+
+/**
+ * Baut die Spaltenüberschriften der Ergebnistabelle.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<string>} Spaltenüberschriften.
+ */
+function tkScormSpalten(daten) {
+  if (daten.einProdukt) return [`„${daten.p1}“`];
+  return [`„${daten.p1}“`, `„${daten.p2}“`, "gesamt"];
+}
+
+/**
+ * Baut die Spaltenüberschriften der Zusatzauftrag-Tabelle.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<string>} Spaltenüberschriften.
+ */
+function tkScormSpaltenZusatz(daten) {
+  if (daten.einProdukt) return ["Normalgeschäft", "Zusatzauftrag"];
+  return [
+    `Modell „${daten.p1}“`,
+    `Modell „${daten.p2}“`,
+    "gesamt",
+    `Zusatz „${daten.pZ}“`,
+  ];
+}
+
+/**
+ * Liefert „je Stück“ oder „je Einheit“ passend zum Produkt.
+ *
+ * @param {Object} pr Produktprofil.
+ * @returns {string} Einheitstext.
+ */
+function tkScormJeEinheit(pr) {
+  return istStueck(pr) ? "je Stück" : "je Einheit";
+}
+
+/**
+ * Baut einen Produktblock für den SCORM-Aufgabentext.
+ *
+ * @param {Object} pr Produktprofil.
+ * @param {string} name Produktname.
+ * @param {?number} nvp Nettoverkaufspreis (oder null für „?“).
+ * @param {number} vk Variable Kosten je Einheit.
+ * @param {number} menge Menge.
+ * @param {?number} kapazitaet Produktionskapazität (optional).
+ * @returns {string} Textblock.
+ */
+function tkScormProduktBlock(pr, name, nvp, vk, menge, kapazitaet) {
+  let zeilen = [`Modell „${name}“:`];
+  zeilen.push(
+    `- ${labelNvp(pr)}: ${nvp === null || nvp === undefined ? "?" : preisText(nvp, pr)}`,
+  );
+  zeilen.push(`- ${labelVk(pr)}: ${preisText(vk, pr)}`);
+  zeilen.push(`- Produktion ≙ Absatz: ${mengeText(menge, pr)}`);
+  if (kapazitaet !== undefined && kapazitaet !== null) {
+    zeilen.push(`- Produktionskapazität: ${mengeText(kapazitaet, pr)}`);
+  }
+  return zeilen.join("\n");
+}
+
+/**
+ * Baut den Aufgabentext für das SCORM-Paket.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {string} Aufgabentext mit Zeilenumbrüchen.
+ */
+function teilkostenScormAufgabentext(daten) {
+  let text =
+    `Das Unternehmen „${daten.unternehmen}“ stellt ${daten.erzArt} her. ` +
+    `Für das ${daten.quartal} liegen Ihnen folgende Zahlen vor:\n\n`;
+  const fix = `Fixkosten gesamt: ${fmt(daten.fixKosten)} €`;
+
+  if (daten.variante === "betriebsergebnis") {
+    if (daten.einProdukt) {
+      text += tkScormProduktBlock(
+        daten.pr1,
+        daten.p1,
+        daten.nvp1,
+        daten.vk1,
+        daten.menge1,
+      );
+    } else {
+      text +=
+        tkScormProduktBlock(
+          daten.pr1,
+          daten.p1,
+          daten.nvp1,
+          daten.vk1,
+          daten.menge1,
+        ) +
+        "\n\n" +
+        tkScormProduktBlock(
+          daten.pr2,
+          daten.p2,
+          daten.nvp2,
+          daten.vk2,
+          daten.menge2,
+        );
+    }
+    text += `\n\n${fix}\n\nAufgabe:\n`;
+    text += daten.einProdukt
+      ? `Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${daten.quartal}.`
+      : `Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${daten.quartal}.`;
+    return text;
+  }
+
+  if (daten.variante === "preisuntergrenze") {
+    if (daten.einProdukt) {
+      text += tkScormProduktBlock(
+        daten.pr1,
+        daten.p1,
+        null,
+        daten.vk1,
+        daten.menge1,
+      );
+    } else {
+      text +=
+        tkScormProduktBlock(
+          daten.pr1,
+          daten.p1,
+          daten.nvp1,
+          daten.vk1,
+          daten.menge1,
+        ) +
+        "\n\n" +
+        tkScormProduktBlock(
+          daten.pr2,
+          daten.p2,
+          daten.nvp2,
+          daten.vk2,
+          daten.menge2,
+        );
+    }
+    text += `\n\n${fix}\n\nAufgabe:\n`;
+    text += `Berechnen Sie die langfristige Preisuntergrenze für „${daten.pGes}“.`;
+    return text;
+  }
+
+  if (daten.variante === "nettoverkaufserloes") {
+    if (daten.einProdukt) {
+      text += tkScormProduktBlock(
+        daten.pr1,
+        daten.p1,
+        null,
+        daten.vk1,
+        daten.menge1,
+      );
+    } else {
+      text +=
+        tkScormProduktBlock(
+          daten.pr1,
+          daten.p1,
+          daten.nvp1,
+          daten.vk1,
+          daten.menge1,
+        ) +
+        "\n\n" +
+        tkScormProduktBlock(
+          daten.pr2,
+          daten.p2,
+          daten.nvp2,
+          daten.vk2,
+          daten.menge2,
+        );
+    }
+    text += `\n\n${fix}\nBetriebsergebnis (Gewinn): ${fmt(daten.gewinn)} €\n\nAufgabe:\n`;
+    text += `Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${
+      istStueck(daten.prG) ? "pro Stück" : "pro Einheit"
+    } für „${daten.pGes}“.`;
+    return text;
+  }
+
+  if (daten.variante === "fixkosten") {
+    if (daten.einProdukt) {
+      text += tkScormProduktBlock(
+        daten.pr1,
+        daten.p1,
+        daten.nvp1,
+        daten.vk1,
+        daten.menge1,
+      );
+    } else {
+      text +=
+        tkScormProduktBlock(
+          daten.pr1,
+          daten.p1,
+          daten.nvp1,
+          daten.vk1,
+          daten.menge1,
+        ) +
+        "\n\n" +
+        tkScormProduktBlock(
+          daten.pr2,
+          daten.p2,
+          daten.nvp2,
+          daten.vk2,
+          daten.menge2,
+        );
+    }
+    text += `\n\nBetriebsergebnis (${daten.istGewinn ? "Gewinn" : "Verlust"}): ${fmt(daten.be)} €\n\nAufgabe:\n`;
+    text += `Berechnen Sie die Fixkosten des Unternehmens.`;
+    return text;
+  }
+
+  if (daten.variante === "zusatzauftrag_kurz") {
+    text += `Aufgabe:\n${daten.kundeStr} wäre bereit, ${mengeZusatzText(daten.mengeZ, daten.prZ)} von „${daten.pZ}“ zu einem Rabatt von ${daten.rabattPct} % abzunehmen. Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll. Die Kapazität reicht dafür aus.`;
+    return text;
+  }
+
+  // Zusatzauftrag
+  if (daten.einProdukt) {
+    text += tkScormProduktBlock(
+      daten.pr1,
+      daten.p1,
+      daten.nvp1,
+      daten.vk1,
+      daten.menge1,
+      daten.kapazitaet1,
+    );
+  } else {
+    text +=
+      tkScormProduktBlock(
+        daten.pr1,
+        daten.p1,
+        daten.nvp1,
+        daten.vk1,
+        daten.menge1,
+        daten.kapazitaet1,
+      ) +
+      "\n\n" +
+      tkScormProduktBlock(
+        daten.pr2,
+        daten.p2,
+        daten.nvp2,
+        daten.vk2,
+        daten.menge2,
+        daten.kapazitaet2,
+      );
+  }
+  text += `\n\n${fix}\n\nAufgaben:\n`;
+  text += daten.einProdukt
+    ? `1. Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses.\n`
+    : `1. Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses.\n`;
+  text += `2. ${daten.kundeStr} wäre bereit, ${mengeZusatzText(daten.mengeZ, daten.prZ)} von „${daten.pZ}“ zu einem Rabatt von ${daten.rabattPct} % abzunehmen. Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.`;
+  return text;
+}
+
+/**
+ * Baut die SCORM-Tabelle für das Betriebsergebnis.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function tkScormBetriebsergebnisTeil(daten) {
+  const beWort = daten.istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
+  if (daten.einProdukt) {
+    const dbStk = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+    return {
+      typ: "tabelle",
+      titel: "Betriebsergebnis berechnen",
+      spalten: tkScormSpalten(daten),
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [tkScormBetrag(daten.nvp1, "nettoverkaufspreis")],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [tkScormBetrag(daten.vk1, "variable_kosten_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [tkScormBetrag(dbStk, "deckungsbeitrag_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [tkScormBetrag(daten.db1, "deckungsbeitrag_gesamt")],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
+        },
+        {
+          label: beWort,
+          zellen: [tkScormBetrag(daten.be, "betriebsergebnis")],
+        },
+      ],
+      schritte: [
+        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["deckungsbeitrag_gesamt"] },
+        { felder: ["betriebsergebnis"] },
+      ],
+    };
+  }
+  const dbStk1 = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  const dbStk2 = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+  return {
+    typ: "tabelle",
+    titel: "Betriebsergebnis berechnen",
+    spalten: tkScormSpalten(daten),
+    zeilen: [
+      {
+        label: "Nettoverkaufspreis",
+        zellen: [
+          tkScormBetrag(daten.nvp1, "nettoverkaufspreis1"),
+          tkScormBetrag(daten.nvp2, "nettoverkaufspreis2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "- variable Kosten je Stück",
+        zellen: [
+          tkScormBetrag(daten.vk1, "variable_kosten_stueck1"),
+          tkScormBetrag(daten.vk2, "variable_kosten_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag je Stück",
+        zellen: [
+          tkScormBetrag(dbStk1, "db_stueck1"),
+          tkScormBetrag(dbStk2, "db_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag gesamt",
+        zellen: [
+          tkScormBetrag(daten.db1, "db_gesamt1"),
+          tkScormBetrag(daten.db2, "db_gesamt2"),
+          tkScormBetrag(daten.gesamtDB, "deckungsbeitrag_gesamt"),
+        ],
+      },
+      {
+        label: "- fixe Kosten",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.fixKosten, "fixkosten"),
+        ],
+      },
+      {
+        label: beWort,
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.be, "betriebsergebnis"),
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["db_stueck1", "db_stueck2"] },
+      { felder: ["db_gesamt1", "db_gesamt2", "deckungsbeitrag_gesamt"] },
+      { felder: ["betriebsergebnis"] },
+    ],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabelle für die langfristige Preisuntergrenze.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function tkScormPreisuntergrenzeTeil(daten) {
+  if (daten.einProdukt) {
+    const nvpRund = Math.round(daten.nvp1_exakt * 100) / 100;
+    const dbStk = Math.round((nvpRund - daten.vk1) * 100) / 100;
+    return {
+      typ: "tabelle",
+      titel: "Langfristige Preisuntergrenze berechnen",
+      spalten: tkScormSpalten(daten),
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [tkScormBetrag(daten.nvp1_exakt, "nettoverkaufspreis")],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [tkScormBetrag(daten.vk1, "variable_kosten_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [tkScormBetrag(dbStk, "deckungsbeitrag_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [tkScormBetrag(daten.db1, "deckungsbeitrag_gesamt")],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
+        },
+        {
+          label: "Betriebsgewinn",
+          zellen: [tkScormBetrag(0, "betriebsergebnis")],
+        },
+      ],
+      schritte: [
+        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["deckungsbeitrag_gesamt"] },
+        { felder: ["nettoverkaufspreis"] },
+      ],
+    };
+  }
+  const suchtP1 = daten.gesuchterIstP1;
+  const dbStk1 =
+    Math.round((Math.round(daten.nvp1_loes * 100) / 100 - daten.vk1) * 100) /
+    100;
+  const dbStk2 =
+    Math.round((Math.round(daten.nvp2_loes * 100) / 100 - daten.vk2) * 100) /
+    100;
+  const fStkKnown = suchtP1 ? "db_stueck2" : "db_stueck1";
+  const fStkGes = suchtP1 ? "db_stueck1" : "db_stueck2";
+  const fDbKnown = suchtP1 ? "db_gesamt2" : "db_gesamt1";
+  const fDbGes = suchtP1 ? "db_gesamt1" : "db_gesamt2";
+  const fNvpGes = suchtP1 ? "nettoverkaufspreis1" : "nettoverkaufspreis2";
+  return {
+    typ: "tabelle",
+    titel: "Langfristige Preisuntergrenze berechnen",
+    spalten: tkScormSpalten(daten),
+    zeilen: [
+      {
+        label: "Nettoverkaufspreis",
+        zellen: [
+          tkScormBetrag(daten.nvp1_loes, "nettoverkaufspreis1"),
+          tkScormBetrag(daten.nvp2_loes, "nettoverkaufspreis2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "- variable Kosten je Stück",
+        zellen: [
+          tkScormBetrag(daten.vk1, "variable_kosten_stueck1"),
+          tkScormBetrag(daten.vk2, "variable_kosten_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag je Stück",
+        zellen: [
+          tkScormBetrag(dbStk1, "db_stueck1"),
+          tkScormBetrag(dbStk2, "db_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag gesamt",
+        zellen: [
+          tkScormBetrag(daten.db1_loes, "db_gesamt1"),
+          tkScormBetrag(daten.db2_loes, "db_gesamt2"),
+          tkScormBetrag(daten.gesamtDB_loes, "deckungsbeitrag_gesamt"),
+        ],
+      },
+      {
+        label: "- fixe Kosten",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.fixKosten, "fixkosten"),
+        ],
+      },
+      {
+        label: "Betriebsgewinn",
+        zellen: [tkScormLeer(), tkScormLeer(), tkScormBetrag(0, "betriebsergebnis")],
+      },
+    ],
+    schritte: [
+      { felder: [fStkKnown] },
+      { felder: [fDbKnown] },
+      { felder: [fDbGes] },
+      { felder: [fStkGes] },
+      { felder: [fNvpGes] },
+    ],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabelle für die Nettoverkaufserlöse.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function tkScormNettoverkaufserloesTeil(daten) {
+  if (daten.einProdukt) {
+    const nvpRund = Math.round(daten.nvp1 * 100) / 100;
+    const dbStk = Math.round((nvpRund - daten.vk1) * 100) / 100;
+    return {
+      typ: "tabelle",
+      titel: "Nettoverkaufserlöse berechnen",
+      spalten: tkScormSpalten(daten),
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [tkScormBetrag(daten.nvp1, "nettoverkaufspreis")],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [tkScormBetrag(daten.vk1, "variable_kosten_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [tkScormBetrag(dbStk, "deckungsbeitrag_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [tkScormBetrag(daten.db1, "deckungsbeitrag_gesamt")],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
+        },
+        {
+          label: "Betriebsgewinn",
+          zellen: [tkScormBetrag(daten.gewinn, "betriebsergebnis")],
+        },
+      ],
+      schritte: [
+        { felder: ["deckungsbeitrag_gesamt"] },
+        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["nettoverkaufspreis"] },
+      ],
+    };
+  }
+  const suchtP1 = daten.gesuchterIstP1;
+  const dbStk1 =
+    Math.round((Math.round(daten.nvp1_loes * 100) / 100 - daten.vk1) * 100) /
+    100;
+  const dbStk2 =
+    Math.round((Math.round(daten.nvp2_loes * 100) / 100 - daten.vk2) * 100) /
+    100;
+  const fStkKnown = suchtP1 ? "db_stueck2" : "db_stueck1";
+  const fStkGes = suchtP1 ? "db_stueck1" : "db_stueck2";
+  const fDbKnown = suchtP1 ? "db_gesamt2" : "db_gesamt1";
+  const fDbGes = suchtP1 ? "db_gesamt1" : "db_gesamt2";
+  const fNvpGes = suchtP1 ? "nettoverkaufspreis1" : "nettoverkaufspreis2";
+  return {
+    typ: "tabelle",
+    titel: "Nettoverkaufserlöse berechnen",
+    spalten: tkScormSpalten(daten),
+    zeilen: [
+      {
+        label: "Nettoverkaufspreis",
+        zellen: [
+          tkScormBetrag(daten.nvp1_loes, "nettoverkaufspreis1"),
+          tkScormBetrag(daten.nvp2_loes, "nettoverkaufspreis2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "- variable Kosten je Stück",
+        zellen: [
+          tkScormBetrag(daten.vk1, "variable_kosten_stueck1"),
+          tkScormBetrag(daten.vk2, "variable_kosten_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag je Stück",
+        zellen: [
+          tkScormBetrag(dbStk1, "db_stueck1"),
+          tkScormBetrag(dbStk2, "db_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag gesamt",
+        zellen: [
+          tkScormBetrag(daten.db1_loes, "db_gesamt1"),
+          tkScormBetrag(daten.db2_loes, "db_gesamt2"),
+          tkScormBetrag(daten.gesamtDB, "deckungsbeitrag_gesamt"),
+        ],
+      },
+      {
+        label: "- fixe Kosten",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.fixKosten, "fixkosten"),
+        ],
+      },
+      {
+        label: "Betriebsgewinn",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.gewinn, "betriebsergebnis"),
+        ],
+      },
+    ],
+    schritte: [
+      { felder: [fStkKnown] },
+      { felder: [fDbKnown] },
+      { felder: ["deckungsbeitrag_gesamt"] },
+      { felder: [fDbGes] },
+      { felder: [fStkGes] },
+      { felder: [fNvpGes] },
+    ],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabelle für die Fixkosten.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function tkScormFixkostenTeil(daten) {
+  const beWort = daten.istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
+  if (daten.einProdukt) {
+    const dbStk = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+    return {
+      typ: "tabelle",
+      titel: "Fixkosten berechnen",
+      spalten: tkScormSpalten(daten),
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [tkScormBetrag(daten.nvp1, "nettoverkaufspreis")],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [tkScormBetrag(daten.vk1, "variable_kosten_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [tkScormBetrag(dbStk, "deckungsbeitrag_stueck")],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [tkScormBetrag(daten.db1, "deckungsbeitrag_gesamt")],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
+        },
+        {
+          label: beWort,
+          zellen: [tkScormBetrag(daten.be, "betriebsergebnis")],
+        },
+      ],
+      schritte: [
+        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["deckungsbeitrag_gesamt"] },
+        { felder: ["fixkosten"] },
+      ],
+    };
+  }
+  const dbStk1 = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  const dbStk2 = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+  return {
+    typ: "tabelle",
+    titel: "Fixkosten berechnen",
+    spalten: tkScormSpalten(daten),
+    zeilen: [
+      {
+        label: "Nettoverkaufspreis",
+        zellen: [
+          tkScormBetrag(daten.nvp1, "nettoverkaufspreis1"),
+          tkScormBetrag(daten.nvp2, "nettoverkaufspreis2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "- variable Kosten je Stück",
+        zellen: [
+          tkScormBetrag(daten.vk1, "variable_kosten_stueck1"),
+          tkScormBetrag(daten.vk2, "variable_kosten_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag je Stück",
+        zellen: [
+          tkScormBetrag(dbStk1, "db_stueck1"),
+          tkScormBetrag(dbStk2, "db_stueck2"),
+          tkScormLeer(),
+        ],
+      },
+      {
+        label: "Deckungsbeitrag gesamt",
+        zellen: [
+          tkScormBetrag(daten.db1, "db_gesamt1"),
+          tkScormBetrag(daten.db2, "db_gesamt2"),
+          tkScormBetrag(daten.gesamtDB, "deckungsbeitrag_gesamt"),
+        ],
+      },
+      {
+        label: "- fixe Kosten",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.fixKosten, "fixkosten"),
+        ],
+      },
+      {
+        label: beWort,
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormBetrag(daten.be, "betriebsergebnis"),
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["db_stueck1"] },
+      { felder: ["db_stueck2"] },
+      { felder: ["db_gesamt1"] },
+      { felder: ["db_gesamt2"] },
+      { felder: ["deckungsbeitrag_gesamt"] },
+      { felder: ["fixkosten"] },
+    ],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabellen für den Zusatzauftrag (1 Produkt).
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<Object>} Tabellen-Teile.
+ */
+function tkScormZusatzTeile1P(daten) {
+  const kurz = daten.variante === "zusatzauftrag_kurz";
+  if (kurz) {
+    const dbStk1 = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+    return [
+      {
+        typ: "tabelle",
+        titel: "Zusatzauftrag und neues Betriebsergebnis",
+        spalten: [`„${daten.p1}“`, "Zusatzauftrag"],
+        zeilen: [
+          {
+            label: "Nettoverkaufspreis",
+            zellen: [
+              tkScormBetragFest(daten.nvp1),
+              tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+            ],
+          },
+          {
+            label: "- variable Kosten je Stück",
+            zellen: [
+              tkScormBetragFest(daten.vk1),
+              tkScormBetrag(daten.vkZ, "variable_kosten_stueck_zusatz"),
+            ],
+          },
+          {
+            label: "Deckungsbeitrag je Stück",
+            zellen: [
+              tkScormBetragFest(dbStk1),
+              tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck"),
+            ],
+          },
+          {
+            label: "Deckungsbeitrag gesamt",
+            zellen: [
+              tkScormBetragFest(daten.db1),
+              tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+            ],
+          },
+          {
+            label: "- fixe Kosten",
+            zellen: [tkScormBetragFest(daten.fixKosten), tkScormLeer()],
+          },
+          {
+            label: "Betriebsgewinn",
+            zellen: [
+              tkScormBetragFest(daten.be),
+              tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+            ],
+          },
+        ],
+        schritte: [
+          { felder: ["deckungsbeitrag_stueck"] },
+          { felder: ["deckungsbeitrag_zusatz"] },
+          { felder: ["betriebsergebnis_mit_zusatz"] },
+        ],
+      },
+    ];
+  }
+  const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  return [
+    {
+      typ: "tabelle",
+      titel: "Betriebsergebnis und Zusatzauftrag",
+      spalten: [`„${daten.p1}“`, "Zusatzauftrag"],
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [
+            tkScormBetrag(daten.nvp1, "nettoverkaufspreis_normal"),
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+          ],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [
+            tkScormBetrag(daten.vk1, "variable_kosten_stueck_normal"),
+            tkScormBetrag(daten.vkZ, "variable_kosten_stueck_zusatz"),
+          ],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [
+            tkScormBetrag(dbStk1Full, "db_stueck_normal"),
+            tkScormBetrag(daten.dbZStk, "db_stueck_zusatz"),
+          ],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [
+            tkScormBetrag(daten.db1, "deckungsbeitrag_normal"),
+            tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+          ],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [tkScormBetrag(daten.fixKosten, "fixkosten"), tkScormLeer()],
+        },
+        {
+          label:
+            daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn",
+          zellen: [
+            tkScormBetrag(daten.be, "betriebsergebnis"),
+            tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+          ],
+        },
+      ],
+      schritte: [
+        { felder: ["betriebsergebnis"] },
+        { felder: ["deckungsbeitrag_zusatz"] },
+      ],
+    },
+    {
+      typ: "tabelle",
+      titel: "Zusatzauftrag",
+      spalten: [],
+      zeilen: [
+        {
+          label: "Freie Produktionskapazität",
+          zellen: [
+            tkScormMenge(
+              daten.kapazitaetFreiZ,
+              "freie_kapazitaet",
+              daten.pr1.einheit,
+            ),
+          ],
+        },
+        {
+          label: "Nettoverkaufspreis nach Rabatt",
+          zellen: [
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt_zusatz"),
+          ],
+        },
+        {
+          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.pr1)}`,
+          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
+        },
+      ],
+      schritte: [
+        { felder: ["freie_kapazitaet"] },
+        { felder: ["deckungsbeitrag_stueck"] },
+      ],
+    },
+  ];
+  return [
+    {
+      typ: "tabelle",
+      titel: kurz
+        ? "Zusatzauftrag und neues Betriebsergebnis"
+        : "Betriebsergebnis und Zusatzauftrag",
+      spalten: tkScormSpaltenZusatz(daten),
+      zeilen: kurz
+        ? [
+            {
+              label: labelNvp(daten.pr1),
+              zellen: [tkScormBetragFest(daten.nvp1), tkScormLeer()],
+            },
+            {
+              label: labelVk(daten.pr1),
+              zellen: [tkScormBetragFest(daten.vk1), tkScormLeer()],
+            },
+            {
+              label: "Nettoverkaufserlöse",
+              zellen: [
+                tkScormBetragFest(daten.nve1),
+                tkScormBetrag(daten.nveZgesamt, "nve_zusatz"),
+              ],
+            },
+            {
+              label: "– variable Kosten",
+              zellen: [
+                tkScormBetragFest(daten.gesamtVK1),
+                tkScormBetrag(daten.gesamtVKZ, "variable_kosten_zusatz"),
+              ],
+            },
+            {
+              label: "= Deckungsbeitrag",
+              zellen: [
+                tkScormBetragFest(daten.db1),
+                tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+              ],
+            },
+            {
+              label: "– Fixkosten",
+              zellen: [tkScormBetragFest(daten.fixKosten), tkScormLeer()],
+            },
+            {
+              label: "= Betriebsergebnis (Gewinn/Verlust)",
+              zellen: [
+                tkScormBetragFest(daten.be),
+                tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+              ],
+            },
+          ]
+        : [
+            {
+              label: "Nettoverkaufserlöse",
+              zellen: [
+                tkScormBetrag(daten.nve1, "nve_normal"),
+                tkScormBetrag(daten.nveZgesamt, "nve_zusatz"),
+              ],
+            },
+            {
+              label: "– variable Kosten",
+              zellen: [
+                tkScormBetrag(daten.gesamtVK1, "variable_kosten_normal"),
+                tkScormBetrag(daten.gesamtVKZ, "variable_kosten_zusatz"),
+              ],
+            },
+            {
+              label: "= Deckungsbeitrag",
+              zellen: [
+                tkScormBetrag(daten.db1, "deckungsbeitrag_normal"),
+                tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+              ],
+            },
+            {
+              label: "– Fixkosten",
+              zellen: [
+                tkScormBetrag(daten.fixKosten, "fixkosten"),
+                tkScormLeer(),
+              ],
+            },
+            {
+              label: "= Betriebsergebnis (Gewinn/Verlust)",
+              zellen: [
+                tkScormBetrag(daten.be, "betriebsergebnis"),
+                tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+              ],
+            },
+          ],
+      schritte: kurz
+        ? [
+            { felder: ["deckungsbeitrag_zusatz"] },
+            { felder: ["betriebsergebnis_mit_zusatz"] },
+          ]
+        : [
+            { felder: ["betriebsergebnis"] },
+            { felder: ["deckungsbeitrag_zusatz"] },
+          ],
+    },
+    {
+      typ: "tabelle",
+      titel: "Zusatzauftrag",
+      spalten: [],
+      zeilen: [
+        ...(kurz
+          ? []
+          : [
+              {
+                label: "Freie Produktionskapazität",
+                zellen: [
+                  tkScormMenge(
+                    daten.kapazitaetFreiZ,
+                    "freie_kapazitaet",
+                    daten.pr1.einheit,
+                  ),
+                ],
+              },
+            ]),
+        {
+          label: "Nettoverkaufspreis nach Rabatt",
+          zellen: [
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+          ],
+        },
+        {
+          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.pr1)}`,
+          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
+        },
+      ],
+      schritte: kurz
+        ? [{ felder: ["deckungsbeitrag_stueck"] }]
+        : [
+            { felder: ["freie_kapazitaet"] },
+            { felder: ["deckungsbeitrag_stueck"] },
+          ],
+    },
+  ];
+}
+
+/**
+ * Baut die SCORM-Tabellen für den Zusatzauftrag (2 Produkte).
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<Object>} Tabellen-Teile.
+ */
+function tkScormZusatzTeile2P(daten) {
+  const kurz = daten.variante === "zusatzauftrag_kurz";
+  if (kurz) {
+    const dbStk1 = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+    const dbStk2 = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+    return [
+      {
+        typ: "tabelle",
+        titel: "Zusatzauftrag und neues Betriebsergebnis",
+        spalten: [`„${daten.p1}“`, `„${daten.p2}“`, "gesamt", "Zusatzauftrag"],
+        zeilen: [
+          {
+            label: "Nettoverkaufspreis",
+            zellen: [
+              tkScormBetragFest(daten.nvp1),
+              tkScormBetragFest(daten.nvp2),
+              tkScormLeer(),
+              tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+            ],
+          },
+          {
+            label: "- variable Kosten je Stück",
+            zellen: [
+              tkScormBetragFest(daten.vk1),
+              tkScormBetragFest(daten.vk2),
+              tkScormLeer(),
+              tkScormBetrag(daten.vkZ, "variable_kosten_stueck_zusatz"),
+            ],
+          },
+          {
+            label: "Deckungsbeitrag je Stück",
+            zellen: [
+              tkScormBetragFest(dbStk1),
+              tkScormBetragFest(dbStk2),
+              tkScormLeer(),
+              tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck"),
+            ],
+          },
+          {
+            label: "Deckungsbeitrag gesamt",
+            zellen: [
+              tkScormBetragFest(daten.db1),
+              tkScormBetragFest(daten.db2),
+              tkScormBetragFest(daten.gesamtDB),
+              tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+            ],
+          },
+          {
+            label: "- fixe Kosten",
+            zellen: [
+              tkScormLeer(),
+              tkScormLeer(),
+              tkScormBetragFest(daten.fixKosten),
+              tkScormLeer(),
+            ],
+          },
+          {
+            label: "Betriebsgewinn",
+            zellen: [
+              tkScormLeer(),
+              tkScormLeer(),
+              tkScormBetragFest(daten.be),
+              tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+            ],
+          },
+        ],
+        schritte: [
+          { felder: ["nettoverkaufspreis_rabatt"] },
+          { felder: ["deckungsbeitrag_stueck"] },
+          { felder: ["deckungsbeitrag_zusatz"] },
+          { felder: ["betriebsergebnis_mit_zusatz"] },
+        ],
+      },
+    ];
+  }
+  const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  const dbStk2Full = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+  return [
+    {
+      typ: "tabelle",
+      titel: "Betriebsergebnis und Zusatzauftrag",
+      spalten: [`„${daten.p1}“`, `„${daten.p2}“`, "gesamt", "Zusatzauftrag"],
+      zeilen: [
+        {
+          label: "Nettoverkaufspreis",
+          zellen: [
+            tkScormBetrag(daten.nvp1, "nettoverkaufspreis1"),
+            tkScormBetrag(daten.nvp2, "nettoverkaufspreis2"),
+            tkScormLeer(),
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+          ],
+        },
+        {
+          label: "- variable Kosten je Stück",
+          zellen: [
+            tkScormBetrag(daten.vk1, "variable_kosten_stueck1"),
+            tkScormBetrag(daten.vk2, "variable_kosten_stueck2"),
+            tkScormLeer(),
+            tkScormBetrag(daten.vkZ, "variable_kosten_stueck_zusatz"),
+          ],
+        },
+        {
+          label: "Deckungsbeitrag je Stück",
+          zellen: [
+            tkScormBetrag(dbStk1Full, "db_stueck1"),
+            tkScormBetrag(dbStk2Full, "db_stueck2"),
+            tkScormLeer(),
+            tkScormBetrag(daten.dbZStk, "db_stueck_zusatz"),
+          ],
+        },
+        {
+          label: "Deckungsbeitrag gesamt",
+          zellen: [
+            tkScormBetrag(daten.db1, "db_gesamt1"),
+            tkScormBetrag(daten.db2, "db_gesamt2"),
+            tkScormBetrag(daten.gesamtDB, "deckungsbeitrag_gesamt"),
+            tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+          ],
+        },
+        {
+          label: "- fixe Kosten",
+          zellen: [
+            tkScormLeer(),
+            tkScormLeer(),
+            tkScormBetrag(daten.fixKosten, "fixkosten"),
+            tkScormLeer(),
+          ],
+        },
+        {
+          label:
+            daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn",
+          zellen: [
+            tkScormLeer(),
+            tkScormLeer(),
+            tkScormBetrag(daten.be, "betriebsergebnis"),
+            tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+          ],
+        },
+      ],
+      schritte: [
+        { felder: ["betriebsergebnis"] },
+        { felder: ["deckungsbeitrag_zusatz"] },
+      ],
+    },
+    {
+      typ: "tabelle",
+      titel: "Zusatzauftrag",
+      spalten: [],
+      zeilen: [
+        {
+          label: "Freie Produktionskapazität",
+          zellen: [
+            tkScormMenge(
+              daten.kapazitaetFreiZ,
+              "freie_kapazitaet",
+              daten.prZ.einheit,
+            ),
+          ],
+        },
+        {
+          label: "Nettoverkaufspreis nach Rabatt",
+          zellen: [
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt_zusatz"),
+          ],
+        },
+        {
+          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.prZ)}`,
+          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
+        },
+      ],
+      schritte: [
+        { felder: ["freie_kapazitaet"] },
+        { felder: ["nettoverkaufspreis_rabatt_zusatz"] },
+        { felder: ["deckungsbeitrag_stueck"] },
+      ],
+    },
+  ];
+  return [
+    {
+      typ: "tabelle",
+      titel: kurz
+        ? "Zusatzauftrag und neues Betriebsergebnis"
+        : "Betriebsergebnis und Zusatzauftrag",
+      spalten: tkScormSpaltenZusatz(daten),
+      zeilen: kurz
+        ? [
+            {
+              label: labelNvp(daten.pr1, daten.pr2),
+              zellen: [
+                tkScormBetragFest(daten.nvp1),
+                tkScormBetragFest(daten.nvp2),
+                tkScormLeer(),
+                tkScormLeer(),
+              ],
+            },
+            {
+              label: labelVk(daten.pr1, daten.pr2),
+              zellen: [
+                tkScormBetragFest(daten.vk1),
+                tkScormBetragFest(daten.vk2),
+                tkScormLeer(),
+                tkScormLeer(),
+              ],
+            },
+            {
+              label: "Nettoverkaufserlöse",
+              zellen: [
+                tkScormBetragFest(daten.nve1),
+                tkScormBetragFest(daten.nve2),
+                tkScormLeer(),
+                tkScormBetrag(daten.nveZgesamt, "nve_zusatz"),
+              ],
+            },
+            {
+              label: "– variable Kosten",
+              zellen: [
+                tkScormBetragFest(daten.gesamtVK1),
+                tkScormBetragFest(daten.gesamtVK2),
+                tkScormLeer(),
+                tkScormBetrag(daten.gesamtVKZ, "variable_kosten_zusatz"),
+              ],
+            },
+            {
+              label: "= Deckungsbeitrag",
+              zellen: [
+                tkScormBetragFest(daten.db1),
+                tkScormBetragFest(daten.db2),
+                tkScormBetragFest(daten.gesamtDB),
+                tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+              ],
+            },
+            {
+              label: "– Fixkosten",
+              zellen: [
+                tkScormLeer(),
+                tkScormLeer(),
+                tkScormBetragFest(daten.fixKosten),
+                tkScormLeer(),
+              ],
+            },
+            {
+              label: "= Betriebsergebnis (Gewinn/Verlust)",
+              zellen: [
+                tkScormLeer(),
+                tkScormLeer(),
+                tkScormBetragFest(daten.be),
+                tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+              ],
+            },
+          ]
+        : [
+            {
+              label: "Nettoverkaufserlöse",
+              zellen: [
+                tkScormBetrag(daten.nve1, "nve1"),
+                tkScormBetrag(daten.nve2, "nve2"),
+                tkScormLeer(),
+                tkScormBetrag(daten.nveZgesamt, "nve_zusatz"),
+              ],
+            },
+            {
+              label: "– variable Kosten",
+              zellen: [
+                tkScormBetrag(daten.gesamtVK1, "variable_kosten_gesamt1"),
+                tkScormBetrag(daten.gesamtVK2, "variable_kosten_gesamt2"),
+                tkScormLeer(),
+                tkScormBetrag(daten.gesamtVKZ, "variable_kosten_zusatz"),
+              ],
+            },
+            {
+              label: "= Deckungsbeitrag",
+              zellen: [
+                tkScormBetrag(daten.db1, "db1"),
+                tkScormBetrag(daten.db2, "db2"),
+                tkScormBetrag(daten.gesamtDB, "deckungsbeitrag_gesamt"),
+                tkScormBetrag(daten.dbZgesamt, "deckungsbeitrag_zusatz"),
+              ],
+            },
+            {
+              label: "– Fixkosten",
+              zellen: [
+                tkScormLeer(),
+                tkScormLeer(),
+                tkScormBetrag(daten.fixKosten, "fixkosten"),
+                tkScormLeer(),
+              ],
+            },
+            {
+              label: "= Betriebsergebnis (Gewinn/Verlust)",
+              zellen: [
+                tkScormLeer(),
+                tkScormLeer(),
+                tkScormBetrag(daten.be, "betriebsergebnis"),
+                tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+              ],
+            },
+          ],
+      schritte: kurz
+        ? [
+            { felder: ["deckungsbeitrag_zusatz"] },
+            { felder: ["betriebsergebnis_mit_zusatz"] },
+          ]
+        : [
+            { felder: ["betriebsergebnis"] },
+            { felder: ["deckungsbeitrag_zusatz"] },
+          ],
+    },
+    {
+      typ: "tabelle",
+      titel: "Zusatzauftrag",
+      spalten: [],
+      zeilen: [
+        ...(kurz
+          ? []
+          : [
+              {
+                label: "Freie Produktionskapazität",
+                zellen: [
+                  tkScormMenge(
+                    daten.kapazitaetFreiZ,
+                    "freie_kapazitaet",
+                    daten.prZ.einheit,
+                  ),
+                ],
+              },
+            ]),
+        {
+          label: "Nettoverkaufspreis nach Rabatt",
+          zellen: [
+            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt"),
+          ],
+        },
+        {
+          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.prZ)}`,
+          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
+        },
+      ],
+      schritte: kurz
+        ? [
+            { felder: ["nettoverkaufspreis_rabatt"] },
+            { felder: ["deckungsbeitrag_stueck"] },
+          ]
+        : [
+            { felder: ["freie_kapazitaet"] },
+            { felder: ["nettoverkaufspreis_rabatt"] },
+            { felder: ["deckungsbeitrag_stueck"] },
+          ],
+    },
+  ];
+}
+
+/**
+ * Baut den Auswahl-Teil für die Entscheidung beim Zusatzauftrag.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Auswahl-Teil.
+ */
+function tkScormEntscheidungTeil(daten) {
+  return {
+    typ: "auswahl",
+    titel: "Entscheidung",
+    text: "Soll das Unternehmen den Zusatzauftrag annehmen?",
+    label: "Entscheidung",
+    optionen: ["Zusatzauftrag annehmen", "Zusatzauftrag ablehnen"],
+    richtig: daten.annehmenFinal ? 0 : 1,
+    punkte: 1,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormTeilkosten() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const daten = letzteTeilkostenDaten;
+  if (!daten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  let teile;
+  if (daten.variante === "betriebsergebnis") {
+    teile = [tkScormBetriebsergebnisTeil(daten)];
+  } else if (daten.variante === "preisuntergrenze") {
+    teile = [tkScormPreisuntergrenzeTeil(daten)];
+  } else if (daten.variante === "nettoverkaufserloes") {
+    teile = [tkScormNettoverkaufserloesTeil(daten)];
+  } else if (daten.variante === "fixkosten") {
+    teile = [tkScormFixkostenTeil(daten)];
+  } else {
+    teile = daten.einProdukt
+      ? tkScormZusatzTeile1P(daten)
+      : tkScormZusatzTeile2P(daten);
+    teile.push(tkScormEntscheidungTeil(daten));
+  }
+  const titelMap = {
+    betriebsergebnis: "Betriebsergebnis",
+    preisuntergrenze: "Langfristige Preisuntergrenze",
+    nettoverkaufserloes: "Nettoverkaufserlöse",
+    fixkosten: "Fixkosten",
+    zusatzauftrag: "Zusatzauftrag",
+    zusatzauftrag_kurz: "Zusatzauftrag (kurz)",
+  };
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Teilkostenrechnung – ${titelMap[daten.variante] || ""}`,
+    dateiPraefix: "teilkostenrechnung",
+    maxVersuche: 3,
+    faelle: [
+      {
+        text: teilkostenScormAufgabentext(daten),
+        teile: teile,
+        loesungHtml: daten.loesungExtraHtml,
+      },
+    ],
+  });
+}
+window.exportiereScormTeilkosten = exportiereScormTeilkosten;
 
 // ============================================================================
 // INITIALISIERUNG
