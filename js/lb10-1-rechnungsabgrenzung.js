@@ -852,7 +852,7 @@ const RAP_TEMPLATES = [
       const text =
         `${unternehmen} hatte am 31. Dezember des letzten Jahres für einen Rechtsstreit mit einem Lieferanten eine Rückstellung in Höhe von ${rapBetragText(provision)} gebildet. Anfang Januar verliert ${unternehmen} den Prozess. Die Rechnung über ${rapBetragText(netto)} netto für Prozess- und Anwaltskosten geht ein. Bilde den Buchungssatz.`;
       const emailText =
-        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(netto)} netto (${rapBetragText(brutto)} brutto) in Rechnung. Die Kosten sind höher ausgefallen als ursprünglich geschätzt.`;
+        `für unsere anwaltliche Vertretung im Rechtsstreit stellen wir Ihnen ${rapBetragText(netto)} netto (${rapBetragText(brutto)} brutto) in Rechnung. Die Kosten sind um ${rapBetragText(mehr)} netto höher ausgefallen als ursprünglich geschätzt.`;
       return rapErstelleRueckFall({
         id: this.id,
         art: "Rückstellung – Inanspruchnahme mit periodenfremdem Aufwand",
