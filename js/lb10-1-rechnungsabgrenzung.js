@@ -897,7 +897,7 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-prozess-gleich",
     typ: "RUE",
-    belege: ["email", "rechnung_anwalt"],
+    belege: ["kostenvoranschlag_anwalt", "email", "rechnung_anwalt"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
       const partner = rapPartnerRbk();
@@ -914,6 +914,8 @@ const RAP_TEMPLATES = [
         art: "Rückstellung – Inanspruchnahme in Höhe der Rückstellung",
         text: text,
         belege: this.belege,
+        kostenvoranschlagNetto: provision,
+        kostenvoranschlagJahr: new Date().getFullYear() - 1,
         rechnungArtikel: "Prozess- und Anwaltskosten",
         rechnungNetto: netto,
         berechnung: {
@@ -1044,7 +1046,7 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-instandhaltung-abrechnung",
     typ: "RUE",
-    belege: ["email", "rechnung", "kostenvoranschlag"],
+    belege: ["kostenvoranschlag", "email", "rechnung"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
       const objekt = rapZufallAus(RAP_INSTANDHALTUNG_OBJEKTE);
@@ -1366,7 +1368,14 @@ function rapKostenvoranschlagAnwaltUrl(fall) {
   if (kunde) params.set("kunde", kunde);
   params.set("tag", "20");
   params.set("monat", "12");
-  params.set("jahr", String(new Date().getFullYear()));
+  params.set(
+    "jahr",
+    String(
+      fall.kostenvoranschlagJahr !== undefined
+        ? fall.kostenvoranschlagJahr
+        : new Date().getFullYear(),
+    ),
+  );
   return "belege.html?" + params.toString();
 }
 
