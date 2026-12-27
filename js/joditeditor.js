@@ -856,6 +856,49 @@
     return wrap.innerHTML;
   }
 
+  /**
+   * Verpackt exportiertes HTML in ein eigenständiges Dokument mit sinnvollen
+   * Abständen und den seitenspezifischen Styles der aktuellen Seite.
+   *
+   * @param {string} html Inneres HTML des Editors.
+   * @returns {string} Vollständiges HTML-Dokument.
+   */
+  function htmlAlsStandaloneDokument(html) {
+    const titel = String(document.title || "Arbeitsblatt")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const seitenStyles = Array.from(document.querySelectorAll("style"))
+      .map(function (s) {
+        return s.textContent || "";
+      })
+      .join("\n");
+    const basisCss = `
+      body { font-family: Arial, Helvetica, sans-serif; line-height: 1.65; color: #222; background: #fff; max-width: 920px; margin: 28px auto; padding: 0 24px; }
+      h2 { margin: 1.2em 0 0.55em; line-height: 1.3; }
+      h3 { margin: 1.1em 0 0.5em; line-height: 1.35; }
+      h4 { margin: 1.0em 0 0.4em; line-height: 1.35; }
+      p { margin: 0.6em 0; }
+      ol, ul { margin: 0.6em 0 0.9em; padding-left: 1.8em; }
+      li { margin: 0.45em 0; line-height: 1.65; }
+      table { border-collapse: collapse; margin: 0.5em 0 0.8em; }
+      td, th { padding: 4px 8px; }
+      .rap-loesung-block { margin-top: 1.6em; }
+      .rap-zeitstrahl { margin: 8px 0 10px; }
+      .rap-zeitstrahl svg { max-width: 100%; height: auto; display: block; }
+      .rap-netto { margin: 0 0 8px; font-size: 0.92em; color: #555; line-height: 1.5; }
+    `;
+    return (
+      "<!doctype html>\n" +
+      '<html lang="de">\n<head>\n<meta charset="UTF-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+      `<title>${titel}</title>\n<style>\n${basisCss}\n${seitenStyles}\n</style>\n` +
+      "</head>\n<body>\n" +
+      html +
+      "\n</body>\n</html>\n"
+    );
+  }
+
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
@@ -1292,7 +1335,8 @@
               try {
                 // Source-derived values; review when the underlying legal basis changes.
                 bereiteHtmlZumKopieren(ed).then(function (html) {
-                  const blob = new Blob([html], {
+                  const vollstaendig = htmlAlsStandaloneDokument(html);
+                  const blob = new Blob([vollstaendig], {
                     type: "text/html;charset=utf-8",
                   });
                   const a = document.createElement("a");
