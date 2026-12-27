@@ -956,6 +956,7 @@ const RAP_TEMPLATES = [
         art: "Rückstellung für Prozess- und Anwaltskosten (Bildung, netto)",
         text: text,
         belege: this.belege,
+        kostenvoranschlagNetto: netto,
         soll: [{ konto: kontoLabel("6770"), betrag: netto }],
         haben: [{ konto: kontoLabel("3900"), betrag: netto }],
         loesungHtml: "",
@@ -1337,7 +1338,12 @@ function rapKostenvoranschlagUrl(fall) {
 
 function rapKostenvoranschlagAnwaltUrl(fall) {
   const params = new URLSearchParams();
-  const netto = fall.berechnung ? fall.berechnung.wert : 0;
+  const netto =
+    fall.kostenvoranschlagNetto !== undefined
+      ? fall.kostenvoranschlagNetto
+      : fall.berechnung
+        ? fall.berechnung.wert
+        : 0;
   const lieferer =
     fall.email && fall.email.absender ? fall.email.absender : "";
   const kunde =
