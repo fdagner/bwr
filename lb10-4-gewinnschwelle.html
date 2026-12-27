@@ -116,9 +116,11 @@
       <div class="box">
         <p>
           Es wird eine zufällige Aufgabe zur Berechnung der Gewinnschwelle
-          erstellt. Es gibt drei unterschiedliche Varianten – bei Variante 3 ist
+          erstellt. Es gibt vier unterschiedliche Varianten – bei Variante 3 ist
           nur die Grafik gegeben: die Gewinnschwellenmenge soll aus dem Diagramm
-          abgelesen werden.
+          abgelesen werden. Bei Variante 4 sind die Fachbegriffe im Diagramm
+          durch die Buchstaben A–E ersetzt und müssen benannt bzw. zugeordnet
+          werden.
         </p>
         <form>
           <label for="fixkosten">Fixkosten:</label>
@@ -163,6 +165,9 @@
             <option value="variante2">Variante 2: Verlustberechnung</option>
             <option value="variante3">
               Variante 3: Aufgabengrafik ohne Beschriftung
+            </option>
+            <option value="variante4">
+              Variante 4: Fachbegriffe A–E im Diagramm zuordnen
             </option></select
           ><br /><br />
           <div
@@ -215,12 +220,18 @@
             <strong>Export in die ByCS Lernplattform</strong> – als
             <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
             (Rechenschema wie in der Lösung, Werte als Eingabefelder; bei
-            Variante 3 mit Grafik), als
+            Variante 3 mit Grafik; bei Variante 4 mit Grafik und Zuordnung der
+            Fachbegriffe zu den Buchstaben A–E), als
             <strong>KI-Freitext</strong> für die Aktivität „Test“: Deckungsbeitrag,
-            Verlust und Gewinnschwelle bzw. die abgelesene Menge werden von einer
-            KI bewertet. Für Variante 3 (Grafik ohne Beschriftung) gibt es
-            zusätzlich die <strong>Kurzantwort</strong> mit der einzutragenden
-            Gewinnschwellenmenge. Für die automatische Rückmeldung in der
+            Verlust und Gewinnschwelle bzw. die abgelesene Menge oder die
+            Fachbegriffe zu A–E werden von einer KI bewertet. Für Variante 3
+            (Grafik ohne Beschriftung) gibt es zusätzlich die
+            <strong>Kurzantwort</strong> mit der einzutragenden
+            Gewinnschwellenmenge (der Button erscheint nur bei Variante 3);
+            für Variante 4 den
+            <strong>Fragetyp Zuordnung</strong> (Buchstaben A–E den
+            Fachbegriffen zuordnen; der Button erscheint nur bei Variante 4).
+            Für die automatische Rückmeldung in der
             Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
             Bepunktungsschema kopieren. Die Fragetypen richten sich nach dem
             aktuellen Editorinhalt; das SCORM-Paket nutzt die zuletzt generierte
@@ -249,10 +260,23 @@
           </button>
           <button
             type="button"
+            id="moodleZuordnungBtn"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleZuordnung","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung) für Variante 4"
+            aria-label="Moodle-Fragetyp (Zuordnung) für Variante 4"
+            style="display: none"
+          >
+            Fragetyp Zuordnung
+          </button>
+          <button
+            type="button"
+            id="moodleKurzantwortBtn"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"exportiereMoodleKurzantwort","args":[]}]'
-            title="Moodle-Fragetyp (Kurzantwort)"
-            aria-label="Moodle-Fragetyp (Kurzantwort)"
+            title="Moodle-Fragetyp (Kurzantwort) für Variante 3"
+            aria-label="Moodle-Fragetyp (Kurzantwort) für Variante 3"
+            style="display: none"
           >
             Fragetyp Kurzantwort
           </button>
@@ -273,6 +297,6 @@
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
     <script src="js/scorm-export.js?v=23"></script>
-    <script src="js/lb10-4-gewinnschwelle.js?v=15"></script>
+    <script src="js/lb10-4-gewinnschwelle.js?v=21"></script>
   </body>
 </html>

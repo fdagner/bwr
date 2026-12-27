@@ -38,10 +38,29 @@ function formatNumberWithSpace(number) {
 
 // Source-derived values; review when the underlying legal basis changes.
 let gewinnschwelleChart = null;
+let gsChartGeneration = 0;
 
 // ============================================================================
 // BEPUNKTUNG (Anzeige und Moodle-Export)
 // ============================================================================
+
+/** Fachbegriffe zu den Buchstaben A–E im Diagramm (Variante 4). */
+const GS_VARIANTE4_BEGRIFFE = [
+  { buchstabe: "A", begriff: "Nettoverkaufserlöse" },
+  { buchstabe: "B", begriff: "Gesamtkosten" },
+  { buchstabe: "C", begriff: "Variable Kosten" },
+  { buchstabe: "D", begriff: "Fixkosten" },
+  { buchstabe: "E", begriff: "Gewinnschwelle" },
+];
+
+/** Antwortoptionen für die Zuordnung der Buchstaben A–E (alphabetisch). */
+const GS_VARIANTE4_OPTIONEN = [
+  "Fixkosten",
+  "Gesamtkosten",
+  "Gewinnschwelle",
+  "Nettoverkaufserlöse",
+  "Variable Kosten",
+];
 
 /**
  * Punkte je Aufgabenvariante.
@@ -51,6 +70,8 @@ let gewinnschwelleChart = null;
  *   1 Punkt.
  * - Variante 3 (Grafik ohne Beschriftung): nur die abgelesene
  *   Gewinnschwellenmenge – 1 Punkt.
+ * - Variante 4 (Buchstaben A–E im Diagramm): je 1 Punkt für den richtigen
+ *   Fachbegriff zu jedem Buchstaben – 5 Punkte.
  */
 const GS_BEPUNKTUNG = {
   variante1: {
@@ -72,6 +93,13 @@ const GS_BEPUNKTUNG = {
   variante3: {
     punkte: 1,
     posten: [{ label: "abgelesene Gewinnschwellenmenge", punkte: 1 }],
+  },
+  variante4: {
+    punkte: 5,
+    posten: GS_VARIANTE4_BEGRIFFE.map((e) => ({
+      label: `${e.buchstabe} = ${e.begriff}`,
+      punkte: 1,
+    })),
   },
 };
 
@@ -349,6 +377,10 @@ async function generateChart() {
     maxMenge,
   );
 
+  const aufgabenVariante = document.getElementById("aufgabenVariante").value;
+  const istVariante4 = aufgabenVariante === "variante4";
+  const generation = ++gsChartGeneration;
+
   // Destroy existing chart if it exists
   if (gewinnschwelleChart) {
     gewinnschwelleChart.destroy();
@@ -415,7 +447,7 @@ async function generateChart() {
   const options = {
     series: [
       {
-        name: "Nettoverkaufserlöse",
+        name: istVariante4 ? "A" : "Nettoverkaufserlöse",
         type: "line",
         data: [
           [0, 0],
@@ -423,7 +455,7 @@ async function generateChart() {
         ],
       },
       {
-        name: "Gesamtkosten",
+        name: istVariante4 ? "B" : "Gesamtkosten",
         type: "line",
         data: [
           [0, fixkosten],
@@ -431,7 +463,7 @@ async function generateChart() {
         ],
       },
       {
-        name: "Variablen Kosten",
+        name: istVariante4 ? "C" : "Variablen Kosten",
         type: "line",
         data: [
           [0, 0],
@@ -439,7 +471,7 @@ async function generateChart() {
         ],
       },
       {
-        name: "Fixkosten",
+        name: istVariante4 ? "D" : "Fixkosten",
         type: "line",
         data: [
           [0, fixkosten],
@@ -447,7 +479,7 @@ async function generateChart() {
         ],
       },
       {
-        name: "Gewinnschwelle",
+        name: istVariante4 ? "E" : "Gewinnschwelle",
         type: "line",
         data: [
           [0, gewinnschwellenmenge],
@@ -494,7 +526,7 @@ async function generateChart() {
                     color: "#fff",
                     background: "#000",
                   },
-                  text: "Gewinnschwelle",
+                  text: istVariante4 ? "E" : "Gewinnschwelle",
                 },
               });
               chartContext.addYaxisAnnotation({
@@ -535,7 +567,7 @@ async function generateChart() {
           y: nettoverkaufserlöse,
           marker: { size: 0 },
           label: {
-            text: "Nettoverkaufserlöse",
+            text: istVariante4 ? "A" : "Nettoverkaufserlöse",
             textAnchor: "end",
             offsetX: -12,
             offsetY: -14,
@@ -544,7 +576,7 @@ async function generateChart() {
             style: {
               background: "#fff9c4",
               color: "#1F4E79",
-              fontSize: "15px",
+              fontSize: istVariante4 ? "20px" : "15px",
               fontWeight: 700,
               fontFamily: "Arial, Helvetica, sans-serif",
               padding: { left: 6, right: 6, top: 2, bottom: 2 },
@@ -556,7 +588,7 @@ async function generateChart() {
           y: gesamtkosten,
           marker: { size: 0 },
           label: {
-            text: "Gesamtkosten",
+            text: istVariante4 ? "B" : "Gesamtkosten",
             textAnchor: "end",
             offsetX: -12,
             offsetY: 22,
@@ -565,7 +597,7 @@ async function generateChart() {
             style: {
               background: "#fff9c4",
               color: "#262626",
-              fontSize: "15px",
+              fontSize: istVariante4 ? "20px" : "15px",
               fontWeight: 700,
               fontFamily: "Arial, Helvetica, sans-serif",
               padding: { left: 6, right: 6, top: 2, bottom: 2 },
@@ -577,7 +609,7 @@ async function generateChart() {
           y: variablekosten,
           marker: { size: 0 },
           label: {
-            text: "Variablen Kosten",
+            text: istVariante4 ? "C" : "Variablen Kosten",
             textAnchor: "end",
             offsetX: -12,
             offsetY: 22,
@@ -586,7 +618,7 @@ async function generateChart() {
             style: {
               background: "#fff9c4",
               color: "#C00000",
-              fontSize: "15px",
+              fontSize: istVariante4 ? "20px" : "15px",
               fontWeight: 700,
               fontFamily: "Arial, Helvetica, sans-serif",
               padding: { left: 6, right: 6, top: 2, bottom: 2 },
@@ -598,7 +630,7 @@ async function generateChart() {
           y: fixkosten,
           marker: { size: 0 },
           label: {
-            text: "Fixkosten",
+            text: istVariante4 ? "D" : "Fixkosten",
             textAnchor: "end",
             offsetX: -12,
             offsetY: -14,
@@ -607,17 +639,42 @@ async function generateChart() {
             style: {
               background: "#fff9c4",
               color: "#843C0C",
-              fontSize: "15px",
+              fontSize: istVariante4 ? "20px" : "15px",
               fontWeight: 700,
               fontFamily: "Arial, Helvetica, sans-serif",
               padding: { left: 6, right: 6, top: 2, bottom: 2 },
             },
           },
         },
+        ...(istVariante4
+          ? [
+              {
+                x: gewinnschwelleValue,
+                y: gewinnschwellenmengeValue,
+                marker: { size: 0 },
+                label: {
+                  text: "E",
+                  textAnchor: "start",
+                  offsetX: 12,
+                  offsetY: -16,
+                  borderColor: "transparent",
+                  borderWidth: 0,
+                  style: {
+                    background: "#000",
+                    color: "#fff",
+                    fontSize: "20px",
+                    fontWeight: 700,
+                    fontFamily: "Arial, Helvetica, sans-serif",
+                    padding: { left: 6, right: 6, top: 2, bottom: 2 },
+                  },
+                },
+              },
+            ]
+          : []),
       ],
     },
     title: {
-      text: "Gewinnschwelle",
+      text: istVariante4 ? "" : "Gewinnschwelle",
       align: "center",
       style: {
         fontSize: "20px",
@@ -676,14 +733,16 @@ async function generateChart() {
         },
       },
     },
-    legend: {
-      position: "bottom",
-      fontSize: "16px",
-      markers: {
-        width: 12,
-        height: 12,
-      },
-    },
+    legend: istVariante4
+      ? { show: false }
+      : {
+          position: "bottom",
+          fontSize: "16px",
+          markers: {
+            width: 12,
+            height: 12,
+          },
+        },
     tooltip: {
       shared: true,
       intersect: false,
@@ -729,11 +788,45 @@ async function generateChart() {
   const chartElement = document.querySelector("#gewinnschwelleChart");
   gewinnschwelleChart = new ApexCharts(chartElement, options);
   await gewinnschwelleChart.render();
+  if (generation !== gsChartGeneration) return;
 
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
   // lb8-2-bestellmenge, sonst fehlen die Bezeichnungen im PNG
   await new Promise((warten) => setTimeout(warten, 1200));
+  if (generation !== gsChartGeneration) return;
+
+  const xAchsenAnnotation = {
+    id: "gewinnschwelle-x",
+    x: gewinnschwelleValue,
+    strokeDashArray: 5,
+    borderColor: "#000",
+  };
+  if (!istVariante4) {
+    xAchsenAnnotation.label = {
+      borderColor: "#000",
+      style: {
+        color: "#fff",
+        background: "#000",
+      },
+      text: "Gewinnschwelle",
+    };
+  }
+  const yAchsenAnnotation = {
+    id: "gewinnschwelle-y",
+    y: gewinnschwellenmengeValue,
+    strokeDashArray: 5,
+    borderColor: "#000",
+  };
+
+  // Bei Variante 4 müssen auch die gestrichelten Gewinnschwellen-Linien und
+  // das Label „E“ im Aufgabenbild enthalten sein.
+  if (istVariante4) {
+    gewinnschwelleChart.addXaxisAnnotation(xAchsenAnnotation);
+    gewinnschwelleChart.addYaxisAnnotation(yAchsenAnnotation);
+    await new Promise((warten) => setTimeout(warten, 300));
+    if (generation !== gsChartGeneration) return;
+  }
 
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
@@ -745,6 +838,7 @@ async function generateChart() {
   try {
     const svgEl = chartElement.querySelector("svg");
     const imgURI = svgEl ? await svgElementNachPng(svgEl, 1) : null;
+    if (generation !== gsChartGeneration) return;
     if (imgURI) {
       gsChartPng = imgURI;
       aufgabeGrafik = `<img src="${imgURI}" alt="Gewinnschwellendiagramm" style="max-width:700px;width:100%">`;
@@ -752,29 +846,13 @@ async function generateChart() {
   } catch (e) {
     console.warn("Chart-Export fehlgeschlagen", e);
   }
+  if (generation !== gsChartGeneration) return;
 
-  // Add annotations after chart is rendered
-  gewinnschwelleChart.addXaxisAnnotation({
-    id: "gewinnschwelle-x",
-    x: gewinnschwelleValue,
-    strokeDashArray: 5,
-    borderColor: "#000",
-    label: {
-      borderColor: "#000",
-      style: {
-        color: "#fff",
-        background: "#000",
-      },
-      text: "Gewinnschwelle",
-    },
-  });
-
-  gewinnschwelleChart.addYaxisAnnotation({
-    id: "gewinnschwelle-y",
-    y: gewinnschwellenmengeValue,
-    strokeDashArray: 5,
-    borderColor: "#000",
-  });
+  // Add annotations after chart is rendered (bei Variante 4 bereits vorher).
+  if (!istVariante4) {
+    gewinnschwelleChart.addXaxisAnnotation(xAchsenAnnotation);
+    gewinnschwelleChart.addYaxisAnnotation(yAchsenAnnotation);
+  }
 
   // Source-derived values; review when the underlying legal basis changes.
   const fixkostenRoh = fixkosten;
@@ -812,7 +890,6 @@ async function generateChart() {
   );
 
   let aufgabeSatz;
-  const aufgabenVariante = document.getElementById("aufgabenVariante").value;
   let randomAufgabeSatz;
 
   if (aufgabenVariante === "variante1") {
@@ -829,6 +906,10 @@ async function generateChart() {
     // Source-derived values; review when the underlying legal basis changes.
     aufgabeSatz += `<p>${aufgabeGrafik}</p>`;
     aufgabeSatz += `<p>Es liegt die obige Darstellung vor. Ermitteln Sie daraus die <b>Gewinnschwellenmenge</b></p>`;
+  } else if (aufgabenVariante === "variante4") {
+    aufgabeSatz += `<p>${aufgabeGrafik}</p>`;
+    aufgabeSatz += `<p>In der Grafik sind die Fachbegriffe durch die Buchstaben <b>A</b>, <b>B</b>, <b>C</b>, <b>D</b> und <b>E</b> ersetzt.</p>`;
+    aufgabeSatz += `<p>Nennen Sie für jeden Buchstaben den zugehörigen Fachbegriff (z. B. „A = …“).</p>`;
   } else {
     // Source-derived values; review when the underlying legal basis changes.
     if (randomAufgabeSatz < 0.5) {
@@ -849,6 +930,14 @@ async function generateChart() {
     loesungSatz += `<p>Die Gewinnschwelle liegt am Schnittpunkt der Gesamtkostenlinie mit der Linie der Nettoverkaufserlöse. Von diesem Punkt geht man senkrecht nach unten bis zur x-Achse.</p>`;
     loesungSatz += `<br>`;
     loesungSatz += `<p><b>Abgelesene Gewinnschwellenmenge: ${gewinnzone} Stück</b></p>`;
+  } else if (aufgabenVariante === "variante4") {
+    loesungSatz += `<table style="border-collapse: collapse;white-space:nowrap;width:420px;margin: 0 0">`;
+    loesungSatz += `<tbody>`;
+    GS_VARIANTE4_BEGRIFFE.forEach((eintrag) => {
+      loesungSatz += `<tr><td style="padding:2px 14px 2px 0;"><b>${eintrag.buchstabe}</b></td><td>${eintrag.begriff}</td></tr>`;
+    });
+    loesungSatz += `</tbody></table>`;
+    loesungSatz += `<p>Dabei ist A die Linie der Nettoverkaufserlöse, B die Gesamtkostenlinie, C die Linie der variablen Kosten, D die Fixkostenlinie und E der Schnittpunkt von Erlös- und Gesamtkostenlinie (die Gewinnschwelle).</p>`;
   } else {
     loesungSatz += `<table style="border-collapse: collapse;white-space:nowrap;width:350px;margin: 0 0">`;
     loesungSatz += `<tbody>`;
@@ -926,6 +1015,22 @@ async function generateChart() {
     mengeMitVerlustRoh: gewinnschwelleMitVerlustRoh,
     chartPng: gsChartPng,
   };
+  gsAktualisiereExportButtons(aufgabenVariante);
+}
+
+/**
+ * Blendet die variantspezifischen Export-Buttons ein bzw. aus:
+ * Kurzantwort nur bei Variante 3, Zuordnung nur bei Variante 4.
+ *
+ * @param {string} variante Aktuell generierte Aufgabenvariante.
+ * @returns {void}
+ */
+function gsAktualisiereExportButtons(variante) {
+  const kurz = document.getElementById("moodleKurzantwortBtn");
+  if (kurz) kurz.style.display = variante === "variante3" ? "" : "none";
+  const zuordnung = document.getElementById("moodleZuordnungBtn");
+  if (zuordnung)
+    zuordnung.style.display = variante === "variante4" ? "" : "none";
 }
 
 // Source-derived values; review when the underlying legal basis changes.
@@ -1078,6 +1183,15 @@ function gsLeseInhalt() {
  */
 function gsErstelleKiPrompt(variante) {
   const diagramm = variante === "variante3";
+  const begriffe = variante === "variante4";
+  if (begriffe) {
+    return MoodleAiText.basisPrompt(1, {
+      typen: ["theorie", "diagramm"],
+      bereich: "Gewinnschwellendiagramm – Zuordnung der Fachbegriffe A bis E",
+      fehlerRegel:
+        "- Bei Fehlern immer den richtigen Fachbegriff nennen und kurz erklären,\n  woran man die zugehörige Linie bzw. den Punkt im Diagramm erkennt.",
+    });
+  }
   return MoodleAiText.basisPrompt(1, {
     typen: diagramm ? ["diagramm"] : ["rechnen"],
     bereich: diagramm
@@ -1132,12 +1246,24 @@ function gsErstelleKiMarkscheme(inhalt, bep, variante) {
   ms += "Gewinnschwelle (Menge) = Fixkosten ÷ Deckungsbeitrag je Stück\n";
   ms +=
     "Im Diagramm liegt die Gewinnschwelle am Schnittpunkt von Gesamtkostenlinie und\nErlöslinie; von dort senkrecht nach unten zur Mengenachse.\n\n";
+  if (variante === "variante4") {
+    ms += "ZUORDNUNG\n";
+    GS_VARIANTE4_BEGRIFFE.forEach((eintrag) => {
+      ms += `${eintrag.buchstabe} = ${eintrag.begriff}\n`;
+    });
+    ms += "\n";
+  }
   ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
   ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
   ms += "BEWERTUNG\n";
   if (variante === "variante3") {
     ms +=
       "- 1 Punkt für die richtig abgelesene Gewinnschwellenmenge in Stück (kleiner\n  Ablesespielraum zulässig).\n\n";
+  } else if (variante === "variante4") {
+    ms +=
+      "- Je richtigem Fachbegriff (A bis E) gibt es 1 Punkt.\n";
+    ms +=
+      "- Sinngemäß gleiche Bezeichnungen sind zulässig (z. B. „variable Kosten“ für „Variable Kosten“, „Erlöse“ für „Nettoverkaufserlöse“, „Break-Even-Point“ für „Gewinnschwelle“).\n\n";
   } else {
     ms +=
       "- Je richtig berechnetem Wert gibt es 1 Punkt (Deckungsbeitrag je Stück,\n  Deckungsbeitrag gesamt, ggf. Verlust und Gewinnschwelle).\n";
@@ -1258,14 +1384,87 @@ function exportiereMoodleKi() {
 function exportiereMoodleKurzantwort() {
   const inhalt = gsLeseInhalt();
   if (!gsExportBereit(inhalt)) return;
-  const { variante, gewinnschwelle } = letzteGsDaten;
-  const punkte =
-    variante === "variante3" ? gsBepunktung(variante).punkte : 1;
+  if (letzteGsDaten.variante !== "variante3") {
+    zeigeModal(
+      "Der Fragetyp Kurzantwort ist nur für Variante 3 (Grafik ohne Beschriftung) vorgesehen.",
+    );
+    return;
+  }
+  const { gewinnschwelle } = letzteGsDaten;
+  const punkte = gsBepunktung("variante3").punkte;
   const xml = gsBaueKurzantwortXml(inhalt, gewinnschwelle, punkte);
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
   const stempel = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
   gsLadeXml(xml, `quiz-gewinnschwelle-kurzantwort-${stempel}.xml`);
+}
+
+/**
+ * Baut das Moodle-XML für den Fragetyp `matching` (Zuordnung A–E zu den
+ * Fachbegriffen).
+ *
+ * @param {{aufgabeHtml: string}} inhalt Container-Inhalt.
+ * @param {number} punkte Gesamtpunktzahl.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function gsBaueZuordnungXml(inhalt, punkte) {
+  const grafik = MoodleAiText.grafikenAlsDateien(
+    inhalt.aufgabeHtml || "",
+    "gewinnschwelle",
+  );
+  const dateien = grafik.dateien
+    .map(
+      (d) =>
+        `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+    )
+    .join("");
+  const titel = `${MOODLE_GS_PRAEFIX.replace("#T", "#Z")}${gsIdBasis()}${MOODLE_GS_TITELENDE}-Zuordnung`;
+  const mappingHtml = `<p>Zuordnung: ${GS_VARIANTE4_BEGRIFFE.map((e) => `${e.buchstabe} = ${e.begriff}`).join(", ")}</p>`;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="matching">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${MoodleAiText.cdata(mappingHtml)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${Number(punkte) || 0}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+  xml += `    <correctfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Antwort ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+  xml += `    <partiallycorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Antwort ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+  xml += `    <incorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+  xml += `    <shownumcorrect/>\n`;
+
+  GS_VARIANTE4_BEGRIFFE.forEach(({ buchstabe, begriff }) => {
+    xml += `    <subquestion format="html">\n`;
+    xml += `      <text>${MoodleAiText.cdata(`<p><strong>${buchstabe}</strong></p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${MoodleAiText.xmlEsc(begriff)}</text>\n      </answer>\n`;
+    xml += `    </subquestion>\n`;
+  });
+
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `matching` (Zuordnung) für
+ * Variante 4 herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleZuordnung() {
+  const inhalt = gsLeseInhalt();
+  if (!gsExportBereit(inhalt)) return;
+  if (letzteGsDaten.variante !== "variante4") {
+    zeigeModal(
+      "Der Fragetyp Zuordnung ist nur für Variante 4 (Fachbegriffe A–E im Diagramm) vorgesehen.",
+    );
+    return;
+  }
+  const bep = gsBepunktung("variante4");
+  MoodleAiText.herunterladen(
+    gsBaueZuordnungXml(inhalt, bep.punkte),
+    MoodleAiText.dateiname("gewinnschwelle-zuordnung"),
+  );
 }
 
 /**
@@ -1292,6 +1491,7 @@ async function kopiereMoodleKiPrompt() {
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.exportiereMoodleKurzantwort = exportiereMoodleKurzantwort;
+window.exportiereMoodleZuordnung = exportiereMoodleZuordnung;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
@@ -1302,6 +1502,7 @@ const GS_SCORM_TITEL = {
   variante1: "Planungsaufgabe",
   variante2: "Verlustberechnung",
   variante3: "Grafik ohne Beschriftung",
+  variante4: "Begriffe A–E zuordnen",
 };
 
 /**
@@ -1321,6 +1522,13 @@ function gsScormAufgabentext(daten) {
       `Verlust: ${formatCurrency(daten.verlustRoh)}\n\n` +
       `Aufgabe:\n` +
       `Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse hergestellt und abgesetzt werden müssen, um im nächsten Quartal Gewinn zu erwirtschaften.`
+    );
+  }
+  if (daten.variante === "variante4") {
+    return (
+      `In der Grafik sind die Fachbegriffe durch die Buchstaben A, B, C, D und E ersetzt.\n\n` +
+      `Aufgabe:\n` +
+      `Ordnen Sie den Buchstaben A bis E den richtigen Fachbegriff zu.`
     );
   }
   if (daten.variante === "variante3") {
@@ -1520,6 +1728,35 @@ function gsScormGrafikTeil(daten) {
 }
 
 /**
+ * Baut die SCORM-Teile für die Zuordnung der Buchstaben A–E zu den
+ * Fachbegriffen (Variante 4) inklusive Diagramm als PNG-Beleg.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<Object>} Auswahl-Teile (je ein Buchstabe).
+ */
+function gsScormBegriffeTeile(daten) {
+  return GS_VARIANTE4_BEGRIFFE.map((eintrag, index) => {
+    const teil = {
+      typ: "auswahl",
+      titel: `Buchstabe ${eintrag.buchstabe}`,
+      text: `Welcher Fachbegriff gehört zu ${eintrag.buchstabe}?`,
+      label: "Fachbegriff",
+      optionen: GS_VARIANTE4_OPTIONEN.slice(),
+      richtig: GS_VARIANTE4_OPTIONEN.indexOf(eintrag.begriff),
+      punkte: 1,
+    };
+    if (index === 0 && daten.chartPng) {
+      teil.beleg = {
+        titel: "",
+        art: "png",
+        inhalt: daten.chartPng,
+      };
+    }
+    return teil;
+  });
+}
+
+/**
  * Baut den zusätzlichen Lösungstext für das SCORM-Paket.
  *
  * @param {Object} daten Gespeicherte Aufgabendaten.
@@ -1528,6 +1765,9 @@ function gsScormGrafikTeil(daten) {
 function gsScormLoesungHtml(daten) {
   if (daten.variante === "variante3") {
     return "<p>Die Gewinnschwelle liegt am Schnittpunkt der Gesamtkostenlinie mit der Linie der Nettoverkaufserlöse. Von diesem Punkt geht man senkrecht nach unten bis zur x-Achse.</p>";
+  }
+  if (daten.variante === "variante4") {
+    return `<p>${GS_VARIANTE4_BEGRIFFE.map((e) => `<b>${e.buchstabe}</b> = ${e.begriff}`).join(" · ")}</p>`;
   }
   return `<p>Es müssen ${formatNumberWithSpace(daten.gewinnschwelle)} Fertigerzeugnisse produziert und abgesetzt werden; diese Menge ist die kritische Menge (Gewinnschwelle), ab der die Gewinnzone beginnt.</p>`;
 }
@@ -1551,6 +1791,8 @@ function exportiereScormGewinnschwelle() {
   let teile;
   if (variante === "variante3") {
     teile = [gsScormGrafikTeil(daten)];
+  } else if (variante === "variante4") {
+    teile = gsScormBegriffeTeile(daten);
   } else {
     teile = [gsScormDeckungsbeitragTeil(daten)];
     if (variante === "variante2") teile.push(gsScormVerlustTeil(daten));
