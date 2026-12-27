@@ -1183,6 +1183,211 @@ function exportiereMoodle() {
 }
 
 // ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe, Schema wie in der Lösung)
+// ============================================================================
+
+/**
+ * Rundet einen Betrag so, wie ihn `formatEuro` anzeigt.
+ *
+ * @param {number} wert Betrag.
+ * @returns {number} Auf Cent gerundeter Betrag.
+ */
+function sachScormZahl(wert) {
+  const n = Number(wert);
+  if (!Number.isFinite(n)) return 0;
+  return Number(
+    n
+      .toLocaleString("de-DE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+      .replace(/\./g, "")
+      .replace(",", "."),
+  );
+}
+
+/**
+ * Wandelt HTML in Klartext um.
+ *
+ * @param {string} wert HTML-Text.
+ * @returns {string} Klartext.
+ */
+function sachScormText(wert) {
+  return String(wert || "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Baut den SCORM-Fall für die aktuell gewählte Sachanlagen-Aufgabe.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function sachScormFall(d) {
+  const zeilenAk = [
+    {
+      label: "Anschaffungspreis (netto)",
+      zellen: [{ art: "betrag", wert: sachScormZahl(d.ap), fest: true }],
+    },
+  ];
+  const schritteAk = [];
+  if (d.rbtProzent > 0) {
+    zeilenAk.push({
+      label: `− Anschaffungspreisminderung (Treuerabatt ${formatProzent(d.rbtProzent)})`,
+      zellen: [{ art: "betrag", wert: sachScormZahl(d.rbt), id: "rabatt" }],
+    });
+    schritteAk.push({ felder: ["rabatt"] });
+  }
+  if (d.nbk > 0) {
+    zeilenAk.push({
+      label: `+ Anschaffungsnebenkosten (${d.conf.nebenkostenArt})`,
+      zellen: [{ art: "betrag", wert: sachScormZahl(d.nbk), id: "nebenkosten" }],
+    });
+  }
+  zeilenAk.push({
+    label: "= Anschaffungskosten (AK)",
+    zellen: [{ art: "betrag", wert: sachScormZahl(d.ak), id: "ak" }],
+  });
+  schritteAk.push({ felder: ["ak"] });
+
+  const zeilenAfa = [];
+  const schritteAfa = [];
+  if (d.monat !== 1) {
+    zeilenAfa.push({
+      label: "Verbleibende Monate im Geschäftsjahr",
+      zellen: [
+        {
+          art: "menge",
+          einheit: "Monate",
+          wert: d.monate,
+          id: "monate",
+        },
+      ],
+    });
+    schritteAfa.push({ felder: ["monate"] });
+  }
+  zeilenAfa.push({
+    label:
+      d.monat === 1
+        ? "Jahres-AfA (= AfA 1. Jahr)"
+        : "Jahres-AfA (AK ÷ Nutzungsdauer)",
+    zellen: [
+      { art: "betrag", wert: sachScormZahl(d.afaJahr), id: "afa_jahr" },
+    ],
+  });
+  schritteAfa.push({ felder: ["afa_jahr"] });
+  if (d.monat !== 1) {
+    zeilenAfa.push({
+      label: "AfA 1. Jahr (Jahres-AfA × Monate/12)",
+      zellen: [
+        {
+          art: "betrag",
+          wert: sachScormZahl(d.afaErstesJahr),
+          id: "afa_erstes_jahr",
+        },
+      ],
+    });
+    schritteAfa.push({ felder: ["afa_erstes_jahr"] });
+  }
+
+  const afaBetrag = d.monat === 1 ? d.afaJahr : d.afaErstesJahr;
+
+  let loesungHtml =
+    `<p><b>Anschaffungskosten:</b> ${formatEuro(d.ap)}` +
+    (d.rbtProzent > 0 ? ` − ${formatEuro(d.rbt)}` : "") +
+    (d.nbk > 0 ? ` + ${formatEuro(d.nbk)}` : "") +
+    ` = ${formatEuro(d.ak)}</p>` +
+    `<p><b>Jahres-AfA:</b> ${formatEuro(d.ak)} ÷ ${d.nd} = ${formatEuro(d.afaJahr)}</p>`;
+  if (d.monat !== 1) {
+    loesungHtml += `<p><b>AfA 1. Jahr:</b> ${formatEuro(d.afaJahr)} × ${d.monate}/12 = ${formatEuro(d.afaErstesJahr)}</p>`;
+  }
+  loesungHtml += `<p><b>Buchungssatz Abschreibung:</b> ${ABSA} ${formatEuro(afaBetrag)} an ${d.conf.konto} ${formatEuro(afaBetrag)}</p>`;
+
+  return {
+    text: `Geschäftsfall: ${sachScormText(erstelleGeschaeftsfallText(d))}`,
+    teile: [
+      {
+        typ: "tabelle",
+        titel: "1. Anschaffungskosten (AK)",
+        text: "Berechne die Anschaffungskosten (AK).",
+        spalten: [],
+        zeilen: zeilenAk,
+        schritte: schritteAk,
+      },
+      {
+        typ: "buchungssatz",
+        titel: "2. Buchungssatz zum Geschäftsfall",
+        text: "Bilde den Buchungssatz zum Geschäftsfall.",
+        soll: [
+          { konto: d.conf.konto, betrag: sachScormZahl(d.ak) },
+          { konto: VORST, betrag: sachScormZahl(d.gesamtVorst) },
+        ],
+        haben: [
+          { konto: VE, betrag: sachScormZahl(d.gesamtBrutto) },
+        ],
+        punkte: 3,
+      },
+      {
+        typ: "tabelle",
+        titel: "3. Abschreibung zum 31. Dezember",
+        text: "Berechne die Abschreibung und bilde den Buchungssatz zur Abschreibung zum 31. Dezember.",
+        spalten: [],
+        zeilen: zeilenAfa,
+        schritte: schritteAfa,
+      },
+      {
+        typ: "buchungssatz",
+        titel: "3. Buchungssatz zur Abschreibung",
+        text: "Bilde den Buchungssatz zur Abschreibung zum 31. Dezember.",
+        soll: [
+          { konto: ABSA, betrag: sachScormZahl(afaBetrag) },
+        ],
+        haben: [
+          { konto: d.conf.konto, betrag: sachScormZahl(afaBetrag) },
+        ],
+        punkte: 2,
+      },
+    ],
+    loesungHtml,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormSachanlagen() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Sachanlagen – Kauf, Buchung und Abschreibung",
+    dateiPraefix: "sachanlagen",
+    konten,
+    maxVersuche: 3,
+    faelle: [sachScormFall(letzteAufgabe)],
+  });
+}
+window.exportiereScormSachanlagen = exportiereScormSachanlagen;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

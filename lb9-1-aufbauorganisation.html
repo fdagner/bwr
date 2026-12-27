@@ -191,14 +191,26 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>Zuordnungsfrage</strong> für die Aktivität „Test“: Die
-            Merkmale sind vorgegeben, werden dem Einliniensystem oder
+            <strong>SCORM-Paket (ZIP)</strong> mit je einem Merkmal pro Seite
+            (Auswahl Einliniensystem oder Mehrliniensystem, 1 Punkt je Merkmal)
+            oder als <strong>Zuordnungsfrage</strong> für die Aktivität „Test“:
+            Die Merkmale sind vorgegeben, werden dem Einliniensystem oder
             Mehrliniensystem zugeordnet und automatisch bewertet. Je Merkmal
-            gibt es 1 Punkt.
+            gibt es 1 Punkt. Das SCORM-Paket nutzt die zuletzt generierten
+            Merkmale und übernimmt keine Änderungen aus dem Editor.
           </span>
         </div>
 
         <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormAufbauorganisation","args":[]}]'
+            title="SCORM-Paket (ZIP) für die zuletzt generierten Merkmale exportieren"
+            aria-label="SCORM-Paket (ZIP) für die zuletzt generierten Merkmale exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -293,7 +305,8 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb9-1-aufbauorganisation.js"></script>
+    <script src="js/scorm-export.js?v=23"></script>
+    <script src="js/lb9-1-aufbauorganisation.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

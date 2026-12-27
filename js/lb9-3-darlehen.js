@@ -23,7 +23,7 @@ const KONTO_ZINS = kontoLabel("7510"); // Zinsaufwendungen
  * Schuldendienst (3 Konten).
  */
 const DARLEHEN_PUNKTE = {
-  fest: [2, 3, 2, 2, 2, 2, 2],
+  fest: [2, 3, 2, 2, 2, 2, 3],
   abzahlung: [2, 3, 2, 2, 2, 3, 2],
   annuitaet: [2, 3, 2, 2, 2, 3, 2],
 };
@@ -799,7 +799,18 @@ function zeigeDarlehensAufgabe() {
     }
   }
 
-  letzteDarlehensAufgabe = { art, K, n, p, plan, aufgaben };
+  letzteDarlehensAufgabe = {
+    art,
+    K,
+    n,
+    p,
+    plan,
+    aufgaben,
+    kundeName:
+      String(kunde)
+        .replace(/<[^>]+>/g, "")
+        .trim() || "Das Modellunternehmen",
+  };
   renderBelegButtonsDarlehen();
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none")
@@ -1191,6 +1202,285 @@ async function kopiereMoodleKiPrompt() {
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe mit Tilgungsplan)
+// ============================================================================
+
+/**
+ * Wandelt Aufgaben-HTML in Klartext für den SCORM-Falltext um.
+ *
+ * @param {string} html HTML-Text.
+ * @returns {string} Klartext.
+ */
+function darlehenScormText(html) {
+  return String(html || "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Formatiert einen Zinssatz als Klartext.
+ *
+ * @param {number} p Zinssatz.
+ * @returns {string} Formatierter Zinssatz.
+ */
+function darlehenScormProzent(p) {
+  return formatProzent(p).replace(/&nbsp;/g, " ");
+}
+
+/**
+ * Baut die Auswahloptionen für eine Erklärungs- oder Beschreibungsaufgabe.
+ *
+ * @param {string} art Darlehensart.
+ * @param {number} index Aufgabennummer (0-basiert).
+ * @param {Object} d Aufgabendaten.
+ * @returns {string[]} Optionen (richtige Antwort an Index 0).
+ */
+function darlehenScormTheorie(art, index, d) {
+  const f = formatEuro;
+  const r1 = d.plan.rows[0];
+  const rl = d.plan.rows[d.n - 1];
+  const n = d.n;
+  const K = d.K;
+  const key = `${art}:${index}`;
+
+  if (key === "fest:0") {
+    return [
+      "Die gesamte Kreditsumme wird am Ende der Laufzeit in einer Summe zurückgezahlt; während der Laufzeit werden nur Zinsen gezahlt.",
+      "Die Kreditsumme wird in gleichbleibenden Tilgungsraten zurückgezahlt; die Zinsen sinken von Jahr zu Jahr.",
+      "Zinsen und Tilgung ergeben zusammen eine jedes Jahr gleichbleibende Annuität.",
+      "Die Kreditsumme wird während der Laufzeit nicht getilgt und auch nicht verzinst.",
+    ];
+  }
+  if (key === "fest:1") {
+    return [
+      "Die Restschuld bleibt bis zum Ende der Laufzeit unverändert; die Zinsen werden immer von derselben Kreditsumme berechnet.",
+      "Die Tilgung steigt jedes Jahr, damit die Zinsen gleich bleiben.",
+      "Die Zinsen werden von der sinkenden Restschuld berechnet und bleiben deshalb gleich.",
+      "Die Bank berechnet jedes Jahr denselben Zinsbetrag, unabhängig von Kreditsumme und Zinssatz.",
+    ];
+  }
+  if (key === "fest:2") {
+    return [
+      `Zinsen: jedes Jahr konstant (${f(r1.zins)}); Tilgung: in den Jahren 1 bis ${n - 1} keine Tilgung, im letzten Jahr die gesamte Kreditsumme (${f(K)}); Schuldendienst: in den Jahren 1 bis ${n - 1} nur Zinsen (${f(r1.zins)}), im letzten Jahr ${f(rl.sd)}.`,
+      "Zinsen: sinken von Jahr zu Jahr; Tilgung: bleibt konstant; Schuldendienst: sinkt.",
+      "Zinsen: steigen von Jahr zu Jahr; Tilgung: bleibt in jedem Jahr null; Schuldendienst: steigt.",
+      "Zinsen: konstant; Tilgung: konstant in jedem Jahr; Schuldendienst: konstant.",
+    ];
+  }
+  if (key === "fest:3") {
+    return [
+      "Die jährlichen Zinsen bleiben gleich, die Gesamtzinsen steigen proportional zur Laufzeit.",
+      "Die jährlichen Zinsen sinken, die Gesamtzinsen bleiben gleich.",
+      "Die jährlichen Zinsen steigen, die Gesamtzinsen sinken.",
+      "Die Gesamtzinsen bleiben unverändert, weil die Kreditsumme gleich bleibt.",
+    ];
+  }
+  if (key === "abzahlung:0") {
+    return [
+      "Die Kreditsumme wird in gleichbleibenden Tilgungsraten zurückgezahlt; die Zinsen werden von der jeweiligen Restschuld berechnet und sinken.",
+      "Die gesamte Kreditsumme wird erst am Ende der Laufzeit in einer Summe zurückgezahlt; während der Laufzeit werden nur Zinsen gezahlt.",
+      "Zinsen und Tilgung ergeben zusammen eine jedes Jahr gleichbleibende Annuität.",
+      "Die Tilgungsraten steigen jedes Jahr, die Zinsen bleiben konstant.",
+    ];
+  }
+  if (key === "abzahlung:1") {
+    return [
+      `Durch die Tilgung sinkt die Restschuld jedes Jahr um ${f(r1.tilgung)}; die Zinsen werden von der geringeren Restschuld zu Jahresbeginn berechnet.`,
+      "Die Tilgungsrate sinkt jedes Jahr, dadurch sinken auch die Zinsen.",
+      "Die Zinsen werden immer von der ursprünglichen Kreditsumme berechnet, nur der Zinssatz sinkt.",
+      "Die Restschuld bleibt gleich, die Bank senkt aber jedes Jahr den Zinssatz.",
+    ];
+  }
+  if (key === "abzahlung:2") {
+    return [
+      `Zinsen: sinken (von ${f(r1.zins)} auf ${f(rl.zins)}); Tilgung: konstant (${f(r1.tilgung)}); Schuldendienst: sinkt (von ${f(r1.sd)} auf ${f(rl.sd)}).`,
+      `Zinsen: steigen (von ${f(r1.zins)} auf ${f(rl.zins)}); Tilgung: konstant (${f(r1.tilgung)}); Schuldendienst: steigt.`,
+      "Zinsen: konstant; Tilgung: steigt; Schuldendienst: bleibt konstant.",
+      "Zinsen: sinken; Tilgung: sinkt; Schuldendienst: bleibt konstant.",
+    ];
+  }
+  if (key === "abzahlung:3") {
+    return [
+      "Bei längerer Laufzeit sinkt die jährliche Tilgungsrate und der jährliche Schuldendienst wird geringer; da die Restschuld langsamer sinkt, fallen insgesamt mehr Zinsen an.",
+      "Bei längerer Laufzeit steigt der jährliche Schuldendienst; die Gesamtzinsen sinken.",
+      "Der jährliche Schuldendienst bleibt unverändert, die Gesamtzinsen bleiben ebenfalls unverändert.",
+      "Bei längerer Laufzeit sinkt die Tilgungsrate, die Gesamtzinsen sinken ebenfalls.",
+    ];
+  }
+  if (key === "abzahlung:6") {
+    return [
+      "Abzahlungsdarlehen: Tilgung konstant, Zinsen sinken, Schuldendienst sinkt. Annuitätendarlehen: Schuldendienst konstant, Zinsen sinken, Tilgung steigt.",
+      "Abzahlungsdarlehen: Schuldendienst konstant, Zinsen sinken, Tilgung steigt. Annuitätendarlehen: Tilgung konstant, Zinsen sinken, Schuldendienst sinkt.",
+      "Bei beiden Darlehensarten bleiben Zinsen und Tilgung über die gesamte Laufzeit konstant.",
+      "Abzahlungsdarlehen: Tilgung sinkt, Zinsen steigen. Annuitätendarlehen: Tilgung konstant, Zinsen steigen.",
+    ];
+  }
+  if (key === "annuitaet:0") {
+    return [
+      "Der Kreditnehmer zahlt jedes Jahr denselben Betrag aus Zinsen und Tilgung (Annuität); da die Zinsen sinken, steigt der Tilgungsanteil.",
+      "Die Kreditsumme wird in gleichbleibenden Tilgungsraten zurückgezahlt; der Schuldendienst sinkt von Jahr zu Jahr.",
+      "Die gesamte Kreditsumme wird erst am Ende der Laufzeit in einer Summe getilgt; während der Laufzeit werden nur Zinsen gezahlt.",
+      "Die jährliche Tilgung bleibt konstant, während die Zinsen steigen.",
+    ];
+  }
+  if (key === "annuitaet:1") {
+    return [
+      `Zinsen: sinken (von ${f(r1.zins)} auf ${f(rl.zins)}); Tilgung: steigt (von ${f(r1.tilgung)} auf ${f(rl.tilgung)}); Annuität: bleibt konstant (${f(r1.sd)}).`,
+      `Zinsen: steigen (von ${f(r1.zins)} auf ${f(rl.zins)}); Tilgung: sinkt (von ${f(r1.tilgung)} auf ${f(rl.tilgung)}); Annuität: bleibt konstant (${f(r1.sd)}).`,
+      `Zinsen: sinken; Tilgung: konstant (${f(r1.tilgung)}); Annuität: sinkt.`,
+      `Zinsen: konstant (${f(r1.zins)}); Tilgung: steigt; Annuität: steigt.`,
+    ];
+  }
+  if (key === "annuitaet:2") {
+    return [
+      "Mit jeder Tilgung sinkt die Restschuld und damit der Zinsbetrag; die ersparten Zinsen werden bei gleichbleibender Annuität zusätzlich zur Tilgung verwendet.",
+      "Die Zinsen steigen von Jahr zu Jahr, deshalb wächst die Tilgung.",
+      "Die Annuität wird jedes Jahr erhöht, damit die Tilgung steigen kann.",
+      "Die Tilgung steigt, weil der Zinssatz jedes Jahr angehoben wird.",
+    ];
+  }
+  if (key === "annuitaet:3") {
+    return [
+      "Bei längerer Laufzeit sinkt die jährliche Annuität, weil die Schuld auf mehr Jahre verteilt wird; die Restschuld sinkt langsamer, daher steigen die Gesamtzinsen.",
+      "Bei längerer Laufzeit steigt die jährliche Annuität, die Gesamtzinsen sinken.",
+      "Die jährliche Annuität bleibt unverändert, die Gesamtzinsen bleiben ebenfalls unverändert.",
+      "Bei längerer Laufzeit sinkt die jährliche Annuität, die Gesamtzinsen sinken ebenfalls.",
+    ];
+  }
+  if (key === "annuitaet:6") {
+    return [
+      "Annuitätendarlehen: Schuldendienst konstant, Zinsen sinken, Tilgung steigt. Abzahlungsdarlehen: Tilgung konstant, Zinsen sinken, Schuldendienst sinkt.",
+      "Annuitätendarlehen: Tilgung konstant, Zinsen sinken, Schuldendienst sinkt. Abzahlungsdarlehen: Schuldendienst konstant, Zinsen sinken, Tilgung steigt.",
+      "Bei beiden Darlehensarten bleiben Zinsen und Tilgung über die gesamte Laufzeit konstant.",
+      "Annuitätendarlehen: Tilgung sinkt, Zinsen steigen. Abzahlungsdarlehen: Tilgung konstant, Zinsen steigen.",
+    ];
+  }
+  return ["Richtige Aussage", "Falsche Aussage", "Keine Aussage", "Nicht zutreffend"];
+}
+
+/**
+ * Baut den SCORM-Fall für die aktuell gewählte Darlehensaufgabe.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function darlehenScormFall(d) {
+  const r1 = d.plan.rows[0];
+  const rl = d.plan.rows[d.n - 1];
+  const arten = {
+    fest: "Festdarlehen",
+    abzahlung: "Abzahlungsdarlehen",
+    annuitaet: "Annuitätendarlehen",
+  };
+  const punkteListe = darlehenPunkteListe(d.art);
+  let loesungHtml = "";
+
+  const teile = d.aufgaben.map((a, i) => {
+    const istTheorie = i <= 3 || (i === 6 && d.art !== "fest");
+    const punkte = punkteListe[i] || 1;
+    if (istTheorie) {
+      loesungHtml += `<p><b>Aufgabe ${i + 1}:</b> ${a.loesung}</p>`;
+      return {
+        typ: "auswahl",
+        titel: `Aufgabe ${i + 1}`,
+        text: darlehenScormText(a.text),
+        label: "Richtige Aussage",
+        optionen: darlehenScormTheorie(d.art, i, d),
+        richtig: 0,
+        punkte,
+      };
+    }
+    let soll;
+    let haben;
+    if (i === 4) {
+      soll = [{ konto: KONTO_BANK, betrag: d.K }];
+      haben = [{ konto: KONTO_DARLEHEN, betrag: d.K }];
+    } else if (i === 5) {
+      if (d.art === "fest") {
+        soll = [{ konto: KONTO_ZINS, betrag: r1.zins }];
+        haben = [{ konto: KONTO_BANK, betrag: r1.zins }];
+      } else {
+        soll = [
+          { konto: KONTO_DARLEHEN, betrag: r1.tilgung },
+          { konto: KONTO_ZINS, betrag: r1.zins },
+        ];
+        haben = [{ konto: KONTO_BANK, betrag: r1.sd }];
+      }
+    } else {
+      soll = [
+        { konto: KONTO_DARLEHEN, betrag: rl.tilgung },
+        { konto: KONTO_ZINS, betrag: rl.zins },
+      ];
+      haben = [{ konto: KONTO_BANK, betrag: rl.sd }];
+    }
+    return {
+      typ: "buchungssatz",
+      titel: `Aufgabe ${i + 1}`,
+      text: darlehenScormText(a.text),
+      soll,
+      haben,
+      punkte,
+    };
+  });
+
+  teile[0].beleg = {
+    titel: "Tilgungsplan",
+    art: "html",
+    inhalt: planTabelle(d.plan, d.art),
+  };
+
+  return {
+    text:
+      `${d.kundeName} nimmt zu Jahresbeginn ein ${arten[d.art] || "Darlehen"} über ${formatEuro(d.K)} ` +
+      `mit einer Laufzeit von ${d.n} Jahren und einem Zinssatz von ${darlehenScormProzent(d.p)} auf. ` +
+      "Der Tilgungsplan ist als Tabelle beigefügt; die Aufgaben 1 bis 7 beziehen sich darauf.",
+    teile,
+    loesungHtml,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormDarlehen() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const d = letzteDarlehensAufgabe;
+  if (!d) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const arten = {
+    fest: "Festdarlehen",
+    abzahlung: "Abzahlungsdarlehen",
+    annuitaet: "Annuitätendarlehen",
+  };
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Darlehen – ${arten[d.art] || ""}`,
+    dateiPraefix: "darlehen",
+    konten,
+    maxVersuche: 3,
+    faelle: [darlehenScormFall(d)],
+  });
+}
+window.exportiereScormDarlehen = exportiereScormDarlehen;
 
 // ============================================================================
 // INITIALISIERUNG

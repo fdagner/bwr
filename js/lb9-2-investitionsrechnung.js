@@ -26,6 +26,9 @@ let letzteArt = "ersatzmaschine"; // zuletzt generierter Aufgabentyp
 // `null` bedeutet: dieser Aufgabentyp hat keine Aufgabe (Datenblatt).
 let letzteMoodleDaten = null;
 
+/** Strukturierte Daten der zuletzt erzeugten Aufgabe (für den SCORM-Export). */
+let letzteInvestScormDaten = null;
+
 /**
  * Baut das graue Punkte-Tag für die Lösungsanzeige.
  *
@@ -492,6 +495,29 @@ function generiereErsatzmaschine() {
     ],
   });
 
+  letzteInvestScormDaten = {
+    typ: "ersatzmaschine",
+    inhaber,
+    unternehmensName,
+    artName: art.n,
+    artPlural: art.plural,
+    modell1,
+    modell2,
+    ak1,
+    nd1,
+    absch1,
+    zinsSatz1,
+    zins1,
+    gewinn1,
+    dk1,
+    amort2,
+    dk2,
+    amort1,
+    summeNenner: absch1 + zins1 + gewinn1,
+    infos1,
+    infos2,
+  };
+
   // Source-derived values; review when the underlying legal basis changes.
   setzeAufgabeKiText(
     `${inhaber} von ${unternehmensName} plant den Ersatz einer alten Maschine ` +
@@ -580,6 +606,23 @@ function generiereProduktionsmaschineErweitert() {
 
   // Source-derived values; review when the underlying legal basis changes.
   const amort = ak / (absch + zins + gewinn);
+
+  letzteInvestScormDaten = {
+    typ: "produktionsmaschine_ext",
+    inhaber,
+    unternehmensName,
+    modell,
+    ak,
+    nd,
+    zinsSatz,
+    qty,
+    gjs,
+    absch,
+    zins,
+    gewinn,
+    summeNenner: absch + zins + gewinn,
+    amort,
+  };
 
   // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
@@ -760,6 +803,30 @@ function generiereKostenvergleichsrechnung() {
   const nachgewiesen = gesamt <= obergrenze;
 
   const infos = liefererInfos(l1);
+
+  letzteInvestScormDaten = {
+    typ: "kostenvergleich",
+    inhaber,
+    unternehmensName,
+    artName: art.n,
+    modell,
+    ak,
+    qty,
+    nd,
+    zinsSatz,
+    sonstige,
+    personal,
+    material,
+    energie,
+    obergrenze,
+    nachgewiesen,
+    absch,
+    zins,
+    fix,
+    variable,
+    gesamt,
+    infos,
+  };
 
   // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
@@ -1098,6 +1165,47 @@ function generiereAngebotsvergleich() {
   const brutto1 = ak1 + vorst1;
 
   const zsTxt = String(zinsSatz).replace(".", ",");
+
+  letzteInvestScormDaten = {
+    typ: "angebotsvergleich",
+    inhaber,
+    unternehmensName,
+    artName: art.n,
+    modell1,
+    modell2,
+    ak1,
+    absch1,
+    zins1,
+    variable1,
+    gesamt1,
+    amort1,
+    info1Ki,
+    ak2,
+    absch2,
+    zins2,
+    variable2,
+    fixe2,
+    gesamt2,
+    amort2,
+    info2Ki,
+    zinsSatz,
+    zinsSatzTxt: zsTxt,
+    zweitesKriteriumIstFlaeche,
+    zusatzPositiv,
+    mitFlaeche,
+    flKleinerBei1,
+    mitLieferzeit,
+    lieferzeit1,
+    lieferzeit2,
+    negativAuswahl,
+    zeilen1,
+    zeilen2,
+    MA,
+    VORST,
+    VE,
+    vorst1,
+    brutto1,
+  };
 
   // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
@@ -1630,6 +1738,21 @@ function generiereProduktionsmaschine() {
   // Source-derived values; review when the underlying legal basis changes.
   const amort = ak / (absch + zins + gewinn);
 
+  letzteInvestScormDaten = {
+    typ: "produktionsmaschine",
+    inhaber,
+    unternehmensName,
+    modell,
+    ak,
+    nd,
+    zinsSatz,
+    gewinn,
+    absch,
+    zins,
+    summeNenner: absch + zins + gewinn,
+    amort,
+  };
+
   // Source-derived values; review when the underlying legal basis changes.
   const einleitung =
     `Aufgrund der guten Auftragslage plant <strong>${inhaber}</strong> von ` +
@@ -1752,6 +1875,7 @@ function generiereAufgabe() {
   const sel = document.getElementById("irAufgabe");
   const art = sel ? sel.value : "ersatzmaschine";
   letzteArt = art;
+  letzteInvestScormDaten = null;
   if (art === "datenblatt") {
     generiereDatenblatt();
   } else if (art === "produktionsmaschine") {
@@ -2023,6 +2147,483 @@ function exportiereMoodle() {
     MoodleAiText.dateiname("investitionsrechnung"),
   );
 }
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe)
+// ============================================================================
+
+/**
+ * Rundet einen Wert so, wie ihn die Lösungsanzeige ausgibt (2 Dezimalstellen).
+ *
+ * @param {number} wert Wert.
+ * @returns {number} Auf 2 Dezimalstellen gerundeter Wert.
+ */
+function investScormZahl(wert) {
+  const n = Number(wert);
+  if (!Number.isFinite(n)) return 0;
+  return Number(
+    n
+      .toLocaleString("de-DE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+      .replace(/\./g, "")
+      .replace(",", "."),
+  );
+}
+
+/**
+ * Wandelt HTML in Klartext um.
+ *
+ * @param {string} wert HTML-Text.
+ * @returns {string} Klartext.
+ */
+function investScormText(wert) {
+  return String(wert || "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Baut die Lösungshinweise aus den Teilaufgaben der Moodle-Daten.
+ *
+ * @returns {string} HTML der Lösungshinweise.
+ */
+function investScormLoesungHtml() {
+  const teile =
+    letzteMoodleDaten && Array.isArray(letzteMoodleDaten.teile)
+      ? letzteMoodleDaten.teile
+      : [];
+  return teile
+    .map((t, i) => `<p><b>Teilaufgabe ${i + 1}:</b> ${t.loesung || ""}</p>`)
+    .join("");
+}
+
+/**
+ * Baut die Aufgabenstellung aus den Teilaufgaben-Texten.
+ *
+ * @returns {string} Klartext der Teilaufgaben.
+ */
+function investScormAufgabenText() {
+  const teile =
+    letzteMoodleDaten && Array.isArray(letzteMoodleDaten.teile)
+      ? letzteMoodleDaten.teile
+      : [];
+  return teile
+    .map((t) => investScormText(t.text))
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
+ * Baut eine Betragseingabe-Zelle.
+ *
+ * @param {number} wert Erwarteter Wert.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zelle.
+ */
+function investScormBetrag(wert, id) {
+  return { art: "betrag", wert: investScormZahl(wert), id };
+}
+
+/**
+ * Baut eine feste Betragszelle.
+ *
+ * @param {number} wert Angezeigter Wert.
+ * @returns {Object} Zelle.
+ */
+function investScormBetragFest(wert) {
+  return { art: "betrag", wert: investScormZahl(wert), fest: true };
+}
+
+/**
+ * Baut eine Mengeneingabe-Zelle (Jahre).
+ *
+ * @param {number} wert Erwarteter Wert.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zelle.
+ */
+function investScormJahre(wert, id) {
+  return {
+    art: "menge",
+    einheit: "Jahre",
+    wert: investScormZahl(wert),
+    id,
+  };
+}
+
+/**
+ * Baut einen SCORM-Fall für die aktuell gewählte Investitionsrechnung.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function investScormFall(d) {
+  const teileMeta =
+    letzteMoodleDaten && Array.isArray(letzteMoodleDaten.teile)
+      ? letzteMoodleDaten.teile
+      : [];
+  const loesungHtml = investScormLoesungHtml();
+
+  if (d.typ === "ersatzmaschine") {
+    return {
+      text:
+        `${d.inhaber} von ${d.unternehmensName} plant den Ersatz einer alten Maschine durch eine ${d.artName}. ` +
+        "Eine Selbstfinanzierung ist möglich.\n\n" +
+        `Angebot 1: ${d.artName} ${d.modell1}\n` +
+        `  Anschaffungskosten: ${euro(d.ak1)}\n` +
+        `  Abschreibungsbetrag pro Jahr: ${euro(d.absch1)}\n` +
+        `  Kalkulatorische Zinsen pro Jahr: ${euro(d.zins1)}\n` +
+        `  Gewinn pro Jahr: ${euro(d.gewinn1)}\n` +
+        `  Durchschnittliche Gesamtkosten pro Jahr: ${euro(d.dk1)}\n` +
+        `  Weitere Informationen zum Lieferer: ${(d.infos1 || []).join("; ")}\n\n` +
+        `Angebot 2: ${d.artName} ${d.modell2}\n` +
+        `  Amortisationszeit: ${zahl(d.amort2)} Jahre\n` +
+        `  Durchschnittliche Gesamtkosten pro Jahr: ${euro(d.dk2)}\n` +
+        `  Weitere Informationen zum Lieferer: ${(d.infos2 || []).join("; ")}`,
+      teile: [
+        {
+          typ: "tabelle",
+          titel: "",
+          text: teileMeta[0]
+            ? investScormText(teileMeta[0].text)
+            : "Berechne die Amortisationszeit des Angebots 1.",
+          spalten: [],
+          zeilen: [
+            {
+              label:
+                "Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn)",
+              zellen: [
+                {
+                  art: "betrag",
+                  wert: investScormZahl(d.summeNenner),
+                  id: "summe",
+                },
+              ],
+            },
+            {
+              label: "Amortisationszeit",
+              zellen: [investScormJahre(d.amort1, "amortisation")],
+            },
+          ],
+          schritte: [
+            { felder: ["summe"] },
+            { felder: ["amortisation"] },
+          ],
+        },
+      ],
+      loesungHtml,
+    };
+  }
+
+  if (d.typ === "produktionsmaschine_ext") {
+    return {
+      text:
+        `${d.inhaber} von ${d.unternehmensName} plant die Anschaffung einer zusätzlichen Produktionsmaschine. ` +
+        `Modell „${d.modell}“:\n` +
+        `  Anschaffungskosten: ${euro(d.ak)}\n` +
+        `  Nutzungsdauer: ${d.nd} Jahre\n` +
+        `  Kalkulatorischer Zinssatz: ${String(d.zinsSatz).replace(".", ",")} %\n` +
+        `  Produktionsmenge: ${menge(d.qty)} Stück pro Jahr\n` +
+        `  Gewinn je Stück: ${euro(d.gjs)}`,
+      teile: [
+        {
+          typ: "tabelle",
+          titel: "",
+          text: investScormAufgabenText(),
+          spalten: [],
+          zeilen: [
+            {
+              label: "Abschreibung pro Jahr",
+              zellen: [investScormBetrag(d.absch, "abschreibung")],
+            },
+            {
+              label: "Kalkulatorische Zinsen pro Jahr",
+              zellen: [investScormBetrag(d.zins, "zinsen")],
+            },
+            {
+              label: "Gewinn pro Jahr",
+              zellen: [investScormBetrag(d.gewinn, "gewinn")],
+            },
+            {
+              label:
+                "Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn)",
+              zellen: [investScormBetrag(d.summeNenner, "summe")],
+            },
+            {
+              label: "Amortisationszeit",
+              zellen: [investScormJahre(d.amort, "amortisation")],
+            },
+          ],
+          schritte: [
+            { felder: ["abschreibung"] },
+            { felder: ["zinsen"] },
+            { felder: ["gewinn"] },
+            { felder: ["summe"] },
+            { felder: ["amortisation"] },
+          ],
+        },
+      ],
+      loesungHtml,
+    };
+  }
+
+  if (d.typ === "produktionsmaschine") {
+    return {
+      text:
+        `${d.inhaber} von ${d.unternehmensName} plant die Anschaffung einer zusätzlichen Produktionsmaschine. ` +
+        `Modell „${d.modell}“:\n` +
+        `  Anschaffungskosten: ${euro(d.ak)}\n` +
+        `  Nutzungsdauer: ${d.nd} Jahre\n` +
+        `  Kalkulatorischer Zinssatz: ${String(d.zinsSatz).replace(".", ",")} %\n` +
+        `  Gewinn pro Jahr: ${euro(d.gewinn)}`,
+      teile: [
+        {
+          typ: "tabelle",
+          titel: "",
+          text: investScormAufgabenText(),
+          spalten: [],
+          zeilen: [
+            {
+              label: "Abschreibung pro Jahr",
+              zellen: [investScormBetrag(d.absch, "abschreibung")],
+            },
+            {
+              label: "Kalkulatorische Zinsen pro Jahr",
+              zellen: [investScormBetrag(d.zins, "zinsen")],
+            },
+            {
+              label: "Gewinn pro Jahr",
+              zellen: [investScormBetragFest(d.gewinn)],
+            },
+            {
+              label:
+                "Summe im Nenner (Abschreibung + kalkulatorische Zinsen + Gewinn)",
+              zellen: [investScormBetrag(d.summeNenner, "summe")],
+            },
+            {
+              label: "Amortisationszeit",
+              zellen: [investScormJahre(d.amort, "amortisation")],
+            },
+          ],
+          schritte: [
+            { felder: ["abschreibung"] },
+            { felder: ["zinsen"] },
+            { felder: ["summe"] },
+            { felder: ["amortisation"] },
+          ],
+        },
+      ],
+      loesungHtml,
+    };
+  }
+
+  if (d.typ === "kostenvergleich") {
+    return {
+      text:
+        `${d.inhaber} von ${d.unternehmensName} plant die Anschaffung einer ${d.artName}. ` +
+        `Modell „${d.modell}“:\n` +
+        `  Anschaffungskosten: ${euro(d.ak)}\n` +
+        `  Maximale Produktionsmenge pro Jahr: ${menge(d.qty)} Stück\n` +
+        `  Nutzungsdauer: ${d.nd} Jahre\n` +
+        `  Kalkulatorischer Zinssatz: ${String(d.zinsSatz).replace(".", ",")} %\n` +
+        `  Sonstige fixe Kosten pro Jahr: ${euro(d.sonstige)}\n` +
+        `  Personalkosten: ${euro(d.personal)} pro Stück\n` +
+        `  Materialkosten: ${euro(d.material)} pro Stück\n` +
+        `  Energiekosten: ${euro(d.energie)} pro Stück\n` +
+        `  Weitere Informationen zum Lieferer: ${(d.infos || []).join("; ")}\n\n` +
+        `Obergrenze für die Gesamtkosten pro Jahr: ${euro(d.obergrenze)}.`,
+      teile: [
+        {
+          typ: "tabelle",
+          titel: "",
+          text: investScormAufgabenText(),
+          spalten: [],
+          zeilen: [
+            {
+              label: "Abschreibung pro Jahr",
+              zellen: [investScormBetrag(d.absch, "abschreibung")],
+            },
+            {
+              label: "Kalkulatorische Zinsen pro Jahr",
+              zellen: [investScormBetrag(d.zins, "zinsen")],
+            },
+            {
+              label: "Fixe Kosten pro Jahr",
+              zellen: [investScormBetrag(d.fix, "fixe_kosten")],
+            },
+            {
+              label: "Variable Kosten pro Jahr",
+              zellen: [investScormBetrag(d.variable, "variable_kosten")],
+            },
+            {
+              label: "Gesamtkosten pro Jahr",
+              zellen: [investScormBetrag(d.gesamt, "gesamtkosten")],
+            },
+          ],
+          schritte: [
+            { felder: ["abschreibung"] },
+            { felder: ["zinsen"] },
+            { felder: ["fixe_kosten"] },
+            { felder: ["variable_kosten"] },
+            { felder: ["gesamtkosten"] },
+          ],
+        },
+      ],
+      loesungHtml,
+    };
+  }
+
+  // Angebotsvergleich
+  const zweitesKriterium = d.zweitesKriteriumIstFlaeche
+    ? "Geringerer Flächenbedarf"
+    : d.zusatzPositiv || "Zusätzlicher Servicevorteil";
+  const kriterium2Optionen = [zweitesKriterium];
+  [
+    "Größerer Flächenbedarf",
+    "Längere Lieferzeit",
+    "Kostenpflichtiger Wartungsservice",
+    "Längere Amortisationszeit",
+    "Kürzere Garantiezeit",
+  ].forEach((text) => {
+    if (kriterium2Optionen.length < 4 && !kriterium2Optionen.includes(text)) {
+      kriterium2Optionen.push(text);
+    }
+  });
+  const fallText =
+    `${d.inhaber} von ${d.unternehmensName} plant die Anschaffung einer neuen ${d.artName}. ` +
+    "Zwei Anbieter haben ihre Angebote vorgelegt.\n\n" +
+    `Angebot 1: ${d.modell1}\n` +
+    `  Anschaffungskosten: ${euro(d.ak1)}\n` +
+    `  Abschreibung pro Jahr: ${euro(d.absch1)}\n` +
+    `  Kalkulatorische Zinsen pro Jahr: ${euro(d.zins1)}\n` +
+    `  Variable Kosten pro Jahr: ${euro(d.variable1)}\n` +
+    `  Gesamtkosten pro Jahr: ${euro(d.gesamt1)}\n` +
+    `  Amortisationszeit: ${zahl(d.amort1)} Jahre\n` +
+    `  Weitere Informationen: ${d.info1Ki || "–"}\n\n` +
+    `Angebot 2: ${d.modell2}\n` +
+    `  Anschaffungskosten: ${euro(d.ak2)}\n` +
+    `  Abschreibung pro Jahr: ${euro(d.absch2)}\n` +
+    `  Variable Kosten pro Jahr: ${euro(d.variable2)}\n` +
+    `  Amortisationszeit: ${zahl(d.amort2)} Jahre\n` +
+    `  Weitere Informationen: ${d.info2Ki || "–"}\n\n` +
+    `Kalkulatorischer Zinssatz: ${d.zinsSatzTxt} %`;
+  return {
+    text: fallText,
+    teile: [
+      {
+        typ: "tabelle",
+        titel: "1. Gesamtkostenangebot 2",
+        text: teileMeta[0]
+          ? investScormText(teileMeta[0].text)
+          : "Berechne die Gesamtkosten pro Jahr des Angebots 2.",
+        spalten: [],
+        zeilen: [
+          {
+            label: "Abschreibung pro Jahr",
+            zellen: [investScormBetragFest(d.absch2)],
+          },
+          {
+            label: "Variable Kosten pro Jahr",
+            zellen: [investScormBetragFest(d.variable2)],
+          },
+          {
+            label: "Kalkulatorische Zinsen pro Jahr",
+            zellen: [investScormBetrag(d.zins2, "zins2")],
+          },
+          {
+            label: "Fixe Kosten pro Jahr (Abschreibung + kalk. Zinsen)",
+            zellen: [investScormBetrag(d.fixe2, "fixe2")],
+          },
+          {
+            label: "Gesamtkosten pro Jahr",
+            zellen: [investScormBetrag(d.gesamt2, "gesamt2")],
+          },
+        ],
+        schritte: [
+          { felder: ["zins2"] },
+          { felder: ["fixe2"] },
+          { felder: ["gesamt2"] },
+        ],
+      },
+      {
+        typ: "auswahl",
+        titel: "2. Kriterium 1",
+        text: "Welches weitere Kriterium spricht für Angebot 1? (Kriterium 1)",
+        label: "Kriterium 1",
+        optionen: [
+          "Kürzere Amortisationszeit",
+          "Längere Amortisationszeit",
+          "Größerer Flächenbedarf",
+          "Längere Lieferzeit",
+        ],
+        richtig: 0,
+        punkte: 1,
+      },
+      {
+        typ: "auswahl",
+        titel: "2. Kriterium 2",
+        text: "Welches weitere Kriterium spricht für Angebot 1? (Kriterium 2)",
+        label: "Kriterium 2",
+        optionen: kriterium2Optionen,
+        richtig: 0,
+        punkte: 1,
+      },
+      {
+        typ: "buchungssatz",
+        titel: "3. Buchungssatz Rechnungseingang",
+        text: teileMeta[2]
+          ? investScormText(teileMeta[2].text)
+          : "Bilde den Buchungssatz für den Rechnungseingang (Kauf auf Ziel).",
+        soll: [
+          { konto: d.MA, betrag: investScormZahl(d.ak1) },
+          { konto: d.VORST, betrag: investScormZahl(d.vorst1) },
+        ],
+        haben: [{ konto: d.VE, betrag: investScormZahl(d.brutto1) }],
+        punkte: 3,
+      },
+    ],
+    loesungHtml,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormInvestitionsrechnung() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const d = letzteInvestScormDaten;
+  if (!d) {
+    zeigeModal(
+      "Für diesen Aufgabentyp gibt es keine Aufgabe (Datenblatt) – bitte zuerst eine Aufgabe erzeugen.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Investitionsrechnung – ${letzteMoodleDaten ? letzteMoodleDaten.titel : ""}`,
+    dateiPraefix: "investitionsrechnung",
+    konten,
+    maxVersuche: 3,
+    faelle: [investScormFall(d)],
+  });
+}
+window.exportiereScormInvestitionsrechnung = exportiereScormInvestitionsrechnung;
 
 // ============================================================================
 // INITIALISIERUNG

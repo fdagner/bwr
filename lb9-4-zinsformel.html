@@ -240,6 +240,9 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>SCORM-Paket (ZIP)</strong> mit je einer Aufgabe pro Seite:
+            Die Lösung wird als Wert eingetragen, Formel und Tageberechnung
+            erscheinen erst in der Lösung; als
             <strong>Lückentext (Cloze)</strong> für automatisch bewertete
             Tests oder als <strong>KI-Freitext</strong>: Die Rechenwege der
             aktuellen Zinsaufgaben werden von einer KI bewertet; die Bepunktung
@@ -250,6 +253,15 @@
         </div>
 
         <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormZinsformel","args":[]}]'
+            title="SCORM-Paket (ZIP) für die zuletzt generierten Aufgaben exportieren"
+            aria-label="SCORM-Paket (ZIP) für die zuletzt generierten Aufgaben exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -351,7 +363,8 @@
       </div>
     </main>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb9-4-zinsformel.js?v=13"></script>
+    <script src="js/scorm-export.js?v=23"></script>
+    <script src="js/lb9-4-zinsformel.js?v=14"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

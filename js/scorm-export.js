@@ -150,6 +150,52 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "luecke") {
+      let luecken = Array.isArray(teil.luecken)
+        ? teil.luecken
+            .map(function (l, index) {
+              if (!l || typeof l !== "object") return null;
+              let optionen = Array.isArray(l.optionen)
+                ? l.optionen.map(String).filter(function (o) {
+                    return o.trim().length > 0;
+                  })
+                : [];
+              if (!optionen.length) return null;
+              let richtig = Array.isArray(l.richtig) ? l.richtig : [l.richtig];
+              richtig = richtig
+                .map(Number)
+                .filter(function (n) {
+                  return Number.isInteger(n) && n >= 0 && n < optionen.length;
+                });
+              richtig = Array.from(new Set(richtig)).sort(function (a, b) {
+                return a - b;
+              });
+              return {
+                id: String(l.id || "luecke_" + (index + 1)),
+                label: String(l.label || "Lücke"),
+                optionen: optionen,
+                richtig: richtig,
+                mehrfach: l.mehrfach !== false,
+                punkte: Math.max(1, Number(l.punkte) || 1),
+              };
+            })
+            .filter(Boolean)
+        : [];
+      let punkte = luecken.reduce(function (sum, l) {
+        return sum + (Number(l.punkte) || 1);
+      }, 0);
+      let ergebnis = {
+        typ: "luecke",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        luecken: luecken,
+        punkte: Math.max(1, punkte || Number(teil.punkte) || 1),
+      };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {

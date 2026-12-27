@@ -37,6 +37,15 @@
           : Number(teil.punkte) || 1;
       return Math.max(1, anzahl);
     }
+    if (teil.typ === "luecke") {
+      let punkte = (Array.isArray(teil.luecken) ? teil.luecken : []).reduce(
+        function (sum, l) {
+          return sum + (Number(l && l.punkte) || 1);
+        },
+        0,
+      );
+      return Math.max(1, punkte || Number(teil.punkte) || 1);
+    }
     if (Number.isFinite(Number(teil.punkte)) && Number(teil.punkte) > 0) {
       return Number(teil.punkte);
     }
@@ -144,6 +153,51 @@
         richtig: Math.round(richtig),
         punkte: Math.max(1, Number(teil.punkte) || 1),
       };
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
+    if (teil.typ === "luecke") {
+      let luecken = Array.isArray(teil.luecken)
+        ? teil.luecken
+            .map(function (l, index) {
+              if (!l || typeof l !== "object") return null;
+              let optionen = Array.isArray(l.optionen)
+                ? l.optionen.map(String).filter(function (o) {
+                    return o.trim().length > 0;
+                  })
+                : [];
+              if (!optionen.length) return null;
+              let richtig = Array.isArray(l.richtig) ? l.richtig : [l.richtig];
+              richtig = richtig
+                .map(Number)
+                .filter(function (n) {
+                  return Number.isInteger(n) && n >= 0 && n < optionen.length;
+                });
+              richtig = Array.from(new Set(richtig)).sort(function (a, b) {
+                return a - b;
+              });
+              return {
+                id: String(l.id || "luecke_" + (index + 1)),
+                label: String(l.label || "Lücke"),
+                optionen: optionen,
+                richtig: richtig,
+                mehrfach: l.mehrfach !== false,
+                punkte: Math.max(1, Number(l.punkte) || 1),
+              };
+            })
+            .filter(Boolean)
+        : [];
+      let ergebnis = {
+        typ: "luecke",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        luecken: luecken,
+        punkte: luecken.reduce(function (sum, l) {
+          return sum + (Number(l.punkte) || 1);
+        }, 0),
+      };
+      if (!ergebnis.punkte) ergebnis.punkte = 1;
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -705,6 +759,49 @@
     };
   }
 
+  function bewerteLueckeTeil(teil, eingabe) {
+    let antworten =
+      eingabe && eingabe.luecken && typeof eingabe.luecken === "object"
+        ? eingabe.luecken
+        : {};
+    let luecken = Array.isArray(teil && teil.luecken) ? teil.luecken : [];
+    let punkte = 0;
+    let felderStatus = {};
+    luecken.forEach(function (l) {
+      let gewaehlt = Array.isArray(antworten[l.id])
+        ? antworten[l.id]
+            .map(Number)
+            .filter(function (n) {
+              return Number.isInteger(n) && n >= 0 && n < l.optionen.length;
+            })
+        : [];
+      gewaehlt = Array.from(new Set(gewaehlt)).sort(function (a, b) {
+        return a - b;
+      });
+      let loesung = (Array.isArray(l.richtig) ? l.richtig : [])
+        .map(Number)
+        .sort(function (a, b) {
+          return a - b;
+        });
+      let richtig =
+        gewaehlt.length === loesung.length &&
+        gewaehlt.every(function (v, i) {
+          return v === loesung[i];
+        });
+      felderStatus[l.id] = richtig ? "ok" : "bad";
+      if (richtig) punkte += Number(l.punkte) || 1;
+    });
+    let max = teilMaxPunkte(teil);
+    return {
+      typ: "luecke",
+      punkte: punkte,
+      maxPunkte: max,
+      geloest: punkte === max,
+      kontenNur: false,
+      felderStatus: felderStatus,
+    };
+  }
+
   function bewerteFall(fall, eingaben) {
     let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
     let eingabeTeile =
@@ -719,6 +816,9 @@
       }
       if (teil.typ === "auswahl") {
         return bewerteAuswahlTeil(teil, eingabe);
+      }
+      if (teil.typ === "luecke") {
+        return bewerteLueckeTeil(teil, eingabe);
       }
       return bewerteBuchungTeil(teil, eingabe);
     });
@@ -1289,6 +1389,95 @@
     return block;
   }
 
+  function createLueckeTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block luecke-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let gespeicherteLuecken =
+      gespeichert &&
+      gespeichert.luecken &&
+      typeof gespeichert.luecken === "object"
+        ? gespeichert.luecken
+        : {};
+    (teil.luecken || []).forEach(function (l, li) {
+      let gap = document.createElement("div");
+      gap.className = "luecke-gap";
+      gap.dataset.lueckeId = l.id;
+      let label = document.createElement("div");
+      label.className = "luecke-gap-label";
+      label.textContent = l.label || "Lücke";
+      gap.appendChild(label);
+      let optionen = document.createElement("div");
+      optionen.className = "luecke-optionen";
+      let gewaehlt = Array.isArray(gespeicherteLuecken[l.id])
+        ? gespeicherteLuecken[l.id].map(String)
+        : [];
+      (l.optionen || []).forEach(function (option, oi) {
+        let optionLabel = document.createElement("label");
+        optionLabel.className = "luecke-option-label";
+        let input = document.createElement("input");
+        input.type = l.mehrfach ? "checkbox" : "radio";
+        input.className = "luecke-option";
+        input.dataset.lueckeId = l.id;
+        input.dataset.optionIndex = String(oi);
+        if (!l.mehrfach) input.name = "luecke-" + ti + "-" + li;
+        if (gewaehlt.indexOf(String(oi)) !== -1) input.checked = true;
+        input.addEventListener("change", function () {
+          gap.classList.remove("ok", "bad");
+          if (!l.mehrfach) return;
+          let istKeines = /^keines davon$/i.test(option);
+          if (istKeines && input.checked) {
+            optionen
+              .querySelectorAll("input.luecke-option")
+              .forEach(function (other) {
+                if (other !== input) other.checked = false;
+              });
+          } else if (input.checked) {
+            optionen
+              .querySelectorAll("input.luecke-option")
+              .forEach(function (other) {
+                if (
+                  other !== input &&
+                  /^keines davon$/i.test(
+                    l.optionen[Number(other.dataset.optionIndex)] || "",
+                  )
+                ) {
+                  other.checked = false;
+                }
+              });
+          }
+        });
+        optionLabel.appendChild(input);
+        optionLabel.appendChild(document.createTextNode(option));
+        optionen.appendChild(optionLabel);
+      });
+      gap.appendChild(optionen);
+      block.appendChild(gap);
+    });
+    return block;
+  }
+
   function renderTeile(fall, vorhandene) {
     let container = document.getElementById("teile-container");
     if (!container) return;
@@ -1317,15 +1506,23 @@
                 titelZeigen,
                 gruppePrefix,
               )
-            : teil.typ === "wert"
-              ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
-              : createBuchungTeil(
+            : teil.typ === "luecke"
+              ? createLueckeTeil(
                   teil,
                   ti,
                   gespeichert,
                   titelZeigen,
                   gruppePrefix,
-                );
+                )
+              : teil.typ === "wert"
+                ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
+                : createBuchungTeil(
+                    teil,
+                    ti,
+                    gespeichert,
+                    titelZeigen,
+                    gruppePrefix,
+                  );
       container.appendChild(block);
     });
     updateAddButtons();
@@ -1354,6 +1551,23 @@
           typ: "auswahl",
           wert: select ? String(select.value || "").trim() : "",
         });
+      } else if (block.classList.contains("luecke-block")) {
+        let luecken = {};
+        block.querySelectorAll(".luecke-gap").forEach(function (gap) {
+          let id = gap.dataset.lueckeId;
+          let gewaehlt = [];
+          gap
+            .querySelectorAll("input.luecke-option:checked")
+            .forEach(function (inp) {
+              let nr = Number(inp.dataset.optionIndex);
+              if (Number.isInteger(nr)) gewaehlt.push(nr);
+            });
+          gewaehlt = Array.from(new Set(gewaehlt)).sort(function (a, b) {
+            return a - b;
+          });
+          luecken[id] = gewaehlt;
+        });
+        teile.push({ typ: "luecke", luecken: luecken });
       } else {
         function lese(side) {
           return Array.prototype.slice
@@ -1389,6 +1603,25 @@
         }
         if (t.typ === "auswahl") {
           return { typ: "auswahl", wert: String(t.wert || "").trim() };
+        }
+        if (t.typ === "luecke") {
+          let luecken = {};
+          let quelle = t.luecken && typeof t.luecken === "object" ? t.luecken : {};
+          Object.keys(quelle).forEach(function (id) {
+            let werte = Array.isArray(quelle[id]) ? quelle[id] : [];
+            luecken[id] = Array.from(
+              new Set(
+                werte
+                  .map(Number)
+                  .filter(function (n) {
+                    return Number.isInteger(n);
+                  }),
+              ),
+            ).sort(function (a, b) {
+              return a - b;
+            });
+          });
+          return { typ: "luecke", luecken: luecken };
         }
         function filtere(rows) {
           return (Array.isArray(rows) ? rows : [])
@@ -1458,6 +1691,12 @@
           select.classList.remove("ok", "bad");
           select.classList.add(res.geloest ? "ok" : "bad");
         }
+      } else if (res.typ === "luecke") {
+        block.querySelectorAll(".luecke-gap").forEach(function (gap) {
+          gap.classList.remove("ok", "bad");
+          let st = res.felderStatus && res.felderStatus[gap.dataset.lueckeId];
+          if (st) gap.classList.add(st);
+        });
       } else {
         block.querySelectorAll("input.wert-input").forEach(function (inp) {
           inp.classList.remove("ok", "bad");
@@ -1664,6 +1903,28 @@
         wertBox.className = "loesung-wert";
         wertBox.textContent = option;
         box.appendChild(wertBox);
+      } else if (teil.typ === "luecke") {
+        let wrap = document.createElement("div");
+        wrap.className = "loesung-luecke";
+        (teil.luecken || []).forEach(function (l) {
+          let zeile = document.createElement("div");
+          zeile.className = "loesung-luecke-zeile";
+          let label = document.createElement("strong");
+          label.textContent = (l.label || "Lücke") + ": ";
+          let wert = document.createElement("span");
+          let richtige = (Array.isArray(l.richtig) ? l.richtig : [])
+            .map(function (i) {
+              return l.optionen[Number(i)];
+            })
+            .filter(function (w) {
+              return w !== undefined;
+            });
+          wert.textContent = richtige.join(", ") || "–";
+          zeile.appendChild(label);
+          zeile.appendChild(wert);
+          wrap.appendChild(zeile);
+        });
+        box.appendChild(wrap);
       } else if (teil.typ === "wert") {
         let wertBox = document.createElement("div");
         wertBox.className = "loesung-wert";

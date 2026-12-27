@@ -607,6 +607,48 @@ function exportiereMoodle() {
 }
 
 // ============================================================================
+// SCORM-EXPORT (je Merkmal eine Seite)
+// ============================================================================
+
+/**
+ * Lädt das SCORM-Paket für die zuletzt generierten Merkmale herunter.
+ * Jedes Merkmal erscheint als eigene Seite mit Auswahl des Organisationssystems.
+ *
+ * @returns {void}
+ */
+function exportiereScormAufbauorganisation() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!Array.isArray(letzteGenerierteMerkmale) || !letzteGenerierteMerkmale.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+  const faelle = letzteGenerierteMerkmale.map((m) => ({
+    text: m.text,
+    teile: [
+      {
+        typ: "auswahl",
+        titel: "",
+        text: "Ordne das Merkmal dem richtigen Organisationssystem zu.",
+        label: "Organisationssystem",
+        optionen: ["Einliniensystem", "Mehrliniensystem"],
+        richtig: m.einlinien ? 0 : 1,
+        punkte: 1,
+      },
+    ],
+  }));
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Aufbauorganisation – Einlinien- und Mehrliniensystem",
+    dateiPraefix: "aufbauorganisation",
+    maxVersuche: 3,
+    faelle,
+  });
+}
+window.exportiereScormAufbauorganisation = exportiereScormAufbauorganisation;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

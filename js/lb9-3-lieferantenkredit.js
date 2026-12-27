@@ -12,6 +12,8 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let aktuellerArtikel = null;
 let aktuellerLieferant = "";
 let letzteLieferantenkreditAufgabe = null;
+/** Strukturierte Daten der zuletzt erzeugten Aufgabe (für den SCORM-Export). */
+let letzteLieferantenkreditDaten = null;
 
 // Umsatzsteuersatz zentral aus utils.js (identisch zum Beleg).
 const LK_UST_SATZ = UST_REGEL;
@@ -1167,6 +1169,17 @@ ${fazitHtml}`;
       .join("\n"),
   };
 
+  letzteLieferantenkreditDaten = Object.assign(
+    {
+      kundeName,
+      lieferant,
+      artikel,
+      datum,
+      konten,
+    },
+    info,
+  );
+
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {
     vorschau.textContent = lkErstelleKiPromptText();
@@ -1534,6 +1547,333 @@ async function kopiereMoodleKiPrompt() {
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe, Schema wie in der Lösung)
+// ============================================================================
+
+/**
+ * Baut eine Betrags-Eingabezelle.
+ *
+ * @param {number} wert Erwarteter Betrag.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zelle.
+ */
+function lkScormBetrag(wert, id) {
+  return { art: "betrag", wert, id };
+}
+
+/**
+ * Baut eine feste Betragszelle.
+ *
+ * @param {number} wert Angezeigter Betrag.
+ * @returns {Object} Zelle.
+ */
+function lkScormBetragFest(wert) {
+  return { art: "betrag", wert, fest: true };
+}
+
+/**
+ * Baut eine feste Prozentzelle.
+ *
+ * @param {number} wert Angezeigter Prozentwert.
+ * @returns {Object} Zelle.
+ */
+function lkScormProzentFest(wert) {
+  return { art: "prozent", wert, fest: true };
+}
+
+/**
+ * Baut eine Mengen-Eingabezelle (Tage).
+ *
+ * @param {number} wert Erwartete Menge.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zelle.
+ */
+function lkScormMenge(wert, id) {
+  return { art: "menge", wert, id, einheit: "Tage" };
+}
+
+/**
+ * Baut die Tabelle für Skonto (netto) und Überweisungsbetrag.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function lkScormSkontoTabelle(d) {
+  return {
+    typ: "tabelle",
+    titel: "2. Skonto (netto) und Überweisungsbetrag",
+    text: "Ermittle Skonto (brutto), USt-Anteil, Skonto (netto) und den Überweisungsbetrag.",
+    spalten: [],
+    zeilen: [
+      {
+        label: `Skonto (brutto) = ${formatNumber(d.skonto, 0, 2)} % von ${formatCurrency(d.brutto)}`,
+        zellen: [lkScormBetrag(d.skontoBetrag, "skonto_brutto")],
+      },
+      {
+        label: `− USt-Anteil (${LK_UST_SATZ} / ${100 + LK_UST_SATZ})`,
+        zellen: [lkScormBetrag(d.skontoUst, "skonto_ust")],
+      },
+      {
+        label: "= Skonto (netto)",
+        zellen: [lkScormBetrag(d.nettoSkonto, "skonto_netto")],
+      },
+      {
+        label: "Rechnungsbetrag brutto",
+        zellen: [lkScormBetragFest(d.brutto)],
+      },
+      {
+        label: `− ${formatNumber(d.skonto, 0, 2)} % Skonto (brutto)`,
+        zellen: [{ art: "betrag", verweis: "skonto_brutto" }],
+      },
+      {
+        label: "= Überweisungsbetrag",
+        zellen: [lkScormBetrag(d.ueberweisung, "ueberweisung")],
+      },
+    ],
+    schritte: [
+      { felder: ["skonto_netto"] },
+      { felder: ["ueberweisung"] },
+    ],
+  };
+}
+
+/**
+ * Baut die Tabelle für Kreditlaufzeit und Kontokorrentzinsen.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function lkScormKreditkostenTabelle(d) {
+  return {
+    typ: "tabelle",
+    titel: "3. Kreditkosten (Kontokorrentzinsen)",
+    text: "Berechne die Kreditlaufzeit und die Kreditkosten (Kontokorrentzinsen).",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Kreditbetrag (= Überweisungsbetrag)",
+        zellen: [lkScormBetrag(d.ueberweisung, "kreditbetrag")],
+      },
+      {
+        label: "Zinssatz p. a.",
+        zellen: [lkScormProzentFest(d.zins)],
+      },
+      {
+        label: "Kreditlaufzeit (Zahlungsziel − Skontofrist)",
+        zellen: [lkScormMenge(d.tage, "kreditlaufzeit")],
+      },
+      {
+        label: "= Kontokorrentzinsen (Kreditkosten)",
+        zellen: [lkScormBetrag(d.zinsen, "kreditkosten")],
+      },
+    ],
+    schritte: [
+      { felder: ["kreditlaufzeit"] },
+      { felder: ["kreditkosten"] },
+    ],
+  };
+}
+
+/**
+ * Baut die Tabelle für den Finanzierungsgewinn.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function lkScormFinanzierungTabelle(d) {
+  return {
+    typ: "tabelle",
+    titel: "4. Finanzierungsgewinn",
+    text: "Berechne den Finanzierungsgewinn.",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Skonto (netto) = Skontoertrag",
+        zellen: [lkScormBetrag(d.nettoSkonto, "skontoertrag")],
+      },
+      {
+        label: "− Kreditkosten (Kontokorrentzinsen)",
+        zellen: [lkScormBetrag(d.zinsen, "kreditkosten_abzug")],
+      },
+      {
+        label: "= Finanzierungsgewinn",
+        zellen: [lkScormBetrag(d.ersparnis, "finanzierungsgewinn")],
+      },
+    ],
+    schritte: [{ felder: ["finanzierungsgewinn"] }],
+  };
+}
+
+/**
+ * Baut die Tabelle für den effektiven Jahreszins.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function lkScormEffektivzinsTabelle(d) {
+  return {
+    typ: "tabelle",
+    titel: "5. Effektiver Jahreszins des Lieferantenkredits",
+    text: "Berechne den effektiven Jahreszins des Lieferantenkredits.",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Skonto (netto) = Kosten des Lieferantenkredits",
+        zellen: [lkScormBetrag(d.nettoSkonto, "kosten_lieferantenkredit")],
+      },
+      {
+        label: "Tatsächlich überwiesener Betrag",
+        zellen: [lkScormBetrag(d.ueberweisung, "ueberweisung_kredit")],
+      },
+      {
+        label: "Kreditlaufzeit",
+        zellen: [lkScormMenge(d.tage, "laufzeit_kredit")],
+      },
+      {
+        label: "= Effektiver Jahreszins",
+        zellen: [
+          { art: "prozent", wert: d.effektivzins, id: "effektivzins" },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["effektivzins"] },
+      { felder: ["effektivzins"] },
+    ],
+  };
+}
+
+/**
+ * Baut den Lösungstext mit Rechenwegen und Entscheidung.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {string} HTML des Lösungstexts.
+ */
+function lkScormLoesungHtml(d) {
+  let entscheidung;
+  if (d.skonto <= 0) {
+    entscheidung =
+      "Es wurde kein Skonto vereinbart. Die Rechnung wird erst zum Zahlungsziel " +
+      "beglichen; ein Kontokorrentkredit ist für die Skontoausnutzung nicht erforderlich.";
+  } else if (d.ersparnis > 0) {
+    entscheidung =
+      `${d.kundeName} sollte das Skonto nutzen: Dem Skontoertrag (netto) von ` +
+      `${formatCurrency(d.nettoSkonto)} stehen Kreditkosten von ${formatCurrency(d.zinsen)} ` +
+      `gegenüber; es bleibt ein Finanzierungsgewinn von ${formatCurrency(d.ersparnis)}.`;
+  } else if (d.ersparnis === 0) {
+    entscheidung =
+      "Skontoertrag (netto) und Kreditkosten sind gleich hoch; die Skontoausnutzung " +
+      "bringt keinen rechnerischen Vorteil.";
+  } else {
+    entscheidung =
+      `Die Kreditkosten von ${formatCurrency(d.zinsen)} sind höher als der Skontoertrag ` +
+      `(netto) von ${formatCurrency(d.nettoSkonto)}; ein Finanzierungsgewinn entsteht nicht. ` +
+      `${d.kundeName} sollte das Skonto nicht nutzen.`;
+  }
+  return (
+    `<p><b>Skonto (brutto):</b> ${formatCurrency(d.brutto)} · ${formatNumber(d.skonto, 0, 2)} ÷ 100 = ${formatCurrency(d.skontoBetrag)}</p>` +
+    `<p><b>USt-Anteil:</b> ${formatCurrency(d.skontoBetrag)} · ${LK_UST_SATZ} ÷ ${100 + LK_UST_SATZ} = ${formatCurrency(d.skontoUst)}</p>` +
+    `<p><b>Skonto (netto):</b> ${formatCurrency(d.skontoBetrag)} − ${formatCurrency(d.skontoUst)} = ${formatCurrency(d.nettoSkonto)}</p>` +
+    `<p><b>Überweisungsbetrag:</b> ${formatCurrency(d.brutto)} − ${formatCurrency(d.skontoBetrag)} = ${formatCurrency(d.ueberweisung)}</p>` +
+    `<p><b>Kreditlaufzeit:</b> ${d.ziel} − ${d.frist} = ${d.tage} Tage</p>` +
+    `<p><b>Kontokorrentzinsen:</b> ${formatCurrency(d.ueberweisung)} · ${formatNumber(d.zins, 0, 2)} · ${d.tage} ÷ (100 · 360) = ${formatCurrency(d.zinsen)}</p>` +
+    `<p><b>Finanzierungsgewinn:</b> ${formatCurrency(d.nettoSkonto)} − ${formatCurrency(d.zinsen)} = ${formatCurrency(d.ersparnis)}</p>` +
+    `<p><b>Effektiver Jahreszins:</b> ${formatCurrency(d.nettoSkonto)} · 100 · 360 ÷ (${formatCurrency(d.ueberweisung)} · ${d.tage}) = ${formatNumber(d.effektivzins, 2, 2)} %</p>` +
+    `<p><b>Entscheidung:</b> ${entscheidung}</p>`
+  );
+}
+
+/**
+ * Baut den SCORM-Fall für die aktuell gewählte Lieferantenkredit-Aufgabe.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function lkScormFall(d) {
+  const k = d.konten;
+  return {
+    text:
+      `${d.kundeName} kauft am ${d.datum} ${d.artikel.name} auf Ziel. ` +
+      `Der Rechnungsbetrag beträgt ${formatCurrency(d.netto)} netto. Zuzüglich ` +
+      `${LK_UST_SATZ} % USt ergibt sich ein Bruttobetrag von ${formatCurrency(d.brutto)}.\n` +
+      `Zahlungsbedingungen: ${formatNumber(d.skonto, 0, 2)} % Skonto bei Zahlung ` +
+      `innerhalb von ${d.frist} Tagen, sonst zahlbar innerhalb von ${d.ziel} Tagen netto.`,
+    teile: [
+      {
+        typ: "buchungssatz",
+        titel: "1. Buchungssatz der Eingangsrechnung",
+        text: "Bilde den Buchungssatz für die Eingangsrechnung.",
+        soll: [
+          { konto: k.aufwand, betrag: d.netto },
+          { konto: k.vorst, betrag: d.ustBetrag },
+        ],
+        haben: [{ konto: k.ve, betrag: d.brutto }],
+        punkte: 3,
+      },
+      lkScormSkontoTabelle(d),
+      {
+        typ: "buchungssatz",
+        titel: "2. Buchungssatz der Zahlung",
+        text: "Bilde den Buchungssatz für die Zahlung unter Ausnutzung des Skontos.",
+        soll: [{ konto: k.ve, betrag: d.brutto }],
+        haben: [
+          { konto: k.bank, betrag: d.ueberweisung },
+          { konto: k.nachlass, betrag: d.nettoSkonto },
+          { konto: k.vorst, betrag: d.skontoUst },
+        ],
+        punkte: 4,
+      },
+      lkScormKreditkostenTabelle(d),
+      lkScormFinanzierungTabelle(d),
+      {
+        typ: "auswahl",
+        titel: "4. Bezeichnung des Ergebnisses",
+        text: "Wie wird der Betrag aus Skontoertrag minus Kreditkosten bezeichnet?",
+        label: "Bezeichnung",
+        optionen: [
+          "Finanzierungsgewinn",
+          "Skontoertrag",
+          "Kontokorrentzins",
+          "Lieferantenkredit",
+        ],
+        richtig: 0,
+        punkte: 1,
+      },
+      lkScormEffektivzinsTabelle(d),
+    ],
+    loesungHtml: lkScormLoesungHtml(d),
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormLieferantenkredit() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const daten = letzteLieferantenkreditDaten;
+  if (!daten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Lieferantenkredit – Skonto und Kontokorrentkredit",
+    dateiPraefix: "lieferantenkredit",
+    konten,
+    maxVersuche: 3,
+    faelle: [lkScormFall(daten)],
+  });
+}
+window.exportiereScormLieferantenkredit = exportiereScormLieferantenkredit;
 
 // ============================================================================
 // INITIALISIERUNG

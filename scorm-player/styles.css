@@ -196,6 +196,59 @@ html:-webkit-full-screen #app {
   background: #fdecea;
 }
 
+.luecke-gap {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #d5e2ec;
+  border-radius: 6px;
+  background: #fafdff;
+}
+
+.luecke-gap.ok {
+  border-color: #2e7d32;
+  background: #eef9ee;
+}
+
+.luecke-gap.bad {
+  border-color: #c62828;
+  background: #fdecea;
+}
+
+.luecke-gap-label {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #333;
+}
+
+.luecke-optionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.luecke-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.luecke-option-label input {
+  width: auto;
+  margin: 0;
+  cursor: pointer;
+}
+
+.loesung-luecke {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
+.loesung-luecke-zeile {
+  margin: 2px 0;
+}
+
 .teil-block + .teil-block {
   margin-top: 18px;
   padding-top: 16px;

@@ -95,6 +95,30 @@ const AKTIEN_BEPUNKTUNG = {
 /** Bepunktung der aktuell angezeigten Aufgabe (wird beim Erzeugen gesetzt). */
 let aktienLetzteBepunktung = null;
 
+/** Strukturierte Daten der zuletzt erzeugten Aufgabe (für den SCORM-Export). */
+let aktienLetzteDaten = null;
+
+/**
+ * Rundet einen Betrag so, wie er mit `formatCurrency` angezeigt wird
+ * (kaufmännische Rundung auf zwei Nachkommastellen).
+ *
+ * @param {number} wert Betrag.
+ * @returns {number} Auf Cent gerundeter Betrag.
+ */
+function aktienAnzeigeWert(wert) {
+  const n = Number(wert);
+  if (!Number.isFinite(n)) return 0;
+  return Number(
+    n
+      .toLocaleString("de-DE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+      .replace(/\./g, "")
+      .replace(",", "."),
+  );
+}
+
 /**
  * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
  *
@@ -437,6 +461,7 @@ let chart;
 async function updateChartAndText() {
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
+  aktienLetzteDaten = null;
   if (wertpapiereArtInput.value === "dividende") {
     updateDividendeUI();
     const agUnternehmen = (await loadYAML()).filter(
@@ -979,6 +1004,17 @@ ${aktienArbeitsauftragHtml(
       ? AKTIEN_BEPUNKTUNG.dividende
       : AKTIEN_BEPUNKTUNG.dividendeOhne;
   aktienLetzteBepunktung = bepDividende;
+  aktienLetzteDaten = {
+    art: "dividende",
+    variante,
+    firma: agName,
+    kaeufer: kaeuferName,
+    datum: formattedDate,
+    anzahl,
+    stueck: aktienAnzeigeWert(stueck),
+    gesamt: aktienAnzeigeWert(gesamt),
+    imgURI: "",
+  };
 
   text += `<h2 class="loesung">Lösung</h2>`;
   text += aktienBepunktungTag(bepDividende);
@@ -1126,6 +1162,26 @@ function insertNachhaltigeGeldanlageText(
 
   const bep = AKTIEN_BEPUNKTUNG.nachhaltig;
   aktienLetzteBepunktung = bep;
+  aktienLetzteDaten = {
+    art: "nachhaltig",
+    firma: agName,
+    kaeufer: kaeuferName,
+    inhaberText,
+    datum: formattedDate,
+    verkaufsDatum: formattedVerkaufsDatum,
+    anzahl: anzahlAktien,
+    kaufkurs: lastPrice,
+    verkaufskurs,
+    kurswertKauf: aktienAnzeigeWert(kurswertKauf),
+    spesenKauf: aktienAnzeigeWert(spesenKauf),
+    banklastschrift: aktienAnzeigeWert(banklastschrift),
+    kurswertVerkauf: aktienAnzeigeWert(kurswertVerkauf),
+    spesenVerkauf: aktienAnzeigeWert(spesenVerkauf),
+    bankgutschrift: aktienAnzeigeWert(bankgutschrift),
+    differenz,
+    differenzBetrag: aktienAnzeigeWert(differenzBetrag),
+    imgURI: imgURI || "",
+  };
 
   // --------------------------------------------------------------------------
   // Aufgabe
@@ -1262,6 +1318,7 @@ function insertNachhaltigeGeldanlageText(
  * @returns {unknown}
  */
 function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
+  aktienLetzteDaten = null;
   // Formatierung des Datums ins deutsche Format
   date.setDate(date.getDate() - 1);
   let formattedDate = date.toLocaleDateString("de-DE");
@@ -1314,6 +1371,24 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
     stueckkurs: lastPrice,
     anzahl: anzahlAktien,
     datum: date,
+  };
+
+  aktienLetzteDaten = {
+    art: wertpapiereArtInput.value,
+    firma: `${company.name} ${company.rechtsform}`.trim(),
+    kaeufer: kaeuferName,
+    datum: formattedDate,
+    anzahl: anzahlAktien,
+    stueckkurs: lastPrice,
+    isin,
+    imgURI: imgURI || "",
+    kurswert: aktienAnzeigeWert(kurswert),
+    spesen: aktienAnzeigeWert(spesen),
+    banklastschrift: aktienAnzeigeWert(banklastschrift),
+    bankgutschrift: aktienAnzeigeWert(bankgutschrift),
+    banklastschriftAlt: aktienAnzeigeWert(banklastschriftAlt),
+    differenz: differenzKurswert,
+    differenzBetrag: aktienAnzeigeWert(differenzKurswert_betrag),
   };
 
   // Source-derived values; review when the underlying legal basis changes.
@@ -1886,3 +1961,432 @@ async function kopiereMoodleKiPrompt() {
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe, Schema wie in der Lösung)
+// ============================================================================
+
+/**
+ * Baut den Beleg für das Kursdiagramm.
+ *
+ * @param {string} imgURI Diagramm als Bild-URI.
+ * @returns {Object|null} Beleg oder `null`, wenn kein Diagramm vorliegt.
+ */
+function aktienScormBeleg(imgURI) {
+  if (!imgURI) return null;
+  return { titel: "", art: "png", inhalt: imgURI };
+}
+
+/**
+ * Baut die SCORM-Tabelle für den Aktienkauf (Nebenrechnung mit Spesen).
+ *
+ * @param {Object} opts Anzahl, Kurs, Beträge, Kennung und optionaler Beleg.
+ * @returns {Object} Tabellen-Teil.
+ */
+function aktienScormKaufTabelle(opts) {
+  const prefix = opts.idPrefix || "";
+  const kursId = prefix + "kurswert";
+  const spesenId = prefix + "spesen";
+  const banklastschriftId = prefix + "banklastschrift";
+  const teil = {
+    typ: "tabelle",
+    titel: opts.titel || "",
+    text: opts.text || "",
+    spalten: ["Betrag", "Satz"],
+    zeilen: [
+      {
+        label: `Kurswert (${opts.anzahl} × ${formatBetrag(opts.kurs)} €)`,
+        zellen: [
+          { art: "betrag", wert: opts.kurswert, id: kursId },
+          { art: "prozent", wert: 100, fest: true },
+        ],
+      },
+      {
+        label: "+ Spesen",
+        zellen: [
+          { art: "betrag", wert: opts.spesen, id: spesenId },
+          { art: "prozent", wert: 1, fest: true },
+        ],
+      },
+      {
+        label: "= Banklastschrift",
+        zellen: [
+          {
+            art: "betrag",
+            wert: opts.banklastschrift,
+            id: banklastschriftId,
+          },
+          { art: "prozent", wert: 101, fest: true },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: [kursId] },
+      { felder: [banklastschriftId] },
+    ],
+  };
+  const beleg = aktienScormBeleg(opts.imgURI);
+  if (beleg) teil.beleg = beleg;
+  return teil;
+}
+
+/**
+ * Baut die SCORM-Tabelle für den Aktienverkauf (Nebenrechnung mit Spesen).
+ *
+ * @param {Object} opts Anzahl, Kurs, Beträge, Kennung und optionaler Beleg.
+ * @returns {Object} Tabellen-Teil.
+ */
+function aktienScormVerkaufTabelle(opts) {
+  const prefix = opts.idPrefix || "";
+  const kursId = prefix + "kurswert";
+  const spesenId = prefix + "spesen";
+  const bankgutschriftId = prefix + "bankgutschrift";
+  const teil = {
+    typ: "tabelle",
+    titel: opts.titel || "",
+    text: opts.text || "",
+    spalten: ["Betrag", "Satz"],
+    zeilen: [
+      {
+        label: `Kurswert (${opts.anzahl} × ${formatBetrag(opts.kurs)} €)`,
+        zellen: [
+          { art: "betrag", wert: opts.kurswert, id: kursId },
+          { art: "prozent", wert: 100, fest: true },
+        ],
+      },
+      {
+        label: "− Spesen",
+        zellen: [
+          { art: "betrag", wert: opts.spesen, id: spesenId },
+          { art: "prozent", wert: 1, fest: true },
+        ],
+      },
+      {
+        label: "= Bankgutschrift",
+        zellen: [
+          {
+            art: "betrag",
+            wert: opts.bankgutschrift,
+            id: bankgutschriftId,
+          },
+          { art: "prozent", wert: 99, fest: true },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: [kursId] },
+      { felder: [bankgutschriftId] },
+    ],
+  };
+  const beleg = aktienScormBeleg(opts.imgURI);
+  if (beleg) teil.beleg = beleg;
+  return teil;
+}
+
+/**
+ * Baut den SCORM-Fall für den Aktienkauf.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function aktienScormFallKauf(daten) {
+  return {
+    text:
+      `Am ${daten.datum} kauft ${daten.kaeufer} ${daten.anzahl} Aktien der „${daten.firma}“. ` +
+      "Die Spesen betragen 1 % vom Kurswert. Der Stückkurs ist dem Kursdiagramm " +
+      "zu entnehmen.\n\nArbeitsauftrag: Berechne den Kurswert und die " +
+      "Banklastschrift und bilde den Buchungssatz.",
+    teile: [
+      aktienScormKaufTabelle({
+        anzahl: daten.anzahl,
+        kurs: daten.stueckkurs,
+        kurswert: daten.kurswert,
+        spesen: daten.spesen,
+        banklastschrift: daten.banklastschrift,
+        idPrefix: "",
+        text: "",
+        imgURI: daten.imgURI,
+      }),
+      {
+        typ: "buchungssatz",
+        titel: "Buchungssatz",
+        text: "",
+        soll: [{ konto: WP, betrag: daten.banklastschrift }],
+        haben: [{ konto: BK, betrag: daten.banklastschrift }],
+        punkte: 2,
+      },
+    ],
+    loesungHtml: `<p>Kurswert ${formatCurrency(daten.kurswert)} + 1 % Spesen ${formatCurrency(daten.spesen)} = Banklastschrift ${formatCurrency(daten.banklastschrift)}.</p>`,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall für den Aktienverkauf.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function aktienScormFallVerkauf(daten) {
+  const soll = [{ konto: BK, betrag: daten.bankgutschrift }];
+  const haben = [{ konto: WP, betrag: daten.banklastschriftAlt }];
+  if (daten.differenz < 0) {
+    haben.push({ konto: EAWP, betrag: daten.differenzBetrag });
+  } else {
+    soll.push({ konto: VAWP, betrag: daten.differenzBetrag });
+  }
+  const erfolg = daten.differenz < 0 ? "Kursgewinn" : "Kursverlust";
+  return {
+    text:
+      `Am ${daten.datum} verkauft ${daten.kaeufer} ${daten.anzahl} Aktien der „${daten.firma}“. ` +
+      "Die Spesen betragen 1 % vom Kurswert. Die Banklastschrift beim Kauf betrug " +
+      `${formatCurrency(daten.banklastschriftAlt)}. Der Stückkurs ist dem ` +
+      "Kursdiagramm zu entnehmen.\n\nArbeitsauftrag: Berechne den Kurswert und " +
+      "die Bankgutschrift und bilde den Buchungssatz.",
+    teile: [
+      aktienScormVerkaufTabelle({
+        anzahl: daten.anzahl,
+        kurs: daten.stueckkurs,
+        kurswert: daten.kurswert,
+        spesen: daten.spesen,
+        bankgutschrift: daten.bankgutschrift,
+        idPrefix: "",
+        text: "",
+        imgURI: daten.imgURI,
+      }),
+      {
+        typ: "buchungssatz",
+        titel: "Buchungssatz",
+        text: "",
+        soll,
+        haben,
+        punkte: 3,
+      },
+    ],
+    loesungHtml: `<p>Bankgutschrift ${formatCurrency(daten.bankgutschrift)} und Buchwert (Banklastschrift beim Kauf) ${formatCurrency(daten.banklastschriftAlt)} ergeben einen ${erfolg} von ${formatCurrency(daten.differenzBetrag)}.</p>`,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall für die Dividendengutschrift.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function aktienScormFallDividende(daten) {
+  const buchungssatz = {
+    typ: "buchungssatz",
+    titel: "Buchungssatz",
+    text: "",
+    soll: [{ konto: BK, betrag: daten.gesamt }],
+    haben: [{ konto: DDE, betrag: daten.gesamt }],
+    punkte: 2,
+  };
+  if (daten.variante === 1) {
+    return {
+      text:
+        `Am ${daten.datum} hat ${daten.kaeufer} im Rahmen der Gewinnausschüttung der „${daten.firma}“ ` +
+        `eine Stückdividende über ${formatBetrag(daten.stueck)} € für ${daten.anzahl} ${daten.firma} Aktien ` +
+        "per Bankgutschrift erhalten.\n\nArbeitsauftrag: Berechne die " +
+        "Gesamtdividende und bilde den entsprechenden Buchungssatz.",
+      teile: [
+        {
+          typ: "tabelle",
+          titel: "",
+          text: "",
+          spalten: [],
+          zeilen: [
+            {
+              label: "Stückdividende je Aktie",
+              zellen: [{ art: "betrag", wert: daten.stueck, fest: true }],
+            },
+            {
+              label: "× Anzahl Aktien",
+              zellen: [
+                {
+                  art: "menge",
+                  wert: daten.anzahl,
+                  fest: true,
+                  einheit: "Aktien",
+                },
+              ],
+            },
+            {
+              label: "= Gesamtdividende",
+              zellen: [
+                { art: "betrag", wert: daten.gesamt, id: "gesamtdividende" },
+              ],
+            },
+          ],
+          schritte: [{ felder: ["gesamtdividende"] }],
+        },
+        buchungssatz,
+      ],
+      loesungHtml: `<p>Gesamtdividende: ${daten.anzahl} × ${formatBetrag(daten.stueck)} € = ${formatCurrency(daten.gesamt)}.</p>`,
+    };
+  }
+  return {
+    text:
+      "Laut Kontoauszug erhalten wir eine Gesamtdividende in Höhe von " +
+      `${formatCurrency(daten.gesamt)} für ${daten.anzahl} ${daten.firma} Aktien ` +
+      "auf dem Bankkonto gutgeschrieben.\n\nArbeitsauftrag: Bilde den " +
+      "entsprechenden Buchungssatz.",
+    teile: [buchungssatz],
+    loesungHtml:
+      "<p>Die Dividende wird als Ertrag gebucht: " +
+      `${BK} an ${DDE}.</p>`,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall für die nachhaltige Geldanlage mit vier Teilaufgaben.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function aktienScormFallNachhaltig(daten) {
+  const sollVerkauf = [{ konto: BK, betrag: daten.bankgutschrift }];
+  const habenVerkauf = [{ konto: WP, betrag: daten.banklastschrift }];
+  if (daten.differenz < 0) {
+    habenVerkauf.push({ konto: EAWP, betrag: daten.differenzBetrag });
+  } else {
+    sollVerkauf.push({ konto: VAWP, betrag: daten.differenzBetrag });
+  }
+  const erfolg = daten.differenz < 0 ? "Kursgewinn" : "Kursverlust";
+  return {
+    text:
+      `Fall: ${daten.kaeufer} entscheidet sich für eine nachhaltige Geldanlage. ` +
+      `Am ${daten.datum} kauft ${daten.kaeufer} ${daten.anzahl} Aktien der „${daten.firma}“. ` +
+      "Die Spesen betragen 1 % vom Kurswert. Der Kaufkurs ist dem " +
+      "Kursdiagramm zu entnehmen.\n\nBearbeite die Aufgaben 1 bis 4.",
+    teile: [
+      {
+        typ: "auswahl",
+        titel: "Aufgabe 1: Merkmal einer nachhaltigen Geldanlage",
+        text: "Welche Aussage beschreibt ein Merkmal einer nachhaltigen Geldanlage?",
+        label: "Merkmal einer nachhaltigen Geldanlage",
+        optionen: [
+          "Die Geldanlage berücksichtigt Umwelt- und Sozialkriterien, z. B. faire Arbeitsbedingungen.",
+          "Bei der Geldanlage zählt ausschließlich die höchstmögliche kurzfristige Rendite.",
+          "Die Geldanlage ist nur auf spekulative Gewinne innerhalb weniger Tage ausgerichtet.",
+          "Ökologische und soziale Kriterien spielen bei der Auswahl keine Rolle.",
+        ],
+        richtig: 0,
+        punkte: 1,
+      },
+      aktienScormKaufTabelle({
+        anzahl: daten.anzahl,
+        kurs: daten.kaufkurs,
+        kurswert: daten.kurswertKauf,
+        spesen: daten.spesenKauf,
+        banklastschrift: daten.banklastschrift,
+        idPrefix: "kauf_",
+        titel: "Aufgabe 2: Kauf der Aktien",
+        text:
+          "Berechne den Kurswert und die Banklastschrift (Spesen 1 %). " +
+          "Der Kaufkurs ist dem Kursdiagramm zu entnehmen.",
+        imgURI: daten.imgURI,
+      }),
+      {
+        typ: "buchungssatz",
+        titel: "Aufgabe 2: Buchungssatz",
+        text: "Bilde den Buchungssatz für den Kauf der Aktien.",
+        soll: [{ konto: WP, betrag: daten.banklastschrift }],
+        haben: [{ konto: BK, betrag: daten.banklastschrift }],
+        punkte: 2,
+      },
+      aktienScormVerkaufTabelle({
+        anzahl: daten.anzahl,
+        kurs: daten.verkaufskurs,
+        kurswert: daten.kurswertVerkauf,
+        spesen: daten.spesenVerkauf,
+        bankgutschrift: daten.bankgutschrift,
+        idPrefix: "verkauf_",
+        titel: "Aufgabe 3: Verkauf der Aktien",
+        text:
+          `Am ${daten.verkaufsDatum} verkauft ${daten.kaeufer} die ${daten.anzahl} Aktien der „${daten.firma}“ ` +
+          `zu einem Kurs von ${formatBetrag(daten.verkaufskurs)} €. Die Spesen betragen 1 % vom Kurswert. ` +
+          "Berechne Kurswert und Bankgutschrift und ermittle den Veräußerungserfolg.",
+        imgURI: "",
+      }),
+      {
+        typ: "buchungssatz",
+        titel: "Aufgabe 3: Buchungssatz",
+        text: "Bilde den Buchungssatz für den Verkauf der Aktien.",
+        soll: sollVerkauf,
+        haben: habenVerkauf,
+        punkte: 3,
+      },
+      {
+        typ: "auswahl",
+        titel: "Aufgabe 4: Risikoärmere Anlagemöglichkeit",
+        text:
+          `${daten.inhaberText} möchte eine weitere, risikoärmere Anlagemöglichkeit. ` +
+          "Welche Anlageform ist geeignet?",
+        label: "Risikoärmere Anlagemöglichkeit",
+        optionen: [
+          "Kauf einer Immobilie",
+          "Kauf weiterer Aktien eines Start-ups",
+          "Kauf von Kryptowährungen",
+          "Kauf von Optionsscheinen auf Aktien",
+        ],
+        richtig: 0,
+        punkte: 1,
+      },
+    ],
+    loesungHtml:
+      "<p><strong>Aufgabe 1:</strong> z. B.: Die Geldanlage zielt auf faire Arbeitsbedingungen " +
+      "im Unternehmen ab (auch Umweltschutz oder soziale Verantwortung sind passende Merkmale).</p>" +
+      `<p><strong>Aufgabe 3:</strong> ${erfolg} von ${formatCurrency(daten.differenzBetrag)} ` +
+      `(Bankgutschrift ${formatCurrency(daten.bankgutschrift)} gegenüber Buchwert ${formatCurrency(daten.banklastschrift)}).</p>` +
+      "<p><strong>Aufgabe 4:</strong> z. B.: Kauf einer Immobilie (auch Festgeld, Sparbrief oder Tagesgeld sind denkbar).</p>",
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormAktienkurs() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const daten = aktienLetzteDaten;
+  if (!daten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  let fall;
+  let titel;
+  if (daten.art === "wertpapiereKauf") {
+    fall = aktienScormFallKauf(daten);
+    titel = "Aktien – Kauf";
+  } else if (daten.art === "wertpapiereVerkauf") {
+    fall = aktienScormFallVerkauf(daten);
+    titel = "Aktien – Verkauf";
+  } else if (daten.art === "dividende") {
+    fall = aktienScormFallDividende(daten);
+    titel =
+      daten.variante === 1
+        ? "Aktien – Dividende"
+        : "Aktien – Dividende (Buchungssatz)";
+  } else if (daten.art === "nachhaltig") {
+    fall = aktienScormFallNachhaltig(daten);
+    titel = "Aktien – Nachhaltige Geldanlage";
+  } else {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel,
+    dateiPraefix: "aktienkurs",
+    konten,
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormAktienkurs = exportiereScormAktienkurs;

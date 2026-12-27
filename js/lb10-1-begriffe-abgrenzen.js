@@ -569,6 +569,99 @@ function exportiereMoodleCloze() {
 }
 window.exportiereMoodleCloze = exportiereMoodleCloze;
 
+// ============================================================================
+// SCORM-EXPORT (je Geschäftsvorfall eine Seite, ähnlich Lückentext)
+// ============================================================================
+
+/**
+ * Baut den SCORM-Lückentext-Teil für einen Geschäftsvorfall.
+ *
+ * @param {Object} fall Fall mit Ausgabe/Aufwand/Einnahme/Ertrag und Wirkung.
+ * @returns {Object} Lücken-Teil.
+ */
+function baScormLueckeTeil(fall) {
+  const begriffe = [
+    { text: "Ausgabe", richtig: !!fall.ausgabe },
+    { text: "Aufwand", richtig: !!fall.aufwand },
+    { text: "Einnahme", richtig: !!fall.einnahme },
+    { text: "Ertrag", richtig: !!fall.ertrag },
+    {
+      text: "keines davon",
+      richtig:
+        !fall.ausgabe && !fall.aufwand && !fall.einnahme && !fall.ertrag,
+    },
+  ];
+  const wirkung = [
+    { text: "bestandswirksam", richtig: fall.wirkung === "bestand" },
+    { text: "erfolgswirksam", richtig: fall.wirkung === "erfolg" },
+  ];
+  const richtigIndizes = (liste) =>
+    liste
+      .map((eintrag, index) => (eintrag.richtig ? index : -1))
+      .filter((index) => index >= 0);
+  return {
+    typ: "luecke",
+    titel: "",
+    text: "Kreuzen Sie die zutreffenden Begriffe an und entscheiden Sie, ob der Vorgang bestandswirksam oder erfolgswirksam ist.",
+    luecken: [
+      {
+        id: "begriffe",
+        label: "Begriffe",
+        optionen: begriffe.map((eintrag) => eintrag.text),
+        richtig: richtigIndizes(begriffe),
+        mehrfach: true,
+        punkte: 1,
+      },
+      {
+        id: "wirkung",
+        label: "Wirkung",
+        optionen: wirkung.map((eintrag) => eintrag.text),
+        richtig: richtigIndizes(wirkung),
+        mehrfach: false,
+        punkte: 1,
+      },
+    ],
+  };
+}
+
+/**
+ * Baut einen SCORM-Fall für einen Geschäftsvorfall.
+ *
+ * @param {Object} fall Fall.
+ * @returns {Object} SCORM-Fall.
+ */
+function baScormFall(fall) {
+  return {
+    text: fall.text,
+    teile: [baScormLueckeTeil(fall)],
+    loesungHtml: `<p><strong>Begründung:</strong> ${baEsc(fall.begruendung)}</p>`,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die zuletzt generierten Geschäftsvorfälle herunter.
+ * Jeder Geschäftsvorfall erscheint als eigene Seite.
+ *
+ * @returns {void}
+ */
+function exportiereScormBegriffeAbgrenzen() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteBegriffeFaelle.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Begriffe abgrenzen",
+    dateiPraefix: "begriffe-abgrenzen",
+    maxVersuche: 3,
+    faelle: letzteBegriffeFaelle.map(baScormFall),
+  });
+}
+window.exportiereScormBegriffeAbgrenzen = exportiereScormBegriffeAbgrenzen;
+
 /**
  * Baut den Fragetext für den KI-Freitext (Freitext in ganzen Sätzen).
  *
@@ -618,18 +711,20 @@ function exportiereMoodleKi() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  if (!letzteBegriffeFaelle.length) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
     return;
   }
-  const anzahl = letzteBegriffeFaelle.length;
+  const anzahl = letzteBegriffeFaelle.length || 1;
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const xml = MoodleAiText.erstelleXml({
     titel: `Begriffe-abgrenzen-${basis}`,
-    frageHtml: baErstelleKiFrageHtml(letzteBegriffeFaelle),
-    graderHtml: baErstelleKiGraderHtml(letzteBegriffeFaelle),
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
     aiprompt: baErstelleKiPrompt(anzahl),
-    markscheme: baErstelleKiMarkscheme({}),
+    markscheme: baErstelleKiMarkscheme(inhalt),
     punkte: anzahl * 2,
     dateiPraefix: "begriffe-abgrenzen",
   });
@@ -699,10 +794,8 @@ function baFallSatz(fall, nummer) {
  * @returns {string} Bepunktungsschema.
  */
 function baErstelleKiMarkscheme(inhalt) {
-  const faelle = letzteBegriffeFaelle || [];
-  const anzahl = faelle.length;
+  const anzahl = letzteBegriffeFaelle.length || 1;
   const punkte = anzahl * 2;
-  const firma = faelle.firma || "das Unternehmen";
   let ms = "BEGRIFFE ABGRENZEN\n";
   ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"}, je 2 Punkte).\n\n`;
   ms += "PUNKTE\n";
@@ -716,27 +809,11 @@ function baErstelleKiMarkscheme(inhalt) {
   ms +=
     "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel ohne Verbrauch und ohne Geldfluss). Dann muss der Schüler dies in eigenen Worten sagen (z. B. „keine Ausgabe, kein Aufwand, keine Einnahme, kein Ertrag“).\n";
   ms +=
-    "- Antwortform: Der Schüler beantwortet jeden Fall als Freitext in ganzen Sätzen, z. B. „1) Hier liegt eine Ausgabe und ein Aufwand vor, weil ...; der Vorgang ist erfolgswirksam.“ Eine reine Tabelle oder Stichwortliste ist nicht die erwartete Antwortform.\n\n";
+    "- Antwortform: Die Schülerantwort muss die geforderten Angaben je Fall vollständig und nachvollziehbar enthalten (z. B. Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam mit Begründung).\n\n";
   ms += "AUFGABENSTELLUNG\n";
-  if (faelle.length) {
-    ms +=
-      `Für ${firma} liegen folgende Geschäftsvorfälle vor. Beantworten Sie jeden Fall in einem ganzen Satz: Welche der Begriffe Ausgabe, Aufwand, Einnahme und Ertrag liegen vor, und ist der Vorgang bestandswirksam oder erfolgswirksam? Begründen Sie Ihre Entscheidung.\n`;
-    faelle.forEach((fall, index) => {
-      ms += `${index + 1}) ${fall.text}\n`;
-    });
-    ms += "\n";
-  } else if (inhalt && inhalt.aufgabeHtml) {
-    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
-  }
-  ms += "MUSTERLÖSUNG (Freitext in Sätzen)\n";
-  if (faelle.length) {
-    faelle.forEach((fall, index) => {
-      ms += `${baFallSatz(fall, index + 1)}\n`;
-    });
-    ms += "\n";
-  } else if (inhalt && inhalt.loesungHtml) {
-    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
-  }
+  ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml || "")}\n\n`;
+  ms += "MUSTERLÖSUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.loesungHtml || "")}\n\n`;
   ms += `GESAMT: ${MoodleAiText.punkteText(punkte)} (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"})\n\n`;
   ms += "REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
@@ -777,6 +854,64 @@ async function kopiereMoodleKiPrompt() {
   );
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+/**
+ * Baut das Moodle-XML für den Fragetyp Freitext (`essay`).
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @param {number} punkte Gesamtpunktzahl.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function baErstelleEssayXml(inhalt, punkte) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Begriffe-abgrenzen-Freitext-${basis}`;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`) herunter.
+ * Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = letzteBegriffeFaelle.length || 1;
+  const xml = baErstelleEssayXml(inhalt, anzahl * 2);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("begriffe-abgrenzen-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 
 // ============================================================================
 // KI-Assistent (System-Prompt)

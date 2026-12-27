@@ -299,15 +299,28 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>KI-Freitext</strong> für die Aktivität „Test“: Buchungssätze,
-            Nebenrechnungen und die Entscheidung zum Skonto werden von einer KI
-            bewertet. Für die automatische Rückmeldung in der Aktivität
-            „Aufgabe“ lässt sich der Bewertungs-Prompt mit Bepunktungsschema
-            kopieren.
+            <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
+            (Buchungssätze, Rechenschema mit Eingabefeldern und Auswahl
+            „Finanzierungsgewinn“), als
+            <strong>KI-Freitext</strong> für die Aktivität „Test“:
+            Buchungssätze, Nebenrechnungen und die Entscheidung zum Skonto
+            werden von einer KI bewertet. Für die automatische Rückmeldung in
+            der Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
+            Bepunktungsschema kopieren. Das SCORM-Paket nutzt die zuletzt
+            generierte Aufgabe und übernimmt keine Änderungen aus dem Editor.
           </span>
         </div>
 
         <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormLieferantenkredit","args":[]}]'
+            title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -404,7 +417,8 @@
     </main>
 
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb9-3-lieferantenkredit.js?v=6"></script>
+    <script src="js/scorm-export.js?v=23"></script>
+    <script src="js/lb9-3-lieferantenkredit.js?v=7"></script>
     <script src="js/export-buttons.js?v=5"></script>
     <div w3-include-html="footer.html"></div>
   </body>

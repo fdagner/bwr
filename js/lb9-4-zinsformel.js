@@ -1263,6 +1263,128 @@ function toggleZinsKiPromptVorschau() {
   }
 }
 
+// ============================================================================
+// SCORM-EXPORT (je Aufgabe eine Seite; Formel und Tageberechnung in der Lösung)
+// ============================================================================
+
+/**
+ * Wandelt HTML in Klartext für den SCORM-Falltext um.
+ *
+ * @param {string} wert HTML-Text.
+ * @returns {string} Klartext.
+ */
+function zinsScormText(wert) {
+  return String(wert || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/\s(?=[.,;:!?])/g, "")
+    .trim();
+}
+
+/**
+ * Baut die Lösungseingabe für eine Zinsaufgabe.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function zinsScormTeil(d) {
+  const zeilen = [];
+  const schritte = [];
+  const tageZeile = {
+    label: "Anzahl der Tage (t)",
+    zellen: [
+      {
+        art: "menge",
+        einheit: "Tage",
+        wert: d.t,
+        id: "tage",
+      },
+    ],
+  };
+  const geldZeile = (label, wert) => ({
+    label,
+    zellen: [{ art: "betrag", wert, id: "ergebnis" }],
+  });
+
+  if (d.typ === "z_datum" || d.typ === "k_datum") {
+    zeilen.push(tageZeile);
+    schritte.push({ felder: ["tage"] });
+  }
+  if (d.typ === "z_einfach" || d.typ === "z_datum") {
+    zeilen.push(geldZeile("Zinsen (Z)", d.Z));
+    schritte.push({ felder: ["ergebnis"] });
+  } else if (d.typ === "k_datum") {
+    zeilen.push(geldZeile("Kapital (K)", d.K));
+    schritte.push({ felder: ["ergebnis"] });
+  } else {
+    zeilen.push({
+      label: "Anzahl der Tage (t)",
+      zellen: [
+        {
+          art: "menge",
+          einheit: "Tage",
+          wert: d.t,
+          id: "ergebnis",
+        },
+      ],
+    });
+    schritte.push({ felder: ["ergebnis"] });
+  }
+  return {
+    typ: "tabelle",
+    titel: "",
+    text: "",
+    spalten: [],
+    zeilen,
+    schritte,
+  };
+}
+
+/**
+ * Baut einen SCORM-Fall (eine Seite) für eine Zinsaufgabe.
+ *
+ * @param {Object} d Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function zinsScormFall(d) {
+  const baustein = zinsBaueBausteine(d);
+  return {
+    text: zinsScormText(baustein.aufgabeHtml),
+    teile: [zinsScormTeil(d)],
+    loesungHtml: baustein.loesungHtml,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die zuletzt generierten Zinsaufgaben herunter
+ * (je Aufgabe eine Seite).
+ *
+ * @returns {void}
+ */
+function exportiereScormZinsformel() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!Array.isArray(zinsLetzteDaten) || !zinsLetzteDaten.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen (Neue Aufgabe).");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Zinsformel – kaufmännische Zinsrechnung",
+    dateiPraefix: "zinsformel",
+    maxVersuche: 3,
+    faelle: zinsLetzteDaten.map(zinsScormFall),
+  });
+}
+window.exportiereScormZinsformel = exportiereScormZinsformel;
+
 window.zinsNeueAufgabe = zinsNeueAufgabe;
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.exportiereMoodleCloze = exportiereMoodleCloze;
