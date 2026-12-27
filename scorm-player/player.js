@@ -66,7 +66,10 @@
     if (teil.typ === "tabelle") {
       let ergebnis = {
         typ: "tabelle",
-        titel: String(teil.titel || "Tabelle"),
+        titel:
+          teil.titel === undefined || teil.titel === null
+            ? "Tabelle"
+            : String(teil.titel),
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
         spalten: Array.isArray(teil.spalten)
@@ -82,9 +85,11 @@
                       let art =
                         c && c.art === "prozent"
                           ? "prozent"
-                          : c && c.art === "leer"
-                            ? "leer"
-                            : "betrag";
+                          : c && c.art === "menge"
+                            ? "menge"
+                            : c && c.art === "leer"
+                              ? "leer"
+                              : "betrag";
                       if (!c || art === "leer") return { art: "leer" };
                       if (c.verweis) {
                         return { art: art, verweis: String(c.verweis) };
@@ -168,8 +173,12 @@
             : "svg";
     let inhalt = String(beleg.inhalt || "").trim();
     if (!inhalt) return null;
+    let titel =
+      beleg.titel === undefined || beleg.titel === null
+        ? "Beleg"
+        : String(beleg.titel).trim();
     return {
-      titel: String(beleg.titel || "Beleg").trim() || "Beleg",
+      titel: titel,
       art: art,
       inhalt: inhalt,
     };
@@ -373,8 +382,21 @@
     );
   }
 
+  function formatMenge(value) {
+    let n = Number(value);
+    if (!Number.isFinite(n)) return "";
+    return (
+      n.toLocaleString("de-DE", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }) + " Stück"
+    );
+  }
+
   function formatWert(wert, art) {
-    return art === "prozent" ? formatProzent(wert) : formatEuro(wert);
+    if (art === "prozent") return formatProzent(wert);
+    if (art === "menge") return formatMenge(wert);
+    return formatEuro(wert);
   }
 
   function round2(n) {
@@ -386,16 +408,26 @@
     let t = String(str)
       .trim()
       .replace(/\s/g, "")
-      .replace(/[€%]/g, "");
+      .replace(/[€%]/g, "")
+      .replace(/stück|stueck/gi, "")
+      .replace(/−/g, "-");
+    if (!t) return null;
+    let negativ = false;
+    if (t.charAt(0) === "-") {
+      negativ = true;
+      t = t.slice(1);
+    }
     if (!t) return null;
     if (t.indexOf(",") !== -1) {
       t = t.replace(/\./g, "").replace(",", ".");
-    } else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(t)) {
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) {
       t = t.replace(/\./g, "");
     }
     if (!/^\d+(\.\d+)?$/.test(t)) return null;
     let n = Number(t);
-    return Number.isFinite(n) ? round2(n) : null;
+    if (!Number.isFinite(n)) return null;
+    if (negativ) n = -n;
+    return round2(n);
   }
 
   function getPunkte() {
@@ -736,7 +768,12 @@
   function filtereWertfeld(input) {
     if (!input) return;
     let art = input.dataset.art || "betrag";
-    let regex = art === "prozent" ? /[^0-9., %]/g : /[^0-9., €]/g;
+    let regex =
+      art === "prozent"
+        ? /[^0-9., %-]/g
+        : art === "menge"
+          ? /[^0-9., -]/g
+          : /[^0-9., €-]/g;
     let original = String(input.value || "");
     let bereinigt = original.replace(regex, "");
     if (bereinigt === original) return;
@@ -764,7 +801,12 @@
     if (!roh) return;
     let n = parseBetrag(roh);
     if (n !== null) {
-      input.value = art === "prozent" ? formatProzent(n) : formatEuro(n);
+      input.value =
+        art === "prozent"
+          ? formatProzent(n)
+          : art === "menge"
+            ? formatMenge(n)
+            : formatEuro(n);
     }
   }
 
@@ -1143,13 +1185,22 @@
           input.className = "wert-input";
           input.dataset.art = zelle.art || "betrag";
           input.dataset.feldId = zelle.id;
-          input.placeholder = zelle.art === "prozent" ? "%" : "Betrag";
+          input.placeholder =
+            zelle.art === "prozent"
+              ? "%"
+              : zelle.art === "menge"
+                ? "Menge"
+                : "Betrag";
           input.maxLength = 18;
           input.setAttribute(
             "aria-label",
             (zeile.label || "Wert") +
               " " +
-              (zelle.art === "prozent" ? "Prozent" : "Betrag"),
+              (zelle.art === "prozent"
+                ? "Prozent"
+                : zelle.art === "menge"
+                  ? "Menge in Stück"
+                  : "Betrag"),
           );
           if (
             gespeichert &&
@@ -1688,10 +1739,12 @@
   // Ablauf
   // -------------------------------------------------------------------------
   function fuelltBeleg(host, beleg) {
-    let titel = document.createElement("div");
-    titel.className = "fall-beleg-titel";
-    titel.textContent = "Es liegt folgender Beleg vor.";
-    host.appendChild(titel);
+    if (beleg.titel) {
+      let titel = document.createElement("div");
+      titel.className = "fall-beleg-titel";
+      titel.textContent = beleg.titel;
+      host.appendChild(titel);
+    }
     let rahmen = document.createElement("div");
     rahmen.className = "fall-beleg-rahmen";
     host.appendChild(rahmen);
@@ -2089,8 +2142,8 @@
     let el = document.getElementById("scorm-status");
     if (!el) return;
     el.textContent = scorm.isConnected()
-      ? "SCORM 1.2 verbunden – die Punkte werden an die Lernplattform übergeben."
-      : "Vorschaumodus – keine SCORM-Anbindung gefunden (Punkte werden nicht gespeichert).";
+      ? "SCORM 1.2 verbunden – die Punkte werden an die Lernplattform übergeben. Erstellt mit meinbwr.de!"
+      : "Vorschaumodus – keine SCORM-Anbindung gefunden (Punkte werden nicht gespeichert). Erstellt mit meinbwr.de!";
   }
 
   function aktualisiereVollbildBtn() {

@@ -213,17 +213,31 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
+            (Rechenschema wie in der Lösung, Werte als Eingabefelder; bei
+            Variante 3 mit Grafik), als
             <strong>KI-Freitext</strong> für die Aktivität „Test“: Deckungsbeitrag,
             Verlust und Gewinnschwelle bzw. die abgelesene Menge werden von einer
             KI bewertet. Für Variante 3 (Grafik ohne Beschriftung) gibt es
             zusätzlich die <strong>Kurzantwort</strong> mit der einzutragenden
             Gewinnschwellenmenge. Für die automatische Rückmeldung in der
             Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
-            Bepunktungsschema kopieren.
+            Bepunktungsschema kopieren. Die Fragetypen richten sich nach dem
+            aktuellen Editorinhalt; das SCORM-Paket nutzt die zuletzt generierte
+            Aufgabe und übernimmt keine Änderungen aus dem Editor.
           </span>
         </div>
 
         <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormGewinnschwelle","args":[]}]'
+            title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -258,6 +272,7 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-4-gewinnschwelle.js?v=13"></script>
+    <script src="js/scorm-export.js?v=21"></script>
+    <script src="js/lb10-4-gewinnschwelle.js?v=15"></script>
   </body>
 </html>

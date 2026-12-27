@@ -45,18 +45,18 @@ let gewinnschwelleChart = null;
 
 /**
  * Punkte je Aufgabenvariante.
- * - Variante 1 (Planung): Deckungsbeitrag/Stück, Deckungsbeitrag gesamt und
- *   Gewinnschwelle – je 1 Punkt.
- * - Variante 2 (Verlust): zusätzlich der Verlust – je 1 Punkt.
+ * - Variante 1 (Planung): Deckungsbeitrag/Stück und Gewinnschwelle – je
+ *   1 Punkt.
+ * - Variante 2 (Verlust): zusätzlich Deckungsbeitrag gesamt und Verlust – je
+ *   1 Punkt.
  * - Variante 3 (Grafik ohne Beschriftung): nur die abgelesene
  *   Gewinnschwellenmenge – 1 Punkt.
  */
 const GS_BEPUNKTUNG = {
   variante1: {
-    punkte: 3,
+    punkte: 2,
     posten: [
       { label: "Deckungsbeitrag je Stück", punkte: 1 },
-      { label: "Deckungsbeitrag gesamt", punkte: 1 },
       { label: "Gewinnschwelle", punkte: 1 },
     ],
   },
@@ -741,10 +741,12 @@ async function generateChart() {
   // Source-derived values; review when the underlying legal basis changes.
   // Source-derived values; review when the underlying legal basis changes.
   let aufgabeGrafik = "";
+  let gsChartPng = "";
   try {
     const svgEl = chartElement.querySelector("svg");
     const imgURI = svgEl ? await svgElementNachPng(svgEl, 1) : null;
     if (imgURI) {
+      gsChartPng = imgURI;
       aufgabeGrafik = `<img src="${imgURI}" alt="Gewinnschwellendiagramm" style="max-width:700px;width:100%">`;
     }
   } catch (e) {
@@ -775,16 +777,23 @@ async function generateChart() {
   });
 
   // Source-derived values; review when the underlying legal basis changes.
-  let deckungsbeitragstück = nettoverkaufserlösestück - variablestückkosten;
+  const fixkostenRoh = fixkosten;
+  const variablestückkostenRoh = variablestückkosten;
+  const nettoverkaufserlösestückRoh = nettoverkaufserlösestück;
+  const deckungsbeitragstückRoh = nettoverkaufserlösestück - variablestückkosten;
+  let deckungsbeitragstück = deckungsbeitragstückRoh;
 
   // Source-derived values; review when the underlying legal basis changes.
   let zufallszahl = Math.floor(Math.random() * 16) + 10;
-  gewinnschwelleMitVerlust = Math.round(
+  const gewinnschwelleMitVerlustRoh = Math.round(
     gewinnschwelle - (zufallszahl * gewinnschwelle) / 100,
   );
-  let deckungsbeitraGesamtmitVerlust =
-    deckungsbeitragstück * gewinnschwelleMitVerlust;
-  let verlust = deckungsbeitraGesamtmitVerlust - fixkosten;
+  gewinnschwelleMitVerlust = gewinnschwelleMitVerlustRoh;
+  const deckungsbeitraGesamtmitVerlustRoh =
+    deckungsbeitragstückRoh * gewinnschwelleMitVerlustRoh;
+  let deckungsbeitraGesamtmitVerlust = deckungsbeitraGesamtmitVerlustRoh;
+  const verlustRoh = deckungsbeitraGesamtmitVerlustRoh - fixkosten;
+  let verlust = verlustRoh;
   verlust = formatCurrency(verlust);
   const gewinnzoneWert = Math.ceil(gewinnschwelle);
   let gewinnzone = formatNumberWithSpace(gewinnzoneWert);
@@ -908,6 +917,14 @@ async function generateChart() {
     deckungsbeitragGesamt: deckungsbeitraGesamtmitVerlust,
     fixkosten: fixkosten,
     verlust: verlust,
+    fixkostenRoh: fixkostenRoh,
+    variableKostenStueckRoh: variablestückkostenRoh,
+    nettoverkaufspreisStueckRoh: nettoverkaufserlösestückRoh,
+    deckungsbeitragStueckRoh: deckungsbeitragstückRoh,
+    deckungsbeitragGesamtRoh: deckungsbeitraGesamtmitVerlustRoh,
+    verlustRoh: verlustRoh,
+    mengeMitVerlustRoh: gewinnschwelleMitVerlustRoh,
+    chartPng: gsChartPng,
   };
 }
 
@@ -1276,6 +1293,283 @@ async function kopiereMoodleKiPrompt() {
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.exportiereMoodleKurzantwort = exportiereMoodleKurzantwort;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe)
+// ============================================================================
+
+const GS_SCORM_TITEL = {
+  variante1: "Planungsaufgabe",
+  variante2: "Verlustberechnung",
+  variante3: "Grafik ohne Beschriftung",
+};
+
+/**
+ * Baut den Aufgabentext für das SCORM-Paket.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {string} Aufgabentext mit Zeilenumbrüchen.
+ */
+function gsScormAufgabentext(daten) {
+  const preis = formatCurrency(daten.nettoverkaufspreisStueckRoh);
+  const variableKosten = formatCurrency(daten.variableKostenStueckRoh);
+  const fixkosten = formatCurrency(daten.fixkostenRoh);
+  if (daten.variante === "variante2") {
+    return (
+      `Wir produzierten im letzten Quartal ${formatNumberWithSpace(daten.mengeMitVerlustRoh)} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${preis} verkauft wurden.\n\n` +
+      `Variable Kosten je Stück: ${variableKosten}\n` +
+      `Verlust: ${formatCurrency(daten.verlustRoh)}\n\n` +
+      `Aufgabe:\n` +
+      `Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse hergestellt und abgesetzt werden müssen, um im nächsten Quartal Gewinn zu erwirtschaften.`
+    );
+  }
+  if (daten.variante === "variante3") {
+    return (
+      `Es liegt die folgende Darstellung vor.\n\n` +
+      `Aufgabe:\n` +
+      `Ermitteln Sie daraus die Gewinnschwellenmenge.`
+    );
+  }
+  return (
+    `Wir planen die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${preis} verkauft werden sollen.\n\n` +
+    `Fixkosten: ${fixkosten}\n` +
+    `Variable Kosten je Stück: ${variableKosten}\n\n` +
+    `Aufgabe:\n` +
+    `Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse mindestens hergestellt und abgesetzt werden müssen, um Gewinn zu erwirtschaften.`
+  );
+}
+
+/**
+ * Baut die SCORM-Tabelle für den Deckungsbeitrag – im Schema der Lösung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function gsScormDeckungsbeitragTeil(daten) {
+  return {
+    typ: "tabelle",
+    titel: "Berechnung des Deckungsbeitrags",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Nettoverkaufspreis / Stück",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.nettoverkaufspreisStueckRoh,
+            id: "nettoverkaufspreis_stueck",
+          },
+        ],
+      },
+      {
+        label: "- variable Kosten / Stück",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.variableKostenStueckRoh,
+            id: "variable_kosten_stueck",
+          },
+        ],
+      },
+      {
+        label: "= Deckungsbeitrag / Stück",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.deckungsbeitragStueckRoh,
+            id: "deckungsbeitrag_stueck",
+          },
+        ],
+      },
+    ],
+    schritte: [{ felder: ["deckungsbeitrag_stueck"] }],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabelle für die Verlustberechnung (Variante 2).
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function gsScormVerlustTeil(daten) {
+  return {
+    typ: "tabelle",
+    titel: "Ermittlung des Verlusts",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Deckungsbeitrag gesamt",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.deckungsbeitragGesamtRoh,
+            id: "deckungsbeitrag_gesamt",
+          },
+        ],
+      },
+      {
+        label: "Fixkosten",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.fixkostenRoh,
+            id: "fixkosten_verlust",
+          },
+        ],
+      },
+      {
+        label: "Verlust",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.verlustRoh,
+            id: "verlust",
+          },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["deckungsbeitrag_gesamt"] },
+      { felder: ["verlust"] },
+    ],
+  };
+}
+
+/**
+ * Baut die SCORM-Tabelle für die Gewinnschwelle – im Schema der Lösung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function gsScormGewinnschwelleTeil(daten) {
+  return {
+    typ: "tabelle",
+    titel: "Berechnung der Gewinnschwelle",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Fixkosten",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.fixkostenRoh,
+            id: "fixkosten_gewinnschwelle",
+          },
+        ],
+      },
+      {
+        label: "÷ Deckungsbeitrag / Stück",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.deckungsbeitragStueckRoh,
+            id: "deckungsbeitrag_stueck_gewinnschwelle",
+          },
+        ],
+      },
+      {
+        label: "= Gewinnschwelle",
+        zellen: [
+          {
+            art: "menge",
+            wert: daten.gewinnschwelle,
+            id: "gewinnschwelle",
+          },
+        ],
+      },
+    ],
+    schritte: [{ felder: ["gewinnschwelle"] }],
+  };
+}
+
+/**
+ * Baut den SCORM-Teil für das Ablesen der Gewinnschwelle aus der Grafik
+ * (Variante 3) inklusive Diagramm als PNG-Beleg.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function gsScormGrafikTeil(daten) {
+  const teil = {
+    typ: "tabelle",
+    titel: "",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Abgelesene Gewinnschwellenmenge",
+        zellen: [
+          {
+            art: "menge",
+            wert: daten.gewinnschwelle,
+            id: "gewinnschwelle",
+          },
+        ],
+      },
+    ],
+    schritte: [{ felder: ["gewinnschwelle"] }],
+  };
+  if (daten.chartPng) {
+    teil.beleg = {
+      titel: "",
+      art: "png",
+      inhalt: daten.chartPng,
+    };
+  }
+  return teil;
+}
+
+/**
+ * Baut den zusätzlichen Lösungstext für das SCORM-Paket.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {string} HTML des Lösungstexts.
+ */
+function gsScormLoesungHtml(daten) {
+  if (daten.variante === "variante3") {
+    return "<p>Die Gewinnschwelle liegt am Schnittpunkt der Gesamtkostenlinie mit der Linie der Nettoverkaufserlöse. Von diesem Punkt geht man senkrecht nach unten bis zur x-Achse.</p>";
+  }
+  return `<p>Es müssen ${formatNumberWithSpace(daten.gewinnschwelle)} Fertigerzeugnisse produziert und abgesetzt werden; diese Menge ist die kritische Menge (Gewinnschwelle), ab der die Gewinnzone beginnt.</p>`;
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormGewinnschwelle() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const daten = letzteGsDaten;
+  if (!daten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const variante = daten.variante;
+  let teile;
+  if (variante === "variante3") {
+    teile = [gsScormGrafikTeil(daten)];
+  } else {
+    teile = [gsScormDeckungsbeitragTeil(daten)];
+    if (variante === "variante2") teile.push(gsScormVerlustTeil(daten));
+    teile.push(gsScormGewinnschwelleTeil(daten));
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Gewinnschwelle – ${GS_SCORM_TITEL[variante] || ""}`,
+    dateiPraefix: "gewinnschwelle",
+    maxVersuche: 3,
+    faelle: [
+      {
+        text: gsScormAufgabentext(daten),
+        teile: teile,
+        loesungHtml: gsScormLoesungHtml(daten),
+      },
+    ],
+  });
+}
+window.exportiereScormGewinnschwelle = exportiereScormGewinnschwelle;
 
 // Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {

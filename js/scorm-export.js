@@ -65,9 +65,11 @@
                   let art =
                     c && c.art === "prozent"
                       ? "prozent"
-                      : c && c.art === "leer"
-                        ? "leer"
-                        : "betrag";
+                      : c && c.art === "menge"
+                        ? "menge"
+                        : c && c.art === "leer"
+                          ? "leer"
+                          : "betrag";
                   if (!c || art === "leer") return { art: "leer" };
                   if (c.verweis) {
                     return { art: art, verweis: String(c.verweis) };
@@ -105,7 +107,10 @@
       );
       let ergebnis = {
         typ: "tabelle",
-        titel: String(teil.titel || "Tabelle"),
+        titel:
+          teil.titel === undefined || teil.titel === null
+            ? "Tabelle"
+            : String(teil.titel),
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
         spalten: Array.isArray(teil.spalten)
@@ -211,8 +216,12 @@
       inhalt = bereinigeBelegMarkup(inhalt);
       if (!inhalt) return null;
     }
+    let titel =
+      beleg.titel === undefined || beleg.titel === null
+        ? "Beleg"
+        : String(beleg.titel).trim();
     return {
-      titel: String(beleg.titel || "Beleg").trim() || "Beleg",
+      titel: titel,
       art: art,
       inhalt: inhalt,
     };
