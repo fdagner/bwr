@@ -796,6 +796,11 @@ function initializeURLParameters() {
 
   console.log(`📋 Initialisiere Beleg: ${belegType}`);
 
+  // Kontoauszüge werden bei Generator-Links immer in der Vorlage „Online“ geöffnet.
+  if (belegType === "kontoauszug") {
+    params.set("vorlage", "kontoauszug3.svg");
+  }
+
   // Source-derived values; review when the underlying legal basis changes.
   const tabOpened = openTabFromURL(belegType);
   if (!tabOpened) {

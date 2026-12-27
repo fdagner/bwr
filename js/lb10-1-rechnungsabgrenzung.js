@@ -289,6 +289,22 @@ function rapFallPunkte(fall) {
   return Math.max(1, punkte);
 }
 
+/**
+ * Baut das graue Punkte-Tag für Aufgaben und Lösungen.
+ *
+ * @param {number} punkte Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function rapPunkteTag(punkte) {
+  const n = Math.max(0, Number(punkte) || 0);
+  return (
+    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
+    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px;">' +
+    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
+  );
+}
+
 function rapPunkteBeschreibung(fall) {
   const teile = [];
   if (fall.berechnung) {
@@ -334,6 +350,8 @@ function rapErstelleRueckFall(cfg) {
     belegArtikel: cfg.belegArtikel || "",
     rechnungArtikel: cfg.rechnungArtikel || "",
     rechnungNetto: cfg.rechnungNetto,
+    kostenvoranschlagNetto: cfg.kostenvoranschlagNetto,
+    kostenvoranschlagJahr: cfg.kostenvoranschlagJahr,
     buchungText: cfg.buchungText || "Bilde den Buchungssatz.",
   };
   fall.loesungText = "";
@@ -398,7 +416,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Kfz-Steuer ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Kfz-Steuer ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: null,
       });
     },
@@ -447,7 +465,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Lagerhallenmiete ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto, Folgejahr)`,
+        kontoauszugVorgang: `Lagerhallenmiete ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto)`,
         email: {
           absender: unternehmen,
           empfaenger: partner.wert,
@@ -496,7 +514,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Abwassergebühr ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Abwassergebühr ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: null,
       });
     },
@@ -543,7 +561,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Gebäudeversicherung ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Gebäudeversicherung ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: {
           absender: unternehmen,
           empfaenger: partner.wert,
@@ -586,7 +604,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Leasingrate Computer ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Leasingrate Computer ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: null,
       });
     },
@@ -623,7 +641,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Kontoführungsgebühren ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Kontoführungsgebühren ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: null,
       });
     },
@@ -672,7 +690,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Miete Lagerhalle ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto, Folgejahr)`,
+        kontoauszugVorgang: `Miete Lagerhalle ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto)`,
         email: {
           absender: partner.wert,
           empfaenger: unternehmen,
@@ -726,7 +744,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Garagenmiete ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto, Folgejahr)`,
+        kontoauszugVorgang: `Garagenmiete ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (brutto)`,
         email: {
           absender: partner.wert,
           empfaenger: unternehmen,
@@ -776,7 +794,7 @@ const RAP_TEMPLATES = [
         paymentMonth: paymentMonth,
         text: text,
         belege: this.belege,
-        kontoauszugVorgang: `Zinsertrag Darlehen ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)} (Folgejahr)`,
+        kontoauszugVorgang: `Zinsertrag für Darlehen ${rapMonatSpanneKurz(periode.startAbs, periode.endAbs)}`,
         email: null,
       });
     },
@@ -1032,7 +1050,7 @@ const RAP_TEMPLATES = [
   {
     id: "rueck-instandhaltung-abrechnung",
     typ: "RUE",
-    belege: ["email", "rechnung"],
+    belege: ["email", "rechnung", "kostenvoranschlag"],
     erstelle: function () {
       const unternehmen = rapEigenesUnternehmen();
       const objekt = rapZufallAus(RAP_INSTANDHALTUNG_OBJEKTE);
@@ -1056,8 +1074,11 @@ const RAP_TEMPLATES = [
         art: "Instandhaltung – Abrechnung mit periodenfremdem Ertrag",
         text: text,
         belege: this.belege,
+        belegArtikel: `Reparatur ${objekt.name}`,
         rechnungArtikel: `Reparatur ${objekt.name}`,
         rechnungNetto: netto,
+        kostenvoranschlagNetto: provision,
+        kostenvoranschlagJahr: new Date().getFullYear() - 1,
         berechnung: {
           titel: "Berechnung",
           text: "Berechne den periodenfremden Ertrag.",
@@ -1265,6 +1286,7 @@ function rapBelegUrl(fall, art) {
   const params = new URLSearchParams();
   if (art === "kontoauszug") {
     params.set("beleg", "kontoauszug");
+    params.set("vorlage", "kontoauszug3.svg");
     params.set("kontoinhaber", fall.unternehmen);
     params.set("vorgang1", rapKontoauszugVorgang(fall.kontoauszugVorgang));
     params.set("wertstellung1", fall.wertstellung);
@@ -1285,7 +1307,12 @@ function rapBelegUrl(fall, art) {
 
 function rapKostenvoranschlagUrl(fall) {
   const params = new URLSearchParams();
-  const netto = fall.berechnung ? fall.berechnung.wert : 0;
+  const netto =
+    fall.kostenvoranschlagNetto !== undefined
+      ? fall.kostenvoranschlagNetto
+      : fall.berechnung
+        ? fall.berechnung.wert
+        : 0;
   const lieferer =
     fall.email && fall.email.absender ? fall.email.absender : "";
   const kunde =
@@ -1308,7 +1335,10 @@ function rapKostenvoranschlagUrl(fall) {
   if (kunde) params.set("kunde", kunde);
   params.set("tag", "20");
   params.set("monat", "12");
-  params.set("jahr", String(new Date().getFullYear()));
+  params.set(
+    "jahr",
+    String(fall.kostenvoranschlagJahr || new Date().getFullYear()),
+  );
   return "belege.html?" + params.toString();
 }
 
@@ -1606,16 +1636,19 @@ function zeigeZufaelligeRechnungsabgrenzung() {
     `<h2>Rechnungsabgrenzung und Rückstellungen</h2>` +
     `<h3>Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h3>` +
     `<ol>`;
-  let loesungenHTML = `<h2 class="loesung">Lösung</h2>`;
+  let loesungenHTML = "";
+  let gesamtPunkte = 0;
 
   auswahl.forEach(function (vorlage, index) {
     const fall = vorlage.erstelle();
     const nummer = index + 1;
+    const punkte = rapFallPunkte(fall);
+    gesamtPunkte += punkte;
     letzteGenerierteFaelleRap.push(fall);
     aufgabenHTML += `<li>${rapEscapeHtml(fall.text)}</li>`;
     loesungenHTML +=
       `<div class="rap-loesung-block">` +
-      `<strong>${nummer}.</strong>` +
+      `<strong>${nummer}.</strong>${rapPunkteTag(punkte)}` +
       `${fall.loesungHtml}` +
       `${rapBuchungHtml(fall)}` +
       `</div>`;
@@ -1629,6 +1662,9 @@ function zeigeZufaelligeRechnungsabgrenzung() {
     buttonColumn.appendChild(gruppe);
   });
   aufgabenHTML += "</ol>";
+  loesungenHTML =
+    `<h2 class="loesung">Lösung ${rapPunkteTag(gesamtPunkte)}</h2>` +
+    loesungenHTML;
 
   container.innerHTML = aufgabenHTML + loesungenHTML;
 
