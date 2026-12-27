@@ -763,7 +763,6 @@ function kzRenderAufgabe() {
     `<li>Vergleichen Sie die aktuellen Werte mit dem Branchendurchschnitt (externer Vergleich).</li>` +
     `<li>Beurteilen Sie die wirtschaftliche Lage des Unternehmens und leiten Sie je Kennzahl eine Maßnahme ab.</li>` +
     `</ol>` +
-    `<p style="font-size:0.9em;color:#555;line-height:1.5;">Bepunktung je Kennzahl: interner Vergleich 2 Punkte, externer Vergleich 1 Punkt, wirtschaftliche Lage 1 Punkt, Maßnahme 1 Punkt (insgesamt 5 Punkte je Kennzahl).</p>` +
     `<h2 class="loesung">Lösung ${punkteTag}</h2>` +
     analyse;
   kzSetzeEditorHtml(html);
