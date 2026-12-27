@@ -433,6 +433,7 @@ function generateBegriffeAbgrenzen() {
       text: vorlage.text(firma, betrag),
     });
   });
+  faelle.firma = firma;
   letzteBegriffeFaelle = faelle;
 
   const punkte = faelle.length * 2;
@@ -487,6 +488,99 @@ function baLoesungKurz(fall) {
     `${wirkung}. ${fall.begruendung}`
   );
 }
+
+/**
+ * Baut das vollständige Quiz-XML für den Fragetyp `cloze` (Lückentext mit
+ * Ankreuzfeldern / MULTIRESPONSE_H).
+ *
+ * Je Fall gibt es zwei Lücken:
+ * - Begriffe: Ausgabe, Aufwand, Einnahme, Ertrag, keines davon (Mehrfachauswahl)
+ * - Wirkung: bestandswirksam, erfolgswirksam (Mehrfachauswahl, genau eines richtig)
+ *
+ * @param {Array<Object>} faelle Fälle mit Text.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function baClozeXml(faelle) {
+  const esc = MoodleAiText.xmlEsc;
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Begriffe-abgrenzen-Lueckentext-${basis}`;
+  const optionen = (eintraege) =>
+    eintraege.map((e) => (e.richtig ? "=" : "") + e.text).join("~");
+  const luecke = (eintraege) =>
+    `{1:MULTIRESPONSE_H:${optionen(eintraege)}}`;
+
+  const fragetext =
+    `<p>Für ${baEsc(faelle.firma || "")} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
+    `<ol>` +
+    faelle
+      .map((fall) => {
+        const begriffe = [
+          { text: "Ausgabe", richtig: fall.ausgabe },
+          { text: "Aufwand", richtig: fall.aufwand },
+          { text: "Einnahme", richtig: fall.einnahme },
+          { text: "Ertrag", richtig: fall.ertrag },
+          {
+            text: "keines davon",
+            richtig:
+              !fall.ausgabe && !fall.aufwand && !fall.einnahme && !fall.ertrag,
+          },
+        ];
+        const wirkung = [
+          { text: "bestandswirksam", richtig: fall.wirkung === "bestand" },
+          { text: "erfolgswirksam", richtig: fall.wirkung === "erfolg" },
+        ];
+        return (
+          `<li style="margin-bottom:14px;">${baEsc(fall.text)}<br>` +
+          `Begriffe: ${luecke(begriffe)}<br>` +
+          `Wirkung: ${luecke(wirkung)}</li>`
+        );
+      })
+      .join("") +
+    `</ol>`;
+
+  const loesung =
+    `<p><strong>Lösung</strong></p>` +
+    baTabelleHtml(faelle, true) +
+    `<p><strong>Begründungen:</strong></p>` +
+    `<ol>` +
+    faelle
+      .map((fall) => `<li>${baEsc(fall.begruendung)}</li>`)
+      .join("") +
+    `</ol>`;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="cloze">\n`;
+  xml += `    <name>\n      <text>${esc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(fragetext)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${MoodleAiText.cdata(loesung)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${faelle.length * 2}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Lückentext (`cloze`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleCloze() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteBegriffeFaelle.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  MoodleAiText.herunterladen(
+    baClozeXml(letzteBegriffeFaelle),
+    MoodleAiText.dateiname("begriffe-abgrenzen-cloze"),
+  );
+}
+window.exportiereMoodleCloze = exportiereMoodleCloze;
 
 // ============================================================================
 // KI-Freitext und KI-Feedback

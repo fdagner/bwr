@@ -120,13 +120,11 @@
 
       <div class="box">
         <p>
-          Der Generator erstellt vollständige Geschäftsvorfälle für ein
-          Modellunternehmen. Kreuzen Sie bei jedem Fall an, ob eine
-          <strong>Ausgabe</strong>, ein <strong>Aufwand</strong>, eine
-          <strong>Einnahme</strong> und/oder ein <strong>Ertrag</strong>
-          vorliegt. Kreuzen Sie außerdem an, ob der Vorgang
-          <strong>bestandswirksam</strong> oder <strong>erfolgswirksam</strong>
-          ist. Die Lösung enthält die Ankreuztabelle und Begründungen.
+          Mit diesem Generator erstellen Sie zufällige Aufgaben zur Abgrenzung
+          der Begriffe Ausgabe/Aufwand, Einnahme/Ertrag sowie bestandswirksam
+          und erfolgswirksam. Pro Aufgabe werden vollständige Geschäftsvorfälle
+          für ein gewähltes Modellunternehmen erzeugt; die Lösung enthält die
+          Ankreuztabelle und Begründungen.
         </p>
 
         <label for="baAnzahl">Anzahl der Geschäftsvorfälle:</label>
@@ -212,16 +210,27 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
+            <strong>Lückentext (Cloze)</strong> mit Ankreuzfeldern, als
             <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung oder
             als <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
-            und Bepunktungsschema). Bepunktung je Fall: 1 Punkt für die richtige
+            und Bepunktungsschema): Bepunktung je Fall: 1 Punkt für die richtige
             Zuordnung zu Ausgabe, Aufwand, Einnahme und Ertrag, 1 Punkt für die
-            richtige Angabe bestandswirksam oder erfolgswirksam. Exportiert wird
-            der aktuelle Editorinhalt (Aufgabe und Lösung).
+            richtige Angabe bestandswirksam oder erfolgswirksam. Der Lückentext
+            nutzt die zuletzt generierten Fälle; KI-Freitext und KI-Feedback
+            übernehmen den aktuellen Editorinhalt (Aufgabe und Lösung).
           </span>
         </div>
 
         <div class="ki-actions">
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleCloze","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
+            aria-label="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
+          >
+            Fragetyp Lückentext
+          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -323,6 +332,6 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-1-begriffe-abgrenzen.js?v=12"></script>
+    <script src="js/lb10-1-begriffe-abgrenzen.js?v=13"></script>
   </body>
 </html>
