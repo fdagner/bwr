@@ -956,13 +956,6 @@ const RAP_TEMPLATES = [
         art: "Rückstellung für Prozess- und Anwaltskosten (Bildung, netto)",
         text: text,
         belege: this.belege,
-        berechnung: {
-          titel: "Berechnung",
-          text: "Berechne die Rückstellung.",
-          label: "Rückstellung (netto)",
-          id: "rueckstellung",
-          wert: netto,
-        },
         soll: [{ konto: kontoLabel("6770"), betrag: netto }],
         haben: [{ konto: kontoLabel("3900"), betrag: netto }],
         loesungHtml: "",
