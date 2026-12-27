@@ -797,8 +797,7 @@ async function generateChart() {
   fixkosten = formatCurrency(fixkosten);
   nettoverkaufserlösestück = formatCurrency(nettoverkaufserlösestück);
   variablestückkosten = formatCurrency(variablestückkosten);
-  gewinnschwelle = parseFloat(gewinnschwelle);
-  gewinnschwelle = formatDecimal(gewinnschwelle);
+  gewinnschwelle = formatNumberWithSpace(gewinnzoneWert);
   deckungsbeitraGesamtmitVerlust = formatCurrency(
     deckungsbeitraGesamtmitVerlust,
   );
@@ -874,7 +873,7 @@ async function generateChart() {
       loesungSatz += `</table>`;
       loesungSatz += `<br>`;
     }
-    loesungSatz += `Gewinnschwelle: ${fixkosten} / ${deckungsbeitragstück} = ${gewinnschwelle}  `;
+    loesungSatz += `Gewinnschwelle: ${fixkosten} / ${deckungsbeitragstück} = ${gewinnschwelle}`;
     loesungSatz += `<br><br>`;
     loesungSatz += `Es müssen ${gewinnzone} Fertigerzeugnisse produziert und abgesetzt werden; diese Menge ist die kritische Menge (Gewinnschwelle), ab der die Gewinnzone beginnt.`;
   }
