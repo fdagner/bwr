@@ -525,7 +525,7 @@ async function belegZurSammlung(containerId) {
       zeigeModal("Beleg in der Sammlung aktualisiert.");
     } else {
       await Collection.collectItem(payload);
-      zeigeModal("Beleg zur Sammlung hinzufügt.");
+      zeigeModal("Beleg zur Sammlung hinzugefügt.");
     }
   } catch (e) {
     if (e && e.message === "MAX_ITEMS") {
