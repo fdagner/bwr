@@ -571,6 +571,7 @@ function kzRenderChart() {
     },
     legend: {
       show: true,
+      showForSingleSeries: true,
       position: "bottom",
       fontSize: "14px",
       markers: { size: 7 },
@@ -672,6 +673,10 @@ function kzKennzahlAnalyseHtml(nummer, kennzahl, werte, branche, jahre) {
   } else {
     verlauf = "Die Werte schwanken deutlich und springen zwischen den Jahren.";
   }
+  const guteLage = letzt >= branche && diff >= -eps;
+  const massnahmeText = guteLage
+    ? `Keine Maßnahme erforderlich – die Kennzahl liegt über dem Branchendurchschnitt und entwickelt sich nicht rückläufig. Niveau halten und beobachten. (Falls zusätzlich eine Verbesserung gewünscht ist: ${kennzahl.massnahme})`
+    : kennzahl.massnahme;
   return (
     `<h3 style="margin:14px 0 6px;">${nummer}. ${kzEsc(kennzahl.label)} ${kzPunkteTag(5)}</h3>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Interner Vergleich:</strong> ` +
@@ -680,7 +685,7 @@ function kzKennzahlAnalyseHtml(nummer, kennzahl, werte, branche, jahre) {
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Externer Vergleich:</strong> ` +
     `Branchendurchschnitt (Durchschnitt der letzten 5 Jahre): ${kzProzentText(branche)} → aktueller Wert liegt ${branchAbstand} Prozentpunkte ${branchRichtung} dem Branchendurchschnitt.</p>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Wirtschaftliche Lage:</strong> ${beurteilung}</p>` +
-    `<p style="margin:0 0 10px;line-height:1.6;"><strong>Maßnahme:</strong> ${kzEsc(kennzahl.massnahme)}</p>`
+    `<p style="margin:0 0 10px;line-height:1.6;"><strong>Maßnahme:</strong> ${kzEsc(massnahmeText)}</p>`
   );
 }
 
@@ -780,7 +785,7 @@ function kzRenderAufgabe() {
     `<ol style="line-height:1.7;">` +
     `<li>Analysieren Sie die Entwicklung der dargestellten Kennzahlen im Zeitvergleich (interner Vergleich).</li>` +
     `<li>Vergleichen Sie die aktuellen Werte mit dem Branchendurchschnitt (externer Vergleich).</li>` +
-    `<li>Beurteilen Sie die wirtschaftliche Lage des Unternehmens und leiten Sie je Kennzahl eine Maßnahme ab.</li>` +
+    `<li>Beurteilen Sie die wirtschaftliche Lage des Unternehmens und leiten Sie je Kennzahl eine passende Maßnahme ab (falls erforderlich).</li>` +
     `</ol>` +
     `<h2 class="loesung">Lösung ${punkteTag}</h2>` +
     analyse;
@@ -957,7 +962,7 @@ function kzErstelleKiPrompt(anzahl) {
     bereich:
       "Kennzahlen im Zeitvergleich – interner Zeitvergleich und externer Branchenvergleich (BwR 10.2)",
     fehlerRegel:
-      "- Bei Fehlern immer die richtige Entwicklung (Start-/Endwert, Veränderung in Prozentpunkten), die richtige Abweichung zum Branchendurchschnitt und die richtige Beurteilung nennen; Maßnahmen müssen an der Kennzahl ansetzen.",
+      "- Bei Fehlern immer die richtige Entwicklung (Start-/Endwert, Veränderung in Prozentpunkten), die richtige Abweichung zum Branchendurchschnitt und die richtige Beurteilung nennen; Maßnahmen müssen an der Kennzahl ansetzen – bei bereits guter Kennzahl ist auch „keine Maßnahme erforderlich“ bzw. „Niveau halten“ zulässig.",
   });
 }
 
@@ -974,7 +979,7 @@ function kzErstelleKiMarkscheme(inhalt) {
   ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Kennzahl" : "Kennzahlen"}, je 5 Punkte).\n\n`;
   ms += "PUNKTE\n";
   ms +=
-    "- Je Kennzahl: 2 Punkte für den internen Vergleich (Entwicklung im Zeitvergleich: Start- und Endwert, Veränderung in Prozentpunkten, höchster/niedrigster Wert sowie Verlaufscharakter: stabil, deutlich steigend/fallend oder stark schwankend/springend), 1 Punkt für den externen Vergleich (aktueller Wert im Vergleich zum Branchendurchschnitt), 1 Punkt für die Beurteilung der wirtschaftlichen Lage, 1 Punkt für eine passende Maßnahme.\n";
+    "- Je Kennzahl: 2 Punkte für den internen Vergleich (Entwicklung im Zeitvergleich: Start- und Endwert, Veränderung in Prozentpunkten, höchster/niedrigster Wert sowie Verlaufscharakter: stabil, deutlich steigend/fallend oder stark schwankend/springend), 1 Punkt für den externen Vergleich (aktueller Wert im Vergleich zum Branchendurchschnitt), 1 Punkt für die Beurteilung der wirtschaftlichen Lage, 1 Punkt für eine passende Maßnahme (bei bereits guter Kennzahl auch „keine Maßnahme erforderlich“ / „Niveau halten“).\n";
   ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
   ms += "- Prozentwerte gelten als richtig, wenn der Zahlenwert übereinstimmt (mit oder ohne Komma, mit oder ohne Prozentzeichen).\n";
