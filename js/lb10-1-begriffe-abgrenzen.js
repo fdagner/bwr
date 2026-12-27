@@ -48,22 +48,9 @@ const BA_FAELLE = [
       "Die Bank nimmt ab → Ausgabe. Die Maschine wird aktiviert → kein Aufwand. Es handelt sich um einen Aktivtausch → bestandswirksam.",
   },
   {
-    id: "rohstoffe-ziel",
-    text: (f, b) =>
-      `Das Unternehmen ${f} kauft Rohstoffe für ${baBetrag(b)} netto auf Ziel. Die Rohstoffe werden im Lager eingelagert und erst im nächsten Monat verbraucht.`,
-    bereich: [5000, 20000, 1000],
-    ausgabe: false,
-    aufwand: false,
-    einnahme: false,
-    ertrag: false,
-    wirkung: "bestand",
-    begruendung:
-      "Es fließt noch kein Geld → keine Ausgabe. Die Rohstoffe werden eingelagert und erst später verbraucht → noch kein Aufwand. Bestandswirksam.",
-  },
-  {
     id: "rohstoffe-verbrauch",
     text: (f, b) =>
-      `Das Unternehmen ${f} kauft Rohstoffe für ${baBetrag(b)} netto auf Ziel. Die Rohstoffe werden noch im selben Monat in der Produktion verbraucht.`,
+      `Das Unternehmen ${f} kauft Rohstoffe für ${baBetrag(b)} netto auf Ziel. Die Rohstoffe werden sofort in der Produktion verbraucht.`,
     bereich: [5000, 20000, 1000],
     ausgabe: false,
     aufwand: true,
@@ -244,7 +231,7 @@ const BA_FAELLE = [
   },
 ];
 
-const BA_OHNE_KREUZ_IDS = ["maschine-ziel", "rohstoffe-ziel"];
+const BA_OHNE_KREUZ_IDS = ["maschine-ziel"];
 
 let letzteBegriffeFaelle = [];
 
@@ -622,7 +609,7 @@ function baErstelleKiMarkscheme(inhalt) {
   ms +=
     "- Grundlage: Ausgabe/Einnahme = Geld verlässt das Unternehmen bzw. Geld gelangt in das Unternehmen (Geldfluss). Aufwand/Ertrag = es wird etwas verbraucht bzw. verdient (GuV).\n";
   ms +=
-    "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel mit Einlagerung: kein Geldfluss, kein Verbrauch). Dann müssen alle vier Felder mit „nein“ bzw. leer angekreuzt sein.\n";
+    "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel ohne Verbrauch und ohne Geldfluss). Dann müssen alle vier Felder mit „nein“ bzw. leer angekreuzt sein.\n";
   ms +=
     "- Antworten sind in jeder eindeutigen Form zulässig: Tabelle, Liste oder Text (z. B. „1: Ausgabe ja, Aufwand ja, Einnahme nein, Ertrag nein, erfolgswirksam“).\n\n";
   ms += "AUFGABENSTELLUNG\n";
