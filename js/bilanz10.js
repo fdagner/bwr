@@ -25,8 +25,10 @@ const BILANZ10_KENNZAHLEN = [
       ueber:
         "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln, das rentabler eingesetzt werden könnte.",
     },
-    massnahme:
-      "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Vorräte abbauen, Kreditlinie nutzen) und/oder kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden.",
+    massnahmen: [
+      "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Vorräte abbauen, Kreditlinie nutzen)",
+      "Kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden",
+    ],
   },
   {
     id: "einzugsLiq",
@@ -44,8 +46,11 @@ const BILANZ10_KENNZAHLEN = [
       ueber:
         "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln und Forderungen.",
     },
-    massnahme:
-      "Forderungen schneller einziehen (z. B. kürzere Zahlungsziele, besseres Mahnwesen, Skonto, Factoring) und/oder flüssige Mittel erhöhen sowie kurzfristige Verbindlichkeiten abbauen bzw. langfristig umschulden.",
+    massnahmen: [
+      "Forderungen schneller einziehen (z. B. kürzere Zahlungsziele, besseres Mahnwesen, Skonto, Factoring)",
+      "Flüssige Mittel erhöhen",
+      "Kurzfristige Verbindlichkeiten abbauen bzw. langfristig umschulden",
+    ],
   },
   {
     id: "deckung1",
@@ -61,8 +66,10 @@ const BILANZ10_KENNZAHLEN = [
       ueber:
         "Das Anlagevermögen ist vollständig durch Eigenkapital gedeckt; das Unternehmen finanziert sehr vorsichtig, bindet aber viel Eigenkapital.",
     },
-    massnahme:
-      "Eigenkapital stärken (z. B. Gewinne thesaurieren, Kapitalerhöhung oder Einlage) und/oder Anlagevermögen verringern (z. B. Investitionen begrenzen, nicht betriebsnotwendige Anlagen verkaufen, Leasing statt Kauf prüfen).",
+    massnahmen: [
+      "Eigenkapital stärken (z. B. Gewinne thesaurieren, Kapitalerhöhung oder Einlage)",
+      "Anlagevermögen verringern (z. B. Investitionen begrenzen, nicht betriebsnotwendige Anlagen verkaufen, Leasing statt Kauf prüfen)",
+    ],
   },
   {
     id: "deckung2",
@@ -79,8 +86,11 @@ const BILANZ10_KENNZAHLEN = [
       nichtUeber:
         "Das Anlagevermögen ist nicht ausreichend langfristig finanziert; langfristige Vermögenswerte werden teilweise mit kurzfristigem Kapital finanziert.",
     },
-    massnahme:
-      "Eigenkapital oder langfristiges Fremdkapital erhöhen (z. B. Gewinne thesaurieren, langfristige Darlehen aufnehmen) und/oder kurzfristige Verbindlichkeiten in langfristiges Fremdkapital umschulden sowie Anlagevermögen abbauen.",
+    massnahmen: [
+      "Eigenkapital oder langfristiges Fremdkapital erhöhen (z. B. Gewinne thesaurieren, langfristige Darlehen aufnehmen)",
+      "Kurzfristige Verbindlichkeiten in langfristiges Fremdkapital umschulden",
+      "Anlagevermögen abbauen",
+    ],
   },
   {
     id: "ekRent",
@@ -99,8 +109,12 @@ const BILANZ10_KENNZAHLEN = [
         "Das eingesetzte Eigenkapital wird solide verzinst; die Rentabilität des Eigenkapitals ist zufriedenstellend.",
       gut: "Das eingesetzte Eigenkapital wird überdurchschnittlich verzinst; die Rentabilität des Eigenkapitals ist gut.",
     },
-    massnahme:
-      "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen) und/oder Eigenkapital verringern (z. B. Kapitalrückzahlung); beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
+    massnahmen: [
+      "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen)",
+      "Eigenkapital verringern (z. B. Kapitalrückzahlung)",
+    ],
+    massnahmeHinweis:
+      "Beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
   },
 ];
 
@@ -830,18 +844,18 @@ function b10Beurteile(e, wert, ziel) {
  */
 function b10EkEntwicklungHtml(d) {
   const label =
-    "border:none;padding:1px 12px 1px 0;text-align:left;white-space:nowrap;";
+    "border:none;height:22px;line-height:22px;padding:0 12px 0 0;text-align:left;white-space:nowrap;";
   const betrag =
-    "border:none;padding:1px 12px 1px 0;text-align:right;white-space:nowrap;";
+    "border:none;height:22px;line-height:22px;padding:0 12px 0 0;text-align:right;white-space:nowrap;";
   const linie = "border-top:1px solid #333;";
   const pfeil =
-    "border:none;width:26px;text-align:center;vertical-align:middle;font-size:26px;line-height:1;color:#333;";
-  return `<table class="ek-entwicklung" style="border-collapse:collapse;border:none;font-family:calibri, sans-serif;line-height:1.35;margin:4px 0 10px 18px;width:auto;">
+    "border:none;width:32px;padding:0 0 0 8px;vertical-align:middle;line-height:1;";
+  return `<table class="ek-entwicklung" style="border-collapse:collapse;border:none;font-family:calibri, sans-serif;line-height:22px;margin:4px 0 10px 18px;width:auto;">
       <tbody>
         <tr>
           <td style="${label}">EK Anfangsbestand</td>
           <td style="${betrag}"><strong>${b10Euro(d.ek01)}</strong></td>
-          <td rowspan="5" style="${pfeil}">↑</td>
+          <td rowspan="5" style="${pfeil}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="110" viewBox="0 0 24 110" style="display:block;width:24px;height:110px;" aria-hidden="true"><line x1="12" y1="108" x2="12" y2="11" stroke="#333" stroke-width="2"/><polyline points="5,13 12,4 19,13" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
         </tr>
         <tr>
           <td style="${label}">− Privatentnahmen</td>
@@ -907,7 +921,9 @@ function b10LoesungHtml(eintraege, daten) {
         `<p><strong>Formel:</strong> ${e.formel}</p>` +
         rechnung +
         `<p><strong>Beurteilung:</strong> Die Kennzahl ${e.label} liegt ${urteil.beziehung}. ${urteil.text}</p>` +
-        `<p><strong>Konkrete Maßnahme:</strong> ${e.massnahme}</p>`
+        `<p><strong>Konkrete Maßnahmen:</strong></p>` +
+        `<ul>${e.massnahmen.map((m) => `<li>${m}</li>`).join("")}</ul>` +
+        (e.massnahmeHinweis ? `<p>${e.massnahmeHinweis}</p>` : "")
       );
     })
     .join("\n");
