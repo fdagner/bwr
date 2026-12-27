@@ -709,7 +709,7 @@ function leseEingaben() {
 
 const S = {
   table:
-    "border-collapse:collapse; width:100%; font-size:0.93rem; margin:12px 0;",
+    "border-collapse:collapse; width:auto; font-size:0.93rem; margin:12px 0;",
   tableNarrow:
     "border-collapse:collapse; width:auto; font-size:0.93rem; margin-top:10px;",
   thL: "border:1px solid #aaa; padding:6px 10px; text-align:left;  background:#dde6f5;",
@@ -718,27 +718,20 @@ const S = {
   tdR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
   tdL2: "border:1px solid #aaa; padding:6px 10px; text-align:left;  background:#f9f9f9;",
   tdR2: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#f9f9f9;",
-  tdDbL:
-    "border:1px solid #aaa; border-top:2px solid #aaa; padding:6px 10px; text-align:left;  background:#eef2fa; font-weight:600;",
-  tdDbR:
-    "border:1px solid #aaa; border-top:2px solid #aaa; padding:6px 10px; text-align:right; background:#eef2fa; font-weight:600;",
-  tdFkL:
-    "border:1px solid #aaa; padding:6px 10px; text-align:left;  color:#555;",
-  tdFkR:
-    "border:1px solid #aaa; padding:6px 10px; text-align:right; color:#555;",
-  tdBeL:
-    "border:1px solid #aaa; border-top:2px solid #555; padding:6px 10px; text-align:left;  background:#d0dff5; font-weight:700;",
-  tdBeR:
-    "border:1px solid #aaa; border-top:2px solid #555; padding:6px 10px; text-align:right; background:#d0dff5;",
+  tdDbL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
+  tdDbR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
+  tdFkL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
+  tdFkR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
+  tdBeL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
+  tdBeR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
   tdGesuchtR:
     "border:2px solid #1a56a0; padding:6px 10px; text-align:right; background:#fff8e1; font-weight:600; color:#1a56a0;",
   aufgabenBox:
     "border:1px solid #ccc; border-radius:5px; padding:14px 18px; margin-bottom:18px;",
   hinweisBox:
     "background:#fff8e1; border:1px solid #f0c040; border-radius:5px; padding:10px 14px; margin:10px 0 14px; font-size:0.92em;",
-  rechenweg: "margin-top:10px; font-size:0.88em; color:#555;",
-  h2output:
-    "font-size:1.1rem; margin:0 0 12px 0; padding-bottom:6px; border-bottom:2px solid #1a56a0; color:#1a56a0;",
+  rechenweg: "margin-top:10px; font-size:0.95em; line-height:1.7;",
+  h2output: "",
   loesBadge: (color) =>
     `display:inline-block; background:${color}; color:#fff; border-radius:3px; padding:1px 7px; font-size:0.82em; font-weight:600; margin-left:6px; vertical-align:middle;`,
 };
@@ -835,7 +828,7 @@ function loesungsSchema1P(
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${pr1.name}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${pr1.name}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -843,7 +836,7 @@ function loesungsSchema1P(
     `<td style="${S.tdR}">${fmt(nve1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gVK1)}</td>` +
     `</tr>` +
     `<tr>` +
@@ -851,7 +844,7 @@ function loesungsSchema1P(
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
@@ -901,7 +894,7 @@ function generiereBetriebsergebnis() {
   if (!container) return;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Betriebsergebnis</h2>` +
+    `<h2>Aufgabe – Betriebsergebnis</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:10px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -919,7 +912,7 @@ function generiereBetriebsergebnis() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsSchema(
       e.pr1,
       e.pr2,
@@ -933,17 +926,16 @@ function generiereBetriebsergebnis() {
       db2,
       gesamtDB,
       fixKosten,
-      `<strong>Betriebsergebnis (${beLabel})</strong>`,
-      `<strong style="color:${beColor};">${fmt(be)}</strong>`,
-      "",
+      `Betriebsergebnis (${beLabel})`,
+      fmt(be),
     ) +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
-    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
-    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} € &nbsp;|&nbsp; ` +
-    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} € &nbsp;|&nbsp; ` +
-    `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} € &nbsp;|&nbsp; ` +
+    `<strong>Rechenweg:</strong><br>` +
+    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
+    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} €<br>` +
+    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} €<br>` +
+    `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
     `BE: ${fmt(gesamtDB)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
     `</div>` +
     `</div>`;
@@ -980,7 +972,7 @@ function generiereBetriebsergebnis1P() {
   if (!container) return;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Betriebsergebnis</h2>` +
+    `<h2>Aufgabe – Betriebsergebnis</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:10px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -988,7 +980,7 @@ function generiereBetriebsergebnis1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsSchema1P(
       e.pr1,
       menge1,
@@ -996,14 +988,14 @@ function generiereBetriebsergebnis1P() {
       gesamtVK1,
       db1,
       fixKosten,
-      `<strong>Betriebsergebnis (${beLabel})</strong>`,
-      `<strong style="color:${beColor};">${fmt(be)}</strong>`,
+      `Betriebsergebnis (${beLabel})`,
+      fmt(be),
     ) +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
-    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
-    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} € &nbsp;|&nbsp; ` +
+    `<strong>Rechenweg:</strong><br>` +
+    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
+    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} €<br>` +
     `BE: ${fmt(db1)} − ${fmt(fixKosten)} = <strong>${fmt(be)} €</strong>` +
     `</div>` +
     `</div>`;
@@ -1129,9 +1121,9 @@ function generierePreisuntergrenze() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${p2}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span style="font-weight:400; font-size:0.85em;">in €</span></th>` +
+    `<th style="${S.thR}">Modell „${p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
+    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1141,7 +1133,7 @@ function generierePreisuntergrenze() {
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gVK1_loes)}</td>` +
     `<td style="${S.tdR2}">${fmt(gVK2_loes)}</td>` +
     `<td style="${S.tdR2}"></td>` +
@@ -1153,16 +1145,16 @@ function generierePreisuntergrenze() {
     `<td style="${S.tdDbR}">${fmt(gesamtDB_loes)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>${loesBE_label}</strong></td>` +
+    `<td style="${S.tdBeL}">${loesBE_label}</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR} font-weight:700; color:#2a7a2a;"><strong>0,00</strong></td>` +
+    `<td style="${S.tdBeR}">0,00</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1176,15 +1168,15 @@ function generierePreisuntergrenze() {
     `</div>`;
 
   const rechenwegText =
-    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} € &nbsp;|&nbsp; ` +
-    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} € &nbsp;|&nbsp; ` +
-    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} € &nbsp;|&nbsp; ` +
-    `Benötigter DB ${pGes}: ${fmt(fixKosten)} − ${fmt(dbB)} = ${fmt(dbG)} € &nbsp;|&nbsp; ` +
-    `NVE ${pGes}: ${fmt(vkG * mengeG)} + ${fmt(dbG)} = ${fmt(nveG)} € &nbsp;|&nbsp; ` +
+    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} €<br>` +
+    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} €<br>` +
+    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} €<br>` +
+    `Benötigter DB ${pGes}: ${fmt(fixKosten)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `NVE ${pGes}: ${fmt(vkG * mengeG)} + ${fmt(dbG)} = ${fmt(nveG)} €<br>` +
     `NVP ${pGes}: ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <strong>${preisText(nvpG_exakt, prG)}</strong>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Langfristige Preisuntergrenze</h2>` +
+    `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1192,11 +1184,11 @@ function generierePreisuntergrenze() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
+    `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
@@ -1266,7 +1258,7 @@ function generierePreisuntergrenze1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1274,7 +1266,7 @@ function generierePreisuntergrenze1P() {
     `<td style="${S.tdGesuchtR}">${fmt(nve1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `</tr>` +
     `<tr>` +
@@ -1282,12 +1274,12 @@ function generierePreisuntergrenze1P() {
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (= 0, da Preisuntergrenze)</strong></td>` +
-    `<td style="${S.tdBeR} font-weight:700; color:#2a7a2a;"><strong>0,00</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (= 0, da Preisuntergrenze)</td>` +
+    `<td style="${S.tdBeR}">0,00</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1301,7 +1293,7 @@ function generierePreisuntergrenze1P() {
     `</div>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Langfristige Preisuntergrenze</h2>` +
+    `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1309,13 +1301,13 @@ function generierePreisuntergrenze1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
-    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `NVE = ${fmt(gesamtVK1)} + ${fmt(fixKosten)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
+    `<strong>Rechenweg:</strong><br>` +
+    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `NVE = ${fmt(gesamtVK1)} + ${fmt(fixKosten)} = ${fmt(nve1)} €<br>` +
     `NVP = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <strong>${preisText(nvp1_exakt, pr1)}</strong>` +
     `</div>` +
     `</div>`;
@@ -1460,9 +1452,9 @@ function generiereNettoverkaufserloes() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${p2}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span style="font-weight:400; font-size:0.85em;">in €</span></th>` +
+    `<th style="${S.thR}">Modell „${p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
+    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1472,7 +1464,7 @@ function generiereNettoverkaufserloes() {
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gVK1_loes)}</td>` +
     `<td style="${S.tdR2}">${fmt(gVK2_loes)}</td>` +
     `<td style="${S.tdR2}"></td>` +
@@ -1484,16 +1476,16 @@ function generiereNettoverkaufserloes() {
     `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (Gewinn)</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (Gewinn)</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR} color:#2a7a2a; font-weight:700;"><strong>${fmt(gewinn)}</strong></td>` +
+    `<td style="${S.tdBeR}">${fmt(gewinn)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1506,17 +1498,17 @@ function generiereNettoverkaufserloes() {
     `</div>`;
 
   const rechenwegText =
-    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} € &nbsp;|&nbsp; ` +
-    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} € &nbsp;|&nbsp; ` +
-    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} € &nbsp;|&nbsp; ` +
-    `Gesamt-DB: ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(gesamtDB)} € &nbsp;|&nbsp; ` +
-    `DB ${pGes}: ${fmt(gesamtDB)} − ${fmt(dbB)} = ${fmt(dbG)} € &nbsp;|&nbsp; ` +
-    `VK ${pGes}: ${fmtInt(mengeG)} × ${fmt(vkG)} = ${fmt(gesamtVKG)} € &nbsp;|&nbsp; ` +
-    `NVE ${pGes}: ${fmt(dbG)} + ${fmt(gesamtVKG)} = ${fmt(nveG)} € &nbsp;|&nbsp; ` +
+    `NVE ${pBek}: ${fmtInt(mengeB)} × ${fmt(nvpB)} = ${fmt(nveB)} €<br>` +
+    `VK ${pBek}: ${fmtInt(mengeB)} × ${fmt(vkB)} = ${fmt(gesamtVKB)} €<br>` +
+    `DB ${pBek}: ${fmt(nveB)} − ${fmt(gesamtVKB)} = ${fmt(dbB)} €<br>` +
+    `Gesamt-DB: ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(gesamtDB)} €<br>` +
+    `DB ${pGes}: ${fmt(gesamtDB)} − ${fmt(dbB)} = ${fmt(dbG)} €<br>` +
+    `VK ${pGes}: ${fmtInt(mengeG)} × ${fmt(vkG)} = ${fmt(gesamtVKG)} €<br>` +
+    `NVE ${pGes}: ${fmt(dbG)} + ${fmt(gesamtVKG)} = ${fmt(nveG)} €<br>` +
     `NVP ${pGes}: ${fmt(nveG)} ÷ ${fmtInt(mengeG)} = <strong>${preisText(nvpG, prG)}</strong>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Nettoverkaufserlöse</h2>` +
+    `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1524,11 +1516,11 @@ function generiereNettoverkaufserloes() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(prG) ? "pro Stück" : "pro Einheit"} für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
+    `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
@@ -1625,7 +1617,7 @@ function generiereNettoverkaufserloes1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1633,7 +1625,7 @@ function generiereNettoverkaufserloes1P() {
     `<td style="${S.tdGesuchtR}">${fmt(nve1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `</tr>` +
     `<tr>` +
@@ -1641,12 +1633,12 @@ function generiereNettoverkaufserloes1P() {
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (Gewinn)</strong></td>` +
-    `<td style="${S.tdBeR} color:#2a7a2a; font-weight:700;"><strong>${fmt(gewinn)}</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (Gewinn)</td>` +
+    `<td style="${S.tdBeR}">${fmt(gewinn)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -1660,7 +1652,7 @@ function generiereNettoverkaufserloes1P() {
     `</div>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Nettoverkaufserlöse</h2>` +
+    `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1668,14 +1660,14 @@ function generiereNettoverkaufserloes1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(pr1) ? "pro Stück" : "pro Einheit"} für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     ergebnisZeile +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
-    `DB = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} € &nbsp;|&nbsp; ` +
-    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `NVE = ${fmt(db1)} + ${fmt(gesamtVK1)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
+    `<strong>Rechenweg:</strong><br>` +
+    `DB = ${fmt(gewinn)} + ${fmt(fixKosten)} = ${fmt(db1)} €<br>` +
+    `VK gesamt: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `NVE = ${fmt(db1)} + ${fmt(gesamtVK1)} = ${fmt(nve1)} €<br>` +
     `NVP = ${fmt(nve1)} ÷ ${fmtInt(menge1)} = <strong>${preisText(nvp1, pr1)}</strong>` +
     `</div>` +
     `</div>`;
@@ -1759,9 +1751,9 @@ function generiereFixkosten() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${e.p2}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span style="font-weight:400; font-size:0.85em;">in €</span></th>` +
+    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, e.pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${e.p2}"<br><span>(${mengeText(menge2, e.pr2)})<br>in €</span></th>` +
+    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1771,7 +1763,7 @@ function generiereFixkosten() {
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK2)}</td>` +
     `<td style="${S.tdR2}"></td>` +
@@ -1783,30 +1775,30 @@ function generiereFixkosten() {
     `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdGesuchtR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (${beLabel})</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (${beLabel})</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR} color:${beColor}; font-weight:700;"><strong>${fmt(be)}</strong></td>` +
+    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
 
   const rechenwegText =
-    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
-    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} € &nbsp;|&nbsp; ` +
-    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} € &nbsp;|&nbsp; ` +
-    `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} € &nbsp;|&nbsp; ` +
+    `NVE ${e.p1}: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
+    `NVE ${e.p2}: ${fmtInt(menge2)} × ${fmt(nvp2)} = ${fmt(nve2)} €<br>` +
+    `VK ${e.p1}: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `VK ${e.p2}: ${fmtInt(menge2)} × ${fmt(vk2)} = ${fmt(gesamtVK2)} €<br>` +
+    `DB gesamt: ${fmt(db1)} + ${fmt(db2)} = ${fmt(gesamtDB)} €<br>` +
     `Fixkosten: ${fmt(gesamtDB)} − ${fmt(be)} = <strong>${fmt(fixKosten)} €</strong>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Fixkosten</h2>` +
+    `<h2>Aufgabe – Fixkosten</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1814,10 +1806,10 @@ function generiereFixkosten() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
+    `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
@@ -1891,7 +1883,7 @@ function generiereFixkosten1P() {
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${e.p1}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -1899,7 +1891,7 @@ function generiereFixkosten1P() {
     `<td style="${S.tdR}">${fmt(nve1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `</tr>` +
     `<tr>` +
@@ -1907,18 +1899,18 @@ function generiereFixkosten1P() {
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdGesuchtR}">${fmt(fixKosten)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (${beLabel})</strong></td>` +
-    `<td style="${S.tdBeR} color:${beColor}; font-weight:700;"><strong>${fmt(be)}</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (${beLabel})</td>` +
+    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Fixkosten</h2>` +
+    `<h2>Aufgabe – Fixkosten</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1926,13 +1918,13 @@ function generiereFixkosten1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
-    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} € &nbsp;|&nbsp; ` +
-    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} € &nbsp;|&nbsp; ` +
-    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} € &nbsp;|&nbsp; ` +
+    `<strong>Rechenweg:</strong><br>` +
+    `NVE: ${fmtInt(menge1)} × ${fmt(nvp1)} = ${fmt(nve1)} €<br>` +
+    `VK: ${fmtInt(menge1)} × ${fmt(vk1)} = ${fmt(gesamtVK1)} €<br>` +
+    `DB: ${fmt(nve1)} − ${fmt(gesamtVK1)} = ${fmt(db1)} €<br>` +
     `Fixkosten: ${fmt(db1)} − ${fmt(be)} = <strong>${fmt(fixKosten)} €</strong>` +
     `</div>` +
     `</div>`;
@@ -2083,27 +2075,27 @@ function generiereZusatzauftrag() {
   const be_mit = gesamtDB_mit - fixKosten;
   const be_mit_color = be_mit >= 0 ? "#2a7a2a" : "#a00";
 
-  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
-  const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
-  const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fffdf0;`;
-  const tdZusDbR = `border:1px solid #aaa; border-top:2px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1; font-weight:600;`;
-  const tdZusFkR = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1; color:#aaa; font-size:0.85em;`;
-  const tdZusBeR = `border:1px solid #aaa; border-top:2px solid #555; padding:6px 10px; text-align:right; background:#fff3cc; font-weight:700;`;
+  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
+  const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusDbR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusFkR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusBeR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
 
   const loesungsTabelle =
     `<table style="${S.table}">` +
     `<thead>` +
     `<tr>` +
     `<th style="${S.thL}" rowspan="2"></th>` +
-    `<th style="${S.thR}">„${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, e.pr1, true)}) in €</span></th>` +
-    `<th style="${S.thR}">„${e.p2}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge2, e.pr2, true)}) in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span style="font-weight:400; font-size:0.85em;">in €</span></th>` +
-    `<th style="${thZusNeu}">Zusatz „${pZ}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(mengeZ, prZ, true)}) in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}"<br><span>(${mengeText(menge1, e.pr1, true)}) in €</span></th>` +
+    `<th style="${S.thR}">„${e.p2}"<br><span>(${mengeText(menge2, e.pr2, true)}) in €</span></th>` +
+    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
+    `<th style="${thZusNeu}">Zusatz „${pZ}"<br><span>(${mengeText(mengeZ, prZ, true)}) in €</span></th>` +
     `</tr>` +
     `<tr>` +
-    `<th colspan="2" style="border:1px solid #aaa; padding:3px 10px; text-align:center; background:#eef2fa; font-size:0.82em; font-weight:600; color:#555;">Normalgeschäft</th>` +
-    `<th style="border:1px solid #aaa; padding:3px 10px; text-align:center; background:#eef2fa; font-size:0.82em; font-weight:600; color:#555;">Normal</th>` +
-    `<th style="${thZusNeu} font-size:0.82em; color:#b07000; text-align:center;">Zusatzauftrag</th>` +
+    `<th colspan="2" style="${S.thR}">Normalgeschäft</th>` +
+    `<th style="${S.thR}">Normal</th>` +
+    `<th style="${S.thR}">Zusatzauftrag</th>` +
     `</tr>` +
     `</thead>` +
     `<tbody>` +
@@ -2115,7 +2107,7 @@ function generiereZusatzauftrag() {
     `<td style="${tdZusR}">${fmt(nveZgesamt)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK2)}</td>` +
     `<td style="${S.tdR2}"></td>` +
@@ -2126,21 +2118,21 @@ function generiereZusatzauftrag() {
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
     `<td style="${S.tdDbR}">${fmt(db2)}</td>` +
     `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
-    `<td style="${tdZusDbR} color:${annehmenDB ? "#2a7a2a" : "#a00"};">${fmt(dbZgesamt)}</td>` +
+    `<td style="${tdZusDbR}">${fmt(dbZgesamt)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `<td style="${tdZusFkR}">–</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (${istGewinn ? "Gewinn" : "Verlust"})</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (${istGewinn ? "Gewinn" : "Verlust"})</td>` +
     `<td style="${S.tdBeR}"></td>` +
     `<td style="${S.tdBeR}"></td>` +
-    `<td style="${S.tdBeR} font-weight:700; color:${istGewinn ? "#2a7a2a" : "#a00"};"><strong>${fmt(be)}</strong></td>` +
-    `<td style="${tdZusBeR} color:${be_mit_color};"><strong>${fmt(be_mit)}</strong></td>` +
+    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
+    `<td style="${tdZusBeR}">${fmt(be_mit)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -2168,16 +2160,16 @@ function generiereZusatzauftrag() {
 
   const rechenwegText =
     `Freie Kap. „${pZ}": ${fmtInt(zusatzIstP1 ? kapazitaet1 : kapazitaet2)} − ${fmtInt(mengeZ_normal)} = ${mengeText(kapazitaetFreiZ, prZ)} ` +
-    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, prZ)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"}) &nbsp;|&nbsp; ` +
+    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, prZ)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
     (kapazitaetReicht
-      ? `NVP Zusatz: ${fmt(nvpZ)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} € &nbsp;|&nbsp; ` +
-        `DB/${istStueck(prZ) ? "Stk." : prZ.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vkZ)} = ${fmt(dbZStk)} € &nbsp;|&nbsp; ` +
-        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} € &nbsp;|&nbsp; ` +
+      ? `NVP Zusatz: ${fmt(nvpZ)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+        `DB/${istStueck(prZ) ? "Stk." : prZ.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vkZ)} = ${fmt(dbZStk)} €<br>` +
+        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
         `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
       : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Zusatzauftrag</h2>` +
+    `<h2>Aufgabe – Zusatzauftrag</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2190,12 +2182,12 @@ function generiereZusatzauftrag() {
     `</ol>` +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     kapazitaetBox +
     entscheidungsBox +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
+    `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
@@ -2317,12 +2309,12 @@ function generiereZusatzauftrag1P() {
     `</table>`;
 
   // Source-derived values; review when the underlying legal basis changes.
-  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
-  const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1;`;
-  const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fffdf0;`;
-  const tdZusDbR = `border:1px solid #aaa; border-top:2px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1; font-weight:600;`;
-  const tdZusFkR = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff8e1; color:#aaa; font-size:0.85em;`;
-  const tdZusBeR = `border:1px solid #aaa; border-top:2px solid #555; padding:6px 10px; text-align:right; background:#fff3cc; font-weight:700;`;
+  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
+  const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusDbR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusFkR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
+  const tdZusBeR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
 
   const be_mit = be + dbZgesamt;
   const be_mit_color = be_mit >= 0 ? "#2a7a2a" : "#a00";
@@ -2332,12 +2324,12 @@ function generiereZusatzauftrag1P() {
     `<thead>` +
     `<tr>` +
     `<th style="${S.thL}" rowspan="2"></th>` +
-    `<th style="${S.thR}">„${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1, true)}) in €</span></th>` +
-    `<th style="${thZusNeu}">Zusatz „${e.p1}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(mengeZ, pr1, true)}) in €</span></th>` +
+    `<th style="${S.thR}">„${e.p1}"<br><span>(${mengeText(menge1, pr1, true)}) in €</span></th>` +
+    `<th style="${thZusNeu}">Zusatz „${e.p1}"<br><span>(${mengeText(mengeZ, pr1, true)}) in €</span></th>` +
     `</tr>` +
     `<tr>` +
-    `<th style="border:1px solid #aaa; padding:3px 10px; text-align:center; background:#eef2fa; font-size:0.82em; font-weight:600; color:#555;">Normalgeschäft</th>` +
-    `<th style="${thZusNeu} font-size:0.82em; color:#b07000; text-align:center;">Zusatzauftrag</th>` +
+    `<th style="${S.thR}">Normalgeschäft</th>` +
+    `<th style="${S.thR}">Zusatzauftrag</th>` +
     `</tr>` +
     `</thead>` +
     `<tbody>` +
@@ -2347,24 +2339,24 @@ function generiereZusatzauftrag1P() {
     `<td style="${tdZusR}">${fmt(nveZgesamt)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gesamtVK1)}</td>` +
     `<td style="${tdZusR2}">${fmt(gesamtVKZ)}</td>` +
     `</tr>` +
     `<tr>` +
     `<td style="${S.tdDbL}">Deckungsbeitrag</td>` +
     `<td style="${S.tdDbR}">${fmt(db1)}</td>` +
-    `<td style="${tdZusDbR} color:${annehmenDB ? "#2a7a2a" : "#a00"};">${fmt(dbZgesamt)}</td>` +
+    `<td style="${tdZusDbR}">${fmt(dbZgesamt)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
     `<td style="${tdZusFkR}">–</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdBeL}"><strong>Betriebsergebnis (${istGewinn ? "Gewinn" : "Verlust"})</strong></td>` +
-    `<td style="${S.tdBeR} font-weight:700; color:${istGewinn ? "#2a7a2a" : "#a00"};"><strong>${fmt(be)}</strong></td>` +
-    `<td style="${tdZusBeR} color:${be_mit_color};"><strong>${fmt(be_mit)}</strong></td>` +
+    `<td style="${S.tdBeL}">Betriebsergebnis (${istGewinn ? "Gewinn" : "Verlust"})</td>` +
+    `<td style="${S.tdBeR}">${fmt(be)}</td>` +
+    `<td style="${tdZusBeR}">${fmt(be_mit)}</td>` +
     `</tr>` +
     `</tbody>` +
     `</table>`;
@@ -2392,16 +2384,16 @@ function generiereZusatzauftrag1P() {
 
   const rechenwegText =
     `Freie Kap.: ${fmtInt(kapazitaet1)} − ${fmtInt(menge1)} = ${mengeText(kapazitaetFreiZ, pr1)} ` +
-    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, pr1)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"}) &nbsp;|&nbsp; ` +
+    `(${kapazitaetReicht ? "≥" : "<"} ${mengeText(mengeZ, pr1)} → ${kapazitaetReicht ? "reicht" : "reicht nicht"})<br>` +
     (kapazitaetReicht
-      ? `NVP Zusatz: ${fmt(nvp1)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} € &nbsp;|&nbsp; ` +
-        `DB/${istStueck(pr1) ? "Stk." : pr1.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vk1)} = ${fmt(dbZStk)} € &nbsp;|&nbsp; ` +
-        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} € &nbsp;|&nbsp; ` +
+      ? `NVP Zusatz: ${fmt(nvp1)} × ${100 - rabattPct} % = ${fmt(nvpZrabatt)} €<br>` +
+        `DB/${istStueck(pr1) ? "Stk." : pr1.einheit}: ${fmt(nvpZrabatt)} − ${fmt(vk1)} = ${fmt(dbZStk)} €<br>` +
+        `DB gesamt: ${fmtInt(mengeZ)} × ${fmt(dbZStk)} = ${fmt(dbZgesamt)} €<br>` +
         `→ <strong>${annehmenFinal ? "annehmen" : "ablehnen"}</strong>`
       : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2 style="${S.h2output}">Aufgabe – Zusatzauftrag</h2>` +
+    `<h2>Aufgabe – Zusatzauftrag</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2414,12 +2406,12 @@ function generiereZusatzauftrag1P() {
     `</ol>` +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 style="${S.h2output}" class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung</h2>` +
     loesungsTabelle +
     kapazitaetBox +
     entscheidungsBox +
     `<div style="${S.rechenweg}">` +
-    `<strong>Rechenweg:</strong> ` +
+    `<strong>Rechenweg:</strong><br>` +
     rechenwegText +
     `</div>` +
     `</div>`;
@@ -2566,9 +2558,9 @@ function loesungsSchema(
     `<table style="${S.table}">` +
     `<thead><tr>` +
     `<th style="${S.thL}"></th>` +
-    `<th style="${S.thR}">Modell „${pr1.name}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge1, pr1)})<br>in €</span></th>` +
-    `<th style="${S.thR}">Modell „${pr2.name}"<br><span style="font-weight:400; font-size:0.85em;">(${mengeText(menge2, pr2)})<br>in €</span></th>` +
-    `<th style="${S.thR}">gesamt<br><span style="font-weight:400; font-size:0.85em;">in €</span></th>` +
+    `<th style="${S.thR}">Modell „${pr1.name}"<br><span>(${mengeText(menge1, pr1)})<br>in €</span></th>` +
+    `<th style="${S.thR}">Modell „${pr2.name}"<br><span>(${mengeText(menge2, pr2)})<br>in €</span></th>` +
+    `<th style="${S.thR}">gesamt<br><span>in €</span></th>` +
     `</tr></thead>` +
     `<tbody>` +
     `<tr>` +
@@ -2578,7 +2570,7 @@ function loesungsSchema(
     `<td style="${S.tdR}"></td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdL2}"><span style="color:#555; font-size:0.85rem;">–</span> variable Kosten</td>` +
+    `<td style="${S.tdL2}"><span>–</span> variable Kosten</td>` +
     `<td style="${S.tdR2}">${fmt(gVK1)}</td>` +
     `<td style="${S.tdR2}">${fmt(gVK2)}</td>` +
     `<td style="${S.tdR2}"></td>` +
@@ -2590,7 +2582,7 @@ function loesungsSchema(
     `<td style="${S.tdDbR}">${fmt(gesamtDB)}</td>` +
     `</tr>` +
     `<tr>` +
-    `<td style="${S.tdFkL}"><span style="font-size:0.85rem;">–</span> Fixkosten</td>` +
+    `<td style="${S.tdFkL}"><span>–</span> Fixkosten</td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}"></td>` +
     `<td style="${S.tdFkR}">${fmt(fixKosten)}</td>` +
@@ -2755,6 +2747,229 @@ function toggleKiPromptVorschau() {
     btn.textContent = "Prompt anzeigen ▼";
   }
 }
+
+// ============================================================================
+// BYCS-EXPORT: KI-FREITEXT UND KI-FEEDBACK (ALLE AUFGABENVARIANTEN)
+// ============================================================================
+
+/**
+ * Ermittelt die aktuell eingestellte Aufgabenvariante inklusive Titel,
+ * Bepunktung und Punktregeln.
+ *
+ * @returns {{variante: string, einProdukt: boolean, titel: string, punkte: number, regeln: Array<string>}}
+ */
+function teilkostenPunkteInfo() {
+  const variante = getVal("tkVariante") || "betriebsergebnis";
+  const einProdukt = isEinProdukt();
+  let titel = "Betriebsergebnis";
+  let regeln = [];
+  if (variante === "preisuntergrenze") {
+    titel = "Langfristige Preisuntergrenze";
+    regeln = einProdukt
+      ? [
+          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
+          "1 Punkt: Nettoverkaufserlöse (variable Kosten + Fixkosten, da DB = Fixkosten)",
+          "1 Punkt: Nettoverkaufspreis je Stück (NVE ÷ Menge)",
+        ]
+      : [
+          "1 Punkt: Nettoverkaufserlöse des bekannten Produkts",
+          "1 Punkt: variable Kosten des bekannten Produkts",
+          "1 Punkt: Deckungsbeitrag des bekannten Produkts",
+          "1 Punkt: benötigter Deckungsbeitrag des gesuchten Produkts (Fixkosten − DB bekanntes Produkt)",
+          "1 Punkt: Nettoverkaufserlöse des gesuchten Produkts (variable Kosten + benötigter DB)",
+          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts (NVE ÷ Menge)",
+        ];
+  } else if (variante === "nettoverkaufserloes") {
+    titel = "Nettoverkaufserlöse";
+    regeln = einProdukt
+      ? [
+          "1 Punkt: Deckungsbeitrag gesamt (Gewinn + Fixkosten)",
+          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
+          "1 Punkt: Nettoverkaufserlöse (Deckungsbeitrag + variable Kosten)",
+          "1 Punkt: Nettoverkaufspreis je Stück (NVE ÷ Menge)",
+        ]
+      : [
+          "1 Punkt: Nettoverkaufserlöse des bekannten Produkts",
+          "1 Punkt: variable Kosten des bekannten Produkts",
+          "1 Punkt: Deckungsbeitrag des bekannten Produkts",
+          "1 Punkt: Gesamtdeckungsbeitrag (Gewinn + Fixkosten)",
+          "1 Punkt: Deckungsbeitrag des gesuchten Produkts (Gesamt-DB − DB bekanntes Produkt)",
+          "1 Punkt: Nettoverkaufserlöse des gesuchten Produkts (variable Kosten + DB)",
+          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts (NVE ÷ Menge)",
+        ];
+  } else if (variante === "fixkosten") {
+    titel = "Fixkosten";
+    regeln = einProdukt
+      ? [
+          "1 Punkt: Nettoverkaufserlöse (Menge × NVP)",
+          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
+          "1 Punkt: Deckungsbeitrag (NVE − variable Kosten)",
+          "1 Punkt: Fixkosten (Deckungsbeitrag − Betriebsergebnis)",
+        ]
+      : [
+          "1 Punkt: Nettoverkaufserlöse Produkt 1",
+          "1 Punkt: Nettoverkaufserlöse Produkt 2",
+          "1 Punkt: variable Kosten Produkt 1",
+          "1 Punkt: variable Kosten Produkt 2",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Fixkosten (Gesamt-DB − Betriebsergebnis)",
+        ];
+  } else if (variante === "zusatzauftrag") {
+    titel = "Zusatzauftrag";
+    regeln = [
+      "1 Punkt: Betriebsergebnis ohne Zusatzauftrag",
+      "1 Punkt: freie Produktionskapazität und Prüfung, ob die Kapazität reicht",
+      ...(einProdukt
+        ? [
+            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
+            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+            "1 Punkt: Entscheidung mit Begründung",
+          ]
+        : [
+            "1 Punkt: Nettoverkaufspreis des Zusatzauftrags nach Rabatt",
+            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags",
+            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+            "1 Punkt: Entscheidung mit Begründung",
+          ]),
+    ];
+  } else {
+    titel = "Betriebsergebnis";
+    regeln = einProdukt
+      ? [
+          "1 Punkt: Nettoverkaufserlöse (Menge × NVP)",
+          "1 Punkt: variable Kosten gesamt (Menge × variable Kosten je Stück)",
+          "1 Punkt: Deckungsbeitrag (NVE − variable Kosten)",
+          "1 Punkt: Betriebsergebnis (DB − Fixkosten) mit Angabe Gewinn/Verlust",
+        ]
+      : [
+          "1 Punkt: Nettoverkaufserlöse beider Produkte",
+          "1 Punkt: variable Kosten beider Produkte",
+          "1 Punkt: Deckungsbeiträge beider Produkte",
+          "1 Punkt: Fixkosten (nur einmal abgezogen)",
+          "1 Punkt: Betriebsergebnis (Gesamt-DB − Fixkosten) mit Angabe Gewinn/Verlust",
+        ];
+  }
+  return {
+    variante: variante,
+    einProdukt: einProdukt,
+    titel: titel,
+    punkte: regeln.length,
+    regeln: regeln,
+  };
+}
+
+/**
+ * Bewertungs-Prompt für den Fragetyp `aitext`.
+ *
+ * @returns {string} Prompt.
+ */
+function teilkostenErstelleKiPrompt() {
+  const info = teilkostenPunkteInfo();
+  return MoodleAiText.basisPrompt(1, {
+    typen: ["rechnen", "theorie"],
+    bereich: `Teilkostenrechnung (Deckungsbeitragsrechnung) – ${info.titel} (BwR 10.4)`,
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Rechenweg, die richtigen Zwischenergebnisse und das richtige Endergebnis nennen; bei Entscheidungen (Preisuntergrenze, Zusatzauftrag) die Begründung über den Deckungsbeitrag erklären.",
+  });
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @returns {string} Bepunktungsschema.
+ */
+function teilkostenErstelleKiMarkscheme(inhalt) {
+  const info = teilkostenPunkteInfo();
+  let ms = `TEILKOSTENRECHNUNG – ${info.titel.toUpperCase()}\n`;
+  ms += `Insgesamt ${info.punkte} ${info.punkte === 1 ? "Punkt" : "Punkte"}.\n\n`;
+  ms += "PUNKTE\n";
+  info.regeln.forEach((regel) => {
+    ms += `- ${regel}\n`;
+  });
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, aber mit diesem Wert korrekt weitergerechnet, werden die Folgeschritte bepunktet.\n";
+  ms +=
+    "- Beträge in € dürfen mit oder ohne Tausenderpunkt und mit Komma als Dezimalzeichen geschrieben werden; Rundungsdifferenzen von höchstens 0,05 € sind zulässig.\n";
+  ms +=
+    "- Fehlt bei einer Entscheidung die Begründung oder die Kapazitätsprüfung, wird der Punkt für die Entscheidung nicht vergeben.\n\n";
+  ms += "AUFGABENSTELLUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+  ms += "MUSTERLÖSUNG\n";
+  ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  ms += `GESAMT: ${MoodleAiText.punkteText(info.punkte)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Sinngemäß richtige Rechenwege und Formulierungen sind zulässig.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp KI-Freitext (`aitext`)
+ * herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const info = teilkostenPunkteInfo();
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const xml = MoodleAiText.erstelleXml({
+    titel: `Teilkostenrechnung-${info.titel}-${basis}`,
+    frageHtml: inhalt.aufgabeHtml,
+    graderHtml: inhalt.loesungHtml,
+    aiprompt: teilkostenErstelleKiPrompt(),
+    markscheme: teilkostenErstelleKiMarkscheme(inhalt),
+    punkte: info.punkte,
+    dateiPraefix: "teilkostenrechnung",
+  });
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("teilkostenrechnung-ki"),
+  );
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Kopiert Prompt und Bepunktungsschema für KI-Feedback in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const text = MoodleAiText.promptText(
+    teilkostenErstelleKiPrompt(),
+    teilkostenErstelleKiMarkscheme(inhalt),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INITIALISIERUNG
