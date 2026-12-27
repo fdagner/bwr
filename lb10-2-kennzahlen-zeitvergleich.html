@@ -174,8 +174,13 @@
       }
       #kzChart {
         width: 100%;
+        min-width: 500px;
         max-width: 800px;
         margin: 0 auto 16px;
+      }
+      .kz-chart-scroll {
+        width: 100%;
+        overflow-x: auto;
       }
       .kz-hinweis {
         color: #5a6672;
@@ -289,7 +294,9 @@
         </div>
 
       <h3>Liniendiagramm (Zeitvergleich)</h3>
-      <div id="kzChart"></div>
+      <div class="kz-chart-scroll">
+        <div id="kzChart"></div>
+      </div>
 
       <h3>Werte (bearbeitbar)</h3>
       <div id="kzTabelleWrap"></div>
@@ -484,6 +491,6 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=21"></script>
+    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=22"></script>
   </body>
 </html>

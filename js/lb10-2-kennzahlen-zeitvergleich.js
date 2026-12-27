@@ -503,6 +503,11 @@ function kzRenderChart() {
     },
   }));
 
+  const heute = new Date();
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const datum = `${heute.getFullYear()}-${pad2(heute.getMonth() + 1)}-${pad2(heute.getDate())}`;
+  const exportName = `${datum}-kennzahlen-Zeitvergleich`;
+
   const options = {
     chart: {
       type: "line",
@@ -522,6 +527,11 @@ function kzRenderChart() {
           zoomout: false,
           pan: false,
           reset: false,
+        },
+        export: {
+          csv: { filename: exportName },
+          svg: { filename: exportName },
+          png: { filename: exportName },
         },
       },
     },
