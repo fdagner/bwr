@@ -826,7 +826,7 @@ const RAP_TEMPLATES = [
         },
         soll: [{ konto: kontoLabel("6770"), betrag: netto }],
         haben: [{ konto: kontoLabel("3900"), betrag: netto }],
-        loesungHtml: `<div class="rap-netto">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)}</div>`,
+        loesungHtml: `<div class="rap-netto" style="margin:0 0 8px;font-size:0.92em;color:#555;line-height:1.5;">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)}</div>`,
         rechenweg: `Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)}`,
         email: {
           absender: partner.wert,
@@ -883,7 +883,7 @@ const RAP_TEMPLATES = [
               trenn: true,
             },
           ]) +
-          `<div class="rap-netto">Nettobetrag der Rechnung: ${rapBetragText(netto)}; Vorsteuer: ${rapBetragText(ust)}; brutto: ${rapBetragText(brutto)}</div>`,
+          `<div class="rap-netto" style="margin:0 0 8px;font-size:0.92em;color:#555;line-height:1.5;">Nettobetrag der Rechnung: ${rapBetragText(netto)}; Vorsteuer: ${rapBetragText(ust)}; brutto: ${rapBetragText(brutto)}</div>`,
         rechenweg: `Rückstellung ${rapBetragText(provision)}; Aufwand netto ${rapBetragText(netto)}; Periodenfremder Aufwand ${rapBetragText(mehr)}; Vorsteuer ${rapBetragText(ust)}; Rechnungsbetrag brutto ${rapBetragText(brutto)}`,
         email: {
           absender: partner.wert,
@@ -928,7 +928,7 @@ const RAP_TEMPLATES = [
           { konto: kontoLabel("2600"), betrag: ust },
         ],
         haben: [{ konto: kontoLabel("4400"), betrag: brutto }],
-        loesungHtml: `<div class="rap-netto">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)} (entspricht der Rückstellung); Vorsteuer: ${rapBetragText(brutto)} - ${rapBetragText(netto)} = ${rapBetragText(ust)}</div>`,
+        loesungHtml: `<div class="rap-netto" style="margin:0 0 8px;font-size:0.92em;color:#555;line-height:1.5;">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)} (entspricht der Rückstellung); Vorsteuer: ${rapBetragText(brutto)} - ${rapBetragText(netto)} = ${rapBetragText(ust)}</div>`,
         rechenweg: `Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)} (entspricht der Rückstellung); Vorsteuer: ${rapBetragText(brutto)} - ${rapBetragText(netto)} = ${rapBetragText(ust)}`,
         email: {
           absender: partner.wert,
@@ -1088,7 +1088,7 @@ const RAP_TEMPLATES = [
           { konto: kontoLabel("5490"), betrag: diff },
         ],
         loesungHtml:
-          `<div class="rap-netto">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)}; Vorsteuer: ${rapBetragText(brutto)} - ${rapBetragText(netto)} = ${rapBetragText(ust)}</div>` +
+          `<div class="rap-netto" style="margin:0 0 8px;font-size:0.92em;color:#555;line-height:1.5;">Nettobetrag: ${rapBetragText(brutto)} : 1,19 = ${rapBetragText(netto)}; Vorsteuer: ${rapBetragText(brutto)} - ${rapBetragText(netto)} = ${rapBetragText(ust)}</div>` +
           rapRueckRechenwegHtml([
             { label: "Rückstellung", wert: rapBetragText(provision) },
             { label: "- Aufwand, netto", wert: rapBetragText(netto) },
@@ -1210,18 +1210,18 @@ function rapErstelleZeitstrahlSvg(fall) {
 function rapErstelleLoesungHtml(fall) {
   const svg = rapErstelleZeitstrahlSvg(fall);
   const nettoZeile = fall.mitUst
-    ? `<div class="rap-netto">Nettobetrag: ${rapBetragText(fall.bruttoBetrag)} : ${(1 + RAP_UST_SATZ / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = ${rapBetragText(fall.basisBetrag)}</div>`
+    ? `<div class="rap-netto" style="margin:0 0 8px;font-size:0.92em;color:#555;line-height:1.5;">Nettobetrag: ${rapBetragText(fall.bruttoBetrag)} : ${(1 + RAP_UST_SATZ / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = ${rapBetragText(fall.basisBetrag)}</div>`
     : "";
   const rechnung =
-    `<div class="rap-rechnung">` +
+    `<div class="rap-rechnung" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;font-size:15px;">` +
     `<span>Abgrenzung:</span>` +
-    `<span class="rap-bruch">` +
-    `<span class="rap-zaehler">${rapBetragText(fall.basisBetrag)} · ${fall.abgrenzungsMonate}</span>` +
-    `<span class="rap-nenner">${fall.totalMonate}</span>` +
+    `<span class="rap-bruch" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;">` +
+    `<span class="rap-zaehler" style="border-bottom:1.5px solid #333;padding:0 8px 2px;white-space:nowrap;">${rapBetragText(fall.basisBetrag)} · ${fall.abgrenzungsMonate}</span>` +
+    `<span class="rap-nenner" style="padding:2px 8px 0;white-space:nowrap;">${fall.totalMonate}</span>` +
     `</span>` +
     `<span>= ${rapBetragText(fall.abgrenzungsBetrag)}</span>` +
     `</div>`;
-  return `<div class="rap-zeitstrahl">${svg}</div>${nettoZeile}${rechnung}`;
+  return `<div class="rap-zeitstrahl" style="margin:8px 0 10px;">${svg}</div>${nettoZeile}${rechnung}`;
 }
 
 function rapErstelleLoesungText(fall) {
@@ -1244,7 +1244,7 @@ function rapBuchungHtml(fall) {
   const soll = Array.isArray(buchung.soll) ? buchung.soll : [];
   const haben = Array.isArray(buchung.haben) ? buchung.haben : [];
   const zeilen = Math.max(1, soll.length, haben.length);
-  const zelle = "border-width:0;white-space:nowrap;padding:2px 8px;";
+  const zelle = "border-width:0;white-space:nowrap;padding:3px 10px;";
   let rows = "";
   for (let i = 0; i < zeilen; i++) {
     const s = soll[i];
@@ -1259,8 +1259,8 @@ function rapBuchungHtml(fall) {
       `</tr>`;
   }
   return (
-    `<div style="overflow-x:auto;">` +
-    `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;max-width:100%;margin:0 0 6px;">` +
+    `<div style="overflow-x:auto;margin:0 0 10px;">` +
+    `<table style="border-collapse:collapse;border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;max-width:100%;margin:0 0 6px;">` +
     `<tbody>${rows}</tbody></table></div>`
   );
 }
@@ -1626,9 +1626,9 @@ function zeigeZufaelligeRechnungsabgrenzung() {
   const unternehmen = rapEigenesUnternehmen();
 
   let aufgabenHTML =
-    `<h2>Rechnungsabgrenzung und Rückstellungen</h2>` +
-    `<h3>Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h3>` +
-    `<ol>`;
+    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Rechnungsabgrenzung und Rückstellungen</h2>` +
+    `<h3 style="margin:0.8em 0 0.5em;line-height:1.35;">Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h3>` +
+    `<ol style="margin:0.5em 0 1.2em;padding-left:1.8em;line-height:1.8;">`;
   let loesungenHTML = "";
   let gesamtPunkte = 0;
 
@@ -1638,9 +1638,9 @@ function zeigeZufaelligeRechnungsabgrenzung() {
     const punkte = rapFallPunkte(fall);
     gesamtPunkte += punkte;
     letzteGenerierteFaelleRap.push(fall);
-    aufgabenHTML += `<li>${rapEscapeHtml(fall.text)}</li>`;
+    aufgabenHTML += `<li style="margin:0 0 12px 0;line-height:1.7;">${rapEscapeHtml(fall.text)}</li>`;
     loesungenHTML +=
-      `<div class="rap-loesung-block">` +
+      `<div class="rap-loesung-block" style="margin-top:1.8em;">` +
       `<strong>${nummer}.</strong>${rapPunkteTag(punkte)}` +
       `${fall.loesungHtml}` +
       `${rapBuchungHtml(fall)}` +
@@ -1656,7 +1656,7 @@ function zeigeZufaelligeRechnungsabgrenzung() {
   });
   aufgabenHTML += "</ol>";
   loesungenHTML =
-    `<h2 class="loesung">Lösung ${rapPunkteTag(gesamtPunkte)}</h2>` +
+    `<h2 class="loesung" style="margin:1.6em 0 0.7em;line-height:1.3;">Lösung ${rapPunkteTag(gesamtPunkte)}</h2>` +
     loesungenHTML;
 
   container.innerHTML = aufgabenHTML + loesungenHTML;
@@ -1711,21 +1711,21 @@ function rapErstelleFrageHtml() {
   if (!letzteGenerierteFaelleRap.length) return "";
   const unternehmen = letzteGenerierteFaelleRap[0].unternehmen;
   let html =
-    `<h2>Rechnungsabgrenzung</h2>` +
-    `<h3>Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h3>` +
-    `<ol>`;
+    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Rechnungsabgrenzung</h2>` +
+    `<h3 style="margin:0.8em 0 0.5em;line-height:1.35;">Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h3>` +
+    `<ol style="margin:0.5em 0 1.2em;padding-left:1.8em;line-height:1.8;">`;
   letzteGenerierteFaelleRap.forEach(function (fall) {
-    html += `<li>${rapEscapeHtml(fall.text)}</li>`;
+    html += `<li style="margin:0 0 12px 0;line-height:1.7;">${rapEscapeHtml(fall.text)}</li>`;
   });
   html += "</ol>";
   return html;
 }
 
 function rapErstelleGraderHtml() {
-  let html = "<h3>Lösung</h3>";
+  let html = '<h3 style="margin:0.8em 0 0.5em;line-height:1.35;">Lösung</h3>';
   letzteGenerierteFaelleRap.forEach(function (fall, index) {
     html +=
-      `<div class="rap-loesung-block">` +
+      `<div class="rap-loesung-block" style="margin-top:1.8em;">` +
       `<strong>${index + 1}.</strong>` +
       `${fall.loesungHtml}` +
       `${rapBuchungHtml(fall)}` +
