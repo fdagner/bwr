@@ -1585,6 +1585,9 @@
     style.textContent =
       ":host{display:block;font-family:Arial,Helvetica,sans-serif;color:#222;line-height:1.35;}" +
       "*{box-sizing:border-box;}" +
+      ".fall-beleg-inhalt{width:100%;max-width:100%;}" +
+      ".fall-beleg-inhalt>*{width:100% !important;max-width:100% !important;}" +
+      ".fall-beleg-inhalt>svg,.fall-beleg-inhalt>img{display:block;height:auto !important;}" +
       "svg{display:block;max-width:100%;height:auto;}" +
       "img{max-width:100%;height:auto;}" +
       "table{border-collapse:collapse;}" +

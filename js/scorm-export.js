@@ -738,9 +738,9 @@
     let wrap = document.createElement("details");
     wrap.className = "scorm-beleg-zuordnung";
     wrap.innerHTML =
-      '<summary class="scorm-beleg-summary"><span>Belege aus der Sammlung statt Text</span><span class="scorm-beleg-summary-info" data-scorm-beleg-summary-info></span></summary>' +
+      '<summary class="scorm-beleg-summary"><span>Belege aus der Sammlung statt Text (nur für SCORM-Export)</span><span class="scorm-beleg-summary-info" data-scorm-beleg-summary-info></span></summary>' +
       '<div class="scorm-beleg-inhalt">' +
-      '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall bzw. eine Teilaufgabe (z.&nbsp;B. 1a oder 1b) im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. Bei mehreren Teilaufgaben legen Sie den Beleg für jede Teilaufgabe passend fest. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
+      '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall bzw. eine Teilaufgabe (z.&nbsp;B. 1a oder 1b) im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. <strong>Diese Zuordnung gilt nur für den SCORM-Export</strong> und hat keinen Einfluss auf andere Exporte oder die Aufgabe selbst. Bei mehreren Teilaufgaben legen Sie den Beleg für jede Teilaufgabe passend fest. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
       '<div class="scorm-beleg-status" data-scorm-beleg-status></div>' +
       '<div class="scorm-beleg-empty" data-scorm-beleg-empty>Bitte zuerst neue Aufgaben generieren.</div>' +
       '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall / Teilaufgabe</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
