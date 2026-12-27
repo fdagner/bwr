@@ -161,7 +161,10 @@ const FD_BEPUNKTUNG = {
   4: {
     punkte: 2,
     posten: [
-      { label: "Wert aus der Grafik ablesen und analysieren", punkte: 1 },
+      {
+        label: "Wert aus der Grafik ablesen und analysieren",
+        punkte: 1,
+      },
       { label: "Antwort (Entscheidung)", punkte: 1 },
     ],
   },
@@ -169,6 +172,7 @@ const FD_BEPUNKTUNG = {
 
 /** Fall-Typ und Bepunktung der zuletzt erzeugten Aufgabe (für den Export). */
 let letzteFremdbezugDaten = null;
+let letzterFremdteilFD = "Fremdbauteile";
 
 /**
  * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „3 Punkte".
@@ -678,7 +682,9 @@ function generateProblem() {
   } else if (problemType === 4) {
     // Source-derived values; review when the underlying legal basis changes.
     // Source-derived values; review when the underlying legal basis changes.
-    const fremdteil = escFD(waehleFremdbauteil(unternehmensName));
+    const fremdteilRoh = waehleFremdbauteil(unternehmensName);
+    letzterFremdteilFD = fremdteilRoh;
+    const fremdteil = escFD(fremdteilRoh);
     aufgabeSatz += `
             <p>Für die Ausweitung der Produktion benötigt „${unternehmensName}“ ${f_menge} ${fremdteil}.<br>
             Begründen Sie anhand der Grafik, ob die ${f_menge} ${fremdteil} in Eigenfertigung hergestellt oder per Fremdbezug beschafft werden sollen.</p>`;
@@ -819,7 +825,23 @@ function generateProblem() {
   }
 
   // Daten für den Export merken
-  letzteFremdbezugDaten = { typ: problemType };
+  letzteFremdbezugDaten = {
+    typ: problemType,
+    unternehmen: unternehmensName,
+    menge: raw_menge,
+    mengeText: f_menge,
+    listeneinkaufspreis: random_listeneinkaufspreis,
+    rabatt: random_rabatt,
+    rabattWert: random_rabatt_wert,
+    einstandspreis: raw_einstandspreis,
+    einstandspreisGesamt: raw_einstandspreis_gesamt,
+    variableKosten: raw_variableKosten,
+    variableKostenGesamt: raw_variableKosten_gesamt,
+    fixkosten: raw_fixeKostenGesamt_aufgabe,
+    gesamtkosten: raw_gesamtkosten_aufgabe,
+    antwort: fremdbezug_Antwort,
+    fremdteil: letzterFremdteilFD,
+  };
 
   return [aufgabeSatz, loesungSatz];
 }
@@ -1131,6 +1153,350 @@ async function kopiereMoodleKiPrompt() {
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
+
+// ============================================================================
+// SCORM-EXPORT (aktuell gewählte Aufgabe)
+// ============================================================================
+
+const FD_SCORM_OPTIONEN = [
+  "Fremdbezug ist wirtschaftlicher",
+  "Eigenfertigung ist wirtschaftlicher",
+  "Beide Alternativen sind gleich wirtschaftlich",
+];
+
+const FD_SCORM_LAGE_OPTIONEN = [
+  "Die Kostenlinie der Eigenfertigung liegt unterhalb der des Fremdbezugs",
+  "Die Kostenlinie der Eigenfertigung liegt oberhalb der des Fremdbezugs",
+  "Die Kostenlinien schneiden sich (gleiche Kosten)",
+];
+
+/**
+ * Liefert die richtige Auswahloption als Index.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {number} Index in `FD_SCORM_OPTIONEN`.
+ */
+function fdScormEntscheidungIndex(daten) {
+  if (daten.einstandspreisGesamt < daten.gesamtkosten) return 0;
+  if (daten.einstandspreisGesamt > daten.gesamtkosten) return 1;
+  return 2;
+}
+
+/**
+ * Baut den Aufgabentext für das SCORM-Paket.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {string} Aufgabentext.
+ */
+function fdScormAufgabentext(daten) {
+  const u = daten.unternehmen;
+  const menge = daten.mengeText;
+  const vk = formatCurrency(daten.variableKosten);
+  const fix = formatCurrency(daten.fixkosten);
+  const gesamt = formatCurrency(daten.gesamtkosten);
+  const lep = formatCurrency(daten.listeneinkaufspreis);
+  const rabatt = String(daten.rabatt).replace(".", ",");
+  const einstand = formatCurrency(daten.einstandspreis);
+  const einstandGesamt = formatCurrency(daten.einstandspreisGesamt);
+  if (daten.typ === 1) {
+    return (
+      `Das Unternehmen ${u} benötigt ${menge} Fremdbauteile.\n\n` +
+      `Eigenfertigung:\n` +
+      `- Variable Kosten: ${vk} je Stück\n` +
+      `- Fixkosten gesamt: ${fix}\n` +
+      `- Gesamtkosten: ${gesamt}\n\n` +
+      `Fremdbezug:\n` +
+      `- Listeneinkaufspreis: ${lep} je Stück\n` +
+      `- Rabatt: ${rabatt} %\n\n` +
+      `Aufgabe:\n` +
+      `Berechnen Sie die Kosten des Fremdbezugs und entscheiden Sie, welche Alternative wirtschaftlicher ist.`
+    );
+  }
+  if (daten.typ === 2) {
+    return (
+      `Das Unternehmen ${u} benötigt ${menge} Fremdbauteile.\n\n` +
+      `Fremdbezug:\n` +
+      `- Listeneinkaufspreis: ${lep} je Stück\n` +
+      `- Rabatt: ${rabatt} %\n` +
+      `- Einstandspreis: ${einstand} je Stück\n` +
+      `- Gesamtkosten: ${einstandGesamt}\n\n` +
+      `Eigenfertigung:\n` +
+      `- Variable Kosten: ${vk} je Stück\n` +
+      `- Fixkosten gesamt: ${fix}\n\n` +
+      `Aufgabe:\n` +
+      `Berechnen Sie die Gesamtkosten der Eigenfertigung und entscheiden Sie, welche Alternative wirtschaftlicher ist.`
+    );
+  }
+  if (daten.typ === 3) {
+    return (
+      `Das Unternehmen ${u} benötigt ${menge} Fremdbauteile.\n\n` +
+      `Eigenfertigung:\n` +
+      `- Variable Kosten: ${vk} je Stück\n` +
+      `- Fixkosten gesamt: ${fix}\n\n` +
+      `Fremdbezug:\n` +
+      `- Listeneinkaufspreis: ${lep} je Stück\n` +
+      `- Rabatt: ${rabatt} %\n\n` +
+      `Aufgabe:\n` +
+      `Überprüfen Sie rechnerisch, ob die Fremdbauteile in Eigenfertigung produziert oder per Fremdbezug beschafft werden sollen.`
+    );
+  }
+  return (
+    `Für die Ausweitung der Produktion benötigt das Unternehmen ${u} ${menge} ${daten.fremdteil}.\n\n` +
+    `Aufgabe:\n` +
+    `Entscheiden Sie anhand der Grafik, ob die ${menge} ${daten.fremdteil} in Eigenfertigung hergestellt oder per Fremdbezug beschafft werden sollen.`
+  );
+}
+
+/**
+ * Baut die SCORM-Tabellen für den Fremdbezug – im gleichen Schema wie in der Lösung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Array<Object>} Tabellen-Teile.
+ */
+function fdScormTabellenFremdbezug(daten) {
+  return [
+    {
+      typ: "tabelle",
+      titel: "Berechnung der Kosten bei Fremdbezug",
+      spalten: [],
+      zeilen: [
+        {
+          label: "Listeneinkaufspreis",
+          zellen: [
+            {
+              art: "betrag",
+              wert: daten.listeneinkaufspreis,
+              id: "listeneinkaufspreis",
+            },
+            { art: "leer" },
+          ],
+        },
+        {
+          label: "- Liefererrabatt",
+          zellen: [
+            {
+              art: "betrag",
+              wert: daten.rabattWert,
+              id: "liefererrabatt",
+            },
+            {
+              art: "prozent",
+              wert: daten.rabatt,
+              id: "liefererrabatt_prozent",
+            },
+          ],
+        },
+        {
+          label: "= Einstandspreis",
+          zellen: [
+            {
+              art: "betrag",
+              wert: daten.einstandspreis,
+              id: "einstandspreis",
+            },
+            { art: "leer" },
+          ],
+        },
+      ],
+      schritte: [{ felder: ["einstandspreis"] }],
+    },
+    {
+      typ: "tabelle",
+      titel: "Berechnung Einstandspreis (gesamt)",
+      spalten: [],
+      zeilen: [
+        {
+          label: `Einstandspreis × ${daten.mengeText} Stück =`,
+          zellen: [
+            {
+              art: "betrag",
+              wert: daten.einstandspreisGesamt,
+              id: "einstandspreis_gesamt",
+            },
+          ],
+        },
+      ],
+      schritte: [{ felder: ["einstandspreis_gesamt"] }],
+    },
+  ];
+}
+
+/**
+ * Baut die SCORM-Tabelle für die Eigenfertigung – im gleichen Schema wie in der Lösung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Tabellen-Teil.
+ */
+function fdScormTabelleEigenfertigung(daten) {
+  return {
+    typ: "tabelle",
+    titel: "Berechnung der Gesamtkosten bei Eigenfertigung",
+    spalten: [],
+    zeilen: [
+      {
+        label: "Variable Kosten je Stück",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.variableKosten,
+            id: "variable_kosten_stueck",
+          },
+        ],
+      },
+      {
+        label: `Variable Kosten gesamt (× ${daten.mengeText} Stück)`,
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.variableKostenGesamt,
+            id: "variable_kosten_gesamt",
+          },
+        ],
+      },
+      {
+        label: "+ Fixkosten",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.fixkosten,
+            id: "fixkosten_eigenfertigung",
+          },
+        ],
+      },
+      {
+        label: "= Gesamtkosten",
+        zellen: [
+          {
+            art: "betrag",
+            wert: daten.gesamtkosten,
+            id: "gesamtkosten_eigenfertigung",
+          },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["variable_kosten_gesamt"] },
+      { felder: ["gesamtkosten_eigenfertigung"] },
+    ],
+  };
+}
+
+/**
+ * Baut den SCORM-Auswahlteil für die Entscheidung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @param {number} punkte Punkte für die Auswahl.
+ * @returns {Object} Auswahl-Teil.
+ */
+function fdScormLageIndex(daten) {
+  if (daten.gesamtkosten < daten.einstandspreisGesamt) return 0;
+  if (daten.gesamtkosten > daten.einstandspreisGesamt) return 1;
+  return 2;
+}
+
+/**
+ * Baut den SCORM-Auswahlteil für die Lage der Kostenlinien (Variante 4).
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Auswahl-Teil.
+ */
+function fdScormLageTeil(daten) {
+  return {
+    typ: "auswahl",
+    titel: "Lage der Kostenlinien",
+    text: `Wo liegt bei ${daten.mengeText} Stück die Kostenlinie der Eigenfertigung gegenüber der des Fremdbezugs?`,
+    label: "Lage der Kostenlinie",
+    optionen: FD_SCORM_LAGE_OPTIONEN.slice(),
+    richtig: fdScormLageIndex(daten),
+    punkte: 1,
+  };
+}
+
+/**
+ * Baut den SCORM-Auswahlteil für die Entscheidung.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @param {number} punkte Punkte für die Auswahl.
+ * @returns {Object} Auswahl-Teil.
+ */
+function fdScormAuswahlTeil(daten, punkte) {
+  return {
+    typ: "auswahl",
+    titel: "Entscheidung",
+    text:
+      daten.typ === 4
+        ? "Welche Alternative ist bei der gegebenen Menge laut Grafik wirtschaftlicher?"
+        : "Welche Alternative ist wirtschaftlicher?",
+    label: "Entscheidung",
+    optionen: FD_SCORM_OPTIONEN.slice(),
+    richtig: fdScormEntscheidungIndex(daten),
+    punkte: punkte,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuell gewählte Aufgabe herunter.
+ *
+ * @returns {Promise<void>}
+ */
+async function exportiereScormFremdbezug() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const daten = letzteFremdbezugDaten;
+  if (!daten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const typ = daten.typ;
+  const teile = [];
+  if (typ === 1 || typ === 3) {
+    teile.push.apply(teile, fdScormTabellenFremdbezug(daten));
+  }
+  if (typ === 2 || typ === 3) teile.push(fdScormTabelleEigenfertigung(daten));
+  const auswahl = fdScormAuswahlTeil(daten, 1);
+  if (typ === 4) {
+    const lage = fdScormLageTeil(daten);
+    if (window.fremdbezugApexChart) {
+      try {
+        const { imgURI } = await window.fremdbezugApexChart.dataURI({
+          scale: 2,
+        });
+        if (imgURI) {
+          lage.beleg = {
+            titel: "Grafik Eigenfertigung vs. Fremdbezug",
+            art: "png",
+            inhalt: imgURI,
+          };
+        }
+      } catch (e) {
+        console.warn("Diagramm für SCORM konnte nicht erstellt werden", e);
+      }
+    }
+    teile.push(lage);
+  }
+  teile.push(auswahl);
+  const titelMap = {
+    1: "Fremdbezug berechnen",
+    2: "Eigenfertigung berechnen",
+    3: "Fremdbezug und Eigenfertigung",
+    4: "Entscheidung anhand der Grafik",
+  };
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Eigenfertigung oder Fremdbezug – ${titelMap[typ] || ""}`,
+    dateiPraefix: "fremdbezug",
+    maxVersuche: 3,
+    faelle: [
+      {
+        text: fdScormAufgabentext(daten),
+        teile: teile,
+        loesungHtml: `<p>${escFD(daten.antwort)}</p>`,
+      },
+    ],
+  });
+}
+window.exportiereScormFremdbezug = exportiereScormFremdbezug;
 
 // Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {

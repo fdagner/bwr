@@ -119,6 +119,31 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "auswahl") {
+      let optionen = Array.isArray(teil.optionen)
+        ? teil.optionen.map(String).filter(function (o) {
+            return o.trim().length > 0;
+          })
+        : [];
+      let richtig = Number(teil.richtig);
+      if (!Number.isFinite(richtig) || richtig < 0 || richtig >= optionen.length) {
+        richtig = 0;
+      }
+      let ergebnis = {
+        typ: "auswahl",
+        titel: String(teil.titel || "Auswahl"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        label: String(teil.label || "Auswahl"),
+        id: String(teil.id || "auswahl"),
+        optionen: optionen,
+        richtig: Math.round(richtig),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {
@@ -237,6 +262,7 @@
     geladen: false,
     ladePromise: null,
     uiInitialisiert: false,
+    hatBuchungssatz: false,
     picker: null,
     hinweis: "",
   };
@@ -737,6 +763,7 @@
     scormBelegStyle();
     let wrap = document.createElement("details");
     wrap.className = "scorm-beleg-zuordnung";
+    wrap.hidden = true;
     wrap.innerHTML =
       '<summary class="scorm-beleg-summary"><span>Belege aus der Sammlung statt Text (nur für SCORM-Export)</span><span class="scorm-beleg-summary-info" data-scorm-beleg-summary-info></span></summary>' +
       '<div class="scorm-beleg-inhalt">' +
@@ -777,13 +804,28 @@
         scormBelegPickerSchliessen();
       }
     });
-    ladeSammlung(true);
     scormBelegTabelleRendern();
+    if (scormBelegState.hatBuchungssatz) ladeSammlung(true);
   }
 
   function setzeFaelle(faelle) {
     scormBelegPickerSchliessen();
-    scormBelegState.faelle = (Array.isArray(faelle) ? faelle : []).map(
+    let liste = Array.isArray(faelle) ? faelle : [];
+    scormBelegState.hatBuchungssatz = liste.some(function (fall) {
+      if (!fall) return false;
+      if (Array.isArray(fall.soll) || Array.isArray(fall.haben)) return true;
+      let teile = Array.isArray(fall.teile) ? fall.teile : [];
+      if (!teile.length) return true; // Standard ohne Teile = Buchungssatz
+      return teile.some(function (teil) {
+        return (
+          teil &&
+          (teil.typ === "buchungssatz" ||
+            Array.isArray(teil.soll) ||
+            Array.isArray(teil.haben))
+        );
+      });
+    });
+    scormBelegState.faelle = liste.map(
       function (fall) {
         return {
           text: String((fall && fall.text) || ""),
@@ -802,8 +844,12 @@
     scormBelegState.ziele = ermittleBelegZiele(scormBelegState.faelle);
     scormBelegState.zuordnungen = {};
     scormBelegState.hinweis = "";
+    let wrap = document.querySelector(".scorm-beleg-zuordnung");
+    if (wrap) wrap.hidden = !scormBelegState.hatBuchungssatz;
     scormBelegTabelleRendern();
-    if (scormBelegState.uiInitialisiert) ladeSammlung(true);
+    if (scormBelegState.uiInitialisiert && scormBelegState.hatBuchungssatz) {
+      ladeSammlung(true);
+    }
   }
 
   function wendeBelegZuordnungenAn(faelle) {

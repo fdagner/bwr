@@ -158,6 +158,44 @@ html:-webkit-full-screen #app {
   font-size: 1.05rem;
 }
 
+.auswahl-eingabe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.auswahl-eingabe label {
+  font-weight: 600;
+  color: #333;
+}
+
+.auswahl-select {
+  max-width: 420px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #b8c0c8;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  color: #222;
+}
+
+.auswahl-select:focus {
+  outline: 2px solid var(--akzent);
+  outline-offset: 1px;
+}
+
+.auswahl-select.ok {
+  border-color: #2e7d32;
+  background: #eef9ee;
+}
+
+.auswahl-select.bad {
+  border-color: #c62828;
+  background: #fdecea;
+}
+
 .teil-block + .teil-block {
   margin-top: 18px;
   padding-top: 16px;

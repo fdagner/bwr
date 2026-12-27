@@ -117,6 +117,30 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "auswahl") {
+      let optionen = Array.isArray(teil.optionen)
+        ? teil.optionen.map(String).filter(function (o) {
+            return o.trim().length > 0;
+          })
+        : [];
+      let richtig = Number(teil.richtig);
+      if (!Number.isFinite(richtig) || richtig < 0 || richtig >= optionen.length) {
+        richtig = 0;
+      }
+      let ergebnis = {
+        typ: "auswahl",
+        titel: String(teil.titel || "Auswahl"),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        label: String(teil.label || "Auswahl"),
+        id: String(teil.id || "auswahl"),
+        optionen: optionen,
+        richtig: Math.round(richtig),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {
@@ -628,6 +652,24 @@
     };
   }
 
+  function bewerteAuswahlTeil(teil, eingabe) {
+    let roh =
+      eingabe && eingabe.wert !== undefined && eingabe.wert !== null
+        ? String(eingabe.wert).trim()
+        : "";
+    let richtig =
+      roh !== "" && Number(roh) === Number(teil && teil.richtig);
+    let max = teilMaxPunkte(teil);
+    return {
+      typ: "auswahl",
+      punkte: richtig ? max : 0,
+      maxPunkte: max,
+      geloest: richtig,
+      kontenNur: false,
+      felderStatus: { auswahl: richtig ? "ok" : "bad" },
+    };
+  }
+
   function bewerteFall(fall, eingaben) {
     let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
     let eingabeTeile =
@@ -639,6 +681,9 @@
       }
       if (teil.typ === "tabelle") {
         return bewerteTabelleTeil(teil, eingabe);
+      }
+      if (teil.typ === "auswahl") {
+        return bewerteAuswahlTeil(teil, eingabe);
       }
       return bewerteBuchungTeil(teil, eingabe);
     });
@@ -1134,6 +1179,61 @@
     return block;
   }
 
+  function createAuswahlTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block auswahl-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (titelZeigen && teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let wrap = document.createElement("div");
+    wrap.className = "auswahl-eingabe";
+    let label = document.createElement("label");
+    label.htmlFor = "auswahl-select-" + ti;
+    label.textContent = teil.label || "Auswahl";
+    let select = document.createElement("select");
+    select.id = "auswahl-select-" + ti;
+    select.className = "auswahl-select";
+    let platzhalter = document.createElement("option");
+    platzhalter.value = "";
+    platzhalter.textContent = "— bitte wählen —";
+    select.appendChild(platzhalter);
+    (teil.optionen || []).forEach(function (option, index) {
+      let opt = document.createElement("option");
+      opt.value = String(index);
+      opt.textContent = option;
+      select.appendChild(opt);
+    });
+    if (gespeichert && gespeichert.wert !== undefined) {
+      select.value = String(gespeichert.wert || "");
+    }
+    select.addEventListener("change", function () {
+      select.classList.remove("ok", "bad");
+    });
+    wrap.appendChild(label);
+    wrap.appendChild(select);
+    block.appendChild(wrap);
+    return block;
+  }
+
   function renderTeile(fall, vorhandene) {
     let container = document.getElementById("teile-container");
     if (!container) return;
@@ -1154,15 +1254,23 @@
       let block =
         teil.typ === "tabelle"
           ? createTabelleTeil(teil, ti, gespeichert, gruppePrefix)
-          : teil.typ === "wert"
-            ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
-            : createBuchungTeil(
+          : teil.typ === "auswahl"
+            ? createAuswahlTeil(
                 teil,
                 ti,
                 gespeichert,
                 titelZeigen,
                 gruppePrefix,
-              );
+              )
+            : teil.typ === "wert"
+              ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
+              : createBuchungTeil(
+                  teil,
+                  ti,
+                  gespeichert,
+                  titelZeigen,
+                  gruppePrefix,
+                );
       container.appendChild(block);
     });
     updateAddButtons();
@@ -1185,6 +1293,12 @@
           felder[inp.dataset.feldId] = String(inp.value || "").trim();
         });
         teile.push({ typ: "tabelle", felder: felder });
+      } else if (block.classList.contains("auswahl-block")) {
+        let select = block.querySelector("select.auswahl-select");
+        teile.push({
+          typ: "auswahl",
+          wert: select ? String(select.value || "").trim() : "",
+        });
       } else {
         function lese(side) {
           return Array.prototype.slice
@@ -1217,6 +1331,9 @@
         }
         if (t.typ === "tabelle") {
           return { typ: "tabelle", felder: Object.assign({}, t.felder || {}) };
+        }
+        if (t.typ === "auswahl") {
+          return { typ: "auswahl", wert: String(t.wert || "").trim() };
         }
         function filtere(rows) {
           return (Array.isArray(rows) ? rows : [])
@@ -1280,6 +1397,12 @@
       if (res.typ === "buchungssatz") {
         setRowStatus(block, "soll", res.sollStatus || []);
         setRowStatus(block, "haben", res.habenStatus || []);
+      } else if (res.typ === "auswahl") {
+        let select = block.querySelector("select.auswahl-select");
+        if (select) {
+          select.classList.remove("ok", "bad");
+          select.classList.add(res.geloest ? "ok" : "bad");
+        }
       } else {
         block.querySelectorAll("input.wert-input").forEach(function (inp) {
           inp.classList.remove("ok", "bad");
@@ -1473,6 +1596,15 @@
         table.appendChild(tbody);
         wrap.appendChild(table);
         box.appendChild(wrap);
+      } else if (teil.typ === "auswahl") {
+        let option =
+          (teil.optionen || [])[Number(teil.richtig)] !== undefined
+            ? teil.optionen[Number(teil.richtig)]
+            : "";
+        let wertBox = document.createElement("div");
+        wertBox.className = "loesung-wert";
+        wertBox.textContent = option;
+        box.appendChild(wertBox);
       } else if (teil.typ === "wert") {
         let wertBox = document.createElement("div");
         wertBox.className = "loesung-wert";
