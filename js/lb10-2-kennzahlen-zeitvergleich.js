@@ -653,11 +653,30 @@ function kzKennzahlAnalyseHtml(nummer, kennzahl, werte, branche, jahre) {
   }
   const branchRichtung = branchDiff >= 0 ? "über" : "unter";
   const branchAbstand = kzProzentText(Math.abs(branchDiff)).replace(" %", "");
+  const definitionSpanne = Math.max(1, kennzahl.max - kennzahl.min);
+  const werteSpanne = maxWert - minWert;
+  const relativeSpanne = werteSpanne / definitionSpanne;
+  const relativeDiff = Math.abs(diff) / definitionSpanne;
+  let verlauf;
+  if (relativeSpanne <= 0.22) {
+    verlauf = "Die Werte sind überwiegend stabil.";
+  } else if (
+    relativeDiff >= 0.22 &&
+    relativeDiff >= relativeSpanne * 0.5 &&
+    Math.abs(diff) > eps
+  ) {
+    verlauf =
+      diff > 0
+        ? "Die Werte steigen insgesamt deutlich."
+        : "Die Werte sinken insgesamt deutlich.";
+  } else {
+    verlauf = "Die Werte schwanken deutlich und springen zwischen den Jahren.";
+  }
   return (
     `<h3 style="margin:14px 0 6px;">${nummer}. ${kzEsc(kennzahl.label)} ${kzPunkteTag(5)}</h3>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Interner Vergleich:</strong> ` +
     `${kzProzentText(erst)} (${jahre[0]}) → ${kzProzentText(letzt)} (${jahre[jahre.length - 1]}), ${entwicklung}; ` +
-    `höchster Wert ${kzProzentText(maxWert)} (${maxJahr}), niedrigster Wert ${kzProzentText(minWert)} (${minJahr}).</p>` +
+    `höchster Wert ${kzProzentText(maxWert)} (${maxJahr}), niedrigster Wert ${kzProzentText(minWert)} (${minJahr}). ${verlauf}</p>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Externer Vergleich:</strong> ` +
     `Branchendurchschnitt (Durchschnitt der letzten 5 Jahre): ${kzProzentText(branche)} → aktueller Wert liegt ${branchAbstand} Prozentpunkte ${branchRichtung} dem Branchendurchschnitt.</p>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Wirtschaftliche Lage:</strong> ${beurteilung}</p>` +
@@ -955,7 +974,7 @@ function kzErstelleKiMarkscheme(inhalt) {
   ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Kennzahl" : "Kennzahlen"}, je 5 Punkte).\n\n`;
   ms += "PUNKTE\n";
   ms +=
-    "- Je Kennzahl: 2 Punkte für den internen Vergleich (Entwicklung im Zeitvergleich: Start- und Endwert, Veränderung in Prozentpunkten, höchster/niedrigster Wert), 1 Punkt für den externen Vergleich (aktueller Wert im Vergleich zum Branchendurchschnitt), 1 Punkt für die Beurteilung der wirtschaftlichen Lage, 1 Punkt für eine passende Maßnahme.\n";
+    "- Je Kennzahl: 2 Punkte für den internen Vergleich (Entwicklung im Zeitvergleich: Start- und Endwert, Veränderung in Prozentpunkten, höchster/niedrigster Wert sowie Verlaufscharakter: stabil, deutlich steigend/fallend oder stark schwankend/springend), 1 Punkt für den externen Vergleich (aktueller Wert im Vergleich zum Branchendurchschnitt), 1 Punkt für die Beurteilung der wirtschaftlichen Lage, 1 Punkt für eine passende Maßnahme.\n";
   ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
   ms += "- Prozentwerte gelten als richtig, wenn der Zahlenwert übereinstimmt (mit oder ohne Komma, mit oder ohne Prozentzeichen).\n";
@@ -1003,6 +1022,64 @@ function exportiereMoodleKi() {
   );
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Baut das Moodle-XML für den Fragetyp Freitext (`essay`).
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @param {number} punkte Gesamtpunktzahl.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function kzErstelleEssayXml(inhalt, punkte) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Kennzahlen-Zeitvergleich-Freitext-${basis}`;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`) herunter.
+ * Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = kzLetzteAufgabeAnzahl || kzAusgewaehlteKennzahlen().length;
+  const xml = kzErstelleEssayXml(inhalt, anzahl * 5);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("kennzahlen-zeitvergleich-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 
 /**
  * Kopiert Prompt und Bepunktungsschema für KI-Feedback in die Zwischenablage.

@@ -204,93 +204,99 @@
           Vergleichswert der letzten fünf Jahre.
         </p>
 
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="kzUnternehmen">Unternehmen:</label>
-            <select id="kzUnternehmen" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
-          </div>
-        </div>
+        <div class="grid3">
+          <fieldset class="vorlage-blue">
+            <legend>Unternehmen</legend>
+            <div class="form-field">
+              <label for="kzUnternehmen">Unternehmen</label>
+              <select id="kzUnternehmen" class="meinUnternehmen">
+                <!-- Wird automatisch befüllt -->
+              </select>
+            </div>
+          </fieldset>
 
-        <h3>Entwicklung der Werte</h3>
-        <div class="flex-row" style="align-items: center; gap: 14px; flex-wrap: wrap">
-          <div>
-            <label for="kzTendenz">Tendenz:</label>
-            <select id="kzTendenz">
-              <option value="zufall" selected>Zufällig</option>
-              <option value="positiv">Positiv (steigend)</option>
-              <option value="negativ">Negativ (fallend)</option>
-              <option value="stabil">Stabil (gleichbleibend)</option>
-              <option value="gemischt">Gemischt (pro Kennzahl)</option>
-            </select>
-          </div>
-          <div>
-            <label for="kzBeschriftung">Beschriftung:</label>
-            <select id="kzBeschriftung">
-              <option value="jahre" selected>Jahreszahlen</option>
-              <option value="jahr1">Jahr 1, Jahr 2, …</option>
-            </select>
-          </div>
-        </div>
+          <fieldset class="vorlage-green">
+            <legend>Entwicklung der Werte</legend>
+            <div class="form-field">
+              <label for="kzTendenz">Tendenz</label>
+              <select id="kzTendenz">
+                <option value="zufall" selected>Zufällig</option>
+                <option value="positiv">Positiv (steigend)</option>
+                <option value="negativ">Negativ (fallend)</option>
+                <option value="stabil">Stabil (gleichbleibend)</option>
+                <option value="gemischt">Gemischt (pro Kennzahl)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="kzBeschriftung">Beschriftung</label>
+              <select id="kzBeschriftung">
+                <option value="jahre" selected>Jahreszahlen</option>
+                <option value="jahr1">Jahr 1, Jahr 2, …</option>
+              </select>
+            </div>
+          </fieldset>
 
-        <h3>Aufgabe</h3>
-        <div class="flex-row" style="align-items: center; gap: 14px; flex-wrap: wrap">
-          <div>
-            <label for="kzDarstellung">Darstellung in der Aufgabe:</label>
-            <select id="kzDarstellung">
-              <option value="beides" selected>Diagramm und Tabelle</option>
-              <option value="diagramm">Nur Diagramm</option>
-              <option value="tabelle">Nur Tabelle</option>
-            </select>
-          </div>
-        </div>
-
-        <h3>Kennzahlen auswählen</h3>
-        <div class="kz-auswahl" role="group" aria-label="Kennzahlen auswählen">
-          <label
-            ><input
-              type="checkbox"
-              class="kz-check"
-              data-kennzahl="barLiq"
-              checked
-            />
-            Barliquidität</label
-          >
-          <label
-            ><input
-              type="checkbox"
-              class="kz-check"
-              data-kennzahl="einzugsLiq"
-            />
-            Einzugsliquidität</label
-          >
-          <label
-            ><input
-              type="checkbox"
-              class="kz-check"
-              data-kennzahl="deckung1"
-            />
-            Anlagendeckung I</label
-          >
-          <label
-            ><input
-              type="checkbox"
-              class="kz-check"
-              data-kennzahl="deckung2"
-            />
-            Anlagendeckung II</label
-          >
-          <label
-            ><input
-              type="checkbox"
-              class="kz-check"
-              data-kennzahl="ekRent"
-              checked
-            />
-            Eigenkapitalrentabilität</label
-          >
+          <fieldset class="vorlage-grey" style="max-width: 100%">
+            <legend>Aufgabe</legend>
+            <div class="form-field">
+              <label for="kzDarstellung">Darstellung in der Aufgabe</label>
+              <select id="kzDarstellung">
+                <option value="beides" selected>Diagramm und Tabelle</option>
+                <option value="diagramm">Nur Diagramm</option>
+                <option value="tabelle">Nur Tabelle</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <div
+                class="kz-auswahl"
+                role="group"
+                aria-label="Kennzahlen auswählen"
+              >
+                <label
+                  ><input
+                    type="checkbox"
+                    class="kz-check"
+                    data-kennzahl="barLiq"
+                    checked
+                  />
+                  Barliquidität</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    class="kz-check"
+                    data-kennzahl="einzugsLiq"
+                  />
+                  Einzugsliquidität</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    class="kz-check"
+                    data-kennzahl="deckung1"
+                  />
+                  Anlagendeckung I</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    class="kz-check"
+                    data-kennzahl="deckung2"
+                  />
+                  Anlagendeckung II</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    class="kz-check"
+                    data-kennzahl="ekRent"
+                    checked
+                  />
+                  Eigenkapitalrentabilität</label
+                >
+              </div>
+            </div>
+          </fieldset>
         </div>
 
       <h3>Liniendiagramm (Zeitvergleich)</h3>
@@ -379,8 +385,10 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung oder
-            als <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
+            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung, als
+            <strong>Freitext</strong> (Moodle-Fragetyp essay; Aufgabe als
+            Fragetext, Lösung in den Bewerterinformationen) oder als
+            <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
             und Bepunktungsschema). Bepunktung je Kennzahl: 5 Punkte (interner
             Vergleich 2 Punkte, externer Vergleich 1 Punkt, wirtschaftliche Lage
             1 Punkt, Maßnahme 1 Punkt). Exportiert wird der aktuelle
@@ -397,6 +405,15 @@
             aria-label="Moodle-Fragetyp (KI-Freitext)"
           >
             Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext/essay)"
+            aria-label="Moodle-Fragetyp (Freitext/essay)"
+          >
+            Fragetyp Freitext
           </button>
           <button
             type="button"
@@ -491,6 +508,6 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=23"></script>
+    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=25"></script>
   </body>
 </html>
