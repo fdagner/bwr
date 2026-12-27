@@ -39,14 +39,14 @@
   </g>
 <!--Gruppe für Rechnungsinformationen-->
   <g id="rechnungsInformationen">
-    <text x="20" y="320" font-family="Calibri" font-weight="bold" font-size="28" fill="#333">KOSTENVORANSCHLAG</text>
+    <text x="20" y="320" font-family="Calibri" font-weight="bold" font-size="28" fill="#333">KOSTENSCHÄTZUNG</text>
     <text x="20" y="370" font-family="Arial" font-size="18" fill="#333">Mandant: M<tspan id="nummerKunde"/></text>
     <text id="datum" x="690" y="340" font-family="Arial" font-size="18" fill="#333" text-anchor="end"> <tspan class="rechnungsDatum">01.01.</tspan> <tspan class="aktuellesJahr"/></text>
   </g>
 
 <!--Handwerker Info-->
 <text x="20" y="410" font-family="Arial" font-size="16" fill="#333">Sehr geehrte Damen und Herren,</text>
- <text x="20" y="430" font-family="Arial" font-size="16" fill="#333">gerne unterbreiten wir Ihnen unseren Kostenvoranschlag für die anwaltliche</text>
+ <text x="20" y="430" font-family="Arial" font-size="16" fill="#333">gerne geben wir Ihnen eine Kostenschätzung für die anwaltliche</text>
     <text x="20" y="450" font-family="Arial" font-size="16" fill="#333">Vertretung in Ihrer Rechtssache.</text>
       
   
@@ -98,9 +98,9 @@
   </g>
 <!--Gruppe für Zahlungsbedingungen-->
   <g id="Zahlungsbedingungen" text-anchor="middle" font-family="Arial" font-size="18" fill="#333">
-    <text x="350" y="830">Dieser Kostenvoranschlag ist unverbindlich.</text>
+    <text x="350" y="830">Diese Kostenschätzung ist unverbindlich.</text>
     <text x="350" y="860">Alle Beträge verstehen sich zuzüglich der gesetzlichen Umsatzsteuer.</text>
-    <text x="350" y="890">Wir würden uns freuen, wenn unser Kostenvoranschlag Ihre Zustimmung findet!</text>
+    <text x="350" y="890">Bei Rückfragen stehen wir Ihnen gerne zur Verfügung.</text>
     <text x="20" y="925" text-anchor="start">Mit freundlichen Grüßen</text>
   </g>
   <g id="footerText" transform="translate(0,-20)" fill="#fff">

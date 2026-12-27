@@ -1453,7 +1453,7 @@ function rapBelegButtonHtml(nummer, fall, art) {
     : istKostenvoranschlag
       ? "Kostenvoranschlag"
       : istKostenvoranschlagAnwalt
-        ? "Kostenvoranschlag Anwalt"
+        ? "Kostenschätzung Anwalt"
         : istRechnungAnwalt
           ? "Rechnung Anwalt"
           : istRechnung
@@ -1464,7 +1464,7 @@ function rapBelegButtonHtml(nummer, fall, art) {
     : istKostenvoranschlag
       ? `Kostenvoranschlag für Aufgabe ${nummer} öffnen`
       : istKostenvoranschlagAnwalt
-        ? `Kostenvoranschlag Anwalt für Aufgabe ${nummer} öffnen`
+        ? `Kostenschätzung Anwalt für Aufgabe ${nummer} öffnen`
         : istRechnungAnwalt
           ? `Rechnung Anwalt für Aufgabe ${nummer} öffnen`
           : istRechnung
