@@ -210,27 +210,20 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>Lückentext (Cloze)</strong> mit Ankreuzfeldern, als
-            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung oder
-            als <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
-            und Bepunktungsschema): Bepunktung je Fall: 1 Punkt für die richtige
-            Zuordnung zu Ausgabe, Aufwand, Einnahme und Ertrag, 1 Punkt für die
-            richtige Angabe bestandswirksam oder erfolgswirksam. Der Lückentext
-            nutzt die zuletzt generierten Fälle; KI-Freitext und KI-Feedback
-            übernehmen den aktuellen Editorinhalt (Aufgabe und Lösung).
+            <strong>KI-Freitext</strong> (Freitext in ganzen Sätzen), als
+            <strong>Lückentext (Cloze)</strong> mit Ankreuzfeldern oder als
+            <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Freitext in
+            ganzen Sätzen; Prompt und Bepunktungsschema): Bepunktung je Fall: 1
+            Punkt für die richtige Zuordnung zu Ausgabe, Aufwand, Einnahme und
+            Ertrag, 1 Punkt für die richtige Angabe bestandswirksam oder
+            erfolgswirksam. Der Lückentext nutzt die zuletzt generierten Fälle;
+            KI-Freitext erstellt die Aufgabe aus den zuletzt generierten Fällen;
+            KI-Feedback übernimmt den aktuellen Editorinhalt (Aufgabe und
+            Lösung).
           </span>
         </div>
 
         <div class="ki-actions">
-          <button
-            type="button"
-            class="ki-prompt-btn ki-prompt-btn--primary"
-            data-on-click='[{"fn":"exportiereMoodleCloze","args":[]}]'
-            title="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
-            aria-label="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
-          >
-            Fragetyp Lückentext
-          </button>
           <button
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -239,6 +232,15 @@
             aria-label="Moodle-Fragetyp (KI-Freitext)"
           >
             Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereMoodleCloze","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
+            aria-label="Moodle-Fragetyp (Lückentext/Cloze mit Ankreuzfeldern)"
+          >
+            Fragetyp Lückentext
           </button>
           <button
             type="button"
@@ -332,6 +334,6 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-1-begriffe-abgrenzen.js?v=14"></script>
+    <script src="js/lb10-1-begriffe-abgrenzen.js?v=19"></script>
   </body>
 </html>

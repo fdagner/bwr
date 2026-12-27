@@ -9,17 +9,17 @@
 
 const BA_FAELLE = [
   {
-    id: "barkauf-material",
+    id: "buerausstattung",
     text: (f, b) =>
-      `Das Unternehmen ${f} kauft Büromaterial für ${baBetrag(b)} netto und bezahlt per Lastschrift.`,
-    bereich: [80, 400, 10],
+      `Das Unternehmen ${f} kauft eine Büroausstattung für ${baBetrag(b)} netto und bezahlt per Lastschrift.`,
+    bereich: [1200, 5000, 100],
     ausgabe: true,
-    aufwand: true,
+    aufwand: false,
     einnahme: false,
     ertrag: false,
-    wirkung: "erfolg",
+    wirkung: "bestand",
     begruendung:
-      "Die Bank nimmt um den Bruttobetrag ab → Ausgabe. Der Verbrauch des Büromaterials wird als Aufwand gebucht (die Vorsteuer ist kein Aufwand). Erfolgswirksam.",
+      "Die Bank nimmt ab → Ausgabe. Die Büroausstattung ist ein Vermögensgegenstand und wird aktiviert → kein Aufwand. Aktivtausch → bestandswirksam.",
   },
   {
     id: "maschine-ziel",
@@ -352,9 +352,9 @@ function baTabelleHtml(faelle, loesung) {
     th + "border-left:3px solid #4a5560;";
   const kreuz = (ja) =>
     ja
-      ? '<span style="color:#1b7f3b;font-weight:bold;">✓</span>'
+      ? '<span style="color:#1b7f3b;font-weight:bold;">X</span>'
       : '<span style="color:#8a949e;">–</span>';
-  const zelle = (ja) => (loesung ? kreuz(ja) : "☐");
+  const zelle = (ja) => (loesung ? kreuz(ja) : "&nbsp;");
 
   const zeilen = faelle
     .map(
@@ -428,7 +428,7 @@ function generateBegriffeAbgrenzen() {
 
   const aufgabe =
     `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Begriffe abgrenzen</h2>` +
-    `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
+    `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Tragen Sie ein X ein, wenn eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und tragen Sie auch dort ein X ein.</p>` +
     `<h3 style="margin:0.8em 0 0.4em;line-height:1.35;">Aufgabe ${punkteTag}</h3>` +
     baTabelleHtml(faelle, false);
 
@@ -569,59 +569,42 @@ function exportiereMoodleCloze() {
 }
 window.exportiereMoodleCloze = exportiereMoodleCloze;
 
-// ============================================================================
-// KI-Freitext und KI-Feedback
-// ============================================================================
-
 /**
- * Bewertungs-Prompt für den Fragetyp `aitext`.
+ * Baut den Fragetext für den KI-Freitext (Freitext in ganzen Sätzen).
  *
- * @param {number} anzahl Anzahl der Fälle.
- * @returns {string} Prompt.
+ * @param {Array<Object>} faelle Fälle mit Text.
+ * @returns {string} HTML des Fragetexts.
  */
-function baErstelleKiPrompt(anzahl) {
-  return MoodleAiText.basisPrompt(anzahl, {
-    typen: ["theorie"],
-    bereich:
-      "Begriffe abgrenzen – Ausgabe/Aufwand, Einnahme/Ertrag sowie bestands- und erfolgswirksame Vorgänge (BwR 10.1)",
-    fehlerRegel:
-      "- Bei Fehlern immer die richtige Zuordnung nennen (Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam) und kurz begründen (Geldfluss bzw. Verbrauch/Verdienst).",
-  });
+function baErstelleKiFrageHtml(faelle) {
+  const firma = faelle.firma || "";
+  return (
+    `<h2>Begriffe abgrenzen</h2>` +
+    `<p>Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Gib je Geschäftsvorfall an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheide außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und begründe deine Entscheidung kurz.</p>` +
+    `<ol>` +
+    faelle.map((fall) => `<li>${baEsc(fall.text)}</li>`).join("") +
+    `</ol>`
+  );
 }
 
 /**
- * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ * Baut die Musterlösung für den KI-Freitext (Sätze je Fall).
  *
- * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
- * @returns {string} Bepunktungsschema.
+ * @param {Array<Object>} faelle Fälle.
+ * @returns {string} HTML der Lösung.
  */
-function baErstelleKiMarkscheme(inhalt) {
-  const anzahl = letzteBegriffeFaelle.length;
-  const punkte = anzahl * 2;
-  let ms = "BEGRIFFE ABGRENZEN\n";
-  ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"}, je 2 Punkte).\n\n`;
-  ms += "PUNKTE\n";
-  ms +=
-    "- Je Fall 1 Punkt, wenn alle vier Merkmale (Ausgabe, Aufwand, Einnahme, Ertrag) vollständig richtig zugeordnet sind (jeweils ja/nein).\n";
-  ms +=
-    "- Je Fall 1 Punkt für die richtige Angabe bestandswirksam oder erfolgswirksam.\n";
-  ms += "- Keine halben Punkte; nicht bearbeitete Fälle zählen 0 Punkte.\n";
-  ms +=
-    "- Grundlage: Ausgabe/Einnahme = Geld verlässt das Unternehmen bzw. Geld gelangt in das Unternehmen (Geldfluss). Aufwand/Ertrag = es wird etwas verbraucht bzw. verdient (GuV).\n";
-  ms +=
-    "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel ohne Verbrauch und ohne Geldfluss). Dann müssen alle vier Felder mit „nein“ bzw. leer angekreuzt sein.\n";
-  ms +=
-    "- Antworten sind in jeder eindeutigen Form zulässig: Tabelle, Liste oder Text (z. B. „1: Ausgabe ja, Aufwand ja, Einnahme nein, Ertrag nein, erfolgswirksam“).\n\n";
-  ms += "AUFGABENSTELLUNG\n";
-  ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
-  ms += "MUSTERLÖSUNG\n";
-  ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
-  ms += `GESAMT: ${MoodleAiText.punkteText(punkte)} (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"})\n\n`;
-  ms += "REGELN\n";
-  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Sinngemäß richtige Formulierungen sind zulässig.\n";
-  return ms;
+function baErstelleKiGraderHtml(faelle) {
+  return (
+    `<h2>Lösung</h2>` +
+    `<p>Musterlösung in ganzen Sätzen je Geschäftsvorfall:</p>` +
+    `<ol>` +
+    faelle
+      .map((fall, index) => {
+        const satz = baFallSatz(fall, index + 1).replace(/^\d+\)\s*/, "");
+        return `<li>${baEsc(satz)}</li>`;
+      })
+      .join("") +
+    `</ol>`
+  );
 }
 
 /**
@@ -639,25 +622,128 @@ function exportiereMoodleKi() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const inhalt = MoodleAiText.leseEditorInhalt("Container");
-  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
-  if (fehler) {
-    zeigeModal(fehler);
-    return;
-  }
+  const anzahl = letzteBegriffeFaelle.length;
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const xml = MoodleAiText.erstelleXml({
     titel: `Begriffe-abgrenzen-${basis}`,
-    frageHtml: inhalt.aufgabeHtml,
-    graderHtml: inhalt.loesungHtml,
-    aiprompt: baErstelleKiPrompt(letzteBegriffeFaelle.length),
-    markscheme: baErstelleKiMarkscheme(inhalt),
-    punkte: letzteBegriffeFaelle.length * 2,
+    frageHtml: baErstelleKiFrageHtml(letzteBegriffeFaelle),
+    graderHtml: baErstelleKiGraderHtml(letzteBegriffeFaelle),
+    aiprompt: baErstelleKiPrompt(anzahl),
+    markscheme: baErstelleKiMarkscheme({}),
+    punkte: anzahl * 2,
     dateiPraefix: "begriffe-abgrenzen",
   });
-  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("begriffe-abgrenzen-ki"));
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("begriffe-abgrenzen-ki"),
+  );
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
+
+// ============================================================================
+// KI-Freitext und KI-Feedback
+// ============================================================================
+
+/**
+ * Bewertungs-Prompt für den Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der Fälle.
+ * @returns {string} Prompt.
+ */
+function baErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    typen: ["theorie"],
+    bereich:
+      "Begriffe abgrenzen – Ausgabe/Aufwand, Einnahme/Ertrag sowie bestands- und erfolgswirksame Vorgänge (BwR 10.1), Freitext in ganzen Sätzen",
+    fehlerRegel:
+      "- Bei Fehlern immer die richtige Zuordnung (Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam) nennen und kurz begründen (Geldfluss bzw. Verbrauch/Verdienst).",
+  });
+}
+
+/**
+ * Formuliert die Musterlösung eines Falls als Freitext-Satz.
+ *
+ * @param {Object} fall Fall.
+ * @param {number} nummer Nummer des Falls.
+ * @returns {string} Satz.
+ */
+function baFallSatz(fall, nummer) {
+  const merkmale = [];
+  if (fall.ausgabe) merkmale.push("eine Ausgabe");
+  if (fall.aufwand) merkmale.push("ein Aufwand");
+  if (fall.einnahme) merkmale.push("eine Einnahme");
+  if (fall.ertrag) merkmale.push("ein Ertrag");
+  let einleitung;
+  if (!merkmale.length) {
+    einleitung =
+      "Hier liegt keines der vier Merkmale (Ausgabe, Aufwand, Einnahme, Ertrag) vor.";
+  } else if (merkmale.length === 1) {
+    einleitung = `Hier liegt ${merkmale[0]} vor.`;
+  } else {
+    einleitung =
+      `Hier liegen ${merkmale.slice(0, -1).join(", ")} und ` +
+      `${merkmale[merkmale.length - 1]} vor.`;
+  }
+  const wirkung =
+    fall.wirkung === "bestand" ? "bestandswirksam" : "erfolgswirksam";
+  return (
+    `${nummer}) ${einleitung} Der Vorgang ist ${wirkung}. ` +
+    `Begründung: ${fall.begruendung}`
+  );
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @returns {string} Bepunktungsschema.
+ */
+function baErstelleKiMarkscheme(inhalt) {
+  const faelle = letzteBegriffeFaelle || [];
+  const anzahl = faelle.length;
+  const punkte = anzahl * 2;
+  const firma = faelle.firma || "das Unternehmen";
+  let ms = "BEGRIFFE ABGRENZEN\n";
+  ms += `Insgesamt ${punkte} Punkte (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"}, je 2 Punkte).\n\n`;
+  ms += "PUNKTE\n";
+  ms +=
+    "- Je Fall 1 Punkt für die vollständig richtige Zuordnung zu Ausgabe, Aufwand, Einnahme und Ertrag (alle zutreffenden Merkmale genannt, keine falschen).\n";
+  ms +=
+    "- Je Fall 1 Punkt für die richtige Angabe bestandswirksam oder erfolgswirksam mit nachvollziehbarer Begründung (Geldfluss bzw. Verbrauch/Verdienst).\n";
+  ms += "- Keine halben Punkte; nicht bearbeitete Fälle zählen 0 Punkte.\n";
+  ms +=
+    "- Grundlage: Ausgabe/Einnahme = Geld verlässt das Unternehmen bzw. Geld gelangt in das Unternehmen (Geldfluss). Aufwand/Ertrag = es wird etwas verbraucht bzw. verdient (GuV).\n";
+  ms +=
+    "- Es kann Fälle geben, bei denen keines der vier Merkmale zutrifft (z. B. Kauf auf Ziel ohne Verbrauch und ohne Geldfluss). Dann muss der Schüler dies in eigenen Worten sagen (z. B. „keine Ausgabe, kein Aufwand, keine Einnahme, kein Ertrag“).\n";
+  ms +=
+    "- Antwortform: Der Schüler beantwortet jeden Fall als Freitext in ganzen Sätzen, z. B. „1) Hier liegt eine Ausgabe und ein Aufwand vor, weil ...; der Vorgang ist erfolgswirksam.“ Eine reine Tabelle oder Stichwortliste ist nicht die erwartete Antwortform.\n\n";
+  ms += "AUFGABENSTELLUNG\n";
+  if (faelle.length) {
+    ms +=
+      `Für ${firma} liegen folgende Geschäftsvorfälle vor. Beantworten Sie jeden Fall in einem ganzen Satz: Welche der Begriffe Ausgabe, Aufwand, Einnahme und Ertrag liegen vor, und ist der Vorgang bestandswirksam oder erfolgswirksam? Begründen Sie Ihre Entscheidung.\n`;
+    faelle.forEach((fall, index) => {
+      ms += `${index + 1}) ${fall.text}\n`;
+    });
+    ms += "\n";
+  } else if (inhalt && inhalt.aufgabeHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+  }
+  ms += "MUSTERLÖSUNG (Freitext in Sätzen)\n";
+  if (faelle.length) {
+    faelle.forEach((fall, index) => {
+      ms += `${baFallSatz(fall, index + 1)}\n`;
+    });
+    ms += "\n";
+  } else if (inhalt && inhalt.loesungHtml) {
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  }
+  ms += `GESAMT: ${MoodleAiText.punkteText(punkte)} (${anzahl} ${anzahl === 1 ? "Fall" : "Fälle"})\n\n`;
+  ms += "REGELN\n";
+  ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms += "- Sinngemäß richtige Formulierungen in eigenen Sätzen sind zulässig.\n";
+  return ms;
+}
 
 /**
  * Kopiert Prompt und Bepunktungsschema für KI-Feedback in die Zwischenablage.
