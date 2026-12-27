@@ -25,10 +25,19 @@ const BILANZ10_KENNZAHLEN = [
       ueber:
         "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln, das rentabler eingesetzt werden könnte.",
     },
-    massnahmen: [
-      "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Vorräte abbauen, Kreditlinie nutzen)",
-      "Kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden",
-    ],
+    massnahmen: {
+      unter: [
+        "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Vorräte abbauen, Kreditlinie nutzen)",
+        "Kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden",
+      ],
+      im: [
+        "Liquiditätsreserve auf dem erreichten Niveau halten und regelmäßig überwachen",
+      ],
+      ueber: [
+        "Flüssige Mittel abbauen bzw. rentabel anlegen (z. B. notwendige Investitionen in das Anlagevermögen, langfristige Finanzanlagen, Sondertilgung langfristiger Darlehen)",
+        "Überschüssige flüssige Mittel nicht dauerhaft unverzinslich halten; Anlageplanung und Finanzplanung abstimmen",
+      ],
+    },
   },
   {
     id: "einzugsLiq",
@@ -44,13 +53,21 @@ const BILANZ10_KENNZAHLEN = [
         "Flüssige Mittel und Forderungen decken die kurzfristigen Verbindlichkeiten nicht vollständig; es besteht ein Liquiditätsrisiko.",
       im: "Die Liquiditätslage ist stabil: Flüssige Mittel und Forderungen decken die kurzfristigen Verbindlichkeiten vollständig.",
       ueber:
-        "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln und Forderungen.",
+        "Das Unternehmen ist sehr liquide, bindet aber möglicherweise zu viel Kapital in flüssigen Mitteln und Forderungen, das rentabler eingesetzt werden könnte.",
     },
-    massnahmen: [
-      "Forderungen schneller einziehen (z. B. kürzere Zahlungsziele, besseres Mahnwesen, Skonto, Factoring)",
-      "Flüssige Mittel erhöhen",
-      "Kurzfristige Verbindlichkeiten abbauen bzw. langfristig umschulden",
-    ],
+    massnahmen: {
+      unter: [
+        "Flüssige Mittel erhöhen (z. B. Forderungen schneller einziehen, Kreditlinie nutzen, Eigenkapital zuführen)",
+        "Kurzfristige Verbindlichkeiten senken bzw. in langfristiges Fremdkapital umschulden",
+      ],
+      im: [
+        "Liquiditätslage auf dem erreichten Niveau halten und regelmäßig überwachen",
+      ],
+      ueber: [
+        "Flüssige Mittel rentabel anlegen bzw. abbauen (z. B. notwendige Investitionen in das Anlagevermögen, langfristige Finanzanlagen, Sondertilgung langfristiger Darlehen)",
+        "Forderungen abbauen (z. B. kürzere Zahlungsziele, Vorkasse, strengere Kreditprüfung) und die frei werdenden Mittel sinnvoll einsetzen",
+      ],
+    },
   },
   {
     id: "deckung1",
@@ -66,10 +83,19 @@ const BILANZ10_KENNZAHLEN = [
       ueber:
         "Das Anlagevermögen ist vollständig durch Eigenkapital gedeckt; das Unternehmen finanziert sehr vorsichtig, bindet aber viel Eigenkapital.",
     },
-    massnahmen: [
-      "Eigenkapital stärken (z. B. Gewinne thesaurieren, Kapitalerhöhung oder Einlage)",
-      "Anlagevermögen verringern (z. B. Investitionen begrenzen, nicht betriebsnotwendige Anlagen verkaufen, Leasing statt Kauf prüfen)",
-    ],
+    massnahmen: {
+      unter: [
+        "Eigenkapital stärken (z. B. Gewinne thesaurieren, Kapitalerhöhung oder Einlage)",
+        "Anlagevermögen verringern (z. B. Investitionen begrenzen, nicht betriebsnotwendige Anlagen verkaufen, Leasing statt Kauf prüfen)",
+      ],
+      im: [
+        "Finanzierung auf dem erreichten Niveau halten und regelmäßig überwachen",
+      ],
+      ueber: [
+        "Eigenkapital abbauen (z. B. Kapitalrückzahlung) – dabei das finanzielle Risiko beachten",
+        "Anlagevermögen ausweiten (z. B. notwendige Investitionen), um das gebundene Eigenkapital produktiver einzusetzen",
+      ],
+    },
   },
   {
     id: "deckung2",
@@ -86,11 +112,16 @@ const BILANZ10_KENNZAHLEN = [
       nichtUeber:
         "Das Anlagevermögen ist nicht ausreichend langfristig finanziert; langfristige Vermögenswerte werden teilweise mit kurzfristigem Kapital finanziert.",
     },
-    massnahmen: [
-      "Eigenkapital oder langfristiges Fremdkapital erhöhen (z. B. Gewinne thesaurieren, langfristige Darlehen aufnehmen)",
-      "Kurzfristige Verbindlichkeiten in langfristiges Fremdkapital umschulden",
-      "Anlagevermögen abbauen",
-    ],
+    massnahmen: {
+      ueber: [
+        "Langfristige Finanzierung beibehalten und regelmäßig überwachen",
+      ],
+      nichtUeber: [
+        "Eigenkapital oder langfristiges Fremdkapital erhöhen (z. B. Gewinne thesaurieren, langfristige Darlehen aufnehmen)",
+        "Kurzfristige Verbindlichkeiten in langfristiges Fremdkapital umschulden",
+        "Anlagevermögen abbauen",
+      ],
+    },
   },
   {
     id: "ekRent",
@@ -109,12 +140,28 @@ const BILANZ10_KENNZAHLEN = [
         "Das eingesetzte Eigenkapital wird solide verzinst; die Rentabilität des Eigenkapitals ist zufriedenstellend.",
       gut: "Das eingesetzte Eigenkapital wird überdurchschnittlich verzinst; die Rentabilität des Eigenkapitals ist gut.",
     },
-    massnahmen: [
-      "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen)",
-      "Eigenkapital verringern (z. B. Kapitalrückzahlung)",
-    ],
-    massnahmeHinweis:
-      "Beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
+    massnahmen: {
+      schwach: [
+        "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen)",
+        "Eigenkapital verringern (z. B. Kapitalrückzahlung)",
+      ],
+      mittel: [
+        "Gewinn steigern (z. B. Umsatz erhöhen, Kosten senken, höhere Umsatzrendite erzielen)",
+        "Eigenkapital verringern (z. B. Kapitalrückzahlung)",
+      ],
+      solide: [
+        "Rentabilität auf dem erreichten Niveau sichern (z. B. Gewinne gezielt reinvestieren, Kosten- und Umsatzentwicklung beobachten)",
+      ],
+      gut: [
+        "Rentabilität auf dem erreichten Niveau sichern (z. B. Gewinne gezielt reinvestieren, Kosten- und Umsatzentwicklung beobachten)",
+      ],
+    },
+    massnahmeHinweise: {
+      schwach:
+        "Beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
+      mittel:
+        "Beachten: Weniger Eigenkapital erhöht das finanzielle Risiko und verschlechtert Anlagendeckung und Eigenkapitalquote.",
+    },
   },
 ];
 
@@ -760,6 +807,7 @@ function b10Beurteile(e, wert, ziel) {
     if (wert < ziel.min - eps) {
       return {
         beziehung: `unter dem Zielkorridor ${korridor}`,
+        zustand: "unter",
         gut: false,
         text: e.texte.unter,
       };
@@ -767,12 +815,14 @@ function b10Beurteile(e, wert, ziel) {
     if (wert > ziel.max + eps) {
       return {
         beziehung: `über dem Zielkorridor ${korridor}`,
+        zustand: "ueber",
         gut: false,
         text: e.texte.ueber,
       };
     }
     return {
       beziehung: `im Zielkorridor ${korridor}`,
+      zustand: "im",
       gut: true,
       text: e.texte.im,
     };
@@ -781,12 +831,14 @@ function b10Beurteile(e, wert, ziel) {
     if (wert > ziel.grenze + eps) {
       return {
         beziehung: `über dem Zielwert von ${b10Prozent(ziel.grenze)}`,
+        zustand: "ueber",
         gut: true,
         text: e.texte.ueber,
       };
     }
     return {
       beziehung: `nicht über dem Zielwert von ${b10Prozent(ziel.grenze)}`,
+      zustand: "nichtUeber",
       gut: false,
       text: e.texte.nichtUeber,
     };
@@ -794,6 +846,7 @@ function b10Beurteile(e, wert, ziel) {
   if (wert < ziel.schwach - eps) {
     return {
       beziehung: `im schwachen Bereich (unter ${b10Prozent(ziel.schwach)})`,
+      zustand: "schwach",
       gut: false,
       text: e.texte.schwach,
     };
@@ -801,6 +854,7 @@ function b10Beurteile(e, wert, ziel) {
   if (wert < ziel.solide - eps) {
     return {
       beziehung: `zwischen ${b10Prozent(ziel.schwach)} und ${b10Prozent(ziel.solide)} (noch nicht solide)`,
+      zustand: "mittel",
       gut: false,
       text: e.texte.mittel,
     };
@@ -808,12 +862,14 @@ function b10Beurteile(e, wert, ziel) {
   if (wert <= ziel.gut + eps) {
     return {
       beziehung: `im soliden Bereich (ab ${b10Prozent(ziel.solide)}, gut über ${b10Prozent(ziel.gut)})`,
+      zustand: "solide",
       gut: true,
       text: e.texte.solide,
     };
   }
   return {
     beziehung: `im guten Bereich (über ${b10Prozent(ziel.gut)})`,
+    zustand: "gut",
     gut: true,
     text: e.texte.gut,
   };
@@ -901,14 +957,23 @@ function b10LoesungHtml(eintraege, daten) {
         e.id === "ekRent"
           ? b10EkRentRechnungHtml(daten, wert)
           : `<p><strong>Berechnung:</strong> ${e.einsetzen(daten)} = <strong>${b10Prozent(wert)}</strong></p>`;
+      const massnahmen = Array.isArray(e.massnahmen)
+        ? e.massnahmen
+        : e.massnahmen && Array.isArray(e.massnahmen[urteil.zustand])
+          ? e.massnahmen[urteil.zustand]
+          : [];
+      const hinweis =
+        e.massnahmeHinweise && e.massnahmeHinweise[urteil.zustand]
+          ? e.massnahmeHinweise[urteil.zustand]
+          : e.massnahmeHinweis || "";
       return (
         `<h3>${index + 1}. ${e.label} ${b10PunkteTag(b10PunkteVerteilung(e).gesamt)}</h3>` +
         `<p><strong>Formel:</strong> ${e.formel}</p>` +
         rechnung +
         `<p><strong>Beurteilung:</strong> Die Kennzahl ${e.label} liegt ${urteil.beziehung}. ${urteil.text}</p>` +
         `<p><strong>Konkrete Maßnahmen:</strong></p>` +
-        `<ul>${e.massnahmen.map((m) => `<li>${m}</li>`).join("")}</ul>` +
-        (e.massnahmeHinweis ? `<p>${e.massnahmeHinweis}</p>` : "")
+        `<ul>${massnahmen.map((m) => `<li>${m}</li>`).join("")}</ul>` +
+        (hinweis ? `<p>${hinweis}</p>` : "")
       );
     })
     .join("\n");
@@ -967,7 +1032,7 @@ function b10ErstelleKiMarkscheme(inhalt) {
   ms +=
     "- Bei der Beurteilung muss der Vergleich mit dem Zielwert und eine Aussage zur wirtschaftlichen Lage erkennbar sein.\n";
   ms +=
-    "- Bei der Maßnahme muss ein konkreter Ansatz an einer Formelgröße genannt werden (z. B. flüssige Mittel erhöhen, kurzfristige Verbindlichkeiten senken, Eigenkapital stärken, Gewinn steigern).\n";
+    "- Bei der Maßnahme muss ein konkreter Ansatz an einer Formelgröße genannt werden, der zur Abweichung passt (z. B. bei zu niedriger Liquidität flüssige Mittel erhöhen oder kurzfristige Verbindlichkeiten senken, bei zu hoher Liquidität überschüssige flüssige Mittel rentabel anlegen oder abbauen; Eigenkapital stärken; Gewinn steigern).\n";
   ms += "- Sinngemäß richtige Formulierungen sind zulässig.\n";
   return ms;
 }
