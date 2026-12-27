@@ -220,20 +220,6 @@ function b10Euro(wert) {
 }
 
 /**
- * Formatiert einen Betrag für die Bilanz-Tabelle (ohne Eurozeichen, da der
- * Tabellenkopf „(in €)“ ausweist).
- *
- * @param {number} wert Betrag.
- * @returns {string} Formatierter Betrag, z. B. `1.250.000,00`.
- */
-function b10Betrag(wert) {
-  return Number(wert).toLocaleString("de-DE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-/**
  * Formatiert einen Prozentwert mit zwei Nachkommastellen.
  *
  * @param {number} wert Prozentwert.
@@ -723,17 +709,16 @@ function b10BilanzTabelle(d) {
   return `<table class="bilanz-tabelle" style="border-collapse:collapse;border:none;font-family:calibri, sans-serif;background-color:#fff;min-width:700px;max-width:1100px;width:100%;line-height:1.45;margin:0 auto;">
       <tbody>
         <tr style="background-color:#ccc;">
-          <th style="width:25%;border:none;text-align:left;padding:6px 8px;">Aktiva</th>
-          <th colspan="2" style="border:none;text-align:center;padding:6px 8px;">
-            Aufbereitete Bilanz zum 31.12.<br />
-            <span style="font-weight:normal;font-size:0.9em;">(in €)</span>
+          <th style="width:25%;border:none;text-align:left;padding:6px 8px;font-size:18px;">Aktiva</th>
+          <th colspan="2" style="border:none;text-align:center;padding:6px 8px;font-size:18px;">
+            Aufbereitete Bilanz zum 31.12.
           </th>
-          <th style="width:25%;border:none;text-align:right;padding:6px 8px;">Passiva</th>
+          <th style="width:25%;border:none;text-align:right;padding:6px 8px;font-size:18px;">Passiva</th>
         </tr>${zeile(
           "<b>I. Anlagevermögen (AV)</b>",
-          b10Betrag(d.av),
+          b10Euro(d.av),
           "<b>I. Eigenkapital (EK)</b>",
-          b10Betrag(d.ek),
+          b10Euro(d.ek),
         )}${zeile(
           "<b>II. Umlaufvermögen (UV)</b>",
           "",
@@ -741,20 +726,20 @@ function b10BilanzTabelle(d) {
           "",
         )}${zeile(
           "1. Vorräte",
-          b10Betrag(d.vorraete),
+          b10Euro(d.vorraete),
           "1. Langfristiges Fremdkapital",
-          b10Betrag(d.lfk),
+          b10Euro(d.lfk),
         )}${zeile(
           "2. Forderungen",
-          b10Betrag(d.forderungen),
+          b10Euro(d.forderungen),
           "2. Kurzfristiges Fremdkapital",
-          b10Betrag(d.kfk),
-        )}${zeile("3. Flüssige Mittel", b10Betrag(d.flus), "", "")}
+          b10Euro(d.kfk),
+        )}${zeile("3. Flüssige Mittel", b10Euro(d.flus), "", "")}
         <tr>
           <td style="width:25%;${summe}text-align:left;">Summe Aktiva</td>
-          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Betrag(d.bilanzsumme)}</td>
+          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Euro(d.bilanzsumme)}</td>
           <td style="width:25%;${summe}border-left:1px solid #aaaaaa;padding-left:8px;text-align:left;">Summe Passiva</td>
-          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Betrag(d.bilanzsumme)}</td>
+          <td style="width:25%;${summe}text-align:right;white-space:nowrap;">${b10Euro(d.bilanzsumme)}</td>
         </tr>
       </tbody>
     </table>`;
