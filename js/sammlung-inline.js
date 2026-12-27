@@ -733,7 +733,7 @@ async function importJSON(event) {
       Object.keys(idMap).length +
       " Sammlung(en), " +
       itemsToImport.length +
-      " Eintrag(e) importiert. Die Sammlung wurde geöffnet.",
+      " Beleg(e) importiert. Die Sammlung wurde geöffnet.",
   );
   event.target.value = "";
 }
@@ -761,7 +761,9 @@ async function downloadBeleg(id, format) {
     const svgQuelle =
       item.svgContent && String(item.svgContent).includes("<svg")
         ? item.svgContent
-        : String(item.content || "").trim().startsWith("<svg")
+        : String(item.content || "")
+              .trim()
+              .startsWith("<svg")
           ? item.content
           : "";
     if (svgQuelle) {
@@ -957,7 +959,9 @@ async function kopiereBelegGrafik(id) {
     const svgKopie =
       it.svgContent && String(it.svgContent).includes("<svg")
         ? it.svgContent
-        : String(it.content || "").trim().startsWith("<svg")
+        : String(it.content || "")
+              .trim()
+              .startsWith("<svg")
           ? it.content
           : null;
     if (svgKopie) {
