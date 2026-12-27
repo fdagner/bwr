@@ -876,7 +876,7 @@ async function generateChart() {
     }
     loesungSatz += `Gewinnschwelle: ${fixkosten} / ${deckungsbeitragstück} = ${gewinnschwelle}  `;
     loesungSatz += `<br><br>`;
-    loesungSatz += `Es müssen ${gewinnzone} Fertigerzeugnisse produziert und abgesetzt werden, um den Beginn der Gewinnzone zu erreichen.`;
+    loesungSatz += `Es müssen ${gewinnzone} Fertigerzeugnisse produziert und abgesetzt werden; diese Menge ist die kritische Menge (Gewinnschwelle), ab der die Gewinnzone beginnt.`;
   }
 
   // Source-derived values; review when the underlying legal basis changes.
