@@ -1514,6 +1514,7 @@ function kvBaueScormFall(d) {
       d.variante === 1
         ? `Berechne den effektiven Zinssatz für das Angebot der ${d.nameA}.`
         : `Berechne den effektiven Zinssatz für das Angebot der ${d.nameB} und vergleiche beide Angebote.`,
+    alleFelderPflicht: true,
     beleg: {
       titel: "Kreditangebote",
       art: "html",

@@ -387,6 +387,7 @@
       maxPunkte: Math.max(1, summe),
     };
     if (beleg) ergebnis.beleg = beleg;
+    if (fall.alleFelderPflicht) ergebnis.alleFelderPflicht = true;
     let loesungHtml = String(fall.loesungHtml || "").trim();
     if (loesungHtml) ergebnis.loesungHtml = loesungHtml;
     return ergebnis;
@@ -2745,6 +2746,19 @@
     if (gesperrt) return;
     let fall = faelle[state.idx];
     if (!fall) return;
+
+    if (fall.alleFelderPflicht) {
+      let felder = document.querySelectorAll(
+        "#teile-container input, #teile-container select",
+      );
+      let leer = Array.prototype.some.call(felder, function (feld) {
+        return String(feld.value || "").trim() === "";
+      });
+      if (leer) {
+        showFeedback("Bitte zuerst alle Lücken ausfüllen.", "warn");
+        return;
+      }
+    }
 
     formatiereAlleWerte();
     let eingaben = liesEingaben();

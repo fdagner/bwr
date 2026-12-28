@@ -412,6 +412,7 @@
       maxPunkte: Math.max(1, maxPunkte),
     };
     if (beleg) ergebnis.beleg = beleg;
+    if (fall && fall.alleFelderPflicht) ergebnis.alleFelderPflicht = true;
     let loesungHtml = String((fall && fall.loesungHtml) || "").trim();
     if (loesungHtml) ergebnis.loesungHtml = loesungHtml;
     return ergebnis;
