@@ -196,6 +196,39 @@ html:-webkit-full-screen #app {
   background: #fdecea;
 }
 
+.lueckentext-satz {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 2.1;
+}
+
+.lueckentext-select {
+  display: inline-block;
+  margin: 0 4px;
+  padding: 4px 6px;
+  border: 1px solid #c4d9e8;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #222;
+}
+
+.lueckentext-select:focus {
+  outline: 2px solid rgba(107, 182, 227, 0.4);
+  outline-offset: 1px;
+}
+
+.lueckentext-select.ok {
+  border-color: var(--akzent) !important;
+  background: var(--akzent-hell) !important;
+}
+
+.lueckentext-select.bad {
+  border-color: var(--rot) !important;
+  background: var(--rot-hell) !important;
+}
+
 .luecke-gap {
   margin: 12px 0;
   padding: 10px 12px;

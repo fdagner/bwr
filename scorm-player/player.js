@@ -30,6 +30,15 @@
     if (teil.typ === "wert") {
       return Math.max(1, Number(teil.punkte) || 1);
     }
+    if (teil.typ === "lueckentext") {
+      let punkte = (Array.isArray(teil.luecken) ? teil.luecken : []).reduce(
+        function (sum, l) {
+          return sum + (Number(l && l.punkte) || 1);
+        },
+        0,
+      );
+      return Math.max(1, punkte || Number(teil.punkte) || 1);
+    }
     if (teil.typ === "tabelle") {
       let anzahl =
         Array.isArray(teil.schritte) && teil.schritte.length
@@ -253,6 +262,46 @@
         }, 0),
       };
       if (!ergebnis.punkte) ergebnis.punkte = 1;
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
+    if (teil.typ === "lueckentext") {
+      let luecken = Array.isArray(teil.luecken)
+        ? teil.luecken
+            .map(function (l, index) {
+              if (!l || typeof l !== "object") return null;
+              let optionen = Array.isArray(l.optionen)
+                ? l.optionen
+                    .map(function (o) {
+                      return String(o).replace(/\s+/g, " ").trim();
+                    })
+                    .filter(Boolean)
+                : [];
+              if (!optionen.length) return null;
+              let richtig = String(
+                l.richtig === null || l.richtig === undefined ? "" : l.richtig,
+              );
+              if (optionen.indexOf(richtig) === -1) richtig = optionen[0];
+              return {
+                id: String(l.id || "luecke_" + (index + 1)),
+                optionen: optionen,
+                richtig: richtig,
+                punkte: Math.max(1, Number(l.punkte) || 1),
+              };
+            })
+            .filter(Boolean)
+        : [];
+      let punkte = luecken.reduce(function (sum, l) {
+        return sum + (Number(l.punkte) || 1);
+      }, 0);
+      let ergebnis = {
+        typ: "lueckentext",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        luecken: luecken,
+        punkte: Math.max(1, punkte || Number(teil.punkte) || 1),
+      };
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -958,6 +1007,40 @@
     };
   }
 
+  function bewerteLueckentextTeil(teil, eingabe) {
+    let antworten =
+      eingabe && eingabe.luecken && typeof eingabe.luecken === "object"
+        ? eingabe.luecken
+        : {};
+    let luecken = Array.isArray(teil && teil.luecken) ? teil.luecken : [];
+    let punkte = 0;
+    let felderStatus = {};
+    luecken.forEach(function (l) {
+      let antwort = antworten[l.id] === undefined ? "" : String(antworten[l.id]);
+      let normalize = function (wert) {
+        return String(wert === null || wert === undefined ? "" : wert)
+          .replace(/\u00a0/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLocaleLowerCase("de-DE");
+      };
+      let richtig =
+        antwort.trim().length > 0 &&
+        normalize(antwort) === normalize(l.richtig);
+      felderStatus[l.id] = richtig ? "ok" : "bad";
+      if (richtig) punkte += Number(l.punkte) || 1;
+    });
+    let max = teilMaxPunkte(teil);
+    return {
+      typ: "lueckentext",
+      punkte: punkte,
+      maxPunkte: max,
+      geloest: punkte === max,
+      kontenNur: false,
+      felderStatus: felderStatus,
+    };
+  }
+
   function bewerteFall(fall, eingaben) {
     let teile = Array.isArray(fall && fall.teile) ? fall.teile : [];
     let eingabeTeile =
@@ -978,6 +1061,9 @@
       }
       if (teil.typ === "luecke") {
         return bewerteLueckeTeil(teil, eingabe);
+      }
+      if (teil.typ === "lueckentext") {
+        return bewerteLueckentextTeil(teil, eingabe);
       }
       return bewerteBuchungTeil(teil, eingabe);
     });
@@ -1796,6 +1882,79 @@
     return block;
   }
 
+  function createLueckentextTeil(
+    teil,
+    ti,
+    gespeichert,
+    titelZeigen,
+    gruppePrefix,
+  ) {
+    let block = document.createElement("div");
+    block.className = "teil-block lueckentext-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (titelZeigen && teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
+
+    let gespeicherteLuecken =
+      gespeichert &&
+      gespeichert.luecken &&
+      typeof gespeichert.luecken === "object"
+        ? gespeichert.luecken
+        : {};
+    let luecken = Array.isArray(teil.luecken) ? teil.luecken : [];
+    let satz = document.createElement("p");
+    satz.className = "lueckentext-satz";
+    let text = String(teil.text || "");
+    let teile = text.split(/\{(\d+)\}/);
+    teile.forEach(function (stueck, index) {
+      if (index % 2 === 0) {
+        if (stueck) satz.appendChild(document.createTextNode(stueck));
+        return;
+      }
+      let li = Number(stueck);
+      let l = luecken[li];
+      if (!l) {
+        satz.appendChild(document.createTextNode("{" + stueck + "}"));
+        return;
+      }
+      let select = document.createElement("select");
+      select.className = "lueckentext-select";
+      select.dataset.lueckeId = l.id;
+      select.setAttribute("aria-label", "Lücke " + (li + 1));
+      let platzhalter = document.createElement("option");
+      platzhalter.value = "";
+      platzhalter.textContent = "– bitte wählen –";
+      select.appendChild(platzhalter);
+      (l.optionen || []).forEach(function (option) {
+        let opt = document.createElement("option");
+        opt.value = String(option);
+        opt.textContent = String(option);
+        select.appendChild(opt);
+      });
+      if (gespeicherteLuecken[l.id] !== undefined) {
+        select.value = String(gespeicherteLuecken[l.id] || "");
+      }
+      select.addEventListener("change", function () {
+        select.classList.remove("ok", "bad");
+      });
+      satz.appendChild(select);
+    });
+    block.appendChild(satz);
+    return block;
+  }
+
   function renderTeile(fall, vorhandene) {
     let container = document.getElementById("teile-container");
     if (!container) return;
@@ -1832,16 +1991,24 @@
                   titelZeigen,
                   gruppePrefix,
                 )
-              : teil.typ === "wert"
-                ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
-                : teil.typ === "tkonto"
-                  ? createTkontoTeil(
-                      teil,
-                      ti,
-                      gespeichert,
-                      titelZeigen,
-                      gruppePrefix,
-                    )
+              : teil.typ === "lueckentext"
+                ? createLueckentextTeil(
+                    teil,
+                    ti,
+                    gespeichert,
+                    titelZeigen,
+                    gruppePrefix,
+                  )
+                : teil.typ === "wert"
+                  ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
+                  : teil.typ === "tkonto"
+                    ? createTkontoTeil(
+                        teil,
+                        ti,
+                        gespeichert,
+                        titelZeigen,
+                        gruppePrefix,
+                      )
                   : createBuchungTeil(
                       teil,
                       ti,
@@ -1914,6 +2081,14 @@
           luecken[id] = gewaehlt;
         });
         teile.push({ typ: "luecke", luecken: luecken });
+      } else if (block.classList.contains("lueckentext-block")) {
+        let luecken = {};
+        block
+          .querySelectorAll("select.lueckentext-select")
+          .forEach(function (select) {
+            luecken[select.dataset.lueckeId] = String(select.value || "").trim();
+          });
+        teile.push({ typ: "lueckentext", luecken: luecken });
       } else {
         function lese(side) {
           return Array.prototype.slice
@@ -2043,6 +2218,15 @@
           let st = res.felderStatus && res.felderStatus[gap.dataset.lueckeId];
           if (st) gap.classList.add(st);
         });
+      } else if (res.typ === "lueckentext") {
+        block
+          .querySelectorAll("select.lueckentext-select")
+          .forEach(function (select) {
+            select.classList.remove("ok", "bad");
+            let st =
+              res.felderStatus && res.felderStatus[select.dataset.lueckeId];
+            if (st) select.classList.add(st);
+          });
       } else if (res.typ === "tkonto") {
         block
           .querySelectorAll(".tkonto-eintrag, .tkonto-betrag")
@@ -2283,6 +2467,18 @@
           wrap.appendChild(zeile);
         });
         box.appendChild(wrap);
+      } else if (teil.typ === "lueckentext") {
+        let luecken = Array.isArray(teil.luecken) ? teil.luecken : [];
+        let wertBox = document.createElement("div");
+        wertBox.className = "loesung-wert loesung-lueckentext";
+        wertBox.textContent = String(teil.text || "").replace(
+          /\{(\d+)\}/g,
+          function (treffer, index) {
+            let l = luecken[Number(index)];
+            return l ? l.richtig : treffer;
+          },
+        );
+        box.appendChild(wertBox);
       } else if (teil.typ === "tkonto") {
         let wertBox = document.createElement("div");
         wertBox.className = "loesung-wert loesung-tkonto";

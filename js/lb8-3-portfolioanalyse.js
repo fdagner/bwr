@@ -911,10 +911,8 @@ function portfolioAufgabe2Text(modell) {
  * @returns {string} Musterlösung.
  */
 function portfolioAufgabe2Loesung(modell) {
-  const feld = PORTFOLIO_FELDER[modell.feldKey];
-  const anteil = modell.x > 100 ? "hohen" : "niedrigen";
-  const wachstum = modell.y > 20 ? "hohes" : "niedriges";
-  return `Das Modell „${modell.name}“ hat einen ${anteil} relativen Marktanteil (${modell.x} %) und ein ${wachstum} Marktwachstum (${modell.y} %). Es ist daher dem Feld „${feld.label}“ zuzuordnen.`;
+  const daten = paAufgabe2Daten(modell);
+  return `Das Modell „${modell.name}“ hat einen ${daten.anteil} relativen Marktanteil (${modell.x} %) und ein ${daten.wachstum} Marktwachstum (${modell.y} %). Es ist daher dem Feld „${daten.feldLabel}“ zuzuordnen.`;
 }
 
 /**
@@ -1405,6 +1403,217 @@ function exportiereMoodle() {
   );
 }
 
+// ============================================================================
+// SCORM-EXPORT (ZUORDNUNG + LÜCKENTEXT AUFGABE 2)
+// ============================================================================
+
+/**
+ * Liefert die Bestandteile der Lückentext-Antwort zu Aufgabe 2.
+ *
+ * @param {Object} modell Gewähltes Modell.
+ * @returns {{anteil: string, wachstum: string, feldLabel: string}} Antworten.
+ */
+function paAufgabe2Daten(modell) {
+  const feld = PORTFOLIO_FELDER[modell.feldKey];
+  return {
+    anteil: modell.x > 100 ? "hohen" : "niedrigen",
+    wachstum: modell.y > 20 ? "hohes" : "niedriges",
+    feldLabel: feld ? feld.label : "",
+  };
+}
+
+/**
+ * Baut den SCORM-Fall: Aufgabe 1 als Zuordnung, Aufgabe 2 als Lückentext.
+ *
+ * @param {Array<Object>} aufgaben Wahr/Falsch-Aussagen.
+ * @param {Object|null} modell Modell für Aufgabe 2.
+ * @returns {Object|null} SCORM-Fall.
+ */
+function paBaueScormFall(aufgaben, modell) {
+  if (!Array.isArray(aufgaben) || !aufgaben.length) return null;
+  const teile = aufgaben.map((aussage, index) => ({
+    typ: "auswahl",
+    titel: `Aussage ${String.fromCharCode(65 + index)}`,
+    text: aussage.aussage,
+    label: "Bewertung",
+    optionen: ["wahr", "falsch"],
+    richtig: aussage.korrekt ? 0 : 1,
+    punkte: 1,
+  }));
+
+  if (modell) {
+    const daten = paAufgabe2Daten(modell);
+    teile.push({
+      typ: "lueckentext",
+      titel: "Aufgabe 2 – Lückentext",
+      text:
+        `Das Modell „${modell.name}“ hat einen {0} relativen Marktanteil (${modell.x} %) ` +
+        `und ein {1} Marktwachstum (${modell.y} %). Es ist daher dem Feld {2} zuzuordnen.`,
+      luecken: [
+        {
+          id: "anteil",
+          optionen: ["hohen", "niedrigen"],
+          richtig: daten.anteil,
+          punkte: 1,
+        },
+        {
+          id: "wachstum",
+          optionen: ["hohes", "niedriges"],
+          richtig: daten.wachstum,
+          punkte: 1,
+        },
+        {
+          id: "feld",
+          optionen: ["Stars", "Cash Cows", "Question Marks", "Poor Dogs"],
+          richtig: daten.feldLabel,
+          punkte: 1,
+        },
+      ],
+      punkte: 3,
+    });
+  }
+
+  const fall = {
+    text: modell
+      ? "Arbeitsauftrag: Ordne jeder Aussage zur Portfolio-Analyse zu, ob sie wahr oder falsch ist, und ergänze die Lücken zur Charakterisierung des Modells."
+      : "Arbeitsauftrag: Ordne jeder Aussage zur Portfolio-Analyse zu, ob sie wahr oder falsch ist.",
+    teile,
+  };
+  const matrix = portfolioMatrixKopieHtml();
+  if (matrix) {
+    fall.beleg = {
+      titel: "BCG-Matrix",
+      art: "svg",
+      inhalt: matrix,
+    };
+  }
+  return fall;
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuelle Portfolioanalyse herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormPortfolio() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const fall = paBaueScormFall(letztePortfolioAussagen, letztePortfolioAufgabe2);
+  if (!fall) {
+    zeigeModal(
+      'Bitte zuerst eine Aufgabe vom Aufgabentyp „Portfolioanalyse“ erstellen.',
+    );
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Portfolioanalyse – BCG-Matrix",
+    dateiPraefix: "portfolioanalyse",
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormPortfolio = exportiereScormPortfolio;
+
+// ============================================================================
+// MOODLE-EXPORT: FRAGETYP LÜCKENTEXT (CLOZE) ZU AUFGABE 2
+// ============================================================================
+
+/**
+ * Escapet Sonderzeichen für die Moodle-Cloze-Syntax.
+ *
+ * @param {any} s Wert.
+ * @returns {string} Escapter Text.
+ */
+function paClozeEsc(s) {
+  return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
+}
+
+/**
+ * Baut ein Moodle-Cloze-Auswahlfeld (Dropdown) mit einer richtigen Option.
+ *
+ * @param {Array<string>} optionen Auswahloptionen.
+ * @param {string} richtig Richtige Option.
+ * @returns {string} Cloze-Feld.
+ */
+function paClozeAuswahl(optionen, richtig) {
+  return (
+    "{1:MULTICHOICE:" +
+    (optionen || [])
+      .map(
+        (option) =>
+          `${option === richtig ? "=" : ""}${paClozeEsc(option)}`,
+      )
+      .join("~") +
+    "}"
+  );
+}
+
+/**
+ * Baut das Moodle-Cloze-XML für den Lückentext zu Aufgabe 2.
+ *
+ * @param {Object} modell Gewähltes Modell.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function paBaueClozeXml(modell) {
+  const daten = paAufgabe2Daten(modell);
+  const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}-Lueckentext`;
+  const frageHtml =
+    "<p><strong>Arbeitsauftrag:</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
+    portfolioMatrixHtml() +
+    `<p>Das Modell „${paEsc(modell.name)}“ hat einen ${paClozeAuswahl(
+      ["hohen", "niedrigen"],
+      daten.anteil,
+    )} relativen Marktanteil (${paEsc(modell.x)} %) und ein ${paClozeAuswahl(
+      ["hohes", "niedriges"],
+      daten.wachstum,
+    )} Marktwachstum (${paEsc(modell.y)} %). Es ist daher dem Feld ${paClozeAuswahl(
+      ["Stars", "Cash Cows", "Question Marks", "Poor Dogs"],
+      daten.feldLabel,
+    )} zuzuordnen.</p>`;
+  let frage = { html: frageHtml, dateien: [] };
+  if (
+    typeof MoodleAiText !== "undefined" &&
+    typeof MoodleAiText.grafikenAlsDateien === "function"
+  ) {
+    frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
+  }
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="cloze">\n`;
+  xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}${paDateienXml(frage.dateien)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${paCdata(`<p>${paEsc(portfolioAufgabe2Loesung(modell))}</p>`)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>3</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <shuffleanswers>false</shuffleanswers>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt den Lückentext zu Aufgabe 2 als Moodle-Fragetyp Cloze herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleCloze() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letztePortfolioAufgabe2) {
+    zeigeModal(
+      'Bitte zuerst eine Aufgabe vom Aufgabentyp „Portfolioanalyse“ erstellen.',
+    );
+    return;
+  }
+  paLadeXml(
+    paBaueClozeXml(letztePortfolioAufgabe2),
+    paDateiname("portfolioanalyse-lueckentext"),
+  );
+}
+window.exportiereMoodleCloze = exportiereMoodleCloze;
+
 /**
  * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
  *
@@ -1753,6 +1962,7 @@ async function kopiereMoodleKiPrompt() {
 }
 
 window.exportiereMoodle = exportiereMoodle;
+window.exportiereMoodleCloze = exportiereMoodleCloze;
 window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;

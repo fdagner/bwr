@@ -249,6 +249,47 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "lueckentext") {
+      let luecken = Array.isArray(teil.luecken)
+        ? teil.luecken
+            .map(function (l, index) {
+              if (!l || typeof l !== "object") return null;
+              let optionen = Array.isArray(l.optionen)
+                ? l.optionen
+                    .map(function (o) {
+                      return String(o).replace(/\s+/g, " ").trim();
+                    })
+                    .filter(Boolean)
+                : [];
+              if (!optionen.length) return null;
+              let richtig = String(
+                l.richtig === null || l.richtig === undefined ? "" : l.richtig,
+              );
+              if (optionen.indexOf(richtig) === -1) richtig = optionen[0];
+              return {
+                id: String(l.id || "luecke_" + (index + 1)),
+                optionen: optionen,
+                richtig: richtig,
+                punkte: Math.max(1, Number(l.punkte) || 1),
+              };
+            })
+            .filter(Boolean)
+        : [];
+      let punkte = luecken.reduce(function (sum, l) {
+        return sum + (Number(l.punkte) || 1);
+      }, 0);
+      let ergebnis = {
+        typ: "lueckentext",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        luecken: luecken,
+        punkte: Math.max(1, punkte || Number(teil.punkte) || 1),
+      };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     if (teil.typ === "tkonto") {
       let ergebnis = {
         typ: "tkonto",

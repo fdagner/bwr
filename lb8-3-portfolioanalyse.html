@@ -565,6 +565,16 @@
 
 
         <div class="ki-actions">
+          <button data-export="scorm"
+            type="button"
+            id="scormExportBtn"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormPortfolio","args":[]}]'
+            title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button data-export="zuordnung"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -573,6 +583,15 @@
             aria-label="Moodle-Fragetyp (Zuordnung)"
           >
             Fragetyp Zuordnung
+          </button>
+          <button data-export="lueckentext"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleCloze","args":[]}]'
+            title="Moodle-Fragetyp (Lückentext, Cloze)"
+            aria-label="Moodle-Fragetyp (Lückentext, Cloze)"
+          >
+            Fragetyp Lückentext
           </button>
           <button data-export="freitext"
             type="button"
@@ -686,7 +705,8 @@
       <!-- Ende KI-Assistent -->
     </main>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb8-3-portfolioanalyse.js?v=33"></script>
+    <script src="js/scorm-export.js?v=30"></script>
+    <script src="js/lb8-3-portfolioanalyse.js?v=34"></script>
     <script src="js/export-buttons.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>
