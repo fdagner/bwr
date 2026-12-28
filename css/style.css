@@ -960,6 +960,11 @@ summary:hover {
 }
 
 .showroom-badge-scorm {
+  background: #fffbd3;
+  color: #8f8101;
+}
+
+.showroom-badge-test {
   background: #dbeafe;
   color: #1d4ed8;
 }

@@ -17,7 +17,8 @@
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
     { id: "kichatbots", label: "KI-Feedback" },
-    { id: "scorm", label: "SCORM" },
+    { id: "scorm", label: "SCORM (ByCS)" },
+    { id: "test", label: "Fragetyp (ByCS)" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -402,6 +403,15 @@
       link: "lb10-4-teilkostenrechnung.html",
     },
     {
+      id: "gewinnschwelle2",
+      category: "test",
+      title: "Gewinnschwelle",
+      description:
+        "Zuordnungsaufgabe zum Thema Gewinnschwelle direkt in die Aktivität Test auf ByCS importiert. Zum Üben, Wiederholen oder als Leistungsnachweis.",
+      image: "showroom/gewinnschwelle2.png",
+      link: "lb10-4-gewinnschwelle.html",
+    },
+    {
       id: "ki-chatbot-einkauf",
       category: "kichatbots",
       title: "KI-Chatbot: Einkauf",
@@ -418,6 +428,15 @@
         "KI-Export für ByCS: Darlehensarten – als KI-Freitext (Test) sowie Prompt und Bepunktungsschema als KI-Feedback (Aufgabe).",
       image: "showroom/ki-darlehen-export.png",
       link: "lb9-3-darlehen.html",
+    },
+    {
+      id: "fremdbezug",
+      category: "test",
+      title: "Eigenfertigung oder Fremdbezug",
+      description:
+        "Aufgabe mit KI-Feedback zum Thema Eigenfertigung oder Fremdbezug direkt in die Aktivität Test auf ByCS importiert. Zum Üben, Wiederholen oder als Leistungsnachweis.",
+      image: "showroom/fremdbezug.png",
+      link: "lb10-4-fremdbezug.html",
     },
   ];
 

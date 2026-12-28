@@ -301,7 +301,9 @@
             <strong>Export in die ByCS Lernplattform</strong> – als
             <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
             (Rechenschema teilweise vorgegeben, Entscheidung als Auswahl), als
-            <strong>KI-Freitext</strong> für die Aktivität „Test“ oder als
+            <strong>KI-Freitext</strong> für die Aktivität „Test“, als
+            <strong>Freitext</strong> (Moodle-Fragetyp essay; Aufgabe als
+            Fragetext, Lösung in den Bewerterinformationen) oder als
             <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“
             (Bewertungs-Prompt mit Bepunktungsschema). Die Fragetypen richten
             sich nach dem aktuellen Editorinhalt; das SCORM-Paket nutzt die
@@ -328,6 +330,15 @@
             aria-label="Moodle-Fragetyp (KI-Freitext)"
           >
             Fragetyp KI-Freitext
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext/essay)"
+            aria-label="Moodle-Fragetyp (Freitext/essay)"
+          >
+            Fragetyp Freitext
           </button>
           <button
             type="button"
@@ -424,6 +435,6 @@
     <div w3-include-html="footer.html"></div>
     <script src="js/scorm-export.js?v=23"></script>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb10-4-fremdbezug.js?v=14"></script>
+    <script src="js/lb10-4-fremdbezug.js?v=15"></script>
   </body>
 </html>

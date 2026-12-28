@@ -858,7 +858,8 @@ async function generateChart() {
   const fixkostenRoh = fixkosten;
   const variablestückkostenRoh = variablestückkosten;
   const nettoverkaufserlösestückRoh = nettoverkaufserlösestück;
-  const deckungsbeitragstückRoh = nettoverkaufserlösestück - variablestückkosten;
+  const deckungsbeitragstückRoh =
+    nettoverkaufserlösestück - variablestückkosten;
   let deckungsbeitragstück = deckungsbeitragstückRoh;
 
   // Source-derived values; review when the underlying legal basis changes.
@@ -900,7 +901,7 @@ async function generateChart() {
     randomAufgabeSatz = 0.3; // Source-derived values; review when the underlying legal basis changes.
   }
 
-  aufgabeSatz = `<h2>Aufgabe</h2>`;
+  aufgabeSatz = `<h2>Gewinnschwelle</h2>`;
   if (aufgabenVariante === "variante3") {
     // Variante 3: Nur das Grafikdiagramm ist gegeben (ohne Beschriftung der
     // Source-derived values; review when the underlying legal basis changes.
@@ -1240,7 +1241,8 @@ function gsErstelleKiMarkscheme(inhalt, bep, variante) {
   ms += `Insgesamt ${gsPunkteText(bep.punkte)}.\n\n`;
   ms += "PUNKTE\n" + gsPostenText(bep) + "\n\n";
   ms += "FORMELN\n";
-  ms += "Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück\n";
+  ms +=
+    "Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück\n";
   ms += "Deckungsbeitrag gesamt = Deckungsbeitrag je Stück · Menge\n";
   ms += "Verlust = Deckungsbeitrag gesamt − Fixkosten\n";
   ms += "Gewinnschwelle (Menge) = Fixkosten ÷ Deckungsbeitrag je Stück\n";
@@ -1260,8 +1262,7 @@ function gsErstelleKiMarkscheme(inhalt, bep, variante) {
     ms +=
       "- 1 Punkt für die richtig abgelesene Gewinnschwellenmenge in Stück (kleiner\n  Ablesespielraum zulässig).\n\n";
   } else if (variante === "variante4") {
-    ms +=
-      "- Je richtigem Fachbegriff (A bis E) gibt es 1 Punkt.\n";
+    ms += "- Je richtigem Fachbegriff (A bis E) gibt es 1 Punkt.\n";
     ms +=
       "- Sinngemäß gleiche Bezeichnungen sind zulässig (z. B. „variable Kosten“ für „Variable Kosten“, „Erlöse“ für „Nettoverkaufserlöse“, „Break-Even-Point“ für „Gewinnschwelle“).\n\n";
   } else {
@@ -1273,7 +1274,8 @@ function gsErstelleKiMarkscheme(inhalt, bep, variante) {
   ms += `GESAMT: ${gsPunkteText(bep.punkte)}\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms +=
     "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
   ms +=
@@ -1637,10 +1639,7 @@ function gsScormVerlustTeil(daten) {
         ],
       },
     ],
-    schritte: [
-      { felder: ["deckungsbeitrag_gesamt"] },
-      { felder: ["verlust"] },
-    ],
+    schritte: [{ felder: ["deckungsbeitrag_gesamt"] }, { felder: ["verlust"] }],
   };
 }
 

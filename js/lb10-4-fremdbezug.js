@@ -1151,6 +1151,76 @@ async function kopiereMoodleKiPrompt() {
   );
 }
 
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ * Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function fdErstelleEssayXml(inhalt, bep) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Fremdbezug-Freitext-${basis}`;
+  const grafik = MoodleAiText.grafikenAlsDateien(
+    inhalt.aufgabeHtml || "",
+    "fremdbezug",
+  );
+  const dateien = grafik.dateien
+    .map(
+      (d) =>
+        `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+    )
+    .join("");
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${bep.punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(fdBaueKiGraderHtml(inhalt, bep))}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = fdLeseInhalt();
+  if (!fdExportBereit(inhalt)) return;
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const typ = letzteFremdbezugDaten.typ;
+  const bep = fdBepunktung(typ);
+  MoodleAiText.herunterladen(
+    fdErstelleEssayXml(inhalt, bep),
+    MoodleAiText.dateiname("fremdbezug-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
