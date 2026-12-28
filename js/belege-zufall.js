@@ -26,11 +26,27 @@ function setRechnungDatumHeute() {
 }
 
 /**
+ * Leert die Eingabefelder des zweiten Artikels, damit bei zufälligen
+ * Rechnungen keine alten Angaben stehen bleiben.
+ *
+ * @returns {void}
+ */
+function leereZweitenArtikel() {
+  ["artikelInput2", "mengeInput2", "einheitInput2", "einzelpreisInput2"].forEach(
+    (id) => {
+      const element = document.getElementById(id);
+      if (element) element.value = "";
+    },
+  );
+}
+
+/**
  * Implements zufaelligeAusgangsrechnungErstellen.
  *
  * @returns {unknown}
  */
 function zufaelligeAusgangsrechnungErstellen() {
+  leereZweitenArtikel();
   // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const liefererSelect = document.getElementById("datenLieferer");
@@ -99,6 +115,7 @@ function zufaelligeAusgangsrechnungErstellen() {
  * @returns {unknown}
  */
 function zufaelligeEingangsrechnungErstellen() {
+  leereZweitenArtikel();
   // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const kundeSelect = document.getElementById("datenKunde");

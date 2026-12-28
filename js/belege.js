@@ -1016,6 +1016,9 @@ function applySupplierSpecificData(data) {
       element.style.backgroundColor = akzentColor;
     }
   });
+  document.querySelectorAll(".colorSVGStroke").forEach((element) => {
+    element.setAttribute("stroke", akzentColor);
+  });
 
   const colorPicker = document.getElementById("colorPicker");
   if (colorPicker) colorPicker.value = akzentColor;
@@ -2668,6 +2671,7 @@ function loadSupplierData() {
     "true";
   const fields = {
     nameLieferer: `${u.name} ${u.rechtsform}`,
+    nameMitRechtsformLieferer: `${u.name} ${u.rechtsform}`,
     mottoLieferer: u.motto,
     nameLangLieferer: u.name,
     strasseLieferer: u.adresse.strasse,
@@ -2688,6 +2692,13 @@ function loadSupplierData() {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
   });
+
+  // Vorlagen mit neuem Firmenfeld: alten Fallback leeren, damit der Name
+  // nicht doppelt erscheint.
+  if (document.getElementById("nameMitRechtsformLieferer")) {
+    const kurzname = document.getElementById("nameLangLieferer");
+    if (kurzname) kurzname.textContent = "";
+  }
 
   // Lieferanten-spezifische Logik
   applySupplierSpecificData(selectedData);
@@ -2883,11 +2894,18 @@ function applyOrderData(validationUeberspringen = false) {
 
   // Source-derived values; review when the underlying legal basis changes.
 
+  const hatEinheitSpalte1 = !!document.getElementById("einheit1");
+
   if (menge && einzelpreis) {
     gesamtpreis1 = menge * einzelpreis;
     SafeDOM.setText("pos1", "1"); // Source-derived values; review when the underlying legal basis changes.
     SafeDOM.setText("artikel1", artikel);
-    SafeDOM.setText("menge1", FormatHelper.numberSpace(menge) + " " + einheit);
+    if (hatEinheitSpalte1) {
+      SafeDOM.setText("menge1", FormatHelper.numberSpace(menge));
+      SafeDOM.setText("einheit1", einheit);
+    } else {
+      SafeDOM.setText("menge1", FormatHelper.numberSpace(menge) + " " + einheit);
+    }
     SafeDOM.setText("einzelpreis1", FormatHelper.currency(einzelpreis));
     SafeDOM.setText("gesamtpreis1", FormatHelper.currency(gesamtpreis1));
   } else {
@@ -2895,20 +2913,28 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("pos1", "");
     SafeDOM.setText("artikel1", artikel);
     SafeDOM.setText("menge1", "");
+    SafeDOM.setText("einheit1", "");
     SafeDOM.setText("einzelpreis1", "");
     SafeDOM.setText("gesamtpreis1", "");
   }
 
   // Source-derived values; review when the underlying legal basis changes.
 
+  const hatEinheitSpalte2 = !!document.getElementById("einheit2");
+
   if (menge2 && einzelpreis2) {
     gesamtpreis2 = menge2 * einzelpreis2;
     SafeDOM.setText("pos2", "2");
     SafeDOM.setText("artikel2", artikel2);
-    SafeDOM.setText(
-      "menge2",
-      FormatHelper.numberSpace(menge2) + " " + einheit2,
-    );
+    if (hatEinheitSpalte2) {
+      SafeDOM.setText("menge2", FormatHelper.numberSpace(menge2));
+      SafeDOM.setText("einheit2", einheit2);
+    } else {
+      SafeDOM.setText(
+        "menge2",
+        FormatHelper.numberSpace(menge2) + " " + einheit2,
+      );
+    }
     SafeDOM.setText("einzelpreis2", FormatHelper.currency(einzelpreis2));
     SafeDOM.setText("gesamtpreis2", FormatHelper.currency(gesamtpreis2));
   } else {
@@ -2916,6 +2942,7 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("pos2", "");
     SafeDOM.setText("artikel2", artikel2);
     SafeDOM.setText("menge2", "");
+    SafeDOM.setText("einheit2", "");
     SafeDOM.setText("einzelpreis2", "");
     SafeDOM.setText("gesamtpreis2", "");
   }
@@ -3115,6 +3142,9 @@ function applyOrderData(validationUeberspringen = false) {
   const elemBezugskostenBedingung = document.getElementById(
     "bezugskostenBedingung",
   );
+  const elemBezugskostenBedingungZeile = document.getElementById(
+    "bezugskostenBedingungZeile",
+  );
   if (elemBezugskostenBedingung) {
     if (inputLieferbedingung && inputLieferbedingung.checked) {
       // Ohne Bezugskosten liefert der Verkäufer frei Haus, sonst ab Werk.
@@ -3122,6 +3152,10 @@ function applyOrderData(validationUeberspringen = false) {
         bezugskostenInput > 0 ? "ab Werk" : "frei Haus";
     } else {
       elemBezugskostenBedingung.textContent = "";
+    }
+    if (elemBezugskostenBedingungZeile) {
+      elemBezugskostenBedingungZeile.style.display =
+        inputLieferbedingung && inputLieferbedingung.checked ? "" : "none";
     }
   }
 
@@ -3937,6 +3971,9 @@ function updateColors() {
       element.style.backgroundColor = colorPicker.value;
     }
   });
+  document.querySelectorAll(".colorSVGStroke").forEach(function (element) {
+    element.setAttribute("stroke", colorPicker.value);
+  });
   adjustTextColor();
 }
 
@@ -4067,7 +4104,6 @@ function adjustTextColor() {
     "liefererInformationen",
   );
   const footerText = document.getElementById("footerText");
-  let backgroundColorHex;
   let rgbBackground;
 
   if (liefererInformationen !== null) {
@@ -4075,38 +4111,32 @@ function adjustTextColor() {
     if (colorSVGElements.length > 0) {
       // Nehme den Hex-Wert des ersten Rechtecks mit der Klasse "colorSVG"
       if (colorSVGElements[0] instanceof SVGElement) {
-        backgroundColorHex = colorSVGElements[0].getAttribute("fill");
+        const backgroundColorHex =
+          colorSVGElements[0].getAttribute("fill") || "#000000";
         rgbBackground = hexToRgb(backgroundColorHex);
       } else {
         rgbBackground = rgbToArray(colorSVGElements[0].style.backgroundColor);
       }
-      let textColor;
-      // Wandele den Hex-Wert in RGB um
-
-      if (liefererInformationen instanceof SVGElement) {
-        textColor = liefererInformationen.getAttribute("fill");
-      } else {
-        textColor = window.getComputedStyle(liefererInformationen).color;
-      }
-      // Source-derived values; review when the underlying legal basis changes.
       if (rgbBackground && rgbBackground.length === 3) {
-        let rgbText;
-        rgbText = hexToRgb(textColor);
-        if (rgbText && rgbText.length === 3) {
-          const contrast = calculateContrast(rgbBackground, rgbText);
-          const contrastThreshold = 150;
-          const newTextColor = contrast > contrastThreshold ? "#000" : "#fff";
+        const brightness =
+          (rgbBackground[0] * 299 +
+            rgbBackground[1] * 587 +
+            rgbBackground[2] * 114) /
+          1000;
+        const newTextColor = brightness > 150 ? "#000" : "#fff";
 
-          // Source-derived values; review when the underlying legal basis changes.
-          if (liefererInformationen instanceof SVGElement) {
-            liefererInformationen.setAttribute("fill", newTextColor);
-            footerText.setAttribute("fill", newTextColor);
-          } else {
-            liefererInformationen.style.color = newTextColor;
-            footerText.style.color = newTextColor;
-          }
+        // Source-derived values; review when the underlying legal basis changes.
+        if (liefererInformationen instanceof SVGElement) {
+          liefererInformationen.setAttribute("fill", newTextColor);
+          if (footerText) footerText.setAttribute("fill", newTextColor);
         } else {
+          liefererInformationen.style.color = newTextColor;
+          if (footerText) footerText.style.color = newTextColor;
         }
+
+        document
+          .querySelectorAll(".rechnungsbetrag-text")
+          .forEach((element) => element.setAttribute("fill", newTextColor));
       }
     } else {
       console.log("No elements found in colorSVGElements");
