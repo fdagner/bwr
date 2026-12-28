@@ -27,7 +27,7 @@
     <script src="js/menu.js?v=15"></script>
     <script src="js/utils.js?v=25"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=89"></script>
+    <script src="js/joditeditor.js?v=90"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/company-loader.js"></script>
@@ -92,7 +92,9 @@
       .aufgabe-kopf p {
         line-height: 1.6;
       }
-      .beleg-block h3,
+      .beleg-block {
+        margin-top: 18px;
+      }
       .aussagen-block h3 {
         margin-bottom: 10px;
       }
@@ -105,7 +107,8 @@
       }
       .beleg-vorschau > svg,
       .beleg-vorschau > img {
-        width: 100%;
+        width: 600px;
+        max-width: 100%;
         height: auto;
         display: block;
       }
@@ -327,7 +330,7 @@
 
     <div w3-include-html="footer.html"></div>
 
-    <script src="js/lb8-1-rechnung-auswerten.js?v=27"></script>
+    <script src="js/lb8-1-rechnung-auswerten.js?v=28"></script>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>
 </html>

@@ -367,8 +367,8 @@
         '<option value="300">300 px</option>' +
         '<option value="400">400 px</option>' +
         '<option value="500">500 px</option>' +
-        '<option value="600">600 px</option>' +
-        '<option value="700" selected>700 px</option>' +
+        '<option value="600" selected>600 px</option>' +
+        '<option value="700">700 px</option>' +
         '<option value="800">800 px</option>' +
         "</select>";
     box.innerHTML =
@@ -474,7 +474,7 @@
           }
           const size = document.getElementById("pickSize")
             ? document.getElementById("pickSize").value
-            : "700";
+            : "600";
           const pct = size + "px";
           const breite = size + "px";
           const content = it.content || "";
@@ -723,7 +723,7 @@
     const svg = halter.querySelector("svg");
     if (!svg) return null;
     svg.removeAttribute("style");
-    const zielBreite = Math.round(parseFloat(breite) || 700);
+    const zielBreite = Math.round(parseFloat(breite) || 600);
     const vb = (svg.getAttribute("viewBox") || "")
       .trim()
       .split(/[\s,]+/)

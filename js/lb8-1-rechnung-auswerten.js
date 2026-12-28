@@ -930,9 +930,6 @@
       return;
     }
 
-    const datum = aktuelleFakten && aktuelleFakten.rechnungsdatum
-      ? ` vom ${formatDatum(aktuelleFakten.rechnungsdatum)}`
-      : "";
     const aussagenHtml = aktuelleAussagen
       .map(
         (a) =>
@@ -965,7 +962,6 @@
         </header>
 
         <section class="beleg-block">
-          <h3>Beleg${datum}</h3>
           <div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>
         </section>
 
