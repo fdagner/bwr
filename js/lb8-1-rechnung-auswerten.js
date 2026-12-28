@@ -1,0 +1,1522 @@
+/**
+ * @file Aufgabengenerator „Rechnung auswerten (beta)“.
+ *
+ * Der Lehrer wählt eine in der Sammlung gespeicherte Rechnung aus. Daraus
+ * werden drei zufällige Wahr/Falsch-Aussagen (A–C) aus unterschiedlichen
+ * Kategorien sowie die passende Lösung erzeugt.
+ */
+(function () {
+  "use strict";
+
+  let aktuellerBeleg = null;
+  let aktuelleFakten = null;
+  let aktuelleAussagen = [];
+  let letzteSignatur = "";
+  let aktuellesModellunternehmen = "";
+
+  const KENNBUCHSTABEN = ["A", "B", "C"];
+
+  function htmlEsc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function punkteTag(punkte) {
+    const n = Math.max(0, Number(punkte) || 0);
+    return (
+      '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
+      "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+      'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
+      `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
+    );
+  }
+
+  function round2(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
+
+  function parseZahl(value) {
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? value : NaN;
+    }
+    let text = String(value == null ? "" : value)
+      .trim()
+      .replace(/\s/g, "");
+    if (!text) return NaN;
+    if (text.includes(",") && text.includes(".")) {
+      text = text.replace(/\./g, "").replace(",", ".");
+    } else if (text.includes(",")) {
+      text = text.replace(",", ".");
+    }
+    const n = Number(text);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function zahlOder(value, fallback) {
+    const n = parseZahl(value);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function formatEuro(value) {
+    if (typeof formatCurrency === "function") return formatCurrency(value);
+    return (
+      Number(value || 0)
+        .toFixed(2)
+        .replace(".", ",") + " €"
+    );
+  }
+
+  function formatZahlDe(value, maxDigits) {
+    const digits = maxDigits === undefined ? 2 : maxDigits;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "";
+    return n.toLocaleString("de-DE", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: digits,
+    });
+  }
+
+  function formatProzent(value) {
+    return formatZahlDe(value, 2) + " %";
+  }
+
+  function formatDatum(date) {
+    if (!(date instanceof Date) || isNaN(date.getTime())) return "";
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(date.getDate())}.${p(date.getMonth() + 1)}.${date.getFullYear()}`;
+  }
+
+  function addDays(date, days) {
+    if (!(date instanceof Date) || isNaN(date.getTime())) return null;
+    const d = new Date(date.getTime());
+    d.setDate(d.getDate() + Number(days || 0));
+    return d;
+  }
+
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function zufallsElement(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function feldWert(item, elementId) {
+    const fields = item && item.formState && item.formState.fields;
+    if (!fields || !Object.prototype.hasOwnProperty.call(fields, elementId)) {
+      return "";
+    }
+    const info = fields[elementId];
+    return String(info && info.value !== undefined ? info.value : "").trim();
+  }
+
+  function hatFeld(item, elementId) {
+    const fields = item && item.formState && item.formState.fields;
+    return !!(
+      fields &&
+      Object.prototype.hasOwnProperty.call(fields, elementId)
+    );
+  }
+
+  function markupText(item) {
+    const raw =
+      (item && (item.svgContent || item.htmlContent)) ||
+      (item &&
+        item.content &&
+        String(item.content).trim().startsWith("<") &&
+        item.content) ||
+      "";
+    if (!raw) return "";
+    const text = String(raw);
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const t = doc.body ? doc.body.textContent : "";
+      if (t) return t.replace(/\s+/g, " ");
+    } catch (e) {
+      /* Fallback unten */
+    }
+    return text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  }
+
+  function belegElementText(item, elementId) {
+    const raw =
+      (item && (item.svgContent || item.htmlContent)) ||
+      (item &&
+        item.content &&
+        String(item.content).trim().startsWith("<") &&
+        item.content) ||
+      "";
+    if (!raw) return "";
+    const markup = String(raw);
+    try {
+      const doc = new DOMParser().parseFromString(markup, "text/html");
+      const el = doc.querySelector(`[id="${elementId}"]`);
+      if (el) return String(el.textContent || "").replace(/\s+/g, " ").trim();
+    } catch (e) {
+      /* Fallback unten */
+    }
+    try {
+      const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+      const el = doc.querySelector(`[id="${elementId}"]`);
+      if (el) return String(el.textContent || "").replace(/\s+/g, " ").trim();
+    } catch (e) {
+      /* Fallback unten */
+    }
+    return "";
+  }
+
+  function findeUnternehmen(name) {
+    const liste = Array.isArray(window.yamlData) ? window.yamlData : [];
+    const gesucht = String(name || "").trim();
+    if (!gesucht) return null;
+    return (
+      liste.find((c) => c && c.unternehmen && c.unternehmen.name === gesucht) ||
+      null
+    );
+  }
+
+  async function warteAufFirmen() {
+    if (typeof window.companiesReady === "function") {
+      try {
+        await window.companiesReady();
+        return;
+      } catch (e) {
+        /* Fallback unten */
+      }
+    }
+    if (Array.isArray(window.yamlData) && window.yamlData.length) return;
+    await new Promise((resolve) => {
+      let fertig = false;
+      const done = () => {
+        if (fertig) return;
+        fertig = true;
+        resolve();
+      };
+      document.addEventListener("yamlDataLoaded", done, { once: true });
+      setTimeout(done, 1500);
+    });
+  }
+
+  function fuelleModellunternehmenSelect() {
+    const select = document.getElementById("modellunternehmenSelect");
+    if (!select) return;
+    const liste = (Array.isArray(window.yamlData) ? window.yamlData : [])
+      .map((c) => (c && c.unternehmen && c.unternehmen.name) || "")
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "de"));
+    const gespeichert = (localStorage.getItem("myCompany") || "").trim();
+    select.innerHTML =
+      '<option value="">– Modellunternehmen wählen –</option>' +
+      liste
+        .map(
+          (name) =>
+            `<option value="${htmlEsc(name)}">${htmlEsc(name)}</option>`,
+        )
+        .join("");
+    select.value = liste.indexOf(gespeichert) !== -1 ? gespeichert : "";
+    aktuellesModellunternehmen = select.value;
+  }
+
+  function holeModellunternehmen() {
+    const select = document.getElementById("modellunternehmenSelect");
+    const selected = select ? String(select.value || "").trim() : "";
+    return selected || aktuellesModellunternehmen.trim();
+  }
+
+  /**
+   * Wertet die gespeicherten Formulardaten einer Rechnung aus.
+   *
+   * @param {Object} item Eintrag aus der Sammlung.
+   * @returns {Object} Faktenobjekt für die Aussagen-Erzeugung.
+   */
+  function analysiereBeleg(item, modellName) {
+    const sellerName = feldWert(item, "datenLieferer") || "Rechnungssteller";
+    const buyerName = feldWert(item, "datenKunde") || "Kunde";
+    const sellerCompany = findeUnternehmen(sellerName);
+    const buyerCompany = findeUnternehmen(buyerName);
+    const modell =
+      String(modellName || holeModellunternehmen() || "").trim();
+    const modellKlein = modell.toLowerCase();
+    const istAusgang =
+      !!modell && String(sellerName).trim().toLowerCase() === modellKlein;
+    const istEingang =
+      !!modell && String(buyerName).trim().toLowerCase() === modellKlein;
+    const perspektive = istAusgang
+      ? "ausgang"
+      : istEingang
+        ? "eingang"
+        : "";
+    const modellCompany = istAusgang
+      ? sellerCompany
+      : istEingang
+        ? buyerCompany
+        : findeUnternehmen(modell);
+
+    const bezugskosten = zahlOder(feldWert(item, "bezugskostenInput"), 0);
+    const rabatt = zahlOder(feldWert(item, "rabattInput"), 0);
+    const menge1 = zahlOder(feldWert(item, "mengeInput"), 0);
+    const preis1 = zahlOder(feldWert(item, "einzelpreisInput"), 0);
+    const menge2 = zahlOder(feldWert(item, "mengeInput2"), 0);
+    const preis2 = zahlOder(feldWert(item, "einzelpreisInput2"), 0);
+
+    const zwischensumme = round2(menge1 * preis1 + menge2 * preis2);
+    const rabattBetrag = round2((zwischensumme * rabatt) / 100);
+    const nettowert = round2(zwischensumme - rabattBetrag + bezugskosten);
+    const ustSatz = zahlOder(feldWert(item, "umsatzsteuerInput"), 19);
+    const ustBetrag = ustSatz > 0 ? round2((nettowert * ustSatz) / 100) : 0;
+    const bruttobetrag = round2(nettowert + ustBetrag);
+    const hatSummen = zwischensumme > 0;
+
+    const tag = parseInt(feldWert(item, "tag"), 10);
+    const monat = parseInt(feldWert(item, "monat"), 10);
+    const jahr = parseInt(feldWert(item, "jahr"), 10);
+    let rechnungsdatum = null;
+    if (
+      Number.isInteger(tag) &&
+      Number.isInteger(monat) &&
+      Number.isInteger(jahr) &&
+      monat >= 1 &&
+      monat <= 12 &&
+      tag >= 1 &&
+      tag <= 31
+    ) {
+      const d = new Date(jahr, monat - 1, tag);
+      if (
+        d.getFullYear() === jahr &&
+        d.getMonth() === monat - 1 &&
+        d.getDate() === tag
+      ) {
+        rechnungsdatum = d;
+      }
+    }
+
+    const zahlungsziel = zahlOder(feldWert(item, "zahlungszielInput"), 30);
+    const skonto = zahlOder(feldWert(item, "skontoInput"), 0);
+    const skontofrist = zahlOder(feldWert(item, "skontofristInput"), 0);
+    const faelligkeit = rechnungsdatum
+      ? addDays(rechnungsdatum, zahlungsziel)
+      : null;
+    const skontoEnde =
+      rechnungsdatum && skonto > 0 && skontofrist > 0
+        ? addDays(rechnungsdatum, skontofrist)
+        : null;
+
+    const text = markupText(item);
+    let lieferbedingung = "";
+    if (hatFeld(item, "lieferbedingungInput")) {
+      const wert = feldWert(item, "lieferbedingungInput").toLowerCase();
+      const checked = wert === "1" || wert === "true";
+      if (checked) {
+        lieferbedingung = bezugskosten > 0 ? "ab Werk" : "frei Haus";
+      }
+    } else if (/frei\s+Haus/i.test(text)) {
+      lieferbedingung = "frei Haus";
+    } else if (/ab\s+Werk/i.test(text)) {
+      lieferbedingung = "ab Werk";
+    }
+
+    let eigentumsvorbehalt = false;
+    if (hatFeld(item, "eigentumsvorbehaltInput")) {
+      const wert = feldWert(item, "eigentumsvorbehaltInput").toLowerCase();
+      eigentumsvorbehalt = wert === "1" || wert === "true";
+    } else {
+      eigentumsvorbehalt = /eigentumsvorbehalt/i.test(text);
+    }
+
+    return {
+      item,
+      sellerName,
+      buyerName,
+      sellerCompany,
+      buyerCompany,
+      modellName: modell,
+      modellCompany,
+      perspektive,
+      artikel: feldWert(item, "artikelInput") || "Ware",
+      bezugskosten,
+      rabatt,
+      zwischensumme,
+      nettowert,
+      ustSatz,
+      ustBetrag,
+      bruttobetrag,
+      hatSummen,
+      rechnungsdatum,
+      zahlungsziel,
+      skonto,
+      skontofrist,
+      faelligkeit,
+      skontoEnde,
+      lieferbedingung,
+      eigentumsvorbehalt,
+      hatReinNetto: /rein\s+netto/i.test(text),
+      hatUstIdNr: /ust[\s-]*id\s*nr/i.test(text),
+    };
+  }
+
+  function kandidat(text, korrekt, begruendung) {
+    return { text, korrekt, begruendung };
+  }
+
+  function kategorieLieferbedingung(f) {
+    if (!f.lieferbedingung) return null;
+    const istAbWerk = f.lieferbedingung === "ab Werk";
+    const istEingang = f.perspektive === "eingang";
+    const modellName = f.modellName || (istEingang ? f.buyerName : f.sellerName);
+    const kostenName = istEingang
+      ? `„${f.modellName || f.buyerName}“`
+      : `„${f.sellerName}“`;
+    const grund = istAbWerk
+      ? `Bei „ab Werk“ trägt der Käufer die Transportkosten; im Beleg sind ${formatEuro(
+          f.bezugskosten,
+        )} Bezugskosten ausgewiesen.`
+      : "Im Beleg ist „frei Haus“ angegeben; der Verkäufer trägt die Kosten der Lieferung.";
+    return {
+      name: "Lieferbedingung",
+      candidates: [
+        kandidat(
+          "Der Fachbegriff für die vereinbarte Lieferbedingung lautet „ab Werk“.",
+          istAbWerk,
+          istAbWerk
+            ? `Im Beleg ist die Lieferbedingung „ab Werk“ angegeben; die Bezugskosten von ${formatEuro(
+                f.bezugskosten,
+              )} trägt der Käufer.`
+            : "Im Beleg ist „frei Haus“ statt „ab Werk“ angegeben; Bezugskosten fallen nicht an.",
+        ),
+        kandidat(
+          `${kostenName} trägt die Kosten der Lieferung.`,
+          istEingang ? istAbWerk : !istAbWerk,
+          grund,
+        ),
+        kandidat(
+          `„${modellName}“ muss die Kosten für die Lieferung nicht übernehmen.`,
+          istEingang ? !istAbWerk : istAbWerk,
+          grund,
+        ),
+      ],
+    };
+  }
+
+  function kategorieEigentumsvorbehalt(f) {
+    const seller = `„${f.sellerName}“`;
+    const istEingang = f.perspektive === "eingang";
+    const modell = `„${f.modellName || f.buyerName}“`;
+    const hatVorbehalt = !!f.eigentumsvorbehalt;
+    const sicherungsSatz = istEingang
+      ? `Beim vorliegenden Eigentumsvorbehalt wird ${modell} erst mit vollständiger Zahlung Eigentümer der Ware.`
+      : `Beim vorliegenden Eigentumsvorbehalt sichert sich ${seller} das Eigentum an der Ware bis zur vollständigen Zahlung.`;
+    return {
+      name: "Eigentumsvorbehalt",
+      candidates: [
+        kandidat(
+          "Im Beleg ist ein Eigentumsvorbehalt festgelegt.",
+          hatVorbehalt,
+          hatVorbehalt
+            ? "Im Beleg ist ein Eigentumsvorbehalt vereinbart."
+            : "Im Beleg ist kein Eigentumsvorbehalt vereinbart.",
+        ),
+        kandidat(
+          sicherungsSatz,
+          hatVorbehalt,
+          hatVorbehalt
+            ? `Wegen des Eigentumsvorbehalts bleibt ${seller} bis zur vollständigen Bezahlung Eigentümer der Ware.`
+            : "Im Beleg ist kein Eigentumsvorbehalt vereinbart.",
+        ),
+        kandidat(
+          "Im Beleg ist kein Eigentumsvorbehalt festgelegt.",
+          !hatVorbehalt,
+          hatVorbehalt
+            ? "Im Beleg ist ein Eigentumsvorbehalt vereinbart."
+            : "Im Beleg ist kein Eigentumsvorbehalt vereinbart.",
+        ),
+      ],
+    };
+  }
+
+  function rechtsformInfo(u) {
+    if (!u) return null;
+    const rf = String(u.rechtsform || "").trim();
+    if (!rf) return null;
+    const klein = rf.toLowerCase().replace(/\s+/g, " ").trim();
+    if (/^e\.?\s*k/.test(klein) || klein === "ek") {
+      return {
+        gruppe: "Einzelunternehmen",
+        artikel: "ein",
+        rechtsform: rf,
+      };
+    }
+    // Personengesellschaften vor Kapitalgesellschaften prüfen, damit
+    // z. B. „GmbH & Co. KG“ als Personengesellschaft gilt.
+    if (/(^|\s)(ohg|kg|gbr|partg|partgmbb)(\s|$)/.test(klein)) {
+      return {
+        gruppe: "Personengesellschaft",
+        artikel: "eine",
+        rechtsform: rf,
+      };
+    }
+    if (/(^|\s)(gmbh|ug|ag|kgaa|se|ggmbh)(\s|$)/.test(klein)) {
+      return {
+        gruppe: "Kapitalgesellschaft",
+        artikel: "eine",
+        rechtsform: rf,
+      };
+    }
+    return null;
+  }
+
+  function kategorieRechtsform(f) {
+    const firmen = [];
+    [f.sellerCompany, f.buyerCompany].forEach((firma) => {
+      const u = firma && firma.unternehmen;
+      if (!u) return;
+      const name = String(u.name || "").trim();
+      if (!name) return;
+      if (firmen.some((x) => String(x.unternehmen.name || "").trim() === name)) {
+        return;
+      }
+      if (!rechtsformInfo(u)) return;
+      firmen.push(firma);
+    });
+
+    const typen = [
+      { label: "Einzelunternehmen", artikel: "ein", plural: "Einzelunternehmen" },
+      {
+        label: "Kapitalgesellschaft",
+        artikel: "eine",
+        plural: "Kapitalgesellschaften",
+      },
+      {
+        label: "Personengesellschaft",
+        artikel: "eine",
+        plural: "Personengesellschaften",
+      },
+    ];
+    const candidates = [];
+
+    firmen.forEach((firma) => {
+      const u = firma.unternehmen;
+      const name = String(u.name || "").trim();
+      const info = rechtsformInfo(u);
+      if (!info) return;
+      typen.forEach((typ) => {
+        const istRichtig = typ.label === info.gruppe;
+        const aussage = `„${name}“ ist ${typ.artikel} ${typ.label}.`;
+        const begruendung = istRichtig
+          ? `„${name}“ hat den Rechtsformzusatz „${info.rechtsform}“; damit ist das Unternehmen ${typ.artikel} ${typ.label}.`
+          : `„${name}“ hat den Rechtsformzusatz „${info.rechtsform}“ und ist ${info.artikel} ${info.gruppe}, nicht ${typ.artikel} ${typ.label}.`;
+        candidates.push(kandidat(aussage, istRichtig, begruendung));
+      });
+    });
+
+    const geordnet = firmen.slice().sort((a, b) => {
+      const aModell = a === f.modellCompany ? 1 : 0;
+      const bModell = b === f.modellCompany ? 1 : 0;
+      return bModell - aModell;
+    });
+    if (geordnet.length >= 2) {
+      const u1 = geordnet[0].unternehmen;
+      const u2 = geordnet[1].unternehmen;
+      const i1 = rechtsformInfo(u1);
+      const i2 = rechtsformInfo(u2);
+      if (i1 && i2) {
+        const name1 = String(u1.name || "").trim();
+        const name2 = String(u2.name || "").trim();
+        typen.forEach((typ) => {
+          const beide = i1.gruppe === typ.label && i2.gruppe === typ.label;
+          const aussage = `Sowohl „${name1}“ als auch „${name2}“ sind jeweils als ${typ.label} im Handelsregister eingetragen.`;
+          const begruendung = beide
+            ? `„${name1}“ hat den Rechtsformzusatz „${i1.rechtsform}“ und „${name2}“ den Rechtsformzusatz „${i2.rechtsform}“; beide sind ${typ.plural}.`
+            : `„${name1}“ ist ${i1.artikel} ${i1.gruppe} (${i1.rechtsform}), „${name2}“ ist ${i2.artikel} ${i2.gruppe} (${i2.rechtsform}); sie sind daher nicht beide ${typ.plural}.`;
+          candidates.push(kandidat(aussage, beide, begruendung));
+        });
+      }
+    }
+
+    const modell = f.modellCompany && f.modellCompany.unternehmen;
+    if (modell) {
+      const info = rechtsformInfo(modell);
+      if (info && info.gruppe === "Einzelunternehmen") {
+        const name = modell.name || f.modellName || f.sellerName;
+        const rf = info.rechtsform;
+        const inhaber = String(modell.inhaber || "").trim();
+        const falsch = inhaber
+          ? `${inhaber} haftet ausschließlich mit dem Geschäftsvermögen.`
+          : `Bei „${name}“ (${rf}) ist die Haftung auf das Geschäftsvermögen beschränkt.`;
+        const wahr = inhaber
+          ? `${inhaber} haftet auch mit dem Privatvermögen.`
+          : `Bei „${name}“ (${rf}) ist die Haftung nicht auf das Geschäftsvermögen beschränkt.`;
+        candidates.push(
+          kandidat(
+            wahr,
+            true,
+            `„${name}“ ist ein Einzelunternehmen (${rf}); die Inhaberhaftung erstreckt sich auch auf das Privatvermögen.`,
+          ),
+          kandidat(
+            falsch,
+            false,
+            `„${name}“ ist ein Einzelunternehmen (${rf}); die Haftung ist nicht auf das Geschäftsvermögen beschränkt.`,
+          ),
+        );
+      }
+    }
+
+    if (!candidates.length) return null;
+    return { name: "Rechtsform", candidates };
+  }
+
+  function kategorieZahlungsziel(f) {
+    if (!f.faelligkeit) return null;
+    const datum = formatDatum(f.faelligkeit);
+    let falschesDatum;
+    if (f.skontoEnde && formatDatum(f.skontoEnde) !== datum) {
+      falschesDatum = formatDatum(f.skontoEnde);
+    } else {
+      falschesDatum = formatDatum(addDays(f.faelligkeit, 7));
+    }
+    const istEingang = f.perspektive === "eingang";
+    const modell = `„${f.modellName || f.buyerName}“`;
+    const text = istEingang
+      ? `Der Lieferant „${f.sellerName}“ gewährt ${modell} ein Zahlungsziel bis zum DATUM.`
+      : `„${f.modellName || f.sellerName}“ gewährt ein Zahlungsziel bis zum DATUM.`;
+    const grund = f.rechnungsdatum
+      ? `Rechnungsdatum ${formatDatum(
+          f.rechnungsdatum,
+        )} + ${formatZahlDe(f.zahlungsziel, 0)} Tage Zahlungsziel.`
+      : `Zahlungsziel: ${formatZahlDe(f.zahlungsziel, 0)} Tage.`;
+    return {
+      name: "Zahlungsziel",
+      candidates: [
+        kandidat(
+          text.replace("DATUM", datum),
+          true,
+          `Das Zahlungsziel endet am ${datum}. ${grund}`,
+        ),
+        kandidat(
+          text.replace("DATUM", falschesDatum),
+          false,
+          `Das Zahlungsziel endet nicht am ${falschesDatum}, sondern am ${datum}. ${grund}`,
+        ),
+        kandidat(
+          "Ohne Angabe des Zahlungsziels wäre die Rechnung sofort nach Eingang fällig.",
+          true,
+          "Ist kein Zahlungsziel vereinbart, ist die Rechnung sofort fällig.",
+        ),
+        kandidat(
+          "Ohne Angabe des Zahlungsziels wäre die Rechnung erst nach 30 Tagen fällig.",
+          false,
+          "Ist kein Zahlungsziel vereinbart, ist die Rechnung sofort fällig; eine Frist von 30 Tagen gilt nicht automatisch.",
+        ),
+      ],
+    };
+  }
+
+  function kategorieSkonto(f) {
+    const hatSkonto = f.skonto > 0 && f.skontofrist > 0;
+    const istEingang = f.perspektive === "eingang";
+    const kundeName =
+      belegElementText(f.item, "nameKunde") ||
+      (f.buyerCompany &&
+      f.buyerCompany.unternehmen &&
+      f.buyerCompany.unternehmen.name
+        ? `${f.buyerCompany.unternehmen.name} ${
+            f.buyerCompany.unternehmen.rechtsform || ""
+          }`.trim()
+        : "") ||
+      f.buyerName;
+    const lieferantName =
+      belegElementText(f.item, "nameLieferer") || f.sellerName;
+    const modell = `„${kundeName}“`;
+    const wer = istEingang
+      ? `Der Lieferant „${lieferantName}“`
+      : `„${lieferantName}“`;
+    const wem = istEingang ? modell : "dem Kunden";
+    const zahler = kundeName;
+    const grund = hatSkonto
+      ? `Im Beleg sind ${formatProzent(
+          f.skonto,
+        )} Skonto bei Zahlung innerhalb von ${formatZahlDe(
+          f.skontofrist,
+          0,
+        )} Tagen vereinbart.`
+      : "Im Beleg sind 0 % Skonto bzw. keine Skontofrist angegeben.";
+    const candidates = [
+      kandidat(
+        `${wer} gewährt ${wem} einen Anreiz für eine schnellere Bezahlung.`,
+        hatSkonto,
+        grund,
+      ),
+      kandidat(
+        `${wer} gewährt ${wem} keinen Anreiz für eine schnellere Bezahlung.`,
+        !hatSkonto,
+        grund,
+      ),
+      kandidat(
+        `„${kundeName}“ darf den Rabatt nur bei frühzeitiger Zahlung abziehen.`,
+        false,
+        hatSkonto
+          ? `Bei frühzeitiger Zahlung wird Skonto (${formatProzent(
+              f.skonto,
+            )} innerhalb von ${formatZahlDe(
+              f.skontofrist,
+              0,
+            )} Tagen) abgezogen; Rabatt ist ein Preisnachlass und nicht an die Zahlungsfrist gebunden.`
+          : "Rabatt ist ein Preisnachlass und wird unabhängig von der Zahlungsfrist gewährt; nur Skonto kann bei frühzeitiger Zahlung abgezogen werden.",
+      ),
+    ];
+    if (hatSkonto && f.skontoEnde && zahler) {
+      const datumSkonto = formatDatum(f.skontoEnde);
+      const datumDanach = formatDatum(addDays(f.skontoEnde, 1));
+      candidates.push(
+        kandidat(
+          `Gibt „${zahler}“ die Online-Überweisung zur Bezahlung der Rechnung am ${datumDanach} in Auftrag, so ist ein Skontoabzug von ${formatProzent(
+            f.skonto,
+          )} möglich.`,
+          false,
+          `Die Skontofrist endet am ${datumSkonto}; am ${datumDanach} ist kein Skontoabzug mehr möglich.`,
+        ),
+        kandidat(
+          `Gibt „${zahler}“ die Online-Überweisung zur Bezahlung der Rechnung am ${datumSkonto} in Auftrag, so ist ein Skontoabzug von ${formatProzent(
+            f.skonto,
+          )} möglich.`,
+          true,
+          `Die Skontofrist endet am ${datumSkonto}; bei Zahlung bis zu diesem Datum sind ${formatProzent(
+            f.skonto,
+          )} Skonto möglich.`,
+        ),
+      );
+    }
+    return { name: "Skonto", candidates };
+  }
+
+  function kategorieReinNetto(f) {
+    if (!f.faelligkeit || !f.hatReinNetto) return null;
+    const tage = formatZahlDe(f.zahlungsziel, 0);
+    const istEingang = f.perspektive === "eingang";
+    const modell = `„${f.modellName || f.buyerName}“`;
+    const zahler = istEingang ? modell : `der Kunde „${f.buyerName}“`;
+    const empfaenger = istEingang
+      ? `„${f.sellerName}“`
+      : `„${f.modellName || f.sellerName}“`;
+    return {
+      name: "Zahlungsbedingung",
+      candidates: [
+        kandidat(
+          `Der Vermerk „rein netto“ bedeutet, dass ${zahler} den Rechnungsbetrag ohne Abzug innerhalb von ${tage} Tagen an ${empfaenger} bezahlen muss.`,
+          true,
+          `„Rein netto“ heißt: Der Rechnungsbetrag wird ohne Skontoabzug innerhalb von ${tage} Tagen bezahlt.`,
+        ),
+        kandidat(
+          `Der Vermerk „rein netto“ bedeutet, dass ${zahler} ausschließlich den Warenwert netto innerhalb von ${tage} Tagen an ${empfaenger} bezahlen muss.`,
+          false,
+          `„Rein netto“ bezieht sich auf den gesamten Rechnungsbetrag ohne Abzug – nicht ausschließlich auf den Warenwert netto.`,
+        ),
+      ],
+    };
+  }
+
+  function kategorieRabatt(f) {
+    const istEingang = f.perspektive === "eingang";
+    const geber = istEingang
+      ? `Der Lieferant „${f.sellerName}“`
+      : `„${f.modellName || f.sellerName}“`;
+    const hatRabatt = f.rabatt > 0;
+    const rabattInfo = hatRabatt
+      ? `Im Beleg sind ${formatProzent(f.rabatt)} Rabatt ausgewiesen.`
+      : "Im Beleg ist kein Rabatt ausgewiesen.";
+    return {
+      name: "Rabatt",
+      candidates: [
+        kandidat(
+          `${geber} gewährt einen Rabatt. Ein Beispiel hierfür ist der Treuerabatt.`,
+          hatRabatt,
+          hatRabatt
+            ? `${rabattInfo} Rabatte werden sofort vom Rechnungsbetrag abgezogen; der Treuerabatt ist eine Form des Rabatts und damit ein Sofortrabatt.`
+            : `${rabattInfo} Der Treuerabatt ist zwar eine Rabattart, wird hier aber nicht gewährt.`,
+        ),
+        kandidat(
+          `${geber} gewährt einen Sofortrabatt. Ein Beispiel hierfür ist der Treuerabatt.`,
+          hatRabatt,
+          hatRabatt
+            ? `${rabattInfo} Rabatte werden sofort vom Rechnungsbetrag abgezogen (Sofortrabatt); der Treuerabatt ist ein Beispiel dafür.`
+            : `${rabattInfo} Ohne Rabatt im Beleg wird auch kein Sofortrabatt gewährt; der Treuerabatt ist ein Beispiel für einen Sofortrabatt.`,
+        ),
+        kandidat(
+          `${geber} gewährt keinen Sofortrabatt.`,
+          !hatRabatt,
+          hatRabatt
+            ? `${rabattInfo} Rabatte werden sofort abgezogen und sind daher Sofortrabatte.`
+            : `${rabattInfo} Daher wird kein Sofortrabatt gewährt.`,
+        ),
+      ],
+    };
+  }
+
+  function kategorieUmsatzsteuer(f) {
+    const candidates = [];
+    if (f.hatUstIdNr) {
+      candidates.push(
+        kandidat(
+          "Die Abkürzung USt-IdNr. steht für Umsatzsteuer-Identifikationsnummer.",
+          true,
+          "USt-IdNr. ist die Abkürzung für Umsatzsteuer-Identifikationsnummer.",
+        ),
+        kandidat(
+          "Die Abkürzung USt-IdNr. steht für Steuernummer.",
+          false,
+          "USt-IdNr. steht für Umsatzsteuer-Identifikationsnummer; die Steuernummer ist davon zu unterscheiden.",
+        ),
+      );
+    }
+    if (f.hatSummen && f.artikel && f.artikel !== "Ware") {
+      const istErmaessigt = f.ustSatz === 7;
+      candidates.push(
+        kandidat(
+          `Der Verkauf von „${f.artikel}“ unterliegt dem ermäßigten Umsatzsteuersatz.`,
+          istErmaessigt,
+          istErmaessigt
+            ? `Im Beleg wurden „${f.artikel}“ mit 7 % Umsatzsteuer (ermäßigter Steuersatz) abgerechnet.`
+            : `Im Beleg wurden „${f.artikel}“ mit ${formatProzent(
+                f.ustSatz,
+              )} Umsatzsteuer abgerechnet; der ermäßigte Umsatzsteuersatz beträgt 7 %.`,
+        ),
+      );
+    }
+    if (!candidates.length) return null;
+    return { name: "Umsatzsteuer", candidates };
+  }
+
+  function kategorieAufbewahrung() {
+    const jahre =
+      Number(window.AUFBEWAHRUNG_BUCHUNGSBELEGE) > 0
+        ? Number(window.AUFBEWAHRUNG_BUCHUNGSBELEGE)
+        : 8;
+    return {
+      name: "Aufbewahrung",
+      candidates: [
+        kandidat(
+          `Gemäß den Grundsätzen ordnungsgemäßer Buchführung muss dieser Beleg ${jahre} Jahre lang aufbewahrt werden.`,
+          true,
+          `Rechnungen bzw. Buchungsbelege müssen nach den Grundsätzen ordnungsgemäßer Buchführung derzeit ${jahre} Jahre lang aufbewahrt werden.`,
+        ),
+        kandidat(
+          "Gemäß den Grundsätzen ordnungsgemäßer Buchführung muss dieser Beleg zwei Jahre lang aufbewahrt werden.",
+          false,
+          `Rechnungen bzw. Buchungsbelege müssen derzeit ${jahre} Jahre lang aufbewahrt werden, nicht zwei Jahre.`,
+        ),
+      ],
+    };
+  }
+
+  function kategorieZahlungsverkehr() {
+    return {
+      name: "Zahlungsverkehr",
+      candidates: [
+        kandidat(
+          "Die Angabe der Rechnungsnummer im Verwendungszweck einer Überweisung erleichtert dem Empfänger der Zahlung die Zuordnung des Geldbetrages.",
+          true,
+          "Die Rechnungsnummer im Verwendungszweck ermöglicht dem Empfänger eine eindeutige Zuordnung der Zahlung zur Rechnung.",
+        ),
+        kandidat(
+          "Die Angabe der Rechnungsnummer im Verwendungszweck einer Überweisung erschwert dem Empfänger der Zahlung die Zuordnung des Geldbetrages.",
+          false,
+          "Die Rechnungsnummer erleichtert die Zuordnung der Zahlung zur Rechnung; sie erschwert sie nicht.",
+        ),
+      ],
+    };
+  }
+
+  function baueKategorien(fakten) {
+    return [
+      kategorieLieferbedingung(fakten),
+      kategorieEigentumsvorbehalt(fakten),
+      kategorieRechtsform(fakten),
+      kategorieZahlungsziel(fakten),
+      kategorieSkonto(fakten),
+      kategorieReinNetto(fakten),
+      kategorieRabatt(fakten),
+      kategorieUmsatzsteuer(fakten),
+      kategorieAufbewahrung(fakten),
+      kategorieZahlungsverkehr(fakten),
+    ].filter(Boolean);
+  }
+
+  /**
+   * Wählt drei Aussagen aus unterschiedlichen Kategorien mit mindestens einer
+   * wahren und einer falschen Aussage aus.
+   *
+   * @param {Array<Object>} kategorien Verfügbare Kategorien.
+   * @returns {Array<Object>} Drei gemischte Aussagen A–C.
+   */
+  function waehleAussagen(kategorien) {
+    const pool = (kategorien || []).filter(
+      (k) => k && Array.isArray(k.candidates) && k.candidates.length,
+    );
+    if (pool.length < 3) return [];
+
+    for (let versuch = 0; versuch < 600; versuch++) {
+      const auswahlKategorien = shuffle(pool).slice(0, 3);
+      const auswahl = auswahlKategorien.map((kategorie) => {
+        const kandidat = zufallsElement(kategorie.candidates);
+        return {
+          kategorie: kategorie.name,
+          text: kandidat.text,
+          korrekt: !!kandidat.korrekt,
+          begruendung: kandidat.begruendung,
+        };
+      });
+      if (!auswahl.some((a) => a.korrekt)) continue;
+      if (!auswahl.some((a) => !a.korrekt)) continue;
+      const signatur = auswahl
+        .map((a) => a.text)
+        .sort()
+        .join("|");
+      if (signatur === letzteSignatur && versuch < 500) continue;
+      letzteSignatur = signatur;
+      return shuffle(auswahl).map((aussage, index) => ({
+        ...aussage,
+        kennbuchstabe: KENNBUCHSTABEN[index],
+      }));
+    }
+    return [];
+  }
+
+  function istRechnung(item) {
+    if (!item || typeof item !== "object") return false;
+    const typ = item.belegType || (item.formState && item.formState.belegType);
+    if (typ) return typ === "rechnung";
+    return /rechnung/i.test(String(item.title || ""));
+  }
+
+  function belegVorschauHtml(item) {
+    const markup =
+      (item && (item.svgContent || item.htmlContent)) ||
+      (item &&
+        item.content &&
+        String(item.content).trim().startsWith("<") &&
+        item.content);
+    if (markup) return String(markup);
+    if (item && item.pngContent) {
+      return `<img src="${htmlEsc(item.pngContent)}" alt="Rechnung" />`;
+    }
+    if (item && item.thumbnail) return String(item.thumbnail);
+    return "<p>Für diesen Beleg ist keine Vorschau gespeichert.</p>";
+  }
+
+  function setzeEditorHtml(html) {
+    const container = document.getElementById("Container");
+    if (!container) return;
+    if (
+      window.JoditEditor &&
+      typeof window.JoditEditor.setContent === "function"
+    ) {
+      window.JoditEditor.setContent(container, html || "");
+    } else {
+      container.innerHTML = html || "";
+    }
+  }
+
+  function renderAufgabenblatt() {
+    if (!aktuellerBeleg || !aktuelleAussagen.length) {
+      setzeEditorHtml("");
+      return;
+    }
+
+    const datum = aktuelleFakten && aktuelleFakten.rechnungsdatum
+      ? ` vom ${formatDatum(aktuelleFakten.rechnungsdatum)}`
+      : "";
+    const aussagenHtml = aktuelleAussagen
+      .map(
+        (a) =>
+          `<tr><td class="kennbuchstabe">${a.kennbuchstabe}</td><td>${htmlEsc(
+            a.text,
+          )}</td></tr>`,
+      )
+      .join("");
+    const loesungHtml = aktuelleAussagen
+      .map(
+        (a) => `<tr>
+          <td class="kennbuchstabe">${a.kennbuchstabe}</td>
+          <td>${htmlEsc(a.text)}</td>
+          <td class="ergebnis ${
+            a.korrekt ? "ergebnis-richtig" : "ergebnis-falsch"
+          }">${a.korrekt ? "richtig" : "falsch"}</td>
+          <td>${htmlEsc(a.begruendung)}</td>
+        </tr>`,
+      )
+      .join("");
+
+    const html = `
+      <article class="rechnung-aufgabe">
+        <header class="aufgabe-kopf">
+          <h2>Beleg auswerten</h2>
+          <p>
+            Gib auf deinem Lösungsblatt unter Angabe des Kennbuchstabens an, ob die
+            Aussagen A bis C zum Beleg richtig oder falsch sind.
+          </p>
+        </header>
+
+        <section class="beleg-block">
+          <h3>Beleg${datum}</h3>
+          <div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>
+        </section>
+
+        <section class="aussagen-block">
+          <h3>Aussagen</h3>
+          <table class="aussagen-tabelle">
+            <tbody>${aussagenHtml}</tbody>
+          </table>
+        </section>
+
+        <section class="loesung-bereich">
+          <h2 class="loesung">Lösung ${punkteTag(3)}</h2>
+          <table class="loesung-tabelle">
+            <thead>
+              <tr>
+                <th>Buchstabe</th>
+                <th>Aussage</th>
+                <th>Ergebnis</th>
+                <th>Begründung</th>
+              </tr>
+            </thead>
+            <tbody>${loesungHtml}</tbody>
+          </table>
+        </section>
+      </article>
+    `;
+    setzeEditorHtml(html);
+  }
+
+  function aktualisiereButtons() {
+    const hatBeleg = !!aktuellerBeleg && aktuelleAussagen.length > 0;
+    const btnNeue = document.getElementById("neueAussagenBtn");
+    if (btnNeue) btnNeue.disabled = !hatBeleg;
+    const status = document.getElementById("rechnung-auswerten-status");
+    if (status) {
+      if (aktuellerBeleg) {
+        let info = `Ausgewählter Beleg: „${
+          aktuellerBeleg.title || "Rechnung"
+        }“`;
+        if (aktuelleFakten && aktuelleFakten.perspektive === "ausgang") {
+          info += ` · Ausgangsrechnung von „${aktuelleFakten.modellName}“`;
+        } else if (aktuelleFakten && aktuelleFakten.perspektive === "eingang") {
+          info += ` · Eingangsrechnung von „${aktuelleFakten.modellName}“`;
+        } else if (aktuelleFakten && aktuelleFakten.modellName) {
+          info += ` · Rechnung passt nicht zum ausgewählten Unternehmen „${aktuelleFakten.modellName}“`;
+        } else {
+          info += " · Kein Modellunternehmen ausgewählt";
+        }
+        status.textContent = info;
+      } else {
+        const modell = holeModellunternehmen();
+        status.textContent = modell
+          ? `Noch kein Beleg ausgewählt. Modellunternehmen: „${modell}“`
+          : "Noch kein Beleg ausgewählt.";
+      }
+    }
+  }
+
+  async function ladeBeleg(item) {
+    if (!item) return false;
+    await warteAufFirmen();
+    const select = document.getElementById("modellunternehmenSelect");
+    if (select && !select.options.length) fuelleModellunternehmenSelect();
+    const modell = holeModellunternehmen();
+    if (!modell) {
+      zeigeModal(
+        "Bitte zuerst ein Modellunternehmen auswählen. Die Rechnung muss vom Modellunternehmen stammen oder an das Modellunternehmen adressiert sein.",
+      );
+      return false;
+    }
+    const fakten = analysiereBeleg(item, modell);
+    if (fakten.perspektive !== "ausgang" && fakten.perspektive !== "eingang") {
+      zeigeModal(
+        `Das Modellunternehmen „${modell}“ kommt in dieser Rechnung weder als Lieferant noch als Kunde vor. Lieferant: „${fakten.sellerName}“, Kunde: „${fakten.buyerName}“. Bitte ein passendes Modellunternehmen auswählen oder eine andere Rechnung wählen.`,
+      );
+      return false;
+    }
+    aktuellesModellunternehmen = modell;
+    const aussagen = waehleAussagen(baueKategorien(fakten));
+    if (!aussagen.length) {
+      zeigeModal(
+        "Aus diesem Beleg konnten nicht genügend passende Aussagen erzeugt werden. Bitte einen anderen Beleg wählen oder die Rechnung mit vollständigen Angaben (Datum, Zahlungsziel, Skonto, Umsatzsteuer usw.) neu in der Sammlung speichern.",
+      );
+      return false;
+    }
+    aktuellerBeleg = item;
+    aktuelleFakten = fakten;
+    aktuelleAussagen = aussagen;
+    renderAufgabenblatt();
+    aktualisiereButtons();
+    const container = document.getElementById("Container");
+    if (container && container.scrollIntoView) {
+      container.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return true;
+  }
+
+  async function neueAussagen() {
+    if (!aktuellerBeleg) return;
+    await ladeBeleg(aktuellerBeleg);
+  }
+
+  async function oeffneBelegAuswahl() {
+    const picker =
+      window.JoditEditor &&
+      window.JoditEditor.waehleBelegAusSammlung;
+    if (typeof picker !== "function") {
+      zeigeModal("Die Sammlungsauswahl ist nicht verfügbar.");
+      return;
+    }
+    await picker({
+      titel: "Rechnung aus Sammlung einfügen",
+      filter: istRechnung,
+      leerText:
+        "Diese Sammlung enthält keine Rechnungen. Bitte eine andere Sammlung wählen oder im Belege-Generator eine Rechnung zur Sammlung hinzufügen.",
+      meta: (item) => {
+        const datum = item.createdAt
+          ? new Date(item.createdAt).toLocaleDateString("de-DE")
+          : "";
+        return datum ? `Rechnung · gespeichert am ${datum}` : "Rechnung";
+      },
+      onSelect: async (item) => {
+        await ladeBeleg(item);
+      },
+    });
+  }
+
+  function punkteFuerAussagen(aussagen) {
+    return (aussagen || []).reduce(
+      (summe, a) => summe + (a.korrekt ? 1 : 2),
+      0,
+    );
+  }
+
+  function punkteText(punkte) {
+    return `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}`;
+  }
+
+  function rechnungExportBereit() {
+    if (!aktuellerBeleg || !aktuelleAussagen.length) {
+      zeigeModal(
+        "Bitte zuerst eine Rechnung aus der Sammlung einfügen und Aussagen erzeugen.",
+      );
+      return false;
+    }
+    return true;
+  }
+
+  function rechnungIdBasis() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  }
+
+  function belegFuerScorm(item) {
+    if (!item) return null;
+    const content = item.content ? String(item.content) : "";
+    if (item.svgContent && String(item.svgContent).trim()) {
+      return { titel: "Beleg", art: "svg", inhalt: String(item.svgContent) };
+    }
+    if (/^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(content)) {
+      return { titel: "Beleg", art: "svg", inhalt: content };
+    }
+    if (item.htmlContent && String(item.htmlContent).trim()) {
+      return { titel: "Beleg", art: "html", inhalt: String(item.htmlContent) };
+    }
+    if (content && /<[a-z][\s\S]*>/i.test(content)) {
+      return {
+        titel: "Beleg",
+        art: /<svg[\s>]/i.test(content) ? "svg" : "html",
+        inhalt: content,
+      };
+    }
+    if (item.pngContent && /^data:image\//i.test(String(item.pngContent))) {
+      return { titel: "Beleg", art: "png", inhalt: String(item.pngContent) };
+    }
+    if (content && /^data:image\//i.test(content.trim())) {
+      return { titel: "Beleg", art: "png", inhalt: content.trim() };
+    }
+    if (content.trim()) {
+      return { titel: "Beleg", art: "text", inhalt: content };
+    }
+    return null;
+  }
+
+  function baueRechnungScormFall() {
+    const fall = {
+      text: "Beurteile die Aussagen A bis C zum vorliegenden Beleg: Richtig oder Falsch?",
+      teile: aktuelleAussagen.map((a) => ({
+        typ: "auswahl",
+        titel: a.kennbuchstabe,
+        text: a.text,
+        label: "Bewertung",
+        optionen: ["Richtig", "Falsch"],
+        richtig: a.korrekt ? 0 : 1,
+        punkte: 1,
+      })),
+    };
+    const beleg = belegFuerScorm(aktuellerBeleg);
+    if (beleg) fall.beleg = beleg;
+    let loesung = "<h3>Lösung</h3><ul>";
+    aktuelleAussagen.forEach((a) => {
+      loesung += `<li><strong>${htmlEsc(a.kennbuchstabe)}:</strong> ${
+        a.korrekt ? "Richtig" : "Falsch"
+      } – ${htmlEsc(a.begruendung)}</li>`;
+    });
+    loesung += "</ul>";
+    fall.loesungHtml = loesung;
+    return fall;
+  }
+
+  function exportiereRechnungScorm() {
+    if (!window.SCORMExport) {
+      zeigeModal("SCORM-Export ist nicht geladen.");
+      return;
+    }
+    if (!rechnungExportBereit()) return;
+    window.SCORMExport.exportiereScormPaket({
+      titel: "Beleg auswerten – Aussagen richtig/falsch",
+      dateiPraefix: "beleg-auswerten",
+      maxVersuche: 3,
+      faelle: [baueRechnungScormFall()],
+    });
+  }
+
+  function trenneRechnungInhalt(html) {
+    const original = String(html || "").trim();
+    if (!original) {
+      return {
+        html: "",
+        aufgabeHtml: "",
+        loesungHtml: "",
+        loesungGefunden: false,
+        hinweis: "Der Editor ist leer. Bitte zuerst eine Aufgabe erstellen.",
+      };
+    }
+    const halter = document.createElement("div");
+    halter.innerHTML = original;
+    let loesung = halter.querySelector(".loesung-bereich");
+    if (!loesung) {
+      const h2 = Array.from(halter.querySelectorAll("h2")).find((el) =>
+        /^(muster)?l(ö|oe)sung/i.test(
+          String(el.textContent || "").replace(/\s+/g, " ").trim(),
+        ),
+      );
+      if (h2) loesung = h2.closest("section") || h2;
+    }
+    if (!loesung) {
+      return {
+        html: original,
+        aufgabeHtml: original,
+        loesungHtml: "",
+        loesungGefunden: false,
+        hinweis:
+          "Keine Lösungsüberschrift im Editor gefunden. Bitte den Lösungsbereich mit der Überschrift „Lösung“ kennzeichnen oder neu generieren. Der Export wurde abgebrochen.",
+      };
+    }
+    const pfad = [];
+    let cur = loesung;
+    while (cur && cur !== halter) {
+      const parent = cur.parentElement;
+      if (!parent) break;
+      pfad.unshift(Array.prototype.indexOf.call(parent.children, cur));
+      cur = parent;
+    }
+    const aufgabeClone = halter.cloneNode(true);
+    let ziel = aufgabeClone;
+    pfad.forEach((idx) => {
+      ziel = ziel ? ziel.children[idx] : null;
+    });
+    if (ziel) ziel.remove();
+    return {
+      html: original,
+      aufgabeHtml: aufgabeClone.innerHTML.trim(),
+      loesungHtml: loesung.outerHTML,
+      loesungGefunden: true,
+      hinweis: "",
+    };
+  }
+
+  function holeRechnungEditorInhalt() {
+    if (!rechnungExportBereit()) return null;
+    if (typeof MoodleAiText === "undefined") {
+      zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+      return null;
+    }
+    const html = MoodleAiText.leseEditorHtml(document.getElementById("Container"));
+    const inhalt = trenneRechnungInhalt(html);
+    const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+    if (fehler) {
+      zeigeModal(fehler);
+      return null;
+    }
+    return inhalt;
+  }
+
+  function erstelleRechnungZuordnungXml() {
+    const punkte = aktuelleAussagen.length;
+    const frageHtml =
+      "<h2>Beleg auswerten</h2>" +
+      "<p><strong>Arbeitsauftrag:</strong> Gib an, ob die folgenden Aussagen A bis C zum Beleg <strong>richtig</strong> oder <strong>falsch</strong> sind. Eine Begründung ist nicht erforderlich.</p>" +
+      `<div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>`;
+    const grafik = MoodleAiText.grafikenAlsDateien(frageHtml, "beleg");
+    const dateien = grafik.dateien
+      .map(
+        (d) =>
+          `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+      )
+      .join("");
+    const titel = `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-Zuordnung`;
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+    xml += `  <question type="matching">\n`;
+    xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+    xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+    xml += `    <correctfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
+    xml += `    <partiallycorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
+    xml += `    <incorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
+    xml += `    <shownumcorrect/>\n`;
+    aktuelleAussagen.forEach((a) => {
+      xml += `    <subquestion format="html">\n`;
+      xml += `      <text>${MoodleAiText.cdata(`<p><strong>${MoodleAiText.xmlEsc(a.kennbuchstabe)}:</strong> ${MoodleAiText.xmlEsc(a.text)}</p>`)}</text>\n`;
+      xml += `      <answer>\n        <text>${a.korrekt ? "richtig" : "falsch"}</text>\n      </answer>\n`;
+      xml += `    </subquestion>\n`;
+    });
+    xml += `  </question>\n\n</quiz>\n`;
+    return xml;
+  }
+
+  function exportiereRechnungZuordnung() {
+    if (typeof MoodleAiText === "undefined") {
+      zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+      return;
+    }
+    if (!rechnungExportBereit()) return;
+    MoodleAiText.herunterladen(
+      erstelleRechnungZuordnungXml(),
+      MoodleAiText.dateiname("beleg-auswerten-zuordnung"),
+    );
+  }
+
+  function ergaenzeRechnungBegruendungsHinweis(html) {
+    return (
+      String(html || "") +
+      "<p><strong>Hinweis:</strong> Begründe bei falschen Aussagen kurz, warum die Aussage falsch ist. Bei richtigen Aussagen ist keine Begründung erforderlich.</p>" +
+      "<p><strong>Bewertung:</strong> 1 Punkt je richtiger Aussage; 2 Punkte je falscher Aussage (Entscheidung und Begründung).</p>"
+    );
+  }
+
+  function erstelleRechnungGraderHtml(inhalt) {
+    let html = String((inhalt && inhalt.loesungHtml) || "").trim();
+    html = html.replace(
+      /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+      "<h3>Lösung</h3>",
+    );
+    const punkte = punkteFuerAussagen(aktuelleAussagen);
+    html += `<h3>Bepunktung (${punkteText(punkte)})</h3><ul>`;
+    aktuelleAussagen.forEach((a) => {
+      html += `<li><strong>${htmlEsc(a.kennbuchstabe)}:</strong> ${
+        a.korrekt
+          ? "richtig – 1 Punkt für die richtige Entscheidung"
+          : "falsch – 2 Punkte: 1 Punkt für die richtige Entscheidung „falsch“, 1 Punkt für die Begründung"
+      }</li>`;
+    });
+    html += `<li><strong>Gesamt: ${punkteText(punkte)}</strong></li></ul>`;
+    html +=
+      "<p>Nur bei falschen Aussagen ist eine Begründung erforderlich. Bei richtigen Aussagen genügt die richtige Entscheidung.</p>";
+    return html;
+  }
+
+  function erstelleRechnungKiPrompt() {
+    const punkte = punkteFuerAussagen(aktuelleAussagen);
+    const zeilen = aktuelleAussagen.map(
+      (a) =>
+        `${a.kennbuchstabe}: ${
+          a.korrekt
+            ? "richtig (1 Punkt)"
+            : "falsch (2 Punkte: 1 Punkt Entscheidung + 1 Punkt Begründung)"
+        }`,
+    );
+    return [
+      "Du bist erfahrene BwR-Lehrkraft an einer bayerischen Realschule und bewertest die Freitext-Antwort einer Schülerin / eines Schülers zur Aufgabe „Beleg auswerten“.",
+      "",
+      "AUFGABE",
+      "Die Schülerin/der Schüler soll die Aussagen A bis C zum vorliegenden Beleg beurteilen, ob sie richtig oder falsch sind.",
+      "Bei falschen Aussagen ist zusätzlich eine kurze, sachlich richtige Begründung erforderlich. Bei richtigen Aussagen ist keine Begründung notwendig.",
+      "",
+      `BEPUNKTUNG (verbindlich, insgesamt ${punkte} Punkte)`,
+      "- Richtige Aussage: 1 Punkt für die richtige Entscheidung „richtig“; keine Begründung erforderlich.",
+      "- Falsche Aussage: 2 Punkte – 1 Punkt für die richtige Entscheidung „falsch“ und 1 Punkt für eine sachlich richtige Begründung.",
+      "- Wird eine falsche Aussage als falsch erkannt, fehlt aber die Begründung oder ist sie fachlich falsch, wird nur 1 Punkt vergeben.",
+      "- Falsche Entscheidung: 0 Punkte für die Aussage, auch wenn eine Begründung genannt ist.",
+      `- Höchstens ${punkte} Punkte; keine Minuspunkte; nicht bearbeitete Aussage 0 Punkte.`,
+      "- Sinngemäß richtige Begründungen sind zulässig; Fachbegriffe müssen inhaltlich richtig verwendet sein.",
+      "- Rechtschreibung, Ausdruck und Satzbau werden nicht bepunktet.",
+      "",
+      "PUNKTE JE AUSSAGE",
+      ...zeilen.map((z) => "- " + z),
+      "",
+      "Musterlösung und verbindliche Begründungen stehen im Bepunktungsschema. Bei Widersprüchen gilt das Bepunktungsschema.",
+      "",
+      "AUSGABEFORMAT",
+      `Gib nur den Rückmeldetext als Markdown aus: Je Aussage ein Abschnitt mit Buchstabe, x/y Punkten und kurzer Rückmeldung; danach „Gesamt: x/${punkte} Punkte“ und ein kurzes Fazit. Keine Vorrede, keine Wiederholung der Aufgabenstellung, kein HTML, keine Codeblöcke.`,
+    ].join("\n");
+  }
+
+  function erstelleRechnungMarkscheme(inhalt) {
+    const punkte = punkteFuerAussagen(aktuelleAussagen);
+    const anzahlFalsch = aktuelleAussagen.filter((a) => !a.korrekt).length;
+    const anzahlRichtig = aktuelleAussagen.length - anzahlFalsch;
+    let ms = "BELEG AUSWERTEN – AUSSAGEN RICHTIG/FALSCH\n";
+    ms += `Insgesamt ${punkteText(punkte)} (${anzahlRichtig} richtige Aussage(n) × 1 Punkt, ${anzahlFalsch} falsche Aussage(n) × 2 Punkte).\n\n`;
+    ms += "BEPUNKTUNG\n";
+    ms += "- Richtige Aussage: 1 Punkt für die richtige Entscheidung „richtig“; keine Begründung erforderlich.\n";
+    ms += "- Falsche Aussage: 2 Punkte – 1 Punkt für die richtige Entscheidung „falsch“, 1 Punkt für eine sachlich richtige Begründung.\n";
+    ms += "- Falsche Entscheidung: 0 Punkte für die Aussage, auch wenn eine Begründung genannt ist.\n";
+    ms += "- Nur bei falschen Aussagen ist eine Begründung notwendig.\n";
+    ms += `- Höchstens ${punkte} Punkte; keine Minuspunkte; nicht bearbeitete Aussage 0 Punkte.\n\n`;
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext((inhalt && inhalt.aufgabeHtml) || "")}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext((inhalt && inhalt.loesungHtml) || "")}\n\n`;
+    ms += "PUNKTE JE AUSSAGE\n";
+    aktuelleAussagen.forEach((a) => {
+      ms += `${a.kennbuchstabe}: ${a.korrekt ? "richtig" : "falsch"} – ${
+        a.korrekt
+          ? "1 Punkt (Entscheidung)"
+          : "2 Punkte (Entscheidung + Begründung)"
+      }\n`;
+      if (!a.korrekt) ms += `   Musterbegründung: ${a.begruendung}\n`;
+    });
+    ms += `GESAMT: ${punkteText(punkte)}\n`;
+    return ms;
+  }
+
+  function erstelleRechnungFreitextXml(inhalt) {
+    const punkte = punkteFuerAussagen(aktuelleAussagen);
+    const frage = MoodleAiText.grafikenAlsDateien(
+      ergaenzeRechnungBegruendungsHinweis((inhalt && inhalt.aufgabeHtml) || ""),
+      "beleg",
+    );
+    const dateien = frage.dateien
+      .map(
+        (d) =>
+          `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+      )
+      .join("");
+    const titel = `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-Freitext`;
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+    xml += `  <question type="essay">\n`;
+    xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(frage.html)}</text>\n${dateien}    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+    xml += `    <responseformat>editor</responseformat>\n    <responserequired>1</responserequired>\n    <responsefieldlines>20</responsefieldlines>\n    <attachments>0</attachments>\n    <attachmentsrequired>0</attachmentsrequired>\n    <maxbytes>0</maxbytes>\n    <filetypeslist></filetypeslist>\n`;
+    xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+    xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(erstelleRechnungGraderHtml(inhalt))}</text>\n    </graderinfo>\n`;
+    xml += `  </question>\n\n</quiz>\n`;
+    return xml;
+  }
+
+  function exportiereRechnungKiFreitext() {
+    const inhalt = holeRechnungEditorInhalt();
+    if (!inhalt) return;
+    const punkte = punkteFuerAussagen(aktuelleAussagen);
+    const xml = MoodleAiText.erstelleXml({
+      titel: `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-KI`,
+      frageHtml: ergaenzeRechnungBegruendungsHinweis(inhalt.aufgabeHtml || ""),
+      graderHtml: erstelleRechnungGraderHtml(inhalt),
+      aiprompt: erstelleRechnungKiPrompt(),
+      markscheme: erstelleRechnungMarkscheme(inhalt),
+      punkte: punkte,
+      dateiPraefix: "beleg",
+    });
+    MoodleAiText.herunterladen(
+      xml,
+      MoodleAiText.dateiname("beleg-auswerten-ki"),
+    );
+  }
+
+  function exportiereRechnungFreitext() {
+    const inhalt = holeRechnungEditorInhalt();
+    if (!inhalt) return;
+    const xml = erstelleRechnungFreitextXml(inhalt);
+    MoodleAiText.herunterladen(
+      xml,
+      MoodleAiText.dateiname("beleg-auswerten-freitext"),
+    );
+  }
+
+  async function kopiereRechnungKiFeedback() {
+    const inhalt = holeRechnungEditorInhalt();
+    if (!inhalt) return;
+    const text = MoodleAiText.promptText(
+      erstelleRechnungKiPrompt(),
+      erstelleRechnungMarkscheme(inhalt),
+    );
+    const ok = await MoodleAiText.kopiereInZwischenablage(text);
+    zeigeModal(
+      ok
+        ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+        : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+    );
+  }
+
+  window.exportiereRechnungScorm = exportiereRechnungScorm;
+  window.exportiereRechnungZuordnung = exportiereRechnungZuordnung;
+  window.exportiereRechnungKiFreitext = exportiereRechnungKiFreitext;
+  window.exportiereRechnungFreitext = exportiereRechnungFreitext;
+  window.kopiereRechnungKiFeedback = kopiereRechnungKiFeedback;
+
+  async function init() {
+    const btnBeleg = document.getElementById("belegAuswahlBtn");
+    const btnNeue = document.getElementById("neueAussagenBtn");
+    const modellSelect = document.getElementById("modellunternehmenSelect");
+    if (btnBeleg) btnBeleg.addEventListener("click", oeffneBelegAuswahl);
+    if (btnNeue) btnNeue.addEventListener("click", neueAussagen);
+    if (modellSelect) {
+      modellSelect.addEventListener("change", async () => {
+        const vorher = aktuellesModellunternehmen;
+        if (aktuellerBeleg) {
+          const ok = await ladeBeleg(aktuellerBeleg);
+          if (!ok) {
+            modellSelect.value = vorher || "";
+            aktuellesModellunternehmen = vorher || "";
+          }
+        } else {
+          aktuellesModellunternehmen = modellSelect.value;
+          aktualisiereButtons();
+        }
+      });
+    }
+    await warteAufFirmen();
+    fuelleModellunternehmenSelect();
+    aktualisiereButtons();
+  }
+
+  window.RechnungAuswerten = {
+    analysiereBeleg,
+    baueKategorien,
+    waehleAussagen,
+    ladeBeleg,
+    neueAussagen,
+    oeffneBelegAuswahl,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

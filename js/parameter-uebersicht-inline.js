@@ -111,6 +111,37 @@
     },
   ]);
 
+  // Aufbewahrungsfristen
+  out += section("Aufbewahrungsfristen (HGB, AO, UStG)", [
+    {
+      name: "AUFBEWAHRUNG_BUCHUNGSBELEGE",
+      fachbegriff: "Aufbewahrung Buchungsbelege",
+      wert: AUFBEWAHRUNG_BUCHUNGSBELEGE + " Jahre",
+      beschreibung:
+        "Ein- und Ausgangsrechnungen, Quittungen, Kontoauszüge und sonstige Buchungsbelege (für Banken, Versicherungen und Wertpapierinstitute teils abweichende Übergänge/Regelungen Richtung 10 Jahre).",
+      verwendung: [
+        {
+          label: "lb8-1-rechnung-auswerten",
+          url: "lb8-1-rechnung-auswerten.html",
+        },
+      ],
+    },
+    {
+      name: "AUFBEWAHRUNG_BUECHER",
+      fachbegriff: "Aufbewahrung Bücher und Jahresabschlüsse",
+      wert: AUFBEWAHRUNG_BUECHER + " Jahre",
+      beschreibung:
+        "Bücher, Aufzeichnungen, Inventare, Jahresabschlüsse, Eröffnungsbilanzen, Lageberichte und Zollunterlagen.",
+    },
+    {
+      name: "AUFBEWAHRUNG_GESCHAEFTSBRIEFE",
+      fachbegriff: "Aufbewahrung Handels- und Geschäftsbriefe",
+      wert: AUFBEWAHRUNG_GESCHAEFTSBRIEFE + " Jahre",
+      beschreibung:
+        "Handels- und Geschäftsbriefe sowie sonstige steuerlich relevante Unterlagen (z. B. Angebote, Lieferscheine, soweit nicht buchungsrelevant).",
+    },
+  ]);
+
   // Familie
   out += section("Familie" + gueltigAb(KINDERFREIBETRAG.jahr), [
     {

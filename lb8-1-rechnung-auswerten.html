@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
+    />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rechnung auswerten (beta) - Aufgaben mit Beleg | meinbwr.de BwR</title>
+    <meta
+      name="description"
+      content="Kostenloses BwR-Tool für Lehrkräfte: Wählen Sie eine Rechnung aus der Sammlung und erzeugen Sie drei zufällige Wahr/Falsch-Aussagen mit Lösung."
+    />
+    <link
+      rel="canonical"
+      href="https://www.meinbwr.de/lb8-1-rechnung-auswerten.html"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#2c5f2d" />
+    <meta name="color-scheme" content="light" />
+
+    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/jodit.min.css" />
+    <script src="js/menu.js?v=15"></script>
+    <script src="js/utils.js?v=25"></script>
+    <script src="js/libraries/jodit.min.js?v=69"></script>
+    <script src="js/joditeditor.js?v=89"></script>
+    <script src="js/collection.js?v=36"></script>
+    <script src="js/libraries/js-yaml.min.js"></script>
+    <script src="js/company-loader.js"></script>
+    <script src="js/scorm-export.js?v=31"></script>
+    <script src="js/moodle-aitext.js?v=9"></script>
+
+    <style>
+      .rechnung-auswerten-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+      }
+      .rechnung-auswerten-actions a.btn-zufall,
+      .rechnung-auswerten-actions a.btn-uebernehmen {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        border: 2px solid var(--accent-color);
+        border-radius: 6px;
+        background-color: var(--surface);
+        color: var(--accent-color);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .rechnung-auswerten-actions a.btn-zufall:hover,
+      .rechnung-auswerten-actions a.btn-uebernehmen:hover {
+        background-color: var(--accent-color);
+        color: #fff;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+      }
+      #rechnung-auswerten-status {
+        margin-top: 12px;
+        color: #555;
+        font-size: 0.92rem;
+      }
+      #Container {
+        margin-top: 24px;
+      }
+      #Container .rechnung-aufgabe,
+      .jodit-wysiwyg .rechnung-aufgabe {
+        border: 0;
+        padding: 0;
+      }
+      .rechnung-aufgabe {
+        background: #fff;
+        border: 1px solid #dde3ea;
+        border-radius: 8px;
+        padding: 24px;
+      }
+      .aufgabe-kopf h2 {
+        margin-top: 0;
+      }
+      .aufgabe-kopf p {
+        line-height: 1.6;
+      }
+      .beleg-block h3,
+      .aussagen-block h3 {
+        margin-bottom: 10px;
+      }
+      .beleg-vorschau {
+        border: 1px solid #cfd8e3;
+        border-radius: 6px;
+        padding: 12px;
+        background: #fff;
+        overflow-x: auto;
+      }
+      .beleg-vorschau > svg,
+      .beleg-vorschau > img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .aussagen-block {
+        margin-top: 22px;
+      }
+      .aussagen-tabelle,
+      .loesung-tabelle {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+      }
+      .aussagen-tabelle td,
+      .loesung-tabelle th,
+      .loesung-tabelle td {
+        border: 1px solid #333;
+        padding: 9px 12px;
+        vertical-align: top;
+        text-align: left;
+      }
+      .aussagen-tabelle td.kennbuchstabe,
+      .loesung-tabelle td.kennbuchstabe {
+        width: 42px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.08em;
+      }
+      .loesung-bereich {
+        margin-top: 32px;
+        padding-top: 20px;
+        border-top: 2px solid #dde3ea;
+      }
+      .loesung-tabelle th {
+        background: #f2f5f9;
+        font-weight: 600;
+      }
+      .loesung-tabelle td.ergebnis {
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .ergebnis-richtig {
+        color: #1b5e20;
+      }
+      .ergebnis-falsch {
+        color: #b71c1c;
+      }
+
+      @media print {
+        .navbar,
+        .nav-toggle,
+        main > h2,
+        .no-print,
+        body > main + div {
+          display: none !important;
+        }
+        main {
+          max-width: none;
+          margin: 0;
+          padding: 0;
+          box-shadow: none;
+          border-radius: 0;
+        }
+        #Container {
+          margin: 0;
+        }
+        .rechnung-aufgabe {
+          border: 0;
+          padding: 0;
+        }
+        .beleg-vorschau {
+          overflow: visible;
+          border: 0;
+          padding: 0;
+        }
+        .loesung-bereich {
+          page-break-before: always;
+          break-before: page;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <div w3-include-html="navigation.html" class="no-print"></div>
+
+      <h2>Rechnung auswerten (beta)</h2>
+
+      <div class="box no-print">
+        <p>
+          Wählen Sie eine in der Sammlung gespeicherte <strong>Rechnung</strong>
+          aus. Der Generator erstellt dazu drei zufällige Aussagen A–C aus
+          unterschiedlichen Bereichen (z. B. Lieferbedingung, Eigentumsvorbehalt,
+          Rechtsform, Zahlungsziel, Skonto, Rabatt, Zahlungsbedingung,
+          Umsatzsteuer, Aufbewahrung, Zahlungsverkehr) sowie die passende Lösung.
+        </p>
+        <p>
+          Die Rechnung erstellen Sie vorher im
+          <a href="belege.html">Belege-Generator</a> und fügen sie dort über
+          „+ Sammlung“ hinzu.
+        </p>
+
+        <div style="margin-top: 14px; max-width: 420px;">
+          <label for="modellunternehmenSelect" style="display: block; font-weight: 600; margin-bottom: 4px;">
+            Modellunternehmen:
+          </label>
+          <select id="modellunternehmenSelect" style="width: 100%;">
+            <option value="">– Modellunternehmen wählen –</option>
+          </select>
+          <small style="display: block; margin-top: 4px; color: #666;">
+            Bestimmt, ob die Rechnung als Ein- oder Ausgangsrechnung des
+            Modellunternehmens ausgewertet wird.
+          </small>
+        </div>
+
+        <div class="rechnung-auswerten-actions">
+          <button
+            type="button"
+            id="belegAuswahlBtn"
+            class="btn-uebernehmen"
+          >
+            Beleg aus Sammlung einfügen
+          </button>
+          <button
+            type="button"
+            id="neueAussagenBtn"
+            class="btn-zufall"
+            disabled
+          >
+            Neue Aussagen
+          </button>
+          <a href="belege.html" class="btn-zufall">Neue Rechnung erstellen</a>
+        </div>
+        <div id="rechnung-auswerten-status" role="status">
+          Noch kein Beleg ausgewählt.
+        </div>
+      </div>
+
+      <div id="Container" contenteditable="true">
+        <p style="color: #777">
+          Noch kein Beleg ausgewählt. Bitte oben eine Rechnung aus der Sammlung
+          einfügen.
+        </p>
+      </div>
+
+      <!-- Export-Buttons: ByCS / SCORM / KI -->
+      <div class="ki-assistent-box export-aktivitaeten">
+        <div class="ki-assistent-header">
+          <span class="ki-icon">&#128228;</span>
+          <div>
+            <h3>
+              Export für Aktivitäten in ByCS<sup
+                style="font-size: 0.9em; line-height: 0; margin-left: 4px"
+                ><a
+                  href="#hinweis"
+                  title="Siehe Hinweis und Haftungsausschluss im Footer"
+                  aria-label="Hinweis anzeigen"
+                  style="text-decoration: none"
+                  >ⓘ</a
+                ></sup
+              >
+            </h3>
+          </div>
+        </div>
+        <div class="ki-actions">
+          <button
+            data-export="scorm"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereRechnungScorm","args":[]}]'
+            title="SCORM-Paket (ZIP) für ByCS exportieren"
+            aria-label="SCORM-Paket (ZIP) für ByCS exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
+          <button
+            data-export="zuordnung"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereRechnungZuordnung","args":[]}]'
+            title="Moodle-Fragetyp (Zuordnung, ohne Begründung, 3 Punkte)"
+            aria-label="Moodle-Fragetyp (Zuordnung, ohne Begründung, 3 Punkte)"
+          >
+            Fragetyp Zuordnung
+          </button>
+          <button
+            data-export="ki_freitext"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereRechnungKiFreitext","args":[]}]'
+            title="Moodle-Fragetyp (KI-Freitext)"
+            aria-label="Moodle-Fragetyp (KI-Freitext)"
+          >
+            Fragetyp KI-Freitext
+          </button>
+          <button
+            data-export="freitext"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereRechnungFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext/essay)"
+            aria-label="Moodle-Fragetyp (Freitext/essay)"
+          >
+            Fragetyp Freitext
+          </button>
+          <button
+            data-export="ki_feedback"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"kopiereRechnungKiFeedback","args":[]}]'
+            title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+            aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+          >
+            KI-Feedback (Aufgabe)
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div w3-include-html="footer.html"></div>
+
+    <script src="js/lb8-1-rechnung-auswerten.js?v=27"></script>
+    <script src="js/export-kommentare.js?v=13"></script>
+  </body>
+</html>

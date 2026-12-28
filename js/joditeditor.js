@@ -288,10 +288,20 @@
    * @param {any} editor
    * @returns {unknown}
    */
-  async function einfuegenAusSammlungJodit(editor) {
+  async function einfuegenAusSammlungJodit(editor, auswahlOptionen) {
+    const auswahl =
+      auswahlOptionen && typeof auswahlOptionen.onSelect === "function"
+        ? auswahlOptionen
+        : null;
     if (!window.Collection) {
       zeigeModal("Sammlung nicht verfügbar.");
       return;
+    }
+    const filter =
+      auswahl && typeof auswahl.filter === "function" ? auswahl.filter : null;
+    async function ladeEintraege(collectionId) {
+      const eintraege = await Collection.getItems(collectionId);
+      return filter ? (eintraege || []).filter(filter) : eintraege || [];
     }
     let cols = [];
     let aktiveId = null;
@@ -305,7 +315,7 @@
       }
       aktiveId = Collection.getActiveCollectionId();
       if (!cols.some((c) => c.id === aktiveId)) aktiveId = cols[0].id;
-      items = await Collection.getItems(aktiveId);
+      items = await ladeEintraege(aktiveId);
     } catch (e) {
       console.error(e);
       zeigeModal("Fehler beim Laden der Sammlung.");
@@ -313,14 +323,16 @@
     }
 
     let savedRange = null;
-    try {
-      editor.selection.save();
-    } catch (e) {}
-    try {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount > 0)
-        savedRange = sel.getRangeAt(0).cloneRange();
-    } catch (e) {}
+    if (editor) {
+      try {
+        editor.selection.save();
+      } catch (e) {}
+      try {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0)
+          savedRange = sel.getRangeAt(0).cloneRange();
+      } catch (e) {}
+    }
 
     const overlay = document.createElement("div");
     overlay.style.cssText =
@@ -340,27 +352,34 @@
           "</option>",
       )
       .join("");
+    const titelText =
+      (auswahl && auswahl.titel) || "Beleg aus Sammlung einfügen";
+    const formatOptionen = auswahl
+      ? ""
+      : '<label style="display:block;margin-bottom:6px;font-weight:600;">Format</label>' +
+        '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+        '<button type="button" id="pickFormatPng" style="flex:1;padding:6px;border:1px solid #2c5f2d;border-radius:4px;background:#2c5f2d;color:#fff;cursor:pointer;">PNG</button>' +
+        '<button type="button" id="pickFormatSvg" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;color:#222;cursor:pointer;">SVG (vektor)</button>' +
+        "</div>" +
+        '<label style="display:block;margin-bottom:6px;font-weight:600;">Größe</label>' +
+        '<select id="pickSize" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
+        '<option value="200">200 px</option>' +
+        '<option value="300">300 px</option>' +
+        '<option value="400">400 px</option>' +
+        '<option value="500">500 px</option>' +
+        '<option value="600">600 px</option>' +
+        '<option value="700" selected>700 px</option>' +
+        '<option value="800">800 px</option>' +
+        "</select>";
     box.innerHTML =
-      '<h3 style="margin:0 0 12px;">Beleg aus Sammlung einfügen</h3>' +
+      '<h3 style="margin:0 0 12px;">' +
+      escapeHtml(titelText) +
+      "</h3>" +
       '<label style="display:block;margin-bottom:6px;font-weight:600;">Sammlung</label>' +
       '<select id="pickCollection" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
       optionen +
       "</select>" +
-      '<label style="display:block;margin-bottom:6px;font-weight:600;">Format</label>' +
-      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
-      '<button type="button" id="pickFormatPng" style="flex:1;padding:6px;border:1px solid #2c5f2d;border-radius:4px;background:#2c5f2d;color:#fff;cursor:pointer;">PNG</button>' +
-      '<button type="button" id="pickFormatSvg" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;color:#222;cursor:pointer;">SVG (vektor)</button>' +
-      "</div>" +
-      '<label style="display:block;margin-bottom:6px;font-weight:600;">Größe</label>' +
-      '<select id="pickSize" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;">' +
-      '<option value="200">200 px</option>' +
-      '<option value="300">300 px</option>' +
-      '<option value="400">400 px</option>' +
-      '<option value="500">500 px</option>' +
-      '<option value="600">600 px</option>' +
-      '<option value="700" selected>700 px</option>' +
-      '<option value="800">800 px</option>' +
-      "</select>" +
+      formatOptionen +
       '<div id="pickList" style="display:grid;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px;"></div>';
     overlay.appendChild(box);
     document.body.appendChild(overlay);
@@ -390,16 +409,18 @@
         btn.style.borderColor = aktiv ? "#2c5f2d" : "#ccc";
       });
     }
-    box
-      .querySelector("#pickFormatPng")
-      .addEventListener("click", function () {
+    const btnFormatPng = box.querySelector("#pickFormatPng");
+    if (btnFormatPng) {
+      btnFormatPng.addEventListener("click", function () {
         setzeFormat("png");
       });
-    box
-      .querySelector("#pickFormatSvg")
-      .addEventListener("click", function () {
+    }
+    const btnFormatSvg = box.querySelector("#pickFormatSvg");
+    if (btnFormatSvg) {
+      btnFormatSvg.addEventListener("click", function () {
         setzeFormat("svg");
       });
+    }
 
     /**
      * Implements zeichEintraefe.
@@ -410,8 +431,13 @@
     function zeichEintraefe(eintragListe) {
       list.innerHTML = "";
       if (!eintragListe || eintragListe.length === 0) {
+        const leerText =
+          (auswahl && auswahl.leerText) ||
+          "Diese Sammlung ist leer – bitte eine andere Sammlung wählen oder Belege über „+ Sammlung“ hinzufügen.";
         list.innerHTML =
-          '<p style="margin:4px 0;color:#666;font-style:italic;">Diese Sammlung ist leer – bitte eine andere Sammlung wählen oder Belege über „+ Sammlung“ hinzufügen.</p>';
+          '<p style="margin:4px 0;color:#666;font-style:italic;">' +
+          escapeHtml(leerText) +
+          "</p>";
         return;
       }
       eintragListe.forEach(function (it) {
@@ -424,15 +450,28 @@
         thumb.innerHTML = it.thumbnail || it.content || "";
         const info = document.createElement("div");
         info.style.flex = "1";
+        const meta =
+          auswahl && typeof auswahl.meta === "function"
+            ? auswahl.meta(it)
+            : it.type || "Beleg";
         info.innerHTML =
           '<strong style="font-size:.9rem;">' +
           escapeHtml(it.title) +
           '</strong><br><span style="font-size:.75rem;color:#555;">' +
-          it.type +
+          escapeHtml(meta) +
           "</span>";
         row.appendChild(thumb);
         row.appendChild(info);
         row.addEventListener("click", async function () {
+          if (auswahl) {
+            overlay.remove();
+            try {
+              await auswahl.onSelect(it);
+            } catch (e) {
+              console.error(e);
+            }
+            return;
+          }
           const size = document.getElementById("pickSize")
             ? document.getElementById("pickSize").value
             : "700";
@@ -592,7 +631,7 @@
       .querySelector("#pickCollection")
       .addEventListener("change", async function () {
         try {
-          const seineItems = await Collection.getItems(this.value);
+          const seineItems = await ladeEintraege(this.value);
           zeichEintraefe(seineItems);
         } catch (e) {
           console.error(e);
@@ -1487,6 +1526,9 @@
     getHTML: function (el) {
       if (isJodit(el)) return el._jodit.value;
       return el ? el.innerHTML : "";
+    },
+    waehleBelegAusSammlung: function (optionen) {
+      return einfuegenAusSammlungJodit(null, optionen);
     },
   };
 

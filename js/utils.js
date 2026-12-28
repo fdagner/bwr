@@ -286,6 +286,17 @@ const UST_ERMAESSIGT = 7; // % reduced rate
 window.UST_REGEL = UST_REGEL;
 window.UST_ERMAESSIGT = UST_ERMAESSIGT;
 
+// ============================================================================
+// AUFBEWAHRUNGSFRISTEN FÜR BELEGE (HGB, AO, UStG)
+// ============================================================================
+// Source-derived values; review when the underlying legal basis changes.
+const AUFBEWAHRUNG_BUCHUNGSBELEGE = 8; // Ein- und Ausgangsrechnungen, Quittungen, Kontoauszüge
+const AUFBEWAHRUNG_BUECHER = 10; // Bücher, Inventare, Jahresabschlüsse, Zollunterlagen
+const AUFBEWAHRUNG_GESCHAEFTSBRIEFE = 6; // Handels- und Geschäftsbriefe, Angebote, Lieferscheine
+window.AUFBEWAHRUNG_BUCHUNGSBELEGE = AUFBEWAHRUNG_BUCHUNGSBELEGE;
+window.AUFBEWAHRUNG_BUECHER = AUFBEWAHRUNG_BUECHER;
+window.AUFBEWAHRUNG_GESCHAEFTSBRIEFE = AUFBEWAHRUNG_GESCHAEFTSBRIEFE;
+
 // Source-derived values; review when the underlying legal basis changes.
 // rate, C = tax-free (0 %).
 // Source-derived values; review when the underlying legal basis changes.

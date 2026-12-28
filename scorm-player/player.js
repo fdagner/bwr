@@ -3055,8 +3055,12 @@
   // Initialisierung
   // -------------------------------------------------------------------------
   function init() {
+    const paketTitel = DATA.titel || "Aufgabe";
     let titelEl = document.getElementById("titel");
-    if (titelEl) titelEl.textContent = DATA.titel || "Buchungssätze üben";
+    if (titelEl) titelEl.textContent = paketTitel;
+    try {
+      document.title = paketTitel;
+    } catch (e) {}
     let unterEl = document.getElementById("untertitel");
     if (unterEl) {
       unterEl.textContent =
@@ -3125,11 +3129,14 @@
     window.addEventListener("pagehide", handlePageExit);
     window.addEventListener("beforeunload", handlePageExit);
 
+    const ladeAnsicht = document.getElementById("lade-ansicht");
+    if (ladeAnsicht) ladeAnsicht.hidden = true;
+
     if (faelle.length === 0) {
       let app = document.getElementById("app");
       if (app) {
         app.innerHTML =
-          '<div class="karte"><p>Keine Geschäftsvorfälle im Paket vorhanden.</p></div>';
+          '<div class="karte"><p>Keine Aufgaben im Paket vorhanden.</p></div>';
       }
       return;
     }

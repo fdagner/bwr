@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Buchungssätze üben</title>
+    <title>Aufgabe</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -33,7 +33,11 @@
         </div>
       </header>
 
-      <section id="aufgabe-ansicht">
+      <section id="lade-ansicht" class="karte">
+        <p>Lädt …</p>
+      </section>
+
+      <section id="aufgabe-ansicht" hidden>
         <div class="karte">
           <div class="fall-nr" id="fall-nr"></div>
           <p id="fall-text"></p>
@@ -41,7 +45,7 @@
         </div>
 
         <form id="buchung-form" class="karte" autocomplete="off">
-          <h2 class="buchung-titel">Buchungssatz</h2>
+          <h2 class="buchung-titel">Aufgabe</h2>
           <div id="teile-container"></div>
 
           <div class="actions">

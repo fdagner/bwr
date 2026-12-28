@@ -66,6 +66,11 @@ const URL_PARAM_CONFIG = {
     },
 
     // Miscellaneous
+    lieferbedingung: { elementId: "lieferbedingungInput", type: "checkbox" },
+    eigentumsvorbehalt: {
+      elementId: "eigentumsvorbehaltInput",
+      type: "checkbox",
+    },
     lieferzeit: { elementId: "angebotLieferzeitInput", type: "input" },
     vorlage: { elementId: "svgDropdown", type: "select" },
 
