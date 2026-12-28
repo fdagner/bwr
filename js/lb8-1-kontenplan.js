@@ -924,6 +924,11 @@ function erstelleKiPromptText() {
 function aktualisiereMoodleButton() {
   const btn = document.getElementById("moodleExportBtn");
   if (!btn) return;
+  btn.dataset.export =
+    letzteAufgabenTyp === "klasse" ? "zuordnung" : "lueckentext";
+  if (typeof window.rendereExportKommentare === "function") {
+    window.rendereExportKommentare();
+  }
   const label =
     letzteAufgabenTyp === "klasse"
       ? "Moodle-Fragetyp (Zuordnung)"

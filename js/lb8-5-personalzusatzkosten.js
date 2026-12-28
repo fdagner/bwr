@@ -633,12 +633,12 @@ function mfIdBasis() {
  * @returns {unknown}
  */
 function mfLeseAufgaben() {
-  const boxen = document.querySelectorAll("#Container .pz-aufgabe");
   const aufgaben = [];
-  boxen.forEach((box) => {
-    const p = box.querySelector("p");
-    const text = p ? p.textContent.replace(/\s+/g, " ").trim() : "";
-    const kategorie = box.dataset.kategorie || "";
+  (letzteGenerierteAufgaben || []).forEach(({ fall, sachverhalt }) => {
+    const kategorie = fall?.kategorie || "";
+    const text = String(sachverhalt || "")
+      .replace(/\s+/g, " ")
+      .trim();
     const label = MOODLE_PZ_ANTWORT_LABEL[kategorie] || kategorieLabel(kategorie);
     if (text && kategorie) aufgaben.push({ text, label });
   });

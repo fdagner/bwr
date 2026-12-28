@@ -100,13 +100,12 @@ function guvXmlCdata(s) {
  *
  * @returns {string|null} Complete quiz XML or null without task data.
  */
-function baueGuvFreitextXml() {
-  const daten = letzteGuvDaten;
-  if (!daten) return null;
+function baueGuvFreitextXml(inhalt) {
+  if (!inhalt) return null;
 
-  const frageHtml = guvBaueFrageHtml(daten);
-  const vorlage = guvLeeresTkontoHtml();
-  const loesung = daten.loesungHtml || "";
+  const frageHtml = inhalt.aufgabeHtml || "";
+  const vorlage = "";
+  const loesung = inhalt.loesungHtml || "";
   const titel = `8.1-meinBwR-GuV-Abschluss-${Date.now()}`;
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -137,7 +136,17 @@ function baueGuvFreitextXml() {
  * @returns {void}
  */
 function exportiereGuvFreitext() {
-  const xml = baueGuvFreitextXml();
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = baueGuvFreitextXml(inhalt);
   if (!xml) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
     return;

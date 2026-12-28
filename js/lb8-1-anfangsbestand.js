@@ -598,32 +598,12 @@ function leereTkontoZeilen(anzahl) {
  *
  * @returns {string|null} Vollständiges Quiz-XML oder null ohne Aufgabe.
  */
-function baueAnfangsbestandEssayXml() {
-  const aufgabe = letzteAnfangsbestandAufgabe;
-  if (!aufgabe) return null;
+function baueAnfangsbestandEssayXml(inhalt) {
+  if (!inhalt) return null;
 
-  const { bilanz, aktivNr, passivNr } = aufgabe;
-  const aktivBetrag = formatCurrency(bilanz.salden[aktivNr]);
-  const passivBetrag = formatCurrency(bilanz.salden[passivNr]);
-
-  const frageHtml =
-    "<h3>Es liegt die folgende Bilanz vor</h3>" +
-    renderBilanzTabelle(bilanz) +
-    `<p><strong>Aufgabe:</strong> Eröffne die T-Konten <strong>${abEsc(kontoLabel(aktivNr))}</strong> und <strong>${abEsc(kontoLabel(passivNr))}</strong>. Trage dazu den Anfangsbestand (AB) auf der richtigen Seite ein.</p>`;
-
-  // Antwortvorlage: die beiden T-Konten leer, untereinander (mobile first).
-  const vorlage = tkontoUntereinanderHtml(
-    tkontoEditorHtml(kontoLabel(aktivNr), leereTkontoZeilen(3)),
-    tkontoEditorHtml(kontoLabel(passivNr), leereTkontoZeilen(3)),
-  );
-
-  // Bewerterinformation: Lösung mit Bepunktungshinweis.
-  const loesung =
-    tkontoUntereinanderHtml(
-      tkontoEditorHtml(kontoLabel(aktivNr), [["AB", aktivBetrag, "", ""]]),
-      tkontoEditorHtml(kontoLabel(passivNr), [["", "", "AB", passivBetrag]]),
-    ) +
-    `<p><strong>Bepunktung (${MOODLE_AB_PUNKTE} Punkte):</strong> je 1 Punkt für das <strong>AB</strong> auf der richtigen Seite (Soll bzw. Haben) und 1 Punkt für die richtigen <strong>Beträge</strong>.</p>`;
+  const frageHtml = inhalt.aufgabeHtml || "";
+  const vorlage = "";
+  const loesung = inhalt.loesungHtml || "";
 
   const titel = `${MOODLE_AB_PRAEFIX}${abIdBasis()}${MOODLE_AB_TITELENDE}`;
 
@@ -655,11 +635,17 @@ function baueAnfangsbestandEssayXml() {
  * @returns {void}
  */
 function exportiereMoodle() {
-  if (!letzteAnfangsbestandAufgabe) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = baueAnfangsbestandEssayXml();
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = baueAnfangsbestandEssayXml(inhalt);
   if (!xml) {
     zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
     return;

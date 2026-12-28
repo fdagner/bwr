@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -181,28 +181,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>
-              Moodle-Fragetyp zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>SCORM-Paket (ZIP)</strong> mit je einem Merkmal pro Seite
-            (Auswahl Einliniensystem oder Mehrliniensystem, 1 Punkt je Merkmal)
-            oder als <strong>Zuordnungsfrage</strong> für die Aktivität „Test“:
-            Die Merkmale sind vorgegeben, werden dem Einliniensystem oder
-            Mehrliniensystem zugeordnet und automatisch bewertet. Je Merkmal
-            gibt es 1 Punkt. Das SCORM-Paket nutzt die zuletzt generierten
-            Merkmale und übernimmt keine Änderungen aus dem Editor.
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="scorm"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereScormAufbauorganisation","args":[]}]'
@@ -211,7 +196,7 @@
           >
             SCORM-Paket (ZIP)
           </button>
-          <button
+          <button data-export="zuordnung"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
@@ -308,5 +293,6 @@
     <script src="js/scorm-export.js?v=23"></script>
     <script src="js/lb9-1-aufbauorganisation.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

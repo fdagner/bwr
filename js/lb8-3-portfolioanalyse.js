@@ -1569,12 +1569,14 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
  * @param {Object|null} [aufgabe2] Modell für Aufgabe 2 (oder `null`).
  * @returns {string} Vollständiges Quiz-XML.
  */
-function paBaueEssayXml(aufgaben, aufgabe2) {
+function paBaueEssayXml(aufgaben, aufgabe2, inhalt) {
   const punkte =
     aufgaben.length * MOODLE_PA_PUNKTE_KI +
     (aufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
   const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}${MOODLE_PA_TITELENDE}-Freitext`;
-  const frageHtml = paBaueKiFrageHtml(aufgaben, aufgabe2);
+  const frageHtml = inhalt
+    ? inhalt.aufgabeHtml
+    : paBaueKiFrageHtml(aufgaben, aufgabe2);
   let frage = { html: frageHtml, dateien: [] };
   if (
     typeof MoodleAiText !== "undefined" &&
@@ -1582,7 +1584,9 @@ function paBaueEssayXml(aufgaben, aufgabe2) {
   ) {
     frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
   }
-  const loesungHtml = paBaueKiGraderHtml(aufgaben, aufgabe2);
+  const loesungHtml = inhalt
+    ? inhalt.loesungHtml
+    : paBaueKiGraderHtml(aufgaben, aufgabe2);
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
@@ -1622,8 +1626,22 @@ function exportiereMoodleFreitext() {
     );
     return;
   }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("portfolioAussagenBlock");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
   paLadeXml(
-    paBaueEssayXml(letztePortfolioAussagen, letztePortfolioAufgabe2),
+    paBaueEssayXml(
+      letztePortfolioAussagen,
+      letztePortfolioAufgabe2,
+      inhalt,
+    ),
     paDateiname("portfolioanalyse-freitext"),
   );
 }

@@ -508,20 +508,20 @@ function mbLoesungHtml() {
  *
  * @returns {unknown}
  */
-function mbBaueXml() {
-  if (!letztePosten || !letztePosten.length || !letzteBilanzLoesung) {
+function mbBaueXml(inhalt) {
+  if (!inhalt) {
     return null;
   }
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `7.3-07#R${basis}-Rechnen`;
-  const aufgabe = mbAufgabeHtml();
-  const vorlage = mbLeereBilanzHtml();
-  const loesung = mbLoesungHtml();
+  const aufgabe = inhalt.aufgabeHtml || "";
+  const vorlage = "";
+  const loesung = inhalt.loesungHtml || "";
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
   xml += `    <name>\n      <text>${mbEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${mbCdata(aufgabe + "<p><strong>Aufgabe:</strong> Erstelle aus den Bilanzposten die vollständige Bilanz zum 1. Januar und trage sie in die Vorlage ein.</p>")}</text>\n    </questiontext>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mbCdata(aufgabe)}</text>\n    </questiontext>\n`;
   xml += `    <defaultgrade>${MOODLE_BILANZ_PUNKTE}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;
   xml += `    <hidden>0</hidden>\n`;
@@ -546,11 +546,17 @@ function mbBaueXml() {
  * @returns {unknown}
  */
 function exportiereMoodle() {
-  if (!letztePosten || !letztePosten.length || !letzteBilanzLoesung) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = mbBaueXml();
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = mbBaueXml(inhalt);
   if (!xml) {
     zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
     return;

@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=28" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -480,44 +480,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>
-              SCORM-Paket zum Import in die ByCS Lernplattform<sup
-                style="font-size: 0.9em; line-height: 0; margin-left: 2px"
-                ><a
-                  href="#hinweis"
-                  title="Siehe Hinweis und Haftungsausschluss im Footer"
-                  aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
-                  style="text-decoration: none"
-                  >ⓘ</a
-                ></sup
-              >
-            </p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Interaktiv üben in ByCS</strong> – die zuletzt generierten
-            Aufgaben werden als <strong>SCORM-Paket (ZIP)</strong> exportiert:
-            Aufwand buchen, Aufwand mit Rücksendung, Einkaufskalkulation und
-            Skontobuchungssatz (auch vermischt). Die Punktzahl wird an die
-            Lernplattform übergeben. <br /><br />
-            <strong>Hinweis:</strong> Exportiert wird ausschließlich die zuletzt
-            über „Neue Aufgabe“ generierte Fall-Liste in der ursprünglichen
-            Reihenfolge. Manuelle Änderungen oder Umsortierungen im
-            Ausgabebereich werden <strong>nicht</strong> übernommen. Geänderte
-            Einstellungen (Geschäftsfall, Optionen, Anzahl, Unternehmen) wirken
-            erst nach erneutem Klick auf „Neue Aufgabe“. <br /><br />
-            Der <strong>Fragetyp Freitext</strong> exportiert die Aufgaben als
-            Moodle-XML (<code>essay</code>) mit Lösung und Bepunktung in den
-            Bewerterinformationen.
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="scorm"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereScormEinkauf","args":[]}]'
@@ -526,7 +495,7 @@
           >
             SCORM-Paket (ZIP)
           </button>
-          <button
+          <button data-export="freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
@@ -630,10 +599,12 @@
       <!-- Ende KI-Assistent -->
     </main>
     <script src="js/scorm-export.js?v=23"></script>
-    <script src="js/lb8-1-einkauf.js?v=38"></script>
+    <script src="js/moodle-aitext.js?v=9"></script>
+    <script src="js/lb8-1-einkauf.js?v=39"></script>
     <script src="js/moodle-export.js"></script>
     <script src="js/moodle-export-einkauf.js"></script>
 
     <div w3-include-html="footer.html"></div>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

@@ -2806,79 +2806,59 @@ window.exportiereScormEinkauf = exportiereScormEinkauf;
  *
  * @returns {string|null} Vollständiges Quiz-XML oder null ohne Aufgaben.
  */
-function baueEinkaufFreitextXml() {
-  if (!letzteGenerierteGfListeEinkauf.length) return null;
+function baueEinkaufFreitextXml(inhalt) {
+  if (!inhalt) return null;
   const praefix = (
     document.getElementById("moodlePraefix")?.value || "BwR 8 Einkauf"
   ).trim();
-  const textZuHtml = (s) => moodleEsc(s).replace(/\r?\n/g, "<br>");
+  const punkte =
+    letzteGenerierteGfListeEinkauf.reduce(
+      (summe, eintrag) => summe + (Number(eintrag.punkte) || 3),
+      0,
+    ) || 3;
+  const titel = `${praefix}_Freitext`;
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-  let gfNummer = 0;
-  let imPaar = false;
-
-  for (const eintrag of letzteGenerierteGfListeEinkauf) {
-    let nr;
-    if (eintrag.label === "a" || eintrag.label === "b") {
-      if (eintrag.label === "a" || !imPaar) gfNummer++;
-      imPaar = true;
-      nr = `${gfNummer}${eintrag.label}`;
-    } else {
-      gfNummer++;
-      imPaar = false;
-      nr = String(gfNummer);
-    }
-
-    const punkte = Number(eintrag.punkte) || 3;
-    const frageHtml =
-      `<p><strong>Aufgabe ${moodleEsc(nr)}:</strong> ${textZuHtml(eintrag.aufgabe)}</p>`;
-    let loesungHtml =
-      `<p><strong>Lösung zu Aufgabe ${moodleEsc(nr)}:</strong></p>` +
-      `<p>${textZuHtml(eintrag.loesung)}</p>`;
-    if (eintrag.bepunktung) {
-      loesungHtml +=
-        `<p><strong>Bepunktung (${punkte} Punkte):</strong> ${moodleEsc(eintrag.bepunktung)}</p>`;
-    }
-
-    const titel = `${praefix}_Freitext_${nr}`;
-    xml += `  <question type="essay">\n`;
-    xml += `    <name>\n      <text>${moodleEsc(titel)}</text>\n    </name>\n`;
-    xml += `    <questiontext format="html">\n      <text>${moodleCdata(frageHtml)}</text>\n    </questiontext>\n`;
-    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
-    xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
-    xml += `    <penalty>0</penalty>\n`;
-    xml += `    <hidden>0</hidden>\n`;
-    xml += `    <idnumber></idnumber>\n`;
-    xml += `    <responseformat>editor</responseformat>\n`;
-    xml += `    <responserequired>1</responserequired>\n`;
-    xml += `    <responsefieldlines>20</responsefieldlines>\n`;
-    xml += `    <attachments>0</attachments>\n`;
-    xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
-    xml += `    <maxbytes>0</maxbytes>\n`;
-    xml += `    <filetypeslist></filetypeslist>\n`;
-    xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
-    xml += `    <graderinfo format="html">\n      <text>${moodleCdata(loesungHtml)}</text>\n    </graderinfo>\n`;
-    xml += `  </question>\n\n`;
-  }
-
-  xml += `</quiz>\n`;
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${moodleEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${moodleCdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${moodleCdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
   return xml;
 }
 
 /**
- * Lädt die zuletzt generierten Aufgaben als Moodle-Fragetyp Freitext
- * (`essay`) herunter.
+ * Lädt die aktuelle Editor-Aufgabe als Moodle-Fragetyp Freitext (essay)
+ * herunter. Änderungen im Editor werden übernommen; die Trennung von
+ * Aufgabe und Lösung erfolgt an der Überschrift „Lösung“.
  *
  * @returns {void}
  */
 function exportiereMoodleFreitext() {
-  if (!letzteGenerierteGfListeEinkauf.length) {
-    zeigeModal(
-      "Bitte zuerst neue Aufgaben generieren, bevor der Fragetyp Freitext exportiert wird.",
-    );
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = baueEinkaufFreitextXml();
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = baueEinkaufFreitextXml(inhalt);
   if (!xml) {
     zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
     return;

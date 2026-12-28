@@ -449,6 +449,7 @@ function roundUpToNearest(number) {
 
 let lagerkosten;
 let bedarf;
+let letzteBestellTabelleHtml = "";
 /**
  * Erzeugt Zufallswerte für eine gut lesbare Aufgabe: ganzzahlige Bestellmengen
  * in der Tabelle, runde Anschaffungs- und Bestellkosten und ein glatter
@@ -701,6 +702,7 @@ function generiereContainer() {
 
   // Fall-Typ: 2 = nur Diagramm (keine Tabelle im Container), 3 = nur Tabelle
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
+  letzteBestellTabelleHtml = "";
   ContainerElement.innerHTML = fallTyp === "2" ? "" : "<h3>Tabelle</h3>";
 
   // Source-derived values; review when the underlying legal basis changes.
@@ -850,6 +852,7 @@ function generiereContainer() {
   });
 
   // Source-derived values; review when the underlying legal basis changes.
+  letzteBestellTabelleHtml = table.outerHTML;
   ContainerElement.appendChild(table);
 
   drawChart(werteArray);
@@ -1403,11 +1406,8 @@ async function exportiereMoodle() {
     } catch (e) {
       console.warn("Diagramm konnte nicht für Export gerendert werden:", e);
     }
-  } else {
-    const quelle = document.querySelector("#Container table");
-    if (quelle) {
-      tabelleHtml = `<p><strong>Tabelle</strong></p>${quelle.outerHTML}`;
-    }
+  } else if (letzteBestellTabelleHtml) {
+    tabelleHtml = `<p><strong>Tabelle</strong></p>${letzteBestellTabelleHtml}`;
   }
 
   const basis = Math.floor(Math.random() * 900000) + 100000;

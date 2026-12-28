@@ -192,6 +192,7 @@ function renderTKontoAufgabe(titel, buchungen) {
 
 // Source-derived values; review when the underlying legal basis changes.
 let letzteAufgabe = [];
+let letzteBuchungslesenHtml = "";
 
 /**
  * Baut das graue Punkte-Tag für die Lösungsanzeige.
@@ -328,8 +329,13 @@ function mxIdBasis() {
  * @returns {unknown}
  */
 function exportiereMoodle() {
-  const container = document.getElementById("Container");
-  if (!container) return;
+  const snapshot = letzteBuchungslesenHtml;
+  if (!snapshot) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const container = document.createElement("div");
+  container.innerHTML = snapshot;
 
   // Source-derived values; review when the underlying legal basis changes.
   let beschreibung = "";
@@ -488,7 +494,7 @@ function moodleGeschaeftsfallName() {
  *
  * @returns {string} Bepunktungsschema.
  */
-function erstelleMarkschemeGeschaeftsfaelle() {
+function erstelleMarkschemeGeschaeftsfaelle(inhalt) {
   const liste = alleBuchungen();
   if (liste.length === 0) return "";
 
@@ -498,6 +504,23 @@ function erstelleMarkschemeGeschaeftsfaelle() {
   ms +=
     "Wichtigstes Kriterium: Aus dem formulierten Geschäftsfall muss sich der\n";
   ms += "vorgegebene Buchungssatz eindeutig wieder bilden lassen.\n\n";
+
+  if (inhalt) {
+    const anzahl = Math.max(liste.length, 1);
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml || "")}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml || "")}\n\n`;
+    ms += `GESAMT: ${MoodleAiText.punkteText(anzahl * 3)} (${anzahl})\n\n`;
+    ms += "ALLGEMEINE REGELN\n";
+    ms +=
+      "- Höchstpunktzahl je Geschäftsfall und Gesamtpunktzahl werden nie überschritten.\n";
+    ms +=
+      "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+    ms +=
+      "- Andere Formulierungen sind zulässig, solange sie denselben Buchungssatz ergeben.\n";
+    return ms;
+  }
 
   liste.forEach((eintrag, i) => {
     const b = eintrag.b;
@@ -588,14 +611,20 @@ window.exportiereMoodleKi = exportiereMoodleKi;
  * @returns {Promise<void>}
  */
 async function kopiereMoodleKiPrompt() {
-  const liste = alleBuchungen();
-  if (liste.length === 0) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = Math.max((alleBuchungen() || []).length, 1);
   const text = MoodleAiText.promptText(
-    MoodleAiText.basisPrompt(liste.length),
-    erstelleMarkschemeGeschaeftsfaelle(),
+    MoodleAiText.basisPrompt(anzahl),
+    erstelleMarkschemeGeschaeftsfaelle(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(
@@ -676,6 +705,7 @@ function generiereAufgabe() {
   });
 
   container.innerHTML = html;
+  letzteBuchungslesenHtml = html;
 }
 
 document.addEventListener("DOMContentLoaded", () => {

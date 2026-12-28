@@ -1453,14 +1453,17 @@ function exportiereMoodleFreitext() {
  * @returns {void}
  */
 function exportiereMoodleKurzantwort() {
-  const inhalt = gsLeseInhalt();
-  if (!gsExportBereit(inhalt)) return;
+  if (!letzteGsDaten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
   if (letzteGsDaten.variante !== "variante3") {
     zeigeModal(
       "Der Fragetyp Kurzantwort ist nur für Variante 3 (Grafik ohne Beschriftung) vorgesehen.",
     );
     return;
   }
+  const inhalt = { aufgabeHtml: letzteGsDaten.aufgabeHtml || "" };
   const { gewinnschwelle } = letzteGsDaten;
   const punkte = gsBepunktung("variante3").punkte;
   const xml = gsBaueKurzantwortXml(inhalt, gewinnschwelle, punkte);
@@ -1523,14 +1526,17 @@ function gsBaueZuordnungXml(inhalt, punkte) {
  * @returns {void}
  */
 function exportiereMoodleZuordnung() {
-  const inhalt = gsLeseInhalt();
-  if (!gsExportBereit(inhalt)) return;
+  if (!letzteGsDaten) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
   if (letzteGsDaten.variante !== "variante4") {
     zeigeModal(
       "Der Fragetyp Zuordnung ist nur für Variante 4 (Fachbegriffe A–E im Diagramm) vorgesehen.",
     );
     return;
   }
+  const inhalt = { aufgabeHtml: letzteGsDaten.aufgabeHtml || "" };
   const bep = gsBepunktung("variante4");
   MoodleAiText.herunterladen(
     gsBaueZuordnungXml(inhalt, bep.punkte),

@@ -117,6 +117,10 @@ function aktualisiereMoodleExportButton(typ) {
   const btn = document.getElementById("moodleExportBtn");
   if (!btn) return;
   const fall = typ === "fallbeispiel";
+  btn.dataset.export = fall ? "lueckentext" : "zuordnung";
+  if (typeof window.rendereExportKommentare === "function") {
+    window.rendereExportKommentare();
+  }
   btn.textContent = fall ? "Fragetyp Lückentext" : "Fragetyp Zuordnung";
   const titel = fall
     ? "Moodle-Fragetyp (Lückentext)"

@@ -1524,15 +1524,32 @@ document.addEventListener("DOMContentLoaded", () => {
  *
  * @returns {string} Bepunktungsschema.
  */
-function erstelleMarkschemeProzent() {
+function erstelleMarkschemeProzent(inhalt) {
   const aufgaben = letzteGenerierteAufgaben || [];
-  if (aufgaben.length === 0) return "";
+  if (!aufgaben.length && !inhalt) return "";
 
   let ms = "PROZENTRECHNEN\n";
   ms += "Je Aufgabe ist der gesuchte Wert zu berechnen.\n\n";
   ms +=
     "Die hier genannten Werte sind verbindlich. Sie sind mit den Angaben der\n";
   ms += "Schülerantwort zu vergleichen, nicht nachzurechnen.\n\n";
+
+  if (inhalt) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml || "")}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml || "")}\n\n`;
+    const anzahl = aufgaben.length || 1;
+    ms += `GESAMT: ${MoodleAiText.punkteText(anzahl)} (${anzahl})\n\n`;
+    ms += "ALLGEMEINE REGELN\n";
+    ms +=
+      "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+    ms +=
+      "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+    ms += "- Ein falsch gerundetes Ergebnis: minus 0,5 Punkte.\n";
+    ms += "- Aufgabe nicht erfasst: 0 Punkte.\n";
+    return ms;
+  }
 
   aufgaben.forEach(({ typ, eintrag, d }, i) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
@@ -1569,15 +1586,22 @@ function erstelleMarkschemeProzent() {
  * @returns {Promise<void>}
  */
 async function kopiereMoodleKiPrompt() {
-  if (!letzteGenerierteAufgaben || letzteGenerierteAufgaben.length === 0) {
-    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const anzahl = (letzteGenerierteAufgaben && letzteGenerierteAufgaben.length) || 1;
   const text = MoodleAiText.promptText(
-    MoodleAiText.basisPrompt(letzteGenerierteAufgaben.length, {
+    MoodleAiText.basisPrompt(anzahl, {
       buchungen: false,
     }),
-    erstelleMarkschemeProzent(),
+    erstelleMarkschemeProzent(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js"></script>
     <script src="js/utils.js?v=20"></script>
@@ -209,42 +209,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
-            (Rechenschema wie in der Lösung, Werte als Eingabefelder; bei
-            Variante 3 mit Grafik; bei Variante 4 mit Grafik und Zuordnung der
-            Fachbegriffe zu den Buchstaben A–E), als
-            <strong>KI-Freitext</strong> für die Aktivität „Test“: Deckungsbeitrag,
-            Verlust und Gewinnschwelle bzw. die abgelesene Menge oder die
-            Fachbegriffe zu A–E werden von einer KI bewertet. Als
-            <strong>Freitext</strong> (Moodle-Fragetyp essay; Aufgabe als
-            Fragetext inkl. Grafik, Lösung und Bepunktung in den
-            Bewerterinformationen) lässt sich die aktuelle Aufgabe für alle
-            Varianten exportieren. Für Variante 3
-            (Grafik ohne Beschriftung) gibt es zusätzlich die
-            <strong>Kurzantwort</strong> mit der einzutragenden
-            Gewinnschwellenmenge (der Button erscheint nur bei Variante 3);
-            für Variante 4 den
-            <strong>Fragetyp Zuordnung</strong> (Buchstaben A–E den
-            Fachbegriffen zuordnen; der Button erscheint nur bei Variante 4).
-            Für die automatische Rückmeldung in der
-            Aktivität „Aufgabe“ lässt sich der Bewertungs-Prompt mit
-            Bepunktungsschema kopieren. Die Fragetypen richten sich nach dem
-            aktuellen Editorinhalt; das SCORM-Paket nutzt die zuletzt generierte
-            Aufgabe und übernimmt keine Änderungen aus dem Editor.
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="scorm"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereScormGewinnschwelle","args":[]}]'
@@ -253,7 +224,7 @@
           >
             SCORM-Paket (ZIP)
           </button>
-          <button
+          <button data-export="ki_freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
@@ -262,7 +233,7 @@
           >
             Fragetyp KI-Freitext
           </button>
-          <button
+          <button data-export="freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
@@ -271,7 +242,7 @@
           >
             Fragetyp Freitext
           </button>
-          <button
+          <button data-export="zuordnung"
             type="button"
             id="moodleZuordnungBtn"
             class="ki-prompt-btn ki-prompt-btn--ghost"
@@ -282,7 +253,7 @@
           >
             Fragetyp Zuordnung
           </button>
-          <button
+          <button data-export="kurzantwort"
             type="button"
             id="moodleKurzantwortBtn"
             class="ki-prompt-btn ki-prompt-btn--ghost"
@@ -293,7 +264,7 @@
           >
             Fragetyp Kurzantwort
           </button>
-          <button
+          <button data-export="ki_feedback"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
@@ -310,6 +281,7 @@
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
     <script src="js/scorm-export.js?v=23"></script>
-    <script src="js/lb10-4-gewinnschwelle.js?v=22"></script>
-  </body>
+    <script src="js/lb10-4-gewinnschwelle.js?v=23"></script>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

@@ -92,7 +92,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -179,26 +179,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>
-              Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
       
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Export in die ByCS Lernplattform</strong> – als Freitext-Aufgabe mit
-            Bewertung durch eine Lehrkraft oder als Zuordnungsfrage für die Aktivität
-            „Test“. Bei der Zuordnung sind die Stichpunkte aus der Lösung vorgegeben und
-            müssen den drei Zielarten zugeordnet werden. Für die automatische
-            Rückmeldung in der Aktivität „Aufgabe“ lässt sich der
-            Bewertungs-Prompt mit Bepunktungsschema kopieren.
-          </span>
-        </div>
       
         <div class="ki-actions">
-          <button
+          <button data-export="freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
@@ -207,7 +194,7 @@
           >
             Fragetyp Freitext
           </button>
-          <button
+          <button data-export="zuordnung"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereMoodleZuordnung","args":[]}]'
@@ -216,7 +203,7 @@
           >
             Fragetyp Zuordnung
           </button>
-          <button
+          <button data-export="ki_feedback"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
@@ -311,7 +298,8 @@
 
     <script src="js/export-buttons.js?v=5"></script>
     <script src="js/moodle-aitext.js?v=9"></script>
-<script src="js/lb7-2-leitbild.js?v=8"></script>
+<script src="js/lb7-2-leitbild.js?v=9"></script>
     <div w3-include-html="footer.html"></div>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

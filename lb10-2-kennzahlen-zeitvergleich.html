@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -361,43 +361,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>
-              Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup
-                style="
-                  font-size: 0.9em;
-                  line-height: 0;
-                  margin-left: 2px;
-                "
-                ><a
-                  href="#hinweis"
-                  title="Siehe Hinweis und Haftungsausschluss im Footer"
-                  aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
-                  style="text-decoration: none"
-                  >ⓘ</a
-                ></sup
-              >
-            </p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung, als
-            <strong>Freitext</strong> (Moodle-Fragetyp essay; Aufgabe als
-            Fragetext, Lösung in den Bewerterinformationen) oder als
-            <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
-            und Bepunktungsschema). Bepunktung je Kennzahl: 5 Punkte (interner
-            Vergleich 2 Punkte, externer Vergleich 1 Punkt, wirtschaftliche Lage
-            1 Punkt, Maßnahme 1 Punkt). Exportiert wird der aktuelle
-            Editorinhalt (Aufgabe und Lösung).
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="ki_freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
@@ -406,7 +376,7 @@
           >
             Fragetyp KI-Freitext
           </button>
-          <button
+          <button data-export="freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
@@ -415,7 +385,7 @@
           >
             Fragetyp Freitext
           </button>
-          <button
+          <button data-export="ki_feedback"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
@@ -509,5 +479,6 @@
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=9"></script>
     <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=27"></script>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

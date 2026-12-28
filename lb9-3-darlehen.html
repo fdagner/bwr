@@ -55,7 +55,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -203,29 +203,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>Moodle-Fragetypen zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup></p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>SCORM-Paket (ZIP)</strong> mit der aktuell gewählten Aufgabe
-            (Tilgungsplan als Beleg, Auswahlaufgaben zu den Erklärungen,
-            Buchungssätze mit Kontenwahl) oder als
-            <strong>KI-Freitext</strong> für die Aktivität „Test“: Erklärungen,
-            Tabellenauswertung und Buchungssätze werden von einer KI bewertet.
-            Für die automatische Rückmeldung in der Aktivität „Aufgabe“ lässt
-            sich der Bewertungs-Prompt mit Bepunktungsschema kopieren. Das
-            SCORM-Paket nutzt die zuletzt generierte Aufgabe und übernimmt keine
-            Änderungen aus dem Editor.
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="scorm"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereScormDarlehen","args":[]}]'
@@ -234,7 +218,7 @@
           >
             SCORM-Paket (ZIP)
           </button>
-          <button
+          <button data-export="ki_freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
@@ -243,7 +227,7 @@
           >
             Fragetyp KI-Freitext
           </button>
-          <button
+          <button data-export="ki_feedback"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
             data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
@@ -312,5 +296,6 @@
     <script src="js/scorm-export.js?v=23"></script>
     <script src="js/lb9-3-darlehen.js?v=7"></script>
     <div w3-include-html="footer.html"></div>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>

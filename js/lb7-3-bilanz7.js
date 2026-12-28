@@ -70,6 +70,7 @@ const BILANZ7_MOODLE_TITELENDE = "meinBwR-Berechnen";
 
 /** Zuletzt erzeugte Bilanz (Werte und Summen). */
 let bilanz7Stand = null;
+let letzteBilanz7TabelleHtml = "";
 
 // ============================================================================
 // HILFSFUNKTIONEN
@@ -213,6 +214,7 @@ function bilanz7LoesungHtml(stand) {
  * @returns {string} HTML der Tabelle.
  */
 function bilanz7TabelleHtml() {
+  if (letzteBilanz7TabelleHtml) return letzteBilanz7TabelleHtml;
   const quelle = document.querySelector("#bilanz7Container table");
   if (!quelle) return "";
   const kopie = quelle.cloneNode(true);
@@ -266,6 +268,7 @@ function bilanz7SyncEditor() {
  */
 function zeigeBilanz7() {
   if (!bilanz7Stand) return;
+  letzteBilanz7TabelleHtml = "";
   const stand = bilanz7Stand;
   const berechnung = bilanz7Typ() === "berechnung";
 
@@ -310,6 +313,7 @@ function zeigeBilanz7() {
   const exportBox = document.getElementById("bilanz7ExportBox");
   if (exportBox) exportBox.hidden = !berechnung;
 
+  letzteBilanz7TabelleHtml = bilanz7TabelleHtml();
   bilanz7SyncEditor();
 }
 

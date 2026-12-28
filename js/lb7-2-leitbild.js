@@ -1189,15 +1189,45 @@ function mlBaueXml(aufgaben) {
  *
  * @returns {void}
  */
+function mlBaueEditorXml(inhalt) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const id = `${basis}001`;
+  const titel = `${MOODLE_LEITBILD_PRAEFIX}${id}${MOODLE_LEITBILD_TITELENDE}`;
+  const lb = (letzteGenerierteAufgaben || [])[0];
+  const punkte = lb ? mlAnzahlZiele(lb) : 3;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mlCdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${mlCdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
 function exportiereMoodle() {
-  if (
-    typeof letzteGenerierteAufgaben === "undefined" ||
-    !letzteGenerierteAufgaben.length
-  ) {
-    zeigeModal("Bitte zuerst Leitbilder erstellen.");
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  const xml = mlBaueXml(letzteGenerierteAufgaben);
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = mlBaueEditorXml(inhalt);
 
   const d = new Date();
   // Zero-pads a number to two digits for the file name.
@@ -1337,20 +1367,12 @@ window.exportiereMoodleZuordnung = exportiereMoodleZuordnung;
  *
  * @returns {string} Bepunktungsschema; leer, wenn kein Leitbild vorliegt.
  */
-function mlErstelleMarkscheme() {
+function mlErstelleMarkscheme(inhalt) {
   const lb = (letzteGenerierteAufgaben || [])[0];
-  if (!lb) return "";
-
-  const aufgabentext = MoodleAiText.klartext(
-    mlFallbeispielOhneTabelle(
-      lb,
-      1,
-      1,
-      "Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab.",
-    ),
-  );
-
-  const liste = (arr) => (arr || []).map((kw) => "- " + kw).join("\n");
+  const anzahl = lb ? mlAnzahlZiele(lb) : 3;
+  const anzahlOkon = lb ? (lb.loesung.okon || []).length : 0;
+  const anzahlOeko = lb ? (lb.loesung.oeko || []).length : 0;
+  const anzahlSoz = lb ? (lb.loesung.soz || []).length : 0;
 
   let ms = "LEITBILD – UNTERNEHMENSZIELE HERAUSARBEITEN\n";
   ms +=
@@ -1362,25 +1384,17 @@ function mlErstelleMarkscheme() {
   ms += "formulieren.\n\n";
 
   ms += "AUFGABENTEXT\n";
-  ms += aufgabentext + "\n\n";
-
-  ms += "MUSTERLÖSUNG (Stichpunkte)\n";
-  ms += "Ökonomische Ziele:\n" + liste(lb.loesung.okon) + "\n";
-  ms += "Ökologische Ziele:\n" + liste(lb.loesung.oeko) + "\n";
-  ms += "Soziale Ziele:\n" + liste(lb.loesung.soz) + "\n\n";
-
-  const anzahl = mlAnzahlZiele(lb);
-  const anzahlOkon = (lb.loesung.okon || []).length;
-  const anzahlOeko = (lb.loesung.oeko || []).length;
-  const anzahlSoz = (lb.loesung.soz || []).length;
+  ms += `${MoodleAiText.klartext((inhalt && inhalt.aufgabeHtml) || "")}\n\n`;
+  ms += "MUSTERLÖSUNG\n";
+  ms += `${MoodleAiText.klartext((inhalt && inhalt.loesungHtml) || "")}\n\n`;
 
   ms += `BEWERTUNG (${MoodleAiText.punkteText(anzahl)}, 1 Punkt je Ziel)\n`;
   ms +=
     "- Für jedes Ziel aus der Musterlösung, das richtig benannt und der richtigen\n";
   ms += "  Zielart zugeordnet ist, gibt es 1 Punkt.\n";
-  ms +=
-    `- Höchstpunktzahl: ${anzahlOkon} ökonomische + ${anzahlOeko} ökologische + ` +
-    `${anzahlSoz} soziale Ziele = ${MoodleAiText.punkteText(anzahl)}.\n`;
+  if (lb) {
+    ms += `- Höchstpunktzahl: ${anzahlOkon} ökonomische + ${anzahlOeko} ökologische + ${anzahlSoz} soziale Ziele = ${MoodleAiText.punkteText(anzahl)}.\n`;
+  }
   ms +=
     "- Fehlt ein Ziel aus der Musterlösung, wird der Punkt für dieses Ziel nicht\n";
   ms += "  vergeben.\n";
@@ -1412,12 +1426,14 @@ function mlErstelleMarkscheme() {
  * @returns {Promise<void>}
  */
 async function kopiereMoodleKiPrompt() {
-  if (!letzteGenerierteAufgaben || letzteGenerierteAufgaben.length === 0) {
-    zeigeModal("Bitte zuerst ein Leitbild erstellen.");
-    return;
-  }
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
     return;
   }
   const text = MoodleAiText.promptText(
@@ -1428,7 +1444,7 @@ async function kopiereMoodleKiPrompt() {
       fehlerRegel:
         "- Bei Fehlern immer die richtige Lösung nennen und die richtige Zielart\n  (ökonomisch, ökologisch oder sozial) angeben.",
     }),
-    mlErstelleMarkscheme(),
+    mlErstelleMarkscheme(inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
   zeigeModal(

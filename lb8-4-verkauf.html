@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -229,30 +229,13 @@
         <div class="ki-assistent-header">
           <span class="ki-icon">📤</span>
           <div>
-            <h3>Export für Aktivitäten in ByCS</h3>
-            <p>
-              SCORM-Paket zum Import in die ByCS Lernplattform<sup style="font-size:0.9em;line-height:0;margin-left:2px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration:none;">ⓘ</a></sup>
-            </p>
+            <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
           </div>
         </div>
 
-        <div class="ki-hinweis">
-          <span class="hinweis-icon">🎯</span>
-          <span>
-            <strong>Interaktiv üben in ByCS</strong> – die zuletzt generierten Aufgaben werden als <strong>SCORM-Paket (ZIP)</strong> exportiert: Verkauf buchen, Verkaufskalkulation, Differenzkalkulation und Skontobuchungssatz (auch vermischt, inklusive Rücksendungen). Die Schülerinnen und Schüler bearbeiten die Aufgaben direkt im Paket;
-            Die Punktzahl wird an die Lernplattform übergeben.
-            <br /><br />
-            <strong>Hinweis:</strong> Exportiert wird ausschließlich die zuletzt
-            über „Neue Aufgabe“ generierte Liste der Geschäftsvorfälle in der ursprünglichen
-            Reihenfolge. Manuelle Änderungen oder Umsortierungen im
-            Ausgabebereich werden <strong>nicht</strong> übernommen. Geänderte
-            Einstellungen (Anzahl, Konten, Unternehmen) wirken erst nach
-            erneutem Klick auf „Neue Aufgabe“.
-          </span>
-        </div>
 
         <div class="ki-actions">
-          <button
+          <button data-export="scorm"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
             data-on-click='[{"fn":"exportiereScormVerkauf","args":[]}]'
@@ -348,5 +331,6 @@
     <script src="js/moodle-export.js"></script>
     <script src="js/moodle-export-verkauf.js"></script>
     <div w3-include-html="footer.html"></div>
-  </body>
+      <script src="js/export-kommentare.js?v=12"></script>
+</body>
 </html>
