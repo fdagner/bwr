@@ -673,6 +673,94 @@ function bilanz7BaueKiXml(stand, inhalt) {
   });
 }
 
+// ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Baut den SCORM-Fall für die Berechnungsaufgabe: Bilanz als Beleg und die
+ * drei gesuchten Größen als Werteingaben.
+ *
+ * @param {Object} stand Aktuelle Bilanz.
+ * @returns {Object} SCORM-Fall.
+ */
+function bilanz7ScormFall(stand) {
+  const wege = bilanz7Rechenwege(stand);
+  const betrag = (n) => bilanz7Esc(bilanz7Betrag(n)) + " €";
+  let loesung = "<h3>Lösung</h3><ul>";
+  loesung += `<li><strong>Anlagevermögen:</strong> ${betrag(stand.avSumme)} (${bilanz7Esc(wege.av)})</li>`;
+  loesung += `<li><strong>Eigenkapital:</strong> ${betrag(stand.ek)} (${bilanz7Esc(wege.ek)})</li>`;
+  loesung += `<li><strong>Fremdkapital:</strong> ${betrag(stand.fkSumme)} (${bilanz7Esc(wege.fk)})</li>`;
+  loesung += "</ul>";
+
+  return {
+    text: bilanz7AuftragText(bilanz7FirmenName()),
+    beleg: {
+      titel: "Eröffnungsbilanz",
+      art: "html",
+      inhalt: bilanz7TabelleHtml(),
+    },
+    teile: [
+      {
+        typ: "wert",
+        titel: "Anlagevermögen",
+        text: "Ermittle die Höhe des Anlagevermögens.",
+        label: "Anlagevermögen in €",
+        id: "anlagevermoegen",
+        wert: stand.avSumme,
+        punkte: 1,
+      },
+      {
+        typ: "wert",
+        titel: "Eigenkapital",
+        text: "Ermittle die Höhe des Eigenkapitals.",
+        label: "Eigenkapital in €",
+        id: "eigenkapital",
+        wert: stand.ek,
+        punkte: 1,
+      },
+      {
+        typ: "wert",
+        titel: "Fremdkapital",
+        text: "Ermittle die Höhe des Fremdkapitals.",
+        label: "Fremdkapital in €",
+        id: "fremdkapital",
+        wert: stand.fkSumme,
+        punkte: 1,
+      },
+    ],
+    loesungHtml: loesung,
+  };
+}
+
+/**
+ * Lädt die aktuelle Berechnungsaufgabe als SCORM-Paket (ZIP) für ByCS herunter.
+ *
+ * @returns {void}
+ */
+function exportiereBilanz7Scorm() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!bilanz7Stand) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  if (bilanz7Typ() !== "berechnung") {
+    zeigeModal(
+      "Der Export ist nur beim Aufgabentyp „Bilanz (Berechnung)“ verfügbar.",
+    );
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Eröffnungsbilanz – Berechnungen",
+    dateiPraefix: "bilanz7-berechnung",
+    maxVersuche: 3,
+    faelle: [bilanz7ScormFall(bilanz7Stand)],
+  });
+}
+
 /**
  * Lädt die Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
  *
