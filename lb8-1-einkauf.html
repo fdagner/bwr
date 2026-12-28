@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=28" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -136,7 +136,7 @@
           <option value="gemischt">Vermischte Aufgaben</option>
         </select>
         <br />
-        <div class="flex-row">
+        <div class="flex-row" id="einkaufOptionen">
           <div>
             <label for="mitRabatt">Rabatt:</label
             ><input type="checkbox" id="mitRabatt" />
@@ -192,87 +192,243 @@
         </h3>
         <div class="werkstoff-bezeichnungen-grid">
           <div class="werkstoff-bezeichnung-item">
-            <label>
+            <button
+              type="button"
+              class="werkstoff-bezeichnung-toggle"
+              data-werkstoff="AWR"
+              title="Alle Haken für Rohstoffe umschalten"
+            >
               <span class="wb-konto-badge wb-awr">AWR</span>
               Rohstoff
-            </label>
-            <input
-              type="text"
-              id="bezeichnungAWR_0"
-              placeholder="z. B. Holzbretter"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWR_1"
-              placeholder="z. B. Stahlbleche"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWR_2"
-              placeholder="z. B. Aluminiumprofile"
-              maxlength="40"
-              autocomplete="off"
-            />
+            </button>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWR_0"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Rohstoff 1 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWR_0"
+                placeholder="z. B. Holzbretter"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWR_1"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Rohstoff 2 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWR_1"
+                placeholder="z. B. Stahlbleche"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWR_2"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Rohstoff 3 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWR_2"
+                placeholder="z. B. Aluminiumprofile"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
           </div>
 
           <div class="werkstoff-bezeichnung-item">
-            <label>
+            <button
+              type="button"
+              class="werkstoff-bezeichnung-toggle"
+              data-werkstoff="AWF"
+              title="Alle Haken für Fremdbauteile umschalten"
+            >
               <span class="wb-konto-badge wb-awf">AWF</span>
               Fremdbauteil
-            </label>
-            <input
-              type="text"
-              id="bezeichnungAWF_0"
-              placeholder="z. B. Motoren"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWF_1"
-              placeholder="z. B. Steuergeräte"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWF_2"
-              placeholder="z. B. Getriebe"
-              maxlength="40"
-              autocomplete="off"
-            />
+            </button>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWF_0"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Fremdbauteil 1 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWF_0"
+                placeholder="z. B. Motoren"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWF_1"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Fremdbauteil 2 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWF_1"
+                placeholder="z. B. Steuergeräte"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWF_2"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Fremdbauteil 3 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWF_2"
+                placeholder="z. B. Getriebe"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
           </div>
 
           <div class="werkstoff-bezeichnung-item">
-            <label>
+            <button
+              type="button"
+              class="werkstoff-bezeichnung-toggle"
+              data-werkstoff="AWH"
+              title="Alle Haken für Hilfsstoffe umschalten"
+            >
               <span class="wb-konto-badge wb-awh">AWH</span>
               Hilfsstoff
-            </label>
-            <input
-              type="text"
-              id="bezeichnungAWH_0"
-              placeholder="z. B. Schrauben"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWH_1"
-              placeholder="z. B. Klebstoff"
-              maxlength="40"
-              autocomplete="off"
-            />
-            <input
-              type="text"
-              id="bezeichnungAWH_2"
-              placeholder="z. B. Dichtungen"
-              maxlength="40"
-              autocomplete="off"
-            />
+            </button>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWH_0"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Hilfsstoff 1 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWH_0"
+                placeholder="z. B. Schrauben"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWH_1"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Hilfsstoff 2 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWH_1"
+                placeholder="z. B. Klebstoff"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWH_2"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Hilfsstoff 3 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWH_2"
+                placeholder="z. B. Dichtungen"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="werkstoff-bezeichnung-item">
+            <button
+              type="button"
+              class="werkstoff-bezeichnung-toggle"
+              data-werkstoff="AWB"
+              title="Alle Haken für Betriebsstoffe umschalten"
+            >
+              <span class="wb-konto-badge wb-awb">AWB</span>
+              Betriebsstoff
+            </button>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWB_0"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Betriebsstoff 1 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWB_0"
+                placeholder="z. B. Strom"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWB_1"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Betriebsstoff 2 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWB_1"
+                placeholder="z. B. Schmierstoffe"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
+            <div class="werkstoff-bezeichnung-row">
+              <input
+                type="checkbox"
+                id="aktivAWB_2"
+                checked
+                title="Im Geschäftsfall verwenden"
+                aria-label="Betriebsstoff 3 im Geschäftsfall verwenden"
+              />
+              <input
+                type="text"
+                id="bezeichnungAWB_2"
+                placeholder="z. B. Reinigungsmittel"
+                maxlength="40"
+                autocomplete="off"
+              />
+            </div>
           </div>
         </div>
 
@@ -353,7 +509,10 @@
             Reihenfolge. Manuelle Änderungen oder Umsortierungen im
             Ausgabebereich werden <strong>nicht</strong> übernommen. Geänderte
             Einstellungen (Geschäftsfall, Optionen, Anzahl, Unternehmen) wirken
-            erst nach erneutem Klick auf „Neue Aufgabe“.
+            erst nach erneutem Klick auf „Neue Aufgabe“. <br /><br />
+            Der <strong>Fragetyp Freitext</strong> exportiert die Aufgaben als
+            Moodle-XML (<code>essay</code>) mit Lösung und Bepunktung in den
+            Bewerterinformationen.
           </span>
         </div>
 
@@ -366,6 +525,15 @@
             aria-label="SCORM-Paket (ZIP) für ByCS exportieren"
           >
             SCORM-Paket (ZIP)
+          </button>
+          <button
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--ghost"
+            data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+            title="Moodle-Fragetyp (Freitext)"
+            aria-label="Moodle-Fragetyp (Freitext)"
+          >
+            Fragetyp Freitext
           </button>
         </div>
       </div>
@@ -462,7 +630,7 @@
       <!-- Ende KI-Assistent -->
     </main>
     <script src="js/scorm-export.js?v=23"></script>
-    <script src="js/lb8-1-einkauf.js?v=30"></script>
+    <script src="js/lb8-1-einkauf.js?v=38"></script>
     <script src="js/moodle-export.js"></script>
     <script src="js/moodle-export-einkauf.js"></script>
 

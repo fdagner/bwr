@@ -2479,6 +2479,64 @@ select:focus {
   gap: 5px;
 }
 
+.werkstoff-bezeichnung-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 0.88em;
+  color: #444;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.werkstoff-bezeichnung-toggle:hover {
+  color: #1f3d52;
+  text-decoration: underline;
+}
+
+.werkstoff-bezeichnung-toggle:focus-visible {
+  outline: 2px solid #4a90d9;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.einkauf-optionen-ausgegraut {
+  opacity: 0.5;
+}
+
+.einkauf-optionen-ausgegraut input[type="checkbox"] {
+  cursor: not-allowed;
+}
+
+
+
+.werkstoff-bezeichnung-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.werkstoff-bezeichnung-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #2e7d32;
+  cursor: pointer;
+}
+
+.werkstoff-bezeichnung-row input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
 .werkstoff-bezeichnung-item label {
   display: flex;
   align-items: center;
@@ -2501,6 +2559,13 @@ select:focus {
   outline: none;
   border-color: #4a90d9;
   box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.15);
+}
+
+.werkstoff-bezeichnung-row:has(input[type="checkbox"]:not(:checked)) input[type="text"] {
+  opacity: 0.55;
+  background-color: #f7f7f7;
+  text-decoration: line-through;
+  text-decoration-color: rgba(0, 0, 0, 0.25);
 }
 
 /* Konto-Badge neben dem Label */

@@ -55,6 +55,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (kaeuferSelect.value.trim())
       fillBezeichnungsfelderEinkauf(kaeuferSelect.value.trim());
   });
+
+  document
+    .querySelectorAll(".werkstoff-bezeichnung-toggle")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const konto = button.dataset.werkstoff;
+        if (!konto) return;
+        const checkboxes = [0, 1, 2]
+          .map((i) => document.getElementById(`aktiv${konto}_${i}`))
+          .filter(Boolean);
+        if (!checkboxes.length) return;
+        const neueAktivierung = !checkboxes.some((cb) => cb.checked);
+        checkboxes.forEach((cb) => {
+          cb.checked = neueAktivierung;
+        });
+      });
+    });
 });
 
 // ============================================================================
@@ -75,7 +92,7 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
   const werkstoffe = eintrag?.unternehmen?.werkstoffe;
   if (!werkstoffe) return;
 
-  ["AWR", "AWF", "AWH"].forEach((konto) => {
+  ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
     const liste = werkstoffe[konto];
     if (!Array.isArray(liste)) return;
     [0, 1, 2].forEach((i) => {
@@ -98,12 +115,48 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
  * @returns {unknown}
  */
 function leereBezeichnungsfelder() {
-  ["AWR", "AWF", "AWH"].forEach((konto) => {
+  ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
     [0, 1, 2].forEach((i) => {
       const el = document.getElementById(`bezeichnung${konto}_${i}`);
       if (el) el.value = "";
     });
   });
+}
+
+/**
+ * Prüft, ob eine einzelne Werkstoff-Bezeichnung für die Generierung
+ * angehakt ist. Fehlt die Checkbox, gilt der Eintrag als aktiv.
+ *
+ * @param {string} kontoKuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {number} index Index des Bezeichnungsfeldes (0–2).
+ * @returns {boolean} true, wenn der Eintrag verwendet werden darf.
+ */
+function istWerkstoffAktiv(kontoKuerzel, index) {
+  const checkbox = document.getElementById(`aktiv${kontoKuerzel}_${index}`);
+  return !checkbox || checkbox.checked;
+}
+
+/**
+ * Prüft, ob mindestens eine Bezeichnung einer Werkstoff-Kategorie aktiv ist.
+ *
+ * @param {string} kategorie Kategorie-Name (z. B. Rohstoffe, von Rohstoffen).
+ * @returns {boolean} true, wenn mindestens ein Eintrag angehakt ist.
+ */
+function istWerkstoffKategorieAktiv(kategorie) {
+  const kuerzel = getWerkstoffKuerzel(kategorie);
+  if (!kuerzel) return true;
+  return [0, 1, 2].some((i) => istWerkstoffAktiv(kuerzel, i));
+}
+
+/**
+ * Prüft, ob überhaupt mindestens eine Werkstoff-Bezeichnung angehakt ist.
+ *
+ * @returns {boolean} true, wenn mindestens eine Checkbox aktiv ist.
+ */
+function istMindestensEinWerkstoffAktiv() {
+  return ["AWR", "AWF", "AWH", "AWB"].some((konto) =>
+    [0, 1, 2].some((i) => istWerkstoffAktiv(konto, i)),
+  );
 }
 
 /**
@@ -115,12 +168,14 @@ function leereBezeichnungsfelder() {
 function getBezeichnungFuerKonto(kontoKuerzel) {
   // Source-derived values; review when the underlying legal basis changes.
   const kandidaten = [0, 1, 2]
-    .map(
-      (i) =>
+    .map((i) => {
+      if (!istWerkstoffAktiv(kontoKuerzel, i)) return "";
+      return (
         document
           .getElementById(`bezeichnung${kontoKuerzel}_${i}`)
-          ?.value?.trim() || "",
-    )
+          ?.value?.trim() || ""
+      );
+    })
     .filter((v) => v.length > 0);
   if (kandidaten.length > 0)
     return kandidaten[Math.floor(Math.random() * kandidaten.length)];
@@ -139,10 +194,12 @@ function getWerkstoffAnzeigeName(werkstoffTyp) {
     Rohstoffe: "AWR",
     Fremdbauteile: "AWF",
     Hilfsstoffe: "AWH",
+    Betriebsstoffe: "AWB",
     // auch _2-Varianten abfangen
     "von Rohstoffen": "AWR",
     "von Fremdbauteilen": "AWF",
     "von Hilfsstoffen": "AWH",
+    "von Betriebsstoffen": "AWB",
   };
   const kuerzel = kuerzelMap[werkstoffTyp];
   if (!kuerzel) return werkstoffTyp;
@@ -162,9 +219,11 @@ function getWerkstoffKuerzel(werkstoffTyp) {
     Rohstoffe: "AWR",
     Fremdbauteile: "AWF",
     Hilfsstoffe: "AWH",
+    Betriebsstoffe: "AWB",
     "von Rohstoffen": "AWR",
     "von Fremdbauteilen": "AWF",
     "von Hilfsstoffen": "AWH",
+    "von Betriebsstoffen": "AWB",
   };
   return (
     kuerzelMap[werkstoffTyp] ||
@@ -195,6 +254,16 @@ document.addEventListener("DOMContentLoaded", function () {
    * @returns {unknown}
    */
   function updateMitBezugskostenState() {
+    const istGemischt = getModus() === "gemischt";
+    const optionenZeile = document.getElementById("einkaufOptionen");
+    if (optionenZeile) {
+      optionenZeile.classList.toggle(
+        "einkauf-optionen-ausgegraut",
+        istGemischt,
+      );
+    }
+    mitRabatt.disabled = istGemischt;
+
     if (getModus() === "einkaufskalkulation") {
       mitRuecksendung.disabled = true;
       mitRuecksendung.checked = false;
@@ -223,8 +292,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (getModus() === "gemischt") {
-      mitBezugskosten.disabled = false;
-      mitRuecksendung.disabled = false;
+      mitBezugskosten.disabled = true;
+      mitRuecksendung.disabled = true;
     }
   }
 
@@ -305,7 +374,7 @@ function getRandomRuecksendung() {
  * Liefert die in der YAML hinterlegte Preisspanne für einen Werkstoff.
  *
  * @param {string} werkstoffName Anzeigename des Werkstoffs.
- * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH).
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
  * @returns {{min: number, max: number}|null} Preisspanne oder null.
  */
 function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
@@ -322,7 +391,7 @@ function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
       .toLowerCase();
   const gesucht = normalisiere(werkstoffName);
   if (!gesucht) return null;
-  const kuerzelListe = ["AWR", "AWF", "AWH"];
+  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
   const reihenfolge =
     kuerzel && kuerzelListe.includes(kuerzel)
       ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
@@ -439,6 +508,11 @@ const kontenWerkstoffe = {
     Unterkonto: kontoLabel("6021"),
     Nachlasskonto: kontoLabel("6022"),
   },
+  Betriebsstoffe: {
+    Hauptkonto: kontoLabel("6030"),
+    Unterkonto: kontoLabel("6031"),
+    Nachlasskonto: kontoLabel("6032"),
+  },
 };
 
 const kontenWerkstoffe_2 = {
@@ -456,6 +530,11 @@ const kontenWerkstoffe_2 = {
     Hauptkonto: kontoLabel("6020"),
     Unterkonto: kontoLabel("6021"),
     Nachlasskonto: kontoLabel("6022"),
+  },
+  "von Betriebsstoffen": {
+    Hauptkonto: kontoLabel("6030"),
+    Unterkonto: kontoLabel("6031"),
+    Nachlasskonto: kontoLabel("6032"),
   },
 };
 
@@ -575,6 +654,21 @@ function erstelleZufallssatz() {
       ? array_Werkstoffe_2
       : array_Werkstoffe;
   let selectedarray_Werkstoffe = selectedarray_WerkstoffeBasis;
+  // Source-derived values; review when the underlying legal basis changes.
+  if (getModus() === "leihverpackung") {
+    selectedarray_Werkstoffe = selectedarray_Werkstoffe.filter(
+      (w) => !w.includes("Betriebsstoffe"),
+    );
+  }
+  const verfuegbareWerkstoffe = selectedarray_Werkstoffe.filter(
+    istWerkstoffKategorieAktiv,
+  );
+  if (
+    verfuegbareWerkstoffe.length > 0 &&
+    verfuegbareWerkstoffe.length < selectedarray_Werkstoffe.length
+  ) {
+    selectedarray_Werkstoffe = verfuegbareWerkstoffe;
+  }
   const selectedarray_Angebot =
     selectedarray_Werkstoffe === array_Werkstoffe
       ? array_Subjekt_3
@@ -754,7 +848,7 @@ function erstelleZufallssatz() {
   const randomAngebotSatz = Math.random();
 
   let angebotSatz;
-  angebotSatz = `<ol style="list-style-type: lower-latin;">`;
+  angebotSatz = `<ol style="list-style-type: lower-latin; margin: 0; padding-left: 24px;">`;
   if (randomAngebotSatz < 0.33) {
     angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} akzeptiert das Angebot ${randomZahlung}.</li>`;
   } else if (randomAngebotSatz < 0.66) {
@@ -834,7 +928,7 @@ function erstelleZufallssatz() {
   }
 
   const randomSkontoSatz = Math.random();
-  skontoSatz = `<ol style="list-style-type: lower-latin;">`;
+  skontoSatz = `<ol style="list-style-type: lower-latin; margin: 0; padding-left: 24px;">`;
   if (randomSkontoSatz < 0.33) {
     skontoSatz += `<li>Bilde den Buchungssatz zum Geschäftsfall.</li><li>Bilde den Buchungssatz: ${randomSkontobuchungssatz}.</li>`;
   } else if (randomSkontoSatz < 0.66) {
@@ -981,7 +1075,7 @@ function getBelegtypAusKonto(konto_2) {
  * Liefert die in der YAML hinterlegte Einheit für einen Werkstoff.
  *
  * @param {string} werkstoffName Anzeigename des Werkstoffs.
- * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH).
+ * @param {string} [kuerzel] Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
  * @returns {string|null} Einheit oder null, wenn keine eindeutige Einheit gefunden wurde.
  */
 function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
@@ -998,7 +1092,7 @@ function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
       .toLowerCase();
   const gesucht = normalisiere(werkstoffName);
   if (!gesucht) return null;
-  const kuerzelListe = ["AWR", "AWF", "AWH"];
+  const kuerzelListe = ["AWR", "AWF", "AWH", "AWB"];
   const reihenfolge =
     kuerzel && kuerzelListe.includes(kuerzel)
       ? [kuerzel, ...kuerzelListe.filter((k) => k !== kuerzel)]
@@ -1139,7 +1233,7 @@ function erzeugeURLFuerGeschaeftsfall(
 
     if (modellUnternehmenEintrag?.unternehmen?.werkstoffe) {
       const werkstoffe = modellUnternehmenEintrag.unternehmen.werkstoffe;
-      for (const kontoKey of ["AWR", "AWF", "AWH"]) {
+      for (const kontoKey of ["AWR", "AWF", "AWH", "AWB"]) {
         const liste = werkstoffe[kontoKey];
         if (Array.isArray(liste)) {
           const gefunden = liste.find((w) => {
@@ -1170,7 +1264,7 @@ function erzeugeURLFuerGeschaeftsfall(
     for (const eintrag of yamlData) {
       const werkstoffe = eintrag.unternehmen?.werkstoffe;
       if (!werkstoffe) continue;
-      for (const kontoKey of ["AWR", "AWF", "AWH"]) {
+      for (const kontoKey of ["AWR", "AWF", "AWH", "AWB"]) {
         const liste = werkstoffe[kontoKey];
         if (Array.isArray(liste)) {
           const gefunden = liste.find((w) =>
@@ -1194,7 +1288,7 @@ function erzeugeURLFuerGeschaeftsfall(
 
   // 1b. Kategorie-basierte Ermittlung (Fallback, falls der Anzeigename des
   //     Werkstoffs kein konkreter YAML-Werkstoffname ist, z. B. bei Leihverpackung).
-  //     Der Stammlieferant ist pro Kategorie (AWR/AWF/AWH) einheitlich.
+  //     Der Stammlieferant ist pro Kategorie (AWR/AWF/AWH/AWB) einheitlich.
   if (!lieferantenId) {
     let kuerzel = geschaeftsfallDaten?.werkstoffKuerzel || null;
     if (!kuerzel) {
@@ -1202,16 +1296,18 @@ function erzeugeURLFuerGeschaeftsfall(
         Rohstoffe: "AWR",
         Fremdbauteile: "AWF",
         Hilfsstoffe: "AWH",
+        Betriebsstoffe: "AWB",
         "von Rohstoffen": "AWR",
         "von Fremdbauteilen": "AWF",
         "von Hilfsstoffen": "AWH",
+        "von Betriebsstoffen": "AWB",
       };
       kuerzel =
         kuerzelMap[werkstoffName] ||
         kuerzelMap[(werkstoffName || "").replace(/^von\s+/i, "")] ||
         null;
       if (!kuerzel) {
-        for (const k of ["AWR", "AWF", "AWH"]) {
+        for (const k of ["AWR", "AWF", "AWH", "AWB"]) {
           if (getBezeichnungFuerKonto(k) === werkstoffName) {
             kuerzel = k;
             break;
@@ -1254,7 +1350,7 @@ function erzeugeURLFuerGeschaeftsfall(
       }
     }
     if (!lieferantenId && modellEintrag?.unternehmen?.werkstoffe) {
-      for (const k of ["AWR", "AWF", "AWH"]) {
+      for (const k of ["AWR", "AWF", "AWH", "AWB"]) {
         const liste = modellEintrag.unternehmen.werkstoffe[k];
         if (Array.isArray(liste)) {
           const gefunden = liste.find(
@@ -1658,6 +1754,15 @@ function zeigeZufaelligenSatz() {
     return zeigeZufaelligenSatzMitUnternehmen();
   }
 
+  if (!istMindestensEinWerkstoffAktiv()) {
+    if (typeof zeigeModal === "function") {
+      zeigeModal(
+        "Bitte haken Sie mindestens eine Werkstoff-Bezeichnung an, die in den Geschäftsfällen verwendet werden soll.",
+      );
+    }
+    return;
+  }
+
   const anzahl = parseInt(anzahlDropdown.value);
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column"); // Source-derived values; review when the underlying legal basis changes.
@@ -1674,10 +1779,12 @@ function zeigeZufaelligenSatz() {
   letzteGenerierteScormFaelleEinkauf = [];
   if (typeof moodleReset === "function") moodleReset();
 
-  let satzOutput = "<h2>Aufgaben</h2><ol>";
+  let satzOutput =
+    '<h2>Aufgaben</h2><ol class="einkauf-aufgaben-liste" style="margin: 0; padding-left: 24px;">';
   let antwortOutput = '<h2 class="loesung">Lösung</h2>';
   const gemischt =
     document.getElementById("buchungsoptionDropdown").value === "gemischt";
+  const origRabatt = mitRabatt.checked;
   const origBezug = mitBezugskosten.checked;
   const origRueck = mitRuecksendung.checked;
   modusUeberschreibung = null;
@@ -1685,24 +1792,23 @@ function zeigeZufaelligenSatz() {
   for (let i = 1; i <= anzahl; i++) {
     if (gemischt) {
       // Source-derived values; review when the underlying legal basis changes.
-      const gemischtKandidaten =
-        origBezug && origRueck
-          ? [...EINKAUF_MODI, "leihverpackung"]
-          : EINKAUF_MODI;
+      const gemischtKandidaten = [...EINKAUF_MODI, "leihverpackung"];
       modusUeberschreibung =
         gemischtKandidaten[
           Math.floor(Math.random() * gemischtKandidaten.length)
         ];
+      // Rabatt, Bezugskosten und Rücksendungen werden bei vermischten
+      // Aufgaben je Geschäftsfall zufällig integriert oder weggelassen.
+      mitRabatt.checked = Math.random() < 0.5;
       if (modusUeberschreibung === "leihverpackung") {
-        // Source-derived values; review when the underlying legal basis changes.
         mitBezugskosten.checked = true;
         mitRuecksendung.checked = true;
       } else {
-        // Source-derived values; review when the underlying legal basis changes.
         mitBezugskosten.checked =
-          origBezug && modusUeberschreibung !== "skontobuchungssatz";
+          modusUeberschreibung !== "skontobuchungssatz" &&
+          Math.random() < 0.5;
         mitRuecksendung.checked =
-          origRueck && modusUeberschreibung === "buchungssatz";
+          modusUeberschreibung === "buchungssatz" && Math.random() < 0.5;
       }
     }
     const currentI = i;
@@ -1802,15 +1908,45 @@ function zeigeZufaelligenSatz() {
             `Skonto brutto: ${antwort_skontoBetrag_brutto}, Skonto netto: ${antwort_skontoBetrag}, Vorsteuerberichtigung: ${antwort_vorsteuer_berichtigung}`,
             `Überweisungsbetrag: ${antwort_ueberweisungsbetrag}`,
           ].join("\n");
-        default:
-          return `Buchungssatz: ${konto_1} ${zieleinkaufspreis} / ${VORST} ${USTWert} an ${konto_2} ${betrag_2}`;
+        default: {
+          const teile = [`Buchungssatz: ${konto_1} ${zieleinkaufspreis}`];
+          if (mitBezugskosten.checked) {
+            teile.push(
+              `/ ${antwort_bezugskosten} ${antwort_bezugskostenWert}`,
+            );
+          }
+          teile.push(`/ ${VORST} ${USTWert} an ${konto_2} ${betrag_2}`);
+          return teile.join(" ");
+        }
       }
     })();
+
+    const modusFuerEintrag = getModus();
+    let punkteEintrag;
+    let bepEintrag;
+    if (modusFuerEintrag === "einkaufskalkulation") {
+      punkteEintrag = 6;
+      bepEintrag =
+        "Je 1 Punkt für die richtigen Zwischen-/Endergebnisse der Einkaufskalkulation und den Buchungssatz.";
+    } else if (modusFuerEintrag === "skontobuchungssatz") {
+      punkteEintrag = 6;
+      bepEintrag =
+        "Je 1 Punkt für die Konten und Beträge der beiden Buchungssätze (Einkauf und Rechnungsausgleich mit Skonto).";
+    } else {
+      punkteEintrag = 3 + (mitBezugskosten.checked ? 1 : 0);
+      bepEintrag =
+        "1 Punkt für das Werkstoffkonto, 1 Punkt für die Vorsteuer und 1 Punkt für das Zahlungskonto" +
+        (mitBezugskosten.checked
+          ? " sowie 1 Punkt für das Bezugskostenkonto."
+          : ".");
+    }
 
     letzteGenerierteGfListeEinkauf.push({
       aufgabe: aufgabeText,
       loesung: loesungText,
       label: getModus() === "leihverpackung" ? "a" : null,
+      punkte: punkteEintrag,
+      bepunktung: bepEintrag,
     });
 
     const formattedSatz = zufaelligerSatz
@@ -1856,11 +1992,11 @@ function zeigeZufaelligenSatz() {
     }
 
     // Source-derived values; review when the underlying legal basis changes.
-    let aufgabeHtml = `<li>`;
+    let aufgabeHtml = `<li style="margin-bottom: 16px;">`;
 
     switch (getModus()) {
       case "einkaufskalkulation":
-        aufgabeHtml += `<div>${formattedAngebot}</div>`;
+        aufgabeHtml += `<div style="margin-top: 4px;">${formattedAngebot}</div>`;
         break;
 
       case "buchungssatz":
@@ -1868,20 +2004,18 @@ function zeigeZufaelligenSatz() {
 
         // Source-derived values; review when the underlying legal basis changes.
         if (mitRuecksendung.checked && i > 0 && i < anzahl && konto_2 === VE) {
-          aufgabeHtml += `<li>${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift.
-        </div></li>
-      `;
+          aufgabeHtml += `</li><li style="margin-bottom: 16px;"><div>${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift.</div>`;
         }
         break;
 
       case "leihverpackung":
         aufgabeHtml += `<div>${formattedSatz}</div>`;
-        aufgabeHtml += `<div style="margin: 8px 0 20px;"><ol style="list-style-type: lower-latin;"><li>Bilde den Buchungssatz.</li><li>Bilde den Buchungssatz: ${ruecksendungLVText}.</li></ol></div>`;
+        aufgabeHtml += `<div class="einkauf-unteraufgaben" style="margin-top: 4px;"><ol style="list-style-type: lower-latin; margin: 0; padding-left: 24px;"><li>Bilde den Buchungssatz.</li><li>Bilde den Buchungssatz: ${ruecksendungLVText}.</li></ol></div>`;
         break;
 
       case "skontobuchungssatz":
         aufgabeHtml += `<div>${formattedSatz}</div>`;
-        aufgabeHtml += `<div style="margin: 8px 0 20px;">${formattedSkonto}</div>`;
+        aufgabeHtml += `<div class="einkauf-unteraufgaben" style="margin-top: 4px;">${formattedSkonto}</div>`;
         break;
 
       default:
@@ -2100,6 +2234,9 @@ function zeigeZufaelligenSatz() {
         aufgabe: `Bilde den Buchungssatz: ${ruecksendungLVText}.`,
         loesung: `Buchungssatz Rücksendung Leihverpackung:\n${konto_2} ${bruttoRuecksendungLV} an ${antwort_bezugskosten} ${antwort_bezugskostenWert} / ${VORST} ${vorsteuerRuecksendungLV}`,
         label: "b",
+        punkte: 3,
+        bepunktung:
+          "1 Punkt für das Soll-Konto, 1 Punkt für das Bezugskostenkonto und 1 Punkt für die Vorsteuer.",
       });
 
       if (typeof moodleFragen !== "undefined") {
@@ -2160,6 +2297,9 @@ function zeigeZufaelligenSatz() {
       letzteGenerierteGfListeEinkauf.push({
         aufgabe: `${formattedRuecksendung} aus Geschäftsfall ${currentI} zurück und erhält dafür eine Gutschrift.`,
         loesung: `Buchungssatz Rücksendung:\n${konto_2} ${berechnung_bruttoWertRuecksendung} an ${VORST} ${USTWertRuecksendung} / ${konto_1} ${zieleinkaufspreis_Ruecksendung}`,
+        punkte: 3,
+        bepunktung:
+          "1 Punkt für das Soll-Konto, 1 Punkt für die Vorsteuer und 1 Punkt für das Haben-Konto.",
       });
 
       if (typeof moodleErfasseRuecksendung === "function") {
@@ -2563,6 +2703,7 @@ function zeigeZufaelligenSatz() {
   }
 
   modusUeberschreibung = null;
+  mitRabatt.checked = origRabatt;
   mitBezugskosten.checked = origBezug;
   mitRuecksendung.checked = origRueck;
   satzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
@@ -2659,6 +2800,107 @@ function exportiereScormEinkauf() {
 window.exportiereScormEinkauf = exportiereScormEinkauf;
 
 /**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ * Jede zuletzt generierte Aufgabe wird als eigene Freitextfrage mit Lösung
+ * und Bepunktung in den Bewerterinformationen exportiert.
+ *
+ * @returns {string|null} Vollständiges Quiz-XML oder null ohne Aufgaben.
+ */
+function baueEinkaufFreitextXml() {
+  if (!letzteGenerierteGfListeEinkauf.length) return null;
+  const praefix = (
+    document.getElementById("moodlePraefix")?.value || "BwR 8 Einkauf"
+  ).trim();
+  const textZuHtml = (s) => moodleEsc(s).replace(/\r?\n/g, "<br>");
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  let gfNummer = 0;
+  let imPaar = false;
+
+  for (const eintrag of letzteGenerierteGfListeEinkauf) {
+    let nr;
+    if (eintrag.label === "a" || eintrag.label === "b") {
+      if (eintrag.label === "a" || !imPaar) gfNummer++;
+      imPaar = true;
+      nr = `${gfNummer}${eintrag.label}`;
+    } else {
+      gfNummer++;
+      imPaar = false;
+      nr = String(gfNummer);
+    }
+
+    const punkte = Number(eintrag.punkte) || 3;
+    const frageHtml =
+      `<p><strong>Aufgabe ${moodleEsc(nr)}:</strong> ${textZuHtml(eintrag.aufgabe)}</p>`;
+    let loesungHtml =
+      `<p><strong>Lösung zu Aufgabe ${moodleEsc(nr)}:</strong></p>` +
+      `<p>${textZuHtml(eintrag.loesung)}</p>`;
+    if (eintrag.bepunktung) {
+      loesungHtml +=
+        `<p><strong>Bepunktung (${punkte} Punkte):</strong> ${moodleEsc(eintrag.bepunktung)}</p>`;
+    }
+
+    const titel = `${praefix}_Freitext_${nr}`;
+    xml += `  <question type="essay">\n`;
+    xml += `    <name>\n      <text>${moodleEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${moodleCdata(frageHtml)}</text>\n    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+    xml += `    <penalty>0</penalty>\n`;
+    xml += `    <hidden>0</hidden>\n`;
+    xml += `    <idnumber></idnumber>\n`;
+    xml += `    <responseformat>editor</responseformat>\n`;
+    xml += `    <responserequired>1</responserequired>\n`;
+    xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+    xml += `    <attachments>0</attachments>\n`;
+    xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+    xml += `    <maxbytes>0</maxbytes>\n`;
+    xml += `    <filetypeslist></filetypeslist>\n`;
+    xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+    xml += `    <graderinfo format="html">\n      <text>${moodleCdata(loesungHtml)}</text>\n    </graderinfo>\n`;
+    xml += `  </question>\n\n`;
+  }
+
+  xml += `</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die zuletzt generierten Aufgaben als Moodle-Fragetyp Freitext
+ * (`essay`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (!letzteGenerierteGfListeEinkauf.length) {
+    zeigeModal(
+      "Bitte zuerst neue Aufgaben generieren, bevor der Fragetyp Freitext exportiert wird.",
+    );
+    return;
+  }
+  const xml = baueEinkaufFreitextXml();
+  if (!xml) {
+    zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
+    return;
+  }
+
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-einkauf-freitext-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
+/**
  * Implements erstelleKiPromptText.
  *
  * @returns {unknown}
@@ -2712,7 +2954,7 @@ Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (B
 
 Wichtige Regeln (streng einhalten!):
 - Gib **KEINE** fertigen Buchungssätze, KEINE Beträge, KEINE Konten und KEINE fertigen Nebenrechnungen vor.
-- Sage dem Schüler **nie**, welches Konto (AWR, AWH, AWF, VORST, VE, BK etc.) er verwenden soll.
+- Sage dem Schüler **nie**, welches Konto (AWR, AWH, AWF, AWB, VORST, VE, BK etc.) er verwenden soll.
 - Gib keine Hinweise wie „Du brauchst das Konto für Rohstoffe" oder „Denk an die Vorsteuer".
 - Führe den Schüler ausschließlich durch **gezielte, offene Fragen** und kurze Denkanstöße.
 - Warte immer auf die richtige Antwort des Schülers, bevor du die nächste Frage stellst.
@@ -2743,11 +2985,13 @@ Aufwandskonten Werkstoffe (immer im SOLL):
 - 6000 AWR – Aufwand für Rohstoffe
 - 6010 AWF – Aufwand für Fremdbauteile
 - 6020 AWH – Aufwand für Hilfsstoffe
+- 6030 AWB – Aufwand für Betriebsstoffe
 
 Bezugskostenkonten (immer im SOLL, nur wenn Bezugskosten anfallen):
 - 6001 BZKR – Bezugskosten Rohstoffe
 - 6011 BZKF – Bezugskosten Fremdbauteile
 - 6021 BZKH – Bezugskosten Hilfsstoffe
+- 6031 BZKB – Bezugskosten Betriebsstoffe
 
 Vorsteuer (immer im SOLL):
 - 2600 VORST – Vorsteuer ${UST_REGEL} %
@@ -2852,6 +3096,7 @@ Nachlass-/Skontokonten (immer im HABEN beim Skontobuchungssatz):
 - 6002 NR – Nachlässe auf Rohstoffe
 - 6012 NF – Nachlässe auf Fremdbauteile
 - 6022 NH – Nachlässe auf Hilfsstoffe
+- 6032 NB – Nachlässe auf Betriebsstoffe
 
 Häufige Schülerfehler Skontobuchungssatz:
 - Skonto brutto statt netto beim Nachlasskonto einsetzen
@@ -2943,11 +3188,11 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 ## Skontobuchungssatz (Aufgabentyp 3)
 
-<h2>Aufgaben</h2><ol><li><div>Mayer Möbel kauft Schrauben, wobei eine Eingangsrechnung eingeht in Höhe von 4.400,00 € netto.</div><div style="margin: 8px 0 20px;"><ol style="list-style-type: lower-latin;"><li>Bilde den Buchungssatz zum Geschäftsfall.</li><li>Der Rechnungsausgleich erfolgt mit 2 % Skonto per Bank. Bilde den Buchungssatz.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
+<h2>Aufgaben</h2><ol><li><div>Mayer Möbel kauft Reinigungsmittel, wobei eine Eingangsrechnung eingeht in Höhe von 4.400,00 € netto.</div><div style="margin: 8px 0 20px;"><ol style="list-style-type: lower-latin;"><li>Bilde den Buchungssatz zum Geschäftsfall.</li><li>Der Rechnungsausgleich erfolgt mit 2 % Skonto per Bank. Bilde den Buchungssatz.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
       <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px; margin-top:10px;">
         <tbody>
           <tr>
-            <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6020 AWH</td>
+            <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6030 AWB</td>
             <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">4.400,00&nbsp;€</td>
             <td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1"></td>
             <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px; text-align:right" tabindex="1"></td>
@@ -2990,7 +3235,7 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
               <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1"></td>
               <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1"></td>
               <td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1"></td>
-              <td style="text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6022 NH</td>
+              <td style="text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">6032 NB</td>
               <td style="text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; min-width:140px" tabindex="1">88,00&nbsp;€</td>
             </tr>
             <tr>
