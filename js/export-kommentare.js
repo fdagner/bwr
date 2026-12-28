@@ -135,7 +135,6 @@
       buttonsByKey.get(key).push(button);
     });
 
-    const header = box.querySelector(".ki-assistent-header");
     const vorhanden = box.querySelector(
       ":scope > .ki-hinweis.export-kommentare",
     );
@@ -144,14 +143,15 @@
     box
       .querySelectorAll(":scope > .ki-hinweis:not(.export-kommentare)")
       .forEach((element) => element.remove());
-    if (keys.length === 0) {
-      if (header && !header.isConnected) box.prepend(header);
-      return;
-    }
+    if (keys.length === 0) return;
 
     const block = document.createElement("div");
     block.className = "ki-hinweis export-kommentare";
-    if (header) block.appendChild(header);
+
+    const icon = document.createElement("span");
+    icon.className = "hinweis-icon";
+    icon.textContent = "ℹ️";
+    block.appendChild(icon);
 
     const inhalt = document.createElement("div");
     inhalt.className = "export-kommentar-liste";
@@ -179,7 +179,9 @@
     });
     block.appendChild(inhalt);
 
-    box.prepend(block);
+    const header = box.querySelector(":scope > .ki-assistent-header");
+    if (header) header.insertAdjacentElement("afterend", block);
+    else box.appendChild(block);
     const actions = box.querySelector(":scope > .ki-actions");
     if (actions && !actions.children.length) actions.remove();
 

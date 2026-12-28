@@ -63,16 +63,68 @@
               zellen: (Array.isArray(z && z.zellen) ? z.zellen : []).map(
                 function (c, ci) {
                   let art =
-                    c && c.art === "prozent"
-                      ? "prozent"
-                      : c && c.art === "menge"
-                        ? "menge"
-                        : c && c.art === "leer"
-                          ? "leer"
-                          : "betrag";
+                    c && c.art === "auswahl"
+                      ? "auswahl"
+                      : c && c.art === "text"
+                        ? "text"
+                        : c && c.art === "prozent"
+                          ? "prozent"
+                          : c && c.art === "menge"
+                            ? "menge"
+                            : c && c.art === "leer"
+                              ? "leer"
+                              : "betrag";
                   if (!c || art === "leer") return { art: "leer" };
                   if (c.verweis) {
                     return { art: art, verweis: String(c.verweis) };
+                  }
+                  if (art === "auswahl") {
+                    let optionen = Array.isArray(c.optionen)
+                      ? c.optionen
+                          .map(function (o) {
+                            return String(o).replace(/\s+/g, " ").trim();
+                          })
+                          .filter(Boolean)
+                      : [];
+                    let wert =
+                      c.wert === null || c.wert === undefined
+                        ? ""
+                        : String(c.wert).trim();
+                    let zelle = {
+                      art: "auswahl",
+                      wert: wert || optionen[0] || "",
+                      optionen: optionen,
+                      fest: !!c.fest,
+                    };
+                    if (!c.fest) {
+                      zelle.id = String(c.id || `feld_${ri}_${ci}`);
+                    }
+                    return zelle;
+                  }
+                  if (art === "text") {
+                    let wert =
+                      c.wert === null || c.wert === undefined
+                        ? ""
+                        : String(c.wert).trim();
+                    let akzeptiert = Array.isArray(c.akzeptiert)
+                      ? c.akzeptiert
+                          .map(function (a) {
+                            return String(a).replace(/\s+/g, " ").trim();
+                          })
+                          .filter(Boolean)
+                      : [];
+                    if (wert) akzeptiert.unshift(wert);
+                    akzeptiert = Array.from(new Set(akzeptiert));
+                    let zelle = {
+                      art: "text",
+                      wert: akzeptiert[0] || wert,
+                      fest: !!c.fest,
+                    };
+                    if (!c.fest) {
+                      zelle.id = String(c.id || `feld_${ri}_${ci}`);
+                      if (akzeptiert.length) zelle.akzeptiert = akzeptiert;
+                    }
+                    return zelle;
                   }
                   let zelle = {
                     art: art,
@@ -114,6 +166,7 @@
             : String(teil.titel),
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
+        labelSpalte: String(teil.labelSpalte || ""),
         spalten: Array.isArray(teil.spalten)
           ? teil.spalten.map(String)
           : [],
@@ -1225,9 +1278,9 @@
 
       let basis = new URL("scorm-player/", document.baseURI).href;
       return Promise.all([
-        ladeText(basis + "index.html?v=2"),
-        ladeText(basis + "styles.css?v=2"),
-        ladeText(basis + "player.js?v=2"),
+        ladeText(basis + "index.html"),
+        ladeText(basis + "styles.css"),
+        ladeText(basis + "player.js"),
       ]).then(function (templateTexte) {
         let dataJs =
           "window.SCORM_DATA = " +

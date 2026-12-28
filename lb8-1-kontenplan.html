@@ -16,7 +16,7 @@
     />
     <meta name="robots" content="index, follow" />
 
-    <link rel="stylesheet" href="css/style.css?v=38" />
+    <link rel="stylesheet" href="css/style.css?v=39" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -130,6 +130,16 @@
         
         
           <div class="ki-actions">
+            <button data-export="scorm"
+              type="button"
+              id="scormExportBtn"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereScormKontenplan","args":[]}]'
+              title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+              aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            >
+              SCORM-Paket (ZIP)
+            </button>
             <button data-export="lueckentext"
               type="button"
               id="moodleExportBtn"
@@ -139,6 +149,16 @@
               aria-label="Moodle-Fragetyp (Lückentext)"
             >
               Moodle-Fragetyp (Lückentext)
+            </button>
+            <button data-export="freitext"
+              type="button"
+              id="moodleFreitextBtn"
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+              title="Moodle-Fragetyp (Freitext) mit Tabelle als Antwortvorlage"
+              aria-label="Moodle-Fragetyp (Freitext) mit Tabelle als Antwortvorlage"
+            >
+              Moodle-Fragetyp (Freitext)
             </button>
           </div>
         </div>
@@ -213,8 +233,10 @@
       </div>
     </main>
 
-    <script src="js/lb8-1-kontenplan.js?v=9"></script>
+    <script src="js/moodle-aitext.js?v=9"></script>
+    <script src="js/scorm-export.js?v=27"></script>
+    <script src="js/lb8-1-kontenplan.js?v=13"></script>
     <div w3-include-html="footer.html"></div>
-      <script src="js/export-kommentare.js?v=12"></script>
+      <script src="js/export-kommentare.js?v=13"></script>
 </body>
 </html>

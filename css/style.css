@@ -2022,32 +2022,10 @@ select:focus {
    Innenabstand wie beim KI-Assistenten (.ki-assistent-body: 16px 18px). */
 .ki-assistent-box.export-aktivitaeten {
   margin-top: 24px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  overflow: visible;
 }
 
 .ki-assistent-box.export-aktivitaeten .ki-hinweis {
-  margin: 0 0 14px;
-}
-
-.ki-assistent-box.export-aktivitaeten .ki-hinweis.export-kommentare {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 16px 14px;
-}
-
-.export-kommentare > .ki-assistent-header {
-  padding: 0;
-  gap: 10px;
-}
-
-.export-kommentare > .ki-assistent-header .ki-icon {
-  font-size: 1.25rem;
+  margin: 0 18px 14px;
 }
 
 .export-kommentare[hidden],

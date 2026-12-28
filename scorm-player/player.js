@@ -81,6 +81,7 @@
             : String(teil.titel),
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
+        labelSpalte: String(teil.labelSpalte || ""),
         spalten: Array.isArray(teil.spalten)
           ? teil.spalten.map(String)
           : [],
@@ -92,16 +93,70 @@
                 zellen: Array.isArray(z && z.zellen)
                   ? z.zellen.map(function (c) {
                       let art =
-                        c && c.art === "prozent"
-                          ? "prozent"
-                          : c && c.art === "menge"
-                            ? "menge"
-                            : c && c.art === "leer"
-                              ? "leer"
-                              : "betrag";
+                        c && c.art === "auswahl"
+                          ? "auswahl"
+                          : c && c.art === "text"
+                            ? "text"
+                            : c && c.art === "prozent"
+                              ? "prozent"
+                              : c && c.art === "menge"
+                                ? "menge"
+                                : c && c.art === "leer"
+                                  ? "leer"
+                                  : "betrag";
                       if (!c || art === "leer") return { art: "leer" };
                       if (c.verweis) {
                         return { art: art, verweis: String(c.verweis) };
+                      }
+                      if (art === "auswahl") {
+                        let optionen = Array.isArray(c.optionen)
+                          ? c.optionen
+                              .map(function (o) {
+                                return String(o).replace(/\s+/g, " ").trim();
+                              })
+                              .filter(Boolean)
+                          : [];
+                        let wert =
+                          c.wert === null || c.wert === undefined
+                            ? ""
+                            : String(c.wert).trim();
+                        let zelle = {
+                          art: "auswahl",
+                          wert: wert || optionen[0] || "",
+                          optionen: optionen,
+                          fest: !!c.fest,
+                        };
+                        if (!c.fest) {
+                          zelle.id = String(c.id || "");
+                        }
+                        return zelle;
+                      }
+                      if (art === "text") {
+                        let wert =
+                          c.wert === null || c.wert === undefined
+                            ? ""
+                            : String(c.wert).trim();
+                        let akzeptiert = Array.isArray(c.akzeptiert)
+                          ? c.akzeptiert
+                              .map(function (a) {
+                                return String(a).replace(/\s+/g, " ").trim();
+                              })
+                              .filter(Boolean)
+                          : [];
+                        if (wert) akzeptiert.unshift(wert);
+                        akzeptiert = Array.from(new Set(akzeptiert));
+                        let zelle = {
+                          art: "text",
+                          wert: akzeptiert[0] || wert,
+                          fest: !!c.fest,
+                        };
+                        if (!c.fest) {
+                          zelle.id = String(c.id || "");
+                          if (akzeptiert.length) {
+                            zelle.akzeptiert = akzeptiert;
+                          }
+                        }
+                        return zelle;
                       }
                       let zelle = {
                         art: art,
@@ -695,12 +750,31 @@
           felder[feldId] === null || felder[feldId] === undefined
             ? ""
             : String(felder[feldId]).trim();
-        let wert = parseBetrag(roh);
         let richtig = false;
-        if (zelle && wert !== null) {
-          let loesung = round2(Number(zelle.wert) || 0);
-          let toleranz = zelle.art === "prozent" ? 0.01 : 0.005;
-          richtig = Math.abs(wert - loesung) <= toleranz;
+        if (zelle && (zelle.art === "text" || zelle.art === "auswahl")) {
+          let normalize = function (wert) {
+            return String(wert === null || wert === undefined ? "" : wert)
+              .replace(/\u00a0/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .toLocaleLowerCase("de-DE");
+          };
+          let antworten = Array.isArray(zelle.akzeptiert)
+            ? zelle.akzeptiert
+            : [zelle.wert];
+          let eingabe = normalize(roh);
+          richtig =
+            eingabe.length > 0 &&
+            antworten.some(function (antwort) {
+              return normalize(antwort) === eingabe;
+            });
+        } else {
+          let wert = parseBetrag(roh);
+          if (zelle && wert !== null) {
+            let loesung = round2(Number(zelle.wert) || 0);
+            let toleranz = zelle.art === "prozent" ? 0.01 : 0.005;
+            richtig = Math.abs(wert - loesung) <= toleranz;
+          }
         }
         felderStatus[feldId] = richtig ? "ok" : "bad";
         if (!richtig) ok = false;
@@ -871,6 +945,7 @@
   function filtereWertfeld(input) {
     if (!input) return;
     let art = input.dataset.art || "betrag";
+    if (art === "text") return;
     let regex =
       art === "prozent"
         ? /[^0-9., %-]/g
@@ -900,6 +975,7 @@
   function formatiereWertfeld(input) {
     if (!input) return;
     let art = input.dataset.art || "betrag";
+    if (art === "text") return;
     let roh = String(input.value || "").trim();
     if (!roh) return;
     let n = parseBetrag(roh);
@@ -1238,6 +1314,7 @@
       let tr = document.createElement("tr");
       let thLeer = document.createElement("th");
       thLeer.className = "tab-label";
+      thLeer.textContent = teil.labelSpalte || "";
       tr.appendChild(thLeer);
       for (let c = 0; c < maxCols; c++) {
         let th = document.createElement("th");
@@ -1280,31 +1357,68 @@
           td.appendChild(span);
         } else if (zelle.fest) {
           td.className += " tab-fest";
-          td.textContent = formatWert(zelle.wert, zelle.art);
+          td.textContent =
+            zelle.art === "text" || zelle.art === "auswahl"
+              ? String(zelle.wert === null || zelle.wert === undefined ? "" : zelle.wert)
+              : formatWert(zelle.wert, zelle.art);
+        } else if (zelle.art === "auswahl") {
+          let select = document.createElement("select");
+          select.className = "tab-select";
+          select.dataset.feldId = zelle.id;
+          select.dataset.art = "auswahl";
+          select.setAttribute(
+            "aria-label",
+            (zeile.label || "Wert") + " Auswahl",
+          );
+          let platzhalter = document.createElement("option");
+          platzhalter.value = "";
+          platzhalter.textContent = "– bitte wählen –";
+          select.appendChild(platzhalter);
+          (zelle.optionen || []).forEach(function (option) {
+            let opt = document.createElement("option");
+            opt.value = String(option);
+            opt.textContent = String(option);
+            select.appendChild(opt);
+          });
+          if (
+            gespeichert &&
+            gespeichert.felder &&
+            gespeichert.felder[zelle.id] !== undefined
+          ) {
+            select.value = String(gespeichert.felder[zelle.id] || "");
+          }
+          select.addEventListener("change", function () {
+            select.classList.remove("ok", "bad");
+          });
+          td.appendChild(select);
         } else {
+          let istText = zelle.art === "text";
           let input = document.createElement("input");
           input.type = "text";
-          input.inputMode = "decimal";
+          input.inputMode = istText ? "text" : "decimal";
           input.className = "wert-input";
           input.dataset.art = zelle.art || "betrag";
           input.dataset.feldId = zelle.id;
           if (zelle.einheit) input.dataset.einheit = zelle.einheit;
-          input.placeholder =
-            zelle.art === "prozent"
+          input.placeholder = istText
+            ? "Antwort"
+            : zelle.art === "prozent"
               ? "%"
               : zelle.art === "menge"
                 ? "Menge"
                 : "Betrag";
-          input.maxLength = 18;
+          input.maxLength = istText ? 80 : 18;
           input.setAttribute(
             "aria-label",
             (zeile.label || "Wert") +
               " " +
-              (zelle.art === "prozent"
-                ? "Prozent"
-                : zelle.art === "menge"
-                  ? "Menge in " + (zelle.einheit || "Stück")
-                  : "Betrag"),
+              (istText
+                ? "Antwort"
+                : zelle.art === "prozent"
+                  ? "Prozent"
+                  : zelle.art === "menge"
+                    ? "Menge in " + (zelle.einheit || "Stück")
+                    : "Betrag"),
           );
           if (
             gespeichert &&
@@ -1314,13 +1428,15 @@
             input.value = String(gespeichert.felder[zelle.id] || "");
           }
           input.addEventListener("input", function () {
-            filtereWertfeld(input);
+            if (!istText) filtereWertfeld(input);
             input.classList.remove("ok", "bad");
-            aktualisiereSpiegel(input);
+            if (!istText) aktualisiereSpiegel(input);
           });
           input.addEventListener("blur", function () {
-            formatiereWertfeld(input);
-            aktualisiereSpiegel(input);
+            if (!istText) {
+              formatiereWertfeld(input);
+              aktualisiereSpiegel(input);
+            }
           });
           td.appendChild(input);
         }
@@ -1541,9 +1657,11 @@
         });
       } else if (block.classList.contains("tabelle-block")) {
         let felder = {};
-        block.querySelectorAll("input.wert-input").forEach(function (inp) {
-          felder[inp.dataset.feldId] = String(inp.value || "").trim();
-        });
+        block
+          .querySelectorAll("input.wert-input, select.tab-select")
+          .forEach(function (feld) {
+            felder[feld.dataset.feldId] = String(feld.value || "").trim();
+          });
         teile.push({ typ: "tabelle", felder: felder });
       } else if (block.classList.contains("auswahl-block")) {
         let select = block.querySelector("select.auswahl-select");
@@ -1698,11 +1816,14 @@
           if (st) gap.classList.add(st);
         });
       } else {
-        block.querySelectorAll("input.wert-input").forEach(function (inp) {
-          inp.classList.remove("ok", "bad");
-          let st = res.felderStatus && res.felderStatus[inp.dataset.feldId];
-          if (st) inp.classList.add(st);
-        });
+        block
+          .querySelectorAll("input.wert-input, select.tab-select")
+          .forEach(function (feld) {
+            feld.classList.remove("ok", "bad");
+            let st =
+              res.felderStatus && res.felderStatus[feld.dataset.feldId];
+            if (st) feld.classList.add(st);
+          });
       }
     });
   }
@@ -1845,6 +1966,7 @@
           let trH = document.createElement("tr");
           let thLeer = document.createElement("th");
           thLeer.className = "tab-label";
+          thLeer.textContent = teil.labelSpalte || "";
           trH.appendChild(thLeer);
           for (let c = 0; c < maxCols; c++) {
             let th = document.createElement("th");
@@ -1878,11 +2000,10 @@
               } else {
                 wert = zelle.wert;
               }
-              td.textContent = formatWert(
-                wert,
-                zelle.art || "betrag",
-                zelle.einheit,
-              );
+              td.textContent =
+                zelle.art === "text" || zelle.art === "auswahl"
+                  ? String(wert === null || wert === undefined ? "" : wert)
+                  : formatWert(wert, zelle.art || "betrag", zelle.einheit);
               if (!zelle.fest && !zelle.verweis) {
                 td.className += " tab-loesung";
               }

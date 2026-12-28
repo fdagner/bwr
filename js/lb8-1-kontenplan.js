@@ -665,27 +665,28 @@ function clozeAntwort(varianten) {
   return `{1:SHORTANSWER:${teile.join("~")}}`;
 }
 
-// Akzeptierte Schreibweisen für die Kontoart (Aufgabenstellung 1.1).
-const KONTOART_VARIANTEN = {
-  "Aktives Bestandskonto": [
-    "Aktives Bestandskonto",
-    "Bestandskonto (aktiv)",
-    "Bestandskonto aktiv",
-  ],
-  "Passives Bestandskonto": [
-    "Passives Bestandskonto",
-    "Bestandskonto (passiv)",
-    "Bestandskonto passiv",
-  ],
-  Aufwandskonto: ["Aufwandskonto", "Aufwandskonto (Erfolgskonto)"],
-  Ertragskonto: ["Ertragskonto", "Ertragskonto (Erfolgskonto)"],
-};
+// Auswahloptionen für Kontoart und Abschlusskonto.
+const KONTOART_OPTIONEN = [
+  "Aktives Bestandskonto",
+  "Passives Bestandskonto",
+  "Aufwandskonto",
+  "Ertragskonto",
+];
+const ABSCHLUSS_OPTIONEN = ["8010 SBK", "8020 GUV"];
 
-// Akzeptierte Schreibweisen für das Abschlusskonto (Aufgabenstellung 1.2).
-const ABSCHLUSS_VARIANTEN = {
-  "8010 SBK": ["8010 SBK", "SBK", "8010", "SBK (8010)"],
-  "8020 GUV": ["8020 GUV", "GUV", "8020", "GUV (8020)"],
-};
+/**
+ * Baut eine Moodle-Cloze-Auswahl (Dropdown) mit genau einer richtigen Option.
+ *
+ * @param {Array<string>} optionen Auswahloptionen.
+ * @param {string} richtig Richtige Option.
+ * @returns {string} z. B. `{1:MULTICHOICE:=A~B}`.
+ */
+function clozeAuswahl(optionen, richtig) {
+  const teile = (optionen || []).map(
+    (option) => `${option === richtig ? "=" : ""}${mxEsc(option)}`,
+  );
+  return `{1:MULTICHOICE:${teile.join("~")}}`;
+}
 
 /**
  * Baut das Moodle-Cloze-XML für "Kontoart und Abschlusskonto"
@@ -711,8 +712,8 @@ function baueArtenClozeXml() {
     const abschluss = kontoAbschlussName(z.konto);
     table += `<tr>
       <td style="${zelle}">${mxEsc(`${z.konto.nr} ${z.konto.abk}`)}</td>
-      <td style="${zelle} text-align:center;">${clozeAntwort(KONTOART_VARIANTEN[art] || [art])}</td>
-      <td style="${zelle} text-align:center;">${clozeAntwort(ABSCHLUSS_VARIANTEN[abschluss] || [abschluss])}</td>
+      <td style="${zelle} text-align:center;">${clozeAuswahl(KONTOART_OPTIONEN, art)}</td>
+      <td style="${zelle} text-align:center;">${clozeAuswahl(ABSCHLUSS_OPTIONEN, abschluss)}</td>
     </tr>`;
   });
   table += `</tbody></table>`;
@@ -802,6 +803,296 @@ function exportiereMoodle() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Ermittelt die Gesamtpunktzahl der aktuellen Kontenplan-Aufgabe.
+ *
+ * @returns {number} Punktzahl.
+ */
+function kontenplanPunkte() {
+  if (letzteAufgabenTyp === "klasse") return letzteZeilen.length;
+  if (letzteAufgabenTyp === "art") return letzteZeilen.length * 2;
+  return letzteZeilen.reduce((summe, z) => summe + z.gaps.length, 0);
+}
+
+/**
+ * Baut die Antwortvorlage (Tabelle) fuer den Moodle-Fragetyp Freitext.
+ *
+ * @returns {string} HTML der Tabelle.
+ */
+function baueKontenplanAntwortVorlageHtml() {
+  if (!letzteZeilen.length) return "";
+  const zelle =
+    "padding:8px; border:1px solid #555; min-height:1.8em; height:2.4em; vertical-align:middle;";
+  const kopf =
+    "padding:8px; border:1px solid #555; background-color:#d9d9d9; text-align:left;";
+  const leer = `<td style="${zelle}">&nbsp;</td>`;
+
+  if (letzteAufgabenTyp === "klasse") {
+    let html = `<table style="border-collapse:collapse; background-color:#fff; font-family:inherit; width:100%; max-width:760px;"><thead><tr><th style="${kopf}">Konto</th><th style="${kopf}">Kontenklasse</th></tr></thead><tbody>`;
+    letzteZeilen.forEach((z) => {
+      html += `<tr><td style="${zelle}">${mxEsc(`${z.konto.name} (${z.konto.abk})`)}</td>${leer}</tr>`;
+    });
+    html += `</tbody></table>`;
+    return html;
+  }
+
+  if (letzteAufgabenTyp === "art") {
+    let html = `<table style="border-collapse:collapse; background-color:#fff; font-family:inherit; width:100%; max-width:760px;"><thead><tr><th style="${kopf}">Konto</th><th style="${kopf}">Kontoart</th><th style="${kopf}">Abschluss über</th></tr></thead><tbody>`;
+    letzteZeilen.forEach((z) => {
+      html += `<tr><td style="${zelle}">${mxEsc(`${z.konto.nr} ${z.konto.abk}`)}</td>${leer}${leer}</tr>`;
+    });
+    html += `</tbody></table>`;
+    return html;
+  }
+
+  let html = `<table style="border-collapse:collapse; background-color:#fff; font-family:inherit; width:100%; max-width:760px;"><thead><tr><th style="${kopf}">Kontennummer</th><th style="${kopf}">Kontenabkürzung</th><th style="${kopf}">Kontenbezeichnung</th></tr></thead><tbody>`;
+  letzteZeilen.forEach((z) => {
+    const werte = [z.konto.nr, z.konto.abk, z.konto.name];
+    const zellen = werte
+      .map((wert, ci) =>
+        z.gaps.includes(ci)
+          ? leer
+          : `<td style="${zelle}">${mxEsc(wert)}</td>`,
+      )
+      .join("");
+    html += `<tr>${zellen}</tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+/**
+ * Baut die SCORM-Tabelle fuer die aktuelle Kontenplan-Aufgabe.
+ *
+ * @returns {Object|null} Tabellen-Teil oder null ohne Aufgabe.
+ */
+function baueKontenplanScormTeil() {
+  if (!letzteZeilen.length) return null;
+  const zeilen = [];
+  const schritte = [];
+
+  if (letzteAufgabenTyp === "klasse") {
+    letzteZeilen.forEach((z, ri) => {
+      const id = `kontenklasse_${ri}`;
+      const klasse = kontoKlasse(z.konto);
+      const klasseName = kontoKlasseName(z.konto);
+      zeilen.push({
+        label: String(ri + 1),
+        zellen: [
+          {
+            art: "text",
+            wert: `${z.konto.name} (${z.konto.abk})`,
+            fest: true,
+          },
+          {
+            art: "text",
+            wert: klasse,
+            akzeptiert: [klasse, klasseName, `${klasse} - ${klasseName}`],
+            id,
+          },
+        ],
+      });
+      schritte.push({ felder: [id] });
+    });
+    return {
+      typ: "tabelle",
+      titel: "",
+      labelSpalte: "Nr.",
+      spalten: ["Konto", "Kontenklasse"],
+      zeilen,
+      schritte,
+    };
+  }
+
+  if (letzteAufgabenTyp === "art") {
+    letzteZeilen.forEach((z, ri) => {
+      const artId = `kontoart_${ri}`;
+      const abschlussId = `abschluss_${ri}`;
+      const art = kontoArtName(z.konto);
+      const abschluss = kontoAbschlussName(z.konto);
+      zeilen.push({
+        label: String(ri + 1),
+        zellen: [
+          { art: "text", wert: `${z.konto.nr} ${z.konto.abk}`, fest: true },
+          {
+            art: "auswahl",
+            wert: art,
+            optionen: KONTOART_OPTIONEN,
+            id: artId,
+          },
+          {
+            art: "auswahl",
+            wert: abschluss,
+            optionen: ABSCHLUSS_OPTIONEN,
+            id: abschlussId,
+          },
+        ],
+      });
+      schritte.push({ felder: [artId] }, { felder: [abschlussId] });
+    });
+    return {
+      typ: "tabelle",
+      titel: "",
+      labelSpalte: "Nr.",
+      spalten: ["Konto", "Kontoart", "Abschluss über"],
+      zeilen,
+      schritte,
+    };
+  }
+
+  letzteZeilen.forEach((z, ri) => {
+    const werte = [z.konto.nr, z.konto.abk, z.konto.name];
+    const zellen = werte.map((wert, ci) => {
+      if (z.gaps.includes(ci)) {
+        const id = `kontenplan_${ri}_${ci}`;
+        schritte.push({ felder: [id] });
+        return { art: "text", wert: String(wert), id };
+      }
+      return { art: "text", wert: String(wert), fest: true };
+    });
+    zeilen.push({ label: String(ri + 1), zellen });
+  });
+
+  return {
+    typ: "tabelle",
+    titel: "",
+    labelSpalte: "Nr.",
+    spalten: ["Kontennummer", "Kontenabkürzung", "Kontenbezeichnung"],
+    zeilen,
+    schritte,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall fuer die aktuelle Kontenplan-Aufgabe.
+ *
+ * @returns {Object|null} SCORM-Fall oder null ohne Aufgabe.
+ */
+function baueKontenplanScormFall() {
+  const teil = baueKontenplanScormTeil();
+  if (!teil) return null;
+  if (letzteAufgabenTyp === "klasse") {
+    return {
+      text: "Ordne jedem Konto die richtige Kontenklasse zu. Trage die Lösung in die Tabelle ein.",
+      teile: [teil],
+    };
+  }
+  if (letzteAufgabenTyp === "art") {
+    return {
+      text: "Gib für jedes Konto die Kontoart an und ergänze das Abschlusskonto (8010 SBK oder 8020 GUV).",
+      teile: [teil],
+    };
+  }
+  return {
+    text: "Ergänze die fehlenden Werte in der Kontenplan-Tabelle.",
+    teile: [teil],
+  };
+}
+
+/**
+ * Laedt das SCORM-Paket fuer die aktuelle Kontenplan-Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormKontenplan() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const fall = baueKontenplanScormFall();
+  if (!fall) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+  const thema =
+    letzteAufgabenTyp === "klasse"
+      ? "Kontenklassen zuordnen"
+      : letzteAufgabenTyp === "art"
+        ? "Kontoart und Abschlusskonto"
+        : "Kontenplan";
+  window.SCORMExport.exportiereScormPaket({
+    titel: `Kontenplan – ${thema}`,
+    dateiPraefix: "kontenplan",
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormKontenplan = exportiereScormKontenplan;
+
+// ============================================================================
+// MOODLE-EXPORT: FREITEXT (TABELLE IN ANTWORTVORLAGE)
+// ============================================================================
+
+/**
+ * Baut das Moodle-XML (Fragetyp Freitext/Essay) mit Tabellen-Antwortvorlage.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Loesung).
+ * @returns {string|null} Vollstaendiges Quiz-XML oder null.
+ */
+function baueKontenplanFreitextXml(inhalt) {
+  if (!inhalt) return null;
+  const vorlage = baueKontenplanAntwortVorlageHtml();
+  const punkte = Math.max(1, kontenplanPunkte());
+  const titel = `${baueKontenplanTitel()}-Freitext`;
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${mxEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${mxCdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${mxCdata(vorlage)}</text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${mxCdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Laedt die aktuelle Editor-Aufgabe als Moodle-Freitext (Essay) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  if (!letzteZeilen.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const xml = baueKontenplanFreitextXml(inhalt);
+  if (!xml) {
+    zeigeModal("Export fehlgeschlagen: keine Aufgabe vorhanden.");
+    return;
+  }
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("kontenplan-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 
 // ============================================================================
 // KI-ASSISTENT

@@ -351,17 +351,32 @@ html:-webkit-full-screen #app {
   text-align: right;
 }
 
-.aufgabe-tabelle .tab-zelle input.wert-input:focus {
+.aufgabe-tabelle .tab-zelle input.wert-input:focus,
+.aufgabe-tabelle .tab-zelle select.tab-select:focus {
   outline: 2px solid rgba(107, 182, 227, 0.4);
   outline-offset: 1px;
 }
 
-input.wert-input.ok {
+.aufgabe-tabelle .tab-zelle select.tab-select {
+  width: 100%;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 4px 6px;
+  border: 1px solid #c4d9e8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+input.wert-input.ok,
+select.tab-select.ok {
   border-color: var(--akzent) !important;
   background: var(--akzent-hell) !important;
 }
 
-input.wert-input.bad {
+input.wert-input.bad,
+select.tab-select.bad {
   border-color: var(--rot) !important;
   background: var(--rot-hell) !important;
 }
@@ -767,6 +782,11 @@ input.wert-input.bad {
 
   .aufgabe-tabelle .tab-zelle input.wert-input {
     width: 92px;
+    font-size: 0.82rem;
+  }
+
+  .aufgabe-tabelle .tab-zelle select.tab-select {
+    min-width: 125px;
     font-size: 0.82rem;
   }
 
