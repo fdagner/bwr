@@ -249,6 +249,22 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "tkonto") {
+      let ergebnis = {
+        typ: "tkonto",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        konto: String(teil.konto || "T-Konto"),
+        eintrag: String(teil.eintrag || "AB"),
+        seite: teil.seite === "haben" ? "haben" : "soll",
+        betrag: round2(Number(teil.betrag) || 0),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      let beleg = normalisiereBeleg(teil.beleg);
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {

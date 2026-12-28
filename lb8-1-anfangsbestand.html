@@ -155,6 +155,16 @@
 
 
           <div class="ki-actions">
+            <button data-export="scorm"
+              type="button"
+              id="scormExportBtn"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereScormAnfangsbestand","args":[]}]'
+              title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+              aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            >
+              SCORM-Paket (ZIP)
+            </button>
             <button data-export="freitext"
               type="button"
               class="ki-prompt-btn ki-prompt-btn--primary"
@@ -240,7 +250,8 @@
       </div>
 
       <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb8-1-anfangsbestand.js?v=4"></script>
+      <script src="js/scorm-export.js?v=29"></script>
+    <script src="js/lb8-1-anfangsbestand.js?v=7"></script>
       <div w3-include-html="footer.html"></div>
     </main>
       <script src="js/export-kommentare.js?v=13"></script>

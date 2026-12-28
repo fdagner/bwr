@@ -666,6 +666,75 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ============================================================================
+// SCORM-EXPORT (T-Konten mit freier Wahl der Buchungsseite)
+// ============================================================================
+
+/**
+ * Baut den SCORM-Fall mit Eröffnungsbilanz und zwei T-Konten.
+ * Beide Seiten (Soll/Haben) sind eingebbar; richtig ist nur die
+ * betriebswirtschaftlich korrekte Seite.
+ *
+ * @param {Object|null} aufgabe Gespeicherte Aufgabendaten.
+ * @returns {Object|null} SCORM-Fall oder null.
+ */
+function baueAnfangsbestandScormFall(aufgabe) {
+  if (!aufgabe) return null;
+  const { bilanz, aktivNr, passivNr } = aufgabe;
+  const aktivBetrag = bilanz.salden[aktivNr];
+  const passivBetrag = bilanz.salden[passivNr];
+  return {
+    text: `Eröffne die T-Konten ${kontoLabel(aktivNr)} und ${kontoLabel(passivNr)}.`,
+    beleg: {
+      titel: "Eröffnungsbilanz",
+      art: "html",
+      inhalt: renderBilanzTabelle(bilanz),
+    },
+    teile: [
+      {
+        typ: "tkonto",
+        konto: kontoLabel(aktivNr),
+        eintrag: "AB",
+        seite: "soll",
+        betrag: aktivBetrag,
+        punkte: 1,
+      },
+      {
+        typ: "tkonto",
+        konto: kontoLabel(passivNr),
+        eintrag: "AB",
+        seite: "haben",
+        betrag: passivBetrag,
+        punkte: 1,
+      },
+    ],
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuelle Anfangsbestand-Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormAnfangsbestand() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const fall = baueAnfangsbestandScormFall(letzteAnfangsbestandAufgabe);
+  if (!fall) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Bestandskonten eröffnen – Anfangsbestand",
+    dateiPraefix: "anfangsbestand",
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormAnfangsbestand = exportiereScormAnfangsbestand;
+
 // Source-derived values; review when the underlying legal basis changes.
 
 /**

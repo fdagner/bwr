@@ -256,6 +256,21 @@
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
+    if (teil.typ === "tkonto") {
+      let ergebnis = {
+        typ: "tkonto",
+        titel: String(teil.titel || ""),
+        gruppe: String(teil.gruppe || ""),
+        text: String(teil.text || ""),
+        konto: String(teil.konto || "T-Konto"),
+        eintrag: String(teil.eintrag || "AB"),
+        seite: teil.seite === "haben" ? "haben" : "soll",
+        betrag: round2(Number(teil.betrag) || 0),
+        punkte: Math.max(1, Number(teil.punkte) || 1),
+      };
+      if (beleg) ergebnis.beleg = beleg;
+      return ergebnis;
+    }
     let soll = normalisierePosten(teil.soll);
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {
@@ -729,6 +744,73 @@
     };
   }
 
+  function bewerteTkontoTeil(teil, eingabe) {
+    function leseSeite(seite) {
+      let roh = eingabe ? eingabe[seite] : null;
+      if (roh && typeof roh === "object") {
+        return {
+          eintrag: String(roh.eintrag || "").trim(),
+          betrag: String(roh.betrag || "").trim(),
+        };
+      }
+      return {
+        eintrag: "",
+        betrag: roh === null || roh === undefined ? "" : String(roh).trim(),
+      };
+    }
+    function normalisiereEintrag(wert) {
+      return String(wert || "")
+        .replace(/\u00a0/g, " ")
+        .replace(/\s+/g, "")
+        .replace(/\./g, "")
+        .toUpperCase();
+    }
+    let soll = leseSeite("soll");
+    let haben = leseSeite("haben");
+    let sollWert = parseBetrag(soll.betrag);
+    let habenWert = parseBetrag(haben.betrag);
+    let loesung = round2(Number(teil && teil.betrag) || 0);
+    let richtigeSeite = teil && teil.seite === "haben" ? "haben" : "soll";
+    let erwarteterEintrag = normalisiereEintrag((teil && teil.eintrag) || "AB");
+    let sollLeer = !soll.eintrag && !soll.betrag;
+    let habenLeer = !haben.eintrag && !haben.betrag;
+    let sollOk =
+      richtigeSeite === "soll" &&
+      habenLeer &&
+      normalisiereEintrag(soll.eintrag) === erwarteterEintrag &&
+      sollWert !== null &&
+      Math.abs(sollWert - loesung) <= 0.005;
+    let habenOk =
+      richtigeSeite === "haben" &&
+      sollLeer &&
+      normalisiereEintrag(haben.eintrag) === erwarteterEintrag &&
+      habenWert !== null &&
+      Math.abs(habenWert - loesung) <= 0.005;
+    let richtig = sollOk || habenOk;
+    let max = teilMaxPunkte(teil);
+    let felderStatus = {};
+    if (soll.eintrag) felderStatus.sollEintrag = sollOk ? "ok" : "bad";
+    if (soll.betrag) felderStatus.sollBetrag = sollOk ? "ok" : "bad";
+    if (haben.eintrag) felderStatus.habenEintrag = habenOk ? "ok" : "bad";
+    if (haben.betrag) felderStatus.habenBetrag = habenOk ? "ok" : "bad";
+    if (sollOk) {
+      felderStatus.sollEintrag = "ok";
+      felderStatus.sollBetrag = "ok";
+    }
+    if (habenOk) {
+      felderStatus.habenEintrag = "ok";
+      felderStatus.habenBetrag = "ok";
+    }
+    return {
+      typ: "tkonto",
+      punkte: richtig ? max : 0,
+      maxPunkte: max,
+      geloest: richtig,
+      kontenNur: false,
+      felderStatus: felderStatus,
+    };
+  }
+
   function bewerteTabelleTeil(teil, eingabe) {
     let felder = eingabe && eingabe.felder ? eingabe.felder : {};
     let zellMap = {};
@@ -887,6 +969,9 @@
       }
       if (teil.typ === "tabelle") {
         return bewerteTabelleTeil(teil, eingabe);
+      }
+      if (teil.typ === "tkonto") {
+        return bewerteTkontoTeil(teil, eingabe);
       }
       if (teil.typ === "auswahl") {
         return bewerteAuswahlTeil(teil, eingabe);
@@ -1182,6 +1267,123 @@
     });
     wrap.appendChild(label);
     wrap.appendChild(input);
+    block.appendChild(wrap);
+    return block;
+  }
+
+  function createTkontoTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix) {
+    let block = document.createElement("div");
+    block.className = "teil-block tkonto-block";
+    block.dataset.teilIndex = String(ti);
+
+    let kopfText = "";
+    if (gruppePrefix) kopfText += gruppePrefix + " ";
+    if (teil.titel) kopfText += teil.titel;
+    if (kopfText.trim()) {
+      let titel = document.createElement("div");
+      titel.className = "teil-titel";
+      titel.textContent = kopfText.trim();
+      block.appendChild(titel);
+    }
+    if (teil.beleg) {
+      let belegBlock = erstelleBelegBlock(teil.beleg, "teil-beleg");
+      if (belegBlock) block.appendChild(belegBlock);
+    }
+    if (teil.text) {
+      let text = document.createElement("p");
+      text.className = "teil-text";
+      text.textContent = teil.text;
+      block.appendChild(text);
+    }
+
+    let wrap = document.createElement("div");
+    wrap.className = "tkonto-eingabe";
+
+    let titel = document.createElement("div");
+    titel.className = "tkonto-titel";
+    titel.textContent = teil.konto || "T-Konto";
+    wrap.appendChild(titel);
+
+    let spalten = document.createElement("div");
+    spalten.className = "tkonto-spalten";
+
+    function baueSeite(seite, label) {
+      let spalte = document.createElement("div");
+      spalte.className = "tkonto-seite tkonto-" + seite;
+      let beschriftung = document.createElement("label");
+      beschriftung.className = "tkonto-seite-label";
+      beschriftung.textContent = label;
+
+      let felder = document.createElement("div");
+      felder.className = "tkonto-felder";
+
+      let eintrag = document.createElement("input");
+      eintrag.type = "text";
+      eintrag.inputMode = "text";
+      eintrag.className = "wert-input tkonto-eintrag";
+      eintrag.dataset.art = "text";
+      eintrag.dataset.seite = seite;
+      eintrag.dataset.feld = "eintrag";
+      eintrag.dataset.statusKey = seite + "Eintrag";
+      eintrag.placeholder = "Eintrag";
+      eintrag.maxLength = 24;
+      eintrag.setAttribute(
+        "aria-label",
+        (teil.konto || "T-Konto") + " " + label + " Eintrag",
+      );
+
+      let betrag = document.createElement("input");
+      betrag.type = "text";
+      betrag.inputMode = "decimal";
+      betrag.className = "wert-input tkonto-betrag";
+      betrag.dataset.art = "betrag";
+      betrag.dataset.seite = seite;
+      betrag.dataset.feld = "betrag";
+      betrag.dataset.statusKey = seite + "Betrag";
+      betrag.placeholder = "Betrag in \u20ac";
+      betrag.maxLength = 18;
+      betrag.setAttribute(
+        "aria-label",
+        (teil.konto || "T-Konto") + " " + label + " Betrag in Euro",
+      );
+
+      let gespeicherteSeite = gespeichert ? gespeichert[seite] : null;
+      if (gespeicherteSeite && typeof gespeicherteSeite === "object") {
+        eintrag.value = String(gespeicherteSeite.eintrag || "");
+        betrag.value = String(gespeicherteSeite.betrag || "");
+      } else if (
+        gespeicherteSeite !== undefined &&
+        gespeicherteSeite !== null
+      ) {
+        betrag.value = String(gespeicherteSeite || "");
+      }
+
+      function leereStatus() {
+        wrap
+          .querySelectorAll(".tkonto-eintrag, .tkonto-betrag")
+          .forEach(function (feld) {
+            feld.classList.remove("ok", "bad");
+          });
+      }
+      eintrag.addEventListener("input", leereStatus);
+      betrag.addEventListener("input", function () {
+        filtereWertfeld(betrag);
+        leereStatus();
+      });
+      betrag.addEventListener("blur", function () {
+        formatiereWertfeld(betrag);
+      });
+
+      felder.appendChild(eintrag);
+      felder.appendChild(betrag);
+      spalte.appendChild(beschriftung);
+      spalte.appendChild(felder);
+      return spalte;
+    }
+
+    spalten.appendChild(baueSeite("soll", "Soll"));
+    spalten.appendChild(baueSeite("haben", "Haben"));
+    wrap.appendChild(spalten);
     block.appendChild(wrap);
     return block;
   }
@@ -1632,13 +1834,21 @@
                 )
               : teil.typ === "wert"
                 ? createWertTeil(teil, ti, gespeichert, titelZeigen, gruppePrefix)
-                : createBuchungTeil(
-                    teil,
-                    ti,
-                    gespeichert,
-                    titelZeigen,
-                    gruppePrefix,
-                  );
+                : teil.typ === "tkonto"
+                  ? createTkontoTeil(
+                      teil,
+                      ti,
+                      gespeichert,
+                      titelZeigen,
+                      gruppePrefix,
+                    )
+                  : createBuchungTeil(
+                      teil,
+                      ti,
+                      gespeichert,
+                      titelZeigen,
+                      gruppePrefix,
+                    );
       container.appendChild(block);
     });
     updateAddButtons();
@@ -1663,6 +1873,24 @@
             felder[feld.dataset.feldId] = String(feld.value || "").trim();
           });
         teile.push({ typ: "tabelle", felder: felder });
+      } else if (block.classList.contains("tkonto-block")) {
+        function leseSeite(seite) {
+          let eintrag = block.querySelector(
+            '.tkonto-eintrag[data-seite="' + seite + '"]',
+          );
+          let betrag = block.querySelector(
+            '.tkonto-betrag[data-seite="' + seite + '"]',
+          );
+          return {
+            eintrag: eintrag ? String(eintrag.value || "").trim() : "",
+            betrag: betrag ? String(betrag.value || "").trim() : "",
+          };
+        }
+        teile.push({
+          typ: "tkonto",
+          soll: leseSeite("soll"),
+          haben: leseSeite("haben"),
+        });
       } else if (block.classList.contains("auswahl-block")) {
         let select = block.querySelector("select.auswahl-select");
         teile.push({
@@ -1815,6 +2043,15 @@
           let st = res.felderStatus && res.felderStatus[gap.dataset.lueckeId];
           if (st) gap.classList.add(st);
         });
+      } else if (res.typ === "tkonto") {
+        block
+          .querySelectorAll(".tkonto-eintrag, .tkonto-betrag")
+          .forEach(function (feld) {
+            feld.classList.remove("ok", "bad");
+            let st =
+              res.felderStatus && res.felderStatus[feld.dataset.statusKey];
+            if (st) feld.classList.add(st);
+          });
       } else {
         block
           .querySelectorAll("input.wert-input, select.tab-select")
@@ -2046,6 +2283,18 @@
           wrap.appendChild(zeile);
         });
         box.appendChild(wrap);
+      } else if (teil.typ === "tkonto") {
+        let wertBox = document.createElement("div");
+        wertBox.className = "loesung-wert loesung-tkonto";
+        wertBox.textContent =
+          (teil.konto || "T-Konto") +
+          ": " +
+          (teil.eintrag || "AB") +
+          " " +
+          formatEuro(teil.betrag) +
+          " im " +
+          (teil.seite === "haben" ? "Haben" : "Soll");
+        box.appendChild(wertBox);
       } else if (teil.typ === "wert") {
         let wertBox = document.createElement("div");
         wertBox.className = "loesung-wert";
@@ -2212,8 +2461,8 @@
     let hatBeleg = !!(fall.beleg && fall.beleg.inhalt);
     let fallText = document.getElementById("fall-text");
     if (fallText) {
-      fallText.textContent = hatBeleg ? "" : fall.text || "";
-      fallText.hidden = hatBeleg;
+      fallText.textContent = fall.text || "";
+      fallText.hidden = !fall.text;
     }
     renderBeleg(hatBeleg ? fall.beleg : null);
 
