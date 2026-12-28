@@ -21,32 +21,49 @@
    * @returns {unknown}
    */
   function section(titel, rows) {
-    let html = `<h3 style="display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;">${titel}</h3><div style="overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:960px; margin:0 0 1.5rem;"><table style="border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed;margin:0;">`;
-    html +=
-      '<thead><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:35%;">Fachbegriff</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:15%;">Wert</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:30%;">Beschreibung</th><th style="text-align:left;padding:6px;border-bottom:2px solid #ccc;width:20%;">Verwendet in</th></tr></thead><tbody>';
+    const datumMatch = String(titel).match(
+      /<span class="param-card-date">[\s\S]*?<\/span>/,
+    );
+    const datumHtml = datumMatch ? datumMatch[0] : "";
+    const titelText = datumHtml ? titel.replace(datumHtml, "").trim() : titel;
+    let html = `<section class="param-section"><h2>${titelText}</h2><div class="param-grid">`;
     rows.forEach((r) => {
-      const verw = (r.verwendung || [])
-        .map((v) =>
-          v.url
-            ? `<a href="${v.url}" style="margin-right:6px;">${v.label}</a>`
-            : `<span style="margin-right:6px;color:#888;">${v.label}</span>`,
-        )
-        .join(" ");
-      html += `<tr><td style="padding:6px;border-bottom:1px solid #eee;font-weight:600;" title="Konstante: ${r.name}">${r.fachbegriff || r.name}</td><td style="padding:6px;border-bottom:1px solid #eee;font-weight:600;">${r.wert}</td><td style="padding:6px;border-bottom:1px solid #eee;color:#555;">${r.beschreibung}</td><td style="padding:6px;border-bottom:1px solid #eee;font-size:0.85rem;">${verw || "–"}</td></tr>`;
+      const verwendung = r.verwendung || [];
+      const verw =
+        verwendung.length > 10
+          ? `<span class="param-chip param-chip--text">Alle Seiten</span>`
+          : verwendung
+              .map((v) =>
+                v.url
+                  ? `<a class="param-chip" href="${v.url}">${v.label}</a>`
+                  : `<span class="param-chip param-chip--text">${v.label}</span>`,
+              )
+              .join("");
+      html += `<article class="param-card">
+        <div class="param-card-top">
+          <h4 class="param-card-title">${r.fachbegriff || r.name}</h4>
+          <span class="param-card-value">${r.wert}</span>
+        </div>
+        <div class="param-card-divider" aria-hidden="true"></div>
+        ${datumHtml}
+        ${r.beschreibung ? `<p class="param-card-desc">${r.beschreibung}</p>` : ""}
+        <code class="param-card-code" title="Konstante">${r.name}</code>
+        ${verwendung.length ? `<div class="param-card-used"><span class="param-card-used-label">Verwendet in:</span>${verw}</div>` : ""}
+      </article>`;
     });
-    html += "</tbody></table></div>";
+    html += "</div></section>";
     return html;
   }
 
   const container = document.getElementById("uebersicht");
   let out = "";
 
-  // Green tag showing the start of the validity period (e.g. 2027 → 01.01.2027).
+  // Green tag showing the validity date (e.g. 2027 → Stand: 01.01.2027).
   const gueltigAb = (jahr) =>
-    `<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#dcefe2;color:#1f6b45;font-size:0.75em;font-weight:600;line-height:1.5;letter-spacing:0.02em;white-space:nowrap;">01.01.${jahr}</span>`;
+    `<span class="param-card-date">Stand: 01.01.${jahr}</span>`;
 
   // Steuern
-  out += section("Steuern (Umsatzsteuer)" + gueltigAb(2026), [
+  out += section("Umsatzsteuer" + gueltigAb(2026), [
     {
       name: "UST_REGEL",
       fachbegriff: "Umsatzsteuer (Regelsatz)",
@@ -430,7 +447,7 @@
         "Zentraler Kontenplan aus js/utils.js – " +
         KONTENPLAN.length +
         " Konten (Klassen 0–8)",
-      verwendung: [{ label: "alle Seiten", url: "" }],
+      verwendung: [{ label: "Alle Seiten", url: "" }],
     },
   ]);
 

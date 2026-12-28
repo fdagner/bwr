@@ -3488,3 +3488,174 @@ button.logo-modal-close {
   max-height: 220px;
   display: block;
 }
+
+/* ============================================
+   PARAMETER-ÜBERSICHT (KARTENANSICHT)
+   ============================================ */
+
+#uebersicht.box {
+  padding: 20px;
+}
+
+.param-section + .param-section {
+  margin-top: 24px;
+}
+
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.param-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--border-light, #d9e1e8);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.param-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.param-card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: #1f3d52;
+  overflow-wrap: anywhere;
+}
+
+.param-card-value {
+  align-self: center;
+  display: inline-block;
+  max-width: 100%;
+  margin: 8px auto 0;
+  padding: 4px 14px;
+  border: 1px solid #b9d9ec;
+  border-radius: 999px;
+  background: #e8f3fb;
+  color: #1b5e85;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(27, 94, 133, 0.08);
+}
+
+.param-card-divider {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 1px;
+  margin: 0 0 2px;
+  background: #e6ecf1;
+}
+
+.param-card-date {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dcefe2;
+  color: #1f6b45;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.param-card-desc {
+  margin: 0;
+  color: #4a5560;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.param-card-code {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f4f6f8;
+  color: #6b7680;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.param-card-used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #eef1f4;
+}
+
+.param-card-used-label {
+  color: #5a6672;
+  font-size: 0.76rem;
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.param-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f8;
+  color: #2f5d7a;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.param-chip:hover,
+.param-chip:focus {
+  background: #e1eef7;
+  text-decoration: underline;
+}
+
+.param-chip--text {
+  color: #667;
+}
+
+@media (max-width: 640px) {
+  #uebersicht.box {
+    padding: 14px;
+  }
+  .param-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .param-card {
+    padding: 12px 14px;
+  }
+  .param-card-top {
+    align-items: flex-start;
+  }
+  .param-card-title {
+    font-size: 0.96rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .param-card-value {
+    font-size: 1rem;
+  }
+}
