@@ -183,6 +183,7 @@
               (01.01. / 31.12.)</label
             >
           </div>
+
           <br />
           <button
             type="button"
@@ -218,6 +219,15 @@
       
       
         <div class="ki-actions">
+          <button data-export="scorm"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormEk","args":[]}]'
+            title="SCORM-Paket (ZIP) für ByCS exportieren"
+            aria-label="SCORM-Paket (ZIP) für ByCS exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button data-export="lueckentext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--ghost"
@@ -329,8 +339,9 @@
       <!-- Ende KI-Assistent -->
     </main>
 
+    <script src="js/scorm-export.js?v=31"></script>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb7-5-eigenkapitalvergleich.js?v=8"></script>
+    <script src="js/lb7-5-eigenkapitalvergleich.js?v=10"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>

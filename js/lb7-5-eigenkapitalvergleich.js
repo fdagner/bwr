@@ -919,6 +919,70 @@ async function kopiereMoodleKiPrompt() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Baut den SCORM-Fall für eine Eigenkapitalvergleich-Aufgabe: Tabelle mit
+ * Lücken als Beleg und je fehlendem Wert eine Werteingabe.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {Object} SCORM-Fall.
+ */
+function ekScormFall(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) => (j.fehlt === k ? "<strong>?</strong>" : eur(j[k])),
+    letzteAktiveSpalten,
+  );
+  const teile = aufgabe.jahre.map((j) => ({
+    typ: "wert",
+    titel: `${j.jahr}: ${FELD_LABEL[j.fehlt]}`,
+    text: `Berechne den fehlenden Wert (${FELD_LABEL[j.fehlt]}) für das Geschäftsjahr ${j.jahr}.`,
+    label: `${FELD_LABEL[j.fehlt]} ${j.jahr} in €`,
+    id: `wert_${j.jahr}_${j.fehlt}`,
+    wert: j[j.fehlt],
+    punkte: 1,
+  }));
+  return {
+    text: String(aufgabe.intro || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+    beleg: {
+      titel: "Jahresübersicht",
+      art: "html",
+      inhalt: tabelle,
+    },
+    teile: teile,
+    loesungHtml: ekBaueKiGraderHtml(aufgabe),
+  };
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als SCORM-Paket (ZIP) für ByCS herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormEk() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Eigenkapitalvergleich – fehlende Werte berechnen",
+    dateiPraefix: "eigenkapitalvergleich",
+    maxVersuche: 3,
+    faelle: letzteEkAufgaben.map(ekScormFall),
+  });
+}
+window.exportiereScormEk = exportiereScormEk;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 

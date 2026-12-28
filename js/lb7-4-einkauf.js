@@ -96,6 +96,66 @@ const awbBezeichnungenDefault = [
 // BEZEICHNUNGEN AUS DEN INPUTFELDERN AUSLESEN
 // ============================================================================
 /**
+ * Prüft, ob eine einzelne Werkstoff-Bezeichnung für die Generierung
+ * angehakt ist. Fehlt die Checkbox, gilt der Eintrag als aktiv.
+ *
+ * @param {string} kontoKuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {number} index Index des Bezeichnungsfeldes (0–2).
+ * @returns {boolean} true, wenn der Eintrag verwendet werden darf.
+ */
+function istWerkstoffAktiv(kontoKuerzel, index) {
+  const checkbox = document.getElementById(`aktiv${kontoKuerzel}_${index}`);
+  return !checkbox || checkbox.checked;
+}
+
+/**
+ * Prüft, ob mindestens eine Bezeichnung einer Werkstoff-Kategorie aktiv ist.
+ *
+ * @param {string} kategorie Kategorie-Name oder Kürzel (z. B. AWR, Rohstoffe).
+ * @returns {boolean} true, wenn mindestens ein Eintrag angehakt ist.
+ */
+function istWerkstoffKategorieAktiv(kategorie) {
+  const roh = String(kategorie || "").trim();
+  const kuerzel = /^(AWR|AWF|AWH|AWB)$/i.test(roh)
+    ? roh.toUpperCase()
+    : getWerkstoffKuerzel(roh);
+  if (!kuerzel) return true;
+  return [0, 1, 2].some((i) => istWerkstoffAktiv(kuerzel, i));
+}
+
+/**
+ * Prüft, ob überhaupt mindestens eine Werkstoff-Bezeichnung angehakt ist.
+ *
+ * @returns {boolean} true, wenn mindestens eine Checkbox aktiv ist.
+ */
+function istMindestensEinWerkstoffAktiv() {
+  return ["AWR", "AWF", "AWH", "AWB"].some((konto) =>
+    [0, 1, 2].some((i) => istWerkstoffAktiv(konto, i)),
+  );
+}
+
+/**
+ * Liefert eine zufällige aktive Bezeichnung eines Werkstoffkontos.
+ *
+ * @param {string} kontoKuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @returns {string|null} Aktive Bezeichnung oder null.
+ */
+function getBezeichnungFuerKonto(kontoKuerzel) {
+  const kandidaten = [0, 1, 2]
+    .map((i) => {
+      if (!istWerkstoffAktiv(kontoKuerzel, i)) return "";
+      return (
+        document
+          .getElementById(`bezeichnung${kontoKuerzel}_${i}`)
+          ?.value?.trim() || ""
+      );
+    })
+    .filter((v) => v.length > 0);
+  if (kandidaten.length > 0) return pickW(kandidaten);
+  return null;
+}
+
+/**
  * Implements fillBezeichnungsfelder.
  *
  * @param {any} unternehmensName
@@ -147,17 +207,8 @@ function getWerkstoffArtikel(konto) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  const kandidaten = [0, 1, 2]
-    .map(
-      (i) =>
-        document.getElementById(`bezeichnung${konto}_${i}`)?.value?.trim() ||
-        "",
-    )
-    .filter((v) => v.length > 0);
-
-  if (kandidaten.length > 0)
-    return { ...defaults, belegName: pickW(kandidaten) };
+  const aktivName = getBezeichnungFuerKonto(konto);
+  if (aktivName) return { ...defaults, belegName: aktivName };
 
   return defaults;
 }
@@ -168,14 +219,8 @@ function getWerkstoffArtikel(konto) {
   * - Otherwise → randomly chosen from the default list
   */
 function getAwbBezeichnung() {
-  // Alle drei AWB-Felder auslesen, leere ignorieren
-  const kandidaten = [0, 1, 2]
-    .map(
-      (i) =>
-        document.getElementById(`bezeichnungAWB_${i}`)?.value?.trim() || "",
-    )
-    .filter((v) => v.length > 0);
-  if (kandidaten.length > 0) return pickW(kandidaten);
+  const aktivName = getBezeichnungFuerKonto("AWB");
+  if (aktivName) return aktivName;
   return pickW(awbBezeichnungenDefault);
 }
 
@@ -624,105 +669,6 @@ function bsEinfachUstW(gf) {
 // KONTO-AUSWAHL
 // ============================================================================
 
-/**
- * Implements initializeKontoAuswahlW.
- *
- * @returns {unknown}
- */
-function initializeKontoAuswahlW() {
-  const grid = document.getElementById("kontoGridW");
-  if (!grid) return;
-  grid.innerHTML = "";
-  const used = new Set();
-  alleGfWerkstoffe.forEach((t) =>
-    (t.kontFilter || []).forEach((k) => used.add(k)),
-  );
-  Object.entries(kontenWerkstoffe).forEach(([kto, info]) => {
-    if (!used.has(kto)) return;
-    const item = document.createElement("div");
-    item.className = "konto-checkbox-item";
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.id = `kontoW-${kto}`;
-    cb.value = kto;
-    cb.checked = true;
-    cb.onchange = updateAuswahlInfoW;
-    const lbl = document.createElement("label");
-    lbl.className = "konto-label";
-    lbl.htmlFor = cb.id;
-    const nr = document.createElement("div");
-    nr.className = "konto-nummer";
-    nr.textContent = kto;
-    const bez = document.createElement("div");
-    bez.className = "konto-beschreibung";
-    bez.textContent = info.beschreibung;
-    lbl.appendChild(nr);
-    lbl.appendChild(bez);
-    item.appendChild(cb);
-    item.appendChild(lbl);
-    grid.appendChild(item);
-  });
-  updateAuswahlInfoW();
-}
-
-/**
- * Implements updateAuswahlInfoW.
- *
- * @returns {unknown}
- */
-function updateAuswahlInfoW() {
-  const el = document.getElementById("auswahlInfoW");
-  if (!el) return;
-  const cbs = document.querySelectorAll('#kontoGridW input[type="checkbox"]');
-  const n = Array.from(cbs).filter((c) => c.checked).length;
-  if (n === 0) {
-    el.textContent = "⚠️ Keine Konten ausgewählt – es werden alle verwendet";
-    el.style.background = "#fff3cd";
-    el.style.color = "#856404";
-  } else if (n === cbs.length) {
-    el.textContent = "✓ Alle Konten ausgewählt";
-    el.style.background = "#d4edda";
-    el.style.color = "#155724";
-  } else {
-    el.textContent = `✓ ${n} von ${cbs.length} Konten ausgewählt`;
-    el.style.background = "#d1ecf1";
-    el.style.color = "#0c5460";
-  }
-}
-
-/**
- * Implements alleKontenAuswaehlenW.
- *
- * @returns {unknown}
- */
-function alleKontenAuswaehlenW() {
-  document
-    .querySelectorAll("#kontoGridW input")
-    .forEach((c) => (c.checked = true));
-  updateAuswahlInfoW();
-}
-/**
- * Implements alleKontenAbwaehlenW.
- *
- * @returns {unknown}
- */
-function alleKontenAbwaehlenW() {
-  document
-    .querySelectorAll("#kontoGridW input")
-    .forEach((c) => (c.checked = false));
-  updateAuswahlInfoW();
-}
-/**
- * Implements getAusgewaehlteKontenW.
- *
- * @returns {unknown}
- */
-function getAusgewaehlteKontenW() {
-  return Array.from(document.querySelectorAll("#kontoGridW input:checked")).map(
-    (c) => c.value,
-  );
-}
-
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
@@ -881,17 +827,10 @@ function erstelleZufallsGeschaeftsfallW() {
   const mitRabattOpt = document.getElementById("optMitRabattW").checked;
   const vorstAngegeben =
     document.getElementById("optVorstAngegeben")?.checked ?? false;
-  const ausgewaehlteKonten = getAusgewaehlteKontenW();
 
-  const werkstoffKonten = ["AWR", "AWF", "AWH", "AWB"];
-  const verfuegbar = alleGfWerkstoffe.filter((t) => {
-    if (ausgewaehlteKonten.length > 0) {
-      return (t.kontFilter || [])
-        .filter((k) => werkstoffKonten.includes(k))
-        .every((k) => ausgewaehlteKonten.includes(k));
-    }
-    return true;
-  });
+  const verfuegbar = alleGfWerkstoffe.filter((t) =>
+    istWerkstoffKategorieAktiv(t.konto),
+  );
 
   if (verfuegbar.length === 0) return null;
 
@@ -1370,6 +1309,12 @@ function erstelleBelegButtonW(nummer, gf) {
  * @returns {unknown}
  */
 function zeigeZufaelligeGeschaeftsfaelleW() {
+  if (!istMindestensEinWerkstoffAktiv()) {
+    zeigeModal(
+      "Bitte haken Sie mindestens eine Werkstoff-Bezeichnung an, die in den Geschäftsfällen verwendet werden soll.",
+    );
+    return;
+  }
   const anzahl = parseInt(document.getElementById("anzahlDropdownW").value);
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-columnW");
@@ -1470,7 +1415,22 @@ window.exportiereScormW = exportiereScormW;
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  initializeKontoAuswahlW();
+  document
+    .querySelectorAll(".werkstoff-bezeichnung-toggle")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const konto = button.dataset.werkstoff;
+        if (!konto) return;
+        const checkboxes = [0, 1, 2]
+          .map((i) => document.getElementById(`aktiv${konto}_${i}`))
+          .filter(Boolean);
+        if (!checkboxes.length) return;
+        const neueAktivierung = !checkboxes.some((cb) => cb.checked);
+        checkboxes.forEach((cb) => {
+          cb.checked = neueAktivierung;
+        });
+      });
+    });
 
   const sel = document.getElementById("werkstoffeKunde");
   if (sel)
