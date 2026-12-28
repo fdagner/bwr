@@ -1734,7 +1734,7 @@
     let bar = document.getElementById("fortschritt-bar");
     if (el) {
       el.textContent =
-        "Geschäftsvorfall " +
+        "Aufgabe " +
         Math.min(state.idx + 1, Math.max(1, n)) +
         " von " +
         n +
@@ -2001,7 +2001,7 @@
     lockControls();
     let hinweis = document.getElementById("versuch-hinweis");
     if (hinweis)
-      hinweis.textContent = "Abgeschlossener Geschäftsvorfall – nur Ansicht.";
+      hinweis.textContent = "Abgeschlossene Aufgabe – nur Ansicht.";
   }
 
   // -------------------------------------------------------------------------
@@ -2086,7 +2086,7 @@
     let fallNr = document.getElementById("fall-nr");
     if (fallNr) {
       fallNr.textContent =
-        "Geschäftsvorfall " + (state.idx + 1) + " von " + faelle.length;
+        "Aufgabe " + (state.idx + 1) + " von " + faelle.length;
     }
     let hatBeleg = !!(fall.beleg && fall.beleg.inhalt);
     let fallText = document.getElementById("fall-text");
@@ -2336,7 +2336,7 @@
         let link = document.createElement("a");
         link.href = "#";
         link.className = "ergebnis-link";
-        link.textContent = "Geschäftsvorfall " + (i + 1);
+        link.textContent = "Aufgabe " + (i + 1);
         link.addEventListener("click", function (e) {
           e.preventDefault();
           oeffneDurchblaettern(i);
@@ -2481,10 +2481,10 @@
     if (unterEl) {
       unterEl.textContent =
         faelle.length +
-        (faelle.length === 1 ? " Geschäftsvorfall" : " Geschäftsvorfälle") +
+        (faelle.length === 1 ? " Aufgabe" : " Aufgaben") +
         " · max. " +
         maxVersuche +
-        " Versuche pro Geschäftsvorfall";
+        " Versuche pro Aufgabe";
     }
 
     let verbunden = scorm.init();

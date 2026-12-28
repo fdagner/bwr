@@ -1225,9 +1225,9 @@
 
       let basis = new URL("scorm-player/", document.baseURI).href;
       return Promise.all([
-        ladeText(basis + "index.html"),
-        ladeText(basis + "styles.css"),
-        ladeText(basis + "player.js"),
+        ladeText(basis + "index.html?v=2"),
+        ladeText(basis + "styles.css?v=2"),
+        ladeText(basis + "player.js?v=2"),
       ]).then(function (templateTexte) {
         let dataJs =
           "window.SCORM_DATA = " +
