@@ -273,7 +273,7 @@
             <br />
           </div>
 
-          <div class="btn-aktion-row">
+          <div class="btn-aktion-row" style="margin-top: 18px">
             <button
               type="button"
               class="btn-uebernehmen"
@@ -313,6 +313,16 @@
 
 
         <div class="ki-actions">
+          <button data-export="scorm"
+            type="button"
+            id="scormExportBtn"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormKreditvergleich","args":[]}]'
+            title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button data-export="ki_freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -406,7 +416,8 @@
       </div>
     </main>
     <script src="js/moodle-aitext.js?v=9"></script>
-    <script src="js/lb9-3-kreditvergleich.js?v=14"></script>
+    <script src="js/scorm-export.js?v=30"></script>
+    <script src="js/lb9-3-kreditvergleich.js?v=17"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>

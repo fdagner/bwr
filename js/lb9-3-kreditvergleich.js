@@ -59,6 +59,9 @@ const KV_BEPUNKTUNG = {
 /** Bepunktung der aktuell angezeigten Aufgabe (wird beim Erzeugen gesetzt). */
 let kvLetzteBepunktung = null;
 
+/** Zuletzt erzeugte Aufgabendaten für den SCORM-Export. */
+let letzteKreditvergleichDaten = null;
+
 /**
  * Baut eine Punkteangabe im Klartext, z. B. „1 Punkt" oder „4 Punkte".
  *
@@ -749,6 +752,28 @@ function zeigeZufaelligenSatz() {
     2,
   );
 
+  letzteKreditvergleichDaten = {
+    variante,
+    nehmer,
+    nameA,
+    nameB,
+    kredit,
+    tage,
+    zinsA,
+    disagioA,
+    zinsB,
+    disagioB,
+    kalkA,
+    kalkB,
+    gleich,
+    istAGuenstig,
+    guenstigerName,
+    guenstigerBrief,
+    teurerName,
+    teurerBrief,
+    diffPP,
+  };
+
   // Source-derived values; review when the underlying legal basis changes.
   const zeilenAufgabe = (kal, effText) => `
     ${kalkZeileNormal("Kreditbetrag", formatCurrency(kredit))}
@@ -780,9 +805,7 @@ function zeigeZufaelligenSatz() {
 <h2 style="${S.h2}">Aufgabe – Effektiver Zinssatz</h2>
 <div style="${S.aufgabeBox}">
   <p>${nehmer} benötigt ein Darlehen über ${formatCurrency(kredit)} bei der Hausbank <i>${nameA}</i> (Laufzeit ${fmtZahl(tage, 0, 0)} Tage).</p>
-  <ol style="${S.aufgabeOl}">
-    <li style="${S.aufgabeLi}">Berechne den effektiven Zinssatz des Darlehensangebots der <i>${nameA}</i>.</li>
-  </ol>
+  <p style="margin:6px 0 0;">Berechne den effektiven Zinssatz des Darlehensangebots der <i>${nameA}</i>.</p>
 </div>`
       : `
 <h2 style="${S.h2}">Aufgabe – Kreditvergleich</h2>
@@ -1292,6 +1315,237 @@ async function kopiereMoodleKiPrompt() {
       : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
   );
 }
+
+// ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Escapet Text für HTML in der SCORM-Beleg-Tabelle.
+ *
+ * @param {any} s Wert.
+ * @returns {string} Escapter Text.
+ */
+function kvScormEsc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Baut die Angebotsübersicht als HTML-Beleg für das SCORM-Paket.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {string} HTML-Tabelle.
+ */
+function kvScormBelegHtml(d) {
+  const zwei = d.variante !== 1;
+  const zelle = "border:1px solid #cfe0ee;padding:6px 8px;";
+  const kopf = zelle + "background:#eaf4fb;text-align:left;";
+  const row = (label, a, b) =>
+    `<tr><td style="${zelle}">${label}</td><td style="${zelle}text-align:right;">${a}</td>${
+      zwei
+        ? `<td style="${zelle}text-align:right;">${b}</td>`
+        : ""
+    }</tr>`;
+  let html =
+    `<table style="border-collapse:collapse;width:100%;background:#fff;font-size:0.9rem;"><thead><tr>` +
+    `<th style="${kopf}">Angaben</th>` +
+    `<th style="${kopf}">Angebot A – ${kvScormEsc(d.nameA)}</th>`;
+  if (zwei) {
+    html += `<th style="${kopf}">Angebot B – ${kvScormEsc(d.nameB)}</th>`;
+  }
+  html += `</tr></thead><tbody>`;
+  html += row(
+    "Kreditbetrag",
+    formatCurrency(d.kredit),
+    formatCurrency(d.kredit),
+  );
+  html += row(
+    "Zinssatz p. a.",
+    fmtProzent(d.zinsA),
+    fmtProzent(d.zinsB),
+  );
+  html += row(
+    "Disagio",
+    fmtProzent(d.disagioA),
+    fmtProzent(d.disagioB),
+  );
+  html += row(
+    "Laufzeit",
+    `${fmtZahl(d.tage, 0, 0)} Tage`,
+    `${fmtZahl(d.tage, 0, 0)} Tage`,
+  );
+  html += row(
+    "Effektiver Zinssatz",
+    d.variante === 1 ? "?" : `<strong>${fmtEffektiv(d.kalkA.effektiv)}</strong>`,
+    "?",
+  );
+  html += `</tbody></table>`;
+  return html;
+}
+
+/**
+ * Baut die SCORM-Tabellen für die vollständige Berechnung eines Angebots.
+ * Das Schema orientiert sich an der Musterlösung (Betrag- und Prozent-Spalte).
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @param {Object} kalk Berechnung des Angebots.
+ * @param {string} brief Brief des Angebots (A/B).
+ * @param {string} bank Bankname.
+ * @returns {Array<Object>} Tabellen-Teile.
+ */
+function kvScormBerechnungsTeile(d, kalk, brief, bank) {
+  const prefix = brief.toLowerCase();
+  const auszahlungId = prefix + "_auszahlung";
+  const auszahlungProzentId = prefix + "_auszahlung_prozent";
+  const zinsenId = prefix + "_zinsen";
+  const kostenId = prefix + "_kosten";
+  const effektivId = prefix + "_effektiv";
+  const auszahlungProzent = roundToTwoDecimals(100 - kalk.disagio);
+
+  return [
+    {
+      typ: "tabelle",
+      titel: `Auszahlungsbetrag – Angebot ${brief} (${bank})`,
+      labelSpalte: "Position",
+      spalten: ["Betrag", "Prozent"],
+      zeilen: [
+        {
+          label: "Kreditbetrag",
+          zellen: [
+            { art: "betrag", wert: kalk.kredit, fest: true },
+            { art: "prozent", wert: 100, fest: true },
+          ],
+        },
+        {
+          label: "– Disagio",
+          zellen: [
+            { art: "betrag", wert: -kalk.disagioBetrag, fest: true },
+            { art: "prozent", wert: kalk.disagio, fest: true },
+          ],
+        },
+        {
+          label: "= Auszahlungsbetrag",
+          zellen: [
+            {
+              art: "betrag",
+              wert: kalk.auszahlung,
+              id: auszahlungId,
+            },
+            {
+              art: "prozent",
+              wert: auszahlungProzent,
+              id: auszahlungProzentId,
+            },
+          ],
+        },
+      ],
+      schritte: [{ felder: [auszahlungId, auszahlungProzentId] }],
+    },
+    {
+      typ: "tabelle",
+      titel: `Zinsen und Kreditkosten – Angebot ${brief} (${bank})`,
+      labelSpalte: "Position",
+      spalten: ["Betrag"],
+      zeilen: [
+        {
+          label: "= Zinsen",
+          zellen: [{ art: "betrag", wert: kalk.zinsen, id: zinsenId }],
+        },
+        {
+          label: "+ Disagio",
+          zellen: [
+            { art: "betrag", wert: kalk.disagioBetrag, fest: true },
+          ],
+        },
+        {
+          label: "= Kreditkosten",
+          zellen: [{ art: "betrag", wert: kalk.kosten, id: kostenId }],
+        },
+      ],
+      schritte: [{ felder: [zinsenId] }, { felder: [kostenId] }],
+    },
+    {
+      typ: "tabelle",
+      titel: `Effektiver Zinssatz – Angebot ${brief} (${bank})`,
+      labelSpalte: "Position",
+      spalten: ["Prozent"],
+      zeilen: [
+        {
+          label: "= Effektiver Zinssatz",
+          zellen: [{ art: "prozent", wert: kalk.effektiv, id: effektivId }],
+        },
+      ],
+      schritte: [{ felder: [effektivId] }],
+    },
+  ];
+}
+
+/**
+ * Baut den SCORM-Fall für die aktuelle Kreditvergleich-Aufgabe.
+ *
+ * @param {Object|null} d Gespeicherte Aufgabendaten.
+ * @returns {Object|null} SCORM-Fall oder null.
+ */
+function kvBaueScormFall(d) {
+  if (!d) return null;
+  const teile = [];
+  if (d.variante === 1) {
+    teile.push(...kvScormBerechnungsTeile(d, d.kalkA, "A", d.nameA));
+  } else {
+    teile.push(...kvScormBerechnungsTeile(d, d.kalkB, "B", d.nameB));
+    const optionen = d.gleich
+      ? [d.nameA, d.nameB, "Beide Angebote sind gleich günstig"]
+      : [d.nameA, d.nameB];
+    teile.push({
+      typ: "auswahl",
+      titel: "Entscheidung",
+      text: `Für welche Bank sollte sich ${d.nehmer} entscheiden?`,
+      label: "Günstigeres Angebot",
+      optionen,
+      richtig: d.gleich ? 2 : d.istAGuenstig ? 0 : 1,
+      punkte: 1,
+    });
+  }
+  return {
+    text:
+      d.variante === 1
+        ? `Berechne den effektiven Zinssatz für das Angebot der ${d.nameA}.`
+        : `Berechne den effektiven Zinssatz für das Angebot der ${d.nameB} und vergleiche beide Angebote.`,
+    beleg: {
+      titel: "Kreditangebote",
+      art: "html",
+      inhalt: kvScormBelegHtml(d),
+    },
+    teile,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuelle Kreditvergleich-Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormKreditvergleich() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const fall = kvBaueScormFall(letzteKreditvergleichDaten);
+  if (!fall) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen (Neue Aufgabe).");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Kreditvergleich – Effektiver Zinssatz",
+    dateiPraefix: "kreditvergleich",
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormKreditvergleich = exportiereScormKreditvergleich;
 
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
