@@ -16,7 +16,6 @@
     { id: "grafiken", label: "Grafik" },
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
-    { id: "kichatbots", label: "KI-Feedback" },
     { id: "scorm", label: "SCORM (ByCS)" },
     { id: "test", label: "Fragetyp (ByCS)" },
   ];
@@ -394,15 +393,6 @@
       link: "lb8-1-anfangsbestand.html",
     },
     {
-      id: "ki-chatbot-teilkostenrechnung",
-      category: "kichatbots",
-      title: "KI-Chatbot: Teilkostenrechnung",
-      description:
-        "System-Prompt für einen sokratischen KI-Chatbot zur Teilkostenrechnung – mit Leitplanken gegen vorschnelle Lösungen.",
-      image: "showroom/ki-teilkosten.png",
-      link: "lb10-4-teilkostenrechnung.html",
-    },
-    {
       id: "gewinnschwelle2",
       category: "test",
       title: "Gewinnschwelle",
@@ -410,24 +400,6 @@
         "Zuordnungsaufgabe zum Thema Gewinnschwelle direkt in die Aktivität Test auf ByCS importiert. Zum Üben, Wiederholen oder als Leistungsnachweis.",
       image: "showroom/gewinnschwelle2.png",
       link: "lb10-4-gewinnschwelle.html",
-    },
-    {
-      id: "ki-chatbot-einkauf",
-      category: "kichatbots",
-      title: "KI-Chatbot: Einkauf",
-      description:
-        "System-Prompt für einen KI-Chatbot zu Buchungssätzen und Einkaufskalkulation im Bereich Beschaffung.",
-      image: "showroom/ki-einkauf.png",
-      link: "lb8-1-einkauf.html",
-    },
-    {
-      id: "ki-chatbot-darlehen-export",
-      category: "kichatbots",
-      title: "KI-Export: Darlehen",
-      description:
-        "KI-Export für ByCS: Darlehensarten – als KI-Freitext (Test) sowie Prompt und Bepunktungsschema als KI-Feedback (Aufgabe).",
-      image: "showroom/ki-darlehen-export.png",
-      link: "lb9-3-darlehen.html",
     },
     {
       id: "fremdbezug",

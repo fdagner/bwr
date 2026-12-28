@@ -1377,6 +1377,75 @@ function exportiereMoodleKi() {
 }
 
 /**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ * Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Container-Inhalt.
+ * @param {Object} bep Bepunktung der Aufgabe.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function gsErstelleEssayXml(inhalt, bep) {
+  const basis = Math.floor(Math.random() * 900000) + 100000;
+  const titel = `Gewinnschwelle-Freitext-${basis}`;
+  const grafik = MoodleAiText.grafikenAlsDateien(
+    inhalt.aufgabeHtml || "",
+    "gewinnschwelle",
+  );
+  const dateien = grafik.dateien
+    .map(
+      (d) =>
+        `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+    )
+    .join("");
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${bep.punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(gsBaueKiGraderHtml(inhalt, bep))}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als Moodle-Fragetyp Freitext (`essay`) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = gsLeseInhalt();
+  if (!gsExportBereit(inhalt)) return;
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return;
+  }
+  const variante = letzteGsDaten.variante;
+  const bep = gsBepunktung(variante);
+  gsLadeXml(
+    gsErstelleEssayXml(inhalt, bep),
+    `quiz-gewinnschwelle-${variante.replace("variante", "variante-")}-freitext.xml`,
+  );
+}
+
+/**
  * Lädt die aktuelle Aufgabe als Moodle-Fragetyp `shortanswer` (Kurzantwort)
  * herunter. Gedacht für Variante 3, bei der die Gewinnschwellenmenge nur
  * abgelesen wird.
@@ -1492,6 +1561,7 @@ async function kopiereMoodleKiPrompt() {
 }
 
 window.exportiereMoodleKi = exportiereMoodleKi;
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 window.exportiereMoodleKurzantwort = exportiereMoodleKurzantwort;
 window.exportiereMoodleZuordnung = exportiereMoodleZuordnung;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
