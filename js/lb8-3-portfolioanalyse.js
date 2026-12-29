@@ -1490,23 +1490,31 @@ function paBaueClozeXml(aufgaben, modell) {
   const daten = paAufgabe2Daten(modell);
   const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}-Lueckentext`;
   const buchstaben = ["A", "B", "C", "D"];
-  const aussagenHtml = (aufgaben || [])
-    .map(
-      (eintrag, index) =>
-        `<p><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(
-          eintrag.aussage,
-        )} ${paClozeAuswahl(
-          ["wahr", "falsch"],
-          eintrag.korrekt ? "wahr" : "falsch",
-        )}</p>`,
-    )
-    .join("");
+  const zelleStil = "border:1px solid #ccc;padding:4px 6px;";
+  const aussagenHtml =
+    `<table style="border-collapse:collapse;width:100%;background-color:#fff;font-family:Calibri,Arial,sans-serif;">` +
+    `<thead><tr style="background-color:#ccc;">` +
+    `<th style="border:1px solid #ddd;padding:4px 6px;text-align:left;">Aussage</th>` +
+    `<th style="border:1px solid #ddd;padding:4px 6px;width:150px;text-align:center;">wahr / falsch</th>` +
+    `</tr></thead><tbody>` +
+    (aufgaben || [])
+      .map(
+        (eintrag, index) =>
+          `<tr><td style="${zelleStil}"><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(
+            eintrag.aussage,
+          )}</td><td style="${zelleStil}text-align:center;">${paClozeAuswahl(
+            ["wahr", "falsch"],
+            eintrag.korrekt ? "wahr" : "falsch",
+          )}</td></tr>`,
+      )
+      .join("") +
+    `</tbody></table>`;
   const frageHtml =
     "<p><strong>Arbeitsauftrag:</strong> Beantworte die folgenden Aufgaben zur Portfolio-Analyse.</p>" +
     portfolioMatrixHtml() +
-    "<p><strong>1.</strong> Ordne jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.</p>" +
+    "<p style=\"margin-top:2em;\"><strong>1.</strong> Ordne jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.</p>" +
     aussagenHtml +
-    "<p><strong>2.</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
+    "<p style=\"margin-top:2.5em;\"><strong>2.</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
     `<p>Das Modell „${paEsc(modell.name)}“ hat einen ${paClozeAuswahl(
       ["hohen", "niedrigen"],
       daten.anteil,
