@@ -4322,6 +4322,9 @@ function tkScormZusatzTeile1P(daten) {
     ];
   }
   const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
+  if (!daten.kapazitaetReicht) {
+    return [tkScormBetriebsergebnisTeil(daten)];
+  }
   return [
     {
       typ: "tabelle",
@@ -4372,37 +4375,7 @@ function tkScormZusatzTeile1P(daten) {
       schritte: [
         { felder: ["betriebsergebnis"] },
         { felder: ["deckungsbeitrag_zusatz"] },
-      ],
-    },
-    {
-      typ: "tabelle",
-      titel: "Zusatzauftrag",
-      spalten: [],
-      zeilen: [
-        {
-          label: "Freie Produktionskapazität",
-          zellen: [
-            tkScormMenge(
-              daten.kapazitaetFreiZ,
-              "freie_kapazitaet",
-              daten.pr1.einheit,
-            ),
-          ],
-        },
-        {
-          label: "Nettoverkaufspreis nach Rabatt",
-          zellen: [
-            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt_zusatz"),
-          ],
-        },
-        {
-          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.pr1)}`,
-          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
-        },
-      ],
-      schritte: [
-        { felder: ["freie_kapazitaet"] },
-        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["db_stueck_zusatz"] },
       ],
     },
   ];
@@ -4626,6 +4599,9 @@ function tkScormZusatzTeile2P(daten) {
   }
   const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
   const dbStk2Full = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
+  if (!daten.kapazitaetReicht) {
+    return [tkScormBetriebsergebnisTeil(daten)];
+  }
   return [
     {
       typ: "tabelle",
@@ -4691,38 +4667,8 @@ function tkScormZusatzTeile2P(daten) {
       schritte: [
         { felder: ["betriebsergebnis"] },
         { felder: ["deckungsbeitrag_zusatz"] },
-      ],
-    },
-    {
-      typ: "tabelle",
-      titel: "Zusatzauftrag",
-      spalten: [],
-      zeilen: [
-        {
-          label: "Freie Produktionskapazität",
-          zellen: [
-            tkScormMenge(
-              daten.kapazitaetFreiZ,
-              "freie_kapazitaet",
-              daten.prZ.einheit,
-            ),
-          ],
-        },
-        {
-          label: "Nettoverkaufspreis nach Rabatt",
-          zellen: [
-            tkScormBetrag(daten.nvpZrabatt, "nettoverkaufspreis_rabatt_zusatz"),
-          ],
-        },
-        {
-          label: `Deckungsbeitrag ${tkScormJeEinheit(daten.prZ)}`,
-          zellen: [tkScormBetrag(daten.dbZStk, "deckungsbeitrag_stueck")],
-        },
-      ],
-      schritte: [
-        { felder: ["freie_kapazitaet"] },
-        { felder: ["nettoverkaufspreis_rabatt_zusatz"] },
-        { felder: ["deckungsbeitrag_stueck"] },
+        { felder: ["nettoverkaufspreis_rabatt"] },
+        { felder: ["db_stueck_zusatz"] },
       ],
     },
   ];
@@ -4901,6 +4847,31 @@ function tkScormZusatzTeile2P(daten) {
 }
 
 /**
+ * Baut den Lückentext-Teil für die Kapazitätsprüfung beim Zusatzauftrag.
+ *
+ * @param {Object} daten Gespeicherte Aufgabendaten.
+ * @returns {Object} Lückentext-Teil.
+ */
+function tkScormKapazitaetTeil(daten) {
+  return {
+    typ: "lueckentext",
+    titel: "Kapazitätsprüfung",
+    text: "Die {0}.",
+    luecken: [
+      {
+        id: "kapazitaet_ausreichend",
+        optionen: ["Kapazität reicht aus", "Kapazität reicht nicht aus"],
+        richtig: daten.kapazitaetReicht
+          ? "Kapazität reicht aus"
+          : "Kapazität reicht nicht aus",
+        punkte: 1,
+      },
+    ],
+    punkte: 1,
+  };
+}
+
+/**
  * Baut den Auswahl-Teil für die Entscheidung beim Zusatzauftrag.
  *
  * @param {Object} daten Gespeicherte Aufgabendaten.
@@ -4946,6 +4917,9 @@ function exportiereScormTeilkosten() {
     teile = daten.einProdukt
       ? tkScormZusatzTeile1P(daten)
       : tkScormZusatzTeile2P(daten);
+    if (daten.variante === "zusatzauftrag") {
+      teile.push(tkScormKapazitaetTeil(daten));
+    }
     teile.push(tkScormEntscheidungTeil(daten));
   }
   const titelMap = {
