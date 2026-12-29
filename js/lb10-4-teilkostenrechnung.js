@@ -1020,6 +1020,7 @@ function generiereBetriebsergebnis() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: datentabelle(e.pr1, e.pr2, nvp1, nvp2, vk1, vk2, menge1, menge2, fixKosten),
     p1: e.p1,
     p2: e.p2,
     pr1: e.pr1,
@@ -1119,6 +1120,7 @@ function generiereBetriebsergebnis1P() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: datentabelle1P(e.pr1, nvp1, vk1, menge1, fixKosten),
     p1: e.p1,
     pr1: e.pr1,
     nvp1,
@@ -1346,6 +1348,7 @@ function generierePreisuntergrenze() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     p2: e.p2,
     pr1: e.pr1,
@@ -1508,6 +1511,7 @@ function generierePreisuntergrenze1P() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     pr1,
     pGes: e.p1,
@@ -1752,6 +1756,7 @@ function generiereNettoverkaufserloes() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     p2: e.p2,
     pr1: e.pr1,
@@ -1942,6 +1947,7 @@ function generiereNettoverkaufserloes1P() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     pr1,
     pGes: e.p1,
@@ -2114,6 +2120,7 @@ function generiereFixkosten() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     p2: e.p2,
     pr1: e.pr1,
@@ -2266,6 +2273,7 @@ function generiereFixkosten1P() {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: aufgabeTabelle,
     p1: e.p1,
     pr1,
     nvp1,
@@ -2594,6 +2602,7 @@ function generiereZusatzauftrag(kurz = false) {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: kurz ? kurzTabelle : aufgabeTabelle,
     p1: e.p1,
     p2: e.p2,
     pr1: e.pr1,
@@ -2907,6 +2916,7 @@ function generiereZusatzauftrag1P(kurz = false) {
     unternehmen: e.unternehmen,
     erzArt: e.erzArt,
     quartal,
+    angabeHtml: kurz ? kurzTabelle : aufgabeTabelle,
     p1: e.p1,
     pr1,
     pZ: e.p1,
@@ -3739,181 +3749,40 @@ function tkScormProduktBlock(pr, name, nvp, vk, menge, kapazitaet) {
  */
 function teilkostenScormAufgabentext(daten) {
   let text =
-    `Das Unternehmen „${daten.unternehmen}“ stellt ${daten.erzArt} her. ` +
-    `Für das ${daten.quartal} liegen Ihnen folgende Zahlen vor:\n\n`;
-  const fix = `Fixkosten gesamt: ${fmt(daten.fixKosten)} €`;
-
+    `Das Unternehmen „${daten.unternehmen}“ stellt ${daten.erzArt} her.\n\nAufgabe:\n`;
   if (daten.variante === "betriebsergebnis") {
-    if (daten.einProdukt) {
-      text += tkScormProduktBlock(
-        daten.pr1,
-        daten.p1,
-        daten.nvp1,
-        daten.vk1,
-        daten.menge1,
-      );
-    } else {
-      text +=
-        tkScormProduktBlock(
-          daten.pr1,
-          daten.p1,
-          daten.nvp1,
-          daten.vk1,
-          daten.menge1,
-        ) +
-        "\n\n" +
-        tkScormProduktBlock(
-          daten.pr2,
-          daten.p2,
-          daten.nvp2,
-          daten.vk2,
-          daten.menge2,
-        );
-    }
-    text += `\n\n${fix}\n\nAufgabe:\n`;
-    text += daten.einProdukt
-      ? `Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${daten.quartal}.`
-      : `Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${daten.quartal}.`;
-    return text;
-  }
-
-  if (daten.variante === "preisuntergrenze") {
-    if (daten.einProdukt) {
-      text += tkScormProduktBlock(
-        daten.pr1,
-        daten.p1,
-        null,
-        daten.vk1,
-        daten.menge1,
-      );
-    } else {
-      text +=
-        tkScormProduktBlock(
-          daten.pr1,
-          daten.p1,
-          daten.nvp1,
-          daten.vk1,
-          daten.menge1,
-        ) +
-        "\n\n" +
-        tkScormProduktBlock(
-          daten.pr2,
-          daten.p2,
-          daten.nvp2,
-          daten.vk2,
-          daten.menge2,
-        );
-    }
-    text += `\n\n${fix}\n\nAufgabe:\n`;
-    text += `Berechnen Sie die langfristige Preisuntergrenze für „${daten.pGes}“.`;
-    return text;
-  }
-
-  if (daten.variante === "nettoverkaufserloes") {
-    if (daten.einProdukt) {
-      text += tkScormProduktBlock(
-        daten.pr1,
-        daten.p1,
-        null,
-        daten.vk1,
-        daten.menge1,
-      );
-    } else {
-      text +=
-        tkScormProduktBlock(
-          daten.pr1,
-          daten.p1,
-          daten.nvp1,
-          daten.vk1,
-          daten.menge1,
-        ) +
-        "\n\n" +
-        tkScormProduktBlock(
-          daten.pr2,
-          daten.p2,
-          daten.nvp2,
-          daten.vk2,
-          daten.menge2,
-        );
-    }
-    text += `\n\n${fix}\nBetriebsergebnis (Gewinn): ${fmt(daten.gewinn)} €\n\nAufgabe:\n`;
-    text += `Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${
-      istStueck(daten.prG) ? "pro Stück" : "pro Einheit"
-    } für „${daten.pGes}“.`;
-    return text;
-  }
-
-  if (daten.variante === "fixkosten") {
-    if (daten.einProdukt) {
-      text += tkScormProduktBlock(
-        daten.pr1,
-        daten.p1,
-        daten.nvp1,
-        daten.vk1,
-        daten.menge1,
-      );
-    } else {
-      text +=
-        tkScormProduktBlock(
-          daten.pr1,
-          daten.p1,
-          daten.nvp1,
-          daten.vk1,
-          daten.menge1,
-        ) +
-        "\n\n" +
-        tkScormProduktBlock(
-          daten.pr2,
-          daten.p2,
-          daten.nvp2,
-          daten.vk2,
-          daten.menge2,
-        );
-    }
-    text += `\n\nBetriebsergebnis (${daten.istGewinn ? "Gewinn" : "Verlust"}): ${fmt(daten.be)} €\n\nAufgabe:\n`;
-    text += `Berechnen Sie die Fixkosten des Unternehmens.`;
-    return text;
-  }
-
-  if (daten.variante === "zusatzauftrag_kurz") {
-    text += `Aufgabe:\n${daten.kundeStr} wäre bereit, ${mengeZusatzText(daten.mengeZ, daten.prZ)} von „${daten.pZ}“ zu einem Rabatt von ${daten.rabattPct} % abzunehmen. Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll. Die Kapazität reicht dafür aus.`;
-    return text;
-  }
-
-  // Zusatzauftrag
-  if (daten.einProdukt) {
-    text += tkScormProduktBlock(
-      daten.pr1,
-      daten.p1,
-      daten.nvp1,
-      daten.vk1,
-      daten.menge1,
-      daten.kapazitaet1,
+    return (
+      text +
+      (daten.einProdukt
+        ? `Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${daten.quartal}.`
+        : `Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${daten.quartal}.`)
     );
-  } else {
-    text +=
-      tkScormProduktBlock(
-        daten.pr1,
-        daten.p1,
-        daten.nvp1,
-        daten.vk1,
-        daten.menge1,
-        daten.kapazitaet1,
-      ) +
-      "\n\n" +
-      tkScormProduktBlock(
-        daten.pr2,
-        daten.p2,
-        daten.nvp2,
-        daten.vk2,
-        daten.menge2,
-        daten.kapazitaet2,
-      );
   }
-  text += `\n\n${fix}\n\nAufgaben:\n`;
+  if (daten.variante === "preisuntergrenze") {
+    return (
+      text + `Berechnen Sie die langfristige Preisuntergrenze für „${daten.pGes}“.`
+    );
+  }
+  if (daten.variante === "nettoverkaufserloes") {
+    return (
+      text +
+      `Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${
+        istStueck(daten.prG) ? "pro Stück" : "pro Einheit"
+      } für „${daten.pGes}“.`
+    );
+  }
+  if (daten.variante === "fixkosten") {
+    return text + "Berechnen Sie die Fixkosten des Unternehmens.";
+  }
+  if (daten.variante === "zusatzauftrag_kurz") {
+    return (
+      text +
+      `${daten.kundeStr} wäre bereit, ${mengeZusatzText(daten.mengeZ, daten.prZ)} von „${daten.pZ}“ zu einem Rabatt von ${daten.rabattPct} % abzunehmen. Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll. Die Kapazität reicht dafür aus.`
+    );
+  }
   text += daten.einProdukt
-    ? `1. Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses.\n`
-    : `1. Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses.\n`;
+    ? "1. Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses.\n"
+    : "1. Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses.\n";
   text += `2. ${daten.kundeStr} wäre bereit, ${mengeZusatzText(daten.mengeZ, daten.prZ)} von „${daten.pZ}“ zu einem Rabatt von ${daten.rabattPct} % abzunehmen. Begründen Sie rechnerisch, ob das Unternehmen den Zusatzauftrag annehmen soll.`;
   return text;
 }
@@ -5085,17 +4954,23 @@ function exportiereScormTeilkosten() {
     zusatzauftrag: "Zusatzauftrag",
     zusatzauftrag_kurz: "Zusatzauftrag (kurz)",
   };
+  const fall = {
+    text: teilkostenScormAufgabentext(daten),
+    teile: teile,
+    loesungHtml: daten.loesungExtraHtml,
+  };
+  if (daten.angabeHtml) {
+    fall.beleg = {
+      titel: "Angabe",
+      art: "html",
+      inhalt: daten.angabeHtml,
+    };
+  }
   window.SCORMExport.exportiereScormPaket({
     titel: `Teilkostenrechnung – ${titelMap[daten.variante] || ""}`,
     dateiPraefix: "teilkostenrechnung",
     maxVersuche: 3,
-    faelle: [
-      {
-        text: teilkostenScormAufgabentext(daten),
-        teile: teile,
-        loesungHtml: daten.loesungExtraHtml,
-      },
-    ],
+    faelle: [fall],
   });
 }
 window.exportiereScormTeilkosten = exportiereScormTeilkosten;
