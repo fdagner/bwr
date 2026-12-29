@@ -1088,23 +1088,6 @@ function zeigeZufaelligenSatz() {
   </div>`;
 
   // Source-derived values; review when the underlying legal basis changes.
-  const karteA_loesung = `
-<div style="${S.lKarte}">
-  <div style="${S.lKarteTitel}">
-    Lösung: Kalkulation Angebot A – ${nameA}
-    ${istAGuenstig ? "<strong>(günstigster Einstandspreis)</strong>" : ""}
-  </div>
-  <table style="${S.kalkTable}">
-    ${kalkZeileNormalPct("Listeneinkaufspreis", formatCurrency(kalkA.lep), "100&nbsp;%")}
-    ${kalkZeileNormalPct("− Liefererrabatt", `− ${formatCurrency(kalkA.rabattBetrag)}`, `${kalkA.rabatt}&nbsp;%`)}
-    ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkA.zep), `${100 - kalkA.rabatt}&nbsp;%`, "100&nbsp;%")}
-    ${kalkZeileNormalPct("− Liefererskonto", `− ${formatCurrency(kalkA.skontoBetrag)}`, "", `${kalkA.skonto}&nbsp;%`)}
-    ${kalkZeileErgebnisPct("= Bareinkaufspreis", formatCurrency(kalkA.bep), "", `${100 - kalkA.skonto}&nbsp;%`)}
-    ${kalkZeileNormalPct("+ Bezugskosten", bzk_anzeige(kalkA.bezugskosten))}
-    ${kalkZeileErgebnisPct("= Einstandspreis", `<strong>${formatCurrency(kalkA.esp)}</strong>`)}
-  </table>
-</div>`;
-
   const karteB_loesung = `
 <div style="${S.lKarte}">
   <div style="${S.lKarteTitel}">
@@ -1162,7 +1145,7 @@ function zeigeZufaelligenSatz() {
   const loesungHtml = `
 <h2 style="${S.h2}" class="loesung">Lösung ${avPunkteTag(avBep.punkte)}</h2>
 <h3 style="${S.h3}">Aufgabe 1 – Einkaufskalkulation Angebot B (${nameB}) ${avPunkteTag(avBep.kalkulation)}</h3>
-<div style="${S.loesungStack}">${karteA_loesung}${karteB_loesung}</div>
+<div style="${S.loesungStack}">${karteB_loesung}</div>
 <h3 style="${S.h3}">Aufgabe 2 – Nichtmonetäre Faktoren &amp; Kaufentscheidung ${avPunkteTag(avBep.vergleich)}</h3>
 ${fazitHtml}
 <h3 style="${S.h3}">Aufgabe 3 – Buchungssatz ${avPunkteTag(avBep.buchung)}</h3>
@@ -1707,10 +1690,10 @@ function avBepunktung() {
     buchung = roundToTwoDecimals(kalk.bezugskosten) > 0 ? 4 : 3;
   }
   return {
-    kalkulation: 8,
+    kalkulation: 5,
     vergleich: 2,
     buchung: buchung,
-    punkte: 8 + 2 + buchung,
+    punkte: 5 + 2 + buchung,
   };
 }
 
@@ -1730,15 +1713,15 @@ function avBaueGraderHtml(inhalt, bep) {
   html += "<h3>Bepunktung</h3><ul>";
   html +=
     `<li><strong>Aufgabe 1 – Einkaufskalkulation Angebot B:</strong> ` +
-    `${MoodleAiText.punkteText(bep.kalkulation)} (je 1 Punkt für Liefererrabatt ` +
-    `(Betrag), Zieleinkaufspreis (Betrag), Zieleinkaufspreis (Prozent vom ` +
-    `Listenpreis), Liefererskonto (Betrag), Bareinkaufspreis (Betrag), ` +
-    `Bareinkaufspreis (Prozent vom Zieleinkaufspreis), Bezugskosten und ` +
-    `Einstandspreis)</li>`;
+    `${MoodleAiText.punkteText(bep.kalkulation)} (1 Punkt für den ` +
+    `Listeneinkaufspreis gesamt (Menge × Einzelpreis), 1 Punkt für das ` +
+    `vollständige Kalkulationsschema, je 1 Punkt für die drei berechneten Beträge: ` +
+    `Liefererrabatt und Zieleinkaufspreis mit Prozentanteil, Liefererskonto und ` +
+    `Bareinkaufspreis mit Prozentanteil sowie Bezugskosten und Einstandspreis)</li>`;
   html +=
     `<li><strong>Aufgabe 2 – Vergleich und Kaufentscheidung:</strong> ` +
-    `${MoodleAiText.punkteText(bep.vergleich)} (1 Punkt für das günstigere Angebot, ` +
-    `1 Punkt für eine Begründung mit nichtmonetären Faktoren)</li>`;
+    `${MoodleAiText.punkteText(bep.vergleich)} (1 Punkt für den Preisvergleich, ` +
+    `1 Punkt für die nichtmonetären Faktoren)</li>`;
   html +=
     `<li><strong>Aufgabe 3 – Buchungssatz für den Entscheidungslieferer:</strong> ` +
     `${MoodleAiText.punkteText(bep.buchung)} (je 1 Punkt für Werkstoffkonto, ` +
@@ -1785,15 +1768,18 @@ function avErstelleKiMarkscheme(inhalt, bep) {
   ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
   ms += "BEWERTUNG\n";
   ms +=
-    `- Aufgabe 1 (${bep.kalkulation} Punkte): Je 1 Punkt für Liefererrabatt (Betrag),\n` +
-    "  Zieleinkaufspreis (Betrag), Zieleinkaufspreis (Prozent vom Listenpreis),\n" +
-    "  Liefererskonto (Betrag), Bareinkaufspreis (Betrag), Bareinkaufspreis\n" +
-    "  (Prozent vom Zieleinkaufspreis), Bezugskosten und Einstandspreis.\n";
+    `- Aufgabe 1 (${bep.kalkulation} Punkte): 1 Punkt für den Listeneinkaufspreis\n` +
+    "  gesamt (Menge × Einzelpreis), 1 Punkt für das vollständige\n" +
+    "  Kalkulationsschema (Listeneinkaufspreis − Liefererrabatt = Zieleinkaufspreis\n" +
+    "  − Liefererskonto = Bareinkaufspreis + Bezugskosten = Einstandspreis), je\n" +
+    "  1 Punkt für die drei berechneten Beträge: Liefererrabatt und\n" +
+    "  Zieleinkaufspreis mit Prozentanteil, Liefererskonto und Bareinkaufspreis\n" +
+    "  mit Prozentanteil sowie Bezugskosten und Einstandspreis. Eine Berechnung\n" +
+    "  von Angebot A ist nicht verlangt.\n";
   ms +=
-    "- Aufgabe 2 (2 Punkte): 1 Punkt für das günstigere Angebot mit seinem\n" +
-    "  Einstandspreis, 1 Punkt für eine nachvollziehbare Begründung, die auch\n" +
-    "  nichtmonetäre Faktoren (z. B. Qualität, Lieferzeit, Zahlungsziel,\n" +
-    "  Zuverlässigkeit) berücksichtigt.\n";
+    "- Aufgabe 2 (2 Punkte): 1 Punkt für den Preisvergleich (günstigeres Angebot\n" +
+    "  mit seinem Einstandspreis), 1 Punkt für die nichtmonetären Faktoren\n" +
+    "  (z. B. Qualität, Lieferzeit, Zahlungsziel, Zuverlässigkeit).\n";
   if (bep.buchung === 4) {
     ms +=
       "- Aufgabe 3 (4 Punkte): Je 1 Punkt für Werkstoffkonto (Soll),\n" +
@@ -1806,10 +1792,10 @@ function avErstelleKiMarkscheme(inhalt, bep) {
       "  fallen keine Bezugskosten an, daher kein Bezugskostenkonto.\n";
   }
   ms +=
-    "- In der Musterlösung sind zur Vollständigkeit auch die Kalkulation des\n" +
-    "  nicht verlangten Angebots A und der Buchungssatz des nicht gewählten\n" +
-    "  Angebots enthalten. Bewertet wird nur die verlangte Leistung: Angebot B,\n" +
-    "  Kaufentscheidung und Buchungssatz für den Entscheidungslieferer.\n";
+    "- In der Musterlösung ist zur Vollständigkeit zusätzlich der Buchungssatz\n" +
+    "  des nicht gewählten Angebots enthalten. Bewertet wird nur die verlangte\n" +
+    "  Leistung: Angebot B, Kaufentscheidung und Buchungssatz für den\n" +
+    "  Entscheidungslieferer.\n";
   ms += `\nGESAMT: ${MoodleAiText.punkteText(bep.punkte)}\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
