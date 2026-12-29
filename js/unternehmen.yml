@@ -4461,8 +4461,8 @@
         - name: "Elektromotoren"
           stammlieferant: "13"
           einheit: "Stück"
-          preis_min: 200
-          preis_max: 2000
+          preis_min: 2000
+          preis_max: 8000
       AWH:
         - name: "Schrauben"
           stammlieferant: "3"
