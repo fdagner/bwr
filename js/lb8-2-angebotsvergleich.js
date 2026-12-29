@@ -1291,7 +1291,7 @@ function zeigeZufaelligenSatz() {
     ${!istAGuenstig ? "<strong>(günstigster Einstandspreis)</strong>" : ""}
   </div>
   <table style="${S.kalkTable}">
-    ${kalkZeileNormalPct("Listeneinkaufspreis", formatCurrency(kalkB.lep), "100&nbsp;%")}
+    ${kalkZeileNormalPct("Listeneinkaufspreis (gesamt)", formatCurrency(kalkB.lep), "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererrabatt", `− ${formatCurrency(kalkB.rabattBetrag)}`, `${kalkB.rabatt}&nbsp;%`)}
     ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkB.zep), `${100 - kalkB.rabatt}&nbsp;%`, "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererskonto", `− ${formatCurrency(kalkB.skontoBetrag)}`, "", `${kalkB.skonto}&nbsp;%`)}
@@ -1667,9 +1667,9 @@ function avBaueScormFall(d) {
     spalten: ["Betrag", "% (Listenpreis)", "% (Basis)"],
     zeilen: [
       {
-        label: "Listeneinkaufspreis",
+        label: "Listeneinkaufspreis (gesamt)",
         zellen: [
-          { art: "betrag", wert: kalkB.lep, fest: true },
+          { art: "betrag", id: "b_lep", wert: kalkB.lep },
           { art: "prozent", wert: 100, fest: true },
           { art: "leer" },
         ],
@@ -1731,10 +1731,12 @@ function avBaueScormFall(d) {
         ],
       },
     ],
+    punkte: 4,
     schritte: [
-      { felder: ["b_rabatt", "b_zep", "b_zep_prozent"] },
-      { felder: ["b_skonto", "b_bep", "b_bep_prozent"] },
-      { felder: ["b_bzk", "b_esp"] },
+      { felder: ["b_lep"] },
+      { felder: ["b_zep"] },
+      { felder: ["b_bep"] },
+      { felder: ["b_esp"] },
     ],
   };
 
@@ -1921,11 +1923,10 @@ function avBaueGraderHtml(inhalt, bep) {
   html += "<h3>Bepunktung</h3><ul>";
   html +=
     `<li><strong>Aufgabe 1 – Einkaufskalkulation Angebot B:</strong> ` +
-    `${MoodleAiText.punkteText(bep.kalkulation)} (1 Punkt für den ` +
-    `Listeneinkaufspreis gesamt (Menge × Einzelpreis), 1 Punkt für das ` +
-    `vollständige Kalkulationsschema, je 1 Punkt für die drei berechneten Beträge: ` +
-    `Liefererrabatt und Zieleinkaufspreis mit Prozentanteil, Liefererskonto und ` +
-    `Bareinkaufspreis mit Prozentanteil sowie Bezugskosten und Einstandspreis)</li>`;
+    `${MoodleAiText.punkteText(bep.kalkulation)} (je 1 Punkt für ` +
+    `Listeneinkaufspreis (gesamt), Zieleinkaufspreis, Bareinkaufspreis und ` +
+    `Einstandspreis sowie 1 Punkt für das vollständige Kalkulationsschema ` +
+    `mit Prozentangaben und Zwischenschritten)</li>`;
   html +=
     `<li><strong>Aufgabe 2 – Vergleich und Kaufentscheidung:</strong> ` +
     `${MoodleAiText.punkteText(bep.vergleich)} (1 Punkt für den Preisvergleich, ` +
@@ -1976,14 +1977,13 @@ function avErstelleKiMarkscheme(inhalt, bep) {
   ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
   ms += "BEWERTUNG\n";
   ms +=
-    `- Aufgabe 1 (${bep.kalkulation} Punkte): 1 Punkt für den Listeneinkaufspreis\n` +
-    "  gesamt (Menge × Einzelpreis), 1 Punkt für das vollständige\n" +
-    "  Kalkulationsschema (Listeneinkaufspreis − Liefererrabatt = Zieleinkaufspreis\n" +
-    "  − Liefererskonto = Bareinkaufspreis + Bezugskosten = Einstandspreis), je\n" +
-    "  1 Punkt für die drei berechneten Beträge: Liefererrabatt und\n" +
-    "  Zieleinkaufspreis mit Prozentanteil, Liefererskonto und Bareinkaufspreis\n" +
-    "  mit Prozentanteil sowie Bezugskosten und Einstandspreis. Eine Berechnung\n" +
-    "  von Angebot A ist nicht verlangt.\n";
+    `- Aufgabe 1 (${bep.kalkulation} Punkte): Je 1 Punkt für\n` +
+    "  Listeneinkaufspreis (gesamt) (Menge × Einzelpreis), Zieleinkaufspreis,\n" +
+    "  Bareinkaufspreis und Einstandspreis sowie 1 Punkt für das vollständige\n" +
+    "  Kalkulationsschema mit Prozentangaben und Zwischenschritten\n" +
+    "  (Listeneinkaufspreis − Liefererrabatt = Zieleinkaufspreis\n" +
+    "  − Liefererskonto = Bareinkaufspreis + Bezugskosten = Einstandspreis).\n" +
+    "  Eine Berechnung von Angebot A ist nicht verlangt.\n";
   ms +=
     "- Aufgabe 2 (2 Punkte): 1 Punkt für den Preisvergleich (günstigeres Angebot\n" +
     "  mit seinem Einstandspreis), 1 Punkt für die Nennung und Begründung eines\n" +
