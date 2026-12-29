@@ -1049,7 +1049,22 @@
   function belegVorschauMitBreite(markup) {
     const halter = document.createElement("div");
     halter.innerHTML = markup;
-    const ziel = halter.querySelector("svg, img");
+    let ziel = halter.querySelector("svg, img");
+    if (ziel && ziel.tagName.toLowerCase() === "svg") {
+      const vorbereiten = window.bereiteSvgMarkupFuerExport;
+      if (typeof vorbereiten === "function") {
+        const fertig = vorbereiten(ziel.outerHTML);
+        if (fertig) {
+          const tmp = document.createElement("div");
+          tmp.innerHTML = fertig;
+          const neuesSvg = tmp.querySelector("svg");
+          if (neuesSvg) {
+            ziel.replaceWith(neuesSvg);
+            ziel = neuesSvg;
+          }
+        }
+      }
+    }
     if (ziel) {
       ziel.style.width = "600px";
       ziel.style.maxWidth = "100%";

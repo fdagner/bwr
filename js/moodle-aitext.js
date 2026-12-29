@@ -632,9 +632,23 @@ bewertet.`;
 
     Array.from(halter.querySelectorAll("svg")).forEach(function (svg) {
       if (svg.parentElement && svg.parentElement.closest("svg")) return;
-      const masse = svgMasse(svg);
-      const name = nameFuer(dateiBasis(svg, prefix), "svg");
-      const kopie = svg.cloneNode(true);
+      let svgFuerDatei = svg;
+      if (typeof global.bereiteSvgMarkupFuerExport === "function") {
+        try {
+          const fertig = global.bereiteSvgMarkupFuerExport(svg.outerHTML);
+          if (fertig) {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = fertig;
+            const vorbereitet = tmp.querySelector("svg");
+            if (vorbereitet) svgFuerDatei = vorbereitet;
+          }
+        } catch (e) {
+          console.warn("SVG-Aufbereitung fuer Export fehlgeschlagen", e);
+        }
+      }
+      const masse = svgMasse(svgFuerDatei);
+      const name = nameFuer(dateiBasis(svgFuerDatei, prefix), "svg");
+      const kopie = svgFuerDatei.cloneNode(true);
       kopie.removeAttribute("data-beleg-vektor");
       if (!kopie.getAttribute("xmlns")) {
         kopie.setAttribute("xmlns", "http://www.w3.org/2000/svg");

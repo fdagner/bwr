@@ -512,6 +512,12 @@
       .replace(/^\s*<\?xml[\s\S]*?\?>/i, "")
       .trim();
     if (!text) return "";
+    if (typeof window.bereiteSvgMarkupFuerExport === "function") {
+      const vorbereitet = window.bereiteSvgMarkupFuerExport(text);
+      if (vorbereitet && /<svg[\s>]/i.test(vorbereitet)) {
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + vorbereitet;
+      }
+    }
     let doc = null;
     let svg = null;
     try {

@@ -698,6 +698,18 @@
   }
 
   /**
+   * Delegates SVG finalisation to the shared export helper in utils.js.
+   *
+   * @param {string} markup SVG markup.
+   * @returns {string} Final SVG markup.
+   */
+  function bereiteSvgMarkupFuerEinfuegenVor(markup) {
+    return typeof window.bereiteSvgMarkupFuerExport === "function"
+      ? window.bereiteSvgMarkupFuerExport(markup)
+      : String(markup || "");
+  }
+
+  /**
    * Wandelt gespeichertes SVG-Markup in ein einsatzfertiges Inline-SVG.
    *
    * Warum Inline-SVG und kein `<img src="data:image/svg+xml…">`:
@@ -718,6 +730,7 @@
    * @returns {string|null} Fertiges SVG-Markup oder `null`.
    */
   function svgAlsBildHtml(markup, breite) {
+    markup = bereiteSvgMarkupFuerEinfuegenVor(markup);
     const halter = document.createElement("div");
     halter.innerHTML = String(markup || "");
     const svg = halter.querySelector("svg");

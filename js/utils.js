@@ -1384,6 +1384,167 @@ function kontenDerArt(art) {
   return KONTENPLAN.filter((k) => k.art === art);
 }
 
+/**
+ * Prepares SVG markup for export, editor insertion and source view.
+ *
+ * Text runs are converted to absolutely positioned `<text>` elements with
+ * fixed `textLength`, so substitute fonts (mobile, OnlyOffice/Word) keep the
+ * layout. `tspan`, `text-anchor`, filter styles and responsive inline styles
+ * are removed. Matches `prepareSvgForExport()` from belege.js.
+ *
+ * @param {string} markup SVG markup or HTML containing an SVG.
+ * @returns {string} Prepared SVG markup, or input unchanged when no SVG.
+ */
+function bereiteSvgMarkupFuerExport(markup) {
+  const original = String(markup == null ? "" : markup).trim();
+  if (!original) return original;
+  const halter = document.createElement("div");
+  halter.innerHTML = original;
+  const svg = halter.querySelector("svg");
+  if (!svg) return original;
+
+  const NS = "http://www.w3.org/2000/svg";
+  const EMOJI_CHAR = /[\u2600-\u27BF\uFE0F\u200D]/;
+  const EMOJI_ALL = /[\u2600-\u27BF\uFE0F\u200D]/g;
+  const vbAttr = (svg.getAttribute("viewBox") || "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const vbW = vbAttr.length === 4 && vbAttr[2] > 0 ? vbAttr[2] : 0;
+  const vbH = vbAttr.length === 4 && vbAttr[3] > 0 ? vbAttr[3] : 0;
+
+  const host = document.createElement("div");
+  host.style.cssText =
+    "position:absolute;left:-9999px;top:0;width:auto;height:auto;pointer-events:none;";
+  (document.body || document.documentElement).appendChild(host);
+  try {
+    const live = document.importNode(svg, true);
+    // Explicit size so getStartPositionOfChar()/getEndPositionOfChar() work
+    // even if the template still carries width:100% or a responsive style.
+    const attrBreite = parseFloat(live.getAttribute("width")) || 0;
+    const attrHoehe = parseFloat(live.getAttribute("height")) || 0;
+    const messBreite = vbW || attrBreite || 800;
+    const messHoehe = vbH || attrHoehe || 600;
+    live.setAttribute("width", messBreite);
+    live.setAttribute("height", messHoehe);
+    live.style.width = messBreite + "px";
+    live.style.height = messHoehe + "px";
+    live.style.maxWidth = "none";
+    host.appendChild(live);
+
+    const clone = live.cloneNode(true);
+    if (vbW > 0 && vbH > 0) {
+      clone.setAttribute("width", vbW);
+      clone.setAttribute("height", vbH);
+    }
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+
+    const liveTexts = live.querySelectorAll("text");
+    const cloneTexts = clone.querySelectorAll("text");
+    const usedIds = new Set();
+    liveTexts.forEach(function (lt, i) {
+      const ct = cloneTexts[i];
+      if (!ct) return;
+      if (!lt.textContent.trim()) {
+        ct.remove();
+        return;
+      }
+      const segs = [];
+      let pos = 0;
+      let lastSpace = true;
+      lt.childNodes.forEach(function (node) {
+        if (node.nodeType !== 1 && node.nodeType !== 3) return;
+        let t = (node.textContent || "").replace(/\s+/g, " ");
+        if (lastSpace && t.startsWith(" ")) t = t.slice(1);
+        if (!t) return;
+        segs.push({ t: t, start: pos, el: node.nodeType === 1 ? node : lt });
+        pos += t.length;
+        lastSpace = t.endsWith(" ");
+      });
+      let made = 0;
+      segs.forEach(function (seg) {
+        let k = 0;
+        while (
+          k < seg.t.length &&
+          (/\s/.test(seg.t[k]) || EMOJI_CHAR.test(seg.t[k]))
+        )
+          k++;
+        let last = seg.t.length - 1;
+        while (
+          last >= k &&
+          (/\s/.test(seg.t[last]) || EMOJI_CHAR.test(seg.t[last]))
+        )
+          last--;
+        if (last < k) return;
+        const text = seg.t
+          .slice(k, last + 1)
+          .replace(EMOJI_ALL, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!text) return;
+        let p, pEnd;
+        try {
+          p = lt.getStartPositionOfChar(seg.start + k);
+          pEnd = lt.getEndPositionOfChar(seg.start + last);
+        } catch (e) {
+          try {
+            p = lt.getStartPositionOfChar(seg.start + k);
+          } catch (e2) {
+            return;
+          }
+        }
+        const cs = getComputedStyle(seg.el);
+        const n = document.createElementNS(NS, "text");
+        n.setAttribute("x", p.x);
+        n.setAttribute("y", p.y);
+        n.setAttribute("font-family", cs.fontFamily);
+        n.setAttribute("font-size", parseFloat(cs.fontSize));
+        n.setAttribute("font-weight", cs.fontWeight);
+        n.setAttribute("font-style", cs.fontStyle);
+        n.setAttribute("fill", cs.fill);
+        if (pEnd && isFinite(pEnd.x - p.x) && pEnd.x > p.x) {
+          n.setAttribute(
+            "textLength",
+            Math.round((pEnd.x - p.x) * 100) / 100,
+          );
+          n.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+        if (lt.getAttribute("transform"))
+          n.setAttribute("transform", lt.getAttribute("transform"));
+        n.textContent = text;
+        const src = seg.el;
+        if (src.id && !usedIds.has(src.id)) {
+          n.setAttribute("id", src.id);
+          usedIds.add(src.id);
+        }
+        const cls = src.getAttribute("class");
+        if (cls) n.setAttribute("class", cls);
+        ct.parentNode.insertBefore(n, ct);
+        made++;
+      });
+      if (made > 0) ct.remove();
+    });
+
+    clone
+      .querySelectorAll("[text-anchor]")
+      .forEach(function (el) {
+        el.removeAttribute("text-anchor");
+      });
+    clone.querySelectorAll('[style*="filter"]').forEach(function (el) {
+      el.remove();
+    });
+    return new XMLSerializer().serializeToString(clone);
+  } catch (e) {
+    console.warn("SVG-Aufbereitung fuer Export fehlgeschlagen", e);
+    return original;
+  } finally {
+    host.remove();
+  }
+}
+window.bereiteSvgMarkupFuerExport = bereiteSvgMarkupFuerExport;
+
 window.KONTENPLAN = KONTENPLAN;
 window.getKonto = getKonto;
 window.kontoLabel = kontoLabel;
