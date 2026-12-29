@@ -1038,6 +1038,28 @@ function extractBelegData(svgDoc, belegType) {
       }
     }
 
+    // Skonto: Wert aus id="skonto"; wenn im Beleg nicht angegeben -> 0
+    if (data.skonto !== undefined) {
+      const skontoMatch = String(data.skonto).match(/(\d+(?:[.,]\d+)?)/);
+      data.skonto = skontoMatch
+        ? skontoMatch[1].replace(",", ".")
+        : undefined;
+    }
+    if (data.skonto === undefined || data.skonto === "") {
+      data.skonto = "0";
+    }
+    if (data.skontofrist !== undefined) {
+      const fristMatch = String(data.skontofrist).match(
+        /(\d+(?:[.,]\d+)?)/,
+      );
+      data.skontofrist = fristMatch
+        ? fristMatch[1].replace(",", ".")
+        : undefined;
+    }
+    if (data.skontofrist === undefined || data.skontofrist === "") {
+      data.skontofrist = "20";
+    }
+
     // Bezugskosten: Label (id="bezugskosten") enthält die Art, der Betrag
     // steht in id="bezugskostenSumme".
     const bzkAnzeige = data.bezugskosten;
