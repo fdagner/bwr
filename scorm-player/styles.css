@@ -140,6 +140,12 @@ html:-webkit-full-screen #app {
   overflow-x: auto;
 }
 
+.fall-beleg-rahmen table,
+.fall-beleg-rahmen th,
+.fall-beleg-rahmen td {
+  background-color: #fff;
+}
+
 .fall-beleg-rahmen img {
   display: block;
   max-width: 100%;
@@ -439,7 +445,7 @@ html:-webkit-full-screen #app {
   text-align: left;
   font-weight: 600;
   color: #333;
-  background: #f7fbff;
+  background: #fff;
   white-space: nowrap;
 }
 
@@ -447,7 +453,7 @@ html:-webkit-full-screen #app {
   text-align: right;
   font-weight: 600;
   color: var(--akzent-dunkel);
-  background: var(--akzent-hell);
+  background: #fff;
   font-size: 0.85rem;
 }
 
@@ -737,6 +743,7 @@ select.tab-select.bad {
 
 .loesung-tabelle {
   border-collapse: collapse;
+  background: #fff;
   font-family: "Courier New", Courier, monospace;
   font-size: 0.92rem;
 }

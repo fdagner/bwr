@@ -704,23 +704,25 @@ function leseEingaben() {
 
 const S = {
   table:
-    "border-collapse:collapse; width:auto; font-size:0.93rem; margin:12px 0;",
+    "border-collapse:collapse; width:auto; font-size:0.93rem; margin:12px 0; background:#fff;",
   tableNarrow:
-    "border-collapse:collapse; width:auto; font-size:0.93rem; margin-top:10px;",
-  thL: "border:1px solid #aaa; padding:6px 10px; text-align:left;  background:#dde6f5;",
-  thR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;",
-  tdL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
-  tdR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
-  tdL2: "border:1px solid #aaa; padding:6px 10px; text-align:left;  background:#f9f9f9;",
-  tdR2: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#f9f9f9;",
-  tdDbL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
-  tdDbR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
-  tdFkL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
-  tdFkR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
-  tdBeL: "border:1px solid #aaa; padding:6px 10px; text-align:left;",
-  tdBeR: "border:1px solid #aaa; padding:6px 10px; text-align:right;",
+    "border-collapse:collapse; width:auto; font-size:0.93rem; margin-top:10px; background:#fff;",
+  thL: "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  thR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
+  tdL: "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  tdR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
+  tdL2:
+    "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  tdR2:
+    "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
+  tdDbL: "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  tdDbR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
+  tdFkL: "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  tdFkR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
+  tdBeL: "border:1px solid #aaa; padding:6px 10px; text-align:left; background:#fff;",
+  tdBeR: "border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;",
   tdGesuchtR:
-    "border:2px solid #1a56a0; padding:6px 10px; text-align:right; background:#fff8e1; font-weight:600; color:#1a56a0;",
+    "border:2px solid #1a56a0; padding:6px 10px; text-align:right; background:#fff; font-weight:600; color:#1a56a0;",
   aufgabenBox:
     "border:1px solid #ccc; border-radius:5px; padding:14px 18px; margin-bottom:18px;",
   hinweisBox:
@@ -2464,7 +2466,7 @@ function generiereZusatzauftrag(kurz = false) {
   const kurzTabelle = tkKurzTabelleHtml(kurzWerte, false);
   const kurzLoesungsTabelle = tkKurzTabelleHtml(kurzWerte, true);
 
-  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
+  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusDbR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
@@ -2794,7 +2796,7 @@ function generiereZusatzauftrag1P(kurz = false) {
   const kurzLoesungsTabelle = tkKurzTabelleHtml(kurzWerte, true);
 
   // Source-derived values; review when the underlying legal basis changes.
-  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#dde6f5;`;
+  const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusDbR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
