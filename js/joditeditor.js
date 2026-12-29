@@ -1254,8 +1254,8 @@
       const handle = document.createElement("div");
       handle.className = "beleg-resize-handle";
       handle.dataset.corner = corner;
-      handle.title = "Ziehen, um die Gr??e des Belegs zu ?ndern";
-      handle.setAttribute("aria-label", "Gr??e des Belegs ?ndern");
+      handle.title = "Ziehen, um die Größe des Belegs zu ändern";
+      handle.setAttribute("aria-label", "Größe des Belegs ändern");
       handle.innerHTML =
         '<svg xmlns="http://www.w3.org/2000/svg" width="' +
         ICON +
