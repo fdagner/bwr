@@ -8,6 +8,7 @@
 // ============================================================================
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGfListeEinkauf = [];
+let letzteAngebotsvergleichDaten = null;
 
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
@@ -86,6 +87,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (kaeuferSelect.value.trim())
       fillBezeichnungsfelderEinkauf(kaeuferSelect.value.trim());
   });
+
+  document
+    .querySelectorAll(".werkstoff-bezeichnung-toggle")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const konto = button.dataset.werkstoff;
+        if (!konto) return;
+        const checkboxes = [0, 1, 2]
+          .map((i) => document.getElementById(`aktiv${konto}_${i}`))
+          .filter(Boolean);
+        if (!checkboxes.length) return;
+        const neueAktivierung = !checkboxes.some((cb) => cb.checked);
+        checkboxes.forEach((cb) => {
+          cb.checked = neueAktivierung;
+        });
+        aktualisierAvWerkstoffName();
+      });
+    });
+
+  document
+    .querySelectorAll('.werkstoff-bezeichnung-row input[type="checkbox"]')
+    .forEach((checkbox) => {
+      checkbox.addEventListener("change", aktualisierAvWerkstoffName);
+    });
 });
 
 // ============================================================================
@@ -118,6 +143,20 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
           : (eintragW ?? "");
     });
   });
+  aktualisierAvWerkstoffName();
+}
+
+/**
+ * Prüft, ob eine einzelne Werkstoff-Bezeichnung für die Generierung
+ * angehakt ist. Fehlt die Checkbox, gilt der Eintrag als aktiv.
+ *
+ * @param {string} kontoKuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {number} index Index des Bezeichnungsfeldes (0–2).
+ * @returns {boolean} true, wenn der Eintrag verwendet werden darf.
+ */
+function istWerkstoffAktiv(kontoKuerzel, index) {
+  const checkbox = document.getElementById(`aktiv${kontoKuerzel}_${index}`);
+  return !checkbox || checkbox.checked;
 }
 
 /**
@@ -128,11 +167,13 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
  */
 function getBezeichnungFuerKonto(kuerzel) {
   const kandidaten = [0, 1, 2]
-    .map(
-      (i) =>
+    .map((i) => {
+      if (!istWerkstoffAktiv(kuerzel, i)) return "";
+      return (
         document.getElementById(`bezeichnung${kuerzel}_${i}`)?.value?.trim() ||
-        "",
-    )
+        ""
+      );
+    })
     .filter((v) => v.length > 0);
   return kandidaten.length > 0
     ? kandidaten[Math.floor(Math.random() * kandidaten.length)]
@@ -827,6 +868,14 @@ function zeigeZufaelligenSatz() {
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
   if (!validierung.valid) return;
+  const gewaehltesKuerzel =
+    document.getElementById("avWerkstoffTyp")?.value || "AWR";
+  if (![0, 1, 2].some((i) => istWerkstoffAktiv(gewaehltesKuerzel, i))) {
+    zeigeModal(
+      "Bitte haken Sie mindestens eine Werkstoff-Bezeichnung für die ausgewählte Kategorie an.",
+    );
+    return;
+  }
 
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
@@ -933,6 +982,39 @@ function zeigeZufaelligenSatz() {
     nmHinweis = `${teuereName} liefert schneller (${teurerNm.lieferzeit} vs. ${guenstigerNm.lieferzeit} Tage) – bei engen Produktionsterminen kann das ausschlaggebend sein.`;
   else
     nmHinweis = `Bei ähnlichen nichtmonetären Faktoren spricht der günstigere Preis klar für ${guenstigerName}.`;
+
+  letzteAngebotsvergleichDaten = {
+    kaeuferName,
+    nameA,
+    nameB,
+    einheit,
+    mengeA,
+    mengeB,
+    epA,
+    epB,
+    rabattA,
+    rabattB,
+    skontoA,
+    skontoB,
+    bzkA,
+    bzkB,
+    kalkA,
+    kalkB,
+    nmA,
+    nmB,
+    werkstoffAnzeige,
+    werkstoffTypName,
+    kontoHauptStr,
+    kontoBzkStr,
+    konto2Str,
+    ohneNummern,
+    istAGuenstig,
+    guenstigerName,
+    guenstigerBrief,
+    teurerName: istAGuenstig ? nameB : nameA,
+    teurerBrief: istAGuenstig ? "B" : "A",
+    diff,
+  };
 
   // Source-derived values; review when the underlying legal basis changes.
   const karteA_aufgabe = `
@@ -1248,6 +1330,339 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+/**
+ * Escapet Text für HTML im SCORM-Beleg.
+ *
+ * @param {any} wert Wert.
+ * @returns {string} Escapter Text.
+ */
+function avScormEsc(wert) {
+  return String(wert ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Stellt eine Sternebewertung als Text dar.
+ *
+ * @param {number} anzahl Anzahl der gefüllten Sterne (0–5).
+ * @returns {string} Sterne-Text.
+ */
+function avScormSterne(anzahl) {
+  const f = Math.max(0, Math.min(5, Number(anzahl) || 0));
+  return "\u2605".repeat(f) + "\u2606".repeat(5 - f);
+}
+
+/**
+ * Baut die Auswahloptionen einer Lücke: richtige Antwort plus Ablenker.
+ *
+ * @param {string} richtig Richtige Antwort.
+ * @param {Array<string>} ablenker Falsche Antworten.
+ * @returns {Array<string>} Eindeutige, gemischte Optionen.
+ */
+function avScormOptionen(richtig, ablenker) {
+  const unique = Array.from(
+    new Set([richtig, ...(ablenker || [])].filter(Boolean)),
+  );
+  for (let i = unique.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unique[i], unique[j]] = [unique[j], unique[i]];
+  }
+  return unique;
+}
+
+/**
+ * Baut die Angebotsübersicht als HTML-Beleg für das SCORM-Paket.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {string} HTML-Tabelle mit beiden Angeboten.
+ */
+function avScormBelegHtml(d) {
+  const zelle =
+    "border:1px solid #cfe0ee;padding:5px 7px;font-size:0.86rem;";
+  const wertRechts = zelle + "text-align:right;white-space:nowrap;";
+  const karte =
+    "border:2px solid #d7e6f2;border-radius:8px;padding:10px 12px;background:#fff;";
+  const karteTitel =
+    "font-weight:700;color:#1a237e;margin-bottom:6px;font-size:0.95rem;";
+  const nmZeile = (label, wert) =>
+    `<tr><td style="padding:2px 4px;color:#555;font-size:0.84rem;">${label}</td>` +
+    `<td style="padding:2px 4px;text-align:right;font-size:0.84rem;">${wert}</td></tr>`;
+  const nmBlock = (nm) => `
+    <div style="margin-top:9px;padding-top:6px;border-top:1px solid #e3edf5;font-weight:700;color:#1a237e;font-size:0.86rem;">Weitere Angaben</div>
+    <table style="border-collapse:collapse;width:100%;">
+      ${nmZeile("Qualität", `${avScormSterne(nm.qualitaet)} (${avScormEsc(nm.qualitaetText)})`)}
+      ${nmZeile("Lieferzeit", `${nm.lieferzeit} Tage`)}
+      ${nmZeile("Zahlungsziel", `${nm.zahlungsziel} Tage`)}
+      ${nmZeile("Mindestbestellmenge", `${nm.mindestmenge} ${avScormEsc(d.einheit)}`)}
+      ${nmZeile("Lieferzuverlässigkeit", avScormSterne(nm.zuverlaessigkeit))}
+      ${nmZeile("Service / Support", avScormSterne(nm.service))}
+    </table>`;
+
+  const karteA = `
+    <div style="${karte}">
+      <div style="${karteTitel}">Angebot A</div>
+      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${avScormEsc(d.nameA)}</strong></div>
+      <table style="border-collapse:collapse;width:100%;">
+        <tr><td style="${zelle}">Einstandspreis (ESP)</td><td style="${wertRechts}"><strong>${formatCurrency(d.kalkA.esp)}</strong></td></tr>
+        <tr><td style="${zelle}">Lieferung</td><td style="${wertRechts}">${bzk_anzeige(d.kalkA.bezugskosten)}</td></tr>
+      </table>
+      ${nmBlock(d.nmA)}
+    </div>`;
+
+  const karteB = `
+    <div style="${karte}">
+      <div style="${karteTitel}">Angebot B</div>
+      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${avScormEsc(d.nameB)}</strong></div>
+      <table style="border-collapse:collapse;width:100%;">
+        <tr><td style="${zelle}">Einzelpreis</td><td style="${wertRechts}">${formatCurrency(d.epB)} je ${avScormEsc(d.einheit)}</td></tr>
+        <tr><td style="${zelle}">Menge</td><td style="${wertRechts}">${d.mengeB} ${avScormEsc(d.einheit)}</td></tr>
+        <tr><td style="${zelle}">Liefererrabatt</td><td style="${wertRechts}">${d.kalkB.rabatt}&nbsp;%</td></tr>
+        <tr><td style="${zelle}">Liefererskonto</td><td style="${wertRechts}">${d.kalkB.skonto}&nbsp;%</td></tr>
+        <tr><td style="${zelle}">Lieferung</td><td style="${wertRechts}">${bzk_anzeige(d.kalkB.bezugskosten)}</td></tr>
+      </table>
+      ${nmBlock(d.nmB)}
+    </div>`;
+
+  return (
+    `<table style="border-collapse:collapse;width:100%;background:transparent;font-size:0.9rem;"><tbody><tr>` +
+    `<td style="vertical-align:top;width:50%;padding:4px 6px 4px 0;">${karteA}</td>` +
+    `<td style="vertical-align:top;width:50%;padding:4px 0 4px 6px;">${karteB}</td>` +
+    `</tr></tbody></table>`
+  );
+}
+
+/**
+ * Baut den SCORM-Fall mit drei Teilaufgaben:
+ * 1) vollständige Einkaufskalkulation für Angebot B,
+ * 2) Lückentext zum Vergleich und zur Kaufentscheidung,
+ * 3) Buchungssatz für den Entscheidungslieferer.
+ *
+ * @param {Object|null} d Gespeicherte Aufgabendaten.
+ * @returns {Object|null} SCORM-Fall oder null.
+ */
+function avBaueScormFall(d) {
+  if (!d || !d.kalkA || !d.kalkB) return null;
+  const kalkA = d.kalkA;
+  const kalkB = d.kalkB;
+  const bzkB = roundToTwoDecimals(kalkB.bezugskosten);
+  const zepProzent = roundToTwoDecimals(100 - kalkB.rabatt);
+  const bepProzent = roundToTwoDecimals(100 - kalkB.skonto);
+
+  const tabelleB = {
+    typ: "tabelle",
+    titel: `Aufgabe 1 – Einkaufskalkulation für Angebot B (${d.nameB})`,
+    labelSpalte: "Position",
+    spalten: ["Betrag", "% (Listenpreis)", "% (Basis)"],
+    zeilen: [
+      {
+        label: "Listeneinkaufspreis",
+        zellen: [
+          { art: "betrag", wert: kalkB.lep, fest: true },
+          { art: "prozent", wert: 100, fest: true },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "− Liefererrabatt",
+        zellen: [
+          { art: "betrag", id: "b_rabatt", wert: kalkB.rabattBetrag },
+          { art: "prozent", wert: kalkB.rabatt, fest: true },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "= Zieleinkaufspreis",
+        zellen: [
+          { art: "betrag", id: "b_zep", wert: kalkB.zep },
+          {
+            art: "prozent",
+            id: "b_zep_prozent",
+            wert: zepProzent,
+          },
+          { art: "prozent", wert: 100, fest: true },
+        ],
+      },
+      {
+        label: "− Liefererskonto",
+        zellen: [
+          { art: "betrag", id: "b_skonto", wert: kalkB.skontoBetrag },
+          { art: "leer" },
+          { art: "prozent", wert: kalkB.skonto, fest: true },
+        ],
+      },
+      {
+        label: "= Bareinkaufspreis",
+        zellen: [
+          { art: "betrag", id: "b_bep", wert: kalkB.bep },
+          { art: "leer" },
+          {
+            art: "prozent",
+            id: "b_bep_prozent",
+            wert: bepProzent,
+          },
+        ],
+      },
+      {
+        label: "+ Bezugskosten",
+        zellen: [
+          { art: "betrag", id: "b_bzk", wert: bzkB },
+          { art: "leer" },
+          { art: "leer" },
+        ],
+      },
+      {
+        label: "= Einstandspreis",
+        zellen: [
+          { art: "betrag", id: "b_esp", wert: kalkB.esp },
+          { art: "leer" },
+          { art: "leer" },
+        ],
+      },
+    ],
+    schritte: [
+      { felder: ["b_rabatt", "b_zep", "b_zep_prozent"] },
+      { felder: ["b_skonto", "b_bep", "b_bep_prozent"] },
+      { felder: ["b_bzk", "b_esp"] },
+    ],
+  };
+
+  const diffWert = roundToTwoDecimals(Math.abs(kalkA.esp - kalkB.esp));
+  const guenstigesAngebot = `Angebot ${d.guenstigerBrief}`;
+  const teureresAngebot = `Angebot ${d.teurerBrief}`;
+  const keinPreisFaktor = "Qualität, Lieferzeit und Zahlungsziel";
+
+  const lueckentext = {
+    typ: "lueckentext",
+    titel: "Aufgabe 2 – Vergleich und Kaufentscheidung",
+    text:
+      `Angebot A (${d.nameA}) hat einen Einstandspreis von {0} €, ` +
+      `Angebot B (${d.nameB}) von {1} €. ` +
+      `Damit ist {2} um {3} € günstiger. ` +
+      `Neben dem Preis sind bei der Kaufentscheidung auch nichtmonetäre Faktoren wie {4} zu berücksichtigen.`,
+    luecken: [
+      {
+        id: "a_esp",
+        optionen: avScormOptionen(formatBetrag(kalkA.esp), [
+          formatBetrag(kalkB.esp),
+          formatBetrag(kalkA.zep),
+          formatBetrag(kalkB.zep),
+          formatBetrag(kalkA.bep),
+        ]),
+        richtig: formatBetrag(kalkA.esp),
+        punkte: 1,
+      },
+      {
+        id: "b_esp",
+        optionen: avScormOptionen(formatBetrag(kalkB.esp), [
+          formatBetrag(kalkA.esp),
+          formatBetrag(kalkA.zep),
+          formatBetrag(kalkB.zep),
+          formatBetrag(kalkB.bep),
+        ]),
+        richtig: formatBetrag(kalkB.esp),
+        punkte: 1,
+      },
+      {
+        id: "guenstiges_angebot",
+        optionen: avScormOptionen(guenstigesAngebot, [teureresAngebot]),
+        richtig: guenstigesAngebot,
+        punkte: 1,
+      },
+      {
+        id: "kostenvorteil",
+        optionen: avScormOptionen(formatBetrag(diffWert), [
+          formatBetrag(kalkA.esp),
+          formatBetrag(kalkB.esp),
+        ]),
+        richtig: formatBetrag(diffWert),
+        punkte: 1,
+      },
+      {
+        id: "nm_faktoren",
+        optionen: avScormOptionen(keinPreisFaktor, [
+          "nur der Listenpreis",
+          "die Kontonummer des Lieferanten",
+          "die Höhe der Umsatzsteuer",
+        ]),
+        richtig: keinPreisFaktor,
+        punkte: 1,
+      },
+    ],
+    punkte: 5,
+  };
+
+  const kalkGuenstig = d.istAGuenstig ? kalkA : kalkB;
+  const bzkGuenstig = roundToTwoDecimals(kalkGuenstig.bezugskosten);
+  const nettoGes = roundToTwoDecimals(kalkGuenstig.zep + bzkGuenstig);
+  const vorsteuerGes = roundToTwoDecimals((nettoGes * UST_REGEL) / 100);
+  const bruttoGes = roundToTwoDecimals(nettoGes + vorsteuerGes);
+  const sollPosten = [
+    { konto: d.kontoHauptStr, betrag: kalkGuenstig.zep },
+  ];
+  if (bzkGuenstig > 0) {
+    sollPosten.push({ konto: d.kontoBzkStr, betrag: bzkGuenstig });
+  }
+  sollPosten.push({ konto: VORST, betrag: vorsteuerGes });
+  const habenPosten = [{ konto: d.konto2Str, betrag: bruttoGes }];
+
+  const buchung = {
+    typ: "buchungssatz",
+    titel: `Aufgabe 3 – Buchungssatz für den Entscheidungslieferer (${d.guenstigerName})`,
+    text:
+      `Bilde den Buchungssatz für den Einkauf der ${d.werkstoffAnzeige} bei ` +
+      `${d.guenstigerName} (Angebot ${d.guenstigerBrief}) auf Ziel. ` +
+      `Es geht eine Eingangsrechnung ein.`,
+    soll: sollPosten,
+    haben: habenPosten,
+  };
+
+  return {
+    text: `${d.kaeuferName} benötigt ${d.mengeB} ${d.einheit} ${d.werkstoffAnzeige} (${d.werkstoffTypName}) und erhält zwei Angebote.`,
+    alleFelderPflicht: true,
+    beleg: {
+      titel: "Angebote im Vergleich",
+      art: "html",
+      inhalt: avScormBelegHtml(d),
+    },
+    teile: [tabelleB, lueckentext, buchung],
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die aktuelle Angebotsvergleich-Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormAngebotsvergleich() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  const fall = avBaueScormFall(letzteAngebotsvergleichDaten);
+  if (!fall) {
+    zeigeModal(
+      "Bitte zuerst eine Aufgabe erstellen (Daten übernehmen), bevor das SCORM-Paket exportiert wird.",
+    );
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Angebotsvergleich – Einkaufskalkulation und Buchungssatz",
+    dateiPraefix: "angebotsvergleich",
+    konten: konten,
+    maxVersuche: 3,
+    faelle: [fall],
+  });
+}
+window.exportiereScormAngebotsvergleich = exportiereScormAngebotsvergleich;
+
+// ============================================================================
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", function () {
@@ -1256,11 +1671,16 @@ document.addEventListener("DOMContentLoaded", function () {
     'button[data-on-click*="zeigeZufaelligenSatz"]',
   );
   if (aufgabeBtn && !document.getElementById("avNeueZufallswerteBtn")) {
+    const DICE_PATH =
+      "M205.4 66.3C167 56 127.5 78.8 117.3 117.2L66.5 306.7C56.2 345.1 79 384.6 117.4 394.9L306.9 445.7C345.3 456 384.8 433.2 395.1 394.8L445.9 205.3C456.2 166.9 433.4 127.4 395 117.1L205.4 66.3zM228.4 272C222.3 262.1 222.1 249.6 227.8 239.5C233.5 229.4 244.3 223.2 256 223.3C267.6 223.4 278.2 229.8 283.8 240C289.9 249.9 290.1 262.4 284.4 272.5C278.7 282.6 267.9 288.8 256.2 288.7C244.6 288.6 234 282.2 228.4 272zM143.2 284.3C153.1 278.2 165.6 278 175.7 283.7C185.8 289.4 192 300.2 191.9 311.9C191.8 323.5 185.4 334.1 175.2 339.7C165.3 345.8 152.8 346 142.7 340.3C132.6 334.6 126.4 323.8 126.5 312.1C126.6 300.5 133 289.9 143.2 284.3zM328.2 380.7C318.3 386.8 305.8 387 295.7 381.3C285.6 375.6 279.4 364.8 279.5 353.1C279.6 341.5 286 330.9 296.2 325.3C306.1 319.2 318.6 319 328.7 324.7C338.8 330.4 345 341.2 344.9 352.9C344.8 364.5 338.4 375.1 328.2 380.7zM337.2 172.3C347.1 166.2 359.6 166 369.7 171.7C379.8 177.4 386 188.2 385.9 199.9C385.8 211.5 379.4 222.1 369.2 227.7C359.3 233.8 346.8 234 336.7 228.3C326.6 222.6 320.4 211.8 320.5 200.1C320.6 188.5 327 177.9 337.2 172.3zM216.2 186.7C206.3 192.8 193.8 193 183.7 187.3C173.6 181.6 167.4 170.8 167.5 159.1C167.6 147.5 174 136.9 184.2 131.3C194.1 125.2 206.6 125 216.7 130.7C226.8 136.4 233 147.2 232.9 158.9C232.8 170.5 226.4 181.1 216.2 186.7zM482 256L441.4 407.2C424.2 471.2 358.4 509.2 294.4 492.1L256.1 481.8L256.1 512C256.1 547.3 284.8 576 320.1 576L512.1 576C547.4 576 576.1 547.3 576.1 512L576.1 320C576.1 284.7 547.4 256 512.1 256L482 256z";
     const zBtn = document.createElement("button");
     zBtn.id = "avNeueZufallswerteBtn";
     zBtn.type = "button";
-    zBtn.textContent = "🎲 Neue Zufallswerte";
-    zBtn.style.cssText = "margin-right:10px;";
+    zBtn.className = "btn-zufall";
+    zBtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="currentColor" height="16" width="16" aria-hidden="true"><path d="' +
+      DICE_PATH +
+      '"/></svg> Neue Zufallswerte';
     zBtn.onclick = befuelleZufallswerte;
     aufgabeBtn.insertAdjacentElement("beforebegin", zBtn);
   }
