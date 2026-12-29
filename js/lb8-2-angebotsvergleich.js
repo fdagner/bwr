@@ -9,6 +9,7 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGfListeEinkauf = [];
 let letzteAngebotsvergleichDaten = null;
+let avZufallsWerkstoff = null;
 
 /**
  * Baut das graue Punkte-Tag (Badge) für die Lösungsanzeige.
@@ -407,6 +408,137 @@ function genAehnlicheEinzelpreise() {
   };
 }
 
+/**
+ * Erzeugt zwei ähnliche Einzelpreise innerhalb der in der YAML hinterlegten
+ * Preisspanne.
+ *
+ * @param {number} min Untere Grenze der Preisspanne.
+ * @param {number} max Obere Grenze der Preisspanne.
+ * @returns {{epA: number, epB: number}} Einzelpreise für Angebot A und B.
+ */
+function genAehnlicheEinzelpreiseInSpanne(min, max) {
+  const pool = [
+    5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 75, 80, 90,
+    100, 120, 150, 180, 200, 250, 300, 350, 400, 500,
+  ];
+  const runde = (n) => Math.round(n * 100) / 100;
+  const von = Math.max(0.01, runde(Number(min)));
+  const bis = Math.max(von, runde(Number(max)));
+  const imBereich = pool.filter((p) => p >= von && p <= bis);
+  const basis = imBereich.length
+    ? rndOf(imBereich)
+    : runde(von + Math.random() * (bis - von));
+  if (bis <= von) return { epA: von, epB: von };
+  const delta = Math.max(0.01, runde(basis * (rndInt(5, 15) / 100)));
+  const kandidaten = [
+    Math.max(von, runde(basis - delta)),
+    Math.min(bis, runde(basis + delta)),
+  ].filter((p) => p !== basis);
+  let epB = kandidaten.length
+    ? rndOf(kandidaten)
+    : basis === von
+      ? bis
+      : von;
+  if (epB === basis) epB = basis === von ? bis : von;
+  return { epA: basis, epB };
+}
+
+/**
+ * Liefert die aktiven Werkstoff-Bezeichnungen einer Kategorie.
+ *
+ * @param {string} kuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @returns {string[]} Aktive Bezeichnungen.
+ */
+function avAktiveWerkstoffnamen(kuerzel) {
+  return [0, 1, 2]
+    .filter((i) => istWerkstoffAktiv(kuerzel, i))
+    .map(
+      (i) =>
+        document.getElementById(`bezeichnung${kuerzel}_${i}`)?.value?.trim() ||
+        "",
+    )
+    .filter((v) => v.length > 0);
+}
+
+/**
+ * Sucht einen Werkstoff in den YAML-Daten des ausgewählten Modellunternehmens.
+ *
+ * @param {string} kuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @param {string} name Anzeigename des Werkstoffs.
+ * @returns {{name: string, einheit: string, preis_min: number|null,
+ *   preis_max: number|null}|null} YAML-Eintrag oder null.
+ */
+function avFindeWerkstoffInYaml(kuerzel, name) {
+  if (
+    !name ||
+    typeof yamlData === "undefined" ||
+    !Array.isArray(yamlData)
+  )
+    return null;
+  const normalisiere = (wert) =>
+    String(wert || "")
+      .replace(/^von\s+/i, "")
+      .trim()
+      .toLowerCase();
+  const gesucht = normalisiere(name);
+  if (!gesucht) return null;
+  const unternehmensName =
+    document.getElementById("einkaufKaeufer")?.value?.trim() || "";
+  const unternehmen = yamlData.find(
+    (e) => e.unternehmen?.name === unternehmensName,
+  )?.unternehmen;
+  const liste = unternehmen?.werkstoffe?.[kuerzel];
+  if (!Array.isArray(liste)) return null;
+  for (const eintrag of liste) {
+    if (!eintrag) continue;
+    if (typeof eintrag === "string") {
+      if (normalisiere(eintrag) === gesucht) {
+        return { name: eintrag, einheit: "", preis_min: null, preis_max: null };
+      }
+      continue;
+    }
+    if (
+      typeof eintrag === "object" &&
+      normalisiere(eintrag.name) === gesucht
+    ) {
+      const min = Number(String(eintrag.preis_min ?? "").replace(",", "."));
+      const max = Number(String(eintrag.preis_max ?? "").replace(",", "."));
+      return {
+        name: String(eintrag.name || name),
+        einheit: eintrag.einheit ? String(eintrag.einheit).trim() : "",
+        preis_min: Number.isFinite(min) ? min : null,
+        preis_max: Number.isFinite(max) ? max : null,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Setzt die Mengeneinheit im Auswahlfeld; fehlt sie in den Optionen, wird sie
+ * aus der YAML übernommen und als eigene Option ergänzt.
+ *
+ * @param {string} einheit Einheit aus der YAML.
+ * @returns {void}
+ */
+function avSetzeEinheitAusYaml(einheit) {
+  const select = document.getElementById("avEinheit");
+  const wert = String(einheit || "").trim();
+  if (!select || !wert) return;
+  const custom = select.querySelector('option[data-yaml-einheit="1"]');
+  let option = Array.from(select.options).find((o) => o.value === wert);
+  if (option) {
+    if (custom && custom !== option) custom.remove();
+  } else {
+    option = custom || document.createElement("option");
+    option.dataset.yamlEinheit = "1";
+    option.value = wert;
+    option.textContent = wert;
+    if (!custom) select.appendChild(option);
+  }
+  select.value = wert;
+}
+
 // ============================================================================
 // ZUFALLSWERTE IN FELDER SCHREIBEN
 // ============================================================================
@@ -416,8 +548,27 @@ function genAehnlicheEinzelpreise() {
  * @returns {unknown}
  */
 function befuelleZufallswerte() {
+  const kuerzel = document.getElementById("avWerkstoffTyp")?.value || "AWR";
+  const aktiveWerkstoffe = avAktiveWerkstoffnamen(kuerzel);
+  const werkstoffName = aktiveWerkstoffe.length
+    ? rndOf(aktiveWerkstoffe)
+    : "";
+  avZufallsWerkstoff = werkstoffName ? { kuerzel, name: werkstoffName } : null;
+  const yamlWerkstoff = avFindeWerkstoffInYaml(kuerzel, werkstoffName);
+  if (yamlWerkstoff?.einheit) avSetzeEinheitAusYaml(yamlWerkstoff.einheit);
+  const hatPreisspanne =
+    yamlWerkstoff &&
+    yamlWerkstoff.preis_min !== null &&
+    yamlWerkstoff.preis_max !== null &&
+    yamlWerkstoff.preis_max >= yamlWerkstoff.preis_min &&
+    yamlWerkstoff.preis_max > 0;
+  const ep = hatPreisspanne
+    ? genAehnlicheEinzelpreiseInSpanne(
+        yamlWerkstoff.preis_min,
+        yamlWerkstoff.preis_max,
+      )
+    : genAehnlicheEinzelpreise();
   const menge = rndOf([100, 200, 250, 500, 600, 800, 1000, 2000]);
-  const ep = genAehnlicheEinzelpreise();
   document.getElementById("avMengeA").value = menge;
   document.getElementById("avMengeB").value = menge;
   document.getElementById("avEinzelpreisA").value = ep.epA;
@@ -904,7 +1055,16 @@ function zeigeZufaelligenSatz() {
   const kontoHauptStr = kuerzelZuKonto[kuerzel] || kontoLabel("6000");
   const kontoBzkStr = kuerzelZuBZKKonto[kuerzel] || kontoLabel("6001");
   const werkstoffTypName = kuerzelZuWerkstoff[kuerzel] || "Rohstoffe";
-  const werkstoffAnzeige = getBezeichnungFuerKonto(kuerzel) || werkstoffTypName;
+  const gewaehlterZufallswerkstoff =
+    avZufallsWerkstoff &&
+    avZufallsWerkstoff.kuerzel === kuerzel &&
+    avAktiveWerkstoffnamen(kuerzel).includes(avZufallsWerkstoff.name)
+      ? avZufallsWerkstoff.name
+      : "";
+  const werkstoffAnzeige =
+    gewaehlterZufallswerkstoff ||
+    getBezeichnungFuerKonto(kuerzel) ||
+    werkstoffTypName;
   const konto2Str = VE;
   const ohneNummern =
     document.getElementById("avOhneKontonummern")?.checked || false;
