@@ -1066,7 +1066,7 @@ function zeigeZufaelligenSatz() {
   <p>${kaeuferName} benötigt ${mengeB}&nbsp;${einheit} ${werkstoffAnzeige} (${werkstoffTypName}) und erhält zwei Angebote:</p>
   <ol style="${S.aufgabeOl}">
     <li style="${S.aufgabeLi}">Erstelle für das Angebot von <i>${nameB}</i> die vollständige Einkaufskalkulation und berechne den Einstandspreis.</li>
-    <li style="${S.aufgabeLi}">Vergleiche beide Angebote und triff eine begründete Kaufentscheidung unter Berücksichtigung monetärer und nichtmonetärer Faktoren.</li>
+    <li style="${S.aufgabeLi}">Vergleiche beide Angebote und triff eine begründete Kaufentscheidung unter Berücksichtigung monetärer und eines nichtmonetären Faktors.</li>
     <li style="${S.aufgabeLi}">Bilde den Buchungssatz für den Einkauf der ${werkstoffAnzeige}, wenn sich ${kaeuferName} für das Angebot von <i>${guenstigerName}</i> entscheidet. Es geht eine Eingangsrechnung ein.</li>
   </ol>
 </div>`;
@@ -1105,6 +1105,21 @@ function zeigeZufaelligenSatz() {
   </table>
 </div>`;
 
+  let lieferzeitHinweis = "";
+  if (nmA.lieferzeit < nmB.lieferzeit) {
+    lieferzeitHinweis =
+      `Angebot A (${nameA}) liefert in ${nmA.lieferzeit} Tagen und damit schneller ` +
+      `als Angebot B (${nmB.lieferzeit} Tage) – die Lieferzeit spricht für Angebot A.`;
+  } else if (nmB.lieferzeit < nmA.lieferzeit) {
+    lieferzeitHinweis =
+      `Angebot B (${nameB}) liefert in ${nmB.lieferzeit} Tagen und damit schneller ` +
+      `als Angebot A (${nmA.lieferzeit} Tage) – die Lieferzeit spricht für Angebot B.`;
+  } else {
+    lieferzeitHinweis =
+      `Beide Angebote liefern in ${nmA.lieferzeit} Tagen – die Lieferzeit spricht ` +
+      `für keines der beiden Angebote.`;
+  }
+
   const fazitHtml = `
 <div style="margin-top:16px;line-height:1.7;">
   <strong>Preisvergleich:</strong>
@@ -1114,10 +1129,7 @@ function zeigeZufaelligenSatz() {
   (${formatCurrency(teuerEsp)}).
 </div>
 <div style="margin-top:8px;line-height:1.7;">
-  <strong>Beispielhafte Faktoren:</strong>
-  Qualität (${nmA.qualitaetText} bei A / ${nmB.qualitaetText} bei B),
-  Lieferzeit (${nmA.lieferzeit} Tage / ${nmB.lieferzeit} Tage),
-  Zahlungsziel (${nmA.zahlungsziel} Tage / ${nmB.zahlungsziel} Tage).<br>
+  <strong>Nichtmonetärer Faktor (Beispiel Lieferzeit):</strong> ${lieferzeitHinweis}<br>
   <strong>Kaufentscheidung:</strong> ${nmHinweis}
 </div>`;
 
@@ -1146,7 +1158,7 @@ function zeigeZufaelligenSatz() {
 <h2 style="${S.h2}" class="loesung">Lösung ${avPunkteTag(avBep.punkte)}</h2>
 <h3 style="${S.h3}">Aufgabe 1 – Einkaufskalkulation Angebot B (${nameB}) ${avPunkteTag(avBep.kalkulation)}</h3>
 <div style="${S.loesungStack}">${karteB_loesung}</div>
-<h3 style="${S.h3}">Aufgabe 2 – Nichtmonetäre Faktoren &amp; Kaufentscheidung ${avPunkteTag(avBep.vergleich)}</h3>
+<h3 style="${S.h3}">Aufgabe 2 – Nichtmonetärer Faktor &amp; Kaufentscheidung ${avPunkteTag(avBep.vergleich)}</h3>
 ${fazitHtml}
 <h3 style="${S.h3}">Aufgabe 3 – Buchungssatz ${avPunkteTag(avBep.buchung)}</h3>
 ${buchungssatzGewaehlt_html}
@@ -1721,7 +1733,7 @@ function avBaueGraderHtml(inhalt, bep) {
   html +=
     `<li><strong>Aufgabe 2 – Vergleich und Kaufentscheidung:</strong> ` +
     `${MoodleAiText.punkteText(bep.vergleich)} (1 Punkt für den Preisvergleich, ` +
-    `1 Punkt für die nichtmonetären Faktoren)</li>`;
+    `1 Punkt für einen nichtmonetären Faktor, z. B. Lieferzeit)</li>`;
   html +=
     `<li><strong>Aufgabe 3 – Buchungssatz für den Entscheidungslieferer:</strong> ` +
     `${MoodleAiText.punkteText(bep.buchung)} (je 1 Punkt für Werkstoffkonto, ` +
@@ -1778,8 +1790,8 @@ function avErstelleKiMarkscheme(inhalt, bep) {
     "  von Angebot A ist nicht verlangt.\n";
   ms +=
     "- Aufgabe 2 (2 Punkte): 1 Punkt für den Preisvergleich (günstigeres Angebot\n" +
-    "  mit seinem Einstandspreis), 1 Punkt für die nichtmonetären Faktoren\n" +
-    "  (z. B. Qualität, Lieferzeit, Zahlungsziel, Zuverlässigkeit).\n";
+    "  mit seinem Einstandspreis), 1 Punkt für die Nennung und Begründung eines\n" +
+    "  nichtmonetären Faktors (z. B. Lieferzeit, Qualität oder Zahlungsziel).\n";
   if (bep.buchung === 4) {
     ms +=
       "- Aufgabe 3 (4 Punkte): Je 1 Punkt für Werkstoffkonto (Soll),\n" +
