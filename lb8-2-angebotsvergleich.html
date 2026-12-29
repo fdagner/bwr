@@ -111,7 +111,7 @@
   <body>
     <main>
       <div w3-include-html="navigation.html"></div>
-      <h2>Einkauf – Angebotsvergleich (beta)</h2>
+      <h2>Einkauf – Angebotsvergleich</h2>
       <br />
       <div id="generator-container">
         <div class="box">
@@ -604,6 +604,33 @@
             >
               SCORM-Paket (ZIP)
             </button>
+            <button data-export="ki_freitext"
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--primary"
+              data-on-click='[{"fn":"exportiereMoodleKi","args":[]}]'
+              title="Moodle-Fragetyp (KI-Freitext)"
+              aria-label="Moodle-Fragetyp (KI-Freitext)"
+            >
+              Fragetyp KI-Freitext
+            </button>
+            <button data-export="freitext"
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              data-on-click='[{"fn":"exportiereMoodleFreitext","args":[]}]'
+              title="Moodle-Fragetyp (Freitext/essay)"
+              aria-label="Moodle-Fragetyp (Freitext/essay)"
+            >
+              Fragetyp Freitext
+            </button>
+            <button data-export="ki_feedback"
+              type="button"
+              class="ki-prompt-btn ki-prompt-btn--ghost"
+              data-on-click='[{"fn":"kopiereMoodleKiPrompt","args":[]}]'
+              title="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+              aria-label="Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ kopieren"
+            >
+              KI-Feedback (Aufgabe)
+            </button>
           </div>
         </div>
 
@@ -680,7 +707,8 @@
       </div>
     </main>
     <script src="js/scorm-export.js?v=31"></script>
-    <script src="js/lb8-2-angebotsvergleich.js?v=11"></script>
+    <script src="js/moodle-aitext.js?v=9"></script>
+    <script src="js/lb8-2-angebotsvergleich.js?v=12"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

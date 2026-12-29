@@ -1081,7 +1081,7 @@ function zeigeZufaelligenSatz() {
   <table style="${S.kalkTable}">
     ${kalkZeileNormalPct("Listeneinkaufspreis", formatCurrency(kalkA.lep), "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererrabatt", `− ${formatCurrency(kalkA.rabattBetrag)}`, `${kalkA.rabatt}&nbsp;%`)}
-    ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkA.zep), "100&nbsp;%", "100&nbsp;%")}
+    ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkA.zep), `${100 - kalkA.rabatt}&nbsp;%`, "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererskonto", `− ${formatCurrency(kalkA.skontoBetrag)}`, "", `${kalkA.skonto}&nbsp;%`)}
     ${kalkZeileErgebnisPct("= Bareinkaufspreis", formatCurrency(kalkA.bep), "", `${100 - kalkA.skonto}&nbsp;%`)}
     ${kalkZeileNormalPct("+ Bezugskosten", bzk_anzeige(kalkA.bezugskosten))}
@@ -1098,7 +1098,7 @@ function zeigeZufaelligenSatz() {
   <table style="${S.kalkTable}">
     ${kalkZeileNormalPct("Listeneinkaufspreis", formatCurrency(kalkB.lep), "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererrabatt", `− ${formatCurrency(kalkB.rabattBetrag)}`, `${kalkB.rabatt}&nbsp;%`)}
-    ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkB.zep), "100&nbsp;%", "100&nbsp;%")}
+    ${kalkZeileErgebnisPct("= Zieleinkaufspreis", formatCurrency(kalkB.zep), `${100 - kalkB.rabatt}&nbsp;%`, "100&nbsp;%")}
     ${kalkZeileNormalPct("− Liefererskonto", `− ${formatCurrency(kalkB.skontoBetrag)}`, "", `${kalkB.skonto}&nbsp;%`)}
     ${kalkZeileErgebnisPct("= Bareinkaufspreis", formatCurrency(kalkB.bep), "", `${100 - kalkB.skonto}&nbsp;%`)}
     ${kalkZeileNormalPct("+ Bezugskosten", bzk_anzeige(kalkB.bezugskosten))}
@@ -1627,6 +1627,309 @@ function exportiereScormAngebotsvergleich() {
   });
 }
 window.exportiereScormAngebotsvergleich = exportiereScormAngebotsvergleich;
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT, FREITEXT UND KI-FEEDBACK
+// ============================================================================
+
+const MOODLE_AV_PRAEFIX = "8.2-04#T";
+const MOODLE_AV_TITELENDE = "meinBwR-Angebotsvergleich";
+
+/**
+ * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
+ *
+ * @returns {string} Zeitstempel.
+ */
+function avIdBasis() {
+  const SCHLUESSEL = "moodleAvLetzteIdSekunde";
+  let sek = Math.floor(Date.now() / 1000);
+  try {
+    const letzte = Number(localStorage.getItem(SCHLUESSEL)) || 0;
+    if (sek <= letzte) sek = letzte + 1;
+    localStorage.setItem(SCHLUESSEL, String(sek));
+  } catch (e) {
+    /* ohne localStorage: nur Zeitstempel */
+  }
+  const d = new Date(sek * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/**
+ * Liest den Editorinhalt und trennt Aufgabe und Lösung an der
+ * Lösungsüberschrift. Zeigt bei Problemen einen Hinweis.
+ *
+ * @returns {{aufgabeHtml: string, loesungHtml: string, html: string}|null}
+ *   Getrennter Editorinhalt oder `null`, wenn der Export nicht möglich ist.
+ */
+function avHoleEditorInhalt() {
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return null;
+  }
+  const inhalt = MoodleAiText.leseEditorInhalt("Container");
+  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
+  if (fehler) {
+    zeigeModal(fehler);
+    return null;
+  }
+  return inhalt;
+}
+
+/**
+ * Ermittelt die Bepunktung der aktuellen Aufgabe.
+ *
+ * @returns {{kalkulation: number, vergleich: number, buchung: number,
+ *   punkte: number}} Bepunktung je Teilaufgabe und Gesamtpunktzahl.
+ */
+function avBepunktung() {
+  let buchung = 4;
+  const d = letzteAngebotsvergleichDaten;
+  if (d && d.kalkA && d.kalkB) {
+    const kalk = d.istAGuenstig ? d.kalkA : d.kalkB;
+    buchung = roundToTwoDecimals(kalk.bezugskosten) > 0 ? 4 : 3;
+  }
+  return {
+    kalkulation: 8,
+    vergleich: 2,
+    buchung: buchung,
+    punkte: 8 + 2 + buchung,
+  };
+}
+
+/**
+ * Baut die Bewerterinformationen (Musterlösung plus Bepunktung) als HTML.
+ *
+ * @param {{loesungHtml: string}} inhalt Editorinhalt.
+ * @param {Object} bep Bepunktung.
+ * @returns {string} HTML der Lösung.
+ */
+function avBaueGraderHtml(inhalt, bep) {
+  let html = String(inhalt.loesungHtml || "").trim();
+  html = html.replace(
+    /<h2([^>]*)class="loesung"([^>]*)>([\s\S]*?)<\/h2>/i,
+    "<h3>Lösung</h3>",
+  );
+  html += "<h3>Bepunktung</h3><ul>";
+  html +=
+    `<li><strong>Aufgabe 1 – Einkaufskalkulation Angebot B:</strong> ` +
+    `${MoodleAiText.punkteText(bep.kalkulation)} (je 1 Punkt für Liefererrabatt ` +
+    `(Betrag), Zieleinkaufspreis (Betrag), Zieleinkaufspreis (Prozent vom ` +
+    `Listenpreis), Liefererskonto (Betrag), Bareinkaufspreis (Betrag), ` +
+    `Bareinkaufspreis (Prozent vom Zieleinkaufspreis), Bezugskosten und ` +
+    `Einstandspreis)</li>`;
+  html +=
+    `<li><strong>Aufgabe 2 – Vergleich und Kaufentscheidung:</strong> ` +
+    `${MoodleAiText.punkteText(bep.vergleich)} (1 Punkt für das günstigere Angebot, ` +
+    `1 Punkt für eine Begründung mit nichtmonetären Faktoren)</li>`;
+  html +=
+    `<li><strong>Aufgabe 3 – Buchungssatz für den Entscheidungslieferer:</strong> ` +
+    `${MoodleAiText.punkteText(bep.buchung)} (je 1 Punkt für Werkstoffkonto, ` +
+    `Vorsteuerkonto und Verbindlichkeitenkonto` +
+    (bep.buchung === 4 ? " sowie Bezugskostenkonto" : "") +
+    `)</li>`;
+  html += "</ul>";
+  return html;
+}
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @returns {string} Prompt-Text.
+ */
+function avErstelleKiPrompt() {
+  return MoodleAiText.basisPrompt(3, {
+    typen: ["buchen", "rechnen", "theorie"],
+    bereich:
+      "Angebotsvergleich mit Einkaufskalkulation und Buchungssatz (Beschaffung, BwR 8.2)",
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Wert, das richtige Konto und die richtige\n  Seite nennen und in einem Satz begründen.",
+  });
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Editorinhalt.
+ * @param {Object} bep Bepunktung.
+ * @returns {string} Bepunktungsschema.
+ */
+function avErstelleKiMarkscheme(inhalt, bep) {
+  const frageText = MoodleAiText.klartext(inhalt.aufgabeHtml || "");
+  const loesungText = MoodleAiText.klartext(inhalt.loesungHtml || "");
+
+  let ms = "ANGEBOTSVERGLEICH MIT EINKAUFSKALKULATION UND BUCHUNGSSATZ\n";
+  ms += `Insgesamt ${MoodleAiText.punkteText(bep.punkte)} in 3 Teilaufgaben.\n\n`;
+  ms += "PUNKTE\n";
+  ms += `Aufgabe 1 – Einkaufskalkulation Angebot B: ${MoodleAiText.punkteText(bep.kalkulation)}\n`;
+  ms += `Aufgabe 2 – Vergleich und Kaufentscheidung: ${MoodleAiText.punkteText(bep.vergleich)}\n`;
+  ms += `Aufgabe 3 – Buchungssatz für den Entscheidungslieferer: ${MoodleAiText.punkteText(bep.buchung)}\n\n`;
+  ms += "AUFGABENSTELLUNG\n" + frageText + "\n\n";
+  ms += "MUSTERLÖSUNG\n" + loesungText + "\n\n";
+  ms += "BEWERTUNG\n";
+  ms +=
+    `- Aufgabe 1 (${bep.kalkulation} Punkte): Je 1 Punkt für Liefererrabatt (Betrag),\n` +
+    "  Zieleinkaufspreis (Betrag), Zieleinkaufspreis (Prozent vom Listenpreis),\n" +
+    "  Liefererskonto (Betrag), Bareinkaufspreis (Betrag), Bareinkaufspreis\n" +
+    "  (Prozent vom Zieleinkaufspreis), Bezugskosten und Einstandspreis.\n";
+  ms +=
+    "- Aufgabe 2 (2 Punkte): 1 Punkt für das günstigere Angebot mit seinem\n" +
+    "  Einstandspreis, 1 Punkt für eine nachvollziehbare Begründung, die auch\n" +
+    "  nichtmonetäre Faktoren (z. B. Qualität, Lieferzeit, Zahlungsziel,\n" +
+    "  Zuverlässigkeit) berücksichtigt.\n";
+  if (bep.buchung === 4) {
+    ms +=
+      "- Aufgabe 3 (4 Punkte): Je 1 Punkt für Werkstoffkonto (Soll),\n" +
+      "  Bezugskostenkonto (Soll), Vorsteuer (Soll) und Verbindlichkeiten (Haben)\n" +
+      "  mit jeweils richtigem Betrag.\n";
+  } else {
+    ms +=
+      "- Aufgabe 3 (3 Punkte): Je 1 Punkt für Werkstoffkonto (Soll), Vorsteuer\n" +
+      "  (Soll) und Verbindlichkeiten (Haben) mit jeweils richtigem Betrag. Es\n" +
+      "  fallen keine Bezugskosten an, daher kein Bezugskostenkonto.\n";
+  }
+  ms +=
+    "- In der Musterlösung sind zur Vollständigkeit auch die Kalkulation des\n" +
+    "  nicht verlangten Angebots A und der Buchungssatz des nicht gewählten\n" +
+    "  Angebots enthalten. Bewertet wird nur die verlangte Leistung: Angebot B,\n" +
+    "  Kaufentscheidung und Buchungssatz für den Entscheidungslieferer.\n";
+  ms += `\nGESAMT: ${MoodleAiText.punkteText(bep.punkte)}\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n" +
+    "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n" +
+    "  sind kein Fehler.\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n" +
+    "  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
+  ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für die aktuelle Aufgabe (`aitext`).
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Editorinhalt.
+ * @param {Object} bep Bepunktung.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function avBaueKiXml(inhalt, bep) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_AV_PRAEFIX}${avIdBasis()}${MOODLE_AV_TITELENDE}-KI`,
+    frageHtml: inhalt.aufgabeHtml || "",
+    graderHtml: avBaueGraderHtml(inhalt, bep),
+    aiprompt: avErstelleKiPrompt(),
+    markscheme: avErstelleKiMarkscheme(inhalt, bep),
+    punkte: bep.punkte,
+    dateiPraefix: "angebotsvergleich",
+  });
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den Fragetyp Freitext (`essay`).
+ * Die Lösung wird in den Bewerterinformationen abgelegt.
+ *
+ * @param {{aufgabeHtml: string, loesungHtml: string}} inhalt Editorinhalt.
+ * @param {Object} bep Bepunktung.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function avErstelleEssayXml(inhalt, bep) {
+  const titel = `${MOODLE_AV_PRAEFIX}${avIdBasis()}${MOODLE_AV_TITELENDE}-Freitext`;
+  const frage = MoodleAiText.grafikenAlsDateien(
+    inhalt.aufgabeHtml || "",
+    "angebotsvergleich",
+  );
+  const loesung = MoodleAiText.grafikenAlsDateien(
+    avBaueGraderHtml(inhalt, bep),
+    "loesung",
+  );
+  const dateienXml = (liste) =>
+    liste
+      .map(
+        (d) =>
+          `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+      )
+      .join("");
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(frage.html)}</text>\n${dateienXml(frage.dateien)}    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${bep.punkte}</defaultgrade>\n`;
+  xml += `    <penalty>0</penalty>\n`;
+  xml += `    <hidden>0</hidden>\n`;
+  xml += `    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(loesung.html)}</text>\n${dateienXml(loesung.dateien)}    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+/**
+ * Lädt die aktuelle Editor-Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext)
+ * herunter. Änderungen im Editor werden übernommen.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  const inhalt = avHoleEditorInhalt();
+  if (!inhalt) return;
+  const bep = avBepunktung();
+  MoodleAiText.herunterladen(
+    avBaueKiXml(inhalt, bep),
+    MoodleAiText.dateiname("angebotsvergleich-ki"),
+  );
+}
+window.exportiereMoodleKi = exportiereMoodleKi;
+
+/**
+ * Lädt die aktuelle Editor-Aufgabe als Moodle-Fragetyp Freitext (`essay`)
+ * herunter. Änderungen im Editor werden übernommen.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleFreitext() {
+  const inhalt = avHoleEditorInhalt();
+  if (!inhalt) return;
+  const bep = avBepunktung();
+  MoodleAiText.herunterladen(
+    avErstelleEssayXml(inhalt, bep),
+    MoodleAiText.dateiname("angebotsvergleich-freitext"),
+  );
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
+/**
+ * Kopiert Bewertungs-Prompt und Bepunktungsschema als Text in die
+ * Zwischenablage. Änderungen im Editor werden übernommen.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  const inhalt = avHoleEditorInhalt();
+  if (!inhalt) return;
+  const bep = avBepunktung();
+  const text = MoodleAiText.promptText(
+    avErstelleKiPrompt(),
+    avErstelleKiMarkscheme(inhalt, bep),
+  );
+  const ok = await MoodleAiText.kopiereInZwischenablage(text);
+  zeigeModal(
+    ok
+      ? "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert."
+      : "Kopieren nicht möglich. Bitte den Prompt über die XML-Datei übernehmen.",
+  );
+}
+window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // ============================================================================
 // INIT
