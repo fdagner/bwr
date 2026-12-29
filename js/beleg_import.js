@@ -868,6 +868,17 @@ function extractBelegData(svgDoc, belegType) {
   });
 
   // Source-derived values; review when the underlying legal basis changes.
+  // Vom Export mitgegebene Vorlage hat Vorrang vor der Signaturerkennung
+  // (ältere Exporte enthalten dieses Attribut noch nicht).
+  const svgRoot = svgDoc.querySelector("svg");
+  const vorlageAttr =
+    svgRoot?.getAttribute("data-vorlage") ||
+    svgRoot?.getAttribute("data-vorlage-id");
+  if (vorlageAttr) {
+    const wert = String(vorlageAttr).trim();
+    if (/\.svg$/i.test(wert)) data.vorlage = wert;
+  }
+
   // Parse quantity + unit (for example: "10,5 kg").
   if (data["menge1"]) {
     const mengeMatch = data["menge1"].match(/^([\d\s]+(?:\.\d+)?)\s*(.*)$/);
@@ -1266,6 +1277,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   );
   if (
     vorlageParam &&
+    !extractedData.vorlage &&
     belegType !== "insolvenz" &&
     extractedData._svgSignatur
   ) {

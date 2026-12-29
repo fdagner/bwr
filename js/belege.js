@@ -1669,6 +1669,26 @@ function exportSVG(containerId, filename = "download.svg", titel = "") {
   }
 
   const clone = svg.cloneNode(true);
+  const vorlageSelectId = {
+    kontoauszugContainer: "svgDropdownKontoauszug",
+    rechnung1Container: "svgDropdown",
+    quittungContainer: "svgDropdownQuittung",
+    kassenbonContainer: "svgDropdownKassenbon",
+    lohnjournalContainer: "svgDropdownLohnjournal",
+    bescheidContainer: "svgDropdownBescheid",
+    insolvenzContainer: "svgDropdownInsolvenz",
+    mahnungContainer: "svgDropdownMahnung",
+    anlagenkarteContainer: "svgDropdownAnlagenkarte",
+    wertpapiereContainer: "svgDropdownWertpapiere",
+    lohnabrechnungContainer: "svgDropdownLohnabrechnung",
+    lieferantenbewertungContainer: "svgDropdownLieferantenbewertung",
+  }[containerId];
+  const vorlageDatei = vorlageSelectId
+    ? document.getElementById(vorlageSelectId)?.value
+    : "";
+  if (vorlageDatei && /\.svg$/i.test(vorlageDatei)) {
+    clone.setAttribute("data-vorlage", vorlageDatei);
+  }
   prepareSvgForExport(svg, clone);
   if (titel) {
     const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
