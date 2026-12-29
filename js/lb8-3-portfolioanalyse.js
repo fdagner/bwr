@@ -1071,22 +1071,25 @@ function portfolioWaehleAussagen(eintraege) {
 function portfolioBepunktungTag() {
   const anzahlAussagen = letztePortfolioAussagen.length || 3;
   const hatAufgabe2 = !!letztePortfolioAufgabe2;
-  const punkteZuordnung = anzahlAussagen * MOODLE_PA_PUNKTE;
+  const punkteCloze =
+    anzahlAussagen * MOODLE_PA_PUNKTE +
+    (hatAufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
   const punkteKi =
     anzahlAussagen * MOODLE_PA_PUNKTE_KI +
     (hatAufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
   const tooltip =
-    `Zuordnung: ${anzahlAussagen} Aussagen × 1 Punkt = ${punkteZuordnung} Punkte · ` +
-    `KI-Freitext/Feedback: ${anzahlAussagen} Aussagen × 2 Punkte` +
+    `Lückentext: ${anzahlAussagen} Aussagen · 1 Punkt` +
+    (hatAufgabe2 ? ` + Aufgabe 2 (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)` : "") +
+    ` = ${punkteCloze} Punkte ↔ ` +
+    `KI-Freitext/Feedback: ${anzahlAussagen} Aussagen · 2 Punkte` +
     (hatAufgabe2 ? ` + Aufgabe 2 (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)` : "") +
     ` = ${punkteKi} Punkte`;
   return (
     `<div style="display:flex; align-items:center; gap:10px; margin:6px 0 10px;">` +
     `<span title="${tooltip}" style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">` +
-    `${punkteZuordnung} P Zuordnung · ${punkteKi} P KI-Freitext/Feedback</span></div>`
+    `${punkteCloze} P Lückentext ↔ ${punkteKi} P KI-Freitext/Feedback</span></div>`
   );
 }
-
 /**
  * Erzeugt die Wahr/Falsch-Tabelle (A bis C mit Ankreuzfeldern) samt Lösung und
  * schreibt sie in `#portfolioAussagenBlock`.
@@ -1201,9 +1204,6 @@ const MOODLE_PA_TITELENDE = "meinBwR-Portfolioanalyse";
 const MOODLE_PA_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung)
 const MOODLE_PA_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
 const MOODLE_PA_PUNKTE_AUFGABE2 = 3; // 1 P Marktanteil (hoch/niedrig), 1 P Marktwachstum (hoch/niedrig), 1 P Zuordnung
-const MOODLE_PA_ANWEISUNG =
-  "<strong>Arbeitsauftrag:</strong> Ordne jeder Aussage zur Portfolio-Analyse " +
-  "zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.";
 
 /**
  * Escapes a value for XML text nodes.
@@ -1329,78 +1329,6 @@ function paDateienXml(dateien) {
         `      <file name="${paEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
     )
     .join("");
-}
-
-/**
- * Baut das Moodle-XML der Zuordnungsfrage (wahr/falsch) inkl. Matrix-Grafik.
- *
- * @param {Array<{aussage: string, korrekt: boolean}>} aufgaben Aussagen.
- * @returns {string} Vollständiges Quiz-XML.
- */
-function paBaueMatchingXml(aufgaben) {
-  const punkte = aufgaben.length * MOODLE_PA_PUNKTE;
-  const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}${MOODLE_PA_TITELENDE}`;
-  const frageHtml = `<p>${MOODLE_PA_ANWEISUNG}</p>${portfolioMatrixHtml()}`;
-  let frage = { html: frageHtml, dateien: [] };
-  if (
-    typeof MoodleAiText !== "undefined" &&
-    typeof MoodleAiText.grafikenAlsDateien === "function"
-  ) {
-    frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
-  }
-
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-  xml += `  <question type="matching">\n`;
-  xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
-  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
-  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
-  xml += `    <shuffleanswers>true</shuffleanswers>\n`;
-  xml += `    <correctfeedback format="html">\n      <text>${paCdata("<p>Die Zuordnung ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
-  xml += `    <partiallycorrectfeedback format="html">\n      <text>${paCdata("<p>Die Zuordnung ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
-  xml += `    <incorrectfeedback format="html">\n      <text>${paCdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
-  xml += `    <shownumcorrect/>\n`;
-
-  const hinweisStil =
-    "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
-  [
-    `<div style="${hinweisStil}"><strong>❌ Leider falsch!</strong></div>`,
-    `<div style="${hinweisStil}"><strong>❌ Immer noch nicht richtig!</strong></div>`,
-  ].forEach((h) => {
-    xml += `    <hint format="html">\n      <text>${paCdata(h)}</text>\n    </hint>\n`;
-  });
-
-  aufgaben.forEach(({ aussage, korrekt }) => {
-    xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${paCdata(`<p>${paEsc(aussage)}</p>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${paEsc(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
-    xml += `    </subquestion>\n`;
-  });
-
-  xml += `  </question>\n\n</quiz>\n`;
-  return xml;
-}
-
-/**
- * Lädt die Wahr/Falsch-Aussagen (Aufgabe 1) als Moodle-Fragetyp `matching`
- * (Zuordnung) herunter. Aufgabe 2 ist nicht Teil dieses Exports.
- *
- * @returns {void}
- */
-function exportiereMoodle() {
-  if (
-    !Array.isArray(letztePortfolioAussagen) ||
-    !letztePortfolioAussagen.length
-  ) {
-    zeigeModal(
-      'Bitte zuerst eine Aufgabe vom Aufgabentyp „Portfolioanalyse“ erstellen.',
-    );
-    return;
-  }
-  paLadeXml(
-    paBaueMatchingXml(letztePortfolioAussagen),
-    paDateiname("portfolioanalyse-zuordnung"),
-  );
 }
 
 // ============================================================================
@@ -1551,17 +1479,34 @@ function paClozeAuswahl(optionen, richtig) {
 }
 
 /**
- * Baut das Moodle-Cloze-XML für den Lückentext zu Aufgabe 2.
+ * Baut das Moodle-Cloze-XML für Aufgabe 1 (Wahr/Falsch) und Aufgabe 2
+ * (Charakterisierung des Modells) inkl. Matrix-Grafik.
  *
+ * @param {Array<Object>} aufgaben Aktuelle Aussagen.
  * @param {Object} modell Gewähltes Modell.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function paBaueClozeXml(modell) {
+function paBaueClozeXml(aufgaben, modell) {
   const daten = paAufgabe2Daten(modell);
   const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}-Lueckentext`;
+  const buchstaben = ["A", "B", "C", "D"];
+  const aussagenHtml = (aufgaben || [])
+    .map(
+      (eintrag, index) =>
+        `<p><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(
+          eintrag.aussage,
+        )} ${paClozeAuswahl(
+          ["wahr", "falsch"],
+          eintrag.korrekt ? "wahr" : "falsch",
+        )}</p>`,
+    )
+    .join("");
   const frageHtml =
-    "<p><strong>Arbeitsauftrag:</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
+    "<p><strong>Arbeitsauftrag:</strong> Beantworte die folgenden Aufgaben zur Portfolio-Analyse.</p>" +
     portfolioMatrixHtml() +
+    "<p><strong>1.</strong> Ordne jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.</p>" +
+    aussagenHtml +
+    "<p><strong>2.</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
     `<p>Das Modell „${paEsc(modell.name)}“ hat einen ${paClozeAuswahl(
       ["hohen", "niedrigen"],
       daten.anteil,
@@ -1579,20 +1524,36 @@ function paBaueClozeXml(modell) {
   ) {
     frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
   }
+  const loesungHtml =
+    "<p><strong>Lösung Aufgabe 1:</strong> " +
+    (aufgaben || [])
+      .map(
+        (eintrag, index) =>
+          `${buchstaben[index] || index + 1}: ${
+            eintrag.korrekt ? "wahr" : "falsch"
+          }`,
+      )
+      .join("; ") +
+    "</p><p><strong>Lösung Aufgabe 2:</strong> " +
+    paEsc(portfolioAufgabe2Loesung(modell)) +
+    "</p>";
+  const punkte =
+    (aufgaben || []).length * MOODLE_PA_PUNKTE + MOODLE_PA_PUNKTE_AUFGABE2;
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
-  xml += `    <generalfeedback format="html">\n      <text>${paCdata(`<p>${paEsc(portfolioAufgabe2Loesung(modell))}</p>`)}</text>\n    </generalfeedback>\n`;
-  xml += `    <defaultgrade>3</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${paCdata(loesungHtml)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
   xml += `    <shuffleanswers>false</shuffleanswers>\n`;
   xml += `  </question>\n\n</quiz>\n`;
   return xml;
 }
 
 /**
- * Lädt den Lückentext zu Aufgabe 2 als Moodle-Fragetyp Cloze herunter.
+ * Lädt Aufgabe 1 (Wahr/Falsch) und Aufgabe 2 (Lückentext) gemeinsam als
+ * Moodle-Fragetyp Cloze herunter.
  *
  * @returns {void}
  */
@@ -1601,14 +1562,18 @@ function exportiereMoodleCloze() {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
-  if (!letztePortfolioAufgabe2) {
+  if (
+    !Array.isArray(letztePortfolioAussagen) ||
+    !letztePortfolioAussagen.length ||
+    !letztePortfolioAufgabe2
+  ) {
     zeigeModal(
       'Bitte zuerst eine Aufgabe vom Aufgabentyp „Portfolioanalyse“ erstellen.',
     );
     return;
   }
   paLadeXml(
-    paBaueClozeXml(letztePortfolioAufgabe2),
+    paBaueClozeXml(letztePortfolioAussagen, letztePortfolioAufgabe2),
     paDateiname("portfolioanalyse-lueckentext"),
   );
 }
@@ -1961,7 +1926,6 @@ async function kopiereMoodleKiPrompt() {
   );
 }
 
-window.exportiereMoodle = exportiereMoodle;
 window.exportiereMoodleCloze = exportiereMoodleCloze;
 window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 window.exportiereMoodleKi = exportiereMoodleKi;
