@@ -1244,20 +1244,32 @@
   function installBelegResize(editor) {
     if (!editor || !editor.editor || !editor.container) return;
     const root = editor.editor;
-    const SIZE = 18;
+    const grob =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+    const SIZE = grob ? 28 : 18;
+    const ICON = grob ? 16 : 12;
     const handles = [];
     ["nw", "ne", "se", "sw"].forEach(function (corner) {
       const handle = document.createElement("div");
       handle.className = "beleg-resize-handle";
       handle.dataset.corner = corner;
-      handle.title = "Ziehen, um die Größe des Belegs zu ändern";
-      handle.setAttribute("aria-label", "Größe des Belegs ändern");
+      handle.title = "Ziehen, um die Gr??e des Belegs zu ?ndern";
+      handle.setAttribute("aria-label", "Gr??e des Belegs ?ndern");
       handle.innerHTML =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 15 21 21 15 21"></polyline><polyline points="3 9 3 3 9 3"></polyline><line x1="21" y1="21" x2="14" y2="14"></line><line x1="3" y1="3" x2="10" y2="10"></line></svg>';
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+        ICON +
+        '" height="' +
+        ICON +
+        '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 15 21 21 15 21"></polyline><polyline points="3 9 3 3 9 3"></polyline><line x1="21" y1="21" x2="14" y2="14"></line><line x1="3" y1="3" x2="10" y2="10"></line></svg>';
       handle.style.cssText =
-        "position:fixed;width:18px;height:18px;display:none;align-items:center;justify-content:center;background:#2c5f2d;color:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:" +
+        "position:fixed;width:" +
+        SIZE +
+        "px;height:" +
+        SIZE +
+        "px;box-sizing:border-box;display:none;align-items:center;justify-content:center;background:#2c5f2d;color:#fff;border:2px solid #fff;border-radius:5px;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:" +
         (corner === "nw" || corner === "se" ? "nwse-resize" : "nesw-resize") +
-        ";z-index:100000;user-select:none;touch-action:none;";
+        ";z-index:100000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;";
       editor.container.appendChild(handle);
       handles.push(handle);
     });
@@ -1317,8 +1329,115 @@
       });
     }
 
+    function zeigeFuerZiel(target) {
+      if (!target || !target.isConnected) return;
+      activeTarget = target;
+      positionHandles(target);
+    }
+
+    function syncEditor() {
+      try {
+        if (typeof editor.synchronizeValues === "function") {
+          editor.synchronizeValues();
+        }
+      } catch (err) {}
+      try {
+        if (editor.e && typeof editor.e.fire === "function") {
+          editor.e.fire("change");
+        }
+      } catch (err) {}
+    }
+
+    function clientXAus(ev) {
+      if (ev.touches && ev.touches.length) return ev.touches[0].clientX;
+      if (ev.changedTouches && ev.changedTouches.length) {
+        return ev.changedTouches[0].clientX;
+      }
+      return ev.clientX;
+    }
+
+    function starteZiehen(handle, startEvent) {
+      if (!activeTarget || !activeTarget.isConnected) return;
+      if (startEvent.button !== undefined && startEvent.button !== 0) return;
+      startEvent.preventDefault();
+      startEvent.stopPropagation();
+      dragging = true;
+      const target = activeTarget;
+      const startX = clientXAus(startEvent);
+      const startWidth = target.getBoundingClientRect().width;
+      const direction =
+        handle.dataset.corner === "nw" || handle.dataset.corner === "sw"
+          ? -1
+          : 1;
+      document.body.style.userSelect = "none";
+      document.body.style.webkitUserSelect = "none";
+      function onMove(ev) {
+        ev.preventDefault();
+        const dx = clientXAus(ev) - startX;
+        const newWidth = Math.max(
+          80,
+          Math.round(startWidth + direction * dx),
+        );
+        target.style.width = newWidth + "px";
+        target.style.height = "auto";
+        positionHandles(target);
+      }
+      function onUp() {
+        dragging = false;
+        document.body.style.userSelect = "";
+        document.body.style.webkitUserSelect = "";
+        if (window.PointerEvent) {
+          document.removeEventListener("pointermove", onMove, true);
+          document.removeEventListener("pointerup", onUp, true);
+          document.removeEventListener("pointercancel", onUp, true);
+        } else {
+          document.removeEventListener("mousemove", onMove, true);
+          document.removeEventListener("mouseup", onUp, true);
+          document.removeEventListener("touchmove", onMove, true);
+          document.removeEventListener("touchend", onUp, true);
+          document.removeEventListener("touchcancel", onUp, true);
+        }
+        syncEditor();
+        if (activeTarget && activeTarget.isConnected) {
+          positionHandles(activeTarget);
+        }
+      }
+      if (window.PointerEvent) {
+        document.addEventListener("pointermove", onMove, true);
+        document.addEventListener("pointerup", onUp, true);
+        document.addEventListener("pointercancel", onUp, true);
+      } else {
+        document.addEventListener("mousemove", onMove, true);
+        document.addEventListener("mouseup", onUp, true);
+        document.addEventListener("touchmove", onMove, { capture: true, passive: false });
+        document.addEventListener("touchend", onUp, true);
+        document.addEventListener("touchcancel", onUp, true);
+      }
+    }
+
+    handles.forEach(function (handle) {
+      if (window.PointerEvent) {
+        handle.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          starteZiehen(handle, e);
+        });
+      } else {
+        handle.addEventListener("mousedown", function (e) {
+          starteZiehen(handle, e);
+        });
+        handle.addEventListener(
+          "touchstart",
+          function (e) {
+            starteZiehen(handle, e);
+          },
+          { passive: false },
+        );
+      }
+    });
+
     function onDocMove(e) {
       if (dragging) return;
+      if (e.pointerType === "touch") return;
       if (!handles[0] || !handles[0].isConnected) return;
       if (isHandleTarget(e.target)) {
         if (activeTarget && activeTarget.isConnected) {
@@ -1327,12 +1446,27 @@
         }
       }
       const target = findTarget(e.target);
-      if (target) {
-        activeTarget = target;
-        positionHandles(target);
-      } else {
-        hideHandles();
-      }
+      if (target) zeigeFuerZiel(target);
+      else hideHandles();
+    }
+
+    function onDocDown(e) {
+      if (dragging) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (isHandleTarget(e.target)) return;
+      if (!handles[0] || !handles[0].isConnected) return;
+      const target = findTarget(e.target);
+      if (target) zeigeFuerZiel(target);
+      else hideHandles();
+    }
+
+    function onDocTouchStart(e) {
+      if (dragging) return;
+      if (e.target && isHandleTarget(e.target)) return;
+      if (!handles[0] || !handles[0].isConnected) return;
+      const target = findTarget(e.target);
+      if (target) zeigeFuerZiel(target);
+      else hideHandles();
     }
 
     function onViewportChange() {
@@ -1347,56 +1481,17 @@
       }
     }
 
-    handles.forEach(function (handle) {
-      handle.addEventListener("mousedown", function (e) {
-        if (e.button !== 0 || !activeTarget || !activeTarget.isConnected) return;
-        e.preventDefault();
-        e.stopPropagation();
-        dragging = true;
-        const target = activeTarget;
-        const startX = e.clientX;
-        const startWidth = target.getBoundingClientRect().width;
-        const direction =
-          handle.dataset.corner === "nw" || handle.dataset.corner === "sw"
-            ? -1
-            : 1;
-        document.body.style.userSelect = "none";
-        function onMove(ev) {
-          ev.preventDefault();
-          const dx = ev.clientX - startX;
-          const newWidth = Math.max(
-            80,
-            Math.round(startWidth + direction * dx),
-          );
-          target.style.width = newWidth + "px";
-          target.style.height = "auto";
-          positionHandles(target);
-        }
-        function onUp() {
-          dragging = false;
-          document.body.style.userSelect = "";
-          document.removeEventListener("mousemove", onMove, true);
-          document.removeEventListener("mouseup", onUp, true);
-          try {
-            if (typeof editor.synchronizeValues === "function") {
-              editor.synchronizeValues();
-            }
-          } catch (err) {}
-          try {
-            if (editor.e && typeof editor.e.fire === "function") {
-              editor.e.fire("change");
-            }
-          } catch (err) {}
-          if (activeTarget && activeTarget.isConnected) {
-            positionHandles(activeTarget);
-          }
-        }
-        document.addEventListener("mousemove", onMove, true);
-        document.addEventListener("mouseup", onUp, true);
+    if (window.PointerEvent) {
+      document.addEventListener("pointermove", onDocMove, true);
+      document.addEventListener("pointerdown", onDocDown, true);
+    } else {
+      document.addEventListener("mousemove", onDocMove, true);
+      document.addEventListener("mousedown", onDocDown, true);
+      document.addEventListener("touchstart", onDocTouchStart, {
+        capture: true,
+        passive: true,
       });
-    });
-
-    document.addEventListener("mousemove", onDocMove, true);
+    }
     document.addEventListener("scroll", onViewportChange, true);
     window.addEventListener("resize", onViewportChange);
   }
