@@ -1161,11 +1161,11 @@ function zeigeZufaelligenSatz() {
   const avBep = avBepunktung();
   const loesungHtml = `
 <h2 style="${S.h2}" class="loesung">Lösung ${avPunkteTag(avBep.punkte)}</h2>
-<h3 style="${S.h3}">Aufgabe 1 – Einkaufskalkulation Angebot B (${nameB})</h3>
+<h3 style="${S.h3}">Aufgabe 1 – Einkaufskalkulation Angebot B (${nameB}) ${avPunkteTag(avBep.kalkulation)}</h3>
 <div style="${S.loesungStack}">${karteA_loesung}${karteB_loesung}</div>
-<h3 style="${S.h3}">Aufgabe 2 – Nichtmonetäre Faktoren &amp; Kaufentscheidung</h3>
+<h3 style="${S.h3}">Aufgabe 2 – Nichtmonetäre Faktoren &amp; Kaufentscheidung ${avPunkteTag(avBep.vergleich)}</h3>
 ${fazitHtml}
-<h3 style="${S.h3}">Aufgabe 3 – Buchungssatz</h3>
+<h3 style="${S.h3}">Aufgabe 3 – Buchungssatz ${avPunkteTag(avBep.buchung)}</h3>
 ${buchungssatzGewaehlt_html}
 <p style="${S.zusatzLabel}">Zusatz: Buchungssatz für das nicht gewählte Angebot (Vergleich)</p>
 ${buchungssatzNichtGewaehlt_html}`;
