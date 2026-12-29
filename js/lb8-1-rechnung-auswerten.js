@@ -1056,6 +1056,11 @@
       ziel.style.height = "auto";
       ziel.style.display = "block";
       ziel.style.margin = "0 auto";
+      // SVG-Beleg im Editor vektoriell halten; sonst rasiert ihn
+      // editorZuBase64 nach dem Einfügen zu PNG.
+      if (ziel.tagName.toLowerCase() === "svg") {
+        ziel.setAttribute("data-beleg-vektor", "1");
+      }
     }
     return halter.innerHTML;
   }
