@@ -154,10 +154,11 @@
               return s.felder.length > 0;
             })
         : [];
-      let punkte = Math.max(
-        1,
-        schritte.length || Number(teil.punkte) || 1,
-      );
+      let optional = !!teil.optional;
+      if (optional) schritte = [];
+      let punkte = optional
+        ? 0
+        : Math.max(1, schritte.length || Number(teil.punkte) || 1);
       let ergebnis = {
         typ: "tabelle",
         titel:
@@ -174,6 +175,7 @@
         schritte: schritte,
         punkte: punkte,
       };
+      if (optional) ergebnis.optional = true;
       let beleg = normalisiereBeleg(teil.beleg);
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;

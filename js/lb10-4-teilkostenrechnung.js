@@ -4323,7 +4323,12 @@ function tkScormZusatzTeile1P(daten) {
   }
   const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
   if (!daten.kapazitaetReicht) {
-    return [tkScormBetriebsergebnisTeil(daten)];
+    return [
+      Object.assign({}, tkScormBetriebsergebnisTeil(daten), {
+        optional: true,
+        schritte: [],
+      }),
+    ];
   }
   return [
     {
@@ -4600,7 +4605,12 @@ function tkScormZusatzTeile2P(daten) {
   const dbStk1Full = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
   const dbStk2Full = Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
   if (!daten.kapazitaetReicht) {
-    return [tkScormBetriebsergebnisTeil(daten)];
+    return [
+      Object.assign({}, tkScormBetriebsergebnisTeil(daten), {
+        optional: true,
+        schritte: [],
+      }),
+    ];
   }
   return [
     {
@@ -4914,11 +4924,13 @@ function exportiereScormTeilkosten() {
   } else if (daten.variante === "fixkosten") {
     teile = [tkScormFixkostenTeil(daten)];
   } else {
-    teile = daten.einProdukt
+    const zusatzTeile = daten.einProdukt
       ? tkScormZusatzTeile1P(daten)
       : tkScormZusatzTeile2P(daten);
     if (daten.variante === "zusatzauftrag") {
-      teile.push(tkScormKapazitaetTeil(daten));
+      teile = [tkScormKapazitaetTeil(daten)].concat(zusatzTeile);
+    } else {
+      teile = zusatzTeile;
     }
     teile.push(tkScormEntscheidungTeil(daten));
   }

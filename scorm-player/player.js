@@ -40,6 +40,7 @@
       return Math.max(1, punkte || Number(teil.punkte) || 1);
     }
     if (teil.typ === "tabelle") {
+      if (teil.optional) return 0;
       let anzahl =
         Array.isArray(teil.schritte) && teil.schritte.length
           ? teil.schritte.length
@@ -191,8 +192,9 @@
               };
             })
           : [],
-        punkte: Number(teil.punkte) || 1,
+        punkte: teil.optional ? 0 : Number(teil.punkte) || 1,
       };
+      if (teil.optional) ergebnis.optional = true;
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -903,6 +905,16 @@
   }
 
   function bewerteTabelleTeil(teil, eingabe) {
+    if (teil && teil.optional) {
+      return {
+        typ: "tabelle",
+        punkte: 0,
+        maxPunkte: 0,
+        geloest: true,
+        kontenNur: false,
+        felderStatus: {},
+      };
+    }
     let felder = eingabe && eingabe.felder ? eingabe.felder : {};
     let zellMap = {};
     (teil.zeilen || []).forEach(function (z) {
