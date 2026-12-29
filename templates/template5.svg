@@ -105,4 +105,5 @@
     <text id="bicLieferer" x="940" y="700" font-family="Arial" font-size="20" text-anchor="end" fill="#333" />
 
   </g>
+  <rect x="0.5" y="0.5" width="1049" height="719" fill="none" stroke="#000" stroke-width="1"/>
 </svg>

@@ -209,20 +209,31 @@
   function fuelleModellunternehmenSelect() {
     const select = document.getElementById("modellunternehmenSelect");
     if (!select) return;
-    const liste = (Array.isArray(window.yamlData) ? window.yamlData : [])
-      .map((c) => (c && c.unternehmen && c.unternehmen.name) || "")
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, "de"));
+    const unternehmen = (Array.isArray(window.yamlData) ? window.yamlData : [])
+      .map((c) => c && c.unternehmen)
+      .filter((u) => u && u.name);
+    unternehmen.sort((a, b) => {
+      const brancheA = a.branche || "";
+      const brancheB = b.branche || "";
+      if (brancheA !== brancheB) return brancheA.localeCompare(brancheB, "de");
+      return (a.name || "").localeCompare(b.name || "", "de");
+    });
     const gespeichert = (localStorage.getItem("myCompany") || "").trim();
     select.innerHTML =
       '<option value="">– Modellunternehmen wählen –</option>' +
-      liste
-        .map(
-          (name) =>
-            `<option value="${htmlEsc(name)}">${htmlEsc(name)}</option>`,
-        )
+      unternehmen
+        .map((u) => {
+          const anzeige = (
+            u.branche
+              ? `${u.branche} – ${u.name} ${u.rechtsform || ""}`
+              : `${u.name} ${u.rechtsform || ""}`
+          ).trim();
+          return `<option value="${htmlEsc(u.name)}">${htmlEsc(anzeige)}</option>`;
+        })
         .join("");
-    select.value = liste.indexOf(gespeichert) !== -1 ? gespeichert : "";
+    select.value = unternehmen.some((u) => u.name === gespeichert)
+      ? gespeichert
+      : "";
     aktuellesModellunternehmen = select.value;
   }
 
@@ -892,8 +903,20 @@
   function istRechnung(item) {
     if (!item || typeof item !== "object") return false;
     const typ = item.belegType || (item.formState && item.formState.belegType);
-    if (typ) return typ === "rechnung";
-    return /rechnung/i.test(String(item.title || ""));
+    if (typ && typ !== "rechnung") return false;
+
+    const vorlage = feldWert(item, "svgDropdown").toLowerCase();
+    if (/(angebot|gutschrift|kostenvoranschlag|kostensch)/.test(vorlage)) {
+      return false;
+    }
+
+    const text = markupText(item);
+    if (/(angebot|gutschrift|kostenvoranschlag|kostensch)/i.test(text)) {
+      return false;
+    }
+
+    if (typ === "rechnung") return true;
+    return /rechnung/i.test(String(item.title || "")) || /rechnung/i.test(text);
   }
 
   function belegVorschauHtml(item) {
