@@ -97,10 +97,10 @@
   </g>
 
   <!-- Zahlungsbedingungen -->
-  <g id="Zahlungsbedingungen" font-family="Arial, Helvetica, sans-serif">
-    <text x="44" y="788" font-size="14.5" fill="#334155">Zahlbar bis <tspan id="rechnungDatumZiel" font-weight="700">TT.MM.</tspan><tspan class="aktuellesJahr" font-weight="700"/> ohne Abzug.</text>
-    <text id="skontotext" x="44" y="812" font-size="14.5" fill="#334155">Bei Zahlung innerhalb von <tspan id="skontofrist">20</tspan> Tagen gewähren wir <tspan id="skonto">2</tspan> % Skonto.</text>
-    <text id="Eigentumsvorbehalt" x="44" y="836" font-size="14.5" fill="#334155">Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</text>
+  <g id="Zahlungsbedingungen" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="360" y="788" font-size="14.5" fill="#334155">Zahlbar bis <tspan id="rechnungDatumZiel" font-weight="700">TT.MM.</tspan><tspan class="aktuellesJahr" font-weight="700"/> ohne Abzug.</text>
+    <text id="skontotext" x="360" y="812" font-size="14.5" fill="#334155">Bei Zahlung innerhalb von <tspan id="skontofrist">20</tspan> Tagen gewähren wir <tspan id="skonto">2</tspan> % Skonto.</text>
+    <text id="Eigentumsvorbehalt" x="360" y="836" font-size="14.5" fill="#334155">Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</text>
   </g>
 
   <!-- Fußzeile -->
