@@ -1,5 +1,5 @@
 /**
- * @file Aufgabengenerator „Rechnung auswerten (beta)“.
+ * @file Aufgabengenerator „Rechnung auswerten“.
  *
  * Der Lehrer wählt eine in der Sammlung gespeicherte Rechnung aus. Daraus
  * werden drei zufällige Wahr/Falsch-Aussagen (A–C) aus unterschiedlichen
@@ -15,6 +15,15 @@
   let aktuellesModellunternehmen = "";
 
   const KENNBUCHSTABEN = ["A", "B", "C"];
+  const MOODLE_BELEG_PRAEFIX = "8.1-03#T";
+  const TABELLE_STYLE =
+    "width:100%;border-collapse:collapse;background:#fff;margin:0;font-size:0.97rem;line-height:1.5;";
+  const TABELLE_ZELLE_STYLE =
+    "border:1px solid #333;padding:8px 12px;vertical-align:top;text-align:left;";
+  const TABELLE_KENNBUCHSTABE_STYLE =
+    "border:1px solid #333;padding:8px 12px;width:36px;min-width:36px;text-align:center;vertical-align:middle;font-weight:700;background:#f2f5f9;";
+  const TABELLE_KOPF_STYLE =
+    "border:1px solid #333;padding:8px 12px;vertical-align:top;text-align:left;background:#f2f5f9;font-weight:600;";
 
   function htmlEsc(value) {
     return String(value == null ? "" : value)
@@ -528,6 +537,90 @@
       });
     });
 
+    const normalisiereRechtsform = (u) =>
+      String((u && u.rechtsform) || "")
+        .toLowerCase()
+        .replace(/\./g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    const hatGmbH = firmen.some((firma) =>
+      normalisiereRechtsform(firma.unternehmen).includes("gmbh"),
+    );
+    const hatEk = firmen.some((firma) => {
+      const rf = normalisiereRechtsform(firma.unternehmen);
+      return /^e\s*k$/.test(rf) || /^e\s*kfr$/.test(rf);
+    });
+    const hatEkfr = firmen.some((firma) =>
+      /^e\s*kfr$/.test(normalisiereRechtsform(firma.unternehmen)),
+    );
+    const agFirmen = firmen.filter((firma) =>
+      /^(ag|aktiengesellschaft)$/.test(
+        normalisiereRechtsform(firma.unternehmen),
+      ),
+    );
+
+    if (hatGmbH) {
+      candidates.push(
+        kandidat(
+          "Die Abkürzung „GmbH“ steht für „Genossenschaft mit beschränkter Haftung“.",
+          false,
+          "GmbH steht für „Gesellschaft mit beschränkter Haftung“; eine Genossenschaft wird mit „eG“ abgekürzt.",
+        ),
+        kandidat(
+          "Die Abkürzung „GmbH“ steht für „Gesellschaft mit beschränkter Haftung“.",
+          true,
+          "GmbH ist die Abkürzung für „Gesellschaft mit beschränkter Haftung“.",
+        ),
+      );
+    }
+    if (hatEk) {
+      candidates.push(
+        kandidat(
+          "Die Abkürzung „e. K.“ steht für „eingetragener Kaufmann“.",
+          true,
+          "e. K. steht für „eingetragener Kaufmann“; bei einer Frau wird „e. Kfr.“ für „eingetragene Kauffrau“ verwendet.",
+        ),
+        kandidat(
+          "Die Abkürzung „e. K.“ beim Einzelunternehmen steht für „einzelner Kaufmann“.",
+          false,
+          "Die Abkürzung e. K. steht für „eingetragener Kaufmann“ (bzw. e. Kfr. für „eingetragene Kauffrau“), nicht für „einzelner Kaufmann“.",
+        ),
+      );
+    }
+    if (hatEkfr) {
+      candidates.push(
+        kandidat(
+          "Die Abkürzung „e. Kfr.“ steht für „eingetragene Kauffrau“.",
+          true,
+          "e. Kfr. ist die Abkürzung für „eingetragene Kauffrau“.",
+        ),
+      );
+    }
+    if (agFirmen.length) {
+      candidates.push(
+        kandidat(
+          "Die Aktionäre einer AG sind Eigentümer des Unternehmens.",
+          true,
+          "Bei einer Aktiengesellschaft (AG) sind die Aktionäre die Eigentümer des Unternehmens.",
+        ),
+        kandidat(
+          "Die Aktionäre einer AG sind nicht Eigentümer, sondern Gläubiger des Unternehmens.",
+          false,
+          "Die Aktionäre sind Eigentümer der AG; Gläubiger sind z. B. Banken oder Anleihegläubiger.",
+        ),
+        kandidat(
+          "Eine AG kann sich Kapital durch die Ausgabe neuer Aktien beschaffen.",
+          true,
+          "Eine Aktiengesellschaft kann durch die Ausgabe neuer Aktien Eigenkapital am Kapitalmarkt beschaffen.",
+        ),
+        kandidat(
+          "Eine AG kann sich kein Kapital durch die Ausgabe neuer Aktien beschaffen.",
+          false,
+          "Die Ausgabe neuer Aktien ist für eine AG eine Möglichkeit, Kapital zu beschaffen.",
+        ),
+      );
+    }
+
     const geordnet = firmen.slice().sort((a, b) => {
       const aModell = a === f.modellCompany ? 1 : 0;
       const bModell = b === f.modellCompany ? 1 : 0;
@@ -577,6 +670,16 @@
             `„${name}“ ist ein Einzelunternehmen (${rf}); die Haftung ist nicht auf das Geschäftsvermögen beschränkt.`,
           ),
         );
+        if (inhaber) {
+          const vollname = `${name} ${rf}`.trim();
+          candidates.push(
+            kandidat(
+              `Die alleinige Verantwortung für die Geschäftsführung im Einzelunternehmen „${vollname}“ hat ${inhaber}.`,
+              true,
+              `„${name}“ ist ein Einzelunternehmen (${rf}); Inhaber ${inhaber} führt die Geschäfte allein.`,
+            ),
+          );
+        }
       }
     }
 
@@ -729,6 +832,11 @@
           `Der Vermerk „rein netto“ bedeutet, dass ${zahler} ausschließlich den Warenwert netto innerhalb von ${tage} Tagen an ${empfaenger} bezahlen muss.`,
           false,
           `„Rein netto“ bezieht sich auf den gesamten Rechnungsbetrag ohne Abzug – nicht ausschließlich auf den Warenwert netto.`,
+        ),
+        kandidat(
+          `Der Vermerk „rein netto“ bedeutet, dass ${zahler} innerhalb von ${tage} Tagen ohne Umsatzsteuer zahlt.`,
+          false,
+          `„Rein netto“ heißt: Der Rechnungsbetrag einschließlich Umsatzsteuer wird ohne Skontoabzug innerhalb von ${tage} Tagen bezahlt.`,
         ),
       ],
     };
@@ -926,12 +1034,30 @@
         item.content &&
         String(item.content).trim().startsWith("<") &&
         item.content);
-    if (markup) return String(markup);
+    if (markup) return belegVorschauMitBreite(String(markup));
     if (item && item.pngContent) {
-      return `<img src="${htmlEsc(item.pngContent)}" alt="Rechnung" />`;
+      return `<img src="${htmlEsc(
+        item.pngContent,
+      )}" alt="Rechnung" style="width:600px;max-width:100%;height:auto;display:block;margin:0 auto;" />`;
     }
-    if (item && item.thumbnail) return String(item.thumbnail);
+    if (item && item.thumbnail) {
+      return belegVorschauMitBreite(String(item.thumbnail));
+    }
     return "<p>Für diesen Beleg ist keine Vorschau gespeichert.</p>";
+  }
+
+  function belegVorschauMitBreite(markup) {
+    const halter = document.createElement("div");
+    halter.innerHTML = markup;
+    const ziel = halter.querySelector("svg, img");
+    if (ziel) {
+      ziel.style.width = "600px";
+      ziel.style.maxWidth = "100%";
+      ziel.style.height = "auto";
+      ziel.style.display = "block";
+      ziel.style.margin = "0 auto";
+    }
+    return halter.innerHTML;
   }
 
   function setzeEditorHtml(html) {
@@ -956,7 +1082,9 @@
     const aussagenHtml = aktuelleAussagen
       .map(
         (a) =>
-          `<tr><td class="kennbuchstabe">${a.kennbuchstabe}</td><td>${htmlEsc(
+          `<tr><td class="kennbuchstabe" style="${TABELLE_KENNBUCHSTABE_STYLE}">${
+            a.kennbuchstabe
+          }</td><td style="${TABELLE_ZELLE_STYLE}">${htmlEsc(
             a.text,
           )}</td></tr>`,
       )
@@ -964,12 +1092,16 @@
     const loesungHtml = aktuelleAussagen
       .map(
         (a) => `<tr>
-          <td class="kennbuchstabe">${a.kennbuchstabe}</td>
-          <td>${htmlEsc(a.text)}</td>
+          <td class="kennbuchstabe" style="${TABELLE_KENNBUCHSTABE_STYLE}">${
+            a.kennbuchstabe
+          }</td>
+          <td style="${TABELLE_ZELLE_STYLE}">${htmlEsc(a.text)}</td>
           <td class="ergebnis ${
             a.korrekt ? "ergebnis-richtig" : "ergebnis-falsch"
-          }">${a.korrekt ? "richtig" : "falsch"}</td>
-          <td>${htmlEsc(a.begruendung)}</td>
+          }" style="${TABELLE_ZELLE_STYLE}white-space:nowrap;font-weight:700;color:${
+            a.korrekt ? "#1b5e20" : "#b71c1c"
+          };">${a.korrekt ? "richtig" : "falsch"}</td>
+          <td style="${TABELLE_ZELLE_STYLE}">${htmlEsc(a.begruendung)}</td>
         </tr>`,
       )
       .join("");
@@ -980,7 +1112,8 @@
           <h2>Beleg auswerten</h2>
           <p>
             Gib auf deinem Lösungsblatt unter Angabe des Kennbuchstabens an, ob die
-            Aussagen A bis C zum Beleg richtig oder falsch sind.
+            Aussagen A bis C zum Beleg richtig oder falsch sind. Begründe deine
+            Entscheidung, wenn falsche Aussagen vorliegen.
           </p>
         </header>
 
@@ -988,22 +1121,22 @@
           <div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>
         </section>
 
-        <section class="aussagen-block">
-          <h3>Aussagen</h3>
-          <table class="aussagen-tabelle">
+        <section class="aussagen-block" style="margin-top:32px;">
+          <h3 style="margin:0 0 10px;">Aussagen</h3>
+          <table class="aussagen-tabelle" style="${TABELLE_STYLE}">
             <tbody>${aussagenHtml}</tbody>
           </table>
         </section>
 
         <section class="loesung-bereich">
           <h2 class="loesung">Lösung ${punkteTag(3)}</h2>
-          <table class="loesung-tabelle">
+          <table class="loesung-tabelle" style="${TABELLE_STYLE}">
             <thead>
               <tr>
-                <th>Buchstabe</th>
-                <th>Aussage</th>
-                <th>Ergebnis</th>
-                <th>Begründung</th>
+                <th style="${TABELLE_KOPF_STYLE}">Buchstabe</th>
+                <th style="${TABELLE_KOPF_STYLE}">Aussage</th>
+                <th style="${TABELLE_KOPF_STYLE}">Ergebnis</th>
+                <th style="${TABELLE_KOPF_STYLE}">Begründung</th>
               </tr>
             </thead>
             <tbody>${loesungHtml}</tbody>
@@ -1285,7 +1418,7 @@
     const punkte = aktuelleAussagen.length;
     const frageHtml =
       "<h2>Beleg auswerten</h2>" +
-      "<p><strong>Arbeitsauftrag:</strong> Gib an, ob die folgenden Aussagen A bis C zum Beleg <strong>richtig</strong> oder <strong>falsch</strong> sind. Eine Begründung ist nicht erforderlich.</p>" +
+      "<p><strong>Arbeitsauftrag:</strong> Gib an, ob die folgenden Aussagen A bis C zum Beleg <strong>richtig</strong> oder <strong>falsch</strong> sind.</p>" +
       `<div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>`;
     const grafik = MoodleAiText.grafikenAlsDateien(frageHtml, "beleg");
     const dateien = grafik.dateien
@@ -1294,14 +1427,14 @@
           `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
       )
       .join("");
-    const titel = `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-Zuordnung`;
+    const titel = `${MOODLE_BELEG_PRAEFIX}${rechnungIdBasis()}meinBwR-Beleg-auswerten-Zuordnung`;
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
     xml += `  <question type="matching">\n`;
     xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${MoodleAiText.cdata(grafik.html)}</text>\n${dateien}    </questiontext>\n`;
     xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
     xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
-    xml += `    <shuffleanswers>true</shuffleanswers>\n`;
+    xml += `    <shuffleanswers>false</shuffleanswers>\n`;
     xml += `    <correctfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist richtig.</p>")}</text>\n    </correctfeedback>\n`;
     xml += `    <partiallycorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist teilweise richtig.</p>")}</text>\n    </partiallycorrectfeedback>\n`;
     xml += `    <incorrectfeedback format="html">\n      <text>${MoodleAiText.cdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
@@ -1325,14 +1458,6 @@
     MoodleAiText.herunterladen(
       erstelleRechnungZuordnungXml(),
       MoodleAiText.dateiname("beleg-auswerten-zuordnung"),
-    );
-  }
-
-  function ergaenzeRechnungBegruendungsHinweis(html) {
-    return (
-      String(html || "") +
-      "<p><strong>Hinweis:</strong> Begründe bei falschen Aussagen kurz, warum die Aussage falsch ist. Bei richtigen Aussagen ist keine Begründung erforderlich.</p>" +
-      "<p><strong>Bewertung:</strong> 1 Punkt je richtiger Aussage; 2 Punkte je falscher Aussage (Entscheidung und Begründung).</p>"
     );
   }
 
@@ -1425,7 +1550,7 @@
   function erstelleRechnungFreitextXml(inhalt) {
     const punkte = punkteFuerAussagen(aktuelleAussagen);
     const frage = MoodleAiText.grafikenAlsDateien(
-      ergaenzeRechnungBegruendungsHinweis((inhalt && inhalt.aufgabeHtml) || ""),
+      (inhalt && inhalt.aufgabeHtml) || "",
       "beleg",
     );
     const dateien = frage.dateien
@@ -1434,7 +1559,7 @@
           `      <file name="${MoodleAiText.xmlEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
       )
       .join("");
-    const titel = `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-Freitext`;
+    const titel = `${MOODLE_BELEG_PRAEFIX}${rechnungIdBasis()}meinBwR-Beleg-auswerten-Freitext`;
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
     xml += `  <question type="essay">\n`;
     xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
@@ -1453,8 +1578,8 @@
     if (!inhalt) return;
     const punkte = punkteFuerAussagen(aktuelleAussagen);
     const xml = MoodleAiText.erstelleXml({
-      titel: `8.1-${rechnungIdBasis()}meinBwR-Beleg-auswerten-KI`,
-      frageHtml: ergaenzeRechnungBegruendungsHinweis(inhalt.aufgabeHtml || ""),
+      titel: `${MOODLE_BELEG_PRAEFIX}${rechnungIdBasis()}meinBwR-Beleg-auswerten-KI`,
+      frageHtml: inhalt.aufgabeHtml || "",
       graderHtml: erstelleRechnungGraderHtml(inhalt),
       aiprompt: erstelleRechnungKiPrompt(),
       markscheme: erstelleRechnungMarkscheme(inhalt),

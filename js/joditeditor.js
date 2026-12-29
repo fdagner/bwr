@@ -1202,6 +1202,172 @@
   }
 
   /**
+   * Ermöglicht das Skalieren von Belegen (Bild/SVG) im Editor per Maus.
+   *
+   * @param {any} editor Jodit-Instanz.
+   * @returns {void}
+   */
+  function installBelegResize(editor) {
+    if (!editor || !editor.editor || !editor.container) return;
+    const root = editor.editor;
+    const SIZE = 18;
+    const handles = [];
+    ["nw", "ne", "se", "sw"].forEach(function (corner) {
+      const handle = document.createElement("div");
+      handle.className = "beleg-resize-handle";
+      handle.dataset.corner = corner;
+      handle.title = "Ziehen, um die Größe des Belegs zu ändern";
+      handle.setAttribute("aria-label", "Größe des Belegs ändern");
+      handle.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 15 21 21 15 21"></polyline><polyline points="3 9 3 3 9 3"></polyline><line x1="21" y1="21" x2="14" y2="14"></line><line x1="3" y1="3" x2="10" y2="10"></line></svg>';
+      handle.style.cssText =
+        "position:fixed;width:18px;height:18px;display:none;align-items:center;justify-content:center;background:#2c5f2d;color:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:" +
+        (corner === "nw" || corner === "se" ? "nwse-resize" : "nesw-resize") +
+        ";z-index:100000;user-select:none;touch-action:none;";
+      editor.container.appendChild(handle);
+      handles.push(handle);
+    });
+
+    let activeTarget = null;
+    let dragging = false;
+
+    function findTarget(node) {
+      if (!node || !root.contains(node)) return null;
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el || typeof el.closest !== "function") return null;
+      const media = el.closest("img, svg");
+      if (media && root.contains(media)) {
+        if (
+          media.tagName.toLowerCase() === "svg" &&
+          media.parentElement &&
+          media.parentElement.closest("svg")
+        ) {
+          return null;
+        }
+        return media;
+      }
+      const wrap = el.closest(".beleg-vorschau");
+      if (wrap && root.contains(wrap)) {
+        return wrap.querySelector(":scope > svg, :scope > img");
+      }
+      return null;
+    }
+
+    function isHandleTarget(target) {
+      return handles.some(function (handle) {
+        return target === handle || handle.contains(target);
+      });
+    }
+
+    function positionHandles(target) {
+      if (!target || !target.isConnected) return;
+      const rect = target.getBoundingClientRect();
+      const positionen = {
+        nw: [rect.left, rect.top],
+        ne: [rect.right - SIZE, rect.top],
+        se: [rect.right - SIZE, rect.bottom - SIZE],
+        sw: [rect.left, rect.bottom - SIZE],
+      };
+      handles.forEach(function (handle) {
+        const pos = positionen[handle.dataset.corner];
+        handle.style.left = Math.max(0, Math.round(pos[0])) + "px";
+        handle.style.top = Math.max(0, Math.round(pos[1])) + "px";
+        handle.style.display = "flex";
+      });
+    }
+
+    function hideHandles() {
+      if (dragging) return;
+      handles.forEach(function (handle) {
+        handle.style.display = "none";
+      });
+    }
+
+    function onDocMove(e) {
+      if (dragging) return;
+      if (!handles[0] || !handles[0].isConnected) return;
+      if (isHandleTarget(e.target)) {
+        if (activeTarget && activeTarget.isConnected) {
+          positionHandles(activeTarget);
+          return;
+        }
+      }
+      const target = findTarget(e.target);
+      if (target) {
+        activeTarget = target;
+        positionHandles(target);
+      } else {
+        hideHandles();
+      }
+    }
+
+    function onViewportChange() {
+      if (dragging) return;
+      if (
+        activeTarget &&
+        activeTarget.isConnected &&
+        handles[0] &&
+        handles[0].style.display !== "none"
+      ) {
+        positionHandles(activeTarget);
+      }
+    }
+
+    handles.forEach(function (handle) {
+      handle.addEventListener("mousedown", function (e) {
+        if (e.button !== 0 || !activeTarget || !activeTarget.isConnected) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        const target = activeTarget;
+        const startX = e.clientX;
+        const startWidth = target.getBoundingClientRect().width;
+        const direction =
+          handle.dataset.corner === "nw" || handle.dataset.corner === "sw"
+            ? -1
+            : 1;
+        document.body.style.userSelect = "none";
+        function onMove(ev) {
+          ev.preventDefault();
+          const dx = ev.clientX - startX;
+          const newWidth = Math.max(
+            80,
+            Math.round(startWidth + direction * dx),
+          );
+          target.style.width = newWidth + "px";
+          target.style.height = "auto";
+          positionHandles(target);
+        }
+        function onUp() {
+          dragging = false;
+          document.body.style.userSelect = "";
+          document.removeEventListener("mousemove", onMove, true);
+          document.removeEventListener("mouseup", onUp, true);
+          try {
+            if (typeof editor.synchronizeValues === "function") {
+              editor.synchronizeValues();
+            }
+          } catch (err) {}
+          try {
+            if (editor.e && typeof editor.e.fire === "function") {
+              editor.e.fire("change");
+            }
+          } catch (err) {}
+          if (activeTarget && activeTarget.isConnected) {
+            positionHandles(activeTarget);
+          }
+        }
+        document.addEventListener("mousemove", onMove, true);
+        document.addEventListener("mouseup", onUp, true);
+      });
+    });
+
+    document.addEventListener("mousemove", onDocMove, true);
+    document.addEventListener("scroll", onViewportChange, true);
+    window.addEventListener("resize", onViewportChange);
+  }
+
+  /**
    * Implements initJodit.
    *
    * @param {any} el
@@ -1386,6 +1552,7 @@
       if (editor && editor.container) {
         editor.container.style.removeProperty("min-width");
       }
+      installBelegResize(editor);
       // JODIT-CUSTOM: Text-/Hintergrundfarbe nur auf die Auswahl anwenden
       // (nicht entfernen bei Updates). Jodits eingebaute Farbbefehle nutzen
       // commitStyle, das bei verschachtelten, gestylten Blöcken (z. B.

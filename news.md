@@ -1,3 +1,9 @@
+## 2026-12-29 | Dezember 2026
+
+- [neu] **Aufgabe Rechnung auswerten** - Neue Aufgabe [Rechnung auswerten](lb8-1-rechnung-auswerten.html) für die 8. - 10. Jahrgangsstufe: Eine in der Sammlung gespeicherte Rechnung auswählen, das Modellunternehmen festlegen und drei zufällige Wahr/Falsch-Aussagen A–C aus unterschiedlichen Kategorien mit Lösung erzeugen.
+- [update] **SCORM-Exporte** - Zusätzliche SCORM-Pakete für [Bilanz 7](lb7-3-bilanz7.html) und den [Eigenkapitalvergleich](lb7-5-eigenkapitalvergleich.html).
+- [update] **Parameterübersicht** - Aufbewahrungsfristen für Belege (8, 10 und 6 Jahre) in der [Parameterübersicht](parameter-uebersicht.html) ergänzt.
+
 ## 2026-12-27 | Dezember 2026
 
 - [neu] **Aufgabe Begriffe abgrenzen** - Neue Aufgabe [Begriffe abgrenzen](lb10-1-begriffe-abgrenzen.html) für die Jahrgangsstufe 10 (Lernbereich 1): vollständige Geschäftsvorfälle zum Ankreuzen von Ausgabe/Aufwand/Einnahme/Ertrag sowie bestandswirksam/erfolgswirksam, inklusive Lösung mit Begründungen, Lückentext (Cloze), KI-Freitext, KI-Feedback und KI-Assistent.

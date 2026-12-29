@@ -9,7 +9,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rechnung auswerten (beta) - Aufgaben mit Beleg | meinbwr.de BwR</title>
+    <title>Rechnung auswerten - Aufgaben mit Beleg | meinbwr.de BwR</title>
     <meta
       name="description"
       content="Kostenloses BwR-Tool für Lehrkräfte: Wählen Sie eine Rechnung aus der Sammlung und erzeugen Sie drei zufällige Wahr/Falsch-Aussagen mit Lösung."
@@ -27,7 +27,7 @@
     <script src="js/menu.js?v=15"></script>
     <script src="js/utils.js?v=25"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=90"></script>
+    <script src="js/joditeditor.js?v=93"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/company-loader.js"></script>
@@ -104,6 +104,7 @@
         padding: 12px;
         background: #fff;
         overflow-x: auto;
+        text-align: center;
       }
       .beleg-vorschau > svg,
       .beleg-vorschau > img {
@@ -111,9 +112,10 @@
         max-width: 100%;
         height: auto;
         display: block;
+        margin: 0 auto;
       }
       .aussagen-block {
-        margin-top: 22px;
+        margin-top: 32px;
       }
       .aussagen-tabelle,
       .loesung-tabelle {
@@ -195,7 +197,7 @@
     <main>
       <div w3-include-html="navigation.html" class="no-print"></div>
 
-      <h2>Rechnung auswerten (beta)</h2>
+      <h2>Rechnung auswerten</h2>
 
       <div class="box no-print">
         <p>
@@ -240,7 +242,6 @@
           >
             Neue Aussagen
           </button>
-          <a href="belege.html" class="btn-zufall">Neue Rechnung erstellen</a>
         </div>
         <div id="rechnung-auswerten-status" role="status">
           Noch kein Beleg ausgewählt.
@@ -330,7 +331,7 @@
 
     <div w3-include-html="footer.html"></div>
 
-    <script src="js/lb8-1-rechnung-auswerten.js?v=30"></script>
+    <script src="js/lb8-1-rechnung-auswerten.js?v=40"></script>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>
 </html>
