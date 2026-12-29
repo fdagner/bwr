@@ -115,7 +115,7 @@
     name: "Lack Art"
     bank: "Bayern Bank"
     rechtsform: "GmbH"
-    logo:  "media/pic/lackart.svg"
+    logo: "media/pic/lackart.svg"
     adresse:
       strasse: "Farbenstraße 12"
       plz: "10115"
@@ -2095,7 +2095,7 @@
     motto: "Ihr kompetenter Zulieferer!"
     bank: "Berlin Bank"
     rechtsform: "GmbH"
-    logo:  "media/pic/kleinrad.svg"
+    logo: "media/pic/kleinrad.svg"
     adresse:
       strasse: "Radstraße 112"
       plz: "10115"
@@ -2141,7 +2141,7 @@
     motto: "Hier fühlen Sie sich wohl"
     bank: "Berlin Bank"
     rechtsform: "GmbH"
-    logo:  "media/pic/sonne.svg"
+    logo: "media/pic/sonne.svg"
     adresse:
       strasse: "Bahnhofsstraße 552"
       plz: "10114"
@@ -2165,7 +2165,7 @@
     motto: "Europas größter Stoffhandel"
     bank: "Nürnberg Bank"
     rechtsform: "GmbH"
-    logo:  "media/pic/stoff.svg"
+    logo: "media/pic/stoff.svg"
     adresse:
       strasse: "Haupttraße 112"
       plz: "90441"
@@ -2211,7 +2211,7 @@
     motto: "Schuhe und Lederwaren!"
     bank: "Nürnberg Bank"
     rechtsform: "GmbH"
-    logo:  "media/pic/tasche.svg"
+    logo: "media/pic/tasche.svg"
     adresse:
       strasse: "Galeriestraße 23"
       plz: "90443"
@@ -2235,7 +2235,7 @@
     motto: "Wir sind für Sie da!"
     bank: "Fürth Bank"
     rechtsform: "e. K."
-    logo:  "media/pic/waren.svg"
+    logo: "media/pic/waren.svg"
     adresse:
       strasse: "Händlerstraße 43"
       plz: "90614"
@@ -4451,18 +4451,18 @@
         - name: "Räder"
           stammlieferant: "7"
           einheit: "Stück"
-          preis_min: 20
-          preis_max: 200
+          preis_min: 200
+          preis_max: 800
         - name: "Achsen"
           stammlieferant: "3"
           einheit: "Stück"
-          preis_min: 20
-          preis_max: 200
+          preis_min: 200
+          preis_max: 2000
         - name: "Elektromotoren"
           stammlieferant: "13"
           einheit: "Stück"
-          preis_min: 20
-          preis_max: 200
+          preis_min: 200
+          preis_max: 2000
       AWH:
         - name: "Schrauben"
           stammlieferant: "3"
