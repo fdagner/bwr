@@ -1511,8 +1511,9 @@ function exportPNG(
 
 // Source-derived values; review when the underlying legal basis changes.
 /**
- * Prepares an SVG clone for export by normalising its text nodes and
- * removing unsupported or problematic attributes.
+ * Prepares an SVG clone for export by removing unsupported content while
+ * preserving text structure and alignment (including `text-anchor`), so the
+ * exported SVG stays aligned even when a viewer substitutes fonts.
  *
  * @param {SVGElement} live Source SVG element.
  * @param {SVGElement} clone Cloned SVG element that will be mutated.
@@ -1520,10 +1521,8 @@ function exportPNG(
  */
 function prepareSvgForExport(live, clone) {
   const NS = "http://www.w3.org/2000/svg";
-  const EMOJI_CHAR = /[\u2600-\u27BF\uFE0F\u200D]/;
   const EMOJI_ALL = /[\u2600-\u27BF\uFE0F\u200D]/g;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vb = live.viewBox && live.viewBox.baseVal;
   if (vb && vb.width > 0) {
     clone.setAttribute("width", vb.width);
@@ -1533,86 +1532,22 @@ function prepareSvgForExport(live, clone) {
   clone.setAttribute("xmlns", NS);
   clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
 
-  // Source-derived values; review when the underlying legal basis changes.
-  const liveTexts = live.querySelectorAll("text");
-  const cloneTexts = clone.querySelectorAll("text");
-
-  const usedIds = new Set(); // Source-derived values; review when the underlying legal basis changes.
-  liveTexts.forEach((lt, i) => {
-    const ct = cloneTexts[i];
-    if (!ct) return;
-    if (!lt.textContent.trim()) {
+  // Leere Texte entfernen und Emojis aus Textknoten entfernen. Die
+  // Textstruktur (tspan, text-anchor) bleibt erhalten, damit rechte und
+  // zentrierte Spalten auch bei Ersatzschriften bündig bleiben.
+  clone.querySelectorAll("text").forEach((ct) => {
+    if (!ct.textContent.trim()) {
       ct.remove();
       return;
-    } // Source-derived values; review when the underlying legal basis changes.
-
-    // Segmente bilden, Leerzeichen wie SVG zusammenfalten
-    const segs = [];
-    let pos = 0,
-      lastSpace = true;
-    lt.childNodes.forEach((node) => {
-      if (node.nodeType !== 1 && node.nodeType !== 3) return; // Source-derived values; review when the underlying legal basis changes.
-      let t = (node.textContent || "").replace(/\s+/g, " ");
-      if (lastSpace && t.startsWith(" ")) t = t.slice(1);
-      if (!t) return;
-      segs.push({ t, start: pos, el: node.nodeType === 1 ? node : lt });
-      pos += t.length;
-      lastSpace = t.endsWith(" ");
-    });
-
-    let made = 0;
-    segs.forEach((seg) => {
-      // erstes Zeichen, das weder Leerraum noch Emoji ist
-      let k = 0;
-      while (
-        k < seg.t.length &&
-        (/\s/.test(seg.t[k]) || EMOJI_CHAR.test(seg.t[k]))
-      )
-        k++;
-      const text = seg.t
-        .slice(k)
-        .replace(EMOJI_ALL, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (!text) return;
-
-      let p;
-      try {
-        p = lt.getStartPositionOfChar(seg.start + k);
-      } catch (e) {
-        return;
-      }
-
-      const cs = getComputedStyle(seg.el);
-      const n = document.createElementNS(NS, "text");
-      n.setAttribute("x", p.x);
-      n.setAttribute("y", p.y);
-      n.setAttribute("font-family", cs.fontFamily);
-      n.setAttribute("font-size", parseFloat(cs.fontSize));
-      n.setAttribute("font-weight", cs.fontWeight);
-      n.setAttribute("font-style", cs.fontStyle);
-      n.setAttribute("fill", cs.fill);
-      if (lt.getAttribute("transform"))
-        n.setAttribute("transform", lt.getAttribute("transform"));
-      n.textContent = text;
-      // Source-derived values; review when the underlying legal basis changes.
-      const src = seg.el;
-      if (src.id && !usedIds.has(src.id)) {
-        n.setAttribute("id", src.id);
-        usedIds.add(src.id);
-      }
-      const cls = src.getAttribute("class");
-      if (cls) n.setAttribute("class", cls);
-      ct.parentNode.insertBefore(n, ct);
-      made++;
-    });
-    if (made > 0) ct.remove(); // Original nur entfernen, wenn Ersatz erzeugt wurde
+    }
+    const walker = document.createTreeWalker(ct, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const bereinigt = node.nodeValue.replace(EMOJI_ALL, "");
+      if (bereinigt !== node.nodeValue) node.nodeValue = bereinigt;
+    }
+    if (!ct.textContent.trim()) ct.remove();
   });
-
-  // Source-derived values; review when the underlying legal basis changes.
-  clone
-    .querySelectorAll("[text-anchor]")
-    .forEach((el) => el.removeAttribute("text-anchor"));
 
   // 4. Filter-Schatten (z. B. Logo) entfernen, OnlyOffice ignoriert Filter
   clone.querySelectorAll('[style*="filter"]').forEach((el) => el.remove());
