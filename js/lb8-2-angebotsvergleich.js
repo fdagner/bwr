@@ -128,6 +128,12 @@ document.addEventListener("DOMContentLoaded", () => {
     .forEach((checkbox) => {
       checkbox.addEventListener("change", aktualisierAvWerkstoffName);
     });
+
+  document
+    .querySelectorAll('.werkstoff-bezeichnung-row input[type="text"]')
+    .forEach((input) => {
+      input.addEventListener("input", aktualisierAvWerkstoffName);
+    });
 });
 
 // ============================================================================
@@ -198,14 +204,62 @@ function getBezeichnungFuerKonto(kuerzel) {
 }
 
 // ============================================================================
+// WERKSTOFF-AUSWAHL
+// ============================================================================
+const AV_WERKSTOFF_KUERZEL = ["AWR", "AWF", "AWH", "AWB"];
+
+/**
+ * Liefert alle aktiven Werkstoff-Einträge über alle Kategorien hinweg.
+ *
+ * @returns {{kuerzel: string, name: string}[]} Verfügbare Werkstoffe.
+ */
+function avVerfuegbareWerkstoffe() {
+  return AV_WERKSTOFF_KUERZEL.flatMap((kuerzel) =>
+    avAktiveWerkstoffnamen(kuerzel).map((name) => ({ kuerzel, name })),
+  );
+}
+
+/**
+ * Liefert den aktuell ausgewählten Werkstoff: den zuletzt gewählten, sofern
+ * er noch aktiv ist, sonst den ersten aktiven Eintrag.
+ *
+ * @returns {{kuerzel: string, name: string}|null} Aktueller Werkstoff.
+ */
+function avAktuellerWerkstoff() {
+  const verfuegbar = avVerfuegbareWerkstoffe();
+  if (!verfuegbar.length) return null;
+  if (
+    avZufallsWerkstoff &&
+    verfuegbar.some(
+      (w) =>
+        w.kuerzel === avZufallsWerkstoff.kuerzel &&
+        w.name === avZufallsWerkstoff.name,
+    )
+  ) {
+    return { kuerzel: avZufallsWerkstoff.kuerzel, name: avZufallsWerkstoff.name };
+  }
+  return verfuegbar[0];
+}
+
+/**
+ * Implements aktualisierAvWerkstoffName.
+ *
+ * @returns {unknown}
+ */
+function aktualisierAvWerkstoffName() {
+  const avWerkstoffName = document.getElementById("avWerkstoffName");
+  if (!avWerkstoffName) return;
+  const aktuell = avAktuellerWerkstoff();
+  avZufallsWerkstoff = aktuell ? { ...aktuell } : null;
+  avWerkstoffName.textContent = aktuell
+    ? `→ Gewählter Werkstoff: „${aktuell.name}“`
+    : "";
+}
+
+// ============================================================================
 // DROPDOWN-STEUERUNG
 // ============================================================================
 document.addEventListener("DOMContentLoaded", function () {
-  const avWerkstoffTyp = document.getElementById("avWerkstoffTyp");
-  if (avWerkstoffTyp) {
-    avWerkstoffTyp.addEventListener("change", aktualisierAvWerkstoffName);
-    aktualisierAvWerkstoffName();
-  }
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -228,38 +282,6 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 });
-
-/**
- * Liefert den aktuell ausgewählten Werkstoff der Kategorie: den zuletzt per
- * Zufall gewählten, sofern er noch aktiv ist, sonst den ersten aktiven.
- *
- * @param {string} kuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
- * @returns {string} Anzeigename oder leerer String.
- */
-function avAktuellerWerkstoff(kuerzel) {
-  const aktive = avAktiveWerkstoffnamen(kuerzel);
-  if (
-    avZufallsWerkstoff?.kuerzel === kuerzel &&
-    aktive.includes(avZufallsWerkstoff.name)
-  )
-    return avZufallsWerkstoff.name;
-  return aktive[0] || "";
-}
-
-/**
- * Implements aktualisierAvWerkstoffName.
- *
- * @returns {unknown}
- */
-function aktualisierAvWerkstoffName() {
-  const avWerkstoffTyp = document.getElementById("avWerkstoffTyp");
-  const avWerkstoffName = document.getElementById("avWerkstoffName");
-  if (!avWerkstoffTyp || !avWerkstoffName) return;
-  const kuerzel = avWerkstoffTyp.value;
-  const name = avAktuellerWerkstoff(kuerzel);
-  if (name) avZufallsWerkstoff = { kuerzel, name };
-  avWerkstoffName.textContent = name ? `→ Gewählter Werkstoff: „${name}“` : "";
-}
 
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
@@ -567,13 +589,12 @@ function avSetzeEinheitAusYaml(einheit) {
  * @returns {unknown}
  */
 function befuelleZufallswerte() {
-  const kuerzel = document.getElementById("avWerkstoffTyp")?.value || "AWR";
-  const aktiveWerkstoffe = avAktiveWerkstoffnamen(kuerzel);
-  const werkstoffName = aktiveWerkstoffe.length
-    ? rndOf(aktiveWerkstoffe)
-    : "";
-  avZufallsWerkstoff = werkstoffName ? { kuerzel, name: werkstoffName } : null;
-  const yamlWerkstoff = avFindeWerkstoffInYaml(kuerzel, werkstoffName);
+  const verfuegbar = avVerfuegbareWerkstoffe();
+  const gewaehlt = verfuegbar.length ? rndOf(verfuegbar) : null;
+  avZufallsWerkstoff = gewaehlt ? { ...gewaehlt } : null;
+  const yamlWerkstoff = gewaehlt
+    ? avFindeWerkstoffInYaml(gewaehlt.kuerzel, gewaehlt.name)
+    : null;
   if (yamlWerkstoff?.einheit) avSetzeEinheitAusYaml(yamlWerkstoff.einheit);
   const hatPreisspanne =
     yamlWerkstoff &&
@@ -1055,12 +1076,15 @@ function zeigeZufaelligenSatz() {
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
   if (!validierung.valid) return;
-  const gewaehltesKuerzel =
-    document.getElementById("avWerkstoffTyp")?.value || "AWR";
-  if (![0, 1, 2].some((i) => istWerkstoffAktiv(gewaehltesKuerzel, i))) {
-    zeigeModal(
-      "Bitte haken Sie mindestens eine Werkstoff-Bezeichnung für die ausgewählte Kategorie an.",
-    );
+  const aktuellerWerkstoff = avAktuellerWerkstoff();
+  const alleNamenLeer = AV_WERKSTOFF_KUERZEL.every((k) =>
+    [0, 1, 2].every(
+      (i) =>
+        !document.getElementById(`bezeichnung${k}_${i}`)?.value?.trim(),
+    ),
+  );
+  if (!aktuellerWerkstoff && !alleNamenLeer) {
+    zeigeModal("Bitte haken Sie mindestens eine Werkstoff-Bezeichnung an.");
     return;
   }
 
@@ -1071,14 +1095,12 @@ function zeigeZufaelligenSatz() {
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeEinkauf = [];
 
-  const kuerzel = document.getElementById("avWerkstoffTyp")?.value || "AWR";
+  const kuerzel = aktuellerWerkstoff?.kuerzel || "AWR";
+  if (aktuellerWerkstoff) avZufallsWerkstoff = { ...aktuellerWerkstoff };
   const kontoHauptStr = kuerzelZuKonto[kuerzel] || kontoLabel("6000");
   const kontoBzkStr = kuerzelZuBZKKonto[kuerzel] || kontoLabel("6001");
   const werkstoffTypName = kuerzelZuWerkstoff[kuerzel] || "Rohstoffe";
-  const werkstoffAnzeige =
-    avAktuellerWerkstoff(kuerzel) ||
-    getBezeichnungFuerKonto(kuerzel) ||
-    werkstoffTypName;
+  const werkstoffAnzeige = aktuellerWerkstoff?.name || werkstoffTypName;
   const konto2Str = VE;
   const ohneNummern =
     document.getElementById("avOhneKontonummern")?.checked || false;
