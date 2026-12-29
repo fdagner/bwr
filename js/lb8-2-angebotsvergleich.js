@@ -1066,7 +1066,7 @@ function zeigeZufaelligenSatz() {
   <p>${kaeuferName} benötigt ${mengeB}&nbsp;${einheit} ${werkstoffAnzeige} (${werkstoffTypName}) und erhält zwei Angebote:</p>
   <ol style="${S.aufgabeOl}">
     <li style="${S.aufgabeLi}">Erstelle für das Angebot von <i>${nameB}</i> die vollständige Einkaufskalkulation und berechne den Einstandspreis.</li>
-    <li style="${S.aufgabeLi}">Vergleiche beide Angebote und triff eine begründete Kaufentscheidung unter Berücksichtigung monetärer und eines nichtmonetären Faktors.</li>
+    <li style="${S.aufgabeLi}">Vergleiche beide Angebote und triff eine begründete Kaufentscheidung unter Berücksichtigung eines nichtmonetären Faktors.</li>
     <li style="${S.aufgabeLi}">Bilde den Buchungssatz für den Einkauf der ${werkstoffAnzeige}, wenn sich ${kaeuferName} für das Angebot von <i>${guenstigerName}</i> entscheidet. Es geht eine Eingangsrechnung ein.</li>
   </ol>
 </div>`;
