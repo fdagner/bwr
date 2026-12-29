@@ -230,6 +230,23 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /**
+ * Liefert den aktuell ausgewählten Werkstoff der Kategorie: den zuletzt per
+ * Zufall gewählten, sofern er noch aktiv ist, sonst den ersten aktiven.
+ *
+ * @param {string} kuerzel Konto-/Werkstoffkürzel (AWR, AWF, AWH, AWB).
+ * @returns {string} Anzeigename oder leerer String.
+ */
+function avAktuellerWerkstoff(kuerzel) {
+  const aktive = avAktiveWerkstoffnamen(kuerzel);
+  if (
+    avZufallsWerkstoff?.kuerzel === kuerzel &&
+    aktive.includes(avZufallsWerkstoff.name)
+  )
+    return avZufallsWerkstoff.name;
+  return aktive[0] || "";
+}
+
+/**
  * Implements aktualisierAvWerkstoffName.
  *
  * @returns {unknown}
@@ -238,8 +255,10 @@ function aktualisierAvWerkstoffName() {
   const avWerkstoffTyp = document.getElementById("avWerkstoffTyp");
   const avWerkstoffName = document.getElementById("avWerkstoffName");
   if (!avWerkstoffTyp || !avWerkstoffName) return;
-  const bsp = getBezeichnungFuerKonto(avWerkstoffTyp.value);
-  avWerkstoffName.textContent = bsp ? `→ z. B. „${bsp}"` : "";
+  const kuerzel = avWerkstoffTyp.value;
+  const name = avAktuellerWerkstoff(kuerzel);
+  if (name) avZufallsWerkstoff = { kuerzel, name };
+  avWerkstoffName.textContent = name ? `→ Gewählter Werkstoff: „${name}“` : "";
 }
 
 // ============================================================================
@@ -583,6 +602,7 @@ function befuelleZufallswerte() {
   document.getElementById("avBzkB").value = rndOf([
     0, 0, 25, 50, 75, 100, 125, 150, 175, 200,
   ]);
+  aktualisierAvWerkstoffName();
 }
 
 // ============================================================================
@@ -1055,14 +1075,8 @@ function zeigeZufaelligenSatz() {
   const kontoHauptStr = kuerzelZuKonto[kuerzel] || kontoLabel("6000");
   const kontoBzkStr = kuerzelZuBZKKonto[kuerzel] || kontoLabel("6001");
   const werkstoffTypName = kuerzelZuWerkstoff[kuerzel] || "Rohstoffe";
-  const gewaehlterZufallswerkstoff =
-    avZufallsWerkstoff &&
-    avZufallsWerkstoff.kuerzel === kuerzel &&
-    avAktiveWerkstoffnamen(kuerzel).includes(avZufallsWerkstoff.name)
-      ? avZufallsWerkstoff.name
-      : "";
   const werkstoffAnzeige =
-    gewaehlterZufallswerkstoff ||
+    avAktuellerWerkstoff(kuerzel) ||
     getBezeichnungFuerKonto(kuerzel) ||
     werkstoffTypName;
   const konto2Str = VE;
