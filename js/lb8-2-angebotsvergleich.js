@@ -1530,55 +1530,21 @@ function avBaueScormFall(d) {
     ],
   };
 
-  const diffWert = roundToTwoDecimals(Math.abs(kalkA.esp - kalkB.esp));
-  const guenstigesAngebot = `Angebot ${d.guenstigerBrief}`;
-  const teureresAngebot = `Angebot ${d.teurerBrief}`;
+  const bIstGuenstiger = !d.istAGuenstig;
+  const vergleichWort = bIstGuenstiger ? "günstiger" : "teurer";
   const keinPreisFaktor = "Qualität, Lieferzeit und Zahlungsziel";
 
   const lueckentext = {
     typ: "lueckentext",
     titel: "Aufgabe 2 – Vergleich und Kaufentscheidung",
     text:
-      `Angebot A (${d.nameA}) hat einen Einstandspreis von {0} €, ` +
-      `Angebot B (${d.nameB}) von {1} €. ` +
-      `Damit ist {2} um {3} € günstiger. ` +
-      `Neben dem Preis sind bei der Kaufentscheidung auch nichtmonetäre Faktoren wie {4} zu berücksichtigen.`,
+      `Angebot B ist {0} als Angebot A. ` +
+      `Neben dem Preis sind bei der Kaufentscheidung auch nichtmonetäre Faktoren wie {1} zu berücksichtigen.`,
     luecken: [
       {
-        id: "a_esp",
-        optionen: avScormOptionen(formatBetrag(kalkA.esp), [
-          formatBetrag(kalkB.esp),
-          formatBetrag(kalkA.zep),
-          formatBetrag(kalkB.zep),
-          formatBetrag(kalkA.bep),
-        ]),
-        richtig: formatBetrag(kalkA.esp),
-        punkte: 1,
-      },
-      {
-        id: "b_esp",
-        optionen: avScormOptionen(formatBetrag(kalkB.esp), [
-          formatBetrag(kalkA.esp),
-          formatBetrag(kalkA.zep),
-          formatBetrag(kalkB.zep),
-          formatBetrag(kalkB.bep),
-        ]),
-        richtig: formatBetrag(kalkB.esp),
-        punkte: 1,
-      },
-      {
-        id: "guenstiges_angebot",
-        optionen: avScormOptionen(guenstigesAngebot, [teureresAngebot]),
-        richtig: guenstigesAngebot,
-        punkte: 1,
-      },
-      {
-        id: "kostenvorteil",
-        optionen: avScormOptionen(formatBetrag(diffWert), [
-          formatBetrag(kalkA.esp),
-          formatBetrag(kalkB.esp),
-        ]),
-        richtig: formatBetrag(diffWert),
+        id: "vergleich",
+        optionen: avScormOptionen(vergleichWort, ["günstiger", "teurer"]),
+        richtig: vergleichWort,
         punkte: 1,
       },
       {
@@ -1592,7 +1558,7 @@ function avBaueScormFall(d) {
         punkte: 1,
       },
     ],
-    punkte: 5,
+    punkte: 2,
   };
 
   const kalkGuenstig = d.istAGuenstig ? kalkA : kalkB;
