@@ -2,18 +2,18 @@
   <defs id="customDefs"/>
 
   <!-- Karte -->
-  <rect x="2" y="2" width="716" height="1046" rx="14" fill="#ffffff"/>
+  <rect x="2" y="2" width="716" height="1046" fill="#ffffff"/>
 
   <!-- Kopfbereich -->
-  <path class="colorSVG" d="M2 16 A14 14 0 0 1 16 2 H704 A14 14 0 0 1 718 16 V150 H2 Z" fill="#16324f"/>
+  <path class="colorSVG" d="M2 2 H718 V150 H2 Z" fill="#16324f"/>
 
   <!-- Fußbereich -->
-  <path d="M2 948 H718 V1034 A14 14 0 0 1 704 1048 H16 A14 14 0 0 1 2 1034 Z" fill="#f4f6f8"/>
+  <path d="M2 948 H718 V1048 H2 Z" fill="#f4f6f8"/>
   <line x1="40" y1="948" x2="680" y2="948" stroke="#dbe3eb" stroke-width="1"/>
 
   <!-- Firma -->
   <g id="liefererInformationen" fill="#ffffff" font-family="Arial, Helvetica, sans-serif">
-    <rect x="32" y="38" width="72" height="72" rx="16" fill="#ffffff"/>
+    <rect x="32" y="38" width="72" height="72" fill="#ffffff"/>
     <rect id="logo-placeholder" x="40" y="46" width="56" height="56" fill="none" opacity="0"/>
     <text id="nameLieferer" x="120" y="76" font-size="26" font-weight="700"/>
     <text id="mottoLieferer" x="120" y="100" font-size="15.5" font-style="italic" opacity="0.9"/>
@@ -41,7 +41,7 @@
 
   <!-- Tabelle -->
   <g id="bestellDaten" font-family="Arial, Helvetica, sans-serif">
-    <rect x="24" y="400" width="672" height="34" rx="6" fill="#f1f5f9"/>
+    <rect x="24" y="400" width="672" height="34" fill="#f1f5f9"/>
 
     <text id="pos" x="40" y="421" font-size="14" font-weight="700" fill="#334155">Pos.</text>
     <text id="artikel" x="80" y="421" font-size="14" font-weight="700" fill="#334155">Bezeichnung</text>
@@ -90,7 +90,7 @@
       <text x="360" y="676" font-size="14.5" fill="#475569"><tspan id="ust" fill="#1f2937"> </tspan> % UST</text>
       <text id="ustsumme" x="684" y="676" font-size="14.5" fill="#1f2937" text-anchor="end"/>
 
-      <rect class="colorSVG" x="360" y="692" width="336" height="42" rx="4" fill="#16324f"/>
+      <rect class="colorSVG" x="360" y="692" width="336" height="42" fill="#16324f"/>
       <text class="rechnungsbetrag-text" x="374" y="719" font-size="15.5" font-weight="700" fill="#ffffff">Rechnungsbetrag</text>
       <text id="rechnungsbetrag" class="rechnungsbetrag-text" x="682" y="719" font-size="16.5" font-weight="700" fill="#ffffff" text-anchor="end"/>
     </g>
@@ -118,5 +118,5 @@
   </g>
 
   <!-- Kartenrahmen -->
-  <rect class="colorSVGStroke" x="2" y="2" width="716" height="1046" rx="14" fill="none" stroke="#16324f" stroke-width="2"/>
+  <rect class="colorSVGStroke" x="2" y="2" width="716" height="1046" fill="none" stroke="#16324f" stroke-width="2"/>
 </svg>
