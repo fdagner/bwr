@@ -1,5 +1,7 @@
 ## 2026-12-29 | Dezember 2026
 
+- [update] **SVG-Belege auf allen Betriebssystemen** - Die Darstellung der SVG-Belege wurde vereinheitlicht und verbessert: Texte, Beträge und Spalten bleiben auch auf Android/Smartphones bei Ersatzschriften bündig, und exportierte Belege behalten ihre Textbreiten für OnlyOffice/Word.
+- [update] **Beleg-Import verbessert** - Beim Import von SVG-Belegen werden die Vorlage, Rabatt, Skonto (fehlend = 0), Bezugskosten, Lieferbedingung und Eigentumsvorbehalt zuverlässig erkannt und ins Formular sowie in die Vorschau übernommen.
 - [neu] **Aufgabe Rechnung auswerten** - Neue Aufgabe [Rechnung auswerten](lb8-1-rechnung-auswerten.html) für die 8. - 10. Jahrgangsstufe: Eine in der Sammlung gespeicherte Rechnung auswählen, das Modellunternehmen festlegen und drei zufällige Wahr/Falsch-Aussagen A–C aus unterschiedlichen Kategorien mit Lösung erzeugen.
 - [update] **SCORM-Exporte** - Zusätzliche SCORM-Pakete für [Bilanz 7](lb7-3-bilanz7.html) und den [Eigenkapitalvergleich](lb7-5-eigenkapitalvergleich.html).
 - [update] **Parameterübersicht** - Aufbewahrungsfristen für Belege (8, 10 und 6 Jahre) in der [Parameterübersicht](parameter-uebersicht.html) ergänzt.
