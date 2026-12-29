@@ -22,21 +22,21 @@
   </g>
 <!--Liefererdaten rechts-->
   <g id="liefererDaten" font-size="17">
-    <text x="653.7333374023438" y="200" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer">E.T.U.</text>
-    <text x="546.9666748046875" y="215" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer">Bergmetallstraße 66</text>
-    <text x="578.1166381835938" y="230" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer">80339 München</text>
-    <text x="566.7833251953125" y="245" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ansprechpartnerLieferer">Barbara Tollmann</text>
-    <text x="610.2333374023438" y="260" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer">089 987654</text>
-    <text x="584.5" y="275" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer">info@etu-ek.de</text>
+    <text x="700" y="200" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer" text-anchor="end">E.T.U.</text>
+    <text x="700" y="215" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer" text-anchor="end">Bergmetallstraße 66</text>
+    <text x="700" y="230" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer" text-anchor="end">80339 München</text>
+    <text x="700" y="245" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ansprechpartnerLieferer" text-anchor="end">Barbara Tollmann</text>
+    <text x="700" y="260" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer" text-anchor="end">089 987654</text>
+    <text x="700" y="275" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer" text-anchor="end">info@etu-ek.de</text>
     
-    <text x="638.5999755859375" y="290" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer">tu-ek.de</text>
+    <text x="700" y="290" font-family="Arial" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer" text-anchor="end">tu-ek.de</text>
   </g>
 <!--Gruppe für Rechnungsinformationen-->
   <g id="rechnungsInformationen">
-    <text x="20" y="340" font-family="Calibri" font-size="30" font-weight="700" font-style="normal" fill="rgb(0, 191, 255)" class="colorSVG">RECHNUNG NR-</text><text x="216.75" y="340" font-family="Calibri" font-size="30" font-weight="700" font-style="normal" fill="rgb(0, 191, 255)" id="rechnungsNummer">09749</text>
-    <text x="20" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="lieferdatum">Die Ware haben Sie</text><text x="185.46665954589844" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">am</text><text x="215.48333740234375" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">07.04.</text><text x="265.54998779296875" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">20..</text><text x="300.5833435058594" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">erhalten</text>
-    <text x="20" y="410" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Kundennummer: K</text><text x="170.13333129882812" y="410" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nummerKunde">13705</text>
-    <text x="609.9000244140625" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">07.04.</text><text x="659.9666748046875" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">20..</text>
+    <text x="20" y="340" font-family="Calibri" font-size="30" font-weight="700" font-style="normal" fill="rgb(0, 191, 255)" class="colorSVG">RECHNUNG NR-09749</text>
+    <text x="20" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="lieferdatum">Die Ware haben Sie am 07.04.20.. erhalten</text>
+    <text x="20" y="410" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Kundennummer: K13705</text>
+    <text x="690" y="380" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum" text-anchor="end">07.04.20..</text>
     <text x="20" y="460" font-family="Arial" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Wir bedanken uns für Ihren Auftrag und erlauben uns, die folgenden Leistungen in Rechnung zu stellen:</text>
   </g>
 <!--Gruppe für Bestelldaten-->
@@ -44,14 +44,14 @@
     <rect class="colorSVG" x="20" y="510" width="680" height="2" fill="#00bfff"/>
     <text x="40" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="pos">Pos</text>
     <text x="100" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="artikel">Leistung</text>
-    <text x="342.9666748046875" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge">Menge</text>
-    <text x="434.95001220703125" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis">Einzelpreis</text>
-    <text x="580.9166870117188" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis">Gesamtpreis</text>
+    <text x="430" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge" text-anchor="end">Menge</text>
+    <text x="560" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis" text-anchor="end">Einzelpreis</text>
+    <text x="690" y="500" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis" text-anchor="end">Gesamtpreis</text>
     <text x="40" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="pos1">1</text>
     <text x="100" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel1">Elektromotoren</text>
-    <text x="329.95001220703125" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1">47 Stück</text>
-    <text x="444.8833312988281" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1">5.551,00 €</text>
-    <text x="584.8499755859375" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1">260.897,00 €</text>
+    <text x="430" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1" text-anchor="end">47 Stück</text>
+    <text x="560" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1" text-anchor="end">5.551,00 €</text>
+    <text x="690" y="540" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1" text-anchor="end">260.897,00 €</text>
     
     <text x="100" y="570" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel2">Typ K34</text>
     
@@ -73,30 +73,30 @@
     <g id="warenwertUstRechnungsbetrag" transform="translate(0, -60)">
     <rect class="colorSVG" x="390" y="690" width="300" height="1" fill="#00bfff"/>
     <text x="390" y="710" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Nettowert</text>
-    <text x="584.8499755859375" y="710" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert">260.897,00 €</text>
-    <text x="390" y="740" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19</text><text x="430.54998779296875" y="740" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">% UST</text>
-    <text x="594.8666381835938" y="740" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme">49.570,43 €</text>
+    <text x="690" y="710" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert" text-anchor="end">260.897,00 €</text>
+    <text x="390" y="740" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19 % UST</text>
+    <text x="690" y="740" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme" text-anchor="end">49.570,43 €</text>
     <rect class="colorSVG" x="390" y="750" width="300" height="1" fill="#00bfff"/>
     <text x="390" y="770" font-family="Arial" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Rechnungsbetrag</text>
-    <text x="584.8499755859375" y="770" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag">310.467,43 €</text>
+    <text x="690" y="770" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag" text-anchor="end">310.467,43 €</text>
     </g>
   </g>
 <!--Gruppe für Zahlungsbedingungen-->
    <g id="Zahlungsbedingungen" font-family="Arial" font-size="18" fill="#333">
-    <text x="215.38333129882812" y="830" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Toll, dass Sie bei uns Kunde sind!</text>
+    <text x="350" y="830" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" text-anchor="middle">Toll, dass Sie bei uns Kunde sind!</text>
         <g id="zahlungszielSatz">
-    <text x="96.7249984741211" y="860" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Den Rechnungsbetrag bezahlen Sie bitte in</text><text x="449.0916748046875" y="860" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zahlungsziel">30</text><text x="474.125" y="860" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Tagen rein netto</text>
+    <text x="350" y="860" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" text-anchor="middle">Den Rechnungsbetrag bezahlen Sie bitte in 30 Tagen rein netto</text>
   </g>
-    <text x="58.21666717529297" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontotext">Falls Sie innerhalb von</text><text x="245.38333129882812" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontofrist">20</text><text x="270.4166564941406" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Tagen zahlen, gewähren wir Ihnen</text><text x="549.7166748046875" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skonto">2</text><text x="564.7333374023438" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">% Skonto</text>
+    <text x="350" y="890" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontotext" text-anchor="middle">Falls Sie innerhalb von 20 Tagen zahlen, gewähren wir Ihnen 2 % Skonto</text>
     
   </g>
   <g id="footerText" transform="translate(0,-20)" fill="#fff" font-size="18">
     <text x="20" y="1000" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="bankLieferer">Kindlbank</text>
     <text x="20" y="1020" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="ibanLieferer">IBAN: DE89370400440532013013</text>
     <text x="20" y="1040" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="bicLieferer">BIC: COBADEFFXXX</text>
-    <text x="482.8666687011719" y="1000" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="amtsgerichtLieferer">Amtsgericht München HRA</text>
-    <text x="495.8333435058594" y="1020" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="ustidLieferer">UST-IdNr.: DE222333444</text>
-    <text x="450.7166748046875" y="1040" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="steuernummerLieferer">Steuernummer: 181/014/14141</text>
+    <text x="700" y="1000" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="amtsgerichtLieferer" text-anchor="end">Amtsgericht München HRA</text>
+    <text x="700" y="1020" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="ustidLieferer" text-anchor="end">UST-IdNr.: DE222333444</text>
+    <text x="700" y="1040" font-family="Arial" font-size="18" font-weight="400" font-style="normal" fill="rgb(255, 255, 255)" id="steuernummerLieferer" text-anchor="end">Steuernummer: 181/014/14141</text>
   </g>
 <g class="logo-svg" transform="translate(580 20) scale(1.5625)">
   <defs id="defs2172">

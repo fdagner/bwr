@@ -7,8 +7,8 @@
     <rect x="0" y="130" width="720" height="0" fill="#000"/>
   <g id="liefererInformationen2" fill="#000">
     <rect id="logo-placeholder" x="50" y="20" width="100" opacity="0" height="100"/>
-    <text x="388.03814697265625" y="75" font-family="&quot;Courier New&quot;" font-size="26" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="nameLieferer">Farbenpracht e. Kfr.</text>
-    <text x="595.9135131835938" y="110" font-family="Calibri" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="mottoLieferer">Mut zu Farbe!</text>
+    <text x="700" y="75" font-family="&quot;Courier New&quot;" font-size="26" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="nameLieferer" text-anchor="end">Farbenpracht e. Kfr.</text>
+    <text x="700" y="110" font-family="Calibri" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="mottoLieferer" text-anchor="end">Mut zu Farbe!</text>
     <text x="20.000001907348633" y="150" font-family="Calibri" font-size="14" font-weight="400" font-style="italic" fill="rgb(51, 51, 51)" id="adresseLieferer">Farbenpracht e. Kfr. - Künstlerweg 15 - 80331 München - Deutschland</text>
   </g>
 <!--Gruppe für Kunden- und Liefererdaten-->
@@ -21,19 +21,19 @@
   </g>
 <!--Liefererdaten rechts-->
   <g id="liefererDaten">
-    <text x="604.6600341796875" y="200.00001525878906" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer">Farbenpracht</text>
-    <text x="584.7452392578125" y="220" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer">Künstlerweg 15</text>
-    <text x="581.7055053710938" y="240.00001525878906" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer">80331 München</text>
-    <text x="583.9774780273438" y="260.0000305175781" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer">+49 89 987654</text>
-    <text x="528.1502075195312" y="280" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer">info@bavariafarben.de</text>
-    <text x="573.9808959960938" y="300" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer">bavariafarben.de</text>
+    <text x="710" y="200.00001525878906" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer" text-anchor="end">Farbenpracht</text>
+    <text x="710" y="220" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer" text-anchor="end">Künstlerweg 15</text>
+    <text x="710" y="240.00001525878906" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer" text-anchor="end">80331 München</text>
+    <text x="710" y="260.0000305175781" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer" text-anchor="end">+49 89 987654</text>
+    <text x="710" y="280" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer" text-anchor="end">info@bavariafarben.de</text>
+    <text x="710" y="300" font-family="Verdana" font-size="16" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer" text-anchor="end">bavariafarben.de</text>
   </g>
 <!--Gruppe für Rechnungsinformationen-->
   <g id="rechnungsInformationen">
     <text x="20.000001907348633" y="340.0000305175781" font-family="Verdana" font-size="28" font-weight="700" font-style="normal" fill="rgb(51, 51, 51)">ANGEBOT</text>
     <text x="-120.00000762939453" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsNummer">14910</text><text x="-120.00000762939453" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">29.05.</text><text x="-120.00000762939453" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">20..</text>
     <text x="-120.00000762939453" y="410.0000305175781" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nummerKunde">9529</text>
-    <text x="595.1736450195312" y="340.0000305175781" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">29.05.</text><text x="654.02490234375" y="340.0000305175781" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">20..</text>
+    <text x="690" y="340.0000305175781" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum" text-anchor="end">29.05.20..</text>
     <text x="20.000001907348633" y="420.0000305175781" font-family="Verdana" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="datum">Wir bedanken uns für Ihre Anfrage.</text>
    <text x="20.000001907348633" y="440" font-family="Verdana" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Gerne unterbreiten wir hiermit folgendes Angebot:</text>
   </g>
@@ -42,14 +42,14 @@
     <rect x="20" y="510" width="680" height="2" fill="#000"/>
     <text x="40.000003814697266" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="pos">Pos</text>
     <text x="100.00000762939453" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="artikel">Bezeichnung</text>
-    <text x="331.49688720703125" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge">Anzahl</text>
-    <text x="419.6147155761719" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis">Einzelpreis</text>
-    <text x="563.2410278320312" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis">Gesamtpreis</text>
+    <text x="400" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge" text-anchor="end">Anzahl</text>
+    <text x="530" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis" text-anchor="end">Einzelpreis</text>
+    <text x="690" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis" text-anchor="end">Gesamtpreis</text>
     <text x="40.000003814697266" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="pos1">1</text>
     <text x="100.00000762939453" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel1">Farbe Lack</text>
-    <text x="330.35308837890625" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1">50 Liter</text>
-    <text x="459.9457092285156" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1">22,00 €</text>
-    <text x="590.5200805664062" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1">1.100,00 €</text>
+    <text x="400" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1" text-anchor="end">50 Liter</text>
+    <text x="530" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1" text-anchor="end">22,00 €</text>
+    <text x="690" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1" text-anchor="end">1.100,00 €</text>
     
     <text x="100.00000762939453" y="570" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel2">RAL 3000 matt</text>
     
@@ -61,33 +61,33 @@
   <g id="abrechnungsDetails">
     <g id="zwischensummeRabattVersand">
     <text x="390.0000305175781" y="620" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="warenwert">Warenwert</text>
-    <text x="590.5200805664062" y="620" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zwischensumme">1.100,00 €</text>
+    <text x="690" y="620" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zwischensumme" text-anchor="end">1.100,00 €</text>
     <g id="gRabatt">
     <text x="390.0000305175781" y="650.0000610351562" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="rabatt">- 5 % Rabatt</text>
-    <text x="619.9456787109375" y="650.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rabattsumme">55,00 €</text>
+    <text x="690" y="650.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rabattsumme" text-anchor="end">55,00 €</text>
     </g>
     <g id="gBezugskosten">
     <text x="390.0000305175781" y="680.0000610351562" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="bezugskosten">Versand</text>
-    <text x="619.9456787109375" y="680.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="bezugskostenSumme">10,00 €</text>
+    <text x="690" y="680.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="bezugskostenSumme" text-anchor="end">10,00 €</text>
     </g>
     </g>
     <g id="warenwertUstRechnungsbetrag">
     <rect x="390" y="690" width="300" height="1" fill="#000"/>
     <text x="390.0000305175781" y="710" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Nettowert</text>
-    <text x="590.5200805664062" y="710" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert">1.055,00 €</text>
-    <text x="390.0000305175781" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19</text><text x="443.4769592285156" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">% UST</text>
-    <text x="608.5076293945312" y="740" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme">200,45 €</text>
+    <text x="690" y="710" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert" text-anchor="end">1.055,00 €</text>
+    <text x="390.0000305175781" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19 % UST</text>
+    <text x="690" y="740" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme" text-anchor="end">200,45 €</text>
     <rect x="390" y="750" width="300" height="1" fill="#000"/>
     <text x="390.0000305175781" y="770.0000610351562" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Gesamtbetrag</text>
-    <text x="590.5200805664062" y="770.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag">1.255,45 €</text>
+    <text x="690" y="770.0000610351562" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag" text-anchor="end">1.255,45 €</text>
     </g>
   </g>
 <!--Gruppe für Zahlungsbedingungen-->
   <g id="Zahlungsbedingungen" font-family="Verdana" font-size="15" fill="#333">
-    <text x="179.96437072753906" y="830.0000610351562" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zahlungszielSatz">Das Zahlungsziel beträgt</text><text x="372.6411437988281" y="830.0000610351562" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zahlungsziel">30</text><text x="396.9744873046875" y="830.0000610351562" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Tagen rein netto</text>
-    <text x="63.33512496948242" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontotext">Der Abzug von</text><text x="179.65882873535156" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skonto">2</text><text x="194.4656524658203" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">% Skonto ist möglich bei Zahlung innerhalb von</text><text x="562.6151123046875" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontofrist">20</text><text x="586.9484252929688" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Tagen.</text>
-    <text x="255.92575073242188" y="870" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Wir liefern in</text><text x="357.9283447265625" y="870" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="angebotLieferzeit">1-3</text><text x="389.0775451660156" y="870" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Tagen</text><text x="438.60595703125" y="870" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">.</text>
-      <text x="85.39651489257812" y="890" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Wir würden uns freuen, wenn unser Angebot Ihre Zustimmung findet!</text>
+    <text x="350" y="830.0000610351562" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="zahlungszielSatz" text-anchor="middle">Das Zahlungsziel beträgt 30 Tagen rein netto</text>
+    <text x="350" y="850" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="skontotext" text-anchor="middle">Der Abzug von 2 % Skonto ist möglich bei Zahlung innerhalb von 20 Tagen.</text>
+    <text x="350" y="870" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" text-anchor="middle">Wir liefern in 1-3 Tagen.</text>
+      <text x="350" y="890" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" text-anchor="middle">Wir würden uns freuen, wenn unser Angebot Ihre Zustimmung findet!</text>
 
     <text x="20.000001907348633" y="920.0000610351562" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Freundliche Grüße</text>
     <text x="20.000001907348633" y="940.0000610351562" font-family="Verdana" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ansprechpartnerLieferer">Katharina Blass</text>
@@ -96,9 +96,9 @@
     <text x="20.000001907348633" y="1000" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="bankLieferer">Bayernkasse</text>
     <text x="20.000001907348633" y="1020" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ibanLieferer">IBAN: DE89370400440532013008</text>
     <text x="20.000001907348633" y="1040.0001220703125" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="bicLieferer">BIC: COBADEFFXXX</text>
-    <text x="513.3556518554688" y="1000" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="amtsgerichtLieferer">Amtsgericht München HRA</text>
-    <text x="531.8602294921875" y="1020" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ustidLieferer">UST-IdNr.: DE666555444</text>
-    <text x="479.2137451171875" y="1040.0001220703125" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="steuernummerLieferer">Steuernummer: 149/009/99999</text>
+    <text x="700" y="1000" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="amtsgerichtLieferer" text-anchor="end">Amtsgericht München HRA</text>
+    <text x="700" y="1020" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ustidLieferer" text-anchor="end">UST-IdNr.: DE666555444</text>
+    <text x="700" y="1040.0001220703125" font-family="Calibri" font-size="17" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="steuernummerLieferer" text-anchor="end">Steuernummer: 149/009/99999</text>
   </g>
 <g class="logo-svg" transform="translate(50 27.976827094474153) scale(0.08912655971479501)">
 <g id="g4694">

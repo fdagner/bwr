@@ -7,7 +7,7 @@
     <rect x="0" y="130" width="720" height="0" fill="#000"/>
   <g id="liefererInformationen2" fill="#000">
     <rect id="logo-placeholder" x="50" y="20" width="100" opacity="0" height="100"/>
-    <text x="465.849609375" y="75" font-family="Courier New" font-size="26" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="nameLieferer">MS-Metall e. K.</text>
+    <text x="700" y="75" font-family="Courier New" font-size="26" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="nameLieferer" text-anchor="end">MS-Metall e. K.</text>
     
     <text x="20" y="150" font-family="Calibri" font-size="14" font-weight="400" font-style="italic" fill="rgb(51, 51, 51)" id="adresseLieferer">MS-Metall e. K. - Schlossweg 34 - 40213 Düsseldorf - Deutschland</text>
   </g>
@@ -21,19 +21,19 @@
   </g>
 <!--Liefererdaten rechts-->
   <g id="liefererDaten">
-    <text x="640.5069580078125" y="200" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer">MS-Metall</text>
-    <text x="606.02783203125" y="215" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer">Schlossweg 34</text>
-    <text x="585.938720703125" y="230" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer">40213 Düsseldorf</text>
-    <text x="590.6852416992188" y="245" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer">+49 211 987654</text>
-    <text x="572.2340087890625" y="260" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer">info@metallcraft.de</text>
-    <text x="612.3788452148438" y="275" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer">metallcraft.de</text>
+    <text x="710" y="200" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nameLangLieferer" text-anchor="end">MS-Metall</text>
+    <text x="710" y="215" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="strasseLieferer" text-anchor="end">Schlossweg 34</text>
+    <text x="710" y="230" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="plzLieferer" text-anchor="end">40213 Düsseldorf</text>
+    <text x="710" y="245" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="telefonLieferer" text-anchor="end">+49 211 987654</text>
+    <text x="710" y="260" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="emailLieferer" text-anchor="end">info@metallcraft.de</text>
+    <text x="710" y="275" font-family="Verdana" font-size="14" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="internetLieferer" text-anchor="end">metallcraft.de</text>
   </g>
 <!--Gruppe für Rechnungsinformationen-->
   <g id="rechnungsInformationen">
     <text x="20" y="340" font-family="Verdana" font-size="28" font-weight="700" font-style="normal" fill="rgb(51, 51, 51)">Gutschrift</text>
     <text x="-120" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsNummer">36348</text><text x="-120" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">29.12.</text><text x="-120" y="380" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">2026</text>
     <text x="-120" y="410" font-family="Verdana" font-size="0" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nummerKunde">3265</text>
-    <text x="585.3092041015625" y="340" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum">29.12.</text><text x="644.2061157226562" y="340" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="aktuellesJahr">2026</text>
+    <text x="690" y="340" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" class="rechnungsDatum" text-anchor="end">29.12.2026</text>
     <text x="20" y="450" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="datum">Aufgrund Ihrer Reklamation erteilen wir Ihnen folgende Gutschrift:</text>
    
   </g>
@@ -42,14 +42,14 @@
     <rect x="20" y="510" width="680" height="2" fill="#000"/>
     <text x="40" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="pos">Pos</text>
     <text x="100" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="artikel">Bezeichnung</text>
-    <text x="331.476318359375" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge">Anzahl</text>
-    <text x="419.57659912109375" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis">Einzelpreis</text>
-    <text x="563.19775390625" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis">Gesamtpreis</text>
+    <text x="400" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="menge" text-anchor="end">Anzahl</text>
+    <text x="530" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="einzelpreis" text-anchor="end">Einzelpreis</text>
+    <text x="690" y="500" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="gesamtpreis" text-anchor="end">Gesamtpreis</text>
     <text x="40" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="pos1">1</text>
     <text x="100" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel1">Schrauben 4x7 mm</text>
-    <text x="360.3565368652344" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1">2 kg</text>
-    <text x="459.8718566894531" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1">44,00 €</text>
-    <text x="619.8718872070312" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1">88,00 €</text>
+    <text x="400" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="menge1" text-anchor="end">2 kg</text>
+    <text x="530" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="einzelpreis1" text-anchor="end">44,00 €</text>
+    <text x="690" y="540" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="gesamtpreis1" text-anchor="end">88,00 €</text>
     
     <text x="100" y="570" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="artikel2">verzinkt</text>
     
@@ -71,17 +71,17 @@
     <g id="warenwertUstRechnungsbetrag" transform="translate(0, -60)">
     <rect x="390" y="690" width="300" height="1" fill="#000"/>
     <text x="390" y="710" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Nettowert</text>
-    <text x="619.8718872070312" y="710" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert">88,00 €</text>
-    <text x="390" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19</text><text x="443.51531982421875" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">% UST</text>
-    <text x="619.8718872070312" y="740" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme">16,72 €</text>
+    <text x="690" y="710" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="nettowert" text-anchor="end">88,00 €</text>
+    <text x="390" y="740" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)" id="ust">+ 19 % UST</text>
+    <text x="690" y="740" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ustsumme" text-anchor="end">16,72 €</text>
     <rect x="390" y="750" width="300" height="1" fill="#000"/>
     <text x="390" y="770" font-family="Verdana" font-size="18" font-weight="700" font-style="normal" fill="rgb(0, 0, 0)">Gutschrift</text>
-    <text x="608.4234008789062" y="770" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag">104,72 €</text>
+    <text x="690" y="770" font-family="Verdana" font-size="18" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="rechnungsbetrag" text-anchor="end">104,72 €</text>
     </g>
   </g>
 <!--Gruppe für Zahlungsbedingungen-->
   <g id="Zahlungsbedingungen" font-family="Verdana" font-size="15" fill="#333">
-  <text x="131.99444580078125" y="820" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Für Rückfragen stehen wir Ihnen jederzeit zur Verfügung!</text>
+  <text x="350" y="820" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" text-anchor="middle">Für Rückfragen stehen wir Ihnen jederzeit zur Verfügung!</text>
   <text x="20" y="910" font-family="Verdana" font-size="15" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)">Freundliche Grüße</text>
   <text x="20" y="930" font-family="Verdana" font-size="17" font-weight="400" font-style="normal" fill="rgb(51, 51, 51)" id="ansprechpartnerLieferer">Markus Schatt</text>
   </g>
@@ -89,9 +89,9 @@
     <text x="20" y="1000" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="bankLieferer">Hypa Bank</text>
     <text x="20" y="1020" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ibanLieferer">IBAN: DE89370400440532013002</text>
     <text x="20" y="1040" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="bicLieferer">BIC: COBADEFFXXX</text>
-    <text x="528.0055541992188" y="1000" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="amtsgerichtLieferer">Amtsgericht Düsseldorf HRA</text>
-    <text x="551.5877685546875" y="1020" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ustidLieferer">UST-IdNr.: DE111222333</text>
-    <text x="505.0752258300781" y="1040" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="steuernummerLieferer">Steuernummer: 133/003/33333</text>
+    <text x="700" y="1000" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="amtsgerichtLieferer" text-anchor="end">Amtsgericht Düsseldorf HRA</text>
+    <text x="700" y="1020" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="ustidLieferer" text-anchor="end">UST-IdNr.: DE111222333</text>
+    <text x="700" y="1040" font-family="Calibri" font-size="15" font-weight="400" font-style="normal" fill="rgb(0, 0, 0)" id="steuernummerLieferer" text-anchor="end">Steuernummer: 133/003/33333</text>
   </g>
 <g class="logo-svg" transform="translate(50 32.5) scale(0.5)">
   <defs id="defs4278">
