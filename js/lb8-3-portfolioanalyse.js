@@ -1352,7 +1352,7 @@ function paBaueMatchingXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}${paDateienXml(frage.dateien)}</text>\n    </questiontext>\n`;
+  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
   xml += `    <shuffleanswers>true</shuffleanswers>\n`;
@@ -1583,7 +1583,7 @@ function paBaueClozeXml(modell) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}${paDateienXml(frage.dateien)}</text>\n    </questiontext>\n`;
+  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text>${paCdata(`<p>${paEsc(portfolioAufgabe2Loesung(modell))}</p>`)}</text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>3</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
   xml += `    <shuffleanswers>false</shuffleanswers>\n`;
@@ -1800,7 +1800,7 @@ function paBaueEssayXml(aufgaben, aufgabe2, inhalt) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}${paDateienXml(frage.dateien)}</text>\n    </questiontext>\n`;
+  xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;
