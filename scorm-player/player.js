@@ -335,6 +335,36 @@
     return ergebnis;
   }
 
+  function bereinigeBelegMarkup(markup) {
+    let text = String(markup || "")
+      .replace(/^\s*<\?xml[\s\S]*?\?>/i, "")
+      .trim();
+    if (!text) return "";
+    let doc;
+    try {
+      doc = new DOMParser().parseFromString(text, "text/html");
+    } catch (e) {
+      return "";
+    }
+    doc
+      .querySelectorAll("script,iframe,object,embed,link,meta,base,form")
+      .forEach(function (el) {
+        el.remove();
+      });
+    doc.querySelectorAll("*").forEach(function (el) {
+      Array.prototype.slice.call(el.attributes || []).forEach(function (attr) {
+        let name = String(attr.name || "").toLowerCase();
+        let val = String(attr.value || "")
+          .trim()
+          .toLowerCase();
+        if (name.indexOf("on") === 0 || val.indexOf("javascript:") === 0) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return (doc.body && doc.body.innerHTML ? doc.body.innerHTML : "").trim();
+  }
+
   function normalisiereBeleg(beleg) {
     if (!beleg || typeof beleg !== "object") return null;
     let art =
