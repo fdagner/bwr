@@ -1077,11 +1077,13 @@ function portfolioBepunktungTag() {
   const punkteKi =
     anzahlAussagen * MOODLE_PA_PUNKTE_KI +
     (hatAufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
+  const kiPunktText =
+    MOODLE_PA_PUNKTE_KI === 1 ? "1 Punkt" : `${MOODLE_PA_PUNKTE_KI} Punkte`;
   const tooltip =
     `Lückentext: ${anzahlAussagen} Aussagen · 1 Punkt` +
     (hatAufgabe2 ? ` + Aufgabe 2 (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)` : "") +
     ` = ${punkteCloze} Punkte ↔ ` +
-    `KI-Freitext/Feedback: ${anzahlAussagen} Aussagen · 2 Punkte` +
+    `KI-Freitext/Feedback: ${anzahlAussagen} Aussagen · ${kiPunktText}` +
     (hatAufgabe2 ? ` + Aufgabe 2 (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)` : "") +
     ` = ${punkteKi} Punkte`;
   return (
@@ -1202,7 +1204,7 @@ function portfolioSchreibeAufgabenEditor() {
 const MOODLE_PA_PRAEFIX = "8.3-04";
 const MOODLE_PA_TITELENDE = "meinBwR-Portfolioanalyse";
 const MOODLE_PA_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung)
-const MOODLE_PA_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
+const MOODLE_PA_PUNKTE_KI = 1; // 1 Punkt je Aussage (wahr/falsch)
 const MOODLE_PA_PUNKTE_AUFGABE2 = 3; // 1 P Marktanteil (hoch/niedrig), 1 P Marktwachstum (hoch/niedrig), 1 P Zuordnung
 
 /**
@@ -1596,11 +1598,11 @@ window.exportiereMoodleCloze = exportiereMoodleCloze;
  */
 function paErstelleKiPrompt(anzahlBloecke, mitAufgabe2) {
   const bereich =
-    "Portfolioanalyse / BCG-Matrix (Wahr/Falsch-Aussagen mit Begründung" +
+    "Portfolioanalyse / BCG-Matrix (Wahr/Falsch-Aussagen" +
     (mitAufgabe2 ? " sowie Charakterisierung der Position eines Modells" : "") +
     ")";
   return MoodleAiText.basisPrompt(anzahlBloecke, {
-    typen: ["theorie"],
+    bausteine: [],
     bereich,
     fehlerRegel:
       "- Bei Fehlern immer die richtige Entscheidung (wahr/falsch) bzw. die\n  richtigen Angaben zu relativem Marktanteil und Marktwachstum (jeweils\n  hoch/niedrig) sowie die Zuordnung zum Feld nennen.",
@@ -1620,8 +1622,7 @@ function paBaueKiFrageHtml(aufgaben, aufgabe2) {
     "<p><strong>Arbeitsauftrag:</strong></p>" +
     "<p><strong>1.</strong> Lies die folgenden Aussagen zur Portfolio-Analyse. " +
     "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
-    "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
-    "Entscheidung kurz.</p>";
+    "<strong>falsch</strong> ist.</p>";
   const buchstaben = ["A", "B", "C", "D"];
   aufgaben.forEach(({ aussage }, index) => {
     html += `<p style="margin-bottom:0.8em;"><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(aussage)}</p>`;
@@ -1645,15 +1646,16 @@ function paBaueKiFrageHtml(aufgaben, aufgabe2) {
  * @returns {string} HTML der Lösung.
  */
 function paBaueKiGraderHtml(aufgaben, aufgabe2) {
-  let html = `<h3>Lösung Aufgabe 1 (${MOODLE_PA_PUNKTE_KI} Punkte je Aussage)</h3>`;
+  const punktText =
+    MOODLE_PA_PUNKTE_KI === 1 ? "1 Punkt" : `${MOODLE_PA_PUNKTE_KI} Punkte`;
+  let html = `<h3>Lösung Aufgabe 1 (${punktText} je Aussage)</h3>`;
   html += "<ol>";
   aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
     html += `<li style="margin-bottom:1em;">`;
     html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${paEsc(aussage)}<br>`;
     html += `<em>Bereich:</em> ${paEsc(bereich)}<br>`;
-    html += `<em>Begründung:</em> ${paEsc(begruendung)}<br>`;
-    html +=
-      "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
+    html += `<em>Erklärung:</em> ${paEsc(begruendung)}<br>`;
+    html += "<em>Bewertung:</em> 1 P richtige Entscheidung";
     html += `</li>`;
   });
   html += "</ol>";
@@ -1679,12 +1681,10 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
   const punkteAufgabe1 = anzahl * MOODLE_PA_PUNKTE_KI;
   const punkteGesamt =
     punkteAufgabe1 + (aufgabe2 ? MOODLE_PA_PUNKTE_AUFGABE2 : 0);
+  const jeAussage = MoodleAiText.punkteText(MOODLE_PA_PUNKTE_KI);
   let ms = "PORTFOLIOANALYSE (BCG-MATRIX)\n\n";
-  ms += `AUFGABE 1 – WAHR/FALSCH-AUSSAGEN (${anzahl} Aussagen × ${MOODLE_PA_PUNKTE_KI} Punkte = ${punkteAufgabe1} Punkte)\n`;
-  ms +=
-    "Je Aussage sind 2 Punkte zu vergeben: 1 Punkt für die richtige Entscheidung\n";
-  ms +=
-    "(wahr/falsch) und 1 Punkt für die inhaltlich richtige Begründung.\n\n";
+  ms += `AUFGABE 1 – WAHR/FALSCH-AUSSAGEN (${anzahl} Aussagen × ${jeAussage} = ${punkteAufgabe1} Punkte)\n`;
+  ms += `Je Aussage ist ${jeAussage} für die richtige Entscheidung (wahr/falsch) zu vergeben.\n\n`;
 
   if (inhalt && inhalt.aufgabeHtml) {
     ms += "AUFGABENSTELLUNG\n";
@@ -1693,14 +1693,11 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
     ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
   } else {
     aufgaben.forEach((a, i) => {
-      ms += `AUSSAGE ${i + 1} (${MOODLE_PA_PUNKTE_KI} Punkte)\n`;
+      ms += `AUSSAGE ${i + 1} (${jeAussage})\n`;
       ms += `Aussage: ${a.aussage}\n`;
       ms += `Entscheidung: ${a.korrekt ? "wahr" : "falsch"}\n`;
       ms += `Bereich: ${a.bereich}\n`;
-      ms += `Musterbegründung: ${a.begruendung}\n`;
-      ms +=
-        "Bewertung: 1 P richtige Entscheidung; 1 P Begründung, die den genannten\n";
-      ms += "  Sachverhalt in eigenen Worten trifft (nicht wortgleich nötig).\n\n";
+      ms += "Bewertung: 1 P richtige Entscheidung.\n\n";
     });
 
     if (aufgabe2) {
@@ -1724,7 +1721,7 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
   }
 
   const teile =
-    `Aufgabe 1: ${anzahl} Aussagen × ${MOODLE_PA_PUNKTE_KI} Punkte` +
+    `Aufgabe 1: ${anzahl} Aussagen × ${jeAussage}` +
     (aufgabe2 ? ` + Aufgabe 2: ${MOODLE_PA_PUNKTE_AUFGABE2} Punkte` : "");
   ms += `GESAMT: ${MoodleAiText.punkteText(punkteGesamt)} (${teile})\n\n`;
   ms += "ALLGEMEINE REGELN\n";
@@ -1732,12 +1729,8 @@ function paErstelleKiMarkscheme(aufgaben, aufgabe2, inhalt) {
     "- Höchstpunktzahl je Aussage/Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
   ms +=
     "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Richtige Entscheidung ohne Begründung: 1 Punkt.\n";
-  ms +=
-    "- Falsche Entscheidung: Der Punkt für die Entscheidung entfällt; der\n";
-  ms +=
-    "  Begründungspunkt wird nur vergeben, wenn die Begründung den im Schema\n";
-  ms += "  genannten Sachverhalt richtig darstellt.\n";
+  ms += "- Richtige Entscheidung: 1 Punkt.\n";
+  ms += "- Falsche Entscheidung oder keine Entscheidung: 0 Punkte.\n";
   ms += "- Aussage nicht bearbeitet: 0 Punkte.\n";
   if (aufgabe2) ms += "- Aufgabe 2 nicht bearbeitet: 0 Punkte.\n";
   return ms;
