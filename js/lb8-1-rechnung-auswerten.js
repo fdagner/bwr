@@ -1066,6 +1066,30 @@
       }
     }
     if (ziel) {
+      const istSvg = ziel.tagName.toLowerCase() === "svg";
+      if (istSvg) {
+        // Anzeigegröße auch als Attribute setzen. Sonst kombiniert
+        // LibreOffice beim Einfügen die CSS-Breite (600px) mit der alten
+        // SVG-Höhe (z. B. 1050) und verzerrt den Beleg.
+        const vb = (ziel.getAttribute("viewBox") || "")
+          .trim()
+          .split(/[\s,]+/)
+          .map(Number);
+        let vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 0;
+        let vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 0;
+        if (
+          (!vw || !vh) &&
+          ziel.getAttribute("width") &&
+          ziel.getAttribute("height")
+        ) {
+          vw = parseFloat(ziel.getAttribute("width")) || 0;
+          vh = parseFloat(ziel.getAttribute("height")) || 0;
+        }
+        if (vw > 0 && vh > 0) {
+          ziel.setAttribute("width", "600");
+          ziel.setAttribute("height", String(Math.round((600 * vh) / vw)));
+        }
+      }
       ziel.style.width = "600px";
       ziel.style.maxWidth = "100%";
       ziel.style.height = "auto";
@@ -1073,7 +1097,7 @@
       ziel.style.margin = "0 auto";
       // SVG-Beleg im Editor vektoriell halten; sonst rasiert ihn
       // editorZuBase64 nach dem Einfügen zu PNG.
-      if (ziel.tagName.toLowerCase() === "svg") {
+      if (istSvg) {
         ziel.setAttribute("data-beleg-vektor", "1");
       }
     }

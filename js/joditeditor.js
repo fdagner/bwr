@@ -839,12 +839,33 @@
    */
   async function svgElementZuBild(svg) {
     const g = svgGroesse(svg);
+    // Anzeigegröße aus dem Inline-Style berücksichtigen, damit
+    // width/height-Attribute des <img> zum sichtbaren Seitenverhältnis
+    // passen (LibreOffice wertet sonst CSS-Breite + altes Höhen-Attribut aus).
+    const style = svg.getAttribute("style") || "";
+    const styleWert = function (prop) {
+      const m = new RegExp(
+        "(?:^|;)\\s*" + prop + "\\s*:\\s*([0-9.]+)px",
+        "i",
+      ).exec(style);
+      return m ? parseFloat(m[1]) : 0;
+    };
+    let anzeigeW = g.w;
+    let anzeigeH = g.h;
+    const cssW = styleWert("width");
+    const cssH = styleWert("height");
+    if (cssW > 0 && g.w > 0 && g.h > 0) {
+      anzeigeW = Math.round(cssW);
+      anzeigeH = Math.round((anzeigeW * g.h) / g.w);
+    } else if (cssH > 0 && g.w > 0 && g.h > 0) {
+      anzeigeH = Math.round(cssH);
+      anzeigeW = Math.round((anzeigeH * g.w) / g.h);
+    }
     const png = await svgZuPng(svg, g.w, g.h);
     const img = document.createElement("img");
     img.setAttribute("src", png);
-    img.setAttribute("width", g.w);
-    img.setAttribute("height", g.h);
-    const style = svg.getAttribute("style");
+    img.setAttribute("width", anzeigeW);
+    img.setAttribute("height", anzeigeH);
     if (style) img.setAttribute("style", style);
     svg.replaceWith(img);
   }
