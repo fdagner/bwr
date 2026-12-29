@@ -385,6 +385,123 @@
   }
 
   /**
+   * Prepares a cloned SVG for file export like `prepareSvgForExport()`:
+   * text is split into absolutely positioned `<text>` runs with fixed
+   * `textLength`, so it stays aligned with substitute fonts.
+   *
+   * @param {SVGElement} live Rendered source SVG.
+   * @param {SVGElement} clone Cloned SVG to mutate.
+   * @returns {void}
+   */
+  function bereiteSvgFuerDateiVor(live, clone) {
+    const NS = "http://www.w3.org/2000/svg";
+    const EMOJI_CHAR = /[\u2600-\u27BF\uFE0F\u200D]/;
+    const EMOJI_ALL = /[\u2600-\u27BF\uFE0F\u200D]/g;
+    const vb = live.viewBox && live.viewBox.baseVal;
+    if (vb && vb.width > 0) {
+      clone.setAttribute("width", vb.width);
+      clone.setAttribute("height", vb.height);
+    }
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+
+    const liveTexts = live.querySelectorAll("text");
+    const cloneTexts = clone.querySelectorAll("text");
+    const usedIds = new Set();
+    liveTexts.forEach(function (lt, i) {
+      const ct = cloneTexts[i];
+      if (!ct) return;
+      if (!lt.textContent.trim()) {
+        ct.remove();
+        return;
+      }
+      const segs = [];
+      let pos = 0;
+      let lastSpace = true;
+      lt.childNodes.forEach(function (node) {
+        if (node.nodeType !== 1 && node.nodeType !== 3) return;
+        let t = (node.textContent || "").replace(/\s+/g, " ");
+        if (lastSpace && t.startsWith(" ")) t = t.slice(1);
+        if (!t) return;
+        segs.push({ t: t, start: pos, el: node.nodeType === 1 ? node : lt });
+        pos += t.length;
+        lastSpace = t.endsWith(" ");
+      });
+      let made = 0;
+      segs.forEach(function (seg) {
+        let k = 0;
+        while (
+          k < seg.t.length &&
+          (/\s/.test(seg.t[k]) || EMOJI_CHAR.test(seg.t[k]))
+        )
+          k++;
+        let last = seg.t.length - 1;
+        while (
+          last >= k &&
+          (/\s/.test(seg.t[last]) || EMOJI_CHAR.test(seg.t[last]))
+        )
+          last--;
+        if (last < k) return;
+        const text = seg.t
+          .slice(k, last + 1)
+          .replace(EMOJI_ALL, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!text) return;
+        let p, pEnd;
+        try {
+          p = lt.getStartPositionOfChar(seg.start + k);
+          pEnd = lt.getEndPositionOfChar(seg.start + last);
+        } catch (e) {
+          try {
+            p = lt.getStartPositionOfChar(seg.start + k);
+          } catch (e2) {
+            return;
+          }
+        }
+        const cs = getComputedStyle(seg.el);
+        const n = document.createElementNS(NS, "text");
+        n.setAttribute("x", p.x);
+        n.setAttribute("y", p.y);
+        n.setAttribute("font-family", cs.fontFamily);
+        n.setAttribute("font-size", parseFloat(cs.fontSize));
+        n.setAttribute("font-weight", cs.fontWeight);
+        n.setAttribute("font-style", cs.fontStyle);
+        n.setAttribute("fill", cs.fill);
+        if (pEnd && isFinite(pEnd.x - p.x) && pEnd.x > p.x) {
+          n.setAttribute(
+            "textLength",
+            Math.round((pEnd.x - p.x) * 100) / 100,
+          );
+          n.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+        if (lt.getAttribute("transform"))
+          n.setAttribute("transform", lt.getAttribute("transform"));
+        n.textContent = text;
+        const src = seg.el;
+        if (src.id && !usedIds.has(src.id)) {
+          n.setAttribute("id", src.id);
+          usedIds.add(src.id);
+        }
+        const cls = src.getAttribute("class");
+        if (cls) n.setAttribute("class", cls);
+        ct.parentNode.insertBefore(n, ct);
+        made++;
+      });
+      if (made > 0) ct.remove();
+    });
+    clone
+      .querySelectorAll("[text-anchor]")
+      .forEach(function (el) {
+        el.removeAttribute("text-anchor");
+      });
+    clone.querySelectorAll('[style*="filter"]').forEach(function (el) {
+      el.remove();
+    });
+  }
+
+  /**
    * Converts SVG markup into a standalone SVG file for the SCORM package.
    *
    * @param {string} markup SVG markup.
@@ -419,13 +536,33 @@
       svg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
     }
     svg.removeAttribute("data-beleg-vektor");
+
+    // In den DOM einhängen, damit Textpositionen wie beim normalen Export
+    // gemessen werden können.
+    const host = document.createElement("div");
+    host.style.cssText =
+      "position:absolute;left:-9999px;top:0;width:auto;height:auto;pointer-events:none;";
+    document.body.appendChild(host);
     try {
+      const live = document.importNode(svg, true);
+      host.appendChild(live);
+      const clone = live.cloneNode(true);
+      bereiteSvgFuerDateiVor(live, clone);
       return (
         '<?xml version="1.0" encoding="UTF-8"?>\n' +
-        new XMLSerializer().serializeToString(svg)
+        new XMLSerializer().serializeToString(clone)
       );
     } catch (e) {
-      return "";
+      try {
+        return (
+          '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          new XMLSerializer().serializeToString(svg)
+        );
+      } catch (e2) {
+        return "";
+      }
+    } finally {
+      host.remove();
     }
   }
 
