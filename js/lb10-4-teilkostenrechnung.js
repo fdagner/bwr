@@ -987,7 +987,7 @@ function generiereBetriebsergebnis() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsSchema(
       e.pr1,
       e.pr2,
@@ -1096,7 +1096,7 @@ function generiereBetriebsergebnis1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsSchema1P(
       e.pr1,
       menge1,
@@ -1336,7 +1336,7 @@ function generierePreisuntergrenze() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -1499,7 +1499,7 @@ function generierePreisuntergrenze1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die langfristige Preisuntergrenze für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -1744,7 +1744,7 @@ function generiereNettoverkaufserloes() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(prG) ? "pro Stück" : "pro Einheit"} für „${pGes}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -1935,7 +1935,7 @@ function generiereNettoverkaufserloes1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Nettoverkaufserlöse sowie den Nettoverkaufspreis ${istStueck(pr1) ? "pro Stück" : "pro Einheit"} für „${e.p1}".</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -2108,7 +2108,7 @@ function generiereFixkosten() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -2261,7 +2261,7 @@ function generiereFixkosten1P() {
     `</div>` +
     `<p style="margin-bottom:6px;"><strong>Aufgabe</strong><br>Berechnen Sie die Fixkosten des Unternehmens.</p>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsTabelle +
     `<div style="${S.rechenweg}">` +
     `<strong>Rechenweg:</strong><br>` +
@@ -2588,7 +2588,7 @@ function generiereZusatzauftrag(kurz = false) {
         `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     kurzLoesungsTabelle +
     (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
@@ -2902,7 +2902,7 @@ function generiereZusatzauftrag1P(kurz = false) {
         `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     kurzLoesungsTabelle +
     (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
@@ -3317,6 +3317,22 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // BYCS-EXPORT: KI-FREITEXT UND KI-FEEDBACK (ALLE AUFGABENVARIANTEN)
 // ============================================================================
+
+/**
+ * Baut den grauen Punkte-Tag für die Lösungsanzeige.
+ *
+ * @param {number} punkte Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function teilkostenPunkteTag(punkte) {
+  const n = Math.max(0, Number(punkte) || 0);
+  return (
+    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
+    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
+    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
+  );
+}
 
 /**
  * Ermittelt die aktuell eingestellte Aufgabenvariante inklusive Titel,
