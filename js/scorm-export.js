@@ -384,6 +384,51 @@
     };
   }
 
+  /**
+   * Converts SVG markup into a standalone SVG file for the SCORM package.
+   *
+   * @param {string} markup SVG markup.
+   * @returns {string} Complete SVG XML or empty string when invalid.
+   */
+  function svgAlsDateiInhalt(markup) {
+    let text = String(markup || "")
+      .replace(/^\s*<\?xml[\s\S]*?\?>/i, "")
+      .trim();
+    if (!text) return "";
+    let doc = null;
+    let svg = null;
+    try {
+      doc = new DOMParser().parseFromString(text, "image/svg+xml");
+      if (!doc.querySelector("parsererror")) svg = doc.querySelector("svg");
+    } catch (e) {
+      svg = null;
+    }
+    if (!svg) {
+      try {
+        const htmlDoc = new DOMParser().parseFromString(text, "text/html");
+        svg = htmlDoc.querySelector("svg");
+      } catch (e) {
+        svg = null;
+      }
+    }
+    if (!svg) return "";
+    if (!svg.getAttribute("xmlns")) {
+      svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    }
+    if (!svg.getAttribute("xmlns:xlink")) {
+      svg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    }
+    svg.removeAttribute("data-beleg-vektor");
+    try {
+      return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        new XMLSerializer().serializeToString(svg)
+      );
+    } catch (e) {
+      return "";
+    }
+  }
+
   function normalisiereFall(fall) {
     let teile;
     if (fall && Array.isArray(fall.teile) && fall.teile.length) {
@@ -1313,6 +1358,44 @@
         throw new Error("Keine Geschäftsvorfälle vorhanden.");
       }
 
+      // SVG-Belege als eigene Dateien ins ZIP legen statt sie inline in data.js
+      // zu duplizieren. Der Player bindet sie dann per <img src="beleg.svg"> ein.
+      let belegDateien = [];
+      let belegSvgCache = new Map();
+      let belegSvgNummer = 0;
+      let registriereBelegSvg = function (beleg) {
+        if (
+          !beleg ||
+          beleg.art !== "svg" ||
+          !String(beleg.inhalt || "").trim()
+        ) {
+          return;
+        }
+        const original = String(beleg.inhalt);
+        let datei = belegSvgCache.get(original);
+        if (!datei) {
+          const inhalt = svgAlsDateiInhalt(original);
+          if (!inhalt) return;
+          belegSvgNummer += 1;
+          datei =
+            belegSvgNummer === 1
+              ? "beleg.svg"
+              : "beleg-" + belegSvgNummer + ".svg";
+          belegSvgCache.set(original, datei);
+          belegDateien.push({ name: datei, data: inhalt });
+        }
+        beleg.datei = datei;
+        beleg.inhalt = "";
+      };
+      faelle.forEach(function (fall) {
+        registriereBelegSvg(fall.beleg);
+        if (Array.isArray(fall.teile)) {
+          fall.teile.forEach(function (teil) {
+            registriereBelegSvg(teil.beleg);
+          });
+        }
+      });
+
       let titel = String(opts.titel || "Buchungssätze üben");
       let daten = {
         version: 1,
@@ -1349,14 +1432,25 @@
           Date.now().toString(36) +
           "_" +
           Math.random().toString(36).slice(2, 8);
-        let manifest = baueManifest(titel, id);
-        let blob = erstelleZip([
+        let dateiNamen = [
+          "index.html",
+          "styles.css",
+          "player.js",
+          "data.js",
+          ...belegDateien.map(function (d) {
+            return d.name;
+          }),
+        ];
+        let manifest = baueManifest(titel, id, dateiNamen);
+        let zipDateien = [
           { name: "imsmanifest.xml", data: manifest },
           { name: "index.html", data: templateTexte[0] },
           { name: "styles.css", data: templateTexte[1] },
           { name: "player.js", data: templateTexte[2] },
           { name: "data.js", data: dataJs },
-        ]);
+          ...belegDateien,
+        ];
+        let blob = erstelleZip(zipDateien);
         return {
           blob: blob,
           dateiname: erstelleDateiname(opts.dateiPraefix),

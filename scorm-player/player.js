@@ -346,16 +346,27 @@
             ? "text"
             : "svg";
     let inhalt = String(beleg.inhalt || "").trim();
-    if (!inhalt) return null;
+    let datei = String(beleg.datei || "").trim();
+    if (!inhalt && !datei) return null;
+    if (inhalt) {
+      if (art === "png") {
+        if (!/^data:image\//i.test(inhalt)) return null;
+      } else if (art !== "text") {
+        inhalt = bereinigeBelegMarkup(inhalt);
+        if (!inhalt) return null;
+      }
+    }
     let titel =
       beleg.titel === undefined || beleg.titel === null
         ? "Beleg"
         : String(beleg.titel).trim();
-    return {
+    let ergebnis = {
       titel: titel,
       art: art,
       inhalt: inhalt,
     };
+    if (datei) ergebnis.datei = datei;
+    return ergebnis;
   }
 
   function normalisiereFall(fall) {
@@ -2584,6 +2595,17 @@
     let rahmen = document.createElement("div");
     rahmen.className = "fall-beleg-rahmen";
     host.appendChild(rahmen);
+    if (beleg.datei) {
+      let img = document.createElement("img");
+      img.src = beleg.datei;
+      img.alt = "Beleg";
+      img.style.width = "100%";
+      img.style.maxWidth = "100%";
+      img.style.height = "auto";
+      img.style.display = "block";
+      rahmen.appendChild(img);
+      return;
+    }
     if (beleg.art === "png") {
       let img = document.createElement("img");
       img.src = beleg.inhalt;
@@ -2621,7 +2643,7 @@
   }
 
   function erstelleBelegBlock(beleg, zusatzKlasse) {
-    if (!beleg || !beleg.inhalt) return null;
+    if (!beleg || (!beleg.inhalt && !beleg.datei)) return null;
     let host = document.createElement("div");
     host.className = "fall-beleg" + (zusatzKlasse ? " " + zusatzKlasse : "");
     fuelltBeleg(host, beleg);
@@ -2633,7 +2655,7 @@
     if (!host) return;
     host.innerHTML = "";
     host.hidden = true;
-    if (!beleg || !beleg.inhalt) return;
+    if (!beleg || (!beleg.inhalt && !beleg.datei)) return;
     host.hidden = false;
     fuelltBeleg(host, beleg);
   }
@@ -2655,7 +2677,7 @@
       fallNr.textContent =
         "Aufgabe " + (state.idx + 1) + " von " + faelle.length;
     }
-    let hatBeleg = !!(fall.beleg && fall.beleg.inhalt);
+    let hatBeleg = !!(fall.beleg && (fall.beleg.inhalt || fall.beleg.datei));
     let fallText = document.getElementById("fall-text");
     if (fallText) {
       fallText.textContent = fall.text || "";
