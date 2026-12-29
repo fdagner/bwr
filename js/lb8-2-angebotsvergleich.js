@@ -10,6 +10,22 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGfListeEinkauf = [];
 let letzteAngebotsvergleichDaten = null;
 
+/**
+ * Baut das graue Punkte-Tag (Badge) für die Lösungsanzeige.
+ *
+ * @param {number} punkte Punktzahl.
+ * @returns {string} HTML des Tags.
+ */
+function avPunkteTag(punkte) {
+  const n = Math.max(0, Number(punkte) || 0);
+  return (
+    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
+    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
+    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
+    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
+  );
+}
+
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
@@ -1142,8 +1158,9 @@ function zeigeZufaelligenSatz() {
   ${renderBuchungssatzBlock(kalkNichtGewaehlt, kontoHauptStr, kontoBzkStr, konto2Str, ohneNummern)}
 </div>`;
 
+  const avBep = avBepunktung();
   const loesungHtml = `
-<h2 style="${S.h2}" class="loesung">Lösung</h2>
+<h2 style="${S.h2}" class="loesung">Lösung ${avPunkteTag(avBep.punkte)}</h2>
 <h3 style="${S.h3}">Aufgabe 1 – Einkaufskalkulation Angebot B (${nameB})</h3>
 <div style="${S.loesungStack}">${karteA_loesung}${karteB_loesung}</div>
 <h3 style="${S.h3}">Aufgabe 2 – Nichtmonetäre Faktoren &amp; Kaufentscheidung</h3>
