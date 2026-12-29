@@ -257,16 +257,39 @@ function baueSvgSignatur(doc) {
 
   const textElements = Array.from(doc.querySelectorAll("text"));
   const phrases = [];
+  const textStyles = [];
+  const ermittleStil = (el) => {
+    const family = [];
+    const size = [];
+    const weight = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (!family.length && cur.getAttribute("font-family"))
+        family.push(cur.getAttribute("font-family"));
+      if (!size.length && cur.getAttribute("font-size"))
+        size.push(cur.getAttribute("font-size"));
+      if (!weight.length && cur.getAttribute("font-weight"))
+        weight.push(cur.getAttribute("font-weight"));
+      cur = cur.parentElement;
+    }
+    return [family, size, weight]
+      .map((v) => normalisiereVorlageText(v[0] || ""))
+      .join("|");
+  };
   textElements.forEach((t) => {
     if (t.children.length > 0) return; // nur einfache Textknoten
     const txt = normalisiereVorlageText(t.textContent);
-    if (txt) phrases.push(txt);
+    if (txt) {
+      phrases.push(txt);
+      textStyles.push(txt + "|" + ermittleStil(t));
+    }
   });
 
   return {
     viewBox: normalisiereVorlageText(svg.getAttribute("viewBox") || ""),
     shapes: [...new Set(shapes)],
     phrases: [...new Set(phrases)],
+    textStyles: [...new Set(textStyles)],
     fullText: normalisiereVorlageText(
       textElements.map((t) => t.textContent || "").join(" "),
     ),
@@ -351,11 +374,20 @@ async function erkenneVorlageAusSignatur(importSignatur, selectId) {
         textScore += 1 / (df.get(p) || 1);
       }
     });
+    const importStyles = new Set(importSignatur.textStyles || []);
+    const templateStyles = new Set(signatur.textStyles || []);
+    let styleInter = 0;
+    templateStyles.forEach((s) => {
+      if (importStyles.has(s)) styleInter++;
+    });
+    const styleUnion = templateStyles.size + importStyles.size - styleInter;
+    const styleScore = styleUnion > 0 ? styleInter / styleUnion : 0;
     return {
       datei,
       jaccard,
       viewBoxOk: signatur.viewBox === importSignatur.viewBox,
       textScore,
+      styleScore,
     };
   });
 
@@ -364,12 +396,15 @@ async function erkenneVorlageAusSignatur(importSignatur, selectId) {
   const maxJaccard = Math.max(...pool.map((x) => x.jaccard));
   const besteForm = pool.filter((x) => x.jaccard >= maxJaccard - 0.05);
   besteForm.sort(
-    (a, b) => b.textScore - a.textScore || b.jaccard - a.jaccard,
+    (a, b) =>
+      b.textScore - a.textScore ||
+      b.styleScore - a.styleScore ||
+      b.jaccard - a.jaccard,
   );
   const gewinner = besteForm[0];
   if (!gewinner) return null;
   console.log(
-    `Vorlage erkannt: ${gewinner.datei} (Form ${gewinner.jaccard.toFixed(2)}, Text ${gewinner.textScore.toFixed(2)})`,
+    `Vorlage erkannt: ${gewinner.datei} (Form ${gewinner.jaccard.toFixed(2)}, Text ${gewinner.textScore.toFixed(2)}, Stil ${gewinner.styleScore.toFixed(2)})`,
   );
   return gewinner.datei;
 }
@@ -1275,12 +1310,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       typeof p.elementId === "string" &&
       p.elementId.startsWith("svgDropdown"),
   );
-  if (
-    vorlageParam &&
-    !extractedData.vorlage &&
-    belegType !== "insolvenz" &&
-    extractedData._svgSignatur
-  ) {
+  if (vorlageParam && !extractedData.vorlage && extractedData._svgSignatur) {
     const erkannteVorlage = await erkenneVorlageAusSignatur(
       extractedData._svgSignatur,
       vorlageParam.elementId,
@@ -1636,8 +1666,14 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       extractedData.insolvenzBoxZeile1 || extractedData.insolvenzForderungZeile2
     );
     const vorlageSel = document.getElementById("svgDropdownInsolvenz");
-    if (vorlageSel && [...vorlageSel.options].some((o) => o.value === (istVorlage2 ? "insolvenz2.svg" : "insolvenz1.svg"))) {
-      vorlageSel.value = istVorlage2 ? "insolvenz2.svg" : "insolvenz1.svg";
+    const zielVorlage =
+      extractedData.vorlage ||
+      (istVorlage2 ? "insolvenz2.svg" : "insolvenz1.svg");
+    if (
+      vorlageSel &&
+      [...vorlageSel.options].some((o) => o.value === zielVorlage)
+    ) {
+      vorlageSel.value = zielVorlage;
       fieldsSet++;
     }
 
