@@ -186,6 +186,195 @@ function parseBelegMarkup(rawContent) {
 }
 
 /**
+ * Normalises text for comparing exported SVGs with template files.
+ *
+ * @param {string} wert Raw text.
+ * @returns {string} Normalised text (whitespace collapsed, lowercase).
+ */
+function normalisiereVorlageText(wert) {
+  return String(wert || "")
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Builds a structural signature of an SVG document for template matching.
+ *
+ * Shapes and static leaf texts are mostly unchanged by export, while dynamic
+ * values and text splitting vary. This signature is compared with the
+ * signatures of the template files belonging to a Vorlage dropdown.
+ *
+ * @param {Document} doc Parsed SVG document.
+ * @returns {{viewBox: string, shapes: string[], phrases: string[],
+ *   fullText: string}|null} Structural signature.
+ */
+function baueSvgSignatur(doc) {
+  const svg = doc?.querySelector?.("svg");
+  if (!svg) return null;
+
+  const shapeAttrs = [
+    "d",
+    "x",
+    "y",
+    "width",
+    "height",
+    "rx",
+    "ry",
+    "cx",
+    "cy",
+    "r",
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "points",
+    "transform",
+  ];
+  const shapes = [];
+  doc
+    .querySelectorAll(
+      "path,rect,circle,ellipse,line,polyline,polygon",
+    )
+    .forEach((el) => {
+      if (
+        el.id === "logo-placeholder" ||
+        el.closest("defs, .logo-svg, #uploaded-logo, #uploaded-image")
+      )
+        return;
+      let key = el.tagName.toLowerCase();
+      shapeAttrs.forEach((name) => {
+        const val = el.getAttribute(name);
+        if (val !== null && String(val).trim() !== "") {
+          key += `|${name}=${normalisiereVorlageText(val)}`;
+        }
+      });
+      const cls = el.getAttribute("class");
+      if (cls) key += `|class=${normalisiereVorlageText(cls)}`;
+      shapes.push(key);
+    });
+
+  const textElements = Array.from(doc.querySelectorAll("text"));
+  const phrases = [];
+  textElements.forEach((t) => {
+    if (t.children.length > 0) return; // nur einfache Textknoten
+    const txt = normalisiereVorlageText(t.textContent);
+    if (txt) phrases.push(txt);
+  });
+
+  return {
+    viewBox: normalisiereVorlageText(svg.getAttribute("viewBox") || ""),
+    shapes: [...new Set(shapes)],
+    phrases: [...new Set(phrases)],
+    fullText: normalisiereVorlageText(
+      textElements.map((t) => t.textContent || "").join(" "),
+    ),
+  };
+}
+
+const VORLAGE_SIGNATUR_CACHE = new Map();
+
+/**
+ * Loads and caches the structural signature of a template file.
+ *
+ * @param {string} dateiname Template file name inside `templates/`.
+ * @returns {Promise<Object|null>} Signature or null when loading fails.
+ */
+async function ladeVorlageSignatur(dateiname) {
+  if (VORLAGE_SIGNATUR_CACHE.has(dateiname)) {
+    return VORLAGE_SIGNATUR_CACHE.get(dateiname);
+  }
+  try {
+    const response = await fetch(
+      "templates/" + encodeURIComponent(dateiname) + "?t=" + Date.now(),
+    );
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const doc = parseBelegMarkup(await response.text());
+    const signatur = baueSvgSignatur(doc);
+    VORLAGE_SIGNATUR_CACHE.set(dateiname, signatur);
+    return signatur;
+  } catch (err) {
+    console.warn("Vorlage-Signatur konnte nicht geladen werden:", dateiname, err);
+    VORLAGE_SIGNATUR_CACHE.set(dateiname, null);
+    return null;
+  }
+}
+
+/**
+ * Determines the template selected in a Vorlage dropdown from an imported SVG.
+ *
+ * First narrows candidates by matching shape geometry/viewBox, then picks the
+ * best text match among structurally identical templates (e.g. invoice
+ * variants that only differ in their text blocks).
+ *
+ * @param {Object} importSignatur Signature of the imported SVG.
+ * @param {string} selectId ID of the template dropdown.
+ * @returns {Promise<string|null>} Matching option value or null.
+ */
+async function erkenneVorlageAusSignatur(importSignatur, selectId) {
+  if (!importSignatur || !importSignatur.shapes?.length) return null;
+  const select = document.getElementById(selectId);
+  if (!select) return null;
+
+  const optionen = Array.from(select.options)
+    .map((o) => o.value)
+    .filter((v) => /\.svg$/i.test(v));
+  if (!optionen.length) return null;
+
+  const kandidaten = [];
+  for (const datei of optionen) {
+    const signatur = await ladeVorlageSignatur(datei);
+    if (signatur) kandidaten.push({ datei, signatur });
+  }
+  if (!kandidaten.length) return null;
+
+  const df = new Map();
+  kandidaten.forEach(({ signatur }) => {
+    new Set(signatur.phrases).forEach((p) => {
+      df.set(p, (df.get(p) || 0) + 1);
+    });
+  });
+
+  const importShapes = new Set(importSignatur.shapes);
+  const bewertet = kandidaten.map(({ datei, signatur }) => {
+    const templateShapes = new Set(signatur.shapes);
+    let inter = 0;
+    templateShapes.forEach((s) => {
+      if (importShapes.has(s)) inter++;
+    });
+    const union = templateShapes.size + importShapes.size - inter;
+    const jaccard = union > 0 ? inter / union : 0;
+    let textScore = 0;
+    signatur.phrases.forEach((p) => {
+      if (importSignatur.fullText.includes(p)) {
+        textScore += 1 / (df.get(p) || 1);
+      }
+    });
+    return {
+      datei,
+      jaccard,
+      viewBoxOk: signatur.viewBox === importSignatur.viewBox,
+      textScore,
+    };
+  });
+
+  let pool = bewertet.filter((x) => x.viewBoxOk);
+  if (!pool.length) pool = bewertet;
+  const maxJaccard = Math.max(...pool.map((x) => x.jaccard));
+  const besteForm = pool.filter((x) => x.jaccard >= maxJaccard - 0.05);
+  besteForm.sort(
+    (a, b) => b.textScore - a.textScore || b.jaccard - a.jaccard,
+  );
+  const gewinner = besteForm[0];
+  if (!gewinner) return null;
+  console.log(
+    `Vorlage erkannt: ${gewinner.datei} (Form ${gewinner.jaccard.toFixed(2)}, Text ${gewinner.textScore.toFixed(2)})`,
+  );
+  return gewinner.datei;
+}
+
+/**
  * Main entry point of the receipt import.
  *
  * Validates the file type, parses the markup, detects the receipt type,
@@ -781,25 +970,63 @@ function extractBelegData(svgDoc, belegType) {
             .join("")
         : bg;
     }
-  } else if (
-    belegType === "rechnung" &&
-    svgDoc.querySelector("div#rechnungSVG")
-  ) {
-    const allText = svgDoc.documentElement.textContent || "";
-    if (allText.includes("E-Rechnung im Posteingang"))
-      data.vorlage = "e-rechnung-er.html";
-    else if (allText.includes("E-Rechnung im Postausgang"))
-      data.vorlage = "e-rechnung-ar.html";
-    if (data.rabatt) {
-      const rm = String(data.rabatt).match(/(\d+(?:[.,]\d+)?)\s*%/);
-      if (rm) data.rabatt = rm[1];
+  } else if (belegType === "rechnung") {
+    if (svgDoc.querySelector("div#rechnungSVG")) {
+      const allText = svgDoc.documentElement.textContent || "";
+      if (allText.includes("E-Rechnung im Posteingang"))
+        data.vorlage = "e-rechnung-er.html";
+      else if (allText.includes("E-Rechnung im Postausgang"))
+        data.vorlage = "e-rechnung-ar.html";
     }
-    if (
-      data.bezugskostenSumme &&
-      (!data.bezugskosten || !/\d/.test(data.bezugskosten))
-    ) {
-      data.bezugskosten = data.bezugskostenSumme;
+
+    // Rabatt: Anzeige "- 5 % Rabatt" -> Formwert "5"
+    if (data.rabatt !== undefined) {
+      const rabattText = String(data.rabatt).trim();
+      const rabattMatch = rabattText.match(/(\d+(?:[.,]\d+)?)\s*%/);
+      if (rabattMatch) {
+        data.rabatt = rabattMatch[1].replace(",", ".");
+      } else if (/^-?\s*\d+(?:[.,]\d+)?$/.test(rabattText)) {
+        data.rabatt = rabattText.replace(",", ".").replace(/\s+/g, "");
+      } else {
+        delete data.rabatt;
+      }
     }
+
+    // Bezugskosten: Label (id="bezugskosten") enthält die Art, der Betrag
+    // steht in id="bezugskostenSumme".
+    const bzkAnzeige = data.bezugskosten;
+    const bzkSumme = data.bezugskostenSumme;
+    const bzkAnzeigeText =
+      bzkAnzeige !== undefined ? String(bzkAnzeige).trim() : "";
+    if (bzkSumme !== undefined && /\d/.test(String(bzkSumme))) {
+      if (bzkAnzeigeText && !/\d/.test(bzkAnzeigeText)) {
+        data.bezugskostenart = bzkAnzeigeText;
+      }
+      data.bezugskosten = String(bzkSumme).trim();
+    } else if (bzkAnzeigeText && !/\d/.test(bzkAnzeigeText)) {
+      if (!/^bezugskosten$/i.test(bzkAnzeigeText)) {
+        data.bezugskostenart = bzkAnzeigeText;
+      }
+      delete data.bezugskosten;
+    }
+
+    // Checkboxen aus den sichtbaren Textbausteinen ableiten
+    const lieferbedingungText =
+      data.bezugskostenBedingung !== undefined
+        ? String(data.bezugskostenBedingung).trim()
+        : "";
+    if (lieferbedingungText) {
+      data.lieferbedingung = "true";
+    } else if (svgDoc.querySelector("svg")) {
+      data.lieferbedingung = "false";
+    }
+
+    const eigentumsvorbehaltText =
+      data.Eigentumsvorbehalt !== undefined
+        ? String(data.Eigentumsvorbehalt).trim()
+        : "";
+    data.eigentumsvorbehalt = eigentumsvorbehaltText ? "true" : "false";
+    delete data.Eigentumsvorbehalt;
   }
 
   // Source-derived values; review when the underlying legal basis changes.
@@ -839,6 +1066,9 @@ function extractBelegData(svgDoc, belegType) {
       data._insolvenzSchuldner = `${data.insolvenzSchuldnerZeile1} ${data.insolvenzSchuldnerZeile2 || ""}`.trim();
     }
   }
+
+  const svgSignatur = baueSvgSignatur(svgDoc);
+  if (svgSignatur) data._svgSignatur = svgSignatur;
 
   return data;
 }
@@ -1026,9 +1256,27 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   }
 
   // Set the template (e.g. e-rechnung-er.html, mail3.html) BEFORE
-  // applySVGholen
-  if (extractedData.vorlage && config.vorlage) {
-    setFieldValue(config.vorlage.elementId, extractedData.vorlage, "select");
+  // applySVGholen. Exported SVG templates are recognised by their structure.
+  const vorlageParam = Object.values(config).find(
+    (p) =>
+      p &&
+      p.type === "select" &&
+      typeof p.elementId === "string" &&
+      p.elementId.startsWith("svgDropdown"),
+  );
+  if (
+    vorlageParam &&
+    belegType !== "insolvenz" &&
+    extractedData._svgSignatur
+  ) {
+    const erkannteVorlage = await erkenneVorlageAusSignatur(
+      extractedData._svgSignatur,
+      vorlageParam.elementId,
+    );
+    if (erkannteVorlage) extractedData.vorlage = erkannteVorlage;
+  }
+  if (extractedData.vorlage && vorlageParam) {
+    setFieldValue(vorlageParam.elementId, extractedData.vorlage, "select");
   }
 
   // IMPORTANT: load the SVG/HTML template before setting any data
@@ -1143,6 +1391,20 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   }
 
   let fieldsSet = 0;
+
+  // Rechnung: Felder, die im importierten Beleg nicht vorkommen, nicht mit
+  // alten Formularwerten stehen lassen (sonst weicht die Vorschau ab).
+  if (belegType === "rechnung") {
+    if (extractedData.rabatt === undefined) {
+      setFieldValue("rabattInput", "", "input");
+    }
+    if (extractedData.bezugskosten === undefined) {
+      setFieldValue("bezugskostenInput", "", "input");
+    }
+    if (extractedData.bezugskostenart === undefined) {
+      setFieldValue("bezugskostenArtInput", "Versand", "input");
+    }
+  }
 
   // Source-derived values; review when the underlying legal basis changes.
   const FIRMEN_FELDER = {
@@ -1287,6 +1549,12 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     if (typeof window.lohnsteuertabelleErstellen === "function") {
       window.lohnsteuertabelleErstellen();
     }
+  }
+
+  // Rechnung: importierte Eingaben (inkl. Rabatt, Eigentumsvorbehalt und
+  // Vorlage) direkt in die Vorschau übernehmen
+  if (belegType === "rechnung" && typeof window.applySVGholen === "function") {
+    await window.applySVGholen(true);
   }
 
   if (belegType === "lieferantenbewertung") {
