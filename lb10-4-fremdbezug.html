@@ -115,24 +115,10 @@
         <section class="form-section">
           <h3>Aufgabe</h3>
           <div class="form-grid form-grid--3">
-            <fieldset class="field-card">
-              <legend>Unternehmen</legend>
-              <div class="form-field">
-                <label for="marketingKunde">Unternehmen</label>
-                <select
-                  id="marketingKunde"
-                  class="meinUnternehmen"
-                  data-on-change='[{"fn":"generateProblem","args":[]}]'
-                >
-                  <!-- Wird automatisch aus YAML befüllt -->
-                </select>
-              </div>
-            </fieldset>
-
             <fieldset class="field-card field-card--primary">
               <legend>Aufgabentyp</legend>
               <div class="form-field">
-                <label for="problemType">Fall-Typ</label>
+                <label for="problemType">Aufgabentyp</label>
                 <select
                   id="problemType"
                   data-on-change='[{"fn":"generateProblem","args":[]}]'
@@ -143,6 +129,20 @@
                     Fremdbezug &amp; Eigenfertigung berechnen
                   </option>
                   <option value="4">Entscheidung anhand der Grafik</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="marketingKunde">Unternehmen</label>
+                <select
+                  id="marketingKunde"
+                  class="meinUnternehmen"
+                  data-on-change='[{"fn":"generateProblem","args":[]}]'
+                >
+                  <!-- Wird automatisch aus YAML befüllt -->
                 </select>
               </div>
             </fieldset>
