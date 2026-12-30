@@ -412,12 +412,13 @@ function immoBuchungHtml(b) {
   const hBetrag = haben[0] ? immoFormatEuro(haben[0].betrag) : "";
   let rows = "";
   soll.forEach((p, i) => {
+    const letzteZeile = i === soll.length - 1;
     rows += `<tr>
       <td style="border-width:0;min-width:105px;">${immoEsc(p.konto)}</td>
       <td style="border-width:0;text-align:right;min-width:120px;">${immoFormatEuro(p.betrag)}</td>
-      <td style="border-width:0;text-align:center;min-width:40px;">${i === 0 ? "an" : ""}</td>
-      <td style="border-width:0;min-width:105px;">${i === 0 ? immoEsc(hKonto) : ""}</td>
-      <td style="border-width:0;text-align:right;min-width:120px;">${i === 0 ? hBetrag : ""}</td>
+      <td style="border-width:0;text-align:center;min-width:40px;">${letzteZeile ? "an" : ""}</td>
+      <td style="border-width:0;min-width:105px;">${letzteZeile ? immoEsc(hKonto) : ""}</td>
+      <td style="border-width:0;text-align:right;min-width:120px;">${letzteZeile ? hBetrag : ""}</td>
     </tr>`;
   });
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:100%;max-width:640px;margin:0 0 8px;">${rows}</table>`;
