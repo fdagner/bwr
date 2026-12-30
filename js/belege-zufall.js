@@ -339,6 +339,7 @@ const BELEG_CONTAINER_TYPE = {
   insolvenzContainer: "insolvenz",
   mahnungContainer: "mahnung",
   anlagenkarteContainer: "anlagenkarte",
+  immobilienContainer: "immobilien",
   wertpapiereContainer: "wertpapiere",
 };
 
@@ -368,6 +369,7 @@ function buildBelegShareUrl(containerId) {
   else if (cid.indexOf("insolvenz") >= 0) belegType = "insolvenz";
   else if (cid.indexOf("mahnung") >= 0) belegType = "mahnung";
   else if (cid.indexOf("anlagenkarte") >= 0) belegType = "anlagenkarte";
+  else if (cid.indexOf("immobilien") >= 0) belegType = "immobilien";
   else if (cid.indexOf("wertpapiere") >= 0) belegType = "wertpapiere";
 
   const params = new URLSearchParams();

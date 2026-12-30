@@ -212,6 +212,12 @@
         </button>
         <button
           class="tablinks"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","immobilien"]}]'
+        >
+          Immobilien
+        </button>
+        <button
+          class="tablinks"
           data-on-click='[{"fn":"openCity","args":["__EVENT__","wertpapiere"]}]'
         >
           Wertpapiere
@@ -3804,6 +3810,307 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
+      <!-- IMMOBILIEN SECTION -->
+      <section id="immobilien" class="tabcontent">
+        <header>
+          <h2>Immobilien</h2>
+        </header>
+
+        <form class="box immobilien-form">
+          <section class="form-section">
+            <h3>Dokument und Daten</h3>
+            <div class="grid3">
+              <fieldset class="vorlage-gruppe">
+                <legend>Vorlage</legend>
+                <div class="form-field">
+                  <label for="svgDropdownImmobilien">Dokument</label>
+                  <select id="svgDropdownImmobilien">
+                    <option value="immobilien_notarrechnung.svg">
+                      Notarrechnung
+                    </option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="datum-gruppe">
+                <legend>Datum</legend>
+                <div class="form-field">
+                  <label for="tagImmobilien">Tag</label>
+                  <select id="tagImmobilien">
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="17">17</option>
+                    <option value="18">18</option>
+                    <option value="19">19</option>
+                    <option value="20">20</option>
+                    <option value="21">21</option>
+                    <option value="22">22</option>
+                    <option value="23">23</option>
+                    <option value="24">24</option>
+                    <option value="25">25</option>
+                    <option value="26">26</option>
+                    <option value="27">27</option>
+                    <option value="28">28</option>
+                    <option value="29">29</option>
+                    <option value="30">30</option>
+                    <option value="31">31</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="monatImmobilien">Monat</label>
+                  <select id="monatImmobilien">
+                    <option value="01">Januar</option>
+                    <option value="02">Februar</option>
+                    <option value="03">März</option>
+                    <option value="04">April</option>
+                    <option value="05">Mai</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Juli</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Dezember</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="jahrImmobilien">Jahr</label>
+                  <input
+                    type="text"
+                    id="jahrImmobilien"
+                    value=""
+                    placeholder="Jahr"
+                    maxlength="6"
+                  />
+                </div>
+                <div class="form-field checkbox-field">
+                  <label for="scriptJahrImmobilien">
+                    <input
+                      type="checkbox"
+                      id="scriptJahrImmobilien"
+                      data-on-change='[{"fn":"toggleInput","args":["jahrImmobilien","scriptJahrImmobilien"]}]'
+                    />
+                    Skript verwenden
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="artikel-gruppe">
+                <legend>Objekt</legend>
+                <div class="form-field">
+                  <label for="immobilienObjektStrasseInput">Straße</label>
+                  <input
+                    type="text"
+                    id="immobilienObjektStrasseInput"
+                    placeholder="Straße und Hausnummer"
+                    maxlength="60"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="immobilienObjektOrtInput">PLZ und Ort</label>
+                  <input
+                    type="text"
+                    id="immobilienObjektOrtInput"
+                    placeholder="PLZ Ort"
+                    maxlength="60"
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Notarrechnung</h3>
+            <div class="grid3">
+              <fieldset class="artikel-gruppe">
+                <legend>Artikel</legend>
+                <div class="form-field">
+                  <label for="immobilienArtikelInput">Bezeichnung</label>
+                  <input
+                    type="text"
+                    id="immobilienArtikelInput"
+                    value="Beurkundung und Gebühren lt. Anlage"
+                    maxlength="60"
+                  />
+                </div>
+              </fieldset>
+
+              <fieldset class="artikel-gruppe">
+                <legend>Aufstellung (netto)</legend>
+                <div class="form-field">
+                  <label for="immobilienBeurkundungInput"
+                    >Notarielle Beurkundung (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="immobilienBeurkundungInput"
+                    min="0"
+                    max="9999999"
+                    step="0.01"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="immobilienGrundschuldInput">Grundschuld (€)</label>
+                  <input
+                    type="number"
+                    id="immobilienGrundschuldInput"
+                    min="0"
+                    max="9999999"
+                    step="0.01"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="immobilienGebuehrenInput"
+                    >Gebühren und Auslagen (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="immobilienGebuehrenInput"
+                    min="0"
+                    max="9999999"
+                    step="0.01"
+                  />
+                </div>
+              </fieldset>
+
+              <fieldset class="zahlung-gruppe">
+                <legend>Zahlung</legend>
+                <div class="form-field">
+                  <label for="immobilienUstInput">Umsatzsteuer (%)</label>
+                  <input
+                    type="number"
+                    id="immobilienUstInput"
+                    value="19"
+                    min="0"
+                    max="100"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="immobilienZahlungszielInput"
+                    >Zahlungsziel (Tage)</label
+                  >
+                  <input
+                    type="number"
+                    id="immobilienZahlungszielInput"
+                    value="30"
+                    min="0"
+                    max="365"
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Allgemeine Daten -->
+          <section class="form-section">
+            <div class="flex-row">
+              <div class="form-field">
+                <label for="datenImmobilienNotar">Notar / Lieferer</label>
+                <select id="datenImmobilienNotar"></select>
+              </div>
+              <div class="form-field">
+                <label for="datenImmobilien">Unternehmen / Käufer</label>
+                <select id="datenImmobilien" class="meinUnternehmen"></select>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section form-actions">
+            <button
+              type="button"
+              class="btn-uebernehmen"
+              data-on-click='[{"fn":"immobilienApplySVGholen","args":[]}]'
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 640 640"
+                fill="currentColor"
+                height="16"
+                width="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320C528 205.1 434.9 112 320 112zM390.7 233.9C398.5 223.2 413.5 220.8 424.2 228.6C434.9 236.4 437.3 251.4 429.5 262.1L307.4 430.1C303.3 435.8 296.9 439.4 289.9 439.9C282.9 440.4 276 437.9 271.1 433L215.2 377.1C205.8 367.7 205.8 352.5 215.2 343.2C224.6 333.9 239.8 333.8 249.1 343.2L285.1 379.2L390.7 234z"
+                />
+              </svg>
+              Daten übernehmen
+            </button>
+          </section>
+        </form>
+
+        <!-- Vorschau -->
+        <section class="preview-section">
+          <div
+            id="immobilienContainer"
+            style="min-width: 330px"
+            contenteditable="true"
+          ></div>
+        </section>
+
+        <!-- Export-Buttons -->
+        <nav class="exportButtons" aria-label="Export-Optionen">
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["immobilien","png"]}]'
+            data-tooltip="Als PNG herunterladen"
+            aria-label="Als PNG herunterladen"
+          >
+            PNG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["immobilien","svg"]}]'
+            data-tooltip="Als SVG herunterladen"
+            aria-label="Als SVG herunterladen"
+          >
+            SVG
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"exportDokument","args":["immobilien","clipboard"]}]'
+            data-tooltip="Als SVG-Code in Zwischenablage herunterladen"
+            aria-label="Als SVG-Code in Zwischenablage kopieren"
+          >
+            SVG-Code
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"kopiereGrafikInZwischenablage","args":["immobilien"]}]'
+            data-tooltip="Beleg-Grafik in die Zwischenablage kopieren"
+            aria-label="Beleg-Grafik in die Zwischenablage kopieren"
+          >
+            Zwischenablage
+          </button>
+          <button
+            class="card-btn"
+            type="button"
+            data-on-click='[{"fn":"belegZurSammlung","args":["immobilienContainer"]}]'
+            data-tooltip="Zur Sammlung hinzufügen"
+            aria-label="Zur Sammlung hinzufügen"
+          >
+            + Sammlung
+          </button>
+        </nav>
+      </section>
+
       <!-- WERTPAPIERE SECTION -->
       <section id="wertpapiere" class="tabcontent">
         <header>
@@ -4345,12 +4652,12 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=92"></script>
+    <script src="js/belege.js?v=97"></script>
     <script src="js/collection.js?v=36"></script>
-    <script src="js/belege-zufall.js?v=30"></script>
+    <script src="js/belege-zufall.js?v=31"></script>
     <script src="js/lohnsteuertabelle.js?v=19"></script>
     <script src="js/lieferantenbewertung.js?v=10"></script>
-    <script src="js/beleg_url_parameter.js?v=41"></script>
+    <script src="js/beleg_url_parameter.js?v=46"></script>
     <script src="js/beleg_import.js?v=21"></script>
     <script src="js/belege-inline.js?v=5"></script>
   </body>

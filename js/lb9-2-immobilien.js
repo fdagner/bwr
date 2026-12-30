@@ -210,6 +210,11 @@ function immoBaueDaten(zusatzkostenNeu) {
 
   const notarUst = immoRound2((notarNetto * UST_REGEL) / 100);
   const notarBrutto = immoRound2(notarNetto + notarUst);
+  const notarBeurkundung = immoRound2(notarNetto * 0.55);
+  const notarGrundschuld = immoRound2(notarNetto * 0.25);
+  const notarGebuehren = immoRound2(
+    notarNetto - notarBeurkundung - notarGrundschuld,
+  );
   const notarSplit = immoVerteile(notarNetto, landPreis, gebPreis);
   const grundbuchSplit = immoVerteile(grundbuch, landPreis, gebPreis);
 
@@ -243,6 +248,14 @@ function immoBaueDaten(zusatzkostenNeu) {
   const datumJahr = new Date().getFullYear();
   const datumMonat = immoPick([2, 3, 4, 5, 9, 10, 11]);
   const datumText = `05.${String(datumMonat).padStart(2, "0")}.${datumJahr}`;
+
+  const firma = (window.yamlData || []).find(
+    (item) => item?.unternehmen?.name === kunde,
+  )?.unternehmen;
+  const objektStrasse = firma?.adresse?.strasse || "";
+  const objektOrt = [firma?.adresse?.plz, firma?.adresse?.ort]
+    .filter(Boolean)
+    .join(" ");
 
   const belege = [
     { nr: 1, art: "kauf", titel: "Kaufvertrag" },
@@ -282,8 +295,13 @@ function immoBaueDaten(zusatzkostenNeu) {
     notarNetto,
     notarUst,
     notarBrutto,
+    notarBeurkundung,
+    notarGrundschuld,
+    notarGebuehren,
     notarNetLand: notarSplit.land,
     notarNetGeb: notarSplit.geb,
+    objektStrasse,
+    objektOrt,
     grundbuch,
     grundbuchLand: grundbuchSplit.land,
     grundbuchGeb: grundbuchSplit.geb,
@@ -576,20 +594,21 @@ function renderAufgaben() {
  */
 function immoNotarBelegUrl(d) {
   const params = new URLSearchParams();
-  params.set("beleg", "rechnung");
-  params.set("artikel1", "Notarkosten");
-  params.set("menge1", "1");
-  params.set("einheit1", "pauschal");
-  params.set("einzelpreis1", String(d.notarNetto));
-  params.set("umsatzsteuer", String(UST_REGEL));
-  params.set("zahlungsziel", "30");
-  params.set("skonto", "0");
-  params.set("skontofrist", "0");
-  params.set("tag", d.datumTag);
-  params.set("monat", String(d.datumMonat).padStart(2, "0"));
-  params.set("jahr", String(d.datumJahr));
-  params.set("lieferer", "Notariat Weidner");
-  if (d.kunde && !/^\[/.test(d.kunde)) params.set("kunde", d.kunde);
+  params.set("beleg", "immobilien");
+  params.set("immoVorlage", "immobilien_notarrechnung.svg");
+  params.set("immoArtikel", "Beurkundung und Gebühren lt. Anlage");
+  params.set("immoObjektStrasse", d.objektStrasse || "");
+  params.set("immoObjektOrt", d.objektOrt || "");
+  params.set("immoBeurkundung", String(d.notarBeurkundung));
+  params.set("immoGrundschuld", String(d.notarGrundschuld));
+  params.set("immoGebuehren", String(d.notarGebuehren));
+  params.set("immoUmsatzsteuer", String(UST_REGEL));
+  params.set("immoZahlungsziel", "30");
+  params.set("immoTag", d.datumTag);
+  params.set("immoMonat", String(d.datumMonat).padStart(2, "0"));
+  params.set("immoJahr", String(d.datumJahr));
+  params.set("immoNotar", "Notariat Weidner");
+  if (d.kunde && !/^\[/.test(d.kunde)) params.set("immoUnternehmen", d.kunde);
   return `belege.html?${params.toString()}`;
 }
 

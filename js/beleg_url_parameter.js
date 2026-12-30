@@ -378,6 +378,41 @@ const URL_PARAM_CONFIG = {
     unternehmen: { elementId: "datenAnlagenkarte", type: "select" },
   },
 
+  // ========== IMMOBILIEN ==========
+  immobilien: {
+    immoVorlage: { elementId: "svgDropdownImmobilien", type: "select" },
+    immoArtikel: { elementId: "immobilienArtikelInput", type: "input" },
+    immoObjektStrasse: {
+      elementId: "immobilienObjektStrasseInput",
+      type: "text",
+    },
+    immoObjektOrt: { elementId: "immobilienObjektOrtInput", type: "text" },
+    immoBeurkundung: {
+      elementId: "immobilienBeurkundungInput",
+      type: "input",
+    },
+    immoGrundschuld: {
+      elementId: "immobilienGrundschuldInput",
+      type: "input",
+    },
+    immoGebuehren: { elementId: "immobilienGebuehrenInput", type: "input" },
+    immoUmsatzsteuer: {
+      elementId: "immobilienUstInput",
+      type: "input",
+      default: String(UST_REGEL),
+    },
+    immoZahlungsziel: {
+      elementId: "immobilienZahlungszielInput",
+      type: "input",
+      default: "30",
+    },
+    immoTag: { elementId: "tagImmobilien", type: "select" },
+    immoMonat: { elementId: "monatImmobilien", type: "select" },
+    immoJahr: { elementId: "jahrImmobilien", type: "input" },
+    immoNotar: { elementId: "datenImmobilienNotar", type: "select" },
+    immoUnternehmen: { elementId: "datenImmobilien", type: "select" },
+  },
+
   // ========== SECURITIES ==========
   wertpapiere: {
     art: { elementId: "wertpapiereArtInput", type: "select" },
@@ -436,6 +471,7 @@ const TAB_MAPPING = {
   zahlungserinnerung: "mahnung",
   "letzte-mahnung": "mahnung",
   anlagenkarte: "anlagenkarte",
+  immobilien: "immobilien",
   wertpapiere: "wertpapiere",
   modellunternehmen: "modellunternehmen",
 };
@@ -462,6 +498,7 @@ const APPLY_FUNCTIONS = {
   insolvenz: "insolvenzApplySVGholen",
   mahnung: "mahnungApplySVGholen",
   anlagenkarte: "anlagenkarteApplySVGholen",
+  immobilien: "immobilienApplySVGholen",
   wertpapiere: "wertpapiereApplySVGholen",
 };
 
@@ -740,6 +777,11 @@ function processDatumParameter(params, belegType) {
       monatId = "monatAnlagenkarte";
       jahrId = "jahrAnlagenkarte";
       break;
+    case "immobilien":
+      tagId = "tagImmobilien";
+      monatId = "monatImmobilien";
+      jahrId = "jahrImmobilien";
+      break;
     case "wertpapiere":
       tagId = "tagWertpapiereInput";
       monatId = "monatWertpapiereInput";
@@ -861,6 +903,7 @@ function initializeURLParameters() {
         "insolvenz",
         "mahnung",
         "anlagenkarte",
+        "immobilien",
         "wertpapiere",
       ];
 

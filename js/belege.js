@@ -257,6 +257,8 @@ const DROPDOWN_CONFIG = {
     autoUpdate: false,
   },
   datenAnlagenkarte: { onChange: loadAnlagenkarteData, autoUpdate: false },
+  datenImmobilienNotar: { onChange: loadImmobilienData, autoUpdate: false },
+  datenImmobilien: { onChange: loadImmobilienData, autoUpdate: false },
   datenWertpapiere: { onChange: loadWertpapiereData, autoUpdate: false },
   datenLohnabrechnung: { onChange: loadLohnabrechnungFirma, autoUpdate: false },
   datenLieferantenbewertung: {
@@ -363,6 +365,15 @@ const BELEG_FIELD_MAPPING = {
         `${data.unternehmen.name} ${data.unternehmen.rechtsform}`,
       anlagenkarteStrasse: "unternehmen.adresse.strasse",
       anlagenkarteOrt: (data) =>
+        `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,
+    },
+  },
+  immobilien: {
+    fields: {
+      immobilienKundeName: (data) =>
+        `${data.unternehmen.name} ${data.unternehmen.rechtsform || ""}`.trim(),
+      immobilienKundeStrasse: "unternehmen.adresse.strasse",
+      immobilienKundeOrt: (data) =>
         `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,
     },
   },
@@ -1914,6 +1925,7 @@ function restoreOpenedBeleg(item) {
     lieferantenbewertung: "lieferantenbewertung",
     bescheid: "bescheid",
     anlagenkarte: "anlagenkarte",
+    immobilien: "immobilien",
     wertpapiere: "wertpapiere",
     mahnung: "mahnung",
     insolvenz: "insolvenz",
@@ -2663,6 +2675,67 @@ function loadAnlagenkarteData() {
 }
 
  /**
+  * Loads the selected buyer company and the issuing notary for the
+  * Immobilien receipt templates.
+  *
+  * @returns {void}
+  */
+function loadImmobilienData() {
+  loadBelegData("immobilien", "datenImmobilien");
+  const selectedName = document.getElementById("datenImmobilien")?.value;
+  const selectedData = (yamlData || []).find(
+    (item) => item?.unternehmen?.name === selectedName,
+  )?.unternehmen;
+  if (selectedData) {
+    const setAuto = (id, value) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value.trim();
+      if (!current || current === (el.dataset.autoValue || "")) {
+        el.value = value || "";
+        el.dataset.autoValue = value || "";
+      }
+    };
+    setAuto("immobilienObjektStrasseInput", selectedData.adresse?.strasse || "");
+    setAuto(
+      "immobilienObjektOrtInput",
+      `${selectedData.adresse?.plz || ""} ${selectedData.adresse?.ort || ""}`.trim(),
+    );
+  }
+  const notarSelect = document.getElementById("datenImmobilienNotar");
+  let notarName = notarSelect?.value?.trim() || "";
+  if (!notarName) {
+    notarName = "Notariat Weidner";
+    if (notarSelect) notarSelect.value = notarName;
+  }
+  const notar = (yamlData || []).find(
+    (item) => item?.unternehmen?.name === notarName,
+  )?.unternehmen;
+  if (!notar) return;
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value || "";
+  };
+  setText("immobilienNotarName", notar.name);
+  setText("immobilienNotarInhaber", notar.inhaber);
+  setText("immobilienNotarStrasse", notar.adresse?.strasse);
+  setText(
+    "immobilienNotarOrt",
+    `${notar.adresse?.plz || ""} ${notar.adresse?.ort || ""}`.trim(),
+  );
+  setText("immobilienNotarTelefon", notar.kontakt?.telefon);
+  setText("immobilienNotarEmail", notar.kontakt?.email);
+  setText("immobilienBank", notar.bank);
+  setText("immobilienIban", `IBAN: ${notar.iban || ""}`);
+  setText("immobilienBic", `BIC: ${notar.bic || ""}`);
+  setText("immobilienUstId", `USt-IdNr.: ${notar.ust_id || ""}`);
+  setText(
+    "immobilienSteuernummer",
+    `Steuernummer: ${notar.steuernummer || ""}`,
+  );
+}
+
+ /**
   * Loads `wertpapiere` receipt data.
   *
   * @returns {void}
@@ -3382,6 +3455,16 @@ async function wertpapiereApplySVGholen(validationUeberspringen = false) {
   await applyBelegWithSVG("wertpapiere", validationUeberspringen);
 }
 
+/**
+ * Applies the `immobilien` template and renders its SVG.
+ *
+ * @param {boolean} [validationUeberspringen=false] When true, skip input validation.
+ * @returns {Promise<void>}
+ */
+async function immobilienApplySVGholen(validationUeberspringen = false) {
+  await applyBelegWithSVG("immobilien", validationUeberspringen);
+}
+
  /**
   * Applies the `bescheid` template and renders its SVG.
   *
@@ -3871,6 +3954,7 @@ async function alleBelegeAutomatischErstellen() {
     ["Bescheid", () => bescheidApplySVGholen(still)],
     ["Mahnung", () => mahnungApplySVGholen(still)],
     ["Anlagenkarte", () => anlagenkarteApplySVGholen(still)],
+    ["Immobilien", () => immobilienApplySVGholen(still)],
     ["Wertpapiere", () => wertpapiereApplySVGholen(still)],
     ["Insolvenz", () => insolvenzApplySVGholen(still)],
     ["Lohnjournal", () => journalApplySVGholen(still)],
@@ -4423,6 +4507,14 @@ const EXPORT_CONFIG = {
     label: "Anlagenkarte",
     firmaSelect: "datenAnlagenkarte",
     praep: "von",
+  },
+  immobilien: {
+    id: "immobilienContainer",
+    name: "immobilien",
+    label: "Immobilien",
+    firmaSelect: "datenImmobilien",
+    praep: "für",
+    labelSelect: "svgDropdownImmobilien",
   },
   wertpapiere: {
     id: "wertpapiereContainer",
@@ -5773,6 +5865,83 @@ const BELEG_APPLY_CONFIG = {
       }
 
       loadAnlagenkarteData();
+    },
+  },
+  immobilien: {
+    svgDropdown: "svgDropdownImmobilien",
+    container: "immobilienContainer",
+    jahrCheckbox: "scriptJahrImmobilien",
+    jahrInput: "jahrImmobilien",
+    jahrClass: "aktuellesJahrImmobilien",
+    customDefs: "customDefsImmobilien",
+    scriptId: "customJsImmobilien",
+    scriptFunction: "SVGonLoadImmobilien",
+    dataFunction: () => {
+      const img = (id) => document.getElementById(id);
+      const value = (id, fallback = "") => {
+        const el = img(id);
+        return el ? String(el.value || fallback).trim() : fallback;
+      };
+      const num = (id) => {
+        const raw = value(id);
+        if (!raw) return 0;
+        return parseFloat(raw.replace(/\./g, "").replace(",", ".")) || 0;
+      };
+      const tag = value("tagImmobilien", "05");
+      const monat = value("monatImmobilien", "01");
+      const jahr = value("jahrImmobilien", String(new Date().getFullYear()));
+      const datum = `${tag}.${monat}.${jahr}`;
+      const strasse = value("immobilienObjektStrasseInput");
+      const ort = value("immobilienObjektOrtInput");
+      const artikel = value(
+        "immobilienArtikelInput",
+        "Beurkundung und Gebühren lt. Anlage",
+      );
+      const beurkundung = num("immobilienBeurkundungInput");
+      const grundschuld = num("immobilienGrundschuldInput");
+      const gebuehren = num("immobilienGebuehrenInput");
+      const netto = FormatHelper.roundToTwo(
+        beurkundung + grundschuld + gebuehren,
+      );
+      const ustSatz = num("immobilienUstInput");
+      const ustBetrag = FormatHelper.roundToTwo((netto * ustSatz) / 100);
+      const brutto = FormatHelper.roundToTwo(netto + ustBetrag);
+
+      const set = (id, text) => {
+        const el = img(id);
+        if (el) el.textContent = text;
+      };
+      set("immobilienDatum", datum);
+      set(
+        "immobilienRechnungsnummer",
+        `NR-RE-${jahr}-${monat}${tag}`,
+      );
+      set("immobilienArtikel", artikel);
+      set("immobilienMenge", "1 Psch.");
+      set("immobilienEinzelpreis", FormatHelper.currency(netto));
+      set("immobilienGesamtpreis", FormatHelper.currency(netto));
+      set("immobilienBeurkundung", FormatHelper.currency(beurkundung));
+      set("immobilienGrundschuld", FormatHelper.currency(grundschuld));
+      set("immobilienGebuehren", FormatHelper.currency(gebuehren));
+      set("immobilienSumme", FormatHelper.currency(netto));
+      set("immobilienNettobetrag", FormatHelper.currency(netto));
+      set("immobilienUstSatz", `+ ${ustSatz}`);
+      set("immobilienUstBetrag", FormatHelper.currency(ustBetrag));
+      set("immobilienRechnungsbetrag", FormatHelper.currency(brutto));
+      set(
+        "immobilienZahlungsziel",
+        value("immobilienZahlungszielInput", "30"),
+      );
+      loadImmobilienData();
+      set(
+        "immobilienObjektAdresse",
+        [
+          value("immobilienObjektStrasseInput"),
+          value("immobilienObjektOrtInput"),
+        ]
+          .filter(Boolean)
+          .join(", "),
+      );
     },
   },
   wertpapiere: {
