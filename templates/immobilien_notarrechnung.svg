@@ -44,15 +44,15 @@
     <line x1="34" y1="460" x2="686" y2="460" stroke="#d4dde5" stroke-width="1"/>
     <text x="34" y="480" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">LEISTUNG</text>
     <text x="686" y="480" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#5a6672">BETRAG</text>
-    <text x="34" y="504" font-family="Arial" font-size="15" fill="#1f2933">I. Notarielle Beurkundung des Kaufvertrags</text>
-    <text id="immobilienBeurkundung" x="686" y="504" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
-    <text x="34" y="528" font-family="Arial" font-size="15" fill="#1f2933">II. Grundschuld / Bestellung und Eintragung</text>
-    <text id="immobilienGrundschuld" x="686" y="528" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
-    <text x="34" y="552" font-family="Arial" font-size="15" fill="#1f2933">III. Gebühren, Auslagen und Grundbuchauszug</text>
-    <text id="immobilienGebuehren" x="686" y="552" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="504" font-family="Arial" font-size="16" fill="#1f2933">I. Notarielle Beurkundung des Kaufvertrags</text>
+    <text id="immobilienBeurkundung" x="686" y="504" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="528" font-family="Arial" font-size="16" fill="#1f2933">II. Grundschuld / Bestellung und Eintragung</text>
+    <text id="immobilienGrundschuld" x="686" y="528" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="552" font-family="Arial" font-size="16" fill="#1f2933">III. Gebühren, Auslagen und Grundbuchauszug</text>
+    <text id="immobilienGebuehren" x="686" y="552" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
     <line x1="34" y1="566" x2="686" y2="566" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="590" font-family="Arial" font-size="15" font-weight="bold" fill="#243746">Summe Notar- und Gerichtskosten (netto)</text>
-    <text id="immobilienSumme" x="686" y="590" font-family="Arial" font-size="15" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <text x="34" y="590" font-family="Arial" font-size="16" font-weight="bold" fill="#243746">Summe Notar- und Gerichtskosten (netto)</text>
+    <text id="immobilienSumme" x="686" y="590" font-family="Arial" font-size="16" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
   <!-- Summen -->
@@ -63,8 +63,8 @@
     <text x="34" y="696" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
     <text id="immobilienUstBetrag" x="686" y="696" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
     <line x1="34" y1="710" x2="686" y2="710" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="730" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
-    <text id="immobilienRechnungsbetrag" x="686" y="730" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <text x="34" y="730" font-family="Arial" font-size="16" font-weight="bold" fill="#243746">Gesamtbetrag</text>
+    <text id="immobilienRechnungsbetrag" x="686" y="730" font-family="Arial" font-size="16" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
   <circle cx="10" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
