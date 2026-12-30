@@ -486,7 +486,12 @@ function immoVerteilungHtml(d) {
 }
 
 function immoNebenrechnungNebenkostenHtml(d) {
-  if (!(d.notarNetto > 0 && d.grundbuch > 0)) return "";
+  if (
+    d.art !== "unbebaut" ||
+    !(d.notarNetto > 0 && d.grundbuch > 0)
+  ) {
+    return "";
+  }
   return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Nebenkosten:</strong> Notarkosten ${immoFormatEuro(d.notarNetto)} + Grundbuchgebühren ${immoFormatEuro(d.grundbuch)} = ${immoFormatEuro(immoRound2(d.notarNetto + d.grundbuch))}</p>`;
 }
 
