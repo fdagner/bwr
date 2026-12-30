@@ -296,7 +296,7 @@ function immoBuchungen(d) {
 }
 
 function immoPunkte(d) {
-  const a1 = d.art === "bebaut" ? 2 : 1;
+  const a1 = 2;
   const a2 = 3 + (d.art === "bebaut" ? 1 : 0);
   return { a1, a2, gesamt: a1 + a2 };
 }
@@ -693,8 +693,8 @@ function erstelleMoodleMarkscheme(d, inhalt) {
   ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis: minus 1 Punkt.\n\n";
 
   ms += `AUFGABE 1 – Anschaffungskosten (${immoPunkteText(p.a1)})\n`;
-  ms += "  1 P  Anschaffungskosten Grundstück korrekt berechnet\n";
-  if (d.art === "bebaut") ms += "  1 P  Anschaffungskosten Gebäude korrekt berechnet\n";
+  ms += "  1 P  Grunderwerbsteuer korrekt berechnet\n";
+  ms += "  1 P  Anschaffungskosten korrekt berechnet\n";
   ms += "  Die anteilige Verteilung der Anschaffungsnebenkosten ist Bestandteil der Berechnung.\n\n";
 
   ms += `AUFGABE 2 – Buchungssatz (${immoPunkteText(p.a2)})\n`;
