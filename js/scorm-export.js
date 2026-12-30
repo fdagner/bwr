@@ -25,12 +25,21 @@
     if (!Array.isArray(liste)) return [];
     return liste
       .map(function (p) {
-        return {
+        const alternativ = Array.isArray(p && p.alternativ)
+          ? p.alternativ
+              .map(function (a) {
+                return String(a || "").trim().toUpperCase();
+              })
+              .filter(Boolean)
+          : [];
+        const posten = {
           konto: String(p && p.konto ? p.konto : "")
             .trim()
             .toUpperCase(),
           betrag: round2(Number(p && p.betrag) || 0),
         };
+        if (alternativ.length) posten.alternativ = alternativ;
+        return posten;
       })
       .filter(function (p) {
         return p.konto.length > 0;

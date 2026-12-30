@@ -15,10 +15,15 @@
     if (!Array.isArray(liste)) return [];
     return liste
       .map(function (p) {
-        return {
+        const alternativ = Array.isArray(p && p.alternativ)
+          ? p.alternativ.map(normalisiereKonto).filter(Boolean)
+          : [];
+        const posten = {
           konto: normalisiereKonto(p && p.konto),
           betrag: round2(Number(p && p.betrag) || 0),
         };
+        if (alternativ.length) posten.alternativ = alternativ;
+        return posten;
       })
       .filter(function (p) {
         return p.konto.length > 0;
@@ -673,6 +678,16 @@
   // -------------------------------------------------------------------------
   // Auswertung
   // -------------------------------------------------------------------------
+  function buchungsKontoPasst(posten, konto) {
+    if (normalisiereKonto(posten && posten.konto) === konto) return true;
+    return (
+      Array.isArray(posten && posten.alternativ) &&
+      posten.alternativ.some(function (alt) {
+        return normalisiereKonto(alt) === konto;
+      })
+    );
+  }
+
   function bewerteSeite(expected, rows) {
     expected = Array.isArray(expected) ? expected : [];
     let used = expected.map(function () {
@@ -698,10 +713,9 @@
       let exactIdx = -1;
       for (let j = 0; j < expected.length; j++) {
         if (used[j]) continue;
-        let expKonto = normalisiereKonto(expected[j].konto);
         let expBetrag = round2(expected[j].betrag);
         if (
-          expKonto === konto &&
+          buchungsKontoPasst(expected[j], konto) &&
           betrag !== null &&
           Math.abs(expBetrag - betrag) < 0.005
         ) {
@@ -732,7 +746,7 @@
       let kontoIdx = -1;
       for (let j = 0; j < expected.length; j++) {
         if (used[j]) continue;
-        if (normalisiereKonto(expected[j].konto) === konto) {
+        if (buchungsKontoPasst(expected[j], konto)) {
           kontoIdx = j;
           break;
         }

@@ -341,7 +341,13 @@ function immoBuchungen(d) {
     nr: 3,
     titel: "Grunderwerbsteuer",
     soll: steuerSoll,
-    haben: [{ konto: IMMO_VFA, betrag: d.steuer }],
+    haben: [
+      {
+        konto: IMMO_VFA,
+        betrag: d.steuer,
+        alternativ: [IMMO_VE],
+      },
+    ],
     punkte: steuerSoll.length + 1,
   });
 
@@ -449,20 +455,30 @@ function immoAkTabelleHtml(d) {
 function immoBuchungHtml(b) {
   const soll = Array.isArray(b.soll) ? b.soll : [];
   const haben = Array.isArray(b.haben) ? b.haben : [];
-  const hKonto = haben[0] ? haben[0].konto : "";
-  const hBetrag = haben[0] ? immoFormatEuro(haben[0].betrag) : "";
-  let rows = "";
-  soll.forEach((p, i) => {
-    const letzteZeile = i === soll.length - 1;
-    rows += `<tr>
-      <td style="border-width:0;min-width:105px;">${immoEsc(p.konto)}</td>
-      <td style="border-width:0;text-align:right;min-width:120px;">${immoFormatEuro(p.betrag)}</td>
-      <td style="border-width:0;text-align:center;min-width:40px;">${letzteZeile ? "an" : ""}</td>
-      <td style="border-width:0;min-width:105px;">${letzteZeile ? immoEsc(hKonto) : ""}</td>
-      <td style="border-width:0;text-align:right;min-width:120px;">${letzteZeile ? hBetrag : ""}</td>
-    </tr>`;
+  const makeTable = (hKonto, hBetrag) => {
+    let rows = "";
+    soll.forEach((p, i) => {
+      const letzteZeile = i === soll.length - 1;
+      rows += `<tr>
+        <td style="border-width:0;min-width:105px;">${immoEsc(p.konto)}</td>
+        <td style="border-width:0;text-align:right;min-width:120px;">${immoFormatEuro(p.betrag)}</td>
+        <td style="border-width:0;text-align:center;min-width:40px;">${letzteZeile ? "an" : ""}</td>
+        <td style="border-width:0;min-width:105px;">${letzteZeile ? immoEsc(hKonto) : ""}</td>
+        <td style="border-width:0;text-align:right;min-width:120px;">${letzteZeile ? hBetrag : ""}</td>
+      </tr>`;
+    });
+    return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:100%;max-width:640px;margin:0 0 8px;">${rows}</table>`;
+  };
+  const primary = haben[0] || { konto: "", betrag: 0 };
+  let html = makeTable(primary.konto, immoFormatEuro(primary.betrag));
+  const alternativ = Array.isArray(primary.alternativ)
+    ? primary.alternativ
+    : [];
+  alternativ.forEach((konto) => {
+    html += `<div style="margin:2px 0 3px;font-size:13px;color:#5a6672;">Alternative (auch richtig):</div>`;
+    html += makeTable(konto, immoFormatEuro(primary.betrag));
   });
-  return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:100%;max-width:640px;margin:0 0 8px;">${rows}</table>`;
+  return html;
 }
 
 function immoNebenrechnungSteuerHtml(d) {
@@ -701,7 +717,7 @@ Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Gr
 Kauf inklusive Grundbuchgebühren:
 0500 GR … / 0530 BVG … an 4400 VE oder 2800 BK
 Grunderwerbsteuer:
-0500 GR … / 0530 BVG … an 4830 VFA
+0500 GR … / 0530 BVG … an 4830 VFA (alternativ auch 4400 VE)
 Kostenrechnung Notar:
 0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
 
@@ -736,7 +752,10 @@ ${immoBuchungen(d)
     (b) =>
       `${b.titel}: ` +
       b.soll.map((p) => `${p.konto} ${immoFormatEuro(p.betrag)}`).join(" / ") +
-      ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`,
+      ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}` +
+      (Array.isArray(b.haben[0].alternativ) && b.haben[0].alternativ.length
+        ? ` (alternativ auch: an ${b.haben[0].alternativ.join(" oder ")} ${immoFormatEuro(b.haben[0].betrag)})`
+        : ""),
   )
   .join("\n")}
 `;
@@ -844,6 +863,11 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     ms += `  Buchungssatz: ${b.soll
       .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
       .join(" / ")} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
+    if (Array.isArray(b.haben[0].alternativ) && b.haben[0].alternativ.length) {
+      ms += `  Alternativ auch richtig: ${b.soll
+        .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
+        .join(" / ")} an ${b.haben[0].alternativ.join(" oder ")} ${immoFormatEuro(b.haben[0].betrag)}\n`;
+    }
     ms += `  Ein Punkt je erforderlichem Konto mit Betrag und Seite.\n\n`;
   });
   ms += `GESAMT: ${p.a1} + ${p.a2} = ${p.gesamt} Punkte\n\n`;
@@ -1018,6 +1042,9 @@ function immoScormFall(d) {
       haben: b.haben.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
+        ...(Array.isArray(x.alternativ) && x.alternativ.length
+          ? { alternativ: x.alternativ }
+          : {}),
       })),
       punkte: b.punkte,
     });
