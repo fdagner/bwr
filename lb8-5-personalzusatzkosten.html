@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -122,18 +122,15 @@
             erstellen. Die Schüler ordnen zu, ob es sich um gesetzliche oder um
             tarifliche/betriebliche Personalzusatzkosten handelt.
           </p>
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahl">Anzahl der Aufgaben:</label>
-              <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahl">Anzahl der Aufgaben</label>
+                  <select
                 id="anzahl"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
               >
                 <option value="3">3 Aufgaben</option>
                 <option value="4">4 Aufgaben</option>
@@ -143,25 +140,24 @@
                 <option value="10">10 Aufgaben</option>
                 <option value="12">12 Aufgaben</option>
               </select>
-            </div>
-            <div>
-              <label for="filter">Art der Personalzusatzkosten:</label>
-              <select
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Art der Personalzusatzkosten</legend>
+                <div class="form-field">
+                  <label for="filter">Art der Personalzusatzkosten</label>
+                  <select
                 id="filter"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
               >
                 <option value="alle">Alle (gemischt)</option>
                 <option value="gesetzlich">Nur gesetzliche</option>
                 <option value="tariflich">Nur tarifliche/betriebliche</option>
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
-          <br />
+          </section>
+                    <br />
           <button
             type="button"
             class="btn-zufall"

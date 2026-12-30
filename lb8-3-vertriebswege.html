@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -121,28 +121,30 @@
             <strong>indirekter Vertrieb</strong>.
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="vertriebKunde">Unternehmen:</label>
-              <select id="vertriebKunde" class="meinUnternehmen">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="vertriebKunde">Unternehmen</label>
+                  <select id="vertriebKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Anzahl der Aufgaben</h3>
-          <div class="flex-row">
-            <div>
-              <label for="vertriebAnzahl">Aufgaben:</label>
-              <select
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="vertriebAnzahl">Anzahl der Aufgaben</label>
+                  <select
                 id="vertriebAnzahl"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
               >
                 <option value="1" selected>1 Aufgabe</option>
                 <option value="2">2 Aufgaben</option>
@@ -150,9 +152,11 @@
                 <option value="4">4 Aufgaben</option>
                 <option value="6">6 Aufgaben</option>
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
-          <br />
+          </section>
+                    <br />
           <button
             type="button"
             class="btn-zufall"

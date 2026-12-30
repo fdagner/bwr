@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -122,66 +122,75 @@
             Verkaufsbuchungen erstellen.
           </p>
 
-          <label for="anzahlDropdownLB">Anzahl der Geschäftsfälle:</label>
-          <select id="anzahlDropdownLB">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5" selected>5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10</option>
-            <option value="15">15</option>
-            <option value="20">20</option>
-          </select>
-          <br />
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div id="kontoGridLB">
+                  <!-- Wird dynamisch befüllt -->
+                </div>
 
-          <div
-            class="flex-row"
-            style="gap: 10px; align-items: center; margin-top: 10px"
-          ></div>
+                <div class="auswahl-info" id="auswahlInfoLB">
+                  ℹ️ Konten ausgewählt – es werden nur passende Geschäftsfälle
+                  verwendet
+                </div>
+              </fieldset>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="laufendKundeLB">Unternehmen:</label>
-              <select id="laufendKundeLB" class="meinUnternehmen">
-                <!-- Wird automatisch befüllt -->
-              </select>
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="laufendKundeLB">Unternehmen</label>
+                  <select id="laufendKundeLB" class="meinUnternehmen">
+                    <!-- Wird automatisch befüllt -->
+                  </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
 
-          <!-- Konto-Auswahl -->
-          <div class="konto-auswahl-container">
-            <div class="konto-auswahl-header">
-              <h3>Konten auswählen</h3>
-              <div class="flex-row" id="kontoGridLB">
-                <!-- Wird dynamisch befüllt -->
-              </div>
-              <div class="auswahl-buttons">
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"lb8LaufendAlleKontenAuswaehlen","args":[]}]'
-                >
-                  Alle auswählen
-                </button>
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"lb8LaufendAlleKontenAbwaehlen","args":[]}]'
-                >
-                  Alle abwählen
-                </button>
-              </div>
+            <div class="auswahl-buttons">
+                  <button
+                    type="button"
+                    data-on-click='[{"fn":"lb8LaufendAlleKontenAuswaehlen","args":[]}]'
+                  >
+                    Alle auswählen
+                  </button>
+                  <button
+                    type="button"
+                    data-on-click='[{"fn":"lb8LaufendAlleKontenAbwaehlen","args":[]}]'
+                  >
+                    Alle abwählen
+                  </button>
+                </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlDropdownLB"
+                    >Anzahl der Geschäftsfälle</label
+                  >
+                  <select id="anzahlDropdownLB">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5" selected>5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                  </select>
+                </div>
+              </fieldset>
             </div>
-            <br />
-            <div class="auswahl-info" id="auswahlInfoLB">
-              ℹ️ Konten ausgewählt – es werden nur passende Geschäftsfälle
-              verwendet
-            </div>
-          </div>
+          </section>
 
           <br />
           <button

@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -210,43 +210,47 @@
           eines zufällig gewählten Modells.
         </p>
 
-        <h3>Aufgabentyp auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="aufgabenTyp">Aufgabentyp:</label>
-            <select
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="aufgabenTyp">Aufgabentyp</label>
+                <select
               id="aufgabenTyp"
               data-on-change='[{"fn":"wechslePortfolioAufgabentyp","args":[]}]'
             >
               <option value="grafik">Nur Grafik</option>
               <option value="wahrfalsch" selected>Portfolioanalyse</option>
             </select>
+              </div>
+            </fieldset>
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="portfolioKunde">Unternehmen</label>
+                <select id="portfolioKunde" class="meinUnternehmen">
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+            </fieldset>
           </div>
-        </div>
+        </section>
 
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="portfolioKunde">Unternehmen:</label>
-            <select id="portfolioKunde" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
+        <section class="form-section">
+          <h3>Einstellungen</h3>
+          <div id="portfolioEntries" class="form-grid form-grid--2">
+            <!-- Die 4 Standardfelder kommen per JavaScript rein -->
           </div>
-        </div>
 
-        <h3>Portfolio-Einträge</h3>
-
-        <div id="portfolioEntries" class="grid-dynamic">
-          <!-- Die 4 Standardfelder kommen per JavaScript rein -->
-        </div>
-
-        <div class="btn-aktion-row" style="margin: 20px 0">
-          <button
-            type="button"
-            data-on-click='[{"fn":"addPortfolioEntry","args":[]}]'
-          >
-            + Neuen Eintrag hinzufügen
-          </button>
+          <div class="btn-aktion-row" style="margin: 20px 0">
+            <button
+              type="button"
+              data-on-click='[{"fn":"addPortfolioEntry","args":[]}]'
+            >
+              + Neuen Eintrag hinzufügen
+            </button>
             <button
               type="button"
               class="btn-uebernehmen"
@@ -285,7 +289,8 @@
               </svg>
               Zufallswerte
             </button>
-        </div>
+          </div>
+        </section>
 
         <h3>BCG-Grafik</h3>
 
@@ -697,7 +702,7 @@
     </main>
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=34"></script>
-    <script src="js/lb8-3-portfolioanalyse.js?v=38"></script>
+    <script src="js/lb8-3-portfolioanalyse.js?v=39"></script>
     <script src="js/export-buttons.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>

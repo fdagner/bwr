@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -120,35 +120,42 @@
             generieren, Buchungssätze ausleiten und passende Belege erstellen.
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="einkaufKaeufer">Käufer (Modellunternehmen):</label>
-              <select id="einkaufKaeufer" class="meinUnternehmen"></select>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="einkaufKaeufer">Käufer (Modellunternehmen)</label>
+                  <select id="einkaufKaeufer" class="meinUnternehmen"></select>
+                </div>
+                <div class="form-field">
+                  <label for="einkaufLiefererA">Lieferant A</label>
+                  <select id="einkaufLiefererA"></select>
+                </div>
+                <div class="form-field">
+                  <label for="einkaufLiefererB">Lieferant B</label>
+                  <select id="einkaufLiefererB"></select>
+                </div>
+              </fieldset>
             </div>
-            <div>
-              <label for="einkaufLiefererA">Lieferant A:</label>
-              <select id="einkaufLiefererA"></select>
-            </div>
-            <div>
-              <label for="einkaufLiefererB">Lieferant B:</label>
-              <select id="einkaufLiefererB"></select>
-            </div>
-          </div>
+          </section>
 
-          <h3>Werkstoff-Bezeichnungen</h3>
-          <div class="werkstoff-bezeichnungen-grid">
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+          <section class="form-section">
+            <h3>Werkstoff-Bezeichnungen</h3>
+            <div class="form-grid form-grid--2">
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWR"
                 title="Alle Haken für Rohstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awr">AWR</span>
                 Rohstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWR_0"
@@ -196,19 +203,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWF"
                 title="Alle Haken für Fremdbauteile umschalten"
               >
                 <span class="wb-konto-badge wb-awf">AWF</span>
                 Fremdbauteil
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWF_0"
@@ -256,19 +264,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWH"
                 title="Alle Haken für Hilfsstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awh">AWH</span>
                 Hilfsstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWH_0"
@@ -316,19 +325,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWB"
                 title="Alle Haken für Betriebsstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awb">AWB</span>
                 Betriebsstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWB_0"
@@ -376,20 +386,19 @@
                   autocomplete="off"
                 />
               </div>
+              </div>
+            </fieldset>
             </div>
-          </div>
+          </section>
 
           <!-- ════════════════════════════════════════════════════════════
            ANGEBOTSVERGLEICH – EINSTELLUNGEN
       ════════════════════════════════════════════════════════════ -->
-          <hr class="av-section-hr" />
-          <h3 style="margin-bottom: 10px">
-            ⚖️ Angebotsvergleich – Einstellungen
-          </h3>
-
-          <div class="grid3">
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
             <!-- Werkstoff & Einheit -->
-            <fieldset class="vorlage-blue" style="max-width: 350px">
+            <fieldset class="field-card">
               <legend>Werkstoff &amp; Einheit</legend>
 
               <div class="form-field">
@@ -424,7 +433,7 @@
             </fieldset>
 
             <!-- ── Angebot A ─────────────────────────────────────────── -->
-            <fieldset class="vorlage-green" style="max-width: 350px">
+            <fieldset class="field-card">
               <legend>Angebot A – vorgegeben</legend>
 
               <div class="form-field">
@@ -489,7 +498,7 @@
             </fieldset>
 
             <!-- ── Angebot B ─────────────────────────────────────────── -->
-            <fieldset class="vorlage-red" style="max-width: 350px">
+            <fieldset class="field-card">
               <legend>Angebot B – Schüler berechnet</legend>
 
               <div class="form-field">
@@ -552,8 +561,8 @@
                 />
               </div>
             </fieldset>
-          </div>
-          <br />
+            </div>
+          </section>
           <div class="btn-aktion-row">
             <button
               type="button"

@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -122,8 +122,14 @@
           Sie können hier zufällige Geschäftsfälle generieren. Passen Sie ggf.
           Beträge und Bezeichnungen an Ihr Modellunternehmen an.
         </p>
-        <label for="verkaufBuchungsoptionDropdown">Geschäftsfall:</label>
-        <select id="verkaufBuchungsoptionDropdown">
+<section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="verkaufBuchungsoptionDropdown">Aufgabentyp</label>
+                <select id="verkaufBuchungsoptionDropdown">
           <option value="verkaufBuchungssatz">Umsatzerlöse buchen</option>
           <option value="verkaufskalkulation">
             Verkaufskalkulation mit Buchungssatz
@@ -134,55 +140,80 @@
           <option value="verkaufSkontobuchungssatz">Skontobuchungssatz</option>
           <option value="gemischt">Vermischte Aufgaben</option>
         </select>
-        <br />
-        <label for="verkaufMitRabatt">Rabatt:</label>
-        <input type="checkbox" id="verkaufMitRabatt" />
-        <label for="verkaufMitBezugskosten">Bezugskosten:</label
-        ><input type="checkbox" id="verkaufMitBezugskosten" /><label
-          for="verkaufMitRuecksendung"
-          >Rücksendungen integrieren:</label
-        ><input
-          type="checkbox"
-          id="verkaufMitRuecksendung"
-          data-on-change='[{"fn":"verkaufZeigeZufaelligenSatz","args":[]}]'
-        /><br />
+              </div>
+            </fieldset>
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="einkaufLieferer">Lieferer</label>
+                <select id="einkaufLieferer" class="meinUnternehmen">
+              <!-- Wird automatisch befüllt -->
+            </select>
+              </div>
+              <div class="form-field">
+                <label for="einkaufKaeufer">Empfänger</label>
+                <select id="einkaufKaeufer">
+              <!-- Wird automatisch befüllt -->
+            </select>
+              </div>
+            </fieldset>
+          </div>
+        </section>
 
-        <label for="verkaufAnzahlDropdown">Anzahl der Geschäftsfälle:</label>
-        <select id="verkaufAnzahlDropdown">
-          <option value="1" selected>1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-          <option value="13">13</option>
-          <option value="14">14</option>
-          <option value="15">15</option>
-          <option value="20">20</option>
-          <option value="25">25</option>
-          <option value="30">30</option></select
-        ><br />
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="einkaufKaeufer">Empfänger:</label>
-            <select id="einkaufKaeufer">
-              <!-- Wird automatisch befüllt -->
-            </select>
+<section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card">
+              <legend>Optionen</legend>
+              <div class="checkbox-list">
+                <label>
+                  <input type="checkbox" id="verkaufMitRabatt" />
+                  <span>Rabatt</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="verkaufMitBezugskosten" />
+                  <span>Bezugskosten</span>
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    id="verkaufMitRuecksendung"
+                    data-on-change='[{"fn":"verkaufZeigeZufaelligenSatz","args":[]}]'
+                  />
+                  <span>Rücksendungen integrieren</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>Anzahl</legend>
+              <div class="form-field">
+                <label for="verkaufAnzahlDropdown">Anzahl der Geschäftsfälle</label>
+                <select id="verkaufAnzahlDropdown">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+                  </select>
+              </div>
+            </fieldset>
           </div>
-          <div>
-            <label for="einkaufLieferer">Lieferer:</label>
-            <select id="einkaufLieferer" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
-          </div>
-        </div>
+        </section>
+
+        <br />
         <button
           type="button"
           class="btn-zufall"

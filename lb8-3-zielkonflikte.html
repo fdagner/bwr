@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -125,28 +125,30 @@
             Entscheidung.
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="zielKunde">Unternehmen:</label>
-              <select id="zielKunde" class="meinUnternehmen">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="zielKunde">Unternehmen</label>
+                  <select id="zielKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Anzahl der Aufgaben</h3>
-          <div class="flex-row">
-            <div>
-              <label for="zielAnzahl">Anzahl der Zielbeziehungen:</label>
-              <select
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="zielAnzahl">Anzahl der Zielbeziehungen</label>
+                  <select
                 id="zielAnzahl"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
               >
                 <option value="2">2 Aufgaben</option>
                 <option value="3">3 Aufgaben</option>
@@ -156,11 +158,12 @@
                 <option value="8">8 Aufgaben</option>
                 <option value="10">10 Aufgaben</option>
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <!-- Übersicht der möglichen Ziele -->
-          <details style="margin-top: 1.2em">
+                    <details style="margin-top: 1.2em">
             <summary style="cursor: pointer; font-weight: bold; color: #444">
               📋 Welche Marketingziele kommen vor?
             </summary>

@@ -1643,7 +1643,7 @@ legend {
 .form-grid {
   display: grid;
   gap: 16px;
-  align-items: stretch;
+  align-items: start;
   justify-content: start;
   width: 100%;
 }
@@ -1664,7 +1664,7 @@ fieldset.field-card {
   width: 100%;
   min-width: 0;
   max-width: var(--field-card-width);
-  height: 100%;
+  height: auto;
   margin: 0;
   padding: var(--field-padding);
   border-radius: var(--field-radius);
@@ -1731,6 +1731,56 @@ fieldset.field-card .form-field:last-child {
   margin-bottom: 0;
 }
 
+/* Listen aus Checkboxen/Radiobuttons in Karten */
+fieldset.field-card .checkbox-list,
+fieldset.field-card .radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Lange Listen innerhalb einer Karte nicht beliebig hoch wachsen lassen */
+fieldset.field-card .checkbox-list,
+fieldset.field-card #kontoGrid,
+fieldset.field-card #kontoGridLB,
+fieldset.field-card #kontoCheckboxes {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+fieldset.field-card .checkbox-list label,
+fieldset.field-card .radio-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+fieldset.field-card .checkbox-list input[type="checkbox"],
+fieldset.field-card .checkbox-list input[type="radio"],
+fieldset.field-card .radio-list input[type="checkbox"],
+fieldset.field-card .radio-list input[type="radio"] {
+  width: auto;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent-color);
+}
+
+/* Werkstoffkarten: Kategorie im Legend-Bereich umschaltbar */
+fieldset.field-card > legend .werkstoff-bezeichnung-toggle {
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+}
+
+fieldset.field-card .werkstoff-bezeichnung-item {
+  margin-top: 2px;
+}
+
 @media (max-width: 920px) {
   .form-grid--3 {
     grid-template-columns: repeat(2, var(--field-card-width));
@@ -1768,7 +1818,8 @@ fieldset.field-card .form-field:last-child {
   color: var(--text-secondary);
 }
 
-.field-card #kontoGrid {
+.field-card #kontoGrid,
+.field-card #kontoGridLB {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1776,7 +1827,8 @@ fieldset.field-card .form-field:last-child {
   margin: 0;
 }
 
-.field-card #kontoGrid label {
+.field-card #kontoGrid label,
+.field-card #kontoGridLB label {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -1785,10 +1837,15 @@ fieldset.field-card .form-field:last-child {
   cursor: pointer;
 }
 
-.field-card #kontoGrid input[type="checkbox"] {
+.field-card #kontoGrid input[type="checkbox"],
+.field-card #kontoGridLB input[type="checkbox"] {
   width: auto;
   margin-top: 2px;
   accent-color: var(--accent-color);
+}
+
+.field-card #kontoCheckboxes p:first-child {
+  margin-bottom: 8px;
 }
 
 /* Form Actions */
@@ -2739,6 +2796,7 @@ select:focus {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+  user-select: none;
 }
 
 .werkstoff-bezeichnung-toggle:hover {

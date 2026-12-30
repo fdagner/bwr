@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -192,9 +192,14 @@
       <div w3-include-html="navigation.html"></div>
       <h2>Produktlebenszyklus</h2>
       <div class="box">
-        <div class="flex-row">
-          <div>
-            Einführung<br /><input
+<section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card">
+              <legend>Kurvenpunkte</legend>
+                <div class="form-field">
+                  <label for="point1Slider">Einführung</label>
+                  <input
               id="point1Slider"
               type="range"
               min="0"
@@ -203,9 +208,10 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[1,"__VALUE__"]}]'
             />
-          </div>
-          <div>
-            Wachstum<br /><input
+                </div>
+                <div class="form-field">
+                  <label for="point2Slider">Wachstum</label>
+                  <input
               id="point2Slider"
               type="range"
               min="0"
@@ -214,9 +220,10 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[2,"__VALUE__"]}]'
             />
-          </div>
-          <div>
-            Reife<br /><input
+                </div>
+                <div class="form-field">
+                  <label for="point3Slider">Reife</label>
+                  <input
               id="point3Slider"
               type="range"
               min="0"
@@ -225,9 +232,10 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[3,"__VALUE__"]}]'
             />
-          </div>
-          <div>
-            Sättigung<br /><input
+                </div>
+                <div class="form-field">
+                  <label for="point4Slider">Sättigung</label>
+                  <input
               id="point4Slider"
               type="range"
               min="0"
@@ -236,9 +244,10 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[4,"__VALUE__"]}]'
             />
-          </div>
-          <div>
-            Degeneration<br /><input
+                </div>
+                <div class="form-field">
+                  <label for="point5Slider">Degeneration</label>
+                  <input
               id="point5Slider"
               type="range"
               min="0"
@@ -247,9 +256,10 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[5,"__VALUE__"]}]'
             />
-          </div>
-          <div>
-            Schlusswert<br /><input
+                </div>
+                <div class="form-field">
+                  <label for="point6Slider">Schlusswert</label>
+                  <input
               id="point6Slider"
               type="range"
               min="0"
@@ -258,31 +268,34 @@
               step="1"
               data-on-input='[{"fn":"updateChartPoint","args":[6,"__VALUE__"]}]'
             />
+                </div>
+            </fieldset>
           </div>
-        </div>
+        </section>
 
-        <h3 style="margin-top: 20px">Markierungen</h3>
-        <div id="markierungenContainer"></div>
-        <div class="flex-row">
-          <button
-            id="addMarkierungBtn"
-            data-on-click='[{"fn":"addMarkierung","args":[]}]'
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="14"
-              width="14"
-              fill="#ff4800"
-              viewBox="0 0 448 512"
+        <section class="form-section">
+          <h3>Markierungen</h3>
+          <div id="markierungenContainer"></div>
+          <div class="flex-row">
+            <button
+              id="addMarkierungBtn"
+              data-on-click='[{"fn":"addMarkierung","args":[]}]'
             >
-              <path
-                d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"
-              />
-            </svg>
-            Markierung hinzufügen
-          </button>
-        </div>
-
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="14"
+                width="14"
+                fill="#ff4800"
+                viewBox="0 0 448 512"
+              >
+                <path
+                  d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"
+                />
+              </svg>
+              Markierung hinzufügen
+            </button>
+          </div>
+        </section>
       </div>
 
       <div class="portfolio-switches">

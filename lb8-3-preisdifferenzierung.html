@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -128,11 +128,14 @@
             Preisdifferenzierung zuordnen.
           </p>
 
-          <h3>Aufgabentyp auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="aufgabenTyp">Aufgabentyp:</label>
-              <select
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label for="aufgabenTyp">Aufgabentyp</label>
+                  <select
                 id="aufgabenTyp"
                 data-on-change='[{"fn":"generiereAufgaben","args":[]}]'
               >
@@ -143,78 +146,65 @@
                   Fallbeispiel – Tabelle: Fachbegriffe zuordnen
                 </option>
               </select>
-            </div>
-          </div>
-
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="diffKunde">Unternehmen:</label>
-              <select id="diffKunde" class="meinUnternehmen">
+                </div>
+              </fieldset>
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="diffKunde">Unternehmen</label>
+                  <select id="diffKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Preisrahmen festlegen</h3>
-          <p>
-            Die Preise in den Aufgaben werden zufällig aus diesem Bereich
-            gewählt (1 – 99.999 €, Mindestpreis muss kleiner als Höchstpreis
-            sein).
-          </p>
-          <div class="flex-row">
-            <div>
-              <label for="preisMin">Mindestpreis (€):</label>
-              <input
-                type="number"
-                id="preisMin"
-                value="100"
-                min="1"
-                max="99998"
-                step="1"
-                style="
-                  width: 110px;
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
-                data-on-blur='[{"fn":"validierePreisEingabe","args":[]}]'
-              />
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Preisrahmen</legend>
+                <p style="margin: 0 0 12px; font-size: 0.9em; color: #555">
+                  Die Preise in den Aufgaben werden zufällig aus diesem Bereich
+                  gewählt (1 – 99.999 €, Mindestpreis muss kleiner als
+                  Höchstpreis sein).
+                </p>
+                <div class="form-field">
+                  <label for="preisMin">Mindestpreis (€)</label>
+                  <input
+                    type="number"
+                    id="preisMin"
+                    value="100"
+                    min="1"
+                    max="99998"
+                    step="1"
+                    data-on-blur='[{"fn":"validierePreisEingabe","args":[]}]'
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="preisMax">Höchstpreis (€)</label>
+                  <input
+                    type="number"
+                    id="preisMax"
+                    value="1000"
+                    min="2"
+                    max="99999"
+                    step="1"
+                    data-on-blur='[{"fn":"validierePreisEingabe","args":[]}]'
+                  />
+                </div>
+                <div
+                  id="preisHinweis"
+                  style="display: none; color: #a00; font-size: 0.85rem; margin-top: 6px"
+                ></div>
+                <div
+                  id="preisRahmenHinweis"
+                  style="font-size: 0.85rem; margin-top: 6px"
+                ></div>
+              </fieldset>
             </div>
-            <div>
-              <label for="preisMax">Höchstpreis (€):</label>
-              <input
-                type="number"
-                id="preisMax"
-                value="1000"
-                min="2"
-                max="99999"
-                step="1"
-                style="
-                  width: 110px;
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
-                data-on-blur='[{"fn":"validierePreisEingabe","args":[]}]'
-              />
-            </div>
-          </div>
-          <div
-            id="preisHinweis"
-            style="
-              display: none;
-              color: #a00;
-              font-size: 0.85rem;
-              margin-top: 6px;
-            "
-          ></div>
-          <div
-            id="preisRahmenHinweis"
-            style="font-size: 0.85rem; margin-top: 6px"
-          ></div>
+          </section>
 
           <br />
           <button

@@ -100,7 +100,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=50" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -128,9 +128,9 @@
         <div id="controls" class="flex-column">
           <section class="form-section">
             <h3>Aufgabe</h3>
-            <div class="form-grid form-grid--3">
+            <div class="form-grid form-grid--2">
               <fieldset class="field-card field-card--primary">
-              <legend>Aufgabentyp</legend>
+                <legend>Aufgabentyp</legend>
                 <div class="form-field">
                   <label for="wertpapiereArtInput">Aufgabentyp</label>
                   <select id="wertpapiereArtInput">
@@ -152,18 +152,19 @@
                     <!-- Wird aus localStorage/YAML befüllt -->
                   </select>
                 </div>
-              </fieldset>
-
-              <fieldset class="field-card" id="agUnternehmenControls">
-                <legend>AG-Unternehmen</legend>
-                <div class="form-field">
+                <div class="form-field" id="agUnternehmenControls">
                   <label for="unternehmen">AG-Unternehmen</label>
                   <select id="unternehmen">
                     <!-- Dropdown-Optionen werden hier dynamisch hinzugefügt -->
                   </select>
                 </div>
               </fieldset>
+            </div>
+          </section>
 
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
               <fieldset class="field-card" id="zeitraumControls">
                 <legend>Zeitraum</legend>
                 <div class="form-field">

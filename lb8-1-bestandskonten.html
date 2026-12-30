@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -122,9 +122,14 @@
             gebucht.
           </p>
 
-          <div class="flex-row" id="aktivAuswahl">
-            <strong>Aktivkonten:</strong>
-            <label
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="checkbox-list" id="aktivAuswahl">
+                  <strong>Aktivkonten</strong>
+                  <label
               ><input
                 type="checkbox"
                 id="chk0500"
@@ -183,16 +188,20 @@
                 id="chk2880"
                 checked
                 data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
-              <span class="kontoCheckboxBez" data-konto="2880"></span
-            ></label>
-          </div>
+                  <span class="kontoCheckboxBez" data-konto="2880"></span
+                ></label>
+                </div>
 
-          <div class="flex-row" id="passivAuswahl">
-            <strong>Passivkonten:</strong>
-            <label
-              ><input type="checkbox" checked disabled />
-              <span>3000 EK</span></label
-            >
+                <div
+                  class="checkbox-list"
+                  id="passivAuswahl"
+                  style="margin-top: 14px"
+                >
+                  <strong>Passivkonten</strong>
+                  <label
+                    ><input type="checkbox" checked disabled />
+                    <span>3000 EK</span></label
+                  >
             <label
               ><input
                 type="checkbox"
@@ -208,12 +217,16 @@
                 data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
               <span class="kontoCheckboxBez" data-konto="4250"></span
             ></label>
-            <label
-              ><input type="checkbox" checked disabled />
-              <span>4400 VE</span></label
-            >
-          </div>
+                  <label
+                    ><input type="checkbox" checked disabled />
+                    <span>4400 VE</span></label
+                  >
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
+          <br />
           <div class="flex-row">
             <button
               type="button"

@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -118,114 +118,125 @@
             GUV-Konto generieren.
           </p>
 
-          <div class="flex-row" id="erfolgsartAuswahl">
-            <strong>Ergebnis:</strong>
-            <label
-              ><input
-                type="radio"
-                name="erfolgsart"
-                value="zufall"
-                checked
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
-              />
-              <span>zufällig</span></label
-            >
-            <label
-              ><input
-                type="radio"
-                name="erfolgsart"
-                value="gewinn"
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
-              />
-              <span>Gewinn</span></label
-            >
-            <label
-              ><input
-                type="radio"
-                name="erfolgsart"
-                value="verlust"
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
-              />
-              <span>Verlust</span></label
-            >
-          </div>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label>Ergebnis</label>
+                  <div class="radio-list" id="erfolgsartAuswahl">
+                    <label
+                      ><input
+                        type="radio"
+                        name="erfolgsart"
+                        value="zufall"
+                        checked
+                        data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
+                      />
+                      <span>zufällig</span></label
+                    >
+                    <label
+                      ><input
+                        type="radio"
+                        name="erfolgsart"
+                        value="gewinn"
+                        data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
+                      />
+                      <span>Gewinn</span></label
+                    >
+                    <label
+                      ><input
+                        type="radio"
+                        name="erfolgsart"
+                        value="verlust"
+                        data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
+                      />
+                      <span>Verlust</span></label
+                    >
+                  </div>
+                </div>
+              </fieldset>
 
-          <div class="flex-row" id="werkstoffAuswahl">
-            <strong>Werkstoffkonten:</strong>
-            <label
-              ><input
-                type="checkbox"
-                id="chk6000"
-                checked
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
-              <span class="kontoCheckboxBez" data-konto="6000"></span
-            ></label>
-            <label
-              ><input
-                type="checkbox"
-                id="chk6010"
-                checked
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
-              <span class="kontoCheckboxBez" data-konto="6010"></span
-            ></label>
-            <label
-              ><input
-                type="checkbox"
-                id="chk6020"
-                checked
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
-              <span class="kontoCheckboxBez" data-konto="6020"></span
-            ></label>
-            <label
-              ><input
-                type="checkbox"
-                id="chk6030"
-                checked
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
-              <span class="kontoCheckboxBez" data-konto="6030"></span
-            ></label>
-          </div>
+            </div>
+          </section>
 
-          <div class="flex-row">
-            <label>
-              <input
-                type="checkbox"
-                id="toggleBzkUnterkonten"
-                style="
-                  width: 17px;
-                  height: 17px;
-                  cursor: pointer;
-                  accent-color: #1a6eb5;
-                "
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
-              />
-              <span>
-                Bezugskosten berücksichtigen
-                <span style="color: #555; font-size: 0.9em"
-                  >: 6001 BZKR, 6011 BZKF, 6021 BZKH, 6031 BZKB</span
-                >
-              </span>
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                id="toggleNachlaesse"
-                style="
-                  width: 17px;
-                  height: 17px;
-                  cursor: pointer;
-                  accent-color: #1a6eb5;
-                "
-                data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
-              />
-              <span>
-                Nachlässe berücksichtigen
-                <span style="color: #555; font-size: 0.9em"
-                  >: 6002 NR, 6012 NF, 6022 NH, 6032 NB</span
-                >
-              </span>
-            </label>
-          </div>
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Werkstoffkonten</legend>
+                <div class="checkbox-list" id="werkstoffAuswahl">
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="chk6000"
+                      checked
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
+                    <span class="kontoCheckboxBez" data-konto="6000"></span
+                  ></label>
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="chk6010"
+                      checked
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
+                    <span class="kontoCheckboxBez" data-konto="6010"></span
+                  ></label>
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="chk6020"
+                      checked
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
+                    <span class="kontoCheckboxBez" data-konto="6020"></span
+                  ></label>
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="chk6030"
+                      checked
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
+                    <span class="kontoCheckboxBez" data-konto="6030"></span
+                  ></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card">
+                <legend>Einstellungen</legend>
+                <div class="checkbox-list">
+                  <label>
+                    <input
+                      type="checkbox"
+                      id="toggleBzkUnterkonten"
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
+                    />
+                    <span>
+                      Bezugskosten berücksichtigen
+                      <span style="color: #555; font-size: 0.9em"
+                        >: 6001 BZKR, 6011 BZKF, 6021 BZKH, 6031 BZKB</span
+                      >
+                    </span>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      id="toggleNachlaesse"
+                      data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]'
+                    />
+                    <span>
+                      Nachlässe berücksichtigen
+                      <span style="color: #555; font-size: 0.9em"
+                        >: 6002 NR, 6012 NF, 6022 NH, 6032 NB</span
+                      >
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <br />
           <div class="flex-row">
             <button
               type="button"

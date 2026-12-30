@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -130,19 +130,14 @@
           Bestellhäufigkeit eine Kommazahl an.
         </p>
 
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <label for="bmUnternehmen">Modellunternehmen:</label>
-          <select id="bmUnternehmen" class="meinUnternehmen"></select>
-        </div>
-
-        <h3>Daten</h3>
-
-        <div class="grid3">
-          <fieldset class="vorlage-green" style="max-width: 350px">
-            <legend>Fall-Typ</legend>
-            <div class="form-field">
-              <select
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="bmVariante">Aufgabentyp</label>
+                <select
                 class="dropdown"
                 id="bmVariante"
                 data-on-change='[{"fn":"berechneOptimaleBestellmengeUndHaeufigkeit","args":[]}]'
@@ -153,12 +148,24 @@
                 <option value="2">Nur Diagramm (Bestellmenge ablesen)</option>
                 <option value="3">Nur Tabelle (Bestellmenge ermitteln)</option>
               </select>
-            </div>
-          </fieldset>
+              </div>
+            </fieldset>
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="bmUnternehmen">Unternehmen</label>
+                <select id="bmUnternehmen" class="meinUnternehmen"></select>
+              </div>
+            </fieldset>
+          </div>
+        </section>
 
-          <fieldset class="vorlage-red" style="max-width: 350px">
-            <legend>Bestellparameter</legend>
-            <div class="form-field">
+        <section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-card">
+              <legend>Bestellparameter</legend>
+              <div class="form-field">
               <label for="optimaleBestellmenge">Optimale Bestellmenge</label>
               <input
                 type="number"
@@ -194,11 +201,10 @@
               <label for="schrittweite">Schrittweite</label>
               <input type="number" id="schrittweite" value="5" required />
             </div>
-          </fieldset>
-
-          <fieldset class="vorlage-blue" style="max-width: 350px">
-            <legend>Berechnete Werte</legend>
-            <div class="form-field">
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>Berechnete Werte</legend>
+              <div class="form-field">
               <label>Berechnete Lagerkosten je Stück</label>
               <p><span id="lagerkosten">...</span></p>
 
@@ -226,8 +232,9 @@
                 required
               />
             </div>
-          </fieldset>
-        </div>
+            </fieldset>
+          </div>
+        </section>
 
         <p style="margin-top: 10px" hidden>
           <label>

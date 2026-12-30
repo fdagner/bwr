@@ -607,16 +607,18 @@ function erstelleCheckboxUI() {
     .join("");
 
   return `
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; margin:8px 0 4px 0;">
+    <fieldset class="field-card">
+      <legend>Harte Standortfaktoren</legend>
       <div style="${colStyle}">
-        <div style="${headStyle}">Harte Standortfaktoren</div>
         ${harteChecks}
       </div>
+    </fieldset>
+    <fieldset class="field-card">
+      <legend>Weiche Standortfaktoren</legend>
       <div style="${colStyle}">
-        <div style="${headStyle}">Weiche Standortfaktoren</div>
         ${weicheChecks}
       </div>
-    </div>`;
+    </fieldset>`;
 }
 
 /**

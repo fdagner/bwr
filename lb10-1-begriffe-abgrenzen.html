@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=49" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -128,9 +128,28 @@
         </p>
 
         <section class="form-section">
-          <h3>Aufgabe</h3>
-          <div class="form-grid form-grid--2">
-            <fieldset class="field-card">
+  <h3>Aufgabe</h3>
+  <div class="form-grid form-grid--2">
+    <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="baUnternehmen">Unternehmen</label>
+                <select
+                  id="baUnternehmen"
+                  class="meinUnternehmen"
+                  data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
+                >
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+            </fieldset>
+  </div>
+</section>
+
+<section class="form-section">
+  <h3>Einstellungen</h3>
+  <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
               <legend>Anzahl</legend>
               <div class="form-field">
                 <label for="baAnzahl">Anzahl der Geschäftsvorfälle</label>
@@ -145,22 +164,8 @@
                 </select>
               </div>
             </fieldset>
-
-            <fieldset class="field-card field-card--company">
-              <legend>Unternehmen</legend>
-              <div class="form-field">
-                <label for="baUnternehmen">Unternehmen</label>
-                <select
-                  id="baUnternehmen"
-                  class="meinUnternehmen"
-                  data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
-                >
-                  <!-- Wird automatisch befüllt -->
-                </select>
-              </div>
-            </fieldset>
-          </div>
-        </section>
+  </div>
+</section>
 
         <br />
         <button

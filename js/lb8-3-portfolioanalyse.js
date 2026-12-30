@@ -81,31 +81,36 @@ function initPortfolioInputs() {
   container.innerHTML = "";
 
   portfolioEntries.forEach((entry, index) => {
-    const div = document.createElement("div");
-    div.className = "portfolio-entry";
-    div.dataset.index = index;
+    const feld = document.createElement("fieldset");
+    feld.className = "field-card portfolio-entry";
+    feld.dataset.index = index;
 
-    const removeBtn = `<button type="button" class="remove-btn" data-on-click='[{"fn":"removePortfolioEntry","args":[${index}]}]'>✕ Entfernen</button>`;
+    const removeBtn = `<span class="remove-btn" role="button" tabindex="0" data-on-click='[{"fn":"removePortfolioEntry","args":[${index}]}]'>✕ Entfernen</span>`;
 
-    div.innerHTML = `
+    feld.innerHTML = `
+      <legend>${entry.emoji || ""} ${entry.label}</legend>
       <div class="entry-header">
-        <strong>${entry.emoji || ""} ${entry.label}</strong>
         ${removeBtn}
       </div>
-      <label>Bezeichnung:</label>
-      <input type="text" class="port-name" value="${portfolioKuerzeName(`${entry.emoji || ""}${entry.label}`)}" maxlength="${PORTFOLIO_NAME_MAX_LAENGE}"><br>
-      
-      <label>Rel. Marktanteil (0–200):</label>
-      <input type="number" class="port-x" value="${entry.defaultX}" min="0" max="200" step="1"><br>
-      
-      <label>Marktwachstum (0–40):</label>
-      <input type="number" class="port-y" value="${entry.defaultY}" min="0" max="40" step="1"><br>
-      
-      <label>Umsatz (1–10) → Kreisgröße:</label>
-      <input type="number" class="port-u" value="${entry.umsatz || 5}" min="1" max="10" step="1">
+      <div class="form-field">
+        <label>Bezeichnung</label>
+        <input type="text" class="port-name" value="${portfolioKuerzeName(`${entry.emoji || ""}${entry.label}`)}" maxlength="${PORTFOLIO_NAME_MAX_LAENGE}">
+      </div>
+      <div class="form-field">
+        <label>Rel. Marktanteil (0–200)</label>
+        <input type="number" class="port-x" value="${entry.defaultX}" min="0" max="200" step="1">
+      </div>
+      <div class="form-field">
+        <label>Marktwachstum (0–40)</label>
+        <input type="number" class="port-y" value="${entry.defaultY}" min="0" max="40" step="1">
+      </div>
+      <div class="form-field">
+        <label>Umsatz (1–10) → Kreisgröße</label>
+        <input type="number" class="port-u" value="${entry.umsatz || 5}" min="1" max="10" step="1">
+      </div>
     `;
 
-    container.appendChild(div);
+    container.appendChild(feld);
   });
 }
 

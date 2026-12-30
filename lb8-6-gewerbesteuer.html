@@ -92,7 +92,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=28"></script>
@@ -118,19 +118,25 @@
           </p>
 
           <!-- Unternehmen -->
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="gstKunde">Unternehmen:</label>
-              <select id="gstKunde" class="meinUnternehmen">
-                <!-- Wird automatisch befüllt -->
-              </select>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="gstKunde">Unternehmen</label>
+                  <select id="gstKunde" class="meinUnternehmen">
+                    <!-- Wird automatisch befüllt -->
+                  </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Daten</h3>
-          <div class="grid3">
-            <fieldset class="preisanpassung-gruppe">
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card">
               <legend>Unternehmensdaten</legend>
               <div class="form-field">
                 <label for="inputGewerbeertrag">Gewerbeertrag (€)</label>
@@ -171,7 +177,7 @@
                 />
               </div>
             </fieldset>
-            <fieldset class="artikel-gruppe">
+            <fieldset class="field-card">
               <legend>Gewerbesteuer</legend>
               <div class="form-field">
                 <label for="inputSteuermesszahl">Steuermesszahl (%)</label>
@@ -201,7 +207,7 @@
                 />
               </div>
             </fieldset>
-            <fieldset class="vorlage-gruppe">
+            <fieldset class="field-card">
               <legend>Grundsteuer</legend>
               <div class="form-field">
                 <label for="inputGrundsteuerA">Grundsteuer A (%)</label>
@@ -231,7 +237,8 @@
                 />
               </div>
             </fieldset>
-          </div>
+            </div>
+          </section>
           <div class="btn-aktion-row">
             <button
               type="button"
@@ -274,10 +281,12 @@
             </button>
           </div>
 
-          <h3>Standortfaktoren</h3>
-          <div id="standortCheckboxContainer">
-            <!-- Wird per JS befüllt (renderCheckboxUI) -->
-          </div>
+          <section class="form-section">
+            <h3>Standortfaktoren</h3>
+            <div id="standortCheckboxContainer" class="form-grid form-grid--2">
+              <!-- Wird per JS befüllt (renderCheckboxUI) -->
+            </div>
+          </section>
 
           <!-- Validierungsfehler -->
           <div id="gstValidationError" class="gst-validation-error"></div>
@@ -375,7 +384,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb8-6-gewerbesteuer.js"></script>
+    <script src="js/lb8-6-gewerbesteuer.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
     `n
   </body>

@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -124,34 +124,42 @@
             <strong>Gewinnbeteiligung</strong>.
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="entgeltKunde">Unternehmen:</label>
-              <select id="entgeltKunde" class="meinUnternehmen">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="entgeltKunde">Unternehmen</label>
+                  <select id="entgeltKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahlFaelle">Anzahl der Fälle:</label>
-              <select id="anzahlFaelle">
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlFaelle">Anzahl der Fälle</label>
+                  <select id="anzahlFaelle">
                 <option value="3">3 (je Entgeltform 1 Fall)</option>
                 <option value="6" selected>6 (je Entgeltform 2 Fälle)</option>
                 <option value="9">9 (je Entgeltform 3 Fälle)</option>
               </select>
+                </div>
+                <label for="zeigeArt" hidden>
+                  <input type="checkbox" id="zeigeArt" checked />
+                  In der Lösung die Art des Entgelts nennen (z. B. Stückakkord)
+                </label>
+              </fieldset>
             </div>
-            <div>
-              <label for="zeigeArt" hidden>
-                <input type="checkbox" id="zeigeArt" checked />
-                In der Lösung die Art des Entgelts nennen (z. B. Stückakkord)
-              </label>
-            </div>
-          </div>
-          <br />
+          </section>
+                    <br />
           <button
             type="button"
             class="btn-zufall"

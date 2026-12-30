@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -123,8 +123,14 @@
           Rücksendungen, Einkaufskalkulation und Skontobuchungssatz generieren
           sowie Buchungssätze ausleiten und passende Belege erstellen..
         </p>
-        <label for="buchungsoptionDropdown">Geschäftsfall:</label>
-        <select id="buchungsoptionDropdown">
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="buchungsoptionDropdown">Aufgabentyp</label>
+                <select id="buchungsoptionDropdown">
           <option value="buchungssatz">Aufwand buchen</option>
           <option value="leihverpackung">
             Aufwand buchen mit Rücksendung Leihverpackung
@@ -135,73 +141,85 @@
           <option value="skontobuchungssatz">Skontobuchungssatz</option>
           <option value="gemischt">Vermischte Aufgaben</option>
         </select>
-        <br />
-        <div class="flex-row" id="einkaufOptionen">
-          <div>
-            <label for="mitRabatt">Rabatt:</label
-            ><input type="checkbox" id="mitRabatt" />
+              </div>
+            </fieldset>
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="einkaufKaeufer">Unternehmen</label>
+                <select id="einkaufKaeufer" class="meinUnternehmen">
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+            </fieldset>
           </div>
-          <div>
-            <label for="mitBezugskosten">Bezugskosten:</label
-            ><input type="checkbox" id="mitBezugskosten" />
-          </div>
+        </section>
 
-          <div>
-            <label for="mitRabatt">Rücksendungen integrieren:</label
-            ><input type="checkbox" id="mitRuecksendung" />
+        <section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card">
+              <legend>Optionen</legend>
+              <div class="checkbox-list" id="einkaufOptionen">
+                <label>
+                  <input type="checkbox" id="mitRabatt" />
+                  <span>Rabatt</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="mitBezugskosten" />
+                  <span>Bezugskosten</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="mitRuecksendung" />
+                  <span>Rücksendungen integrieren</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>Anzahl</legend>
+              <div class="form-field">
+                <label for="anzahlDropdown">Anzahl der Geschäftsfälle</label>
+                <select id="anzahlDropdown">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+                  </select>
+              </div>
+            </fieldset>
           </div>
-        </div>
+        </section>
 
-        <label for="anzahlDropdown">Anzahl der Geschäftsfälle:</label>
-        <select id="anzahlDropdown">
-          <option value="1" selected>1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-          <option value="13">13</option>
-          <option value="14">14</option>
-          <option value="15">15</option>
-          <option value="20">20</option>
-          <option value="25">25</option>
-          <option value="30">30</option></select
-        ><br />
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="einkaufKaeufer">Empfänger:</label>
-            <select id="einkaufKaeufer" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
-          </div>
-        </div>
-
-        <!-- Werkstoff-Bezeichnungen -->
-        <h3>
-          Werkstoff-Bezeichnungen
-          <span
-            style="font-weight: normal; font-size: 0.88em; color: #666"
-          ></span>
-        </h3>
-        <div class="werkstoff-bezeichnungen-grid">
-          <div class="werkstoff-bezeichnung-item">
-            <button
-              type="button"
-              class="werkstoff-bezeichnung-toggle"
+                <!-- Werkstoff-Bezeichnungen -->
+        <section class="form-section">
+          <h3>Werkstoff-Bezeichnungen</h3>
+          <div class="form-grid form-grid--2">
+          <fieldset class="field-card">
+            <legend>
+              <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
               data-werkstoff="AWR"
               title="Alle Haken für Rohstoffe umschalten"
             >
               <span class="wb-konto-badge wb-awr">AWR</span>
               Rohstoff
-            </button>
-            <div class="werkstoff-bezeichnung-row">
+            </span>
+            </legend>
+            <div class="werkstoff-bezeichnung-item">
+              <div class="werkstoff-bezeichnung-row">
               <input
                 type="checkbox"
                 id="aktivAWR_0"
@@ -249,19 +267,20 @@
                 autocomplete="off"
               />
             </div>
-          </div>
-
-          <div class="werkstoff-bezeichnung-item">
-            <button
-              type="button"
-              class="werkstoff-bezeichnung-toggle"
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>
+              <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
               data-werkstoff="AWF"
               title="Alle Haken für Fremdbauteile umschalten"
             >
               <span class="wb-konto-badge wb-awf">AWF</span>
               Fremdbauteil
-            </button>
-            <div class="werkstoff-bezeichnung-row">
+            </span>
+            </legend>
+            <div class="werkstoff-bezeichnung-item">
+              <div class="werkstoff-bezeichnung-row">
               <input
                 type="checkbox"
                 id="aktivAWF_0"
@@ -309,19 +328,20 @@
                 autocomplete="off"
               />
             </div>
-          </div>
-
-          <div class="werkstoff-bezeichnung-item">
-            <button
-              type="button"
-              class="werkstoff-bezeichnung-toggle"
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>
+              <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
               data-werkstoff="AWH"
               title="Alle Haken für Hilfsstoffe umschalten"
             >
               <span class="wb-konto-badge wb-awh">AWH</span>
               Hilfsstoff
-            </button>
-            <div class="werkstoff-bezeichnung-row">
+            </span>
+            </legend>
+            <div class="werkstoff-bezeichnung-item">
+              <div class="werkstoff-bezeichnung-row">
               <input
                 type="checkbox"
                 id="aktivAWH_0"
@@ -369,19 +389,20 @@
                 autocomplete="off"
               />
             </div>
-          </div>
-
-          <div class="werkstoff-bezeichnung-item">
-            <button
-              type="button"
-              class="werkstoff-bezeichnung-toggle"
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>
+              <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
               data-werkstoff="AWB"
               title="Alle Haken für Betriebsstoffe umschalten"
             >
               <span class="wb-konto-badge wb-awb">AWB</span>
               Betriebsstoff
-            </button>
-            <div class="werkstoff-bezeichnung-row">
+            </span>
+            </legend>
+            <div class="werkstoff-bezeichnung-item">
+              <div class="werkstoff-bezeichnung-row">
               <input
                 type="checkbox"
                 id="aktivAWB_0"
@@ -429,8 +450,10 @@
                 autocomplete="off"
               />
             </div>
+            </div>
+          </fieldset>
           </div>
-        </div>
+        </section>
 
         <br />
 
