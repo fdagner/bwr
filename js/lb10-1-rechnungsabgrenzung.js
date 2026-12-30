@@ -1680,7 +1680,7 @@ function zeigeZufaelligeRechnungsabgrenzung() {
     window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleRap);
   }
   const vorschau = document.getElementById("kiPromptVorschau");
-  if (vorschau && vorschau.style.display !== "none") {
+  if (vorschau) {
     vorschau.textContent = erstelleKiPromptText();
   }
 }
@@ -1985,6 +1985,7 @@ function toggleKiPromptVorschau() {
   const isHidden = getComputedStyle(vorschau).display === "none";
   if (isHidden) {
     vorschau.style.display = "block";
+    vorschau.textContent = erstelleKiPromptText();
     btn.textContent = "Vorschau ausblenden ▲";
   } else {
     vorschau.style.display = "none";
