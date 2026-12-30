@@ -1144,27 +1144,41 @@ function zeigeImmobilienAufgabeMitInputs(neueFinanzierung) {
 }
 
 function immoFillCompanyDropdowns() {
-  if (typeof fillCompanyDropdowns === "function") {
-    fillCompanyDropdowns();
-    return;
-  }
-  const select = document.getElementById("marketingKunde");
-  if (!select || !Array.isArray(window.yamlData)) return;
-  const bisher = select.value;
-  select.innerHTML = "";
-  const leer = document.createElement("option");
-  leer.value = "";
-  leer.textContent = "Bitte wählen";
-  select.appendChild(leer);
-  window.yamlData.forEach((item) => {
-    const name = item?.unternehmen?.name;
-    if (!name) return;
-    const opt = document.createElement("option");
-    opt.value = name;
-    opt.textContent = name;
-    select.appendChild(opt);
+  if (!Array.isArray(window.yamlData) || window.yamlData.length === 0) return;
+  const sortedCompanies = [...window.yamlData].sort((a, b) => {
+    const brancheA = a.unternehmen?.branche || "";
+    const brancheB = b.unternehmen?.branche || "";
+    if (brancheA !== brancheB) return brancheA.localeCompare(brancheB);
+    return (a.unternehmen?.name || "").localeCompare(
+      b.unternehmen?.name || "",
+    );
   });
-  if (bisher) select.value = bisher;
+
+  const kundeSelect = document.getElementById("marketingKunde");
+  if (!kundeSelect) return;
+
+  const bisher = kundeSelect.value;
+  kundeSelect.innerHTML = "";
+  const opt = document.createElement("option");
+  opt.value = "";
+  opt.textContent = "– bitte Unternehmen auswählen –";
+  opt.disabled = true;
+  opt.selected = true;
+  kundeSelect.appendChild(opt);
+
+  sortedCompanies.forEach((company) => {
+    const u = company.unternehmen;
+    if (!u?.name) return;
+    const displayText = u.branche
+      ? `${u.branche} – ${u.name} ${u.rechtsform || ""}`.trim()
+      : `${u.name} ${u.rechtsform || ""}`.trim();
+    const option = document.createElement("option");
+    option.value = u.name;
+    option.textContent = displayText;
+    option.dataset.branche = u.branche || "";
+    kundeSelect.appendChild(option);
+  });
+  if (bisher) kundeSelect.value = bisher;
 }
 
 function immoAutoSelectMyCompany() {
