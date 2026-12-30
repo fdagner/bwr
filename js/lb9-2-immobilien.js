@@ -102,6 +102,14 @@ function immoGetSelectedArt() {
   return Math.random() < 0.78 ? "bebaut" : "unbebaut";
 }
 
+function immoObjektStrasse(strasse) {
+  const text = String(strasse || "").trim();
+  if (!text) return "";
+  return text.replace(/(\d+)(?!.*\d)/, (treffer) =>
+    String(Number(treffer) + 1),
+  );
+}
+
 /**
  * Verteilt einen Betrag anteilig nach den Kaufpreisen auf Grundstück und
  * Gebäude. Der Rundungsrest bleibt beim Gebäude, damit die Summe exakt ist.
@@ -238,7 +246,7 @@ function immoBaueDaten() {
   const firma = (window.yamlData || []).find(
     (item) => item?.unternehmen?.name === kunde,
   )?.unternehmen;
-  const objektStrasse = firma?.adresse?.strasse || "";
+  const objektStrasse = immoObjektStrasse(firma?.adresse?.strasse);
   const objektOrt = [firma?.adresse?.plz, firma?.adresse?.ort]
     .filter(Boolean)
     .join(" ");

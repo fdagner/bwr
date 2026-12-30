@@ -2465,6 +2465,14 @@ function loadLohnjournalData() {
  *
  * @returns {void}
  */
+function objektStrasseNaechsteHausnummer(strasse) {
+  const text = String(strasse || "").trim();
+  if (!text) return "";
+  return text.replace(/(\d+)(?!.*\d)/, (treffer) =>
+    String(Number(treffer) + 1),
+  );
+}
+
 function loadBescheidData() {
   loadBelegData("bescheid", "datenBescheid");
   const selectedName = document.getElementById("datenBescheid")?.value;
@@ -2481,7 +2489,10 @@ function loadBescheidData() {
         el.dataset.autoValue = value || "";
       }
     };
-    setAuto("bescheidObjektStrasseInput", selectedData.adresse?.strasse || "");
+    setAuto(
+      "bescheidObjektStrasseInput",
+      objektStrasseNaechsteHausnummer(selectedData.adresse?.strasse),
+    );
     setAuto(
       "bescheidObjektOrtInput",
       `${selectedData.adresse?.plz || ""} ${selectedData.adresse?.ort || ""}`.trim(),
@@ -2740,7 +2751,10 @@ function loadImmobilienData() {
         el.dataset.autoValue = value || "";
       }
     };
-    setAuto("immobilienObjektStrasseInput", selectedData.adresse?.strasse || "");
+    setAuto(
+      "immobilienObjektStrasseInput",
+      objektStrasseNaechsteHausnummer(selectedData.adresse?.strasse),
+    );
     setAuto(
       "immobilienObjektOrtInput",
       `${selectedData.adresse?.plz || ""} ${selectedData.adresse?.ort || ""}`.trim(),
