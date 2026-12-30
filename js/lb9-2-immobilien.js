@@ -400,7 +400,7 @@ function immoAkTabelleHtml(d) {
       (d.notarNetto > 0 ? d.notarNetGeb : 0) +
         (d.grundbuch > 0 ? d.grundbuchGeb : 0),
     );
-    html += `<tr><td style="padding:3px 6px;">+ Nebenkosten (Notarkosten und Grundbuchgebühren)</td>${col(nebenkostenLand, nebenkostenGeb)}</tr>`;
+    html += `<tr><td style="padding:3px 6px;">+ Nebenkosten</td>${col(nebenkostenLand, nebenkostenGeb)}</tr>`;
   }
   if (d.maklerNetto > 0) {
     html += `<tr><td style="padding:3px 6px;">+ Maklergebühren (${immoFormatProzent(d.maklerSatz)}, netto)</td>${col(d.maklerLand, d.maklerGeb)}</tr>`;
@@ -454,7 +454,7 @@ function immoVerteilungHtml(d) {
   ];
   if (d.notarNetto > 0 || d.grundbuch > 0) {
     posten.push([
-      "Nebenkosten (Notarkosten und Grundbuchgebühren)",
+      "Nebenkosten",
       immoRound2(
         (d.notarNetto > 0 ? d.notarNetto : 0) +
           (d.grundbuch > 0 ? d.grundbuch : 0),
@@ -485,9 +485,15 @@ function immoVerteilungHtml(d) {
     </div>`;
 }
 
+function immoNebenrechnungNebenkostenHtml(d) {
+  if (!(d.notarNetto > 0 && d.grundbuch > 0)) return "";
+  return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Nebenkosten:</strong> Notarkosten ${immoFormatEuro(d.notarNetto)} + Grundbuchgebühren ${immoFormatEuro(d.grundbuch)} = ${immoFormatEuro(immoRound2(d.notarNetto + d.grundbuch))}</p>`;
+}
+
 function immoLoesungTask1Html(d) {
   return (
     immoAkTabelleHtml(d) +
+    immoNebenrechnungNebenkostenHtml(d) +
     immoVerteilungHtml(d) +
     immoNebenrechnungSteuerHtml(d)
   );
@@ -903,7 +909,7 @@ function immoScormFall(d) {
   ];
   if (d.notarNetto > 0 || d.grundbuch > 0) {
     zeilen.push({
-      label: "+ Nebenkosten (Notarkosten und Grundbuchgebühren)",
+      label: "+ Nebenkosten",
       zellen: zelle(
         fest(
           immoRound2(
