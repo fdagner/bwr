@@ -836,7 +836,7 @@ function gwgKaufLoesungHtml(k) {
       <tr style="border-bottom:1px solid #ccc; font-weight:700;">
         <td style="padding:2px 14px 2px 0;">Wirtschaftsgut</td>
         <td style="padding:2px 14px 2px 0; text-align:right;">AK netto pro Stück</td>
-        <td style="padding:2px 14px 2px 0;">ABS-Regel</td>
+        <td style="padding:2px 14px; text-align:center;">ABS-Regel</td>
         <td style="padding:2px 0;">Einordnung</td>
       </tr>`;
     k.positionen.forEach((p) => {
@@ -863,7 +863,7 @@ function gwgKaufLoesungHtml(k) {
       html += `<tr>
         <td style="padding:2px 14px 2px 0;">${name}</td>
         <td style="padding:2px 14px 2px 0; text-align:right;">${euro(p.akStueck)}</td>
-        <td style="padding:2px 14px 2px 0;${absOk ? "" : " color:#c0392b;"}">${absText}</td>
+        <td style="padding:2px 14px; text-align:center;${absOk ? "" : " color:#c0392b;"}">${absText}</td>
         <td style="padding:2px 0;">${gwgEsc(einordnung)}</td>
       </tr>`;
     });
