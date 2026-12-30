@@ -13,6 +13,7 @@
 
 let immoKunde = "[Modellunternehmen]";
 let letzteImmobilienAufgabe = null;
+let immoZufallsArt = null;
 
 const IMMO_GR = kontoLabel("0500"); // Grundstücke
 const IMMO_BVG = kontoLabel("0530"); // Betriebs- und Verwaltungsgebäude
@@ -101,7 +102,10 @@ function immoGetSelectedArt() {
   const sel = document.getElementById("immoArtSelect");
   const val = sel ? sel.value : "-1";
   if (val === "bebaut" || val === "unbebaut") return val;
-  return Math.random() < 0.78 ? "bebaut" : "unbebaut";
+  if (!immoZufallsArt) {
+    immoZufallsArt = Math.random() < 0.78 ? "bebaut" : "unbebaut";
+  }
+  return immoZufallsArt;
 }
 
 function immoObjektStrasse(strasse) {
@@ -153,7 +157,15 @@ function immoWaehleBebautePreise() {
 }
 
 function immoSchreibeZufaelligeWerteInInputs() {
-  const art = immoGetSelectedArt();
+  const sel = document.getElementById("immoArtSelect");
+  const gewaehlt = sel ? sel.value : "-1";
+  const art =
+    gewaehlt === "bebaut" || gewaehlt === "unbebaut"
+      ? gewaehlt
+      : Math.random() < 0.78
+        ? "bebaut"
+        : "unbebaut";
+  immoZufallsArt = art;
   let landPreis = immoRnd(180000, 520000, 10000);
   let gebPreis = 0;
   if (art === "bebaut") {
