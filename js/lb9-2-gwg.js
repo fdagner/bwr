@@ -45,14 +45,14 @@ const GWG_ARTEN = [
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
   },
   {
-    id: "fax",
-    name: "Faxgerät",
-    artikel: "ein Faxgerät",
-    plural: "Faxgeräte",
+    id: "multifunktionsgeraet",
+    name: "Multifunktionsgerät",
+    artikel: "ein Multifunktionsgerät",
+    plural: "Multifunktionsgeräte",
     kontoNr: "0860",
-    min: 90,
-    max: 500,
-    nebenkosten: ["Einrichtung", "Lieferung"],
+    min: 150,
+    max: 900,
+    nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
   },
   {
     id: "handy",
@@ -852,9 +852,33 @@ function gwgRechnungUrl(k) {
   return `belege.html?${params.toString()}`;
 }
 
+function gwgKassenbonHaendler(k) {
+  const passend = (window.yamlData || [])
+    .map((item) => item?.unternehmen)
+    .filter(
+      (u) => u?.name && String(u.branche || "").trim() === "Einzelhandel",
+    )
+    .map((u) => u.name);
+  if (!passend.length) return "Elektro World";
+  const artId = k && k.art ? k.art.id : k && k.positionen?.[0]?.art?.id;
+  const moebel = [
+    "aktenschrank",
+    "buerostuhl",
+    "schreibtisch",
+    "empfangstresen",
+    "einbauschrank",
+  ];
+  const wunsch = moebel.includes(artId)
+    ? ["AB Möbel", "Nordlicht Markt", "StadtKauf Nürnberg"]
+    : ["Elektro World", "SmartTrade", "TechMarkt Würzburg"];
+  const kandidaten = passend.filter((name) => wunsch.includes(name));
+  return gwgPick(kandidaten.length ? kandidaten : passend);
+}
+
 function gwgKassenbonUrl(k) {
   const params = new URLSearchParams();
   params.set("beleg", "kassenbon");
+  params.set("art", "kassenbon2.svg");
   if (k.positionen) {
     k.positionen.slice(0, 3).forEach((p, i) => {
       const suffix = i === 0 ? "" : String(i + 1);
@@ -873,6 +897,7 @@ function gwgKassenbonUrl(k) {
     params.set("netto", gwgZahlParam(k.gesamtNetto));
     params.set("ust", String(UST_REGEL));
   }
+  params.set("iceer", gwgKassenbonHaendler(k));
   gwgDatumParams(params);
   if (k.kunde && !/^\[/.test(k.kunde)) params.set("kunde", k.kunde);
   return `belege.html?${params.toString()}`;

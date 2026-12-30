@@ -164,14 +164,14 @@ const URL_PARAM_CONFIG = {
     },
 
     // Other data
-    bezeichnung: { elementId: "kassenbonZweckInput", type: "input" },
+    bezeichnung: { elementId: "kassenbonZweckInput", type: "text" },
     zahlungsart: { elementId: "kassenbonDropdownZahlungsart", type: "select" },
 
     // Item 2 / 3 (only cash register slip/eBon, not taxi)
-    bezeichnung2: { elementId: "kassenbonZweckInput2", type: "input" },
+    bezeichnung2: { elementId: "kassenbonZweckInput2", type: "text" },
     netto2: { elementId: "kassenbonNettoInput2", type: "input" },
     ust2: { elementId: "kassenbonUSTInput2", type: "input" },
-    bezeichnung3: { elementId: "kassenbonZweckInput3", type: "input" },
+    bezeichnung3: { elementId: "kassenbonZweckInput3", type: "text" },
     netto3: { elementId: "kassenbonNettoInput3", type: "input" },
     ust3: { elementId: "kassenbonUSTInput3", type: "input" },
 
