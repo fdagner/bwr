@@ -117,12 +117,37 @@ function immoVerteile(betrag, landPreis, gebPreis) {
   return { land, geb };
 }
 
+function immoWaehleBebautePreise() {
+  const anteile = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70];
+  for (let versuch = 0; versuch < 80; versuch++) {
+    const anteilLand = immoPick(anteile);
+    const anteilGeb = 100 - anteilLand;
+    const minGesamt = Math.max(
+      (180000 * 100) / anteilLand,
+      (180000 * 100) / anteilGeb,
+    );
+    const maxGesamt = Math.min(
+      (520000 * 100) / anteilLand,
+      (980000 * 100) / anteilGeb,
+    );
+    const minStep = Math.ceil(minGesamt / 10000);
+    const maxStep = Math.floor(maxGesamt / 10000);
+    if (minStep > maxStep) continue;
+    const gesamt = immoRnd(minStep * 10000, maxStep * 10000, 10000);
+    const landPreis = Math.round((gesamt * anteilLand) / 100);
+    return { landPreis, gebPreis: gesamt - landPreis };
+  }
+  return { landPreis: 300000, gebPreis: 500000 };
+}
+
 function immoSchreibeZufaelligeWerteInInputs() {
   const art = immoGetSelectedArt();
-  const landPreis = immoRnd(180000, 520000, 10000);
+  let landPreis = immoRnd(180000, 520000, 10000);
   let gebPreis = 0;
   if (art === "bebaut") {
-    gebPreis = immoRnd(180000, 980000, 10000);
+    const preise = immoWaehleBebautePreise();
+    landPreis = preise.landPreis;
+    gebPreis = preise.gebPreis;
   }
   const steuerSatz = IMMO_GRENZE;
   const notarNetto = immoRnd(900, 2600, 100);
