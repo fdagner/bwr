@@ -4,12 +4,10 @@
  * Erzeugt Aufgaben zum Kauf von Grundstücken und Gebäuden mit
  * Grunderwerbsteuer, Notar-, Grundbuch- und Maklerkosten. Die
  * Anschaffungsnebenkosten werden anteilig nach den Kaufpreisen auf
- * Grundstück und Gebäude verteilt. Nicht aktivierbare Finanzierungskosten
- * (Hypothekenzinsen, Disagio, Finanzierungskosten) werden als Fallen
- * eingebaut.
+ * Grundstück und Gebäude verteilt. Alle Aufwendungen werden in einem
+ * gemeinsamen Buchungssatz über Bank oder Verbindlichkeiten gebucht.
  *
- * Die Belege (Kaufvertrag, Grunderwerbsteuerbescheid, Notarrechnung, ...)
- * werden als Buttons neben der Aufgabe erzeugt.
+ * Der Beleg (Kostenrechnung Notar) wird als Button neben der Aufgabe erzeugt.
  */
 
 let immoKunde = "[Modellunternehmen]";
@@ -20,7 +18,6 @@ const IMMO_BVG = kontoLabel("0530"); // Betriebs- und Verwaltungsgebäude
 const IMMO_VORST = kontoLabel("2600"); // Vorsteuer
 const IMMO_VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const IMMO_BK = kontoLabel("2800"); // Bank
-const IMMO_VFA = kontoLabel("4830"); // Sonstige Steuerverbindlichkeiten
 const IMMO_GRENZE =
   typeof window.GRUNDERWERBSTEUER === "number"
     ? window.GRUNDERWERBSTEUER
@@ -82,16 +79,10 @@ function immoEsc(text) {
     .replace(/"/g, "&quot;");
 }
 
-function immoKaufZahlungText(ziel) {
+function immoZahlungAlleText(ziel) {
   return ziel === "bank"
-    ? "Der Betrag wird direkt von unserem Bankkonto eingezogen."
-    : "Der Kaufpreis wird auf Ziel beglichen.";
-}
-
-function immoZahlungText(ziel) {
-  return ziel === "bank"
-    ? "Der Rechnungsbetrag wird direkt von unserem Bankkonto eingezogen."
-    : "Der Rechnungsbetrag wird auf Ziel beglichen.";
+    ? "Alle Beträge werden direkt von unserem Bankkonto eingezogen."
+    : "Alle Beträge werden auf Ziel (Verbindlichkeiten aus Lieferungen und Leistungen) beglichen.";
 }
 
 function immoZahlungsKonto(ziel) {
@@ -124,33 +115,6 @@ function immoVerteile(betrag, landPreis, gebPreis) {
   const land = immoRound2((betrag * landPreis) / gesamt);
   const geb = immoRound2(betrag - land);
   return { land, geb };
-}
-
-function immoErzeugeZusatzkosten(landPreis, gesamtPreis) {
-  const kosten = [];
-  const zinsSatz = immoPick([3.2, 3.5, 3.6, 4, 4.5]);
-  const zins = immoRound2((landPreis * zinsSatz) / 100);
-  kosten.push({
-    bezeichnung: "Hypothekenzinsen",
-    detail: `${immoFormatProzent(zinsSatz)} auf den Grundstückswert`,
-    betrag: zins,
-  });
-
-  if (Math.random() < 0.5) {
-    const disagioSatz = immoPick([4, 4.5, 5]);
-    kosten.push({
-      bezeichnung: "Disagio",
-      detail: `${immoFormatProzent(disagioSatz)} des Kredits`,
-      betrag: immoRound2((gesamtPreis * disagioSatz) / 100),
-    });
-  } else {
-    kosten.push({
-      bezeichnung: "Finanzierungskosten",
-      detail: "Bearbeitungsgebühr der Bank",
-      betrag: immoRnd(800, 3500, 50),
-    });
-  }
-  return kosten;
 }
 
 function immoSchreibeZufaelligeWerteInInputs() {
@@ -188,7 +152,7 @@ function immoLeseZahl(id, standard) {
   return Number.isFinite(n) ? n : standard;
 }
 
-function immoBaueDaten(zusatzkostenNeu) {
+function immoBaueDaten() {
   const art = immoGetSelectedArt();
   let landPreis = Math.round(immoLeseZahl("immoGrundstueckInput", 0));
   let gebPreis = art === "bebaut" ? Math.round(immoLeseZahl("immoGebaeudeInput", 0)) : 0;
@@ -265,21 +229,6 @@ function immoBaueDaten(zusatzkostenNeu) {
   if (maklerNetto > 0) {
     belege.push({ nr: 4, art: "makler", titel: "Maklerrechnung" });
   }
-  belege.push({
-    nr: belege.length + 1,
-    art: "finanzierung",
-    titel: "Finanzierungskosten",
-  });
-
-  const vorher = letzteImmobilienAufgabe;
-  const zusatzkosten =
-    zusatzkostenNeu === true ||
-    !vorher ||
-    !Array.isArray(vorher.zusatzkosten) ||
-    vorher.landPreis !== landPreis ||
-    vorher.gesamtPreis !== gesamtPreis
-      ? immoErzeugeZusatzkosten(landPreis, gesamtPreis)
-      : vorher.zusatzkosten;
 
   letzteImmobilienAufgabe = {
     art,
@@ -314,10 +263,7 @@ function immoBaueDaten(zusatzkostenNeu) {
     akLand,
     akGeb,
     akGesamt,
-    kaufZiel: immoZahlungsArt(),
-    notarZiel: immoZahlungsArt(),
-    maklerZiel: immoZahlungsArt(),
-    zusatzkosten,
+    zahlung: immoZahlungsArt(),
     belege,
     datumText,
     datumTag: "05",
@@ -328,79 +274,34 @@ function immoBaueDaten(zusatzkostenNeu) {
 }
 
 function immoBuchungen(d) {
-  const list = [];
-  const kaufHaben = immoZahlungsKonto(d.kaufZiel);
-  const notarHaben = immoZahlungsKonto(d.notarZiel);
-
-  const kaufSoll = [{ konto: IMMO_GR, betrag: d.landPreis }];
-  if (d.art === "bebaut") kaufSoll.push({ konto: IMMO_BVG, betrag: d.gebPreis });
-  list.push({
-    nr: 1,
-    titel: "Kaufvertrag",
-    soll: kaufSoll,
-    haben: [{ konto: kaufHaben, betrag: d.gesamtPreis }],
-  });
-
-  const steuerSoll = [{ konto: IMMO_GR, betrag: d.steuerLand }];
-  if (d.art === "bebaut") steuerSoll.push({ konto: IMMO_BVG, betrag: d.steuerGeb });
-  list.push({
-    nr: 2,
-    titel: "Grunderwerbsteuerbescheid",
-    soll: steuerSoll,
-    haben: [{ konto: IMMO_VFA, betrag: d.steuer }],
-  });
-
-  const notarSoll = [
-    { konto: IMMO_GR, betrag: immoRound2(d.notarNetLand + d.grundbuchLand) },
-  ];
+  const vorsteuer = immoRound2((d.notarUst || 0) + (d.maklerUst || 0));
+  const soll = [{ konto: IMMO_GR, betrag: d.akLand }];
   if (d.art === "bebaut") {
-    notarSoll.push({
-      konto: IMMO_BVG,
-      betrag: immoRound2(d.notarNetGeb + d.grundbuchGeb),
-    });
+    soll.push({ konto: IMMO_BVG, betrag: d.akGeb });
   }
-  if (d.notarUst > 0) notarSoll.push({ konto: IMMO_VORST, betrag: d.notarUst });
-  list.push({
-    nr: 3,
-    titel: "Kostenrechnung",
-    soll: notarSoll,
-    haben: [
-      {
-        konto: notarHaben,
-        betrag: immoRound2(d.notarBrutto + d.grundbuch),
-      },
-    ],
-  });
-
-  if (d.maklerNetto > 0) {
-    const maklerSoll = [{ konto: IMMO_GR, betrag: d.maklerLand }];
-    if (d.art === "bebaut") {
-      maklerSoll.push({ konto: IMMO_BVG, betrag: d.maklerGeb });
-    }
-    if (d.maklerUst > 0) {
-      maklerSoll.push({ konto: IMMO_VORST, betrag: d.maklerUst });
-    }
-    list.push({
-      nr: d.belege.find((b) => b.art === "makler").nr,
-      titel: "Maklerrechnung",
-      soll: maklerSoll,
-      haben: [
-        {
-          konto: immoZahlungsKonto(d.maklerZiel),
-          betrag: d.maklerBrutto,
-        },
-      ],
-    });
+  if (vorsteuer > 0) {
+    soll.push({ konto: IMMO_VORST, betrag: vorsteuer });
   }
-  return list;
+  const haben = [
+    {
+      konto: immoZahlungsKonto(d.zahlung),
+      betrag: immoRound2(d.akGesamt + vorsteuer),
+    },
+  ];
+  return [
+    {
+      nr: 1,
+      titel: "Kauf und Anschaffungsnebenkosten",
+      soll,
+      haben,
+    },
+  ];
 }
 
 function immoPunkte(d) {
-  const buchungen = immoBuchungen(d);
   const a1 = d.art === "bebaut" ? 2 : 1;
-  const a2 = buchungen.length * 3;
-  const a3 = d.zusatzkosten.length;
-  return { a1, a2, a3, gesamt: a1 + a2 + a3 };
+  const a2 = 3 + (d.art === "bebaut" ? 1 : 0);
+  return { a1, a2, gesamt: a1 + a2 };
 }
 
 function immoPunkteText(n) {
@@ -412,17 +313,12 @@ function immoGeschaeftsfallText(d) {
     d.art === "bebaut"
       ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
       : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
-  text += immoKaufZahlungText(d.kaufZiel) + " ";
-  text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}. `;
-  text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. ${immoZahlungText(d.notarZiel)} `;
+  text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. `;
+  text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
   if (d.maklerNetto > 0) {
-    text += `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer. ${immoZahlungText(d.maklerZiel)} `;
+    text += `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer. `;
   }
-  text += "Für die Finanzierung fallen an: ";
-  text += d.zusatzkosten
-    .map((k) => `${k.bezeichnung} ${immoFormatEuro(k.betrag)} (${k.detail})`)
-    .join("; ");
-  text += ".";
+  text += immoZahlungAlleText(d.zahlung);
   return text;
 }
 
@@ -434,18 +330,12 @@ function immoGeschaeftsfallHtml(d) {
   const notarRechnung = immoRound2(d.notarBrutto + d.grundbuch);
   const makler =
     d.maklerNetto > 0
-      ? `<p style="margin:0 0 6px;">Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</p>`
+      ? `<p style="margin:0 0 6px;">Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt.</p>`
       : "";
-  const finanzierung = d.zusatzkosten
-    .map(
-      (k) =>
-        `<li>${immoEsc(k.bezeichnung)}: ${immoFormatEuro(k.betrag)} <span style="color:#5a6672;">(${immoEsc(k.detail)})</span></li>`,
-    )
-    .join("");
 
   return `
-    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)} ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</p>
-    <p style="margin:0 0 6px;">Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}.</p>
+    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)}</p>
+    <p style="margin:0 0 6px;">Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.</p>
     <p style="margin:0 0 4px;">Für Notar und Grundbuch fallen an:</p>
     <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
       <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
@@ -453,10 +343,8 @@ function immoGeschaeftsfallHtml(d) {
       <tr><td style="padding:2px 14px 2px 0;">Grundbuchgebühren</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.grundbuch)}</td></tr>
       <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(notarRechnung)}</td></tr>
     </table>
-    <p style="margin:0 0 6px;font-size:14px;">${immoEsc(immoZahlungText(d.notarZiel))}</p>
     ${makler}
-    <p style="margin:0 0 4px;">Für die Finanzierung fallen an:</p>
-    <ul style="margin:0 0 0 18px; padding:0; line-height:1.6;">${finanzierung}</ul>`;
+    <p style="margin:0 0 0;">${immoEsc(immoZahlungAlleText(d.zahlung))}</p>`;
 }
 
 function immoAkTabelleHtml(d) {
@@ -499,8 +387,16 @@ function immoBuchungHtml(b) {
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:100%;max-width:640px;margin:0 0 8px;">${rows}</table>`;
 }
 
+function immoNebenrechnungSteuerHtml(d) {
+  const aufteilung =
+    d.art === "bebaut"
+      ? ` Davon entfallen auf das Grundstück ${immoFormatEuro(d.steuerLand)} und auf das Gebäude ${immoFormatEuro(d.steuerGeb)}.`
+      : "";
+  return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = ${immoFormatEuro(d.steuer)}.${aufteilung}</p>`;
+}
+
 function immoLoesungTask1Html(d) {
-  return immoAkTabelleHtml(d);
+  return immoAkTabelleHtml(d) + immoNebenrechnungSteuerHtml(d);
 }
 
 function immoLoesungTask2Html(d) {
@@ -510,20 +406,6 @@ function immoLoesungTask2Html(d) {
         `<div style="margin:0 0 10px;"><div style="font-weight:600;margin-bottom:3px;">${b.titel}</div>${immoBuchungHtml(b)}</div>`,
     )
     .join("");
-}
-
-function immoLoesungTask3Html(d) {
-  return (
-    `<ul style="margin:4px 0 0 18px;padding:0;">` +
-    d.zusatzkosten
-      .map(
-        (k) =>
-          `<li><strong>${immoEsc(k.bezeichnung)}</strong> (${immoEsc(k.detail)}): ${immoFormatEuro(k.betrag)} → <strong>nicht aktivierbar</strong>, gehört nicht zu den Anschaffungskosten.</li>`,
-      )
-      .join("") +
-    `</ul>` +
-    `<p style="margin:8px 0 0;">Hypothekenzinsen, Disagio und Finanzierungskosten sind Finanzierungskosten und dürfen nicht in die Anschaffungskosten einbezogen werden.</p>`
-  );
 }
 
 function renderAufgaben() {
@@ -537,15 +419,14 @@ function renderAufgaben() {
     d.art === "bebaut"
       ? "Berechne die Anschaffungskosten für das Grundstück und das Gebäude. Verteile die Anschaffungsnebenkosten anteilig nach den Kaufpreisen."
       : "Berechne die Anschaffungskosten für das Grundstück.",
-    "Bilde die Buchungssätze zu den Geschäftsfällen.",
-    "Prüfe die Finanzierungskosten: Dürfen sie in die Anschaffungskosten einbezogen werden? Begründe kurz.",
+    "Bilde einen Buchungssatz für alle Kosten.",
   ];
 
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Kauf von Immobilien</h2>
 
-      <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
+      <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
         Geschäftsfall:
         ${geschaeftsfallHtml}
@@ -556,7 +437,7 @@ function renderAufgaben() {
 
     <div class="loesung-section">
       <h2 class="loesung">Lösung</h2>
-      ${[immoLoesungTask1Html(d), immoLoesungTask2Html(d), immoLoesungTask3Html(d)]
+      ${[immoLoesungTask1Html(d), immoLoesungTask2Html(d)]
         .map(
           (l, i) => `
         <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
@@ -566,7 +447,7 @@ function renderAufgaben() {
             <span style="display:inline-block; padding:2px 10px; border-radius:12px;
                          background:#eceff3; color:#5a6672; font-size:12px; font-weight:600;
                          line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">
-              ${immoPunkteText([p.a1, p.a2, p.a3][i] || 0)}
+              ${immoPunkteText([p.a1, p.a2][i] || 0)}
             </span>
           </div>${l}
         </div>
@@ -617,9 +498,9 @@ function renderBelegButtons() {
   if (!col || !d) return;
   col.innerHTML = "";
 
-  // Für den Kaufvertrag, den Grunderwerbsteuerbescheid, die Maklerrechnung
-  // und die Finanzierungskosten gibt es in belege.html derzeit keine
-  // passende Vorlage. Daher wird nur die Kostenrechnung als Button angeboten.
+  // Für den Kaufvertrag, den Grunderwerbsteuerbescheid und die Maklerrechnung
+  // gibt es in belege.html derzeit keine passende Vorlage. Daher wird nur die
+  // Kostenrechnung Notar als Button angeboten.
   const url = immoNotarBelegUrl(d);
   const wrap = document.createElement("div");
   wrap.style.margin = "12px 0";
@@ -627,9 +508,9 @@ function renderBelegButtons() {
     <button class="geschaeftsfall-beleg-button"
       data-url="${url.replace(/&/g, "&amp;")}"
       data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
-      title="Kostenrechnung für die aktuelle Aufgabe erstellen"
+      title="Kostenrechnung Notar für die aktuelle Aufgabe erstellen"
       style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
-      Kostenrechnung erstellen
+      Kostenrechnung Notar erstellen
     </button>`;
   col.appendChild(wrap);
 }
@@ -659,29 +540,19 @@ Nebenkosten Grundstück = Nebenkosten gesamt × Kaufpreis Grundstück / Gesamtka
 
 Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Grundbuchgebühren, Maklergebühren, Vermessungskosten und Baugenehmigung.
 
-NICHT aktivierbar sind Finanzierungskosten wie Hypothekenzinsen, Disagio und Finanzierungskosten.
-
 ### Konten
 - 0500 GR  = Grundstücke
 - 0530 BVG = Betriebs- und Verwaltungsgebäude
 - 2600 VORST = Vorsteuer (19 %)
 - 4400 VE  = Verbindlichkeiten aus Lieferungen und Leistungen
 - 2800 BK  = Bank
-- 4830 VFA = Sonstige Steuerverbindlichkeiten (z. B. Grunderwerbsteuer)
 
 ### Umsatzsteuer
 - Notarkosten und Maklergebühren: 19 % Umsatzsteuer → Vorsteuer
 - Grundbuchgebühren und Grunderwerbsteuer: keine Umsatzsteuer
-- Grunderwerbsteuer wird über 4830 VFA gebucht.
 
-### Buchungssätze
-Kauf:
-0500 GR … / 0530 BVG … an 4400 VE oder 2800 BK
-Grunderwerbsteuer:
-0500 GR … / 0530 BVG … an 4830 VFA
-Kostenrechnung:
-0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
-Maklerrechnung:
+### Buchungssatz
+Alle Anschaffungskosten und Anschaffungsnebenkosten werden in einem Buchungssatz gebucht:
 0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
 
 ## Was du NICHT tust
@@ -717,11 +588,6 @@ ${immoBuchungen(d)
       b.soll.map((p) => `${p.konto} ${immoFormatEuro(p.betrag)}`).join(" / ") +
       ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`,
   )
-  .join("\n")}
-
-Nicht aktivierbare Kosten:
-${d.zusatzkosten
-  .map((k) => `- ${k.bezeichnung} ${immoFormatEuro(k.betrag)} (${k.detail}) – nicht aktivieren`)
   .join("\n")}
 `;
   return IMMO_KI_BASE_PROMPT.replace("###AUFGABEN###", kontext);
@@ -771,7 +637,7 @@ window.immoAktualisiereKiPrompt = function () {
 // MOODLE-EXPORT (KI-FEEDBACK)
 // ============================================================================
 
-const MOODLE_AI_AIPROMPT = MoodleAiText.basisPrompt(3, {
+const MOODLE_AI_AIPROMPT = MoodleAiText.basisPrompt(2, {
   bereich: "Kauf von Immobilien, Anschaffungskosten und Buchungssätze",
 });
 
@@ -808,10 +674,6 @@ function erstelleMoodleMarkscheme(d, inhalt) {
         b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
         ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
     });
-    ms += "\nNicht aktivierbare Kosten:\n";
-    d.zusatzkosten.forEach((k) => {
-      ms += `- ${k.bezeichnung} ${immoFormatEuro(k.betrag)} (${k.detail}) – nicht aktivieren\n`;
-    });
     ms += "\n";
   }
   ms += "ALLGEMEINE REGELN\n";
@@ -827,17 +689,16 @@ function erstelleMoodleMarkscheme(d, inhalt) {
   if (d.art === "bebaut") ms += "  1 P  Anschaffungskosten Gebäude korrekt berechnet\n";
   ms += "  Die anteilige Verteilung der Anschaffungsnebenkosten ist Bestandteil der Berechnung.\n\n";
 
-  ms += `AUFGABE 2 – Buchungssätze (${immoPunkteText(p.a2)})\n`;
-  immoBuchungen(d).forEach((b) => {
-    ms += `  ${b.titel}: 3 P (ein Punkt je erforderlichem Konto)\n`;
-  });
-  ms += "\n";
-
-  ms += `AUFGABE 3 – Nicht aktivierbare Kosten (${immoPunkteText(p.a3)})\n`;
-  d.zusatzkosten.forEach((k) => {
-    ms += `  1 P  ${k.bezeichnung} wird nicht aktiviert und gehört nicht zu den Anschaffungskosten\n`;
-  });
-  ms += `\nGESAMT: ${p.a1} + ${p.a2} + ${p.a3} = ${p.gesamt} Punkte\n\n`;
+  ms += `AUFGABE 2 – Buchungssatz (${immoPunkteText(p.a2)})\n`;
+  ms += `  ${immoPunkteText(p.a2)} (ein Punkt je erforderlichem Konto mit Betrag und Seite)\n`;
+  ms += `  Buchungssatz: ${immoBuchungen(d)
+    .map(
+      (b) =>
+        b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
+        ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`,
+    )
+    .join("\n")}\n`;
+  ms += `\nGESAMT: ${p.a1} + ${p.a2} = ${p.gesamt} Punkte\n\n`;
   ms += "FORMALE HINWEISE\n";
   ms += "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind kein Fehler.\n";
   ms += "- Eine falsche Rundung kostet einen halben Punkt.\n";
@@ -990,7 +851,7 @@ function immoScormFall(d) {
     teile.push({
       typ: "buchungssatz",
       titel: `2. Buchungssatz – ${b.titel}`,
-      text: `Bilde den Buchungssatz: ${b.titel}.`,
+      text: "Bilde einen Buchungssatz für alle Kosten.",
       soll: b.soll.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
@@ -1003,31 +864,10 @@ function immoScormFall(d) {
     });
   });
 
-  d.zusatzkosten.forEach((k, i) => {
-    teile.push({
-      typ: "lueckentext",
-      titel: `3. ${k.bezeichnung}`,
-      text: `${k.bezeichnung} (${k.detail}) ${immoFormatEuro(k.betrag)}: {0}`,
-      luecken: [
-        {
-          id: `kosten_${i}`,
-          optionen: ["in die Anschaffungskosten einbeziehen", "nicht aktivieren"],
-          richtig: "nicht aktivieren",
-          punkte: 1,
-        },
-      ],
-    });
-  });
-
   let loesungHtml = `<p><b>Anschaffungskosten:</b></p>` + immoAkTabelleHtml(d);
   immoBuchungen(d).forEach((b) => {
     loesungHtml += `<p><b>${b.titel}:</b></p>` + immoBuchungHtml(b);
   });
-  loesungHtml += `<p><b>Nicht aktivierbare Kosten:</b> ` +
-    d.zusatzkosten
-      .map((k) => `${immoEsc(k.bezeichnung)} ${immoFormatEuro(k.betrag)} (${immoEsc(k.detail)}) – nicht aktivieren`)
-      .join("; ") +
-    `</p>`;
 
   return {
     text: immoScormText(immoGeschaeftsfallText(d)),
@@ -1064,11 +904,11 @@ window.exportiereScormImmobilien = exportiereScormImmobilien;
 
 function zeigeZufaelligeImmobilienAufgabe() {
   immoSchreibeZufaelligeWerteInInputs();
-  zeigeImmobilienAufgabeMitInputs(true);
+  zeigeImmobilienAufgabeMitInputs();
 }
 
-function zeigeImmobilienAufgabeMitInputs(neueFinanzierung) {
-  immoBaueDaten(neueFinanzierung === true);
+function zeigeImmobilienAufgabeMitInputs() {
+  immoBaueDaten();
   renderAufgaben();
   renderBelegButtons();
 }
@@ -1128,7 +968,7 @@ document.addEventListener("DOMContentLoaded", () => {
     kundeSelect.addEventListener("change", () => {
       immoKunde = kundeSelect.value.trim() || "[Modellunternehmen]";
       if (letzteImmobilienAufgabe) {
-        zeigeImmobilienAufgabeMitInputs(false);
+        zeigeImmobilienAufgabeMitInputs();
       }
     });
   }
