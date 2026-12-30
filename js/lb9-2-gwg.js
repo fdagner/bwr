@@ -1360,7 +1360,6 @@ function gwgBaueDaten() {
 function zeigeGwgAufgabe() {
   if (typeof gwgLeseGrenzwerteAusInputs === "function") {
     gwgLeseGrenzwerteAusInputs();
-    gwgSchreibeGrenzwerte();
   }
   letzteGwgAufgabe = gwgBaueDaten();
   renderAufgaben();
@@ -1634,6 +1633,74 @@ window.kopiereMoodleKiPromptGwg = kopiereMoodleKiPromptGwg;
 window.exportiereMoodleGwg = exportiereMoodleGwg;
 
 // ============================================================================
+// SCORM-EXPORT (nur Buchungssätze)
+// ============================================================================
+
+function gwgScormText(wert) {
+  return String(wert ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function gwgScormPosten(liste) {
+  return (liste || []).map((p) => ({
+    konto: p.konto,
+    betrag: p.betrag,
+  }));
+}
+
+function gwgScormFall(fall) {
+  const text = gwgScormText(gwgFallText(fall));
+  if (fall.typ === "abschreibung" && fall.abschreibung) {
+    const buchung = gwgAbschreibungBuchung(fall.abschreibung.summe);
+    return {
+      text,
+      soll: gwgScormPosten(buchung.soll),
+      haben: gwgScormPosten(buchung.haben),
+    };
+  }
+  const buchung = gwgKaufBuchung(fall.kauf);
+  return {
+    text,
+    soll: gwgScormPosten(buchung.soll),
+    haben: gwgScormPosten(buchung.haben),
+  };
+}
+
+function exportiereScormGwg() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteGwgAufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const faelle = (letzteGwgAufgabe.faelle || []).map(gwgScormFall);
+  if (!faelle.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const konten = (window.KONTENPLAN || []).map((konto) =>
+    kontoLabel(konto.nr),
+  );
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Geringwertige Wirtschaftsgüter (GWG) – Buchungssätze üben",
+    dateiPraefix: "gwg-buchungssaetze",
+    konten,
+    maxVersuche: 3,
+    faelle,
+  });
+}
+window.exportiereScormGwg = exportiereScormGwg;
+
+// ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 
@@ -1666,17 +1733,6 @@ function gwgFillCompanyDropdowns() {
     select.appendChild(option);
   });
   if (bisher) select.value = bisher;
-}
-
-function gwgSchreibeGrenzwerte() {
-  const el = document.getElementById("gwgGrenzwerte");
-  if (!el) return;
-  const fmt = (n) =>
-    n.toLocaleString("de-DE", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  el.innerHTML = `Kleingut: bis ${fmt(GWG_GRENZE_KLEIN)} €<br>GWG: ${fmt(GWG_GRENZE_KLEIN + 0.01)} € bis ${fmt(GWG_GRENZE_GWG)} €<br>Normale Sachanlage: ab ${fmt(GWG_GRENZE_GWG + 0.01)} €`;
 }
 
 function gwgSetzeGrenzwerteInputs() {
@@ -1717,13 +1773,11 @@ function gwgAutoSelectMyCompany() {
 
 document.addEventListener("DOMContentLoaded", () => {
   gwgSetzeGrenzwerteInputs();
-  gwgSchreibeGrenzwerte();
   ["gwgKleingutGrenzeInput", "gwgGwgGrenzeInput"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("change", () => {
       gwgLeseGrenzwerteAusInputs();
-      gwgSchreibeGrenzwerte();
       if (letzteGwgAufgabe) zeigeGwgAufgabe();
     });
   });

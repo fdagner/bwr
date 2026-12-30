@@ -119,8 +119,7 @@
           <p>
             Hier können Sie zufällige Aufgaben zu
             <strong>geringwertigen Wirtschaftsgütern (GWG)</strong> generieren.
-            Die Aufgaben umfassen ausschließlich das Bilden von Buchungssätzen
-            zu GWG. Die Anschaffungskosten netto pro Stück, die ABS-Regel
+            Die Anschaffungskosten netto pro Stück, die ABS-Regel
             (abnutzbar, beweglich, selbständig nutzbar) und die Einordnung als
             Kleingut, GWG oder normale Sachanlage werden in der Lösung
             erläutert. Optional ist die Abschreibung der GWG zum Jahresende
@@ -190,18 +189,6 @@
                   step="0.01"
                 />
               </div>
-              <div class="form-field">
-                <p
-                  id="gwgGrenzwerte"
-                  style="
-                    font-size: 0.9em;
-                    color: #374151;
-                    line-height: 1.6;
-                    margin: 0;
-                    white-space: normal;
-                  "
-                ></p>
-              </div>
             </fieldset>
           </div>
           <br />
@@ -264,6 +251,16 @@
         </div>
 
         <div class="ki-actions">
+          <button
+            data-export="scorm"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormGwg","args":[]}]'
+            title="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die aktuell gewählte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button
             data-export="ki_freitext"
             type="button"
@@ -363,7 +360,8 @@
     </main>
 
     <script src="js/moodle-aitext.js?v=11"></script>
-    <script src="js/lb9-2-gwg.js?v=35"></script>
+    <script src="js/scorm-export.js?v=39"></script>
+    <script src="js/lb9-2-gwg.js?v=36"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>
