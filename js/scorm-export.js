@@ -40,6 +40,12 @@
   function normalisiereTeil(teil) {
     if (!teil) return null;
     if (teil.typ === "wert") {
+      let art =
+        teil.art === "prozent"
+          ? "prozent"
+          : teil.art === "menge"
+            ? "menge"
+            : "betrag";
       let ergebnis = {
         typ: "wert",
         titel: String(teil.titel || "Wert"),
@@ -47,9 +53,12 @@
         text: String(teil.text || ""),
         label: String(teil.label || "Wert"),
         id: String(teil.id || "wert"),
+        art: art,
         wert: round2(Number(teil.wert) || 0),
         punkte: Math.max(1, Number(teil.punkte) || 1),
       };
+      if (teil.einheit) ergebnis.einheit = String(teil.einheit);
+      if (teil.ariaLabel) ergebnis.ariaLabel = String(teil.ariaLabel);
       let beleg = normalisiereBeleg(teil.beleg);
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;

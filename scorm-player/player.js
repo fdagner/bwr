@@ -70,6 +70,12 @@
     if (!teil) return null;
     let beleg = normalisiereBeleg(teil.beleg);
     if (teil.typ === "wert") {
+      let art =
+        teil.art === "prozent"
+          ? "prozent"
+          : teil.art === "menge"
+            ? "menge"
+            : "betrag";
       let ergebnis = {
         typ: "wert",
         titel: String(teil.titel || "Wert"),
@@ -77,9 +83,12 @@
         text: String(teil.text || ""),
         label: String(teil.label || "Wert"),
         id: String(teil.id || "wert"),
+        art: art,
         wert: round2(Number(teil.wert) || 0),
         punkte: Math.max(1, Number(teil.punkte) || 1),
       };
+      if (teil.einheit) ergebnis.einheit = String(teil.einheit);
+      if (teil.ariaLabel) ergebnis.ariaLabel = String(teil.ariaLabel);
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -1400,16 +1409,37 @@
     let label = document.createElement("label");
     label.htmlFor = inputId;
     label.textContent = teil.label || "Wert";
+    let art =
+      teil.art === "prozent"
+        ? "prozent"
+        : teil.art === "menge"
+          ? "menge"
+          : "betrag";
     let input = document.createElement("input");
     input.type = "text";
     input.id = inputId;
     input.inputMode = "decimal";
     input.className = "wert-input";
-    input.dataset.art = "betrag";
+    input.dataset.art = art;
     input.dataset.feldId = feldId;
-    input.placeholder = "Betrag in €";
+    if (teil.einheit) input.dataset.einheit = teil.einheit;
+    input.placeholder =
+      art === "prozent"
+        ? "Wert in %"
+        : art === "menge"
+          ? "Menge" + (teil.einheit ? " in " + teil.einheit : "")
+          : "Betrag in €";
     input.maxLength = 18;
-    input.setAttribute("aria-label", (teil.label || "Wert") + " in Euro");
+    input.setAttribute(
+      "aria-label",
+      teil.ariaLabel ||
+        (teil.label || "Wert") +
+          (art === "prozent"
+            ? " in Prozent"
+            : art === "menge"
+              ? " als Menge" + (teil.einheit ? " in " + teil.einheit : "")
+              : " in Euro"),
+    );
     if (gespeichert && gespeichert.wert !== undefined) {
       input.value = String(gespeichert.wert || "");
     }
@@ -2563,7 +2593,11 @@
       } else if (teil.typ === "wert") {
         let wertBox = document.createElement("div");
         wertBox.className = "loesung-wert";
-        wertBox.textContent = formatEuro(teil.wert);
+        wertBox.textContent = formatWert(
+          teil.wert,
+          teil.art || "betrag",
+          teil.einheit,
+        );
         box.appendChild(wertBox);
       }
     });

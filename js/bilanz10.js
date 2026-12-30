@@ -1200,12 +1200,14 @@ function generateBilanzUndKennzahlen() {
   }
   const punkte = b10GesamtPunkte(eintraege);
   const punkteTag = b10PunkteTag(punkte);
+  const jahr = new Date().getFullYear();
   letzteBilanz10Aufgabe = {
     eintraege: eintraege,
     daten: daten,
     punkte: punkte,
+    firmenName: firmenName,
+    jahr: jahr,
   };
-  const jahr = new Date().getFullYear();
   const namen = eintraege.map((e) => e.label).join(", ");
   const eineKennzahl = eintraege.length === 1;
   const einleitung = firmenName
@@ -1233,6 +1235,276 @@ function generateBilanzUndKennzahlen() {
     container.innerHTML = html;
   }
 }
+
+// ============================================================================
+// SCORM-EXPORT (3 Aufgaben: Werte berechnen, beurteilen, Maßnahmen auswählen)
+// ============================================================================
+
+/**
+ * Normalisiert einen Text für den SCORM-Export.
+ *
+ * @param {string} text Text.
+ * @returns {string} Getrimmter Text mit einfachen Leerzeichen.
+ */
+function b10ScormText(text) {
+  return String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Baut den HTML-Beleg mit Bilanz-, GuV- und Privatkonto-Angaben.
+ *
+ * @param {Object} aufgabe Gespeicherte Aufgabendaten.
+ * @returns {string} HTML der Angabe.
+ */
+function b10ScormAngabeHtml(aufgabe) {
+  const d = aufgabe.daten;
+  const firmenName = aufgabe.firmenName || "";
+  const jahr = aufgabe.jahr || new Date().getFullYear();
+  const einleitung = firmenName
+    ? `Für <strong>${b10Esc(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
+    : `Für ein Unternehmen liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`;
+  return (
+    `<p style="margin:0 0 8px;">${einleitung}</p>` +
+    b10BilanzTabelle(d) +
+    `<p style="margin:10px 0 0;"><strong>Jahresüberschuss (Gewinn) laut GuV:</strong> ${b10Euro(d.gewinn)}</p>` +
+    `<p style="margin:4px 0 0;"><strong>Privateinlagen:</strong> ${b10Euro(d.privateinlagen)} · <strong>Privatentnahmen:</strong> ${b10Euro(d.privatentnahmen)}</p>`
+  );
+}
+
+/**
+ * Liefert alle möglichen Einordnungen relativ zum Zielwert einer Kennzahl.
+ *
+ * Die Texte werden aus `b10Beurteile()` abgeleitet, damit sie exakt den
+ * Einordnungstexten der Lösung entsprechen.
+ *
+ * @param {Object} e Kennzahl-Eintrag mit Zielwert.
+ * @returns {Array<string>} Einordnungs-Optionen.
+ */
+function b10ScormBeziehungOptionen(e) {
+  const ziel = e.ziel;
+  const werte = [];
+  if (ziel.typ === "korridor") {
+    werte.push(ziel.min - 1, (ziel.min + ziel.max) / 2, ziel.max + 1);
+  } else if (ziel.typ === "ueber") {
+    werte.push(ziel.grenze - 1, ziel.grenze + 1);
+  } else if (ziel.typ === "stufen") {
+    werte.push(
+      ziel.schwach - 1,
+      (ziel.schwach + ziel.solide) / 2,
+      (ziel.solide + ziel.gut) / 2,
+      ziel.gut + 1,
+    );
+  }
+  const optionen = [];
+  werte.forEach((wert) => {
+    const text = b10ScormText(b10Beurteile(e, wert, ziel).beziehung);
+    if (text && !optionen.includes(text)) optionen.push(text);
+  });
+  return optionen;
+}
+
+/**
+ * Liefert alle möglichen Beurteilungstexte einer Kennzahl.
+ *
+ * @param {Object} e Kennzahl-Eintrag.
+ * @returns {Array<string>} Beurteilungs-Optionen.
+ */
+function b10ScormBeurteilungOptionen(e) {
+  let zustaende;
+  if (e.zielart === "korridor") {
+    zustaende = ["unter", "im", "ueber"];
+  } else if (e.zielart === "ueber") {
+    zustaende = ["ueber", "nichtUeber"];
+  } else {
+    zustaende = ["schwach", "mittel", "solide", "gut"];
+  }
+  const optionen = [];
+  zustaende.forEach((zustand) => {
+    const text = b10ScormText(e.texte && e.texte[zustand]);
+    if (text && !optionen.includes(text)) optionen.push(text);
+  });
+  return optionen;
+}
+
+/**
+ * Baut den SCORM-Fall für Aufgabe 1 (Kennzahlen berechnen).
+ *
+ * @param {Object} aufgabe Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function b10ScormFallBerechnung(aufgabe) {
+  const eintraege = aufgabe.eintraege;
+  const daten = aufgabe.daten;
+  const teile = eintraege.map((e) => ({
+    typ: "wert",
+    titel: e.label,
+    label: eintraege.length === 1 ? e.label : "Wert in %",
+    ariaLabel: `${e.label} in Prozent`,
+    id: e.id,
+    art: "prozent",
+    wert: e.berechne(daten),
+    punkte: b10PunkteVerteilung(e).berechnung,
+  }));
+  const namen = eintraege.map((e) => e.label).join(", ");
+  const eineKennzahl = eintraege.length === 1;
+  const text =
+    "Aufgabe 1: Kennzahlen berechnen\n\n" +
+    `Berechnen Sie folgende ${eineKennzahl ? "Kennzahl" : "Kennzahlen"}: ${namen}.\n` +
+    "Geben Sie jeweils nur den Wert in Prozent ein (z. B. 23,45).";
+  const loesungHtml = eintraege
+    .map((e) => {
+      const wert = e.berechne(daten);
+      let rechenweg =
+        `${b10Esc(e.formel)}<br>${b10Esc(e.einsetzen(daten))} = ` +
+        `<strong>${b10Prozent(wert)}</strong>`;
+      if (e.id === "ekRent") {
+        rechenweg +=
+          `<br><span style="font-size:0.9em;color:#555;">` +
+          "EK-Anfangsbestand = EK 31.12. − Gewinn − Privateinlagen + Privatentnahmen" +
+          "</span>";
+      }
+      return `<p><strong>${b10Esc(e.label)}:</strong><br>${rechenweg}</p>`;
+    })
+    .join("");
+  return {
+    text: text,
+    teile: teile,
+    beleg: {
+      titel: "Angabe",
+      art: "html",
+      inhalt: b10ScormAngabeHtml(aufgabe),
+    },
+    loesungHtml: loesungHtml,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall für Aufgabe 2 (Kennzahlen beurteilen).
+ *
+ * @param {Object} aufgabe Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function b10ScormFallBeurteilung(aufgabe) {
+  const eintraege = aufgabe.eintraege;
+  const daten = aufgabe.daten;
+  const teile = eintraege.map((e) => {
+    const wert = e.berechne(daten);
+    const urteil = b10Beurteile(e, wert, e.ziel);
+    const lageOptionen = b10ScormBeziehungOptionen(e);
+    const lageRichtig = b10ScormText(urteil.beziehung);
+    if (lageRichtig && !lageOptionen.includes(lageRichtig)) {
+      lageOptionen.push(lageRichtig);
+    }
+    const beurteilungOptionen = b10ScormBeurteilungOptionen(e);
+    const beurteilungRichtig = b10ScormText(urteil.text);
+    if (beurteilungRichtig && !beurteilungOptionen.includes(beurteilungRichtig)) {
+      beurteilungOptionen.push(beurteilungRichtig);
+    }
+    return {
+      typ: "lueckentext",
+      titel: e.label,
+      text: `Die ${e.label} beträgt ${b10Prozent(wert)}. Sie liegt {0}. {1}`,
+      luecken: [
+        {
+          id: `${e.id}_lage`,
+          optionen: lageOptionen,
+          richtig: lageRichtig,
+          punkte: 1,
+        },
+        {
+          id: `${e.id}_beurteilung`,
+          optionen: beurteilungOptionen,
+          richtig: beurteilungRichtig,
+          punkte: 1,
+        },
+      ],
+    };
+  });
+  return {
+    text:
+      "Aufgabe 2: Kennzahlen beurteilen\n\n" +
+      "Ordnen Sie jede Kennzahl anhand des berechneten Werts und des Zielwerts ein und wählen Sie die passende Beurteilung aus. Wählen Sie in den Lückentexten die jeweils richtige Auswahl.",
+    teile: teile,
+  };
+}
+
+/**
+ * Baut den SCORM-Fall für Aufgabe 3 (konkrete Maßnahmen ableiten).
+ *
+ * @param {Object} aufgabe Gespeicherte Aufgabendaten.
+ * @returns {Object} SCORM-Fall.
+ */
+function b10ScormFallMassnahme(aufgabe) {
+  const eintraege = aufgabe.eintraege;
+  const daten = aufgabe.daten;
+  const teile = eintraege.map((e) => {
+    const wert = e.berechne(daten);
+    const urteil = b10Beurteile(e, wert, e.ziel);
+    const richtigeListe =
+      e.massnahmen && Array.isArray(e.massnahmen[urteil.zustand])
+        ? e.massnahmen[urteil.zustand]
+        : [];
+    const richtig = b10ScormText(richtigeListe[0] || "");
+    const optionen = [];
+    Object.keys(e.massnahmen || {}).forEach((zustand) => {
+      const liste = e.massnahmen[zustand];
+      if (!Array.isArray(liste)) return;
+      const text = b10ScormText(liste[0]);
+      if (text && !optionen.includes(text)) optionen.push(text);
+    });
+    if (richtig && !optionen.includes(richtig)) optionen.unshift(richtig);
+    return {
+      typ: "lueckentext",
+      titel: e.label,
+      text:
+        `Die ${e.label} beträgt ${b10Prozent(wert)} und liegt ${urteil.beziehung}. ` +
+        "Geeignete Maßnahme: {0}",
+      luecken: [
+        {
+          id: `${e.id}_massnahme`,
+          optionen: optionen,
+          richtig: richtig,
+          punkte: b10PunkteVerteilung(e).massnahme,
+        },
+      ],
+    };
+  });
+  return {
+    text:
+      "Aufgabe 3: Konkrete Maßnahmen ableiten\n\n" +
+      "Wählen Sie für jede Kennzahl die Maßnahme aus, die zu ihrer aktuellen Beurteilung passt.",
+    teile: teile,
+  };
+}
+
+/**
+ * Lädt das SCORM-Paket für die zuletzt erzeugte Aufgabe herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormKennzahlen() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteBilanz10Aufgabe) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Bilanzanalyse mit Kennzahlen",
+    dateiPraefix: "bilanzanalyse-kennzahlen",
+    maxVersuche: 3,
+    faelle: [
+      b10ScormFallBerechnung(letzteBilanz10Aufgabe),
+      b10ScormFallBeurteilung(letzteBilanz10Aufgabe),
+      b10ScormFallMassnahme(letzteBilanz10Aufgabe),
+    ],
+  });
+}
+window.exportiereScormKennzahlen = exportiereScormKennzahlen;
 
 // ============================================================================
 // KI-ASSISTENT (System-Prompt für lernfördernden Chatbot)

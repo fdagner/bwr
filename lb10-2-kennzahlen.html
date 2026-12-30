@@ -414,18 +414,31 @@
           <span class="hinweis-icon">🎯</span>
           <span>
             <strong>Export in die ByCS Lernplattform</strong> – als
-            <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung, als
-            <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“ (Prompt
-            und Bepunktungsschema) oder als <strong>Freitext</strong> (essay,
-            ohne KI). Bepunktung je Kennzahl: Beurteilung immer 2 Punkte,
-            Maßnahme 1 Punkt; Berechnung 1 Punkt (Barliquidität, Anlagendeckung
-            I), 2 Punkte (Einzugsliquidität, Anlagendeckung II) bzw. 3 Punkte
-            (Eigenkapitalrentabilität). Exportiert wird der aktuelle
-            Editorinhalt (Aufgabe und Lösung).
+            <strong>SCORM-Paket (ZIP)</strong> mit 3 Aufgaben (Kennzahlen
+            berechnen, beurteilen per Dropdown, Maßnahmen wählen per Dropdown),
+            als <strong>KI-Freitext</strong> zur automatischen KI-Rückmeldung,
+            als <strong>KI-Feedback</strong> für die Aktivität „Aufgabe“
+            (Prompt und Bepunktungsschema) oder als <strong>Freitext</strong>
+            (essay, ohne KI). Bepunktung je Kennzahl: Beurteilung immer 2
+            Punkte, Maßnahme 1 Punkt; Berechnung 1 Punkt (Barliquidität,
+            Anlagendeckung I), 2 Punkte (Einzugsliquidität, Anlagendeckung II)
+            bzw. 3 Punkte (Eigenkapitalrentabilität). SCORM exportiert die
+            zuletzt generierten Kennzahlen; KI-Freitext, KI-Feedback und
+            Freitext übernehmen den aktuellen Editorinhalt (Aufgabe und
+            Lösung).
           </span>
         </div>
 
         <div class="ki-actions">
+          <button data-export="scorm"
+            type="button"
+            class="ki-prompt-btn ki-prompt-btn--primary"
+            data-on-click='[{"fn":"exportiereScormKennzahlen","args":[]}]'
+            title="SCORM-Paket (ZIP) für die zuletzt erzeugte Aufgabe exportieren"
+            aria-label="SCORM-Paket (ZIP) für die zuletzt erzeugte Aufgabe exportieren"
+          >
+            SCORM-Paket (ZIP)
+          </button>
           <button data-export="ki_freitext"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
@@ -536,8 +549,9 @@
       </div>
     </main>
     <div w3-include-html="footer.html"></div>
+    <script src="js/scorm-export.js?v=37"></script>
     <script src="js/moodle-aitext.js?v=10"></script>
-    <script src="js/bilanz10.js?v=29"></script>
+    <script src="js/bilanz10.js?v=30"></script>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>
 </html>
