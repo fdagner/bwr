@@ -402,6 +402,15 @@
       link: "lb10-4-gewinnschwelle.html",
     },
     {
+      id: "beleg-scorm",
+      category: "scorm",
+      title: "Beleg buchen",
+      description:
+        "Interaktives SCORM-Paket für ByCS: Buchungssatz zu einem Beleg bilden mit Punkteübertrag an die Lernplattform.",
+      image: "showroom/beleg-scorm.png",
+      link: "lb8-2-einkauf.html",
+    },
+    {
       id: "fremdbezug",
       category: "test",
       title: "Eigenfertigung oder Fremdbezug",
