@@ -2681,6 +2681,24 @@ function loadAnlagenkarteData() {
   *
   * @returns {void}
   */
+function immobilienAkzentAnwenden(akzent) {
+  const color = /^#[0-9a-f]{6}$/i.test(akzent || "") ? akzent : "#243746";
+  const svg = document.querySelector("#immobilienContainer svg");
+  if (!svg) return;
+  svg.querySelectorAll(".colorSVG").forEach((element) => {
+    element.setAttribute("fill", color);
+  });
+  const colorPicker = document.getElementById("colorPicker");
+  if (colorPicker) colorPicker.value = color;
+  const rgb = hexToRgb(color);
+  const brightness =
+    (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
+  const textColor = brightness > 150 ? "#1f2933" : "#fff";
+  svg
+    .querySelectorAll("#immobilienAussteller text")
+    .forEach((element) => element.setAttribute("fill", textColor));
+}
+
 function loadImmobilienData() {
   loadBelegData("immobilien", "datenImmobilien");
   const selectedName = document.getElementById("datenImmobilien")?.value;
@@ -2734,6 +2752,7 @@ function loadImmobilienData() {
     "immobilienSteuernummer",
     `Steuernummer: ${notar.steuernummer || ""}`,
   );
+  immobilienAkzentAnwenden(notar.akzent);
 }
 
  /**
