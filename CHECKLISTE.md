@@ -13,15 +13,15 @@ Hinweis: Die Exportlisten wurden aus den Seitenfunktionen zusammengestellt; einz
 | Navigation   | Menü / Unterseiten                     | Alle Menüpunkte öffnen die richtige Seite; mobile Navigation funktioniert.   | [x] | [ ]      |
 | Unternehmen  | Modellunternehmen auswählen            | Auswahl wird übernommen; Name/Logo/Daten erscheinen auf den Seiten.          | [x] | [ ]      |
 | Unternehmen  | Eigenes Unternehmen anlegen/bearbeiten | Anlegen, Logo, Speichern und Laden funktionieren.                            | [x] | [ ]      |
-| Editor       | Formatierung                           | Fett/Kursiv, Schriftgröße, Listen, Ausrichtung und Tabelle funktionieren.    | [ ] | [ ]      |
-| Editor       | Beleg aus Sammlung einfügen            | Beleg wird an der Cursorposition eingefügt; Größe/Format stimmen.            | [ ] | [ ]      |
-| Editor       | Lösung aus-/einblenden                 | Lösungsteile werden ein-/ausgeblendet und bleiben bearbeitbar.               | [ ] | [ ]      |
-| Editor       | Drucken                                | Druckvorschau/Arbeitsblatt ist vollständig; Seitenumbrüche passen.           | [ ] | [ ]      |
-| Editor       | HTML-Datei speichern                   | HTML-Download funktioniert und öffnet sich korrekt.                          | [ ] | [ ]      |
-| Editor       | Quelltext kopieren                     | HTML-Quelltext landet vollständig in der Zwischenablage.                     | [ ] | [ ]      |
-| KI-Assistent | System-Prompt kopieren                 | Prompt wird vollständig in die Zwischenablage kopiert.                       | [ ] | [ ]      |
-| KI-Assistent | Vorschau                               | Vorschau öffnet/schließt und zeigt den vollständigen Prompt.                 | [ ] | [ ]      |
-| KI-Assistent | Externe Nutzung                        | Prompt lässt sich in einen KI-Chatbot einfügen und liefert passende Hilfe.   | [ ] | [ ]      |
+| Editor       | Formatierung                           | Fett/Kursiv, Schriftgröße, Listen, Ausrichtung und Tabelle funktionieren.    | [x] | [ ]      |
+| Editor       | Beleg aus Sammlung einfügen            | Beleg wird an der Cursorposition eingefügt; Größe/Format stimmen.            | [x] | [ ]      |
+| Editor       | Lösung aus-/einblenden                 | Lösungsteile werden ein-/ausgeblendet und bleiben bearbeitbar.               | [x] | [ ]      |
+| Editor       | Drucken                                | Druckvorschau/Arbeitsblatt ist vollständig; Seitenumbrüche passen.           | [x] | [ ]      |
+| Editor       | HTML-Datei speichern                   | HTML-Download funktioniert und öffnet sich korrekt.                          | [x] | [ ]      |
+| Editor       | Quelltext kopieren                     | HTML-Quelltext landet vollständig in der Zwischenablage.                     | [x] | [ ]      |
+| KI-Assistent | System-Prompt kopieren                 | Prompt wird vollständig in die Zwischenablage kopiert.                       | [x] | [ ]      |
+| KI-Assistent | Vorschau                               | Vorschau öffnet/schließt und zeigt den vollständigen Prompt.                 | [x] | [ ]      |
+| KI-Assistent | Externe Nutzung                        | Prompt lässt sich in einen KI-Chatbot einfügen und liefert passende Hilfe.   | [x] | [ ]      |
 | Sammlung     | Speichern/Laden                        | Belege werden gespeichert, wieder geladen und aktualisiert.                  | [ ] | [ ]      |
 | Sammlung     | Backup/Import                          | Backup exportieren und wieder importieren funktioniert.                      | [ ] | [ ]      |
 | Exporte      | Dateinamen                             | Exportdateien haben sinnvolle Namen und keine kaputten Sonderzeichen.        | [ ] | [ ]      |
@@ -141,33 +141,32 @@ Hinweis: Die Exportlisten wurden aus den Seitenfunktionen zusammengestellt; einz
 
 ### lb10-1-begriffe-abgrenzen.html – Begriffe abgrenzen
 
-| Funktion                                        | Erwartung                                                                                                       | Ich | OpenCode |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --- | -------- |
-| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [ ] | [ ]      |
-| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [ ] | [ ]      |
-| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [ ] | [ ]      |
-| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [ ] | [ ]      |
-| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [ ] | [ ]      |
-| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Lückentext (cloze, XML) | XML-Datei für Lückentext (cloze) wird erzeugt und ist vollständig/gültig.                                       | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [ ] | [ ]      |
-| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [ ] | [ ]      |
-| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [ ] | [ ]      |
+| Funktion                                        | Erwartung                                                                                                                               | Ich | OpenCode |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
+| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                                         | [x] | [x]      |
+| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                                                      | [x] | [x]      |
+| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                                                | [x] | [x]      |
+| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                                           | [x] | [x]      |
+| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                                                      | [x] | [x]      |
+| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                                            | [x] | [x]      |
+| Export: Moodle-Fragetyp Lückentext (cloze, XML) | XML-Datei für Lückentext (cloze) wird erzeugt und ist vollständig/gültig.                                                               | [x] | [x]      |
+| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird inkl. leerer Ankreuztabelle (aus dem Editor) als Antwortvorlage erzeugt und ist vollständig/gültig. | [x] | [x]      |
+| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                                                    | [x] | [x]      |
+| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt.                         | [x] | [x]      |
 
 ### lb10-1-rechnungsabgrenzung.html – Rechnungsabgrenzung und Rückstellungen
 
 | Funktion                                        | Erwartung                                                                                                       | Ich | OpenCode |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --- | -------- |
-| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [ ] | [ ]      |
-| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [ ] | [ ]      |
-| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [ ] | [ ]      |
-| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [ ] | [ ]      |
-| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [ ] | [ ]      |
-| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [ ] | [ ]      |
-| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [ ] | [ ]      |
-| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [ ] | [ ]      |
+| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [x] | [x]      |
+| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [x] | [x]      |
+| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [x] | [x]      |
+| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [x] | [x]      |
+| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [x] | [x]      |
+| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [x] | [x]      |
+| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [x] | [x]      |
+| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [x] | [x]      |
+| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [x] | [x]      |
 
 ### lb10-2-kennzahlen-zeitvergleich.html – Kennzahlen im Zeitvergleich
 
@@ -245,16 +244,17 @@ Hinweis: Die Exportlisten wurden aus den Seitenfunktionen zusammengestellt; einz
 
 | Funktion                                        | Erwartung                                                                                                       | Ich | OpenCode |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --- | -------- |
-| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [ ] | [ ]      |
-| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [ ] | [ ]      |
-| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [ ] | [ ]      |
-| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [ ] | [ ]      |
-| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [ ] | [ ]      |
-| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [ ] | [ ]      |
-| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [ ] | [ ]      |
-| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [ ] | [ ]      |
+| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [x] | [x]      |
+| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [x] | [x]      |
+| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [x] | [x]      |
+| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [x] | [x]      |
+| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [x] | [x]      |
+| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [x] | [x]      |
+| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [x] | [x]      |
+| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [x] | [x]      |
+| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [x] | [x]      |
+| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [x] | [x]      |
+| Bepunktung                                      | Bepunktung der Aufgaben entspricht den Vorgaben (Freitext/KI und SCORM).                                        | [ ] | [x]      |
 
 ### lb7-1-einkommensarten.html – Einkommensarten
 
@@ -651,16 +651,16 @@ Hinweis: Die Exportlisten wurden aus den Seitenfunktionen zusammengestellt; einz
 
 | Funktion                                        | Erwartung                                                                                                       | Ich | OpenCode |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --- | -------- |
-| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [ ] | [ ]      |
-| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [ ] | [ ]      |
-| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [ ] | [ ]      |
-| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [ ] | [ ]      |
-| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [ ] | [ ]      |
-| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [ ] | [ ]      |
-| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [ ] | [ ]      |
-| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [ ] | [ ]      |
+| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [x] | [x]      |
+| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [x] | [x]      |
+| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [x] | [x]      |
+| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [x] | [x]      |
+| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [x] | [x]      |
+| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [x] | [x]      |
+| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [x] | [x]      |
+| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [x] | [x]      |
+| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [x] | [x]      |
+| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [x] | [x]      |
 
 ### lb8-2-bestellmenge.html – Optimale Bestellmenge BwR
 
@@ -692,21 +692,20 @@ Hinweis: Die Exportlisten wurden aus den Seitenfunktionen zusammengestellt; einz
 
 | Funktion                                        | Erwartung                                                                                                       | Ich | OpenCode |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --- | -------- |
-| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [ ] | [ ]      |
-| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [ ] | [ ]      |
-| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [ ] | [ ]      |
-| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [ ] | [ ]      |
-| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: PNG                                     | PNG wird heruntergeladen und ist vollständig/scharf.                                                            | [ ] | [ ]      |
-| Export: SVG                                     | SVG wird heruntergeladen, vollständig und auf Desktop/Smartphone bündig dargestellt.                            | [ ] | [ ]      |
-| Export: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [ ] | [ ]      |
-| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Zuordnung (XML)         | XML-Datei für Zuordnung wird erzeugt und ist vollständig/gültig.                                                | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Lückentext (cloze, XML) | XML-Datei für Lückentext (cloze) wird erzeugt und ist vollständig/gültig.                                       | [ ] | [ ]      |
-| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [ ] | [ ]      |
-| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [ ] | [ ]      |
-| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [ ] | [ ]      |
-| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [ ] | [ ]      |
+| Seite laden / Konsole                           | Seite lädt vollständig, keine JavaScript-Fehler in der Konsole.                                                 | [x] | [x]      |
+| Aufgabe/Inhalt erstellen bzw. aktualisieren     | Neue Zufallswerte/Aufgabe wird erzeugt; Werte, Aufgabe und Lösung passen zusammen.                              | [x] | [x]      |
+| Editor: Drucken                                 | Druckdialog öffnet; Arbeitsblatt ist vollständig und korrekt formatiert.                                        | [x] | [x]      |
+| Editor: HTML-Datei herunterladen                | HTML-Datei wird heruntergeladen und zeigt den Inhalt korrekt.                                                   | [x] | [x]      |
+| Editor: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [x] | [x]      |
+| Export: PNG                                     | PNG wird heruntergeladen und ist vollständig/scharf.                                                            | [x] | [x]      |
+| Export: SVG                                     | SVG wird heruntergeladen, vollständig und auf Desktop/Smartphone bündig dargestellt.                            | [x] | [x]      |
+| Export: Quelltext in Zwischenablage             | HTML-Quelltext wird in die Zwischenablage kopiert.                                                              | [x] | [x]      |
+| Export: SCORM-Paket (ZIP)                       | ZIP-Paket wird erzeugt und enthält ein gültiges SCORM-Paket.                                                    | [x] | [x]      |
+| Export: Moodle-Fragetyp Lückentext (cloze, XML) | XML-Datei für Lückentext (cloze) wird erzeugt und ist vollständig/gültig.                                       | [x] | [x]      |
+| Export: Moodle-Fragetyp Freitext (essay, XML)   | XML-Datei für Freitext (essay) wird erzeugt und ist vollständig/gültig.                                         | [x] | [x]      |
+| Export: Moodle-Fragetyp KI-Freitext (XML)       | XML-Datei für KI-Freitext wird erzeugt und ist vollständig/gültig.                                              | [x] | [x]      |
+| Export: KI-Feedback (Aufgabe) / Prompt kopieren | Prompt und Bepunktungsschema werden korrekt kopiert.                                                            | [x] | [x]      |
+| KI-Assistent/Chatbot: System-Prompt             | Prompt wird korrekt in die Zwischenablage kopiert; Vorschau öffnet/schließt und zeigt den vollständigen Prompt. | [x] | [x]      |
 
 ### lb8-3-preisdifferenzierung.html – Preisdifferenzierung
 

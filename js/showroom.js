@@ -185,6 +185,15 @@
       link: "lb8-4-verkauf.html",
     },
     {
+      id: "fragetyp-zuordnung-begriffe",
+      category: "test",
+      title: "Fachbegriffe abgrenzen",
+      description:
+        "Zuordnungsaufgabe in der Aktivität Test: Abgrenzung der Begriffe Ausgabe/Aufwand, Einnahme/Ertrag sowie bestandswirksam und erfolgswirksam.",
+      image: "showroom/fragetyp-zuordnung-begriffe.png",
+      link: "lb10-1-begriffe-abgrenzen.html",
+    },
+    {
       id: "laufende-buchungen",
       category: "geschaeftsfaelle",
       title: "Laufende Buchungen",
