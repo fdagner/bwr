@@ -1,3 +1,9 @@
+## 2026-12-30 | Dezember 2026
+
+- [neu] **Aufgabe Kauf von Immobilien (beta)** - Neue Aufgabe [Kauf von Immobilien](lb9-2-immobilien.html) für die 9./10. Jahrgangsstufe: Anschaffungskosten, anteilige Verteilung von Grunderwerbsteuer und Notarkosten, Buchungssätze, Abschreibung des Verwaltungsgebäudes, Belege, SCORM-Paket, Moodle-Fragetyp und KI-Assistent.
+- [neu] **Beleg Grunderwerbsteuerbescheid** - Neuer Bescheid-Typ [Grunderwerbsteuer](belege.html?beleg=bescheid&art=bescheid5.svg) mit Kaufpreis, Steuersatz und Objektadresse.
+- [neu] **Beleg Kostenrechnung Notar** - Neue Vorlage [Kostenrechnung Notar](belege.html?beleg=immobilien) für die Immobilien-Aufgabe mit Notar- und Käufer-Auswahl sowie Objektadresse.
+
 ## 2026-12-29 | Dezember 2026
 
 - [update] **SVG-Belege auf allen Betriebssystemen** - Die Darstellung der SVG-Belege wurde vereinheitlicht und verbessert: Texte, Beträge und Spalten bleiben auch auf Android/Smartphones bei Ersatzschriften bündig, und exportierte Belege behalten ihre Textbreiten für OnlyOffice/Word.
