@@ -146,16 +146,6 @@ const GWG_ARTEN = [
     nebenkosten: ["Lieferung"],
   },
   {
-    id: "cnc",
-    name: "CNC-Fräse",
-    artikel: "eine CNC-Fräse",
-    plural: "CNC-Fräsen",
-    kontoNr: "0700",
-    min: 4000,
-    max: 20000,
-    nebenkosten: ["Lieferung", "Kalibrierung", "Fundament"],
-  },
-  {
     id: "aktenschrank",
     name: "Aktenschrank",
     artikel: "einen Aktenschrank",
