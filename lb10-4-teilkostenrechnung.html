@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=44" />
+    <link rel="stylesheet" href="css/style.css?v=47" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -168,136 +168,134 @@
         </p>
         <!-- ── AUFGABENVARIANTE & UNTERNEHMEN ─────────────────────────── -->
         <section class="form-section">
-          <fieldset class="field-card field-card--primary">
-            <legend>Aufgabe</legend>
-            <div class="field-card-columns">
-              <div class="field-card-column">
-                <h4>Variante</h4>
-                <div class="form-field">
-                  <label for="tkVariante">Aufgabenvariante</label>
-                  <select id="tkVariante">
-                    <option value="betriebsergebnis" selected>
-                      Betriebsergebnis
-                    </option>
-                    <option value="preisuntergrenze">
-                      Langfristige Preisuntergrenze
-                    </option>
-                    <option value="nettoverkaufserloes">
-                      Nettoverkaufserlöse
-                    </option>
-                    <option value="fixkosten">Fixkosten</option>
-                    <option value="zusatzauftrag">Zusatzauftrag</option>
-                    <option value="zusatzauftrag_kurz">
-                      Zusatzauftrag (kurz)
-                    </option>
-                  </select>
-                </div>
-                <div class="form-field" style="margin-top: 10px">
-                  <label for="tkProduktAnzahl">Produktanzahl</label>
-                  <select id="tkProduktAnzahl">
-                    <option value="2" selected>Zweiproduktunternehmen</option>
-                    <option value="1">Einproduktunternehmen</option>
-                  </select>
-                </div>
-                <div style="margin-top: 10px">
-                  <label
-                    style="
-                      display: flex;
-                      gap: 8px;
-                      align-items: flex-start;
-                      font-weight: normal;
-                    "
-                  >
-                    <input type="checkbox" id="nutzeYamlProdukte" checked />
-                    <span
-                      >Produkte, Preise und Einheiten aus den Unternehmensdaten
-                      verwenden</span
-                    >
-                  </label>
-                  <span
-                    id="yamlProduktInfo"
-                    class="einprodukt-hint"
-                    style="display: block"
-                  ></span>
-                </div>
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-card field-card--primary">
+              <legend>Variante</legend>
+              <div class="form-field">
+                <label for="tkVariante">Aufgabenvariante</label>
+                <select id="tkVariante">
+                  <option value="betriebsergebnis" selected>
+                    Betriebsergebnis
+                  </option>
+                  <option value="preisuntergrenze">
+                    Langfristige Preisuntergrenze
+                  </option>
+                  <option value="nettoverkaufserloes">
+                    Nettoverkaufserlöse
+                  </option>
+                  <option value="fixkosten">Fixkosten</option>
+                  <option value="zusatzauftrag">Zusatzauftrag</option>
+                  <option value="zusatzauftrag_kurz">
+                    Zusatzauftrag (kurz)
+                  </option>
+                </select>
               </div>
+              <div class="form-field" style="margin-top: 10px">
+                <label for="tkProduktAnzahl">Produktanzahl</label>
+                <select id="tkProduktAnzahl">
+                  <option value="2" selected>Zweiproduktunternehmen</option>
+                  <option value="1">Einproduktunternehmen</option>
+                </select>
+              </div>
+              <div style="margin-top: 10px">
+                <label
+                  style="
+                    display: flex;
+                    gap: 8px;
+                    align-items: flex-start;
+                    font-weight: normal;
+                  "
+                >
+                  <input type="checkbox" id="nutzeYamlProdukte" checked />
+                  <span
+                    >Produkte, Preise und Einheiten aus den Unternehmensdaten
+                    verwenden</span
+                  >
+                </label>
+                <span
+                  id="yamlProduktInfo"
+                  class="einprodukt-hint"
+                  style="display: block"
+                ></span>
+              </div>
+            </fieldset>
 
-              <div class="field-card-column">
-                <h4>Unternehmen</h4>
-                <div class="form-field">
-                  <label for="tkKunde">Unternehmen</label>
-                  <select id="tkKunde" class="meinUnternehmen">
-                    <!-- Wird automatisch befüllt -->
-                  </select>
-                </div>
-                <div class="form-field" style="margin-top: 10px">
-                  <label for="erzeugnisArt">Art der Fertigerzeugnisse</label>
+            <fieldset class="field-card">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="tkKunde">Unternehmen</label>
+                <select id="tkKunde" class="meinUnternehmen">
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+              <div class="form-field" style="margin-top: 10px">
+                <label for="erzeugnisArt">Art der Fertigerzeugnisse</label>
+                <input
+                  type="text"
+                  id="erzeugnisArt"
+                  value="Fertigerzeugnisse"
+                  maxlength="40"
+                  placeholder="z. B. Trachtenjacken"
+                />
+              </div>
+              <div id="produktnamen-grid" style="margin-top: 10px">
+                <div class="form-field produktname">
+                  <label for="prod1">Produkt 1 – Bezeichnung</label>
                   <input
                     type="text"
-                    id="erzeugnisArt"
-                    value="Fertigerzeugnisse"
-                    maxlength="40"
-                    placeholder="z. B. Trachtenjacken"
+                    id="prod1"
+                    value="Produkt A"
+                    maxlength="30"
+                    placeholder="z. B. Bazi"
                   />
                 </div>
-                <div id="produktnamen-grid" style="margin-top: 10px">
-                  <div class="form-field produktname">
-                    <label for="prod1">Produkt 1 – Bezeichnung</label>
-                    <input
-                      type="text"
-                      id="prod1"
-                      value="Produkt A"
-                      maxlength="30"
-                      placeholder="z. B. Bazi"
-                    />
-                  </div>
-                  <div
-                    class="form-field produktname"
-                    id="prod2-fieldset"
-                    style="margin-top: 10px"
+                <div
+                  class="form-field produktname"
+                  id="prod2-fieldset"
+                  style="margin-top: 10px"
+                >
+                  <label for="prod2">Produkt 2 – Bezeichnung</label>
+                  <input
+                    type="text"
+                    id="prod2"
+                    value="Produkt B"
+                    maxlength="30"
+                    placeholder="z. B. Zenzi"
+                  />
+                  <span class="einprodukt-hint"
+                    >Wird im Einprodukt-Modus nicht verwendet.</span
                   >
-                    <label for="prod2">Produkt 2 – Bezeichnung</label>
-                    <input
-                      type="text"
-                      id="prod2"
-                      value="Produkt B"
-                      maxlength="30"
-                      placeholder="z. B. Zenzi"
-                    />
-                    <span class="einprodukt-hint"
-                      >Wird im Einprodukt-Modus nicht verwendet.</span
-                    >
-                  </div>
                 </div>
               </div>
+            </fieldset>
 
-              <div class="field-card-column">
-                <h4>Runden</h4>
-                <div class="form-field">
-                  <label for="mengeRunden">Mengen runden auf</label>
-                  <select id="mengeRunden">
-                    <option value="100">100er-Schritte</option>
-                    <option value="500" selected>500er-Schritte</option>
-                  </select>
-                </div>
-                <div class="form-field">
-                  <label for="fixRunden">Fixkosten runden auf</label>
-                  <select id="fixRunden">
-                    <option value="100">100 €</option>
-                    <option value="500">500 €</option>
-                    <option value="1000" selected>1.000 €</option>
-                    <option value="5000">5.000 €</option>
-                  </select>
-                </div>
+            <fieldset class="field-card">
+              <legend>Runden</legend>
+              <div class="form-field">
+                <label for="mengeRunden">Mengen runden auf</label>
+                <select id="mengeRunden">
+                  <option value="100">100er-Schritte</option>
+                  <option value="500" selected>500er-Schritte</option>
+                </select>
               </div>
-            </div>
-          </fieldset>
+              <div class="form-field">
+                <label for="fixRunden">Fixkosten runden auf</label>
+                <select id="fixRunden">
+                  <option value="100">100 €</option>
+                  <option value="500">500 €</option>
+                  <option value="1000" selected>1.000 €</option>
+                  <option value="5000">5.000 €</option>
+                </select>
+              </div>
+            </fieldset>
+          </div>
         </section>
 
         <!-- ── ZAHLENBEREICHE ─────────────────────────────────────────── -->
         <section class="form-section">
           <h3>Zahlenbereiche</h3>
-          <div class="form-grid form-grid--2" id="zahlenbereiche-grid">
+          <div class="form-grid form-grid--3" id="zahlenbereiche-grid">
             <fieldset class="field-card">
               <legend>Nettoverkaufspreis (€ / Stk.)</legend>
               <div class="form-field">

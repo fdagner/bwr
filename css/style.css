@@ -31,6 +31,7 @@
   /* Einheitliches Feld-/Karten-System für Aufgaben- und Generatorseiten */
   --field-radius: 10px;
   --field-padding: 18px 20px;
+  --field-card-width: 272px;
   --field-bg-white: #ffffff;
   --field-card-bg: #f8fafc;
   --field-card-border: #d8e1ea;
@@ -1640,25 +1641,31 @@ legend {
   display: grid;
   gap: 16px;
   align-items: stretch;
+  justify-content: center;
   width: 100%;
 }
 
 .form-grid--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, var(--field-card-width));
 }
 
 .form-grid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, var(--field-card-width));
+}
+
+/* Bleibt bei vier Karten eine allein in der zweiten Reihe, mittig setzen */
+.form-grid--3 > fieldset.field-card:nth-child(4):last-child {
+  grid-column: 2;
 }
 
 .form-grid--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, var(--field-card-width));
 }
 
 fieldset.field-card {
   width: 100%;
   min-width: 0;
-  max-width: none;
+  max-width: var(--field-card-width);
   height: 100%;
   margin: 0;
   padding: var(--field-padding);
@@ -1702,24 +1709,6 @@ fieldset.field-card--primary:hover {
   border-color: var(--accent-color);
 }
 
-.field-card-columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 20px;
-  align-items: start;
-}
-
-.field-card-column {
-  min-width: 0;
-}
-
-.field-card-column > h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--primary-color);
-}
-
 fieldset.field-card .form-field {
   margin-bottom: 14px;
 }
@@ -1728,21 +1717,21 @@ fieldset.field-card .form-field:last-child {
   margin-bottom: 0;
 }
 
-@media (max-width: 900px) {
-  .field-card-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 920px) {
+  .form-grid--3 {
+    grid-template-columns: repeat(2, var(--field-card-width));
   }
 }
 
 @media (max-width: 760px) {
   .form-grid--2,
   .form-grid--3,
-  .form-grid--4,
-  .field-card-columns {
+  .form-grid--4 {
     grid-template-columns: 1fr;
   }
 
   fieldset.field-card {
+    max-width: none;
     padding: 16px;
   }
 }
