@@ -1220,7 +1220,7 @@ function generateBilanzUndKennzahlen() {
     b10BilanzTabelle(daten) +
     `<p style="margin-top:16px;"><strong>Jahresüberschuss (Gewinn) laut GuV:</strong> ${b10Euro(daten.gewinn)}</p>` +
     `<p><strong>Privateinlagen:</strong> ${b10Euro(daten.privateinlagen)} · <strong>Privatentnahmen:</strong> ${b10Euro(daten.privatentnahmen)}</p>` +
-    `<h3>Aufgabe ${punkteTag}</h3>` +
+    `<h3>Aufgabe</h3>` +
     `<ol>` +
     `<li>Berechnen Sie folgende ${eineKennzahl ? "Kennzahl" : "Kennzahlen"}: <strong>${namen}</strong>.</li>` +
     `<li>Beurteilen Sie ${eineKennzahl ? "die Kennzahl anhand des Zielwerts" : "jede Kennzahl anhand der Zielwerte"} und treffen Sie eine Aussage über die derzeitige wirtschaftliche Lage des Unternehmens.</li>` +
