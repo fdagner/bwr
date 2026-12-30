@@ -465,7 +465,7 @@ function immoGeschaeftsfallHtml(d) {
   const notarBlock =
     d.notarNetto > 0
       ? `<p style="margin:0 0 4px;">An Notarkosten fallen an:</p>
-    <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
+    <table style="border-collapse:collapse;margin:0 0 4px;background:#fff;min-width:320px;">
       <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
       <tr><td style="padding:2px 14px 2px 0;">${UST_REGEL} % Umsatzsteuer</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarUst)}</td></tr>
       <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarBrutto)}</td></tr>
@@ -666,7 +666,7 @@ function renderAufgaben() {
       <h2>Kauf von Immobilien</h2>
 
       <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                  padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
+                  padding:12px 18px; margin-bottom:16px;max-width: 1000px">
         <strong>Geschäftsfall:</strong>
         ${geschaeftsfallHtml}
       </div>
