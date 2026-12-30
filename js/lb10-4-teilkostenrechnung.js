@@ -2588,7 +2588,13 @@ function generiereZusatzauftrag(kurz = false) {
         `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(
+      teilkostenPunkteInfo({
+        variante: kurz ? "zusatzauftrag_kurz" : "zusatzauftrag",
+        einProdukt: false,
+        kapazitaetReicht,
+      }).punkte,
+    )}</h2>` +
     kurzLoesungsTabelle +
     (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
@@ -2902,7 +2908,13 @@ function generiereZusatzauftrag1P(kurz = false) {
         `</ol>`) +
     `</div>` +
     `<div style="margin-top:28px;">` +
-    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
+    `<h2 class="loesung">Lösung ${teilkostenPunkteTag(
+      teilkostenPunkteInfo({
+        variante: kurz ? "zusatzauftrag_kurz" : "zusatzauftrag",
+        einProdukt: true,
+        kapazitaetReicht,
+      }).punkte,
+    )}</h2>` +
     kurzLoesungsTabelle +
     (kurz ? "" : kapazitaetBox) +
     entscheidungsBox +
@@ -3340,25 +3352,61 @@ function teilkostenPunkteTag(punkte) {
  *
  * @returns {{variante: string, einProdukt: boolean, titel: string, punkte: number, regeln: Array<string>}}
  */
-function teilkostenPunkteInfo() {
-  const variante = getVal("tkVariante") || "betriebsergebnis";
-  const einProdukt = isEinProdukt();
+function teilkostenPunkteInfo(daten) {
+  const quelle = daten && typeof daten === "object" ? daten : null;
+  const variante =
+    quelle && quelle.variante
+      ? quelle.variante
+      : getVal("tkVariante") || "betriebsergebnis";
+  const einProdukt =
+    quelle && typeof quelle.einProdukt === "boolean"
+      ? quelle.einProdukt
+      : isEinProdukt();
+  let bezug = quelle;
+  if (
+    !bezug &&
+    letzteTeilkostenDaten &&
+    letzteTeilkostenDaten.variante === variante &&
+    !!letzteTeilkostenDaten.einProdukt === einProdukt
+  ) {
+    bezug = letzteTeilkostenDaten;
+  }
   let titel = "Betriebsergebnis";
   let regeln = [];
+  const beRegeln = () =>
+    einProdukt
+      ? [
+          "1 Punkt: Nettoverkaufserlöse",
+          "1 Punkt: Deckungsbeitrag",
+          "1 Punkt: Betriebsergebnis",
+          "1 Punkt: Art des Betriebsergebnisses (Gewinn/Verlust)",
+          "1 Punkt: Schema (Rechenweg)",
+        ]
+      : [
+          "1 Punkt: Nettoverkaufserlöse",
+          "1 Punkt: Deckungsbeitrag je Produkt",
+          "1 Punkt: Summe Deckungsbeitrag",
+          "1 Punkt: Betriebsergebnis",
+          "1 Punkt: Art des Betriebsergebnisses (Gewinn/Verlust)",
+          "1 Punkt: Schema (Rechenweg)",
+        ];
   if (variante === "preisuntergrenze") {
     titel = "Langfristige Preisuntergrenze";
     regeln = einProdukt
       ? [
-          "1 Punkt: Deckungsbeitrag je Stück (Fixkosten ÷ Menge)",
-          "1 Punkt: Deckungsbeitrag gesamt (= Fixkosten)",
-          "1 Punkt: Nettoverkaufspreis je Stück (VK/Stück + DB/Stück)",
+          "1 Punkt: Betriebsergebnis = 0",
+          "1 Punkt: Deckungsbeitrag je Stück",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Nettoverkaufspreis je Stück",
+          "1 Punkt: Schema (Rechenweg)",
         ]
       : [
-          "1 Punkt: Deckungsbeitrag je Stück des bekannten Produkts",
-          "1 Punkt: Deckungsbeitrag gesamt des bekannten Produkts",
-          "1 Punkt: benötigter Deckungsbeitrag gesamt des gesuchten Produkts (Fixkosten − DB gesamt bekanntes Produkt)",
-          "1 Punkt: Deckungsbeitrag je Stück des gesuchten Produkts",
-          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts",
+          "1 Punkt: Betriebsergebnis = 0",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 1",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 2",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Nettoverkaufspreis des gesuchten Produkts",
+          "1 Punkt: Schema (Rechenweg)",
         ];
   } else if (variante === "nettoverkaufserloes") {
     titel = "Nettoverkaufserlöse";
@@ -3366,81 +3414,58 @@ function teilkostenPunkteInfo() {
       ? [
           "1 Punkt: Deckungsbeitrag gesamt (Gewinn + Fixkosten)",
           "1 Punkt: Deckungsbeitrag je Stück",
-          "1 Punkt: Nettoverkaufspreis je Stück (VK/Stück + DB/Stück)",
+          "1 Punkt: Nettoverkaufspreis je Stück",
+          "1 Punkt: Schema (Rechenweg)",
         ]
       : [
-          "1 Punkt: Deckungsbeitrag je Stück des bekannten Produkts",
-          "1 Punkt: Deckungsbeitrag gesamt des bekannten Produkts",
-          "1 Punkt: Gesamtdeckungsbeitrag (Gewinn + Fixkosten)",
-          "1 Punkt: Deckungsbeitrag gesamt des gesuchten Produkts (Gesamt-DB − DB bekanntes Produkt)",
-          "1 Punkt: Deckungsbeitrag je Stück des gesuchten Produkts",
-          "1 Punkt: Nettoverkaufspreis je Stück des gesuchten Produkts",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 1",
+          "1 Punkt: Deckungsbeitrag je Stück Produkt 2",
+          "1 Punkt: Deckungsbeitrag gesamt",
+          "1 Punkt: Nettoverkaufspreis des gesuchten Produkts",
+          "1 Punkt: Schema (Rechenweg)",
         ];
   } else if (variante === "fixkosten") {
     titel = "Fixkosten";
     regeln = einProdukt
       ? [
+          "1 Punkt: Schema (Rechenweg)",
           "1 Punkt: Deckungsbeitrag je Stück",
           "1 Punkt: Deckungsbeitrag gesamt",
           "1 Punkt: Fixkosten (DB gesamt − Betriebsergebnis)",
         ]
       : [
+          "1 Punkt: Schema (Rechenweg)",
           "1 Punkt: Deckungsbeitrag je Stück Produkt 1",
           "1 Punkt: Deckungsbeitrag je Stück Produkt 2",
-          "1 Punkt: Deckungsbeitrag gesamt Produkt 1",
-          "1 Punkt: Deckungsbeitrag gesamt Produkt 2",
-          "1 Punkt: Deckungsbeitrag gesamt (Summe)",
+          "1 Punkt: Deckungsbeitrag gesamt",
           "1 Punkt: Fixkosten (DB gesamt − Betriebsergebnis)",
         ];
   } else if (variante === "zusatzauftrag_kurz") {
     titel = "Zusatzauftrag (kurz)";
     regeln = [
-      ...(einProdukt
-        ? [
-            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
-            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
-            "1 Punkt: neues Betriebsergebnis",
-            "1 Punkt: Entscheidung mit Begründung",
-          ]
-        : [
-            "1 Punkt: Nettoverkaufspreis des Zusatzauftrags nach Rabatt",
-            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags",
-            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
-            "1 Punkt: neues Betriebsergebnis",
-            "1 Punkt: Entscheidung mit Begründung",
-          ]),
+      "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
+      "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+      "1 Punkt: Betriebsgewinn mit Zusatzauftrag",
+      "1 Punkt: Entscheidung mit Begründung",
     ];
   } else if (variante === "zusatzauftrag") {
     titel = "Zusatzauftrag";
-    regeln = [
-      "1 Punkt: Betriebsergebnis ohne Zusatzauftrag",
-      "1 Punkt: freie Produktionskapazität und Prüfung, ob die Kapazität reicht",
-      ...(einProdukt
-        ? [
-            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
-            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
-            "1 Punkt: Entscheidung mit Begründung",
-          ]
-        : [
-            "1 Punkt: Nettoverkaufspreis des Zusatzauftrags nach Rabatt",
-            "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags",
-            "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
-            "1 Punkt: Entscheidung mit Begründung",
-          ]),
-    ];
+    if (bezug && bezug.kapazitaetReicht === false) {
+      regeln = [
+        "1 Punkt: Kapazitätsprüfung (Kapazität reicht nicht aus)",
+        "1 Punkt: Entscheidung (Zusatzauftrag ablehnen)",
+      ];
+    } else {
+      regeln = beRegeln().concat([
+        "1 Punkt: Deckungsbeitrag je Stück des Zusatzauftrags (nach Rabatt)",
+        "1 Punkt: Deckungsbeitrag gesamt des Zusatzauftrags",
+        "1 Punkt: Betriebsgewinn mit Zusatzauftrag",
+        "1 Punkt: Begründung der Entscheidung",
+      ]);
+    }
   } else {
     titel = "Betriebsergebnis";
-    regeln = einProdukt
-      ? [
-          "1 Punkt: Deckungsbeitrag je Stück",
-          "1 Punkt: Deckungsbeitrag gesamt",
-          "1 Punkt: Betriebsergebnis (DB gesamt − Fixkosten) mit Angabe Gewinn/Verlust",
-        ]
-      : [
-          "1 Punkt: Deckungsbeitrag je Stück beider Produkte",
-          "1 Punkt: Deckungsbeitrag gesamt beider Produkte",
-          "1 Punkt: Betriebsergebnis (DB gesamt − Fixkosten) mit Angabe Gewinn/Verlust",
-        ];
+    regeln = beRegeln();
   }
   return {
     variante: variante,
@@ -3846,6 +3871,7 @@ function tkScormBetriebsergebnisTeil(daten) {
         },
       ],
       schritte: [
+        { felder: ["nettoverkaufspreis"] },
         { felder: ["deckungsbeitrag_stueck"] },
         { felder: ["deckungsbeitrag_gesamt"] },
         { felder: ["betriebsergebnis"] },
@@ -3909,8 +3935,10 @@ function tkScormBetriebsergebnisTeil(daten) {
       },
     ],
     schritte: [
+      { felder: ["nettoverkaufspreis1", "nettoverkaufspreis2"] },
       { felder: ["db_stueck1", "db_stueck2"] },
-      { felder: ["db_gesamt1", "db_gesamt2", "deckungsbeitrag_gesamt"] },
+      { felder: ["db_gesamt1", "db_gesamt2"] },
+      { felder: ["deckungsbeitrag_gesamt"] },
       { felder: ["betriebsergebnis"] },
     ],
   };
@@ -3959,6 +3987,7 @@ function tkScormPreisuntergrenzeTeil(daten) {
       schritte: [
         { felder: ["deckungsbeitrag_stueck"] },
         { felder: ["deckungsbeitrag_gesamt"] },
+        { felder: ["betriebsergebnis"] },
         { felder: ["nettoverkaufspreis"] },
       ],
     };
@@ -4151,10 +4180,8 @@ function tkScormNettoverkaufserloesTeil(daten) {
     schritte: [
       { felder: [fStkKnown] },
       { felder: [fDbKnown] },
-      { felder: ["deckungsbeitrag_gesamt"] },
-      { felder: [fDbGes] },
-      { felder: [fStkGes] },
-      { felder: [fNvpGes] },
+      { felder: ["deckungsbeitrag_gesamt", fDbGes] },
+      { felder: [fStkGes, fNvpGes] },
     ],
   };
 }
@@ -4265,9 +4292,7 @@ function tkScormFixkostenTeil(daten) {
     schritte: [
       { felder: ["db_stueck1"] },
       { felder: ["db_stueck2"] },
-      { felder: ["db_gesamt1"] },
-      { felder: ["db_gesamt2"] },
-      { felder: ["deckungsbeitrag_gesamt"] },
+      { felder: ["db_gesamt1", "db_gesamt2", "deckungsbeitrag_gesamt"] },
       { felder: ["fixkosten"] },
     ],
   };
@@ -4394,9 +4419,13 @@ function tkScormZusatzTeile1P(daten) {
         },
       ],
       schritte: [
+        { felder: ["nettoverkaufspreis_normal"] },
+        { felder: ["db_stueck_normal"] },
+        { felder: ["deckungsbeitrag_normal"] },
         { felder: ["betriebsergebnis"] },
-        { felder: ["deckungsbeitrag_zusatz"] },
         { felder: ["db_stueck_zusatz"] },
+        { felder: ["deckungsbeitrag_zusatz"] },
+        { felder: ["betriebsergebnis_mit_zusatz"] },
       ],
     },
   ];
@@ -4610,7 +4639,6 @@ function tkScormZusatzTeile2P(daten) {
           },
         ],
         schritte: [
-          { felder: ["nettoverkaufspreis_rabatt"] },
           { felder: ["deckungsbeitrag_stueck"] },
           { felder: ["deckungsbeitrag_zusatz"] },
           { felder: ["betriebsergebnis_mit_zusatz"] },
@@ -4691,10 +4719,14 @@ function tkScormZusatzTeile2P(daten) {
         },
       ],
       schritte: [
+        { felder: ["nettoverkaufspreis1", "nettoverkaufspreis2"] },
+        { felder: ["db_stueck1", "db_stueck2"] },
+        { felder: ["db_gesamt1", "db_gesamt2"] },
+        { felder: ["deckungsbeitrag_gesamt"] },
         { felder: ["betriebsergebnis"] },
-        { felder: ["deckungsbeitrag_zusatz"] },
-        { felder: ["nettoverkaufspreis_rabatt"] },
         { felder: ["db_stueck_zusatz"] },
+        { felder: ["deckungsbeitrag_zusatz"] },
+        { felder: ["betriebsergebnis_mit_zusatz"] },
       ],
     },
   ];
