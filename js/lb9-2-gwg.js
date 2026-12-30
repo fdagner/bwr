@@ -1224,7 +1224,7 @@ function renderAufgaben() {
       <h2>Geringwertige Wirtschaftsgüter (GWG)</h2>
       ${
         mehrere
-          ? `<p style="margin:0 0 12px; max-width:1000px;"><strong>Aufgabe:</strong> Bilde den Buchungssatz zu den Geschäftsfällen.</p>`
+          ? `<p style="margin:0 0 12px; max-width:1000px;"><strong>Aufgabe:</strong> Bilde jeweils den Buchungssatz zu den Geschäftsfällen.</p>`
           : ""
       }
       ${faelle
