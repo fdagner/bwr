@@ -1197,7 +1197,7 @@
     if (art === "text") return;
     let regex =
       art === "prozent"
-        ? /[^0-9., %-]/g
+        ? /[^0-9A-Za-zÄÖÜäöüß.,\s%-]/g
         : art === "menge"
           ? /[^0-9., -]/g
           : /[^0-9., €-]/g;
