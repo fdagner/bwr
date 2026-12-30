@@ -686,85 +686,12 @@ function exportiereScormBegriffeAbgrenzen() {
 }
 window.exportiereScormBegriffeAbgrenzen = exportiereScormBegriffeAbgrenzen;
 
-/**
- * Baut den Fragetext für den KI-Freitext (Freitext in ganzen Sätzen).
- *
- * @param {Array<Object>} faelle Fälle mit Text.
- * @returns {string} HTML des Fragetexts.
- */
-function baErstelleKiFrageHtml(faelle) {
-  const firma = faelle.firma || "";
-  return (
-    `<h2>Begriffe abgrenzen</h2>` +
-    `<p>Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Gib je Geschäftsvorfall an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheide außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und begründe deine Entscheidung kurz.</p>` +
-    `<ol>` +
-    faelle.map((fall) => `<li>${baEsc(fall.text)}</li>`).join("") +
-    `</ol>`
-  );
-}
-
-/**
- * Baut die Musterlösung für den KI-Freitext (Sätze je Fall).
- *
- * @param {Array<Object>} faelle Fälle.
- * @returns {string} HTML der Lösung.
- */
-function baErstelleKiGraderHtml(faelle) {
-  return (
-    `<h2>Lösung</h2>` +
-    `<p>Musterlösung in ganzen Sätzen je Geschäftsvorfall:</p>` +
-    `<ol>` +
-    faelle
-      .map((fall, index) => {
-        const satz = baFallSatz(fall, index + 1).replace(/^\d+\)\s*/, "");
-        return `<li>${baEsc(satz)}</li>`;
-      })
-      .join("") +
-    `</ol>`
-  );
-}
-
-/**
- * Lädt die aktuelle Aufgabe als Moodle-Fragetyp KI-Freitext (`aitext`)
- * herunter.
- *
- * @returns {void}
- */
-function exportiereMoodleKi() {
-  if (typeof MoodleAiText === "undefined") {
-    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
-    return;
-  }
-  const inhalt = MoodleAiText.leseEditorInhalt("Container");
-  const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
-  if (fehler) {
-    zeigeModal(fehler);
-    return;
-  }
-  const anzahl = letzteBegriffeFaelle.length || 1;
-  const basis = Math.floor(Math.random() * 900000) + 100000;
-  const xml = MoodleAiText.erstelleXml({
-    titel: `Begriffe-abgrenzen-${basis}`,
-    frageHtml: inhalt.aufgabeHtml,
-    graderHtml: inhalt.loesungHtml,
-    aiprompt: baErstelleKiPrompt(anzahl),
-    markscheme: baErstelleKiMarkscheme(inhalt),
-    punkte: anzahl * 2,
-    dateiPraefix: "begriffe-abgrenzen",
-  });
-  MoodleAiText.herunterladen(
-    xml,
-    MoodleAiText.dateiname("begriffe-abgrenzen-ki"),
-  );
-}
-window.exportiereMoodleKi = exportiereMoodleKi;
-
 // ============================================================================
-// KI-Freitext und KI-Feedback
+// KI-FEEDBACK (AKTIVITÄT „AUFGABE“)
 // ============================================================================
 
 /**
- * Bewertungs-Prompt für den Fragetyp `aitext`.
+ * Bewertungs-Prompt für das KI-Feedback zur Aktivität „Aufgabe“.
  *
  * @param {number} anzahl Anzahl der Fälle.
  * @returns {string} Prompt.
@@ -780,39 +707,7 @@ function baErstelleKiPrompt(anzahl) {
 }
 
 /**
- * Formuliert die Musterlösung eines Falls als Freitext-Satz.
- *
- * @param {Object} fall Fall.
- * @param {number} nummer Nummer des Falls.
- * @returns {string} Satz.
- */
-function baFallSatz(fall, nummer) {
-  const merkmale = [];
-  if (fall.ausgabe) merkmale.push("eine Ausgabe");
-  if (fall.aufwand) merkmale.push("ein Aufwand");
-  if (fall.einnahme) merkmale.push("eine Einnahme");
-  if (fall.ertrag) merkmale.push("ein Ertrag");
-  let einleitung;
-  if (!merkmale.length) {
-    einleitung =
-      "Hier liegt keines der vier Merkmale (Ausgabe, Aufwand, Einnahme, Ertrag) vor.";
-  } else if (merkmale.length === 1) {
-    einleitung = `Hier liegt ${merkmale[0]} vor.`;
-  } else {
-    einleitung =
-      `Hier liegen ${merkmale.slice(0, -1).join(", ")} und ` +
-      `${merkmale[merkmale.length - 1]} vor.`;
-  }
-  const wirkung =
-    fall.wirkung === "bestand" ? "bestandswirksam" : "erfolgswirksam";
-  return (
-    `${nummer}) ${einleitung} Der Vorgang ist ${wirkung}. ` +
-    `Begründung: ${fall.begruendung}`
-  );
-}
-
-/**
- * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ * Baut das Klartext-Bepunktungsschema für das KI-Feedback.
  *
  * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
  * @returns {string} Bepunktungsschema.
@@ -884,9 +779,10 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
  *
  * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
  * @param {number} punkte Gesamtpunktzahl.
+ * @param {string} [antwortVorlageHtml] HTML der Antwortvorlage.
  * @returns {string} Vollständiges Quiz-XML.
  */
-function baErstelleEssayXml(inhalt, punkte) {
+function baErstelleEssayXml(inhalt, punkte, antwortVorlageHtml = "") {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `Begriffe-abgrenzen-Freitext-${basis}`;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -905,7 +801,7 @@ function baErstelleEssayXml(inhalt, punkte) {
   xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
   xml += `    <maxbytes>0</maxbytes>\n`;
   xml += `    <filetypeslist></filetypeslist>\n`;
-  xml += `    <responsetemplate format="html">\n      <text></text>\n    </responsetemplate>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${antwortVorlageHtml ? MoodleAiText.cdata(antwortVorlageHtml) : ""}</text>\n    </responsetemplate>\n`;
   xml += `    <graderinfo format="html">\n      <text>${MoodleAiText.cdata(inhalt.loesungHtml || "")}</text>\n    </graderinfo>\n`;
   xml += `  </question>\n\n</quiz>\n`;
   return xml;
@@ -929,7 +825,10 @@ function exportiereMoodleFreitext() {
     return;
   }
   const anzahl = letzteBegriffeFaelle.length || 1;
-  const xml = baErstelleEssayXml(inhalt, anzahl * 2);
+  const vorlage = letzteBegriffeFaelle.length
+    ? baTabelleHtml(letzteBegriffeFaelle, false)
+    : "";
+  const xml = baErstelleEssayXml(inhalt, anzahl * 2, vorlage);
   MoodleAiText.herunterladen(
     xml,
     MoodleAiText.dateiname("begriffe-abgrenzen-freitext"),
