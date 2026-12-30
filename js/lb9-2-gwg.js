@@ -1087,7 +1087,7 @@ function gwgRechnungLieferant(k) {
   ];
   const werkzeug = ["bohrmaschine", "akkuschrauber"];
   const wunsch = moebel.includes(artId)
-    ? ["AB Möbel", "StadtKauf Nürnberg"]
+    ? ["AB Möbel"]
     : werkzeug.includes(artId)
       ? ["BauMeister", "MachinePro", "Präzisions-Maschinen", "E.T.U."]
       : [
@@ -1103,6 +1103,12 @@ function gwgRechnungLieferant(k) {
     (name) => vorhanden.has(name) && name !== kunde,
   );
   if (kandidaten.length) return gwgPick(kandidaten);
+  if (moebel.includes(artId)) {
+    const moebelErsatz = ["StadtKauf Nürnberg"].filter(
+      (name) => vorhanden.has(name) && name !== kunde,
+    );
+    if (moebelErsatz.length) return gwgPick(moebelErsatz);
+  }
   const ersatz = alle.filter((name) => name !== kunde);
   return ersatz.length ? gwgPick(ersatz) : "";
 }
@@ -1157,13 +1163,24 @@ function gwgKassenbonHaendler(k) {
   ];
   const alleMoebel = ids.every((id) => moebel.includes(id));
   const alleElektro = ids.every((id) => !moebel.includes(id));
+  const kunde = String(k?.kunde || "").trim();
   const wunsch = alleMoebel
-    ? ["AB Möbel", "StadtKauf Nürnberg"]
+    ? ["AB Möbel"]
     : alleElektro
       ? ["Elektro World", "SmartTrade", "TechMarkt Würzburg"]
       : ["StadtKauf Nürnberg"];
-  const kandidaten = passend.filter((name) => wunsch.includes(name));
-  return gwgPick(kandidaten.length ? kandidaten : passend);
+  const kandidaten = passend.filter(
+    (name) => wunsch.includes(name) && name !== kunde,
+  );
+  if (kandidaten.length) return gwgPick(kandidaten);
+  if (alleMoebel) {
+    const moebelErsatz = passend.filter(
+      (name) => name === "StadtKauf Nürnberg" && name !== kunde,
+    );
+    if (moebelErsatz.length) return gwgPick(moebelErsatz);
+  }
+  const ersatz = passend.filter((name) => name !== kunde);
+  return gwgPick(ersatz.length ? ersatz : passend);
 }
 
 function gwgKassenbonUrl(k) {
