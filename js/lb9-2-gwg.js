@@ -559,35 +559,101 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
 }
 
 function gwgErzeugeBarSammelkauf() {
-  const moeglich = GWG_ARTEN.filter(
+  const gwgPool = GWG_ARTEN.filter(
     (a) => gwgAbsErfuellt(a) && a.min <= 780 && a.max >= 260,
   );
-  const pool = moeglich.slice();
-  const anzahlArten = Math.min(pool.length, gwgPick([2, 3, 3]));
+  const normalPool = GWG_ARTEN.filter(
+    (a) => !gwgAbsErfuellt(a) || a.max >= 900,
+  );
+  const verwendete = new Set();
   const positionen = [];
-  for (let i = 0; i < anzahlArten; i++) {
-    const art = gwgPick(pool);
-    pool.splice(pool.indexOf(art), 1);
+  const gemischt = Math.random() < 0.5;
+
+  const baueGwgPosition = () => {
+    const kandidaten = gwgPool.filter((a) => !verwendete.has(a.id));
+    if (!kandidaten.length) return null;
+    const art = gwgPick(kandidaten);
+    verwendete.add(art.id);
     const minCents = Math.max(26000, Math.round(art.min * 100));
     const maxCents = Math.min(79000, Math.round(art.max * 100));
     const start = Math.ceil(minCents / 50) * 50;
     const ende = Math.floor(maxCents / 50) * 50;
-    if (start > ende) continue;
+    if (start > ende) return null;
     const akStueck = gwgRound2(gwgZufallInt(start, ende, 50) / 100);
     const anzahl = gwgPick([1, 1, 2, 3]);
-    const gesamt = gwgRound2(akStueck * anzahl);
-    positionen.push({ art, anzahl, akStueck, gesamt });
+    return {
+      art,
+      anzahl,
+      akStueck,
+      gesamt: gwgRound2(akStueck * anzahl),
+      kategorie: "gwg",
+    };
+  };
+
+  const baueNormalPosition = () => {
+    const kandidaten = normalPool.filter((a) => !verwendete.has(a.id));
+    if (!kandidaten.length) return null;
+    const art = gwgPick(kandidaten);
+    verwendete.add(art.id);
+    const absOk = gwgAbsErfuellt(art);
+    const minCents = absOk
+      ? Math.max(85000, Math.round(art.min * 100))
+      : Math.max(3000, Math.round(art.min * 100));
+    const maxCents = Math.round(art.max * 100);
+    const start = Math.ceil(minCents / 50) * 50;
+    const ende = Math.floor(maxCents / 50) * 50;
+    if (start > ende) return null;
+    const akStueck = gwgRound2(gwgZufallInt(start, ende, 50) / 100);
+    const anzahl = gwgPick([1, 1, 2]);
+    return {
+      art,
+      anzahl,
+      akStueck,
+      gesamt: gwgRound2(akStueck * anzahl),
+      kategorie: "normal",
+    };
+  };
+
+  if (gemischt) {
+    const erstGwg = baueGwgPosition();
+    if (erstGwg) positionen.push(erstGwg);
+    const erstNormal = baueNormalPosition();
+    if (erstNormal) positionen.push(erstNormal);
+    if (positionen.length === 2 && Math.random() < 0.5) {
+      const dritte =
+        Math.random() < 0.5 ? baueGwgPosition() : baueNormalPosition();
+      if (dritte) positionen.push(dritte);
+    }
+    if (
+      !positionen.some((p) => p.kategorie === "gwg") ||
+      !positionen.some((p) => p.kategorie === "normal")
+    ) {
+      positionen.length = 0;
+    }
   }
+  if (!positionen.length) {
+    const anzahlArten = Math.min(gwgPool.length, gwgPick([2, 3, 3]));
+    for (let i = 0; i < anzahlArten; i++) {
+      const p = baueGwgPosition();
+      if (p) positionen.push(p);
+    }
+  }
+  for (let i = positionen.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [positionen[i], positionen[j]] = [positionen[j], positionen[i]];
+  }
+
   const gesamtNetto = gwgRound2(
     positionen.reduce((summe, p) => summe + p.gesamt, 0),
   );
   const vorsteuer = gwgRound2((gesamtNetto * UST_REGEL) / 100);
   const brutto = gwgRound2(gesamtNetto + vorsteuer);
   const zahlung = Math.random() < 0.5 ? "bar" : "karte";
+  const istGemischt = positionen.some((p) => p.kategorie === "normal");
   return {
     sammel: true,
     positionen,
-    kategorie: "gwg",
+    kategorie: istGemischt ? "gemischt" : "gwg",
     zahlung,
     kartenart: zahlung === "karte" ? gwgKartenart() : "",
     gesamtNetto,
@@ -719,6 +785,17 @@ function gwgBuchungHtml(soll, haben) {
   return html;
 }
 
+function gwgPositionKategorie(p) {
+  return p.kategorie || gwgKlassifiziere(p.akStueck, p.art);
+}
+
+function gwgPositionKonto(p) {
+  const kategorie = gwgPositionKategorie(p);
+  if (kategorie === "klein") return GWG_KONTO_KLEIN;
+  if (kategorie === "normal") return gwgKontoFuerArt(p.art);
+  return GWG_KONTO_GWG;
+}
+
 function gwgKaufLoesungHtml(k) {
   const euro = gwgEuro;
   const tabStart = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
@@ -744,9 +821,50 @@ function gwgKaufLoesungHtml(k) {
     });
     html += summenZeile("= Anschaffungskosten (netto gesamt)", euro(k.gesamtNetto));
     html += `</table>`;
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: jeweils zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)}</p>`;
-    html += gwgAbsTabelleHtml(k.positionen[0]?.art);
-    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
+    html += `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">
+      <tr style="border-bottom:1px solid #ccc; font-weight:700;">
+        <td style="padding:2px 14px 2px 0;">Wirtschaftsgut</td>
+        <td style="padding:2px 14px 2px 0; text-align:right;">AK netto pro Stück</td>
+        <td style="padding:2px 14px 2px 0;">ABS-Regel</td>
+        <td style="padding:2px 0;">Einordnung</td>
+      </tr>`;
+    k.positionen.forEach((p) => {
+      const absOk = gwgAbsErfuellt(p.art);
+      const absText = absOk
+        ? "erfüllt"
+        : `nicht erfüllt (${gwgEsc(p.art.absGrund || "ABS-Regel")})`;
+      const kategorie = gwgPositionKategorie(p);
+      const konto = gwgPositionKonto(p);
+      let einordnung;
+      if (kategorie === "klein") {
+        einordnung = `Kleingut → ${konto}`;
+      } else if (kategorie === "gwg") {
+        einordnung = `GWG → ${konto}`;
+      } else if (!absOk) {
+        einordnung = `normale Sachanlage (ABS nicht erfüllt) → ${konto}`;
+      } else {
+        einordnung = `normale Sachanlage (AK > ${euro(GWG_GRENZE_GWG)}) → ${konto}`;
+      }
+      const name =
+        p.anzahl === 1
+          ? gwgEsc(p.art.name)
+          : `${p.anzahl} × ${gwgEsc(p.art.name)}`;
+      html += `<tr>
+        <td style="padding:2px 14px 2px 0;">${name}</td>
+        <td style="padding:2px 14px 2px 0; text-align:right;">${euro(p.akStueck)}</td>
+        <td style="padding:2px 14px 2px 0;${absOk ? "" : " color:#c0392b;"}">${absText}</td>
+        <td style="padding:2px 0;">${gwgEsc(einordnung)}</td>
+      </tr>`;
+    });
+    html += `</table>`;
+    const hatNormal = k.positionen.some(
+      (p) => gwgPositionKategorie(p) === "normal",
+    );
+    if (hatNormal) {
+      html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Gemischter Einkauf – GWG werden mit ${gwgEsc(GWG_KONTO_GWG)} gebucht und am Jahresende voll abgeschrieben; normale Sachanlagen werden auf dem jeweiligen Anlagekonto aktiviert und über die Nutzungsdauer abgeschrieben.</p>`;
+    } else {
+      html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
+    }
     return html;
   }
   const mehr = k.anzahl > 1;
@@ -818,11 +936,17 @@ function gwgKaufLoesungHtml(k) {
 
 function gwgKaufBuchung(k) {
   if (k.positionen) {
+    const summen = new Map();
+    k.positionen.forEach((p) => {
+      const konto = gwgPositionKonto(p);
+      summen.set(konto, gwgRound2((summen.get(konto) || 0) + p.gesamt));
+    });
+    const soll = Array.from(summen.entries())
+      .sort(([a], [b]) => a.localeCompare(b, "de"))
+      .map(([konto, betrag]) => ({ konto, betrag }));
+    soll.push({ konto: GWG_VORST, betrag: k.vorsteuer });
     return {
-      soll: [
-        { konto: GWG_KONTO_GWG, betrag: k.gesamtNetto },
-        { konto: GWG_VORST, betrag: k.vorsteuer },
-      ],
+      soll,
       haben: [{ konto: gwgZahlungKonto(k.zahlung), betrag: k.brutto }],
     };
   }
@@ -978,7 +1102,9 @@ function gwgKassenbonHaendler(k) {
     )
     .map((u) => u.name);
   if (!passend.length) return "Elektro World";
-  const artId = k && k.art ? k.art.id : k && k.positionen?.[0]?.art?.id;
+  const ids = k && k.positionen
+    ? k.positionen.map((p) => p.art.id)
+    : [k && k.art ? k.art.id : ""];
   const moebel = [
     "aktenschrank",
     "buerostuhl",
@@ -988,9 +1114,13 @@ function gwgKassenbonHaendler(k) {
     "regal",
     "bueroleuchte",
   ];
-  const wunsch = moebel.includes(artId)
+  const alleMoebel = ids.every((id) => moebel.includes(id));
+  const alleElektro = ids.every((id) => !moebel.includes(id));
+  const wunsch = alleMoebel
     ? ["AB Möbel", "Nordlicht Markt", "StadtKauf Nürnberg"]
-    : ["Elektro World", "SmartTrade", "TechMarkt Würzburg"];
+    : alleElektro
+      ? ["Elektro World", "SmartTrade", "TechMarkt Würzburg"]
+      : ["StadtKauf Nürnberg", "Nordlicht Markt"];
   const kandidaten = passend.filter((name) => wunsch.includes(name));
   return gwgPick(kandidaten.length ? kandidaten : passend);
 }
@@ -1223,6 +1353,7 @@ Kauf:
 - Kleingut: ${GWG_KONTO_KLEIN} … / ${GWG_VORST} … an ${GWG_VE} oder ${GWG_BK} oder ${GWG_KA}
 - GWG: ${GWG_KONTO_GWG} … / ${GWG_VORST} … an ${GWG_VE} oder ${GWG_BK} oder ${GWG_KA}
 - Normale Sachanlage: Anlagenkonto … / ${GWG_VORST} … an ${GWG_VE} oder ${GWG_BK} oder ${GWG_KA}
+- Gemischter Einkauf (GWG und normale Sachanlage auf einem Beleg): getrennt buchen – GWG auf ${GWG_KONTO_GWG}, normale Sachanlage auf dem jeweiligen Anlagekonto, dazu ${GWG_VORST} … an ${GWG_VE} oder ${GWG_BK} oder ${GWG_KA}
 Abschreibung GWG zum 31.12.:
 ${GWG_KONTO_ABGWG} … an ${GWG_KONTO_GWG} …
 
