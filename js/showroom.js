@@ -17,6 +17,7 @@
     { id: "schemata", label: "Schema" },
     { id: "scorm", label: "SCORM (ByCS)" },
     { id: "test", label: "Fragetyp (ByCS)" },
+    { id: "aufgabe-bycs", label: "Aufgabe (ByCS)" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -382,10 +383,19 @@
       image: "showroom/fremdbezug.png",
       link: "lb10-4-fremdbezug.html",
     },
+    {
+      id: "aufgabe-bycs-immobilien",
+      category: "aufgabe-bycs",
+      title: "Aufgabe in ByCS mit KI-Feedback",
+      description:
+        "Aufgabe „Kauf von Immobilien“ als ByCS-Aktivität mit KI-Freitext und KI-Feedback – inklusive Geschäftsfall, fünf Teilaufgaben und Abgabestatus.",
+      image: "showroom/aufgabe-bycs-immobilien-ki-feedback.png",
+      link: "lb9-2-immobilien.html",
+    },
   ];
 
   // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
-  const PREVIEW_VERSION = "25";
+  const PREVIEW_VERSION = "26";
   const RANDOM_COUNT = 4;
 
   let activeFilter = "alle";

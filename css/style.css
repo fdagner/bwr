@@ -964,6 +964,11 @@ summary:hover {
   color: #1d4ed8;
 }
 
+.showroom-badge-aufgabe-bycs {
+  background: #dcfce7;
+  color: #166534;
+}
+
 .showroom .showroom-card-title {
   display: block;
   padding: 0;
