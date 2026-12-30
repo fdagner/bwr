@@ -57,13 +57,14 @@
 
   <!-- Summen -->
   <g id="immobilienSummen">
-    <text x="390" y="680" font-family="Arial" font-size="16" fill="#1f2933">Nettowert</text>
-    <text id="immobilienNettobetrag" x="690" y="680" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
-    <text x="390" y="704" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
-    <text id="immobilienUstBetrag" x="690" y="704" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
-    <rect x="390" y="716" width="300" height="1" fill="#243746"/>
-    <text x="390" y="740" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
-    <text id="immobilienRechnungsbetrag" x="690" y="740" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <rect x="20" y="656" width="680" height="96" fill="#f8fafc" stroke="#d4dde5" stroke-width="1"/>
+    <text x="34" y="684" font-family="Arial" font-size="16" fill="#1f2933">Nettowert</text>
+    <text id="immobilienNettobetrag" x="686" y="684" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="708" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
+    <text id="immobilienUstBetrag" x="686" y="708" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <line x1="34" y1="722" x2="686" y2="722" stroke="#d4dde5" stroke-width="1"/>
+    <text x="34" y="744" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
+    <text id="immobilienRechnungsbetrag" x="686" y="744" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
   <circle cx="10" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
