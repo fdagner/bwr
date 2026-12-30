@@ -7,7 +7,8 @@
  * Grundstück und Gebäude verteilt. Alle Aufwendungen werden in einem
  * gemeinsamen Buchungssatz über Bank oder Verbindlichkeiten gebucht.
  *
- * Der Beleg (Kostenrechnung Notar) wird als Button neben der Aufgabe erzeugt.
+ * Die Belege (Grunderwerbsteuerbescheid und Kostenrechnung Notar) werden als
+ * Buttons neben der Aufgabe erzeugt.
  */
 
 let immoKunde = "[Modellunternehmen]";
@@ -84,12 +85,6 @@ function immoKaufZahlungText(ziel) {
   return ziel === "bank"
     ? "Der Kaufpreis wird direkt von unserem Bankkonto eingezogen."
     : "Der Kaufpreis wird auf Ziel beglichen.";
-}
-
-function immoNotarZahlungText(ziel) {
-  return ziel === "bank"
-    ? "Die Kostenrechnung wird direkt von unserem Bankkonto eingezogen."
-    : "Die Kostenrechnung wird auf Ziel beglichen.";
 }
 
 function immoZahlungsKonto(ziel) {
@@ -361,7 +356,7 @@ function immoBuchungen(d) {
     nr: 4,
     titel: "Kostenrechnung Notar",
     soll: notarSoll,
-    haben: [{ konto: zahlungsKonto, betrag: d.notarBrutto }],
+    haben: [{ konto: IMMO_VE, betrag: d.notarBrutto }],
     punkte: notarSoll.length + 1,
   });
 
@@ -572,7 +567,7 @@ function renderAufgaben() {
       : "Berechne die Anschaffungskosten für das Grundstück.",
     `Bilde den Buchungssatz zum Kauf der Immobilie zum oben genannten Kaufpreis von ${immoFormatEuro(d.gesamtPreis)}${grundbuchText}. ${immoKaufZahlungText(d.zahlung)}`,
     "Es geht der Bescheid über die Grunderwerbsteuer ein. Bilde den Buchungssatz.",
-    `Bilde den Buchungssatz zur Kostenrechnung des Notars in Höhe von ${immoFormatEuro(d.notarBrutto)} (netto ${immoFormatEuro(d.notarNetto)} zzgl. ${UST_REGEL} % USt). ${immoNotarZahlungText(d.zahlung)}`,
+    `Es geht die Kostenrechnung des Notars über ${immoFormatEuro(d.notarBrutto)} (netto ${immoFormatEuro(d.notarNetto)} zzgl. ${UST_REGEL} % USt) ein. Bilde den Buchungssatz.`,
   ];
   const buchungen = immoBuchungen(d);
   const loesungen = [
@@ -651,27 +646,52 @@ function immoNotarBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+function immoGrunderwerbsteuerBelegUrl(d) {
+  const params = new URLSearchParams();
+  params.set("beleg", "bescheid");
+  params.set("art", "bescheid5.svg");
+  params.set("kaufpreis", String(d.gesamtPreis));
+  params.set("steuersatz", String(d.steuerSatz));
+  params.set("objekt", d.objektStrasse || "");
+  params.set("objektOrt", d.objektOrt || "");
+  params.set("tag", d.datumTag);
+  params.set("monat", String(d.datumMonat).padStart(2, "0"));
+  params.set("jahr", String(d.datumJahr));
+  if (d.kunde && !/^\[/.test(d.kunde)) params.set("unternehmen", d.kunde);
+  return `belege.html?${params.toString()}`;
+}
+
 function renderBelegButtons() {
   const d = letzteImmobilienAufgabe;
   const col = document.getElementById("button-column");
   if (!col || !d) return;
   col.innerHTML = "";
 
-  // Für den Kaufvertrag und den Grunderwerbsteuerbescheid gibt es in
-  // belege.html derzeit keine passende Vorlage. Daher wird nur die
-  // Kostenrechnung Notar als Button angeboten.
-  const url = immoNotarBelegUrl(d);
-  const wrap = document.createElement("div");
-  wrap.style.margin = "12px 0";
-  wrap.innerHTML = `
-    <button class="geschaeftsfall-beleg-button"
-      data-url="${url.replace(/&/g, "&amp;")}"
-      data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
-      title="Kostenrechnung Notar für die aktuelle Aufgabe erstellen"
-      style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
-      Kostenrechnung Notar erstellen
-    </button>`;
-  col.appendChild(wrap);
+  const buttons = [
+    {
+      url: immoGrunderwerbsteuerBelegUrl(d),
+      title: "Grunderwerbsteuerbescheid für die aktuelle Aufgabe erstellen",
+      label: "Grunderwerbsteuerbescheid erstellen",
+    },
+    {
+      url: immoNotarBelegUrl(d),
+      title: "Kostenrechnung Notar für die aktuelle Aufgabe erstellen",
+      label: "Kostenrechnung Notar erstellen",
+    },
+  ];
+  buttons.forEach((entry) => {
+    const wrap = document.createElement("div");
+    wrap.style.margin = "12px 0";
+    wrap.innerHTML = `
+      <button class="geschaeftsfall-beleg-button"
+        data-url="${entry.url.replace(/&/g, "&amp;")}"
+        data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+        title="${entry.title}"
+        style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
+        ${entry.label}
+      </button>`;
+    col.appendChild(wrap);
+  });
 }
 
 // ============================================================================
@@ -715,8 +735,8 @@ Kauf:
 0500 GR … / 0530 BVG … an 4400 VE oder 2800 BK
 Grunderwerbsteuer:
 0500 GR … / 0530 BVG … an 4830 VFA (alternativ auch 4400 VE)
-Kostenrechnung Notar:
-0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
+Kostenrechnung Notar (geht als Verbindlichkeit ein):
+0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE
 
 ## Was du NICHT tust
 - Fertige Buchungssätze oder Rechenwege nennen, bevor der Schüler selbst darauf gekommen ist.

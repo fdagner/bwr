@@ -299,6 +299,12 @@ const URL_PARAM_CONFIG = {
     zulassung: { elementId: "bescheidZulassungInput", type: "date" },
     betrag: { elementId: "bescheidBetragInput", type: "text" },
 
+    // Real estate transfer tax
+    kaufpreis: { elementId: "bescheidKaufpreisInput", type: "input" },
+    steuersatz: { elementId: "bescheidSteuersatzInput", type: "input" },
+    objekt: { elementId: "bescheidObjektStrasseInput", type: "text" },
+    objektOrt: { elementId: "bescheidObjektOrtInput", type: "text" },
+
     // Date
     tag: { elementId: "tagBescheid", type: "select" },
     monat: { elementId: "monatBescheid", type: "select" },

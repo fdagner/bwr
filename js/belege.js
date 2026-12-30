@@ -2467,6 +2467,26 @@ function loadLohnjournalData() {
  */
 function loadBescheidData() {
   loadBelegData("bescheid", "datenBescheid");
+  const selectedName = document.getElementById("datenBescheid")?.value;
+  const selectedData = (yamlData || []).find(
+    (item) => item?.unternehmen?.name === selectedName,
+  )?.unternehmen;
+  if (selectedData) {
+    const setAuto = (id, value) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value.trim();
+      if (!current || current === (el.dataset.autoValue || "")) {
+        el.value = value || "";
+        el.dataset.autoValue = value || "";
+      }
+    };
+    setAuto("bescheidObjektStrasseInput", selectedData.adresse?.strasse || "");
+    setAuto(
+      "bescheidObjektOrtInput",
+      `${selectedData.adresse?.plz || ""} ${selectedData.adresse?.ort || ""}`.trim(),
+    );
+  }
 }
 
 // ============================================================================
@@ -5487,6 +5507,14 @@ const VALIDATION_RULES = {
     wertpapiereISINInput: { max: 12, label: "ISIN" },
     bescheidFahrzeugInput: { max: 50, label: "Fahrzeug (Kfz-Bescheid)" },
     bescheidZulassungInput: { max: 25, label: "Zulassung (Kfz-Bescheid)" },
+    bescheidObjektStrasseInput: {
+      max: 60,
+      label: "Objekt Straße (Grunderwerbsteuer)",
+    },
+    bescheidObjektOrtInput: {
+      max: 60,
+      label: "Objekt Ort (Grunderwerbsteuer)",
+    },
     jahrBescheid: { max: 4, label: "Jahr (Bescheid)" },
     jahr: { max: 4, label: "Jahr (Rechnung)" },
     jahrKontoauszug: { max: 6, label: "Jahr (Kontoauszug)" },
@@ -5535,6 +5563,16 @@ const VALIDATION_RULES = {
     bescheidMessbetragInput: { min: 0, max: 9999, label: "Messbetrag" },
     bescheidHebesatzInput: { min: 0, max: 999, label: "Hebesatz" },
     bescheidBetragInput: { min: 0, max: 99999, label: "Betrag (Kfz-Steuer)" },
+    bescheidKaufpreisInput: {
+      min: 0,
+      max: 99999999,
+      label: "Kaufpreis (Grunderwerbsteuer)",
+    },
+    bescheidSteuersatzInput: {
+      min: 0,
+      max: 100,
+      label: "Steuersatz (Grunderwerbsteuer)",
+    },
     mahnungBetragInput: { min: 0, max: 9999999, label: "Rechnungsbetrag" },
     mahnungZinssatzInput: { min: 0, max: 30, label: "Verzugszinssatz" },
     mahnungPauschaleInput: { min: 0, max: 999, label: "Mahngebühren" },
@@ -6056,6 +6094,7 @@ const BELEG_APPLY_CONFIG = {
     scriptId: "customJsBescheid",
     scriptFunction: "SVGonLoadBescheid",
     dataFunction: () => {
+      loadBescheidData();
       // Source-derived values; review when the underlying legal basis changes.
       // Source-derived values; review when the underlying legal basis changes.
       // SVG-Datum konsistent bleiben). Ohne Jahr in der Zulassung bleibt
@@ -6125,6 +6164,48 @@ const BELEG_APPLY_CONFIG = {
         const rateElements = document.getElementsByClassName("bescheidRate");
         for (const element of rateElements) {
           element.textContent = rate;
+        }
+      }
+
+      // Grunderwerbsteuer
+      const kaufpreisInput = document.getElementById("bescheidKaufpreisInput");
+      if (kaufpreisInput) {
+        const parseZahl = (id) => {
+          const raw = document.getElementById(id)?.value ?? "";
+          const text = String(raw).trim().replace(/\s/g, "");
+          if (!text) return 0;
+          if (text.includes(",")) {
+            return parseFloat(text.replace(/\./g, "").replace(",", ".")) || 0;
+          }
+          return parseFloat(text) || 0;
+        };
+        const kaufpreis = parseZahl("bescheidKaufpreisInput");
+        const steuersatz = parseZahl("bescheidSteuersatzInput");
+        const steuer = FormatHelper.roundToTwo((kaufpreis * steuersatz) / 100);
+        const kaufpreisElem = document.getElementById("bescheidKaufpreis");
+        if (kaufpreisElem) {
+          kaufpreisElem.textContent = FormatHelper.currency(kaufpreis);
+        }
+        const steuersatzElem = document.getElementById("bescheidSteuersatz");
+        if (steuersatzElem) {
+          steuersatzElem.textContent =
+            String(steuersatz).replace(".", ",") + " %";
+        }
+        const steuerElem = document.getElementById("bescheidSteuerbetrag");
+        if (steuerElem) {
+          steuerElem.textContent = FormatHelper.currency(steuer);
+        }
+        const objektStrasse = document.getElementById(
+          "bescheidObjektStrasse",
+        );
+        if (objektStrasse) {
+          objektStrasse.textContent =
+            document.getElementById("bescheidObjektStrasseInput")?.value || "";
+        }
+        const objektOrt = document.getElementById("bescheidObjektOrt");
+        if (objektOrt) {
+          objektOrt.textContent =
+            document.getElementById("bescheidObjektOrtInput")?.value || "";
         }
       }
 
@@ -6269,8 +6350,6 @@ const BELEG_APPLY_CONFIG = {
             ? `${fristen[0]}${fristen[1] ? `, danach ${fristen[1]}` : ""}`
             : "–";
       }
-
-      loadBescheidData();
     },
   },
   insolvenz: {

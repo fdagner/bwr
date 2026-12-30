@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (el) el.value = UST_REGEL;
     },
   );
+  const steuersatz = document.getElementById("bescheidSteuersatzInput");
+  if (steuersatz && typeof GRUNDERWERBSTEUER === "number") {
+    steuersatz.value = GRUNDERWERBSTEUER;
+  }
 });
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -43,14 +47,19 @@ function updateFields() {
   const sel = document.getElementById("svgDropdownBescheid").value;
   const grund = sel === "bescheid1.svg";
   const kfz = sel === "bescheid4.svg";
+  const grunderwerb = sel === "bescheid5.svg";
   document.getElementById("bescheidGrundsteuer").style.display = grund
     ? "block"
     : "none";
   document.getElementById("bescheidAbfall").style.display =
-    grund || kfz ? "none" : "block";
+    grund || kfz || grunderwerb ? "none" : "block";
   document.getElementById("bescheidKraftfahrzeugsteuer").style.display = kfz
     ? "block"
     : "none";
+  const grunderwerbFeld = document.getElementById("bescheidGrunderwerbsteuer");
+  if (grunderwerbFeld) {
+    grunderwerbFeld.style.display = grunderwerb ? "block" : "none";
+  }
 }
 
   // Live display of the computed (annual) deadline inside the form.
