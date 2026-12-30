@@ -7,80 +7,80 @@
 
   <!-- Aussteller / Notariat -->
   <g id="immobilienAussteller" fill="#000">
-    <text id="immobilienNotarName" x="20" y="44" font-family="Calibri" font-size="30" font-weight="bold" fill="#fff">Notariat Weidner</text>
-    <text id="immobilienNotarInhaber" x="20" y="66" font-family="Arial" font-size="13" fill="#e8eef3">Dr. jur. Werner Weidner</text>
-    <text id="immobilienNotarStrasse" x="20" y="83" font-family="Arial" font-size="12" fill="#e8eef3">Notarstraße 10</text>
-    <text id="immobilienNotarOrt" x="20" y="97" font-family="Arial" font-size="12" fill="#e8eef3">92639 Weiden</text>
+    <text id="immobilienNotarName" x="20" y="44" font-family="Calibri" font-size="34" font-weight="bold" fill="#fff">Notariat Weidner</text>
+    <text id="immobilienNotarInhaber" x="20" y="66" font-family="Arial" font-size="15" fill="#e8eef3">Dr. jur. Werner Weidner</text>
+    <text id="immobilienNotarStrasse" x="20" y="83" font-family="Arial" font-size="14" fill="#e8eef3">Notarstraße 10</text>
+    <text id="immobilienNotarOrt" x="20" y="97" font-family="Arial" font-size="14" fill="#e8eef3">92639 Weiden</text>
   </g>
 
   <!-- Empfänger -->
   <g id="immobilienEmpfaenger">
-    <text x="20" y="142" font-family="Arial" font-size="11" font-weight="bold" fill="#5a6672">RECHNUNGSEMPFÄNGER</text>
-    <text id="immobilienKundeName" x="20" y="164" font-family="Arial" font-size="17" font-weight="bold" fill="#1f2933"/>
-    <text id="immobilienKundeStrasse" x="20" y="182" font-family="Arial" font-size="14" fill="#1f2933"/>
-    <text id="immobilienKundeOrt" x="20" y="199" font-family="Arial" font-size="14" fill="#1f2933"/>
+    <text x="20" y="142" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">RECHNUNGSEMPFÄNGER</text>
+    <text id="immobilienKundeName" x="20" y="164" font-family="Arial" font-size="19" font-weight="bold" fill="#1f2933"/>
+    <text id="immobilienKundeStrasse" x="20" y="186" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text id="immobilienKundeOrt" x="20" y="206" font-family="Arial" font-size="16" fill="#1f2933"/>
   </g>
 
   <!-- Kontakt / Rechnungsdaten -->
   <g id="immobilienRechnungsdaten">
-    <text x="690" y="142" font-family="Arial" font-size="11" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG NR-<tspan id="immobilienRechnungsnummer"></tspan></text>
-    <text x="690" y="184" font-family="Arial" font-size="12" text-anchor="end" fill="#5a6672">Datum</text>
-    <text id="immobilienDatum" x="690" y="202" font-family="Arial" font-size="14" text-anchor="end" fill="#1f2933">05.11.2026</text>
-    <text id="immobilienNotarTelefon" x="690" y="220" font-family="Arial" font-size="11" text-anchor="end" fill="#5a6672"></text>
-    <text id="immobilienNotarEmail" x="690" y="235" font-family="Arial" font-size="11" text-anchor="end" fill="#5a6672"></text>
+    <text x="690" y="142" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG NR-<tspan id="immobilienRechnungsnummer"></tspan></text>
+    <text x="690" y="184" font-family="Arial" font-size="14" text-anchor="end" fill="#5a6672">Datum</text>
+    <text id="immobilienDatum" x="690" y="202" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933">05.11.2026</text>
+    <text id="immobilienNotarTelefon" x="690" y="220" font-family="Arial" font-size="13" text-anchor="end" fill="#5a6672"></text>
+    <text id="immobilienNotarEmail" x="690" y="235" font-family="Arial" font-size="13" text-anchor="end" fill="#5a6672"></text>
   </g>
 
   <line x1="20" y1="256" x2="700" y2="256" stroke="#243746" stroke-width="1"/>
 
   <!-- Titel / Objekt -->
-  <text x="20" y="294" font-family="Calibri" font-size="26" font-weight="bold" fill="#243746">Notarrechnung</text>
-  <text id="immobilienArtikel" x="20" y="318" font-family="Arial" font-size="13" fill="#1f2933">Beurkundung und Gebühren lt. Anlage</text>
+  <text x="20" y="294" font-family="Calibri" font-size="30" font-weight="bold" fill="#243746">Notarrechnung</text>
+  <text id="immobilienArtikel" x="20" y="318" font-family="Arial" font-size="15" fill="#1f2933">Beurkundung und Gebühren lt. Anlage</text>
   <rect x="20" y="334" width="680" height="46" fill="#f1f5f8" stroke="#d4dde5" stroke-width="1"/>
-  <text x="34" y="354" font-family="Arial" font-size="11" font-weight="bold" fill="#5a6672">OBJEKT / GRUNDSTÜCK</text>
-  <text id="immobilienObjektAdresse" x="34" y="371" font-family="Arial" font-size="14" fill="#1f2933"/>
+  <text x="34" y="354" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">OBJEKT / GRUNDSTÜCK</text>
+  <text id="immobilienObjektAdresse" x="34" y="371" font-family="Arial" font-size="16" fill="#1f2933"/>
 
   <!-- Anlage -->
   <g id="immobilienAnlage">
     <rect x="20" y="404" width="680" height="236" fill="#f8fafc" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="430" font-family="Arial" font-size="13" font-weight="bold" fill="#243746">Anlage zur Rechnung – Aufstellung</text>
-    <text x="34" y="448" font-family="Arial" font-size="11" fill="#5a6672">Grundlage: notarielle Beurkundung, Grundschuld und Gebühren</text>
+    <text x="34" y="430" font-family="Arial" font-size="15" font-weight="bold" fill="#243746">Anlage zur Rechnung – Aufstellung</text>
+    <text x="34" y="448" font-family="Arial" font-size="13" fill="#5a6672">Grundlage: notarielle Beurkundung, Grundschuld und Gebühren</text>
     <line x1="34" y1="460" x2="686" y2="460" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="480" font-family="Arial" font-size="11" font-weight="bold" fill="#5a6672">LEISTUNG</text>
-    <text x="686" y="480" font-family="Arial" font-size="11" font-weight="bold" text-anchor="end" fill="#5a6672">BETRAG</text>
-    <text x="34" y="504" font-family="Arial" font-size="13" fill="#1f2933">I. Notarielle Beurkundung des Kaufvertrags</text>
-    <text id="immobilienBeurkundung" x="686" y="504" font-family="Arial" font-size="13" text-anchor="end" fill="#1f2933"/>
-    <text x="34" y="528" font-family="Arial" font-size="13" fill="#1f2933">II. Grundschuld / Bestellung und Eintragung</text>
-    <text id="immobilienGrundschuld" x="686" y="528" font-family="Arial" font-size="13" text-anchor="end" fill="#1f2933"/>
-    <text x="34" y="552" font-family="Arial" font-size="13" fill="#1f2933">III. Gebühren, Auslagen und Grundbuchauszug</text>
-    <text id="immobilienGebuehren" x="686" y="552" font-family="Arial" font-size="13" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="480" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">LEISTUNG</text>
+    <text x="686" y="480" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#5a6672">BETRAG</text>
+    <text x="34" y="504" font-family="Arial" font-size="15" fill="#1f2933">I. Notarielle Beurkundung des Kaufvertrags</text>
+    <text id="immobilienBeurkundung" x="686" y="504" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="528" font-family="Arial" font-size="15" fill="#1f2933">II. Grundschuld / Bestellung und Eintragung</text>
+    <text id="immobilienGrundschuld" x="686" y="528" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="552" font-family="Arial" font-size="15" fill="#1f2933">III. Gebühren, Auslagen und Grundbuchauszug</text>
+    <text id="immobilienGebuehren" x="686" y="552" font-family="Arial" font-size="15" text-anchor="end" fill="#1f2933"/>
     <line x1="34" y1="566" x2="686" y2="566" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="590" font-family="Arial" font-size="13" font-weight="bold" fill="#243746">Summe Notar- und Gerichtskosten (netto)</text>
-    <text id="immobilienSumme" x="686" y="590" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <text x="34" y="590" font-family="Arial" font-size="15" font-weight="bold" fill="#243746">Summe Notar- und Gerichtskosten (netto)</text>
+    <text id="immobilienSumme" x="686" y="590" font-family="Arial" font-size="15" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
   <!-- Summen -->
   <g id="immobilienSummen">
-    <text x="390" y="680" font-family="Arial" font-size="14" fill="#1f2933">Nettowert</text>
-    <text id="immobilienNettobetrag" x="690" y="680" font-family="Arial" font-size="14" text-anchor="end" fill="#1f2933"/>
-    <text x="390" y="704" font-family="Arial" font-size="14" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
-    <text id="immobilienUstBetrag" x="690" y="704" font-family="Arial" font-size="14" text-anchor="end" fill="#1f2933"/>
+    <text x="390" y="680" font-family="Arial" font-size="16" fill="#1f2933">Nettowert</text>
+    <text id="immobilienNettobetrag" x="690" y="680" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <text x="390" y="704" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
+    <text id="immobilienUstBetrag" x="690" y="704" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
     <rect x="390" y="716" width="300" height="1" fill="#243746"/>
-    <text x="390" y="740" font-family="Arial" font-size="15" font-weight="bold" fill="#243746">Rechnungsbetrag</text>
-    <text id="immobilienRechnungsbetrag" x="690" y="740" font-family="Arial" font-size="15" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <text x="390" y="740" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Rechnungsbetrag</text>
+    <text id="immobilienRechnungsbetrag" x="690" y="740" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
   <!-- Zahlung -->
   <g id="immobilienZahlung">
-    <text x="20" y="810" font-family="Arial" font-size="12" fill="#1f2933">Zahlbar innerhalb von <tspan id="immobilienZahlungsziel">30</tspan> Tagen rein netto.</text>
-    <text x="20" y="830" font-family="Arial" font-size="11" fill="#5a6672">Bitte geben Sie bei der Zahlung die Rechnungsnummer an.</text>
+    <text x="20" y="810" font-family="Arial" font-size="14" fill="#1f2933">Zahlbar innerhalb von <tspan id="immobilienZahlungsziel">30</tspan> Tagen rein netto.</text>
+    <text x="20" y="830" font-family="Arial" font-size="13" fill="#5a6672">Bitte geben Sie bei der Zahlung die Rechnungsnummer an.</text>
   </g>
 
   <!-- Footer -->
   <g id="immobilienFooter" fill="#fff">
-    <text id="immobilienBank" x="20" y="972" font-family="Arial" font-size="12">Rechtsbank</text>
-    <text id="immobilienIban" x="20" y="989" font-family="Arial" font-size="12">IBAN: DE89370400440532013034</text>
-    <text id="immobilienBic" x="20" y="1005" font-family="Arial" font-size="12">BIC: GENODEF1WEI</text>
-    <text id="immobilienUstId" x="700" y="972" font-family="Arial" font-size="12" text-anchor="end">USt-IdNr.: DE987654321</text>
-    <text id="immobilienSteuernummer" x="700" y="989" font-family="Arial" font-size="11" text-anchor="end">Steuernummer: 181/037/37373</text>
+    <text id="immobilienBank" x="20" y="972" font-family="Arial" font-size="14">Rechtsbank</text>
+    <text id="immobilienIban" x="20" y="989" font-family="Arial" font-size="14">IBAN: DE89370400440532013034</text>
+    <text id="immobilienBic" x="20" y="1004" font-family="Arial" font-size="14">BIC: GENODEF1WEI</text>
+    <text id="immobilienUstId" x="700" y="972" font-family="Arial" font-size="14" text-anchor="end">USt-IdNr.: DE987654321</text>
+    <text id="immobilienSteuernummer" x="700" y="989" font-family="Arial" font-size="13" text-anchor="end">Steuernummer: 181/037/37373</text>
   </g>
 </svg>
