@@ -377,7 +377,8 @@ function gwgAbsTabelleHtml(art) {
   html += zeile("selbständig nutzbar", p.selbstaendig, grund);
   html += `<tr style="border-top:2px solid #555; font-weight:700;">
       <td style="padding:4px 16px 2px 0;">ABS-Regel</td>
-      <td colspan="2" style="padding:4px 0; color:${statusFarbe};">${status}</td>
+      <td style="padding:4px 16px; text-align:center; color:${statusFarbe};">${status}</td>
+      <td style="padding:4px 0;"></td>
     </tr></table>`;
   return html;
 }
