@@ -1702,6 +1702,24 @@ fieldset.field-card--primary:hover {
   border-color: var(--accent-color);
 }
 
+.field-card-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+  align-items: start;
+}
+
+.field-card-column {
+  min-width: 0;
+}
+
+.field-card-column > h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
 fieldset.field-card .form-field {
   margin-bottom: 14px;
 }
@@ -1710,10 +1728,17 @@ fieldset.field-card .form-field:last-child {
   margin-bottom: 0;
 }
 
+@media (max-width: 900px) {
+  .field-card-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .form-grid--2,
   .form-grid--3,
-  .form-grid--4 {
+  .form-grid--4,
+  .field-card-columns {
     grid-template-columns: 1fr;
   }
 
