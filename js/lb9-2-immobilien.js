@@ -2,7 +2,7 @@
  * @file Aufgaben-Generator "Kauf von Immobilien" (LB 9.2).
  *
  * Erzeugt Aufgaben zum Kauf von Grundstücken und Gebäuden mit
- * Grunderwerbsteuer, Notar-, Grundbuch- und Maklerkosten. Die
+ * Grunderwerbsteuer, Notar- und Grundbuchkosten. Die
  * Anschaffungsnebenkosten werden anteilig nach den Kaufpreisen auf
  * Grundstück und Gebäude verteilt. Alle Aufwendungen werden in einem
  * gemeinsamen Buchungssatz über Bank oder Verbindlichkeiten gebucht.
@@ -127,7 +127,6 @@ function immoSchreibeZufaelligeWerteInInputs() {
   const steuerSatz = IMMO_GRENZE;
   const notarNetto = immoRnd(900, 2600, 100);
   const grundbuch = immoRnd(300, 900, 50);
-  const maklerSatz = Math.random() < 0.5 ? immoPick([3.5, 4]) : 0;
 
   const setVal = (id, val) => {
     const el = document.getElementById(id);
@@ -138,7 +137,6 @@ function immoSchreibeZufaelligeWerteInInputs() {
   setVal("immoSteuerInput", steuerSatz);
   setVal("immoNotarInput", notarNetto);
   setVal("immoGrundbuchInput", grundbuch);
-  setVal("immoMaklerInput", maklerSatz);
 }
 
 function immoLeseZahl(id, standard) {
@@ -163,8 +161,7 @@ function immoBaueDaten() {
   const steuerSatz = Math.max(0, immoLeseZahl("immoSteuerInput", IMMO_GRENZE));
   const notarNetto = Math.max(0, Math.round(immoLeseZahl("immoNotarInput", 0)));
   const grundbuch = Math.max(0, Math.round(immoLeseZahl("immoGrundbuchInput", 0)));
-  const maklerSatz =
-    art === "unbebaut" ? 0 : Math.max(0, immoLeseZahl("immoMaklerInput", 0));
+  const maklerSatz = 0;
 
   const gesamtPreis = landPreis + gebPreis;
   const landAnteil = gesamtPreis > 0 ? landPreis / gesamtPreis : 1;
@@ -512,8 +509,8 @@ function renderBelegButtons() {
   if (!col || !d) return;
   col.innerHTML = "";
 
-  // Für den Kaufvertrag, den Grunderwerbsteuerbescheid und die Maklerrechnung
-  // gibt es in belege.html derzeit keine passende Vorlage. Daher wird nur die
+  // Für den Kaufvertrag und den Grunderwerbsteuerbescheid gibt es in
+  // belege.html derzeit keine passende Vorlage. Daher wird nur die
   // Kostenrechnung Notar als Button angeboten.
   const url = immoNotarBelegUrl(d);
   const wrap = document.createElement("div");
@@ -552,7 +549,7 @@ Die Anschaffungsnebenkosten werden bei bebauten Grundstücken anteilig nach den 
 Nebenkosten Gebäude = Nebenkosten gesamt × Kaufpreis Gebäude / Gesamtkaufpreis
 Nebenkosten Grundstück = Nebenkosten gesamt × Kaufpreis Grundstück / Gesamtkaufpreis
 
-Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Grundbuchgebühren, Maklergebühren, Vermessungskosten und Baugenehmigung.
+Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Grundbuchgebühren, Vermessungskosten und Baugenehmigung.
 
 ### Konten
 - 0500 GR  = Grundstücke
@@ -562,7 +559,7 @@ Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Gr
 - 2800 BK  = Bank
 
 ### Umsatzsteuer
-- Notarkosten und Maklergebühren: 19 % Umsatzsteuer → Vorsteuer
+- Notarkosten: 19 % Umsatzsteuer → Vorsteuer
 - Grundbuchgebühren und Grunderwerbsteuer: keine Umsatzsteuer
 
 ### Buchungssatz
