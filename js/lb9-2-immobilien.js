@@ -314,7 +314,8 @@ function immoGeschaeftsfallText(d) {
       ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
       : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
   text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. `;
-  text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
+  text += `Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
+  text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer an. `;
   if (d.maklerNetto > 0) {
     text += `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer. `;
   }
@@ -327,7 +328,6 @@ function immoGeschaeftsfallHtml(d) {
     d.art === "bebaut"
       ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}).`
       : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}.`;
-  const notarRechnung = immoRound2(d.notarBrutto + d.grundbuch);
   const maklerText =
     d.maklerNetto > 0
       ? `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt. `
@@ -335,12 +335,11 @@ function immoGeschaeftsfallHtml(d) {
   const zahlungText = immoZahlungAlleText(d.zahlung);
 
   return `
-    <p style="margin:0 0 4px;">${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. Für Notar und Grundbuch fallen an:</p>
+    <p style="margin:0 0 4px;">${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. Für Notar fallen an:</p>
     <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
       <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
       <tr><td style="padding:2px 14px 2px 0;">${UST_REGEL} % Umsatzsteuer</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarUst)}</td></tr>
-      <tr><td style="padding:2px 14px 2px 0;">Grundbuchgebühren</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.grundbuch)}</td></tr>
-      <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(notarRechnung)}</td></tr>
+      <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarBrutto)}</td></tr>
     </table>
     <p style="margin:0 0 0;">${immoEsc(maklerText + zahlungText)}</p>`;
 }
