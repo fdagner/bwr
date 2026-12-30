@@ -1473,7 +1473,6 @@ function b10ScormFall(aufgabe) {
   const text =
     "Bilanzanalyse mit Kennzahlen\n\n" +
     `1. Berechnen Sie folgende ${eineKennzahl ? "Kennzahl" : "Kennzahlen"}: ${namen}.\n` +
-    "Geben Sie die Ergebnisse in Prozent an (z. B. 23,45 %). Das Prozentzeichen darf auch weggelassen werden.\n" +
     `2. Beurteilen Sie ${eineKennzahl ? "die Kennzahl" : "jede Kennzahl"} anhand des Zielwerts und wählen Sie die passende Einordnung und Beurteilung aus.\n` +
     `3. Wählen Sie für ${eineKennzahl ? "die Kennzahl" : "jede Kennzahl"} eine passende Maßnahme aus.`;
   const loesungHtml = eintraege
