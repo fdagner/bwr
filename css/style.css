@@ -1641,7 +1641,7 @@ legend {
   display: grid;
   gap: 16px;
   align-items: stretch;
-  justify-content: center;
+  justify-content: start;
   width: 100%;
 }
 
@@ -1651,11 +1651,6 @@ legend {
 
 .form-grid--3 {
   grid-template-columns: repeat(3, var(--field-card-width));
-}
-
-/* Bleibt bei vier Karten eine allein in der zweiten Reihe, mittig setzen */
-.form-grid--3 > fieldset.field-card:nth-child(4):last-child {
-  grid-column: 2;
 }
 
 .form-grid--4 {
