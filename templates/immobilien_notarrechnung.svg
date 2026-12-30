@@ -1,7 +1,7 @@
-<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 790" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 758" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
   <defs id="customDefsImmobilien"/>
-  <rect x="2" y="2" width="716" height="788" fill="#fff"/>
-  <path d="M2 780 L2 2 L718 2 L718 780" fill="none" stroke="#243746" stroke-width="1"/>
+  <rect x="2" y="2" width="716" height="756" fill="#fff"/>
+  <path d="M2 748 L2 2 L718 2 L718 748" fill="none" stroke="#243746" stroke-width="1"/>
   <rect class="colorSVG" x="3" y="3" width="714" height="114" fill="#243746"/>
   <rect x="3" y="117" width="714" height="4" fill="#c9a227"/>
 
@@ -57,50 +57,50 @@
 
   <!-- Summen -->
   <g id="immobilienSummen">
-    <rect x="20" y="656" width="680" height="96" fill="#f8fafc" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="684" font-family="Arial" font-size="16" fill="#1f2933">Nettowert</text>
-    <text id="immobilienNettobetrag" x="686" y="684" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
-    <text x="34" y="708" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
-    <text id="immobilienUstBetrag" x="686" y="708" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
-    <line x1="34" y1="722" x2="686" y2="722" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="744" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
-    <text id="immobilienRechnungsbetrag" x="686" y="744" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
+    <rect x="20" y="646" width="680" height="94" fill="#f8fafc" stroke="#d4dde5" stroke-width="1"/>
+    <text x="34" y="672" font-family="Arial" font-size="16" fill="#1f2933">Nettowert</text>
+    <text id="immobilienNettobetrag" x="686" y="672" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <text x="34" y="696" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
+    <text id="immobilienUstBetrag" x="686" y="696" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
+    <line x1="34" y1="710" x2="686" y2="710" stroke="#d4dde5" stroke-width="1"/>
+    <text x="34" y="730" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
+    <text id="immobilienRechnungsbetrag" x="686" y="730" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
-  <circle cx="10" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="30" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="50" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="70" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="90" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="110" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="130" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="150" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="170" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="190" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="210" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="230" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="250" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="270" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="290" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="310" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="330" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="350" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="370" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="390" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="410" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="430" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="450" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="470" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="490" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="510" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="530" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="550" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="570" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="590" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="610" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="630" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="650" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="670" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="690" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
-  <circle cx="710" cy="790" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="10" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="30" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="50" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="70" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="90" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="110" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="130" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="150" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="170" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="190" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="210" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="230" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="250" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="270" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="290" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="310" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="330" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="350" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="370" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="390" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="410" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="430" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="450" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="470" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="490" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="510" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="530" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="550" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="570" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="590" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="610" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="630" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="650" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="670" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="690" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
+  <circle cx="710" cy="758" r="10" stroke-width="1" stroke="gray" fill="white" />
 </svg>
