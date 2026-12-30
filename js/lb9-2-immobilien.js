@@ -1171,7 +1171,7 @@ function immoScormFall(d) {
     if (b.nr === 5) {
       const zeilenAfa = [
         {
-          label: `Jahres-AfA (${immoFormatProzent(d.afaSatz)} von AK Gebäude)`,
+          label: "Jahres-AfA",
           zellen: [zahl(d.afaJahres, "afa_jahr")],
         },
       ];
