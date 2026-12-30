@@ -86,6 +86,7 @@
         { label: "lb8-4-verkauf", url: "lb8-4-verkauf.html" },
         { label: "lb9-2-abschreibungen", url: "lb9-2-abschreibungen.html" },
         { label: "lb9-2-sachanlagen", url: "lb9-2-sachanlagen.html" },
+        { label: "lb9-2-immobilien", url: "lb9-2-immobilien.html" },
         {
           label: "lb9-3-lieferantenkredit",
           url: "lb9-3-lieferantenkredit.html",
