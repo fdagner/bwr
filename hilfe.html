@@ -1771,6 +1771,50 @@
               </li>
             </ol>
 
+            <h4>Texte in Inkscape bearbeiten (feste Textbreite)</h4>
+            <p style="color: #444; line-height: 1.55; margin: 0 0 8px">
+              Exportierte SVG-Belege speichern jeden Textlauf mit
+              <code>textLength</code> und
+              <code>lengthAdjust="spacingAndGlyphs"</code>. Damit bleibt die im
+              Browser gemessene Textbreite fest, sodass Beträge und Spalten auch
+              bei Ersatzschriften in Word, LibreOffice, OnlyOffice oder auf
+              Mobilgeräten nicht verrutschen.
+            </p>
+            <ul
+              style="margin: 0 0 10px; padding-left: 20px; line-height: 1.55; color: #444"
+            >
+              <li>
+                In Inkscape gibt es dafür kein eigenes Eingabefeld in der
+                Text-Werkzeugleiste. Text mit dem Textwerkzeug (F8) anklicken,
+                dann <strong>Bearbeiten → XML-Editor</strong> öffnen, das
+                <code>&lt;text&gt;</code>-Element auswählen und
+                <code>textLength</code> anpassen oder löschen.
+              </li>
+              <li>
+                Wird der Textinhalt geändert und <code>textLength</code> bleibt
+                unverändert, wird der Text gestaucht oder auseinandergezogen.
+                Bei rechtsbündigen Texten kann sich außerdem die rechte Kante
+                verschieben; dann gegebenenfalls auch <code>x</code> anpassen.
+              </li>
+              <li>
+                Neu in Inkscape ergänzte Texte haben noch kein
+                <code>textLength</code>. Für die direkte Verwendung außerhalb
+                des Tools kann man es manuell setzen oder den Text in Pfade
+                umwandeln (dann ist er allerdings nicht mehr als Text
+                bearbeitbar).
+              </li>
+              <li>
+                Einfachster Weg: Die bearbeitete SVG anschließend wieder über
+                <strong>„Beleg importieren“</strong> unter
+                <a href="belege.html" style="color: #0077cc"
+                  >Belege erstellen</a
+                >
+                einlesen und neu erzeugen. Dann werden alle Textbreiten
+                automatisch neu vermessen und <code>textLength</code> korrekt
+                gesetzt. Dafür normale SVG-Texte verwenden (kein Fließtext).
+              </li>
+            </ul>
+
             <p class="faq-tipp">
               <strong>Gut zu wissen:</strong> SVG-Dateien sind vektorbasiert und
               lassen sich gut bearbeiten; PNG-Dateien enthalten nur ein Bild.
