@@ -1283,17 +1283,28 @@ function b10ScormAngabeHtml(aufgabe) {
 function b10ScormBeziehungOptionen(e) {
   const zielart = e.zielart || (e.ziel && e.ziel.typ);
   if (zielart === "korridor") {
-    return ["unter dem Zielkorridor", "im Zielkorridor", "über dem Zielkorridor"];
+    return ["zu niedrig (schlecht)", "gut", "zu hoch (schlecht)"];
   }
   if (zielart === "ueber") {
-    return ["nicht über dem Zielwert", "über dem Zielwert"];
+    return ["schlecht", "gut"];
   }
-  return [
-    "im schwachen Bereich",
-    "im mittleren Bereich (noch nicht solide)",
-    "im soliden Bereich",
-    "im guten Bereich",
-  ];
+  return ["schlecht", "mittel", "gut", "sehr gut"];
+}
+
+/**
+ * Mischt die Optionen einer Lücke, damit die richtige Antwort nicht immer
+ * an derselben Stelle steht.
+ *
+ * @param {Array<string>} optionen Optionen.
+ * @returns {Array<string>} Gemischte Kopie.
+ */
+function b10ScormMischeOptionen(optionen) {
+  const kopie = optionen.slice();
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
 }
 
 /**
@@ -1306,21 +1317,17 @@ function b10ScormBeziehungOptionen(e) {
 function b10ScormLageText(e, urteil) {
   const zielart = e.zielart || (e.ziel && e.ziel.typ);
   if (zielart === "korridor") {
-    if (urteil.zustand === "unter") return "unter dem Zielkorridor";
-    if (urteil.zustand === "im") return "im Zielkorridor";
-    return "über dem Zielkorridor";
+    if (urteil.zustand === "unter") return "zu niedrig (schlecht)";
+    if (urteil.zustand === "im") return "gut";
+    return "zu hoch (schlecht)";
   }
   if (zielart === "ueber") {
-    return urteil.zustand === "ueber"
-      ? "über dem Zielwert"
-      : "nicht über dem Zielwert";
+    return urteil.zustand === "ueber" ? "gut" : "schlecht";
   }
-  if (urteil.zustand === "schwach") return "im schwachen Bereich";
-  if (urteil.zustand === "mittel") {
-    return "im mittleren Bereich (noch nicht solide)";
-  }
-  if (urteil.zustand === "solide") return "im soliden Bereich";
-  return "im guten Bereich";
+  if (urteil.zustand === "schwach") return "schlecht";
+  if (urteil.zustand === "mittel") return "mittel";
+  if (urteil.zustand === "solide") return "gut";
+  return "sehr gut";
 }
 
 /**
@@ -1395,17 +1402,17 @@ function b10ScormBeurteilungTeile(aufgabe) {
       typ: "lueckentext",
       titel: e.label,
       gruppe: "Aufgabe 2: Kennzahlen beurteilen –",
-      text: `Die ${e.label} liegt {0}. {1}`,
+      text: `Die ${e.label} ist {0}. {1}`,
       luecken: [
         {
           id: `${e.id}_lage`,
-          optionen: lageOptionen,
+          optionen: b10ScormMischeOptionen(lageOptionen),
           richtig: lageRichtig,
           punkte: 1,
         },
         {
           id: `${e.id}_beurteilung`,
-          optionen: beurteilungOptionen,
+          optionen: b10ScormMischeOptionen(beurteilungOptionen),
           richtig: beurteilungRichtig,
           punkte: 1,
         },
@@ -1447,7 +1454,7 @@ function b10ScormMassnahmeTeile(aufgabe) {
       luecken: [
         {
           id: `${e.id}_massnahme`,
-          optionen: optionen,
+          optionen: b10ScormMischeOptionen(optionen),
           richtig: richtig,
           punkte: b10PunkteVerteilung(e).massnahme,
         },
