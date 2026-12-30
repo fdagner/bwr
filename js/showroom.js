@@ -2,7 +2,7 @@
  * @file Showroom auf der Startseite.
  *
  * Zeigt fertige Beispiel-Vorschauen aus den Belege-, Geschäftsfall-,
- * Buchungssatz-, Aufgaben-, Grafik-, T-Konto-, Schema- und
+ * Buchungssatz-, Grafik-, T-Konto-, Schema- und
  * KI-Chatbot-Generatoren als Karten-Grid mit Kategorie-Filter und Lightbox.
  */
 (function () {
@@ -12,7 +12,6 @@
     { id: "belege", label: "Beleg" },
     { id: "geschaeftsfaelle", label: "Geschäftsfall" },
     { id: "buchungssaetze", label: "Buchungssatz" },
-    { id: "aufgaben", label: "Aufgabe" },
     { id: "grafiken", label: "Grafik" },
     { id: "tkonten", label: "T-Konto" },
     { id: "schemata", label: "Schema" },
@@ -31,15 +30,6 @@
         "Rechnung mit Positionen, Rabatt, Umsatzsteuer und Zahlungsbedingungen – direkt im Belege-Generator anpassbar.",
       image: "showroom/rechnung.svg",
       link: "belege.html?beleg=rechnung",
-    },
-    {
-      id: "bilanz",
-      category: "aufgaben",
-      title: "Bilanz",
-      description:
-        "Eröffnungsbilanz von Alpenrad mit Aufgabenstellung, Punktevergabe und ausführlicher Lösung.",
-      image: "showroom/bilanz.png",
-      link: "lb7-3-bilanz7.html",
     },
     {
       id: "logo",
@@ -114,15 +104,6 @@
       link: "belege.html?beleg=kassenbon&art=kassenbon2.svg",
     },
     {
-      id: "prozentdiagramm",
-      category: "aufgaben",
-      title: "Prozentdiagramm",
-      description:
-        "Säulendiagramm zu monatlichen Ausgaben mit Rechenaufgaben und Lösungsweg.",
-      image: "showroom/prozentdiagramm.png",
-      link: "lb7-1-prozentdiagramm.html",
-    },
-    {
       id: "aktienkurs",
       category: "grafiken",
       title: "Aktienkursdiagramm",
@@ -175,24 +156,6 @@
         "Gutschrift nach Reklamation mit Positionen, Umsatzsteuer und Gesamtbetrag.",
       image: "showroom/gutschrift.svg",
       link: "belege.html?beleg=rechnung&vorlage=gutschrift1.svg",
-    },
-    {
-      id: "teilkostenrechnung",
-      category: "aufgaben",
-      title: "Teilkostenrechnung",
-      description:
-        "Aufgabe zum Betriebsergebnis mit Stückkosten, Deckungsbeitrag und Lösungsweg.",
-      image: "showroom/teilkostenrechnung.png",
-      link: "lb10-4-teilkostenrechnung.html",
-    },
-    {
-      id: "investitionsrechnung",
-      category: "aufgaben",
-      title: "Investitionsrechnung",
-      description:
-        "Aufgabe zur Amortisationszeit mit Investitionsdaten, Vergleichstabelle und Lösung.",
-      image: "showroom/investitionsrechnung.png",
-      link: "lb9-2-investitionsrechnung.html",
     },
     {
       id: "infografik",
@@ -319,15 +282,6 @@
         "Geschäftsfall: Langfristiges Darlehen mit Disagio – mit Nebenrechnung, Buchungssatz und Lösung.",
       image: "showroom/buchungssatz-disagio.png",
       link: "lb9-3-buchungenkreditbereich.html",
-    },
-    {
-      id: "kauf-sachanlagen",
-      category: "aufgaben",
-      title: "Kauf von Sachanlagen",
-      description:
-        "Aufgabe zum Kauf einer Maschine: Anschaffungskosten berechnen, Buchungssatz bilden und zeitanteilig abschreiben.",
-      image: "showroom/kauf-sachanlagen.png",
-      link: "lb9-2-sachanlagen.html",
     },
     {
       id: "einkaufskalkulation",
