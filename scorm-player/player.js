@@ -210,6 +210,7 @@
         punkte: teil.optional ? 0 : Number(teil.punkte) || 1,
       };
       if (teil.optional) ergebnis.optional = true;
+      if (teil.zusammenfassen) ergebnis.zusammenfassen = true;
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -345,13 +346,17 @@
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {
       typ: "buchungssatz",
-      titel: String(teil.titel || "Buchungssatz"),
+      titel:
+        teil.titel === undefined || teil.titel === null
+          ? "Buchungssatz"
+          : String(teil.titel),
       gruppe: String(teil.gruppe || ""),
       text: String(teil.text || ""),
       soll: soll,
       haben: haben,
       punkte: Math.max(1, soll.length + haben.length),
     };
+    if (teil.zusammenfassen) ergebnis.zusammenfassen = true;
     if (beleg) ergebnis.beleg = beleg;
     return ergebnis;
   }
@@ -2129,6 +2134,7 @@
                       titelZeigen,
                       gruppePrefix,
                     );
+      if (teil.zusammenfassen) block.classList.add("zusammengefasst");
       container.appendChild(block);
     });
     updateAddButtons();

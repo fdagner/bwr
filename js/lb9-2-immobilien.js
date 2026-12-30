@@ -1185,7 +1185,8 @@ function immoScormFall(d) {
       }
       teile.push({
         typ: "tabelle",
-        titel: "5. Abschreibung Verwaltungsgebäude",
+        titel: "Abschreibung und Buchung Verwaltungsgebäude",
+        gruppe: "5.",
         text: `Der Abschreibungssatz für das Verwaltungsgebäude beträgt ${immoFormatProzent(d.afaSatz)}. Berechne die Abschreibung zum 31.12. des Geschäftsjahres.`,
         spalten: [],
         zeilen: zeilenAfa,
@@ -1193,7 +1194,9 @@ function immoScormFall(d) {
       });
       teile.push({
         typ: "buchungssatz",
-        titel: "5. Buchungssatz - Abschreibung Verwaltungsgebäude",
+        titel: "",
+        gruppe: "5.",
+        zusammenfassen: true,
         text: "Bilde den Buchungssatz für die Abschreibung des Verwaltungsgebäudes zum 31.12. des Geschäftsjahres.",
         soll: b.soll.map((x) => ({
           konto: x.konto,

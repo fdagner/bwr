@@ -194,6 +194,7 @@
         punkte: punkte,
       };
       if (optional) ergebnis.optional = true;
+      if (teil.zusammenfassen) ergebnis.zusammenfassen = true;
       let beleg = normalisiereBeleg(teil.beleg);
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
@@ -334,7 +335,10 @@
     let haben = normalisierePosten(teil.haben);
     let ergebnis = {
       typ: "buchungssatz",
-      titel: String(teil.titel || "Buchungssatz"),
+      titel:
+        teil.titel === undefined || teil.titel === null
+          ? "Buchungssatz"
+          : String(teil.titel),
       gruppe: String(teil.gruppe || ""),
       text: String(teil.text || ""),
       soll: soll,
@@ -344,6 +348,7 @@
         Number(teil.punkte) || soll.length + haben.length || 1,
       ),
     };
+    if (teil.zusammenfassen) ergebnis.zusammenfassen = true;
     let beleg = normalisiereBeleg(teil.beleg);
     if (beleg) ergebnis.beleg = beleg;
     return ergebnis;

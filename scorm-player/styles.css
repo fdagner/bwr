@@ -294,6 +294,12 @@ html:-webkit-full-screen #app {
   border-top: 1px solid #e6f0f7;
 }
 
+.teil-block.zusammengefasst {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .teil-titel {
   margin: 0 0 8px;
   font-size: 0.98rem;
