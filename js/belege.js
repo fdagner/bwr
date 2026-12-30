@@ -3114,6 +3114,33 @@ function applyOrderData(validationUeberspringen = false) {
     FormatHelper.currency(gesamtRechnungsbetrag),
   );
 
+  // Anlage Notar (Vorlage notarrechnung.svg)
+  if (document.getElementById("notarAnlage")) {
+    const objektStrasse =
+      document.getElementById("notarObjektStrasseInput")?.value.trim() || "";
+    const objektOrt =
+      document.getElementById("notarObjektOrtInput")?.value.trim() || "";
+    SafeDOM.setText(
+      "notarObjektAdresse",
+      [objektStrasse, objektOrt].filter(Boolean).join(", "),
+    );
+    const notarBeurkundung = getNumericValue("notarBeurkundungInput") || 0;
+    const notarGrundschuld = getNumericValue("notarGrundschuldInput") || 0;
+    const notarGebuehren = getNumericValue("notarGebuehrenInput") || 0;
+    SafeDOM.setText(
+      "notarBeurkundung",
+      FormatHelper.currency(notarBeurkundung),
+    );
+    SafeDOM.setText("notarGrundschuld", FormatHelper.currency(notarGrundschuld));
+    SafeDOM.setText("notarGebuehren", FormatHelper.currency(notarGebuehren));
+    SafeDOM.setText(
+      "notarAnlageSumme",
+      FormatHelper.currency(
+        notarBeurkundung + notarGrundschuld + notarGebuehren,
+      ),
+    );
+  }
+
   // Platz machen wenn keine Bezugskosten oder Rabatt
   const warenwertUstRechnungsbetrag = document.getElementById(
     "warenwertUstRechnungsbetrag",
@@ -5346,7 +5373,7 @@ function validateInputs(still = false) {
 const VALIDATION_RULES = {
   // Source-derived values; review when the underlying legal basis changes.
   text: {
-    artikelInput: { max: 28, label: "Artikelbezeichnung Pos. 1" },
+    artikelInput: { max: 60, label: "Artikelbezeichnung Pos. 1" },
     artikelInput2: { max: 28, label: "Artikelbezeichnung Pos. 2" },
     angebotLieferzeitInput: { max: 25, label: "Lieferzeit" },
     einheitInput: { max: 5, label: "Einheit Pos. 1" },
