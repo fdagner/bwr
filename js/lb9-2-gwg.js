@@ -188,16 +188,6 @@ const GWG_ARTEN = [
     absGrund: "nur mit Computer/Netzwerk nutzbar",
   },
   {
-    id: "server",
-    name: "Computerserver",
-    artikel: "einen Computerserver",
-    plural: "Computerserver",
-    kontoNr: "0860",
-    min: 1800,
-    max: 12000,
-    nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
-  },
-  {
     id: "beamer",
     name: "Beamer",
     artikel: "einen Beamer",
