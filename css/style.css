@@ -34,6 +34,9 @@
   --field-bg-white: #ffffff;
   --field-card-bg: #f8fafc;
   --field-card-border: #d8e1ea;
+  --field-primary-bg: #eef6fc;
+  --field-primary-border: #b9d7ee;
+  --field-primary-legend: #1f5f8b;
 }
 
 * {
@@ -1681,6 +1684,22 @@ fieldset.field-card > legend {
 fieldset.field-card:hover {
   border-color: var(--accent-color);
   box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+}
+
+/* Wichtigste Karte einer Seite: Aufgaben-Variante bzw. Unternehmen */
+fieldset.field-card--primary {
+  background-color: var(--field-primary-bg);
+  border-color: var(--field-primary-border);
+}
+
+fieldset.field-card--primary > legend {
+  color: var(--field-primary-legend);
+  border-color: var(--field-primary-border);
+  font-weight: 700;
+}
+
+fieldset.field-card--primary:hover {
+  border-color: var(--accent-color);
 }
 
 fieldset.field-card .form-field {
