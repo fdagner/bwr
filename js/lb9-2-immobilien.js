@@ -82,7 +82,7 @@ function immoEsc(text) {
 function immoZahlungAlleText(ziel) {
   return ziel === "bank"
     ? "Alle Beträge werden direkt von unserem Bankkonto eingezogen."
-    : "Alle Beträge werden auf Ziel (Verbindlichkeiten aus Lieferungen und Leistungen) beglichen.";
+    : "Der Kauf wird auf Ziel beglichen.";
 }
 
 function immoZahlungsKonto(ziel) {
