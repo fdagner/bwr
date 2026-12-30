@@ -23,8 +23,7 @@
 
   <!-- Kontakt / Rechnungsdaten -->
   <g id="immobilienRechnungsdaten">
-    <text x="690" y="142" font-family="Arial" font-size="11" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG</text>
-    <text id="immobilienRechnungsnummer" x="690" y="164" font-family="Arial" font-size="15" font-weight="bold" text-anchor="end" fill="#1f2933">NR-RE-2026-001</text>
+    <text x="690" y="142" font-family="Arial" font-size="11" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG NR-<tspan id="immobilienRechnungsnummer"></tspan></text>
     <text x="690" y="184" font-family="Arial" font-size="12" text-anchor="end" fill="#5a6672">Datum</text>
     <text id="immobilienDatum" x="690" y="202" font-family="Arial" font-size="14" text-anchor="end" fill="#1f2933">05.11.2026</text>
     <text id="immobilienNotarTelefon" x="690" y="220" font-family="Arial" font-size="11" text-anchor="end" fill="#5a6672"></text>

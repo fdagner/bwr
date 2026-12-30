@@ -5912,10 +5912,15 @@ const BELEG_APPLY_CONFIG = {
         if (el) el.textContent = text;
       };
       set("immobilienDatum", datum);
-      set(
-        "immobilienRechnungsnummer",
-        `NR-RE-${jahr}-${monat}${tag}`,
-      );
+      const rechnungsnummer =
+        typeof rechnungsnummerAusDatum === "function"
+          ? rechnungsnummerAusDatum(
+              Number.parseInt(tag, 10),
+              Number.parseInt(monat, 10),
+              Number.parseInt(jahr, 10),
+            )
+          : "";
+      set("immobilienRechnungsnummer", rechnungsnummer || "");
       set("immobilienArtikel", artikel);
       set("immobilienBeurkundung", FormatHelper.currency(beurkundung));
       set("immobilienGrundschuld", FormatHelper.currency(grundschuld));
