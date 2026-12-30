@@ -3726,6 +3726,22 @@ function tkScormLeer() {
 }
 
 /**
+ * Baut die Auswahl-Zelle für die Art des Betriebsergebnisses.
+ *
+ * @param {boolean} istGewinn Ob ein Betriebsgewinn vorliegt.
+ * @param {string} id Feld-ID.
+ * @returns {Object} Zellen-Objekt.
+ */
+function tkScormArtBetriebsergebnis(istGewinn, id) {
+  return {
+    art: "auswahl",
+    wert: istGewinn ? "Betriebsgewinn" : "Betriebsverlust",
+    id: id || "betriebsergebnis_art",
+    optionen: ["Betriebsgewinn", "Betriebsverlust"],
+  };
+}
+
+/**
  * Baut die Spaltenüberschriften der Ergebnistabelle.
  *
  * @param {Object} daten Gespeicherte Aufgabendaten.
@@ -3839,7 +3855,6 @@ function teilkostenScormAufgabentext(daten) {
  * @returns {Object} Tabellen-Teil.
  */
 function tkScormBetriebsergebnisTeil(daten) {
-  const beWort = daten.istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
   if (daten.einProdukt) {
     const dbStk = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
     return {
@@ -3868,8 +3883,14 @@ function tkScormBetriebsergebnisTeil(daten) {
           zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
         },
         {
-          label: beWort,
+          label: "Betriebsergebnis",
           zellen: [tkScormBetrag(daten.be, "betriebsergebnis")],
+        },
+        {
+          label: "Art des Betriebsergebnisses",
+          zellen: [
+            tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
+          ],
         },
       ],
       schritte: [
@@ -3877,6 +3898,7 @@ function tkScormBetriebsergebnisTeil(daten) {
         { felder: ["deckungsbeitrag_stueck"] },
         { felder: ["deckungsbeitrag_gesamt"] },
         { felder: ["betriebsergebnis"] },
+        { felder: ["betriebsergebnis_art"] },
       ],
     };
   }
@@ -3928,11 +3950,19 @@ function tkScormBetriebsergebnisTeil(daten) {
         ],
       },
       {
-        label: beWort,
+        label: "Betriebsergebnis",
         zellen: [
           tkScormLeer(),
           tkScormLeer(),
           tkScormBetrag(daten.be, "betriebsergebnis"),
+        ],
+      },
+      {
+        label: "Art des Betriebsergebnisses",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
         ],
       },
     ],
@@ -3942,6 +3972,7 @@ function tkScormBetriebsergebnisTeil(daten) {
       { felder: ["db_gesamt1", "db_gesamt2"] },
       { felder: ["deckungsbeitrag_gesamt"] },
       { felder: ["betriebsergebnis"] },
+      { felder: ["betriebsergebnis_art"] },
     ],
   };
 }
@@ -4195,7 +4226,6 @@ function tkScormNettoverkaufserloesTeil(daten) {
  * @returns {Object} Tabellen-Teil.
  */
 function tkScormFixkostenTeil(daten) {
-  const beWort = daten.istGewinn ? "Betriebsgewinn" : "Betriebsverlust";
   if (daten.einProdukt) {
     const dbStk = Math.round((daten.nvp1 - daten.vk1) * 100) / 100;
     return {
@@ -4224,14 +4254,21 @@ function tkScormFixkostenTeil(daten) {
           zellen: [tkScormBetrag(daten.fixKosten, "fixkosten")],
         },
         {
-          label: beWort,
+          label: "Betriebsergebnis",
           zellen: [tkScormBetrag(daten.be, "betriebsergebnis")],
+        },
+        {
+          label: "Art des Betriebsergebnisses",
+          zellen: [
+            tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
+          ],
         },
       ],
       schritte: [
         { felder: ["deckungsbeitrag_stueck"] },
         { felder: ["deckungsbeitrag_gesamt"] },
         { felder: ["fixkosten"] },
+        { felder: ["betriebsergebnis_art"] },
       ],
     };
   }
@@ -4283,11 +4320,19 @@ function tkScormFixkostenTeil(daten) {
         ],
       },
       {
-        label: beWort,
+        label: "Betriebsergebnis",
         zellen: [
           tkScormLeer(),
           tkScormLeer(),
           tkScormBetrag(daten.be, "betriebsergebnis"),
+        ],
+      },
+      {
+        label: "Art des Betriebsergebnisses",
+        zellen: [
+          tkScormLeer(),
+          tkScormLeer(),
+          tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
         ],
       },
     ],
@@ -4296,6 +4341,7 @@ function tkScormFixkostenTeil(daten) {
       { felder: ["db_stueck2"] },
       { felder: ["db_gesamt1", "db_gesamt2", "deckungsbeitrag_gesamt"] },
       { felder: ["fixkosten"] },
+      { felder: ["betriebsergebnis_art"] },
     ],
   };
 }
@@ -4412,11 +4458,17 @@ function tkScormZusatzTeile1P(daten) {
           zellen: [tkScormBetrag(daten.fixKosten, "fixkosten"), tkScormLeer()],
         },
         {
-          label:
-            daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn",
+          label: "Betriebsergebnis",
           zellen: [
             tkScormBetrag(daten.be, "betriebsergebnis"),
             tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+          ],
+        },
+        {
+          label: "Art des Betriebsergebnisses",
+          zellen: [
+            tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
+            tkScormLeer(),
           ],
         },
       ],
@@ -4428,6 +4480,7 @@ function tkScormZusatzTeile1P(daten) {
         { felder: ["db_stueck_zusatz"] },
         { felder: ["deckungsbeitrag_zusatz"] },
         { felder: ["betriebsergebnis_mit_zusatz"] },
+        { felder: ["betriebsergebnis_art"] },
       ],
     },
   ];
@@ -4710,13 +4763,21 @@ function tkScormZusatzTeile2P(daten) {
           ],
         },
         {
-          label:
-            daten.istGewinn === false ? "Betriebsverlust" : "Betriebsgewinn",
+          label: "Betriebsergebnis",
           zellen: [
             tkScormLeer(),
             tkScormLeer(),
             tkScormBetrag(daten.be, "betriebsergebnis"),
             tkScormBetrag(daten.beMit, "betriebsergebnis_mit_zusatz"),
+          ],
+        },
+        {
+          label: "Art des Betriebsergebnisses",
+          zellen: [
+            tkScormLeer(),
+            tkScormLeer(),
+            tkScormArtBetriebsergebnis(daten.istGewinn, "betriebsergebnis_art"),
+            tkScormLeer(),
           ],
         },
       ],
@@ -4729,6 +4790,7 @@ function tkScormZusatzTeile2P(daten) {
         { felder: ["db_stueck_zusatz"] },
         { felder: ["deckungsbeitrag_zusatz"] },
         { felder: ["betriebsergebnis_mit_zusatz"] },
+        { felder: ["betriebsergebnis_art"] },
       ],
     },
   ];
