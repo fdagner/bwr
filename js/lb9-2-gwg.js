@@ -53,8 +53,7 @@ const GWG_ARTEN = [
     min: 150,
     max: 900,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
-    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
-    absGrund: "nur mit Computer/Netzwerk nutzbar",
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: true },
   },
   {
     id: "handy",
