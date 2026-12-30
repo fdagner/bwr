@@ -5917,9 +5917,6 @@ const BELEG_APPLY_CONFIG = {
         `NR-RE-${jahr}-${monat}${tag}`,
       );
       set("immobilienArtikel", artikel);
-      set("immobilienMenge", "1 Psch.");
-      set("immobilienEinzelpreis", FormatHelper.currency(netto));
-      set("immobilienGesamtpreis", FormatHelper.currency(netto));
       set("immobilienBeurkundung", FormatHelper.currency(beurkundung));
       set("immobilienGrundschuld", FormatHelper.currency(grundschuld));
       set("immobilienGebuehren", FormatHelper.currency(gebuehren));
