@@ -289,7 +289,7 @@ function gwgZahlungText(zahlung, kartenart) {
     return "Der Gesamtbetrag wird direkt von unserem Bankkonto eingezogen.";
   }
   if (zahlung === "bar") {
-    return "Die Bezahlung erfolgt bar gegen Quittung.";
+    return "Die Bezahlung erfolgt bar gegen Kassenbon.";
   }
   if (zahlung === "karte") {
     return `Die Bezahlung erfolgt mit Karte (${kartenart || "Girocard"}).`;
