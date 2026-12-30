@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=49" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -204,100 +204,103 @@
           Vergleichswert der letzten fünf Jahre.
         </p>
 
-        <div class="grid3">
-          <fieldset class="vorlage-blue">
-            <legend>Unternehmen</legend>
-            <div class="form-field">
-              <label for="kzUnternehmen">Unternehmen</label>
-              <select id="kzUnternehmen" class="meinUnternehmen">
-                <!-- Wird automatisch befüllt -->
-              </select>
-            </div>
-          </fieldset>
-
-          <fieldset class="vorlage-green">
-            <legend>Entwicklung der Werte</legend>
-            <div class="form-field">
-              <label for="kzTendenz">Tendenz</label>
-              <select id="kzTendenz">
-                <option value="zufall" selected>Zufällig</option>
-                <option value="positiv">Positiv (steigend)</option>
-                <option value="negativ">Negativ (fallend)</option>
-                <option value="stabil">Stabil (gleichbleibend)</option>
-                <option value="gemischt">Gemischt (pro Kennzahl)</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="kzBeschriftung">Beschriftung</label>
-              <select id="kzBeschriftung">
-                <option value="jahre" selected>Jahreszahlen</option>
-                <option value="jahr1">Jahr 1, Jahr 2, …</option>
-              </select>
-            </div>
-          </fieldset>
-
-          <fieldset class="vorlage-grey" style="max-width: 100%">
-            <legend>Aufgabe</legend>
-            <div class="form-field">
-              <label for="kzDarstellung">Darstellung in der Aufgabe</label>
-              <select id="kzDarstellung">
-                <option value="beides" selected>Diagramm und Tabelle</option>
-                <option value="diagramm">Nur Diagramm</option>
-                <option value="tabelle">Nur Tabelle</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <div
-                class="kz-auswahl"
-                role="group"
-                aria-label="Kennzahlen auswählen"
-              >
-                <label
-                  ><input
-                    type="checkbox"
-                    class="kz-check"
-                    data-kennzahl="barLiq"
-                    checked
-                  />
-                  Barliquidität</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    class="kz-check"
-                    data-kennzahl="einzugsLiq"
-                  />
-                  Einzugsliquidität</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    class="kz-check"
-                    data-kennzahl="deckung1"
-                  />
-                  Anlagendeckung I</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    class="kz-check"
-                    data-kennzahl="deckung2"
-                  />
-                  Anlagendeckung II</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    class="kz-check"
-                    data-kennzahl="ekRent"
-                    checked
-                  />
-                  Eigenkapitalrentabilität</label
-                >
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="kzDarstellung">Darstellung in der Aufgabe</label>
+                <select id="kzDarstellung">
+                  <option value="beides" selected>Diagramm und Tabelle</option>
+                  <option value="diagramm">Nur Diagramm</option>
+                  <option value="tabelle">Nur Tabelle</option>
+                </select>
               </div>
-            </div>
-          </fieldset>
-        </div>
+              <div class="form-field">
+                <div
+                  class="kz-auswahl"
+                  role="group"
+                  aria-label="Kennzahlen auswählen"
+                >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="kz-check"
+                      data-kennzahl="barLiq"
+                      checked
+                    />
+                    Barliquidität</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="kz-check"
+                      data-kennzahl="einzugsLiq"
+                    />
+                    Einzugsliquidität</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="kz-check"
+                      data-kennzahl="deckung1"
+                    />
+                    Anlagendeckung I</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="kz-check"
+                      data-kennzahl="deckung2"
+                    />
+                    Anlagendeckung II</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      class="kz-check"
+                      data-kennzahl="ekRent"
+                      checked
+                    />
+                    Eigenkapitalrentabilität</label
+                  >
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="kzUnternehmen">Unternehmen</label>
+                <select id="kzUnternehmen" class="meinUnternehmen">
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card">
+              <legend>Entwicklung der Werte</legend>
+              <div class="form-field">
+                <label for="kzTendenz">Tendenz</label>
+                <select id="kzTendenz">
+                  <option value="zufall" selected>Zufällig</option>
+                  <option value="positiv">Positiv (steigend)</option>
+                  <option value="negativ">Negativ (fallend)</option>
+                  <option value="stabil">Stabil (gleichbleibend)</option>
+                  <option value="gemischt">Gemischt (pro Kennzahl)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="kzBeschriftung">Beschriftung</label>
+                <select id="kzBeschriftung">
+                  <option value="jahre" selected>Jahreszahlen</option>
+                  <option value="jahr1">Jahr 1, Jahr 2, …</option>
+                </select>
+              </div>
+            </fieldset>
+          </div>
+        </section>
 
       <h3>Liniendiagramm (Zeitvergleich)</h3>
       <div class="kz-chart-scroll">

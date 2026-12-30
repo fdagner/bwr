@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=49" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -127,31 +127,40 @@
           Ankreuztabelle und Begründungen.
         </p>
 
-        <label for="baAnzahl">Anzahl der Geschäftsvorfälle:</label>
-        <select id="baAnzahl">
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8" selected>8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-        </select>
-        <br />
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="baUnternehmen">Unternehmen</label>
+                <select
+                  id="baUnternehmen"
+                  class="meinUnternehmen"
+                  data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
+                >
+                  <!-- Wird automatisch befüllt -->
+                </select>
+              </div>
+            </fieldset>
 
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="baUnternehmen">Unternehmen:</label>
-            <select
-              id="baUnternehmen"
-              class="meinUnternehmen"
-              data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
-            >
-              <!-- Wird automatisch befüllt -->
-            </select>
+            <fieldset class="field-card">
+              <legend>Anzahl</legend>
+              <div class="form-field">
+                <label for="baAnzahl">Anzahl der Geschäftsvorfälle</label>
+                <select id="baAnzahl">
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8" selected>8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </fieldset>
           </div>
-        </div>
+        </section>
 
         <br />
         <button
