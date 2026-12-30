@@ -965,30 +965,47 @@ function gwgBaueDaten() {
   const anzahl = gwgLeseAnzahl();
   const mitAbschreibung = !!document.getElementById("gwgAbschreibungCheckbox")
     ?.checked;
-  const faelle = [];
+  const typen = [];
   for (let i = 0; i < anzahl; i++) {
+    typen.push(
+      mitAbschreibung && Math.random() < 0.4 ? "abschreibung" : "kauf",
+    );
+  }
+  if (mitAbschreibung && anzahl >= 2) {
+    if (!typen.includes("abschreibung")) {
+      typen[Math.floor(Math.random() * typen.length)] = "abschreibung";
+    }
+    if (!typen.includes("kauf")) {
+      typen[Math.floor(Math.random() * typen.length)] = "kauf";
+    }
+  }
+  for (let i = typen.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [typen[i], typen[j]] = [typen[j], typen[i]];
+  }
+
+  const faelle = typen.map((typ, index) => {
+    const nr = index + 1;
+    if (typ === "abschreibung") {
+      return {
+        nr,
+        typ,
+        kunde: gwgKunde,
+        abschreibung: gwgErzeugeAbschreibungsPositionen(""),
+      };
+    }
     const kauf =
       Math.random() < 0.25
         ? gwgErzeugeBarSammelkauf()
         : gwgErzeugeKauf("", "", false, "");
     kauf.kunde = gwgKunde;
-    faelle.push({
-      nr: faelle.length + 1,
+    return {
+      nr,
       typ: "kauf",
       kunde: gwgKunde,
       kauf,
-    });
-  }
-  if (mitAbschreibung) {
-    for (let i = 0; i < anzahl; i++) {
-      faelle.push({
-        nr: faelle.length + 1,
-        typ: "abschreibung",
-        kunde: gwgKunde,
-        abschreibung: gwgErzeugeAbschreibungsPositionen(""),
-      });
-    }
-  }
+    };
+  });
   return { kunde: gwgKunde, anzahl, faelle };
 }
 
