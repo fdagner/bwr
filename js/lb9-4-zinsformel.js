@@ -46,8 +46,58 @@ const ZINS_BEPUNKTUNG = {
 /** Zuletzt erzeugte Aufgabendaten (Liste der Aufgaben einer Serie). */
 let zinsLetzteDaten = [];
 
-/** Signatur der zuletzt erzeugten Aufgabenserie, damit „Neue Aufgabe“ variiert. */
+/** Signatur der zuletzt erzeugten Aufgabenserie, damit "Neue Aufgabe" variiert. */
 let zinsLetzteSignatur = "";
+
+function zinsEscHtml(wert) {
+  return String(wert ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function zinsFillCompanyDropdowns() {
+  const daten = Array.isArray(window.yamlData) ? window.yamlData : [];
+  if (!daten.length) return;
+  const sorted = [...daten].sort((a, b) => {
+    const ba = a.unternehmen?.branche || "";
+    const bb = b.unternehmen?.branche || "";
+    if (ba !== bb) return ba.localeCompare(bb);
+    return (a.unternehmen?.name || "").localeCompare(b.unternehmen?.name || "");
+  });
+  const select = document.getElementById("marketingKunde");
+  if (!select) return;
+  select.innerHTML = "";
+  sorted.forEach((company) => {
+    const u = company.unternehmen;
+    if (!u?.name) return;
+    const fullName = u.rechtsform
+      ? `${u.name} ${u.rechtsform}`.trim()
+      : u.name;
+    const option = document.createElement("option");
+    option.value = fullName;
+    option.textContent = u.branche ? `${u.branche} - ${fullName}` : fullName;
+    select.appendChild(option);
+  });
+  zinsAutoSelectMyCompany();
+}
+
+function zinsAutoSelectMyCompany() {
+  const myCompanyName = localStorage.getItem("myCompany");
+  if (!myCompanyName) return;
+  const select = document.getElementById("marketingKunde");
+  if (!select) return;
+  const match = Array.from(select.options).find((o) =>
+    o.value.includes(myCompanyName),
+  );
+  if (match) select.value = match.value;
+}
+
+function zinsAktuellesUnternehmen() {
+  const select = document.getElementById("marketingKunde");
+  return select && select.value ? select.value : "[Modellunternehmen]";
+}
 
 const ZINS_TYPEN = [
   "z_einfach",
@@ -399,28 +449,29 @@ function zinsAufgabeStellungHtml(d) {
   const Ztxt = formatCurrency(d.Z);
   const t = d.t;
   const v = ((d.variante || 0) % 3 + 3) % 3;
+  const u = zinsEscHtml(d.unternehmen || "[Modellunternehmen]");
 
   if (d.typ === "z_einfach") {
     const texte = [
-      `Ein Kapital von ${Ktxt} wird bei einem Zinssatz von ${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.`,
-      `Ein Betrag von ${Ktxt} wird zu einem Zinssatz von ${ptxt} % p. a. für ${t} Tage angelegt. Berechne die Zinsen.`,
-      `Für eine Geldanlage von ${Ktxt} fallen bei einem Zinssatz von ${ptxt} % p. a. für ${t} Tage Zinsen an. Berechne die Zinsen.`,
+      `${u} legt ein Kapital von ${Ktxt} bei einem Zinssatz von ${ptxt} % p. a. für ${t} Tage an. Berechne die Zinsen.`,
+      `${u} legt einen Betrag von ${Ktxt} zu einem Zinssatz von ${ptxt} % p. a. für ${t} Tage an. Berechne die Zinsen.`,
+      `Für ${u} fallen bei einer Geldanlage von ${Ktxt} und einem Zinssatz von ${ptxt} % p. a. für ${t} Tage Zinsen an. Berechne die Zinsen.`,
     ];
     return `<p>${texte[v]}</p>`;
   }
   if (d.typ === "t_darlehen") {
     const texte = [
-      `Für ein Darlehen über ${Ktxt} wurden bei einem Zinssatz von ${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
-      `Ein Darlehen über ${Ktxt} wurde mit ${ptxt} % p. a. verzinst; die Zinsen betragen ${Ztxt}. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
-      `Für ein Darlehen von ${Ktxt} sind bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt} angefallen. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+      `${u} hat ein Darlehen über ${Ktxt} aufgenommen; bei einem Zinssatz von ${ptxt} % p. a. wurden Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+      `${u} hat ein Darlehen über ${Ktxt}, das mit ${ptxt} % p. a. verzinst wird; die Zinsen betragen ${Ztxt}. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
+      `${u} zahlt für ein Darlehen von ${Ktxt} bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt}. Berechne die Anzahl der Tage, für die das Darlehen in Anspruch genommen wurde.`,
     ];
     return `<p>${texte[v]}</p>`;
   }
   if (d.typ === "t_geldanlage") {
     const texte = [
-      `Eine Geldanlage von ${Ktxt} erbrachte bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt}. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
-      `Ein Kapital von ${Ktxt} wurde zu ${ptxt} % p. a. angelegt und brachte Zinsen in Höhe von ${Ztxt}. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
-      `Für eine Geldanlage von ${Ktxt} wurden bei einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt} gutgeschrieben. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+      `${u} hat eine Geldanlage von ${Ktxt} bei einem Zinssatz von ${ptxt} % p. a. angelegt und Zinsen von ${Ztxt} erhalten. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+      `${u} hat ein Kapital von ${Ktxt} zu ${ptxt} % p. a. angelegt und Zinsen in Höhe von ${Ztxt} erhalten. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
+      `Für ${u} wurden bei einer Geldanlage von ${Ktxt} und einem Zinssatz von ${ptxt} % p. a. Zinsen von ${Ztxt} gutgeschrieben. Berechne die Anzahl der Tage, für die das Geld angelegt war.`,
     ];
     return `<p>${texte[v]}</p>`;
   }
@@ -428,9 +479,9 @@ function zinsAufgabeStellungHtml(d) {
     const start = zinsDatumKurz(d.startTag, d.startMonat);
     const ende = zinsDatumKurz(d.endTag, d.endMonat);
     const texte = [
-      `Ein Darlehen über ${Ktxt} wird vom ${start} bis ${ende} bei einem Zinssatz von ${ptxt} % p. a. in Anspruch genommen. Berechne die Zinsen.`,
-      `Ein Kunde nimmt vom ${start} bis ${ende} ein Darlehen über ${Ktxt} zu einem Zinssatz von ${ptxt} % p. a. auf. Berechne die Zinsen.`,
-      `Für ein Darlehen über ${Ktxt}, das vom ${start} bis ${ende} besteht, gilt ein Zinssatz von ${ptxt} % p. a. Berechne die Zinsen.`,
+      `${u} nimmt vom ${start} bis ${ende} ein Darlehen über ${Ktxt} bei einem Zinssatz von ${ptxt} % p. a. in Anspruch. Berechne die Zinsen.`,
+      `${u} nimmt vom ${start} bis ${ende} ein Darlehen über ${Ktxt} zu einem Zinssatz von ${ptxt} % p. a. auf. Berechne die Zinsen.`,
+      `${u} hat ein Darlehen über ${Ktxt}, das vom ${start} bis ${ende} besteht und mit ${ptxt} % p. a. verzinst wird. Berechne die Zinsen.`,
     ];
     return `<p>${texte[v]}</p>`;
   }
@@ -438,9 +489,9 @@ function zinsAufgabeStellungHtml(d) {
     const start = zinsDatumKurz(d.startTag, d.startMonat);
     const ende = zinsDatumKurz(d.endTag, d.endMonat);
     const texte = [
-      `Für ein Darlehen zu einem Zinssatz von ${ptxt} % p. a. wurden vom ${start} bis ${ende} Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Höhe des Darlehens.`,
-      `Ein Darlehen wird vom ${start} bis ${ende} mit ${ptxt} % p. a. verzinst; die Zinsen betragen ${Ztxt}. Berechne die Höhe des Darlehens.`,
-      `Für ein Darlehen, das vom ${start} bis ${ende} läuft, fallen bei einem Zinssatz von ${ptxt} % p. a. Zinsen in Höhe von ${Ztxt} an. Berechne die Höhe des Darlehens.`,
+      `${u} hat ein Darlehen zu einem Zinssatz von ${ptxt} % p. a.; vom ${start} bis ${ende} wurden Zinsen in Höhe von ${Ztxt} berechnet. Berechne die Höhe des Darlehens.`,
+      `${u} hat ein Darlehen, das vom ${start} bis ${ende} mit ${ptxt} % p. a. verzinst wird; die Zinsen betragen ${Ztxt}. Berechne die Höhe des Darlehens.`,
+      `${u} hat ein Darlehen, das vom ${start} bis ${ende} läuft; bei einem Zinssatz von ${ptxt} % p. a. fallen Zinsen in Höhe von ${Ztxt} an. Berechne die Höhe des Darlehens.`,
     ];
     return `<p>${texte[v]}</p>`;
   }
@@ -624,6 +675,10 @@ function zinsNeueAufgabe() {
     versuche++;
   } while (signatur === zinsLetzteSignatur && versuche < 10);
 
+  const unternehmen = zinsAktuellesUnternehmen();
+  datenListe.forEach((d) => {
+    d.unternehmen = unternehmen;
+  });
   zinsLetzteSignatur = signatur;
   zinsLetzteDaten = datenListe;
   zinsSetzeInhalt(zinsBaueAufgabenHtml(datenListe));
@@ -1396,5 +1451,18 @@ window.toggleZinsKiPromptVorschau = toggleZinsKiPromptVorschau;
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  zinsNeueAufgabe();
+  const kundeSelect = document.getElementById("marketingKunde");
+  if (kundeSelect) {
+    kundeSelect.addEventListener("change", zinsNeueAufgabe);
+  }
+  const start = () => {
+    zinsFillCompanyDropdowns();
+    zinsNeueAufgabe();
+  };
+  if (Array.isArray(window.yamlData) && window.yamlData.length > 0) {
+    start();
+  } else {
+    zinsNeueAufgabe();
+    document.addEventListener("yamlDataLoaded", start, { once: true });
+  }
 });
