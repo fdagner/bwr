@@ -31,13 +31,13 @@ const URL_PARAM_CONFIG = {
   // ========== INVOICE / QUOTATION / CREDIT NOTE ==========
   rechnung: {
     // Item 1
-    artikel1: { elementId: "artikelInput", type: "input" },
+    artikel1: { elementId: "artikelInput", type: "text" },
     menge1: { elementId: "mengeInput", type: "input" },
     einheit1: { elementId: "einheitInput", type: "input" },
     einzelpreis1: { elementId: "einzelpreisInput", type: "input" },
 
     // Item 2
-    artikel2: { elementId: "artikelInput2", type: "input" },
+    artikel2: { elementId: "artikelInput2", type: "text" },
     menge2: { elementId: "mengeInput2", type: "input" },
     einheit2: { elementId: "einheitInput2", type: "input" },
     einzelpreis2: { elementId: "einzelpreisInput2", type: "input" },

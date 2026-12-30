@@ -1070,7 +1070,10 @@ function gwgDatumParams(params) {
 function gwgRechnungLieferant(k) {
   const alle = (window.yamlData || [])
     .map((item) => item?.unternehmen)
-    .filter((u) => u?.name)
+    .filter(
+      (u) =>
+        u?.name && String(u.branche || "").trim() !== "Modellunternehmen",
+    )
     .map((u) => u.name);
   const vorhanden = new Set(alle);
   const artId = k && k.art ? k.art.id : "";
@@ -1084,7 +1087,7 @@ function gwgRechnungLieferant(k) {
   ];
   const werkzeug = ["bohrmaschine", "akkuschrauber"];
   const wunsch = moebel.includes(artId)
-    ? ["Mayer Möbel", "AB Möbel"]
+    ? ["AB Möbel", "StadtKauf Nürnberg", "Nordlicht Markt"]
     : werkzeug.includes(artId)
       ? ["BauMeister", "MachinePro", "Präzisions-Maschinen", "E.T.U."]
       : [
