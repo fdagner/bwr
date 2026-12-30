@@ -439,7 +439,7 @@ function renderAufgaben() {
 
       <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
-        Geschäftsfall:
+        <strong>Geschäftsfall:</strong>
         ${geschaeftsfallHtml}
       </div>
 
