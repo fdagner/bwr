@@ -38,6 +38,9 @@
   --field-primary-bg: #eef6fc;
   --field-primary-border: #b9d7ee;
   --field-primary-legend: #1f5f8b;
+  --field-company-bg: #f1f8f4;
+  --field-company-border: #cfe6d9;
+  --field-company-legend: #1e7e5e;
 }
 
 * {
@@ -1702,6 +1705,22 @@ fieldset.field-card--primary > legend {
 
 fieldset.field-card--primary:hover {
   border-color: var(--accent-color);
+}
+
+/* Unternehmens-Karte: dezente grüne Abgrenzung zur Aufgaben-/Datenkarte */
+fieldset.field-card--company {
+  background-color: var(--field-company-bg);
+  border-color: var(--field-company-border);
+}
+
+fieldset.field-card--company > legend {
+  color: var(--field-company-legend);
+  border-color: var(--field-company-border);
+  font-weight: 700;
+}
+
+fieldset.field-card--company:hover {
+  border-color: var(--field-company-legend);
 }
 
 fieldset.field-card .form-field {
