@@ -169,6 +169,28 @@
             <fieldset class="vorlage-blue" style="max-width: 350px">
               <legend>Grenzwerte</legend>
               <div class="form-field">
+                <label for="gwgKleingutGrenzeInput"
+                  >Kleingut bis (€)</label
+                >
+                <input
+                  type="number"
+                  id="gwgKleingutGrenzeInput"
+                  value="250"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              <div class="form-field">
+                <label for="gwgGwgGrenzeInput">GWG bis (€)</label>
+                <input
+                  type="number"
+                  id="gwgGwgGrenzeInput"
+                  value="800"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              <div class="form-field">
                 <p
                   id="gwgGrenzwerte"
                   style="
@@ -341,7 +363,7 @@
     </main>
 
     <script src="js/moodle-aitext.js?v=11"></script>
-    <script src="js/lb9-2-gwg.js?v=28"></script>
+    <script src="js/lb9-2-gwg.js?v=29"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

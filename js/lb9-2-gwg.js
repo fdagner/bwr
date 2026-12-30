@@ -24,10 +24,16 @@ const GWG_GESCHENK_KONTO_0860 = kontoLabel("0860"); // Büromaschinen
 const GWG_GESCHENK_KONTO_0870 = kontoLabel("0870"); // Büromöbel und Geschäftsausstattung
 const GWG_GESCHENK_KONTO_0700 = kontoLabel("0700"); // Maschinen und Anlagen
 
-const GWG_GRENZE_KLEIN =
+const GWG_GRENZE_KLEIN_STANDARD =
   typeof window.GWG_KLEINGUT_BIS === "number" ? window.GWG_KLEINGUT_BIS : 250;
-const GWG_GRENZE_GWG =
+const GWG_GRENZE_GWG_STANDARD =
   typeof window.GWG_BIS === "number" ? window.GWG_BIS : 800;
+let GWG_GRENZE_KLEIN = GWG_GRENZE_KLEIN_STANDARD;
+let GWG_GRENZE_GWG = GWG_GRENZE_GWG_STANDARD;
+const gwgCent = (euro) => Math.round(Number(euro) * 100);
+const gwgGwgMinCents = () => gwgCent(GWG_GRENZE_KLEIN) + 1000;
+const gwgGwgMaxCents = () => Math.max(gwgGwgMinCents(), gwgCent(GWG_GRENZE_GWG) - 1000);
+const gwgNormalMinCents = () => gwgCent(GWG_GRENZE_GWG) + 5000;
 
 /**
  * Katalog der abschreibungsfähigen, beweglichen, selbständig nutzbaren
@@ -398,9 +404,15 @@ function gwgWaehleArt(artId, kategorie) {
     if (!gwgAbsErfuellt(a)) {
       return kategorie === "normal";
     }
-    if (kategorie === "klein") return a.min <= 230 && a.max >= 40;
-    if (kategorie === "gwg") return a.min <= 780 && a.max >= 260;
-    if (kategorie === "normal") return a.max >= 1100;
+    if (kategorie === "klein") {
+      return a.min < GWG_GRENZE_KLEIN && a.max >= 30;
+    }
+    if (kategorie === "gwg") {
+      return (
+        a.min <= GWG_GRENZE_GWG - 20 && a.max >= GWG_GRENZE_KLEIN + 10
+      );
+    }
+    if (kategorie === "normal") return a.max >= GWG_GRENZE_GWG + 300;
     return true;
   });
   if (artId) {
@@ -459,16 +471,19 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
     let minNetto;
     let maxNetto;
     if (kategorie === "klein") {
-      minNetto = Math.max(3000, Math.round((art.min * 0.85) * 100));
-      maxNetto = Math.min(24000, Math.round(art.max * 100));
+      minNetto = Math.max(3000, Math.round(art.min * 0.85 * 100));
+      maxNetto = Math.min(
+        Math.max(3000, gwgCent(GWG_GRENZE_KLEIN) - 1000),
+        Math.round(art.max * 100),
+      );
     } else if (kategorie === "gwg") {
-      minNetto = Math.max(26000, Math.round(art.min * 100));
-      maxNetto = Math.min(79000, Math.round(art.max * 100));
+      minNetto = Math.max(gwgGwgMinCents(), Math.round(art.min * 100));
+      maxNetto = Math.min(gwgGwgMaxCents(), Math.round(art.max * 100));
     } else if (!gwgAbsErfuellt(art)) {
       minNetto = Math.max(3000, Math.round(art.min * 100));
       maxNetto = Math.round(art.max * 100);
     } else {
-      minNetto = Math.max(85000, Math.round(art.min * 100));
+      minNetto = Math.max(gwgNormalMinCents(), Math.round(art.min * 100));
       maxNetto = Math.round(art.max * 100);
     }
     if (minNetto > maxNetto) continue;
@@ -571,10 +586,13 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
 
 function gwgErzeugeBarSammelkauf() {
   const gwgPool = GWG_ARTEN.filter(
-    (a) => gwgAbsErfuellt(a) && a.min <= 780 && a.max >= 260,
+    (a) =>
+      gwgAbsErfuellt(a) &&
+      a.min <= GWG_GRENZE_GWG - 20 &&
+      a.max >= GWG_GRENZE_KLEIN + 10,
   );
   const normalPool = GWG_ARTEN.filter(
-    (a) => !gwgAbsErfuellt(a) || a.max >= 900,
+    (a) => !gwgAbsErfuellt(a) || a.max >= GWG_GRENZE_GWG + 100,
   );
   const verwendete = new Set();
   const positionen = [];
@@ -585,8 +603,8 @@ function gwgErzeugeBarSammelkauf() {
     if (!kandidaten.length) return null;
     const art = gwgPick(kandidaten);
     verwendete.add(art.id);
-    const minCents = Math.max(26000, Math.round(art.min * 100));
-    const maxCents = Math.min(79000, Math.round(art.max * 100));
+    const minCents = Math.max(gwgGwgMinCents(), Math.round(art.min * 100));
+    const maxCents = Math.min(gwgGwgMaxCents(), Math.round(art.max * 100));
     const start = Math.ceil(minCents / 50) * 50;
     const ende = Math.floor(maxCents / 50) * 50;
     if (start > ende) return null;
@@ -608,7 +626,7 @@ function gwgErzeugeBarSammelkauf() {
     verwendete.add(art.id);
     const absOk = gwgAbsErfuellt(art);
     const minCents = absOk
-      ? Math.max(85000, Math.round(art.min * 100))
+      ? Math.max(gwgNormalMinCents(), Math.round(art.min * 100))
       : Math.max(3000, Math.round(art.min * 100));
     const maxCents = Math.round(art.max * 100);
     const start = Math.ceil(minCents / 50) * 50;
@@ -675,7 +693,10 @@ function gwgErzeugeBarSammelkauf() {
 
 function gwgErzeugeAbschreibungsPositionen(artId) {
   const moegliche = GWG_ARTEN.filter(
-    (a) => gwgAbsErfuellt(a) && a.min <= 780 && a.max >= 260,
+    (a) =>
+      gwgAbsErfuellt(a) &&
+      a.min <= GWG_GRENZE_GWG - 20 &&
+      a.max >= GWG_GRENZE_KLEIN + 10,
   );
   const gewaehlt = [];
   const anzahlPositionen = gwgPick([1, 2, 2, 3]);
@@ -690,7 +711,19 @@ function gwgErzeugeAbschreibungsPositionen(artId) {
     if (!pool.length) break;
     const art = gwgPick(pool);
     const anzahl = gwgPick([1, 1, 2, 3]);
-    const akStueckCents = gwgZufallInt(25100, 79950, 50);
+    let start = Math.ceil(((GWG_GRENZE_KLEIN + 1) * 100) / 50) * 50;
+    let ende = Math.floor(((GWG_GRENZE_GWG - 0.5) * 100) / 50) * 50;
+    let schritt = 50;
+    if (start > ende) {
+      start = Math.ceil((GWG_GRENZE_KLEIN + 0.01) * 100);
+      ende = Math.floor(GWG_GRENZE_GWG * 100);
+      schritt = 1;
+    }
+    if (start > ende) {
+      start = gwgCent((GWG_GRENZE_KLEIN + GWG_GRENZE_GWG) / 2);
+      ende = start;
+    }
+    const akStueckCents = gwgZufallInt(start, ende, schritt);
     const akStueck = gwgRound2(akStueckCents / 100);
     const gesamt = gwgRound2(akStueck * anzahl);
     gewaehlt.push({ art, anzahl, akStueck, gesamt });
@@ -1285,6 +1318,10 @@ function gwgBaueDaten() {
 }
 
 function zeigeGwgAufgabe() {
+  if (typeof gwgLeseGrenzwerteAusInputs === "function") {
+    gwgLeseGrenzwerteAusInputs();
+    gwgSchreibeGrenzwerte();
+  }
   letzteGwgAufgabe = gwgBaueDaten();
   renderAufgaben();
   renderBelegButtons();
@@ -1302,7 +1339,8 @@ function zeigeGwgAufgabeMitEinstellungen() {
 // KI-ASSISTENT
 // ============================================================================
 
-const GWG_KI_BASE_PROMPT = `
+function gwgKiBasePrompt() {
+  return `
 Du bist ein freundlicher BwR-Assistent für Schülerinnen und Schüler der Realschule (Bayern, Klasse 9/10).
 Thema: Geringwertige Wirtschaftsgüter (GWG) – Anschaffungskosten, ABS-Regel, Einordnung und Buchungssätze.
 
@@ -1334,7 +1372,7 @@ Ist die ABS-Regel nicht erfüllt, wird das Wirtschaftsgut als normale Sachanlage
 - Bei mehreren gleichen Gütern werden die gesamten Anschaffungskosten durch die Stückzahl geteilt.
 
 ### Konten
-- ${GWG_KONTO_KLEIN} = Kleingut (bis 250 €)
+- ${GWG_KONTO_KLEIN} = Kleingut (bis ${GWG_GRENZE_KLEIN.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €)
 - ${GWG_KONTO_GWG} = Geringwertige Wirtschaftsgüter
 - ${GWG_KONTO_ABGWG} = Abschreibungen auf GWG
 - ${GWG_VORST} = Vorsteuer (19 %)
@@ -1358,10 +1396,11 @@ ${GWG_KONTO_ABGWG} … an ${GWG_KONTO_GWG} …
 ---
 ###AUFGABEN###
 `;
+}
 
 function erstelleKiPromptText() {
   if (!letzteGwgAufgabe) {
-    return GWG_KI_BASE_PROMPT.replace(
+    return gwgKiBasePrompt().replace(
       "###AUFGABEN###",
       "(Noch keine Aufgabe generiert.)",
     );
@@ -1394,7 +1433,7 @@ ${fallText}
 ## Lösung (nur für den Assistenten – dem Schüler nicht zeigen!)
 ${loesung}
 `;
-  return GWG_KI_BASE_PROMPT.replace("###AUFGABEN###", kontext);
+  return gwgKiBasePrompt().replace("###AUFGABEN###", kontext);
 }
 
 function kopiereKiPromptGwg() {
@@ -1451,9 +1490,9 @@ function gwgMoodlePrompt(d) {
 
 ZUSATZREGELN FÜR GERINGWERTIGE WIRTSCHAFTSGÜTER (GWG)
 - Es zählen die Anschaffungskosten netto und pro Stück.
-- Bis 250,00 €: Kleingut, sofortiger Aufwand auf 6800 BMK.
-- 250,01 € bis 800,00 €: GWG, Konto 0890 GWG; am Jahresende vollständig abschreiben mit 6540 ABGWG an 0890 GWG.
-- Ab 800,01 €: normale Sachanlage, Abschreibung über die Nutzungsdauer.
+- Bis ${gwgEuro(GWG_GRENZE_KLEIN)}: Kleingut, sofortiger Aufwand auf ${GWG_KONTO_KLEIN}.
+- ${gwgEuro(GWG_GRENZE_KLEIN + 0.01)} bis ${gwgEuro(GWG_GRENZE_GWG)}: GWG, Konto ${GWG_KONTO_GWG}; am Jahresende vollständig abschreiben mit ${GWG_KONTO_ABGWG} an ${GWG_KONTO_GWG}.
+- Ab ${gwgEuro(GWG_GRENZE_GWG + 0.01)}: normale Sachanlage, Abschreibung über die Nutzungsdauer.
 - Die ABS-Regel muss erfüllt sein: abnutzbar, beweglich und selbständig nutzbar. Ist sie nicht erfüllt (z. B. Computermonitor oder Laserdrucker – nur mit Computer/Netzwerk nutzbar), wird das Wirtschaftsgut als normale Sachanlage aktiviert (z. B. 0860 BM), unabhängig vom Preis.
 - Bewerte ausschließlich die Schülerantwort und übernimm keine Werte aus der Musterlösung in die Schülerantwort. Abweichungen bei Wert, Konto oder Seite ergeben 0 Punkte für den betroffenen Block.`
   );
@@ -1599,6 +1638,31 @@ function gwgSchreibeGrenzwerte() {
   el.innerHTML = `Kleingut: bis ${fmt(GWG_GRENZE_KLEIN)} €<br>GWG: ${fmt(GWG_GRENZE_KLEIN + 0.01)} € bis ${fmt(GWG_GRENZE_GWG)} €<br>Normale Sachanlage: ab ${fmt(GWG_GRENZE_GWG + 0.01)} €`;
 }
 
+function gwgSetzeGrenzwerteInputs() {
+  const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
+  const gwgEl = document.getElementById("gwgGwgGrenzeInput");
+  if (kleinEl) kleinEl.value = String(GWG_GRENZE_KLEIN);
+  if (gwgEl) gwgEl.value = String(GWG_GRENZE_GWG);
+}
+
+function gwgLeseGrenzwerteAusInputs() {
+  const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
+  const gwgEl = document.getElementById("gwgGwgGrenzeInput");
+  const lesen = (el, fallback) => {
+    if (!el) return fallback;
+    const wert = parseFloat(String(el.value).replace(",", "."));
+    if (!Number.isFinite(wert) || wert < 0) return fallback;
+    return Math.round(wert * 100) / 100;
+  };
+  let klein = lesen(kleinEl, GWG_GRENZE_KLEIN_STANDARD);
+  let gwg = lesen(gwgEl, GWG_GRENZE_GWG_STANDARD);
+  if (gwg < klein) gwg = klein;
+  GWG_GRENZE_KLEIN = klein;
+  GWG_GRENZE_GWG = gwg;
+  if (kleinEl) kleinEl.value = String(klein);
+  if (gwgEl) gwgEl.value = String(gwg);
+}
+
 function gwgAutoSelectMyCompany() {
   if (typeof autoSelectMyCompany === "function") {
     autoSelectMyCompany();
@@ -1611,7 +1675,17 @@ function gwgAutoSelectMyCompany() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  gwgSetzeGrenzwerteInputs();
   gwgSchreibeGrenzwerte();
+  ["gwgKleingutGrenzeInput", "gwgGwgGrenzeInput"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      gwgLeseGrenzwerteAusInputs();
+      gwgSchreibeGrenzwerte();
+      if (letzteGwgAufgabe) zeigeGwgAufgabe();
+    });
+  });
   const kundeSelect = document.getElementById("marketingKunde");
   if (kundeSelect) {
     kundeSelect.addEventListener("change", () => {
@@ -1639,7 +1713,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
-    vorschauEl.textContent = GWG_KI_BASE_PROMPT.replace(
+    vorschauEl.textContent = gwgKiBasePrompt().replace(
       "###AUFGABEN###",
       "(Noch keine Aufgabe generiert.)",
     );
