@@ -2,7 +2,7 @@
  * @file Aufgaben-Generator "Kauf von Immobilien" (LB 9.2).
  *
  * Erzeugt Aufgaben zum Kauf von Grundstücken und Gebäuden mit
- * Grunderwerbsteuer, Notar- und Grundbuchkosten. Die
+ * Grunderwerbsteuer und Notarkosten. Die
  * Anschaffungsnebenkosten werden anteilig nach den Kaufpreisen auf
  * Grundstück und Gebäude verteilt. Alle Aufwendungen werden in einem
  * gemeinsamen Buchungssatz über Bank oder Verbindlichkeiten gebucht.
@@ -158,7 +158,6 @@ function immoSchreibeZufaelligeWerteInInputs() {
   }
   const steuerSatz = IMMO_GRENZE;
   const notarNetto = immoRnd(900, 2600, 100);
-  const grundbuch = immoRnd(300, 900, 50);
 
   const setVal = (id, val) => {
     const el = document.getElementById(id);
@@ -168,7 +167,6 @@ function immoSchreibeZufaelligeWerteInInputs() {
   setVal("immoGebaeudeInput", gebPreis);
   setVal("immoSteuerInput", steuerSatz);
   setVal("immoNotarInput", notarNetto);
-  setVal("immoGrundbuchInput", grundbuch);
 }
 
 function immoLeseZahl(id, standard) {
@@ -192,7 +190,7 @@ function immoBaueDaten() {
 
   const steuerSatz = Math.max(0, immoLeseZahl("immoSteuerInput", IMMO_GRENZE));
   const notarNetto = Math.max(0, Math.round(immoLeseZahl("immoNotarInput", 0)));
-  const grundbuch = Math.max(0, Math.round(immoLeseZahl("immoGrundbuchInput", 0)));
+  const grundbuch = 0;
   const maklerSatz = 0;
 
   const gesamtPreis = landPreis + gebPreis;
@@ -321,7 +319,7 @@ function immoBuchungen(d) {
   }
   buchungen.push({
     nr: 2,
-    titel: "Kauf der Immobilie inkl. Grundbuchgebühren",
+    titel: "Kauf der Immobilie",
     soll: kaufSoll,
     haben: [
       {
@@ -423,31 +421,35 @@ function immoGeschaeftsfallHtml(d) {
 
 function immoAkTabelleHtml(d) {
   const hatGeb = d.art === "bebaut";
+  const euro = immoFormatEuro;
+  const satz = String(d.steuerSatz).replace(".", ",");
   const col = (land, geb) =>
     hatGeb
-      ? `<td style="text-align:right;padding:3px 6px;white-space:nowrap;">${immoFormatEuro(land)}</td><td style="text-align:right;padding:3px 6px;white-space:nowrap;">${immoFormatEuro(geb)}</td>`
-      : `<td style="text-align:right;padding:3px 6px;white-space:nowrap;">${immoFormatEuro(land)}</td>`;
+      ? `<td style="text-align:right;padding:3px 8px;white-space:nowrap;font-size:13px;">${land}</td><td style="text-align:right;padding:3px 8px;white-space:nowrap;font-size:13px;">${geb}</td>`
+      : `<td style="text-align:right;padding:3px 8px;white-space:nowrap;font-size:13px;">${land}</td>`;
   const kopf = hatGeb
-    ? `<tr><th style="text-align:left;padding:3px 6px;"></th><th style="text-align:right;padding:3px 6px;">Grundstück</th><th style="text-align:right;padding:3px 6px;">Gebäude</th></tr>`
-    : `<tr><th style="text-align:left;padding:3px 6px;"></th><th style="text-align:right;padding:3px 6px;">Grundstück</th></tr>`;
+    ? `<tr><th style="text-align:left;padding:3px 8px;"></th><th style="text-align:right;padding:3px 8px;">Grundstück</th><th style="text-align:right;padding:3px 8px;">Gebäude</th></tr>`
+    : `<tr><th style="text-align:left;padding:3px 8px;"></th><th style="text-align:right;padding:3px 8px;">Grundstück</th></tr>`;
   let html = `<table style="border-collapse:collapse;font-size:15px;margin:4px 0 8px;background:#fff;">${kopf}`;
-  html += `<tr><td style="padding:3px 6px;">Anschaffungspreis</td>${col(d.landPreis, d.gebPreis)}</tr>`;
-  html += `<tr><td style="padding:3px 6px;">+ Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)})</td>${col(d.steuerLand, d.steuerGeb)}</tr>`;
-  if (d.notarNetto > 0 || d.grundbuch > 0) {
-    const nebenkostenLand = immoRound2(
-      (d.notarNetto > 0 ? d.notarNetLand : 0) +
-        (d.grundbuch > 0 ? d.grundbuchLand : 0),
-    );
-    const nebenkostenGeb = immoRound2(
-      (d.notarNetto > 0 ? d.notarNetGeb : 0) +
-        (d.grundbuch > 0 ? d.grundbuchGeb : 0),
-    );
-    html += `<tr><td style="padding:3px 6px;">+ Nebenkosten</td>${col(nebenkostenLand, nebenkostenGeb)}</tr>`;
+  html += `<tr><td style="padding:3px 8px;">Anschaffungspreis in Euro</td>${col(
+    euro(d.landPreis),
+    euro(d.gebPreis),
+  )}</tr>`;
+  if (d.notarNetto > 0) {
+    const notarLand = hatGeb
+      ? `${euro(d.notarNetto)} · ${euro(d.landPreis)} / ${euro(d.gesamtPreis)} = ${euro(d.notarNetLand)}`
+      : euro(d.notarNetLand);
+    const notarGeb = hatGeb
+      ? `${euro(d.notarNetto)} · ${euro(d.gebPreis)} / ${euro(d.gesamtPreis)} = ${euro(d.notarNetGeb)}`
+      : "";
+    html += `<tr><td style="padding:3px 8px;">+ Notarkosten in Euro</td>${col(notarLand, notarGeb)}</tr>`;
   }
-  if (d.maklerNetto > 0) {
-    html += `<tr><td style="padding:3px 6px;">+ Maklergebühren (${immoFormatProzent(d.maklerSatz)}, netto)</td>${col(d.maklerLand, d.maklerGeb)}</tr>`;
-  }
-  html += `<tr style="border-top:2px solid #555;font-weight:700;"><td style="padding:4px 6px;">= Anschaffungskosten</td>${hatGeb ? `<td style="text-align:right;padding:4px 6px;white-space:nowrap;"><span class="val">${immoFormatEuro(d.akLand)}</span></td><td style="text-align:right;padding:4px 6px;white-space:nowrap;"><span class="val">${immoFormatEuro(d.akGeb)}</span></td>` : `<td style="text-align:right;padding:4px 6px;white-space:nowrap;"><span class="val">${immoFormatEuro(d.akLand)}</span></td>`}</tr>`;
+  const steuerLand = `${euro(d.landPreis)} · ${satz} / 100 = ${euro(d.steuerLand)}`;
+  const steuerGeb = hatGeb
+    ? `${euro(d.gebPreis)} · ${satz} / 100 = ${euro(d.steuerGeb)}`
+    : "";
+  html += `<tr><td style="padding:3px 8px;">+ Grunderwerbsteuer in Prozent</td>${col(steuerLand, steuerGeb)}</tr>`;
+  html += `<tr style="border-top:2px solid #555;font-weight:700;"><td style="padding:4px 8px;">= Anschaffungskosten</td>${hatGeb ? `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td><td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akGeb)}</span></td>` : `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td>`}</tr>`;
   html += `</table>`;
   return html;
 }
@@ -548,12 +550,7 @@ function immoNebenrechnungNebenkostenHtml(d) {
 }
 
 function immoLoesungTask1Html(d) {
-  return (
-    immoAkTabelleHtml(d) +
-    immoNebenrechnungNebenkostenHtml(d) +
-    immoVerteilungHtml(d) +
-    immoNebenrechnungSteuerHtml(d)
-  );
+  return immoAkTabelleHtml(d);
 }
 
 
@@ -700,7 +697,7 @@ Die Anschaffungsnebenkosten werden bei bebauten Grundstücken anteilig nach den 
 Nebenkosten Gebäude = Nebenkosten gesamt × Kaufpreis Gebäude / Gesamtkaufpreis
 Nebenkosten Grundstück = Nebenkosten gesamt × Kaufpreis Grundstück / Gesamtkaufpreis
 
-Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Grundbuchgebühren, Vermessungskosten und Baugenehmigung.
+Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer und Notarkosten.
 
 ### Konten
 - 0500 GR  = Grundstücke
@@ -711,10 +708,10 @@ Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer, Notarkosten, Gr
 
 ### Umsatzsteuer
 - Notarkosten: 19 % Umsatzsteuer → Vorsteuer
-- Grundbuchgebühren und Grunderwerbsteuer: keine Umsatzsteuer
+- Grunderwerbsteuer: keine Umsatzsteuer
 
 ### Buchungssätze
-Kauf inklusive Grundbuchgebühren:
+Kauf:
 0500 GR … / 0530 BVG … an 4400 VE oder 2800 BK
 Grunderwerbsteuer:
 0500 GR … / 0530 BVG … an 4830 VFA (alternativ auch 4400 VE)
@@ -833,7 +830,6 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     ms += `Gesamtkaufpreis: ${immoFormatEuro(d.gesamtPreis)}\n`;
     ms += `Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}): ${immoFormatEuro(d.steuer)}\n`;
     ms += `Notarkosten netto: ${immoFormatEuro(d.notarNetto)}\n`;
-    ms += `Grundbuchgebühren: ${immoFormatEuro(d.grundbuch)}\n`;
     if (d.maklerNetto > 0) ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
     ms += `Anschaffungskosten Grundstück: ${immoFormatEuro(d.akLand)}\n`;
     if (d.art === "bebaut") ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
@@ -984,20 +980,10 @@ function immoScormFall(d) {
   ];
   if (d.notarNetto > 0 || d.grundbuch > 0) {
     zeilen.push({
-      label: "+ Nebenkosten",
+      label: "+ Notarkosten",
       zellen: zelle(
-        fest(
-          immoRound2(
-            (d.notarNetto > 0 ? d.notarNetLand : 0) +
-              (d.grundbuch > 0 ? d.grundbuchLand : 0),
-          ),
-        ),
-        fest(
-          immoRound2(
-            (d.notarNetto > 0 ? d.notarNetGeb : 0) +
-              (d.grundbuch > 0 ? d.grundbuchGeb : 0),
-          ),
-        ),
+        fest(d.notarNetLand),
+        fest(d.notarNetGeb),
       ),
     });
   }
