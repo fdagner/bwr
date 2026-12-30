@@ -1,5 +1,6 @@
 ## 2026-12-30 | Dezember 2026
 
+- [neu] **Aufgabe Geringwertige Wirtschaftsgüter (GWG) (beta)** - Neue Aufgabe [Geringwertige Wirtschaftsgüter (GWG)](lb9-2-gwg.html): Buchungssätze zu Käufen und Abschreibungen, einstellbare GWG-Grenzwerte, ABS-Regel, Einzel- und Sammeleinkäufe inkl. gemischter Fälle, Belege (Rechnung/eBon), SCORM-Paket, Moodle-Fragetyp und KI-Assistent.
 - [neu] **Aufgabe Kauf von Immobilien** - Neue Aufgabe [Kauf von Immobilien](lb9-2-immobilien.html): Anschaffungskosten, anteilige Verteilung von Grunderwerbsteuer und Notarkosten, Buchungssätze, Abschreibung des Verwaltungsgebäudes, Belege, SCORM-Paket, Moodle-Fragetyp und KI-Assistent.
 - [neu] **Beleg Grunderwerbsteuerbescheid** - Neuer Bescheid-Typ [Grunderwerbsteuer](belege.html?beleg=bescheid&art=bescheid5.svg) mit Kaufpreis, Steuersatz und Objektadresse.
 - [neu] **Beleg Kostenrechnung Notar** - Neue Vorlage [Kostenrechnung Notar](belege.html?beleg=immobilien) für die Immobilien-Aufgabe mit Notar- und Käufer-Auswahl sowie Objektadresse.
