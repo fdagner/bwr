@@ -119,11 +119,12 @@
           <p>
             Hier können Sie zufällige Aufgaben zu
             <strong>geringwertigen Wirtschaftsgütern (GWG)</strong> generieren.
-            Die Aufgaben umfassen die Berechnung der Anschaffungskosten netto
-            pro Stück, die Prüfung der ABS-Regel (abnutzbar, beweglich,
-            selbständig nutzbar), die Einordnung als Kleingut, GWG oder normale
-            Sachanlage sowie die Buchungssätze – optional mit der Abschreibung
-            der GWG zum Jahresende.
+            Die Aufgaben umfassen ausschließlich das Bilden von Buchungssätzen
+            zu GWG. Die Anschaffungskosten netto pro Stück, die ABS-Regel
+            (abnutzbar, beweglich, selbständig nutzbar) und die Einordnung als
+            Kleingut, GWG oder normale Sachanlage werden in der Lösung
+            erläutert. Optional ist die Abschreibung der GWG zum Jahresende
+            enthalten.
           </p>
           <h3>Unternehmen auswählen</h3>
           <div class="flex-row">
@@ -137,81 +138,47 @@
 
           <div class="grid3">
             <fieldset class="vorlage-green" style="max-width: 350px">
-              <legend>Aufgabe</legend>
+              <legend>Aufgaben</legend>
 
-              <label for="gwgVarianteSelect">Variante:</label>
               <div class="form-field">
-                <select
-                  class="dropdown"
-                  id="gwgVarianteSelect"
-                  data-on-change='[{"fn":"zeigeZufaelligeGwgAufgabe","args":[]}]'
+                <label for="gwgAnzahlInput"
+                  >Anzahl der Geschäftsfälle (1–20)</label
                 >
-                  <option value="-1">Zufällig</option>
-                  <option value="kauf">Kauf und Einordnung</option>
-                  <option value="abschreibung">Abschreibung GWG</option>
-                  <option value="kombi">Kauf und Abschreibung</option>
-                </select>
+                <input
+                  type="number"
+                  id="gwgAnzahlInput"
+                  value="1"
+                  min="1"
+                  max="20"
+                  step="1"
+                />
 
-                <label for="gwgArtikelSelect">Artikel:</label>
-                <select
-                  class="dropdown"
-                  id="gwgArtikelSelect"
-                  data-on-change='[{"fn":"zeigeZufaelligeGwgAufgabe","args":[]}]'
-                >
-                  <option value="-1">Zufällig</option>
-                </select>
-              </div>
-            </fieldset>
-
-            <fieldset class="vorlage-red" style="max-width: 350px">
-              <legend>Einordnung und Zahlung</legend>
-              <div class="form-field">
-                <label for="gwgKategorieSelect">Einordnung:</label>
-                <select
-                  class="dropdown"
-                  id="gwgKategorieSelect"
-                  data-on-change='[{"fn":"zeigeZufaelligeGwgAufgabe","args":[]}]'
-                >
-                  <option value="-1">Zufällig</option>
-                  <option value="klein">Kleingut (bis 250 €)</option>
-                  <option value="gwg">GWG (250,01 bis 800 €)</option>
-                  <option value="normal">Normale Sachanlage (ab 800,01 €)</option>
-                </select>
-
-                <label for="gwgZahlungSelect">Zahlung:</label>
-                <select
-                  class="dropdown"
-                  id="gwgZahlungSelect"
-                  data-on-change='[{"fn":"zeigeZufaelligeGwgAufgabe","args":[]}]'
-                >
-                  <option value="-1">Zufällig</option>
-                  <option value="ziel">Auf Ziel (4400 VE)</option>
-                  <option value="bank">Bankkonto (2800 BK)</option>
-                  <option value="bar">Barzahlung (2880 KA)</option>
-                </select>
+                <div class="form-field checkbox-field">
+                  <label for="gwgAbschreibungCheckbox">
+                    <input
+                      type="checkbox"
+                      id="gwgAbschreibungCheckbox"
+                      data-on-change='[{"fn":"zeigeZufaelligeGwgAufgabe","args":[]}]'
+                    />
+                    Abschreibung GWG ergänzen
+                  </label>
+                </div>
               </div>
             </fieldset>
 
             <fieldset class="vorlage-blue" style="max-width: 350px">
-              <legend>Hinweise</legend>
+              <legend>Grenzwerte</legend>
               <div class="form-field">
                 <p
+                  id="gwgGrenzwerte"
                   style="
-                    font-size: 0.88em;
-                    color: #4b5563;
-                    line-height: 1.5;
+                    font-size: 0.9em;
+                    color: #374151;
+                    line-height: 1.6;
                     margin: 0;
                     white-space: normal;
                   "
-                >
-                  Es zählen die Anschaffungskosten <strong>netto</strong> und
-                  <strong>pro Stück</strong>.<br />
-                  GWG-Regel: bis 250,00 € Kleingut (6800 BMK), 250,01 € bis
-                  800,00 € GWG (0890 GWG), ab 800,01 € normale Sachanlage.<br />
-                  ABS-Regel: abnutzbar, beweglich, selbständig nutzbar. Ist sie
-                  nicht erfüllt, wird die Sachanlage aktiviert (z. B.
-                  Computermonitor auf 0860 BM).
-                </p>
+                ></p>
               </div>
             </fieldset>
           </div>
@@ -393,7 +360,7 @@
     </main>
 
     <script src="js/moodle-aitext.js?v=11"></script>
-    <script src="js/lb9-2-gwg.js?v=1"></script>
+    <script src="js/lb9-2-gwg.js?v=2"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

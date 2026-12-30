@@ -519,6 +519,42 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
   };
 }
 
+function gwgErzeugeBarSammelkauf() {
+  const moeglich = GWG_ARTEN.filter(
+    (a) => gwgAbsErfuellt(a) && a.min <= 780 && a.max >= 260,
+  );
+  const pool = moeglich.slice();
+  const anzahlArten = Math.min(pool.length, gwgPick([2, 3, 3]));
+  const positionen = [];
+  for (let i = 0; i < anzahlArten; i++) {
+    const art = gwgPick(pool);
+    pool.splice(pool.indexOf(art), 1);
+    const minCents = Math.max(26000, Math.round(art.min * 100));
+    const maxCents = Math.min(79000, Math.round(art.max * 100));
+    const start = Math.ceil(minCents / 50) * 50;
+    const ende = Math.floor(maxCents / 50) * 50;
+    if (start > ende) continue;
+    const akStueck = gwgRound2(gwgZufallInt(start, ende, 50) / 100);
+    const anzahl = gwgPick([1, 1, 2, 3]);
+    const gesamt = gwgRound2(akStueck * anzahl);
+    positionen.push({ art, anzahl, akStueck, gesamt });
+  }
+  const gesamtNetto = gwgRound2(
+    positionen.reduce((summe, p) => summe + p.gesamt, 0),
+  );
+  const vorsteuer = gwgRound2((gesamtNetto * UST_REGEL) / 100);
+  const brutto = gwgRound2(gesamtNetto + vorsteuer);
+  return {
+    sammel: true,
+    positionen,
+    kategorie: "gwg",
+    zahlung: "bar",
+    gesamtNetto,
+    vorsteuer,
+    brutto,
+  };
+}
+
 function gwgErzeugeAbschreibungsPositionen(artId) {
   const moegliche = GWG_ARTEN.filter(
     (a) => gwgAbsErfuellt(a) && a.min <= 780 && a.max >= 260,
@@ -548,6 +584,14 @@ function gwgErzeugeAbschreibungsPositionen(artId) {
 }
 
 function gwgKaufSatz(k) {
+  if (k.positionen) {
+    const teile = k.positionen.map((p) =>
+      p.anzahl === 1
+        ? `${p.art.artikel} (${gwgEuro(p.akStueck)} netto)`
+        : `${p.anzahl} ${p.art.plural} (je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)})`,
+    );
+    return `${k.kunde} kauft gegen Barzahlung folgende Wirtschaftsgüter: ${teile.join(", ")}. ${gwgZahlungText("bar")}`;
+  }
   const anzahlText =
     k.anzahl === 1 ? k.art.artikel : `${k.anzahl} ${k.art.plural}`;
   let preisText;
@@ -583,7 +627,7 @@ function gwgFallText(d) {
       }
       return `${p.anzahl} ${p.art.plural} (je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)})`;
     });
-    return `${d.kunde} hat im Laufe des Geschäftsjahres folgende geringwertige Wirtschaftsgüter (GWG) angeschafft: ${teile.join("; ")}. Zum 31.12. des Geschäftsjahres sind die GWG abzuschreiben.`;
+    return `${d.kunde} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft: ${teile.join("; ")}. Zum 31.12. des Geschäftsjahres sind diese abzuschreiben.`;
   }
   return gwgKaufSatz(d.kauf);
 }
@@ -599,9 +643,9 @@ function gwgFallHtml(d) {
       })
       .join("");
     return `
-      <p style="margin:0 0 6px;">${gwgEsc(d.kunde)} hat im Laufe des Geschäftsjahres folgende geringwertige Wirtschaftsgüter (GWG) angeschafft:</p>
+      <p style="margin:0 0 6px;">${gwgEsc(d.kunde)} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft:</p>
       <ul style="margin:4px 0 6px 20px;padding:0;">${li}</ul>
-      <p style="margin:0;">Zum 31.12. des Geschäftsjahres sind die GWG abzuschreiben.</p>`;
+      <p style="margin:0;">Zum 31.12. des Geschäftsjahres sind diese abzuschreiben.</p>`;
   }
   return `<p style="margin:0 0 6px;">${gwgEsc(gwgKaufSatz(d.kauf))}</p>`;
 }
@@ -635,6 +679,20 @@ function gwgBuchungHtml(soll, haben) {
 function gwgKaufLoesungHtml(k) {
   const euro = gwgEuro;
   let html = "";
+  if (k.positionen) {
+    html += `<p style="margin:2px 0 4px;">${k.positionen
+      .map((p) =>
+        p.anzahl === 1
+          ? `${gwgEsc(p.art.artikel)}: ${euro(p.akStueck)} netto`
+          : `${p.anzahl} ${gwgEsc(p.art.plural)}: je ${euro(p.akStueck)} netto = ${euro(p.gesamt)}`,
+      )
+      .join("<br>")}</p>`;
+    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: jeweils zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)}</p>`;
+    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto gesamt: <strong>${euro(k.gesamtNetto)}</strong></p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>ABS-Regel:</strong> alle Positionen abnutzbar, beweglich und selbständig nutzbar – erfüllt.</p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
+    return html;
+  }
   if (k.istBrutto) {
     html += `<p style="margin:2px 0 4px;">${k.preisBasis === "gesamt" && k.anzahl > 1 ? "Gesamtpreis" : "Preis"} brutto: ${euro(k.preis)}</p>`;
     html += `<p style="margin:2px 0 4px;">netto: ${euro(k.preis)} : ${(1 + UST_REGEL / 100).toLocaleString("de-DE")} = ${euro(k.nettoRoh)}</p>`;
@@ -675,6 +733,15 @@ function gwgKaufLoesungHtml(k) {
 }
 
 function gwgKaufBuchung(k) {
+  if (k.positionen) {
+    return {
+      soll: [
+        { konto: GWG_KONTO_GWG, betrag: k.gesamtNetto },
+        { konto: GWG_VORST, betrag: k.vorsteuer },
+      ],
+      haben: [{ konto: GWG_KA, betrag: k.brutto }],
+    };
+  }
   const konto =
     k.kategorie === "klein"
       ? GWG_KONTO_KLEIN
@@ -705,60 +772,42 @@ function gwgAbschreibungBuchung(betrag) {
 
 function gwgAufgaben(d) {
   const tasks = [];
-  if (d.kauf) {
-    const k = d.kauf;
-    const buchung = gwgKaufBuchung(k);
-    tasks.push({
-      text: "Berechne die Anschaffungskosten netto pro Stück. Prüfe die ABS-Regel und ordne das Wirtschaftsgut ein.",
-      punkte: 3,
-      loesungHtml: gwgKaufLoesungHtml(k),
-    });
-    tasks.push({
-      text: "Bilde den Buchungssatz für den Kauf.",
-      punkte: buchung.soll.length + buchung.haben.length,
-      loesungHtml:
-        gwgBuchungHtml(buchung.soll, buchung.haben) +
-        (k.kategorie === "klein"
-          ? `<p style="margin:4px 0 0;font-size:14px;color:#5a6672;">Kleingut: sofortiger Aufwand auf ${gwgEsc(GWG_KONTO_KLEIN)}.</p>`
-          : k.kategorie === "gwg"
-            ? `<p style="margin:4px 0 0;font-size:14px;color:#5a6672;">GWG: am Jahresende vollständig abschreiben.</p>`
-            : `<p style="margin:4px 0 0;font-size:14px;color:#5a6672;">Normale Sachanlage: Abschreibung über die Nutzungsdauer.</p>`),
-    });
-  }
-  if (d.abschreibung) {
-    const summe = d.abschreibung.summe;
-    const buchung = gwgAbschreibungBuchung(summe);
-    tasks.push({
-      text: "Ermittle die gesamten Anschaffungskosten der GWG (netto).",
-      punkte: 1,
-      loesungHtml:
-        `<p style="margin:2px 0 4px;">${d.abschreibung.positionen
-          .map((p) =>
-            p.anzahl === 1
-              ? `${gwgEsc(p.art.artikel)}: ${gwgEuro(p.akStueck)}`
-              : `${p.anzahl} ${gwgEsc(p.art.plural)}: ${gwgEuro(p.gesamt)} (je ${gwgEuro(p.akStueck)})`,
-          )
-          .join(" + ")} = <strong>${gwgEuro(summe)}</strong></p>`,
-    });
-    tasks.push({
-      text: "Bilde den Buchungssatz für die Abschreibung der GWG zum 31.12. des Geschäftsjahres.",
-      punkte: 2,
-      loesungHtml:
-        `<p style="margin:2px 0 6px;">GWG werden im Jahr der Anschaffung vollständig abgeschrieben – unabhängig vom Anschaffungsmonat.</p>` +
-        gwgBuchungHtml(buchung.soll, buchung.haben),
-    });
-  }
-  if (d.typ === "kombi" && d.kauf) {
-    const summe = d.kauf.gesamtNetto;
-    const buchung = gwgAbschreibungBuchung(summe);
-    tasks.push({
-      text: "Bilde den Buchungssatz für die Abschreibung der GWG zum 31.12. des Geschäftsjahres.",
-      punkte: 2,
-      loesungHtml:
-        `<p style="margin:2px 0 6px;">Die GWG aus dem Kauf (${gwgEuro(summe)} netto) werden im Jahr der Anschaffung vollständig abgeschrieben.</p>` +
-        gwgBuchungHtml(buchung.soll, buchung.haben),
-    });
-  }
+  (d.faelle || []).forEach((fall) => {
+    if (fall.typ === "kauf" && fall.kauf) {
+      const k = fall.kauf;
+      const buchung = gwgKaufBuchung(k);
+      tasks.push({
+        text: "Bilde den Buchungssatz für den Kauf.",
+        punkte: buchung.soll.length + buchung.haben.length,
+        loesungHtml:
+          gwgKaufLoesungHtml(k) +
+          gwgBuchungHtml(buchung.soll, buchung.haben) +
+          (k.kategorie === "klein"
+            ? `<p style="margin:4px 0 0;color:#5a6672;">Kleingut: sofortiger Aufwand auf ${gwgEsc(GWG_KONTO_KLEIN)}.</p>`
+            : k.kategorie === "gwg"
+              ? `<p style="margin:4px 0 0;color:#5a6672;">GWG: am Jahresende vollständig abschreiben.</p>`
+              : `<p style="margin:4px 0 0;color:#5a6672;">Normale Sachanlage: Abschreibung über die Nutzungsdauer.</p>`),
+      });
+    } else if (fall.typ === "abschreibung" && fall.abschreibung) {
+      const summe = fall.abschreibung.summe;
+      const buchung = gwgAbschreibungBuchung(summe);
+      tasks.push({
+        text: "Bilde den Buchungssatz für die Abschreibung zum 31.12. des Geschäftsjahres.",
+        punkte: 2,
+        loesungHtml:
+          `<p style="margin:2px 0 4px;">${fall.abschreibung.positionen
+            .map((p) =>
+              p.anzahl === 1
+                ? `${gwgEsc(p.art.artikel)}: ${gwgEuro(p.akStueck)}`
+                : `${p.anzahl} ${gwgEsc(p.art.plural)}: ${gwgEuro(p.gesamt)} (je ${gwgEuro(p.akStueck)})`,
+            )
+            .join(" + ")} = <strong>${gwgEuro(summe)}</strong></p>` +
+          `<p style="margin:2px 0 4px;">Alle Positionen liegen mit den Anschaffungskosten netto pro Stück zwischen ${gwgEuro(GWG_GRENZE_KLEIN + 0.01)} und ${gwgEuro(GWG_GRENZE_GWG)} und erfüllen die ABS-Regel → GWG.</p>` +
+          `<p style="margin:2px 0 6px;">GWG werden im Jahr der Anschaffung vollständig abgeschrieben – unabhängig vom Anschaffungsmonat.</p>` +
+          gwgBuchungHtml(buchung.soll, buchung.haben),
+      });
+    }
+  });
   return tasks;
 }
 
@@ -766,22 +815,115 @@ function gwgGesamtPunkte(tasks) {
   return tasks.reduce((summe, t) => summe + t.punkte, 0);
 }
 
+function gwgZahlParam(wert) {
+  return (Number(wert) || 0).toFixed(2).replace(".", ",");
+}
+
+function gwgDatumParams(params) {
+  const now = new Date();
+  params.set("tag", String(now.getDate()).padStart(2, "0"));
+  params.set("monat", String(now.getMonth() + 1).padStart(2, "0"));
+  params.set("jahr", String(now.getFullYear()));
+}
+
+function gwgRechnungUrl(k) {
+  if (k.positionen) return gwgKassenbonUrl(k);
+  const params = new URLSearchParams();
+  params.set("beleg", "rechnung");
+  const gesamtPreis = k.preisBasis === "gesamt" && k.anzahl > 1;
+  if (gesamtPreis) {
+    params.set("artikel1", `${k.anzahl} ${k.art.plural}`);
+    params.set("menge1", "1");
+    params.set("einheit1", "");
+  } else {
+    params.set("artikel1", k.art.name);
+    params.set("menge1", String(k.anzahl));
+    params.set("einheit1", "Stück");
+  }
+  params.set("einzelpreis1", gwgZahlParam(k.nettoRoh));
+  params.set("umsatzsteuer", String(UST_REGEL));
+  if (k.rabatt > 0) params.set("rabatt", String(k.rabatt));
+  if (k.nebenNetto > 0) {
+    params.set("bezugskosten", gwgZahlParam(k.nebenNetto));
+    params.set("bezugskostenart", k.nebenArt);
+  }
+  gwgDatumParams(params);
+  if (k.kunde && !/^\[/.test(k.kunde)) params.set("kunde", k.kunde);
+  return `belege.html?${params.toString()}`;
+}
+
+function gwgKassenbonUrl(k) {
+  const params = new URLSearchParams();
+  params.set("beleg", "kassenbon");
+  if (k.positionen) {
+    k.positionen.slice(0, 3).forEach((p, i) => {
+      const suffix = i === 0 ? "" : String(i + 1);
+      params.set(
+        "bezeichnung" + suffix,
+        p.anzahl > 1 ? `${p.anzahl} ${p.art.plural}` : p.art.name,
+      );
+      params.set("netto" + suffix, gwgZahlParam(p.gesamt));
+      params.set("ust" + suffix, String(UST_REGEL));
+    });
+  } else {
+    params.set(
+      "bezeichnung",
+      k.anzahl > 1 ? `${k.anzahl} ${k.art.plural}` : k.art.name,
+    );
+    params.set("netto", gwgZahlParam(k.gesamtNetto));
+    params.set("ust", String(UST_REGEL));
+  }
+  gwgDatumParams(params);
+  if (k.kunde && !/^\[/.test(k.kunde)) params.set("kunde", k.kunde);
+  return `belege.html?${params.toString()}`;
+}
+
+function renderBelegButtons() {
+  const d = letzteGwgAufgabe;
+  const col = document.getElementById("button-column");
+  if (!col || !d) return;
+  col.innerHTML = "";
+  (d.faelle || []).forEach((fall, index) => {
+    if (fall.typ !== "kauf" || !fall.kauf) return;
+    const k = fall.kauf;
+    const istBar = k.zahlung === "bar";
+    const url = istBar ? gwgKassenbonUrl(k) : gwgRechnungUrl(k);
+    const belegName = istBar ? "Kassenbon" : "Rechnung";
+    const wrap = document.createElement("div");
+    wrap.style.margin = "12px 0";
+    wrap.innerHTML = `
+      <button class="geschaeftsfall-beleg-button"
+        data-url="${url.replace(/&/g, "&amp;")}"
+        data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+        title="${belegName} für Aufgabe ${index + 1} erstellen"
+        style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
+        ${index + 1}. ${belegName} erstellen
+      </button>`;
+    col.appendChild(wrap);
+  });
+}
+
 function renderAufgaben() {
   const d = letzteGwgAufgabe;
   const container = document.getElementById("Container");
   if (!container || !d) return;
   const tasks = gwgAufgaben(d);
-  const fallHtml = gwgFallHtml(d);
+  const faelle = d.faelle || [];
 
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Geringwertige Wirtschaftsgüter (GWG)</h2>
-      <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                  padding:12px 18px; margin-bottom:16px; max-width: 1000px">
-        <strong>Geschäftsfall:</strong>
-        ${fallHtml}
-      </div>
-      <ol>${tasks.map((t) => `<li>${gwgEsc(t.text)}</li>`).join("")}</ol>
+      ${faelle
+        .map(
+          (fall, i) => `
+        <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
+                    padding:12px 18px; margin-bottom:12px; max-width: 1000px">
+          <strong>Geschäftsfall${faelle.length > 1 ? " " + (i + 1) : ""}:</strong>
+          ${gwgFallHtml(fall)}
+          <p style="margin:8px 0 0;"><strong>Aufgabe${faelle.length > 1 ? " " + (i + 1) : ""}:</strong> ${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>
+        </div>`,
+        )
+        .join("")}
     </div>
 
     <div class="loesung-section">
@@ -810,46 +952,50 @@ function renderAufgaben() {
   }
 }
 
+function gwgLeseAnzahl() {
+  const feld = document.getElementById("gwgAnzahlInput");
+  let anzahl = parseInt(feld?.value, 10);
+  if (!Number.isFinite(anzahl) || anzahl < 1) anzahl = 1;
+  anzahl = Math.min(20, Math.max(1, anzahl));
+  if (feld && feld.value !== String(anzahl)) feld.value = String(anzahl);
+  return anzahl;
+}
+
 function gwgBaueDaten() {
-  const varianteSel = document.getElementById("gwgVarianteSelect")?.value;
-  const variante =
-    varianteSel === "kauf" ||
-    varianteSel === "abschreibung" ||
-    varianteSel === "kombi"
-      ? varianteSel
-      : gwgPick(["kauf", "kauf", "kauf", "abschreibung", "abschreibung", "kombi"]);
-  const artId = document.getElementById("gwgArtikelSelect")?.value || "-1";
-  const artVorgabe = artId !== "-1" ? artId : "";
-  const katVorgabe = document.getElementById("gwgKategorieSelect")?.value || "-1";
-  const zahlungVorgabe =
-    document.getElementById("gwgZahlungSelect")?.value || "-1";
-
-  const datumJahr = new Date().getFullYear();
-  const d = {
-    typ: variante,
-    kunde: gwgKunde,
-    kauf: null,
-    abschreibung: null,
-    datumJahr,
-  };
-
-  if (variante === "abschreibung") {
-    d.abschreibung = gwgErzeugeAbschreibungsPositionen(artVorgabe);
-  } else {
-    d.kauf = gwgErzeugeKauf(
-      artVorgabe,
-      katVorgabe,
-      variante === "kombi",
-      zahlungVorgabe,
-    );
-    d.kauf.kunde = d.kunde;
+  const anzahl = gwgLeseAnzahl();
+  const mitAbschreibung = !!document.getElementById("gwgAbschreibungCheckbox")
+    ?.checked;
+  const faelle = [];
+  for (let i = 0; i < anzahl; i++) {
+    const kauf =
+      Math.random() < 0.25
+        ? gwgErzeugeBarSammelkauf()
+        : gwgErzeugeKauf("", "", false, "");
+    kauf.kunde = gwgKunde;
+    faelle.push({
+      nr: faelle.length + 1,
+      typ: "kauf",
+      kunde: gwgKunde,
+      kauf,
+    });
   }
-  return d;
+  if (mitAbschreibung) {
+    for (let i = 0; i < anzahl; i++) {
+      faelle.push({
+        nr: faelle.length + 1,
+        typ: "abschreibung",
+        kunde: gwgKunde,
+        abschreibung: gwgErzeugeAbschreibungsPositionen(""),
+      });
+    }
+  }
+  return { kunde: gwgKunde, anzahl, faelle };
 }
 
 function zeigeGwgAufgabe() {
   letzteGwgAufgabe = gwgBaueDaten();
   renderAufgaben();
+  renderBelegButtons();
 }
 
 function zeigeZufaelligeGwgAufgabe() {
@@ -869,6 +1015,7 @@ Du bist ein freundlicher BwR-Assistent für Schülerinnen und Schüler der Reals
 Thema: Geringwertige Wirtschaftsgüter (GWG) – Anschaffungskosten, ABS-Regel, Einordnung und Buchungssätze.
 
 ## Deine Rolle
+- Die Aufgaben verlangen ausschließlich das Bilden von Buchungssätzen zu GWG.
 - Gib KEINE fertigen Lösungen oder Buchungssätze vor.
 - Führe die Schüler durch gezielte Fragen und Hinweise (Sokratische Methode).
 - Einfache Sprache, kurze Antworten (max. 2–3 Sätze pro Nachricht).
@@ -941,9 +1088,15 @@ function erstelleKiPromptText() {
           .trim()}`,
     )
     .join("\n\n");
+  const fallText = (d.faelle || [])
+    .map(
+      (fall, i) =>
+        `Geschäftsfall ${i + 1}: ${gwgFallText(fall)}`,
+    )
+    .join("\n\n");
   const kontext = `
 ## Geschäftsfälle
-${gwgFallText(d)}
+${fallText}
 
 ## Lösung (nur für den Assistenten – dem Schüler nicht zeigen!)
 ${loesung}
@@ -1024,7 +1177,9 @@ function erstelleMoodleMarkschemeGwg(d, inhalt) {
     ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
   }
   ms += "VERBINDLICHE WERTE\n";
-  ms += `Geschäftsfall: ${gwgFallText(d)}\n\n`;
+  (d.faelle || []).forEach((fall, i) => {
+    ms += `Geschäftsfall ${i + 1}: ${gwgFallText(fall)}\n\n`;
+  });
   tasks.forEach((t, i) => {
     ms += `AUFGABE ${i + 1} (${MoodleAiText.punkteText(t.punkte)})\n`;
     ms += `  ${t.text}\n`;
@@ -1140,20 +1295,15 @@ function gwgFillCompanyDropdowns() {
   if (bisher) select.value = bisher;
 }
 
-function gwgFillArtikelDropdown() {
-  const select = document.getElementById("gwgArtikelSelect");
-  if (!select) return;
-  const opt = document.createElement("option");
-  opt.value = "-1";
-  opt.textContent = "Zufällig";
-  select.innerHTML = "";
-  select.appendChild(opt);
-  GWG_ARTEN.forEach((art) => {
-    const o = document.createElement("option");
-    o.value = art.id;
-    o.textContent = art.name;
-    select.appendChild(o);
-  });
+function gwgSchreibeGrenzwerte() {
+  const el = document.getElementById("gwgGrenzwerte");
+  if (!el) return;
+  const fmt = (n) =>
+    n.toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  el.innerHTML = `Kleingut: bis ${fmt(GWG_GRENZE_KLEIN)} €<br>GWG: ${fmt(GWG_GRENZE_KLEIN + 0.01)} € bis ${fmt(GWG_GRENZE_GWG)} €<br>Normale Sachanlage: ab ${fmt(GWG_GRENZE_GWG + 0.01)} €`;
 }
 
 function gwgAutoSelectMyCompany() {
@@ -1168,6 +1318,7 @@ function gwgAutoSelectMyCompany() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  gwgSchreibeGrenzwerte();
   const kundeSelect = document.getElementById("marketingKunde");
   if (kundeSelect) {
     kundeSelect.addEventListener("change", () => {
@@ -1175,8 +1326,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (letzteGwgAufgabe) zeigeGwgAufgabe();
     });
   }
-
-  gwgFillArtikelDropdown();
 
   const start = () => {
     gwgFillCompanyDropdowns();
