@@ -430,7 +430,7 @@ function renderAufgaben() {
     d.art === "bebaut"
       ? "Berechne die Anschaffungskosten für das Grundstück und das Gebäude. Verteile die Anschaffungsnebenkosten anteilig nach den Kaufpreisen."
       : "Berechne die Anschaffungskosten für das Grundstück.",
-    "Bilde einen Buchungssatz für alle Kosten.",
+    "Bilde den Buchungssatz zum Kauf.",
   ];
 
   container.innerHTML = `
@@ -866,7 +866,7 @@ function immoScormFall(d) {
     teile.push({
       typ: "buchungssatz",
       titel: `2. Buchungssatz – ${b.titel}`,
-      text: "Bilde einen Buchungssatz für alle Kosten.",
+      text: "Bilde den Buchungssatz zum Kauf.",
       soll: b.soll.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
