@@ -32,7 +32,7 @@
   <line x1="20" y1="256" x2="700" y2="256" stroke="#243746" stroke-width="1"/>
 
   <!-- Titel / Objekt -->
-  <text x="20" y="294" font-family="Calibri" font-size="30" font-weight="bold" fill="#243746">Notarrechnung</text>
+  <text x="20" y="294" font-family="Calibri" font-size="30" font-weight="bold" fill="#243746">Kostenrechnung</text>
   <text id="immobilienArtikel" x="20" y="318" font-family="Arial" font-size="15" fill="#1f2933">Beurkundung und Gebühren lt. Anlage</text>
   <rect x="20" y="334" width="680" height="46" fill="#f1f5f8" stroke="#d4dde5" stroke-width="1"/>
   <text x="34" y="354" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">OBJEKT / GRUNDSTÜCK</text>

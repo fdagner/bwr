@@ -260,7 +260,7 @@ function immoBaueDaten(zusatzkostenNeu) {
   const belege = [
     { nr: 1, art: "kauf", titel: "Kaufvertrag" },
     { nr: 2, art: "steuer", titel: "Grunderwerbsteuerbescheid" },
-    { nr: 3, art: "notar", titel: "Notarrechnung" },
+    { nr: 3, art: "notar", titel: "Kostenrechnung" },
   ];
   if (maklerNetto > 0) {
     belege.push({ nr: 4, art: "makler", titel: "Maklerrechnung" });
@@ -362,7 +362,7 @@ function immoBuchungen(d) {
   if (d.notarUst > 0) notarSoll.push({ konto: IMMO_VORST, betrag: d.notarUst });
   list.push({
     nr: 3,
-    titel: "Notarrechnung",
+    titel: "Kostenrechnung",
     soll: notarSoll,
     haben: [
       {
@@ -585,7 +585,7 @@ function renderAufgaben() {
 // ============================================================================
 
 /**
- * Baut die URL für die Notarrechnung über den Belege-Generator.
+ * Baut die URL für die Kostenrechnung über den Belege-Generator.
  * Die Vorlage "Rechnung" existiert in belege.html; dort wird das
  * Unternehmen "Notariat Weidner" als Lieferer verwendet.
  *
@@ -620,7 +620,7 @@ function renderBelegButtons() {
 
   // Für den Kaufvertrag, den Grunderwerbsteuerbescheid, die Maklerrechnung
   // und die Finanzierungskosten gibt es in belege.html derzeit keine
-  // passende Vorlage. Daher wird nur die Notarrechnung als Button angeboten.
+  // passende Vorlage. Daher wird nur die Kostenrechnung als Button angeboten.
   const url = immoNotarBelegUrl(d);
   const wrap = document.createElement("div");
   wrap.style.margin = "12px 0";
@@ -628,9 +628,9 @@ function renderBelegButtons() {
     <button class="geschaeftsfall-beleg-button"
       data-url="${url.replace(/&/g, "&amp;")}"
       data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
-      title="Notarrechnung für die aktuelle Aufgabe erstellen"
+      title="Kostenrechnung für die aktuelle Aufgabe erstellen"
       style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
-      Notarrechnung erstellen
+      Kostenrechnung erstellen
     </button>`;
   col.appendChild(wrap);
 }
@@ -680,7 +680,7 @@ Kauf:
 0500 GR … / 0530 BVG … an 4400 VE oder 2800 BK
 Grunderwerbsteuer:
 0500 GR … / 0530 BVG … an 4830 VFA
-Notarrechnung:
+Kostenrechnung:
 0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
 Maklerrechnung:
 0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE oder 2800 BK
