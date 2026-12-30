@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=53" />
+    <link rel="stylesheet" href="css/style.css?v=54" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -129,17 +129,6 @@
           <section class="form-section">
             <h3>Aufgabe</h3>
             <div class="form-grid form-grid--2">
-              <fieldset class="field-card field-card--primary">
-                <legend>Aufgabentyp</legend>
-                <div class="flex-row" id="kontoGrid">
-                <!-- Wird dynamisch befüllt -->
-              </div>
-
-                <div class="auswahl-info" id="auswahlInfo">
-              ℹ️ Keine Konten ausgewählt - es werden alle verfügbaren
-              Geschäftsfälle verwendet
-            </div>
-              </fieldset>
               <fieldset class="field-card field-card--company">
                 <legend>Unternehmen</legend>
                 <div class="form-field">
@@ -150,26 +139,13 @@
                 </div>
               </fieldset>
             </div>
-
-            <div class="auswahl-buttons">
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"alleKontenAuswaehlen","args":[]}]'
-                >
-                  Alle auswählen
-                </button>
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"alleKontenAbwaehlen","args":[]}]'
-                >
-                  Alle abwählen
-                </button>
-              </div>
           </section>
 
-<section class="form-section">
+          <section class="form-section">
             <h3>Einstellungen</h3>
-            <div class="form-grid form-grid--2">
+            <div class="form-grid form-grid--3">
+              <div id="kontoGrid" class="konto-karten-grid"></div>
+
               <fieldset class="field-card">
                 <legend>Anzahl</legend>
                 <div class="form-field">
@@ -188,6 +164,25 @@
                   </select>
                 </div>
               </fieldset>
+
+            </div>
+            <div class="auswahl-buttons">
+                <button
+                  type="button"
+                  data-on-click='[{"fn":"alleKontenAuswaehlen","args":[]}]'
+                >
+                  Alle auswählen
+                </button>
+                <button
+                  type="button"
+                  data-on-click='[{"fn":"alleKontenAbwaehlen","args":[]}]'
+                >
+                  Alle abwählen
+                </button>
+              </div>
+            <div class="auswahl-info" id="auswahlInfo">
+              ℹ️ Keine Konten ausgewählt - es werden alle verfügbaren
+              Geschäftsfälle verwendet
             </div>
           </section>
 
@@ -344,7 +339,7 @@
     </main>
 
     <script src="js/scorm-export.js?v=34"></script>
-    <script src="js/lb8-6-buchungenstaat.js?v=3"></script>
+    <script src="js/lb8-6-buchungenstaat.js?v=4"></script>
     <script src="js/moodle-export.js"></script>
     <script src="js/moodle-export-staat.js"></script>
     <div w3-include-html="footer.html"></div>

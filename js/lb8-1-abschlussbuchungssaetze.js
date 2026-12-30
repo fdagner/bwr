@@ -218,22 +218,46 @@ function erstelleKontoCheckboxes() {
   })();
   const vorher = Array.isArray(gespeichert) ? gespeichert : null;
 
-  let html = `<p style="margin:0 0 6px; font-weight:bold;">Konten für die Zufallsauswahl:</p>`;
+  const typen = [
+    { art: "aktiv", label: "Aktivkonten" },
+    { art: "passiv", label: "Passivkonten" },
+    { art: "ertrag", label: "Ertragskonten" },
+    { art: "aufwand", label: "Aufwandskonten" },
+    { art: "abschluss", label: "Abschlusskonten" },
+  ];
+
+  const nachArt = new Map();
   ABSCHLUSS_GRUPPEN.forEach((gruppe) => {
-    html += `<div style="margin:8px 0 2px; font-weight:bold; font-size:14px;">${gruppe.titel}</div>`;
-    html += `<div style="font-size:12px; color:#555; margin-bottom:4px;">${gruppe.hinweis}</div>`;
     gruppe.konten.forEach((k) => {
-      const label = kontoLabel(k.nr);
+      const konto = getKonto(k.nr);
+      let art = konto?.art;
+      if (!art) {
+        if (k.typ === "bestandAktiv") art = "aktiv";
+        else if (k.typ === "bestandPassiv") art = "passiv";
+        else if (k.typ === "erloes" || k.typ === "berichtigung") art = "ertrag";
+        else art = "aufwand";
+      }
+      if (!nachArt.has(art)) nachArt.set(art, []);
+      nachArt.get(art).push({ ...k, gruppe });
+    });
+  });
+
+  let html = "";
+  typen.forEach(({ art, label }) => {
+    const eintraege = nachArt.get(art);
+    if (!eintraege || !eintraege.length) return;
+    html += `<fieldset class="field-card"><legend>${label}</legend>`;
+    html += `<div class="checkbox-list">`;
+    eintraege.forEach((k) => {
+      const text = kontoLabel(k.nr);
       const checked = !vorher
         ? "checked"
         : vorher.includes(k.nr)
           ? "checked"
           : "";
-      html += `<label style="display:inline-block; margin:0 14px 4px 0; white-space:nowrap;">
-        <input type="checkbox" class="ab-konto-check" value="${k.nr}" ${checked}>
-        ${label}
-      </label>`;
+      html += `<label><input type="checkbox" class="ab-konto-check" value="${k.nr}" ${checked}><span>${text}</span></label>`;
     });
+    html += `</div></fieldset>`;
   });
   box.innerHTML = html;
 

@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=53" />
+    <link rel="stylesheet" href="css/style.css?v=54" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -123,12 +123,11 @@
           </p>
 
           <section class="form-section">
-            <h3>Aufgabe</h3>
+            <h3>Einstellungen</h3>
             <div class="form-grid form-grid--2">
-              <fieldset class="field-card field-card--primary">
-                <legend>Aufgabentyp</legend>
+              <fieldset class="field-card">
+                <legend>Aktivkonten</legend>
                 <div class="checkbox-list" id="aktivAuswahl">
-                  <strong>Aktivkonten</strong>
                   <label
               ><input
                 type="checkbox"
@@ -190,14 +189,12 @@
                 data-on-change='[{"fn":"zeigeZufaelligenBestandsabschluss","args":[]}]' />
                   <span class="kontoCheckboxBez" data-konto="2880"></span
                 ></label>
-                </div>
 
-                <div
-                  class="checkbox-list"
-                  id="passivAuswahl"
-                  style="margin-top: 14px"
-                >
-                  <strong>Passivkonten</strong>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Passivkonten</legend>
+                <div class="checkbox-list" id="passivAuswahl">
                   <label
                     ><input type="checkbox" checked disabled />
                     <span>3000 EK</span></label
@@ -221,6 +218,7 @@
                     ><input type="checkbox" checked disabled />
                     <span>4400 VE</span></label
                   >
+
                 </div>
               </fieldset>
             </div>

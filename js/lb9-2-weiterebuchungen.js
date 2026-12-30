@@ -52,36 +52,68 @@ function initializeKontoAuswahl() {
 
   kontoGrid.innerHTML = "";
 
+  const typen = [
+    { art: "aktiv", label: "Aktivkonten" },
+    { art: "passiv", label: "Passivkonten" },
+    { art: "ertrag", label: "Ertragskonten" },
+    { art: "aufwand", label: "Aufwandskonten" },
+    { art: "abschluss", label: "Abschlusskonten" },
+  ];
+  const nachArt = new Map();
   Object.entries(kontenDefinitionen).forEach(([kontoNr, info]) => {
-    const item = document.createElement("div");
-    item.className = "konto-checkbox-item";
+    const konto = getKonto(kontoNr);
+    const art = konto?.art || "aufwand";
+    if (!nachArt.has(art)) nachArt.set(art, []);
+    nachArt.get(art).push([kontoNr, info]);
+  });
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.id = `konto-${kontoNr.replace(/\s/g, "-")}`;
-    checkbox.value = kontoNr;
-    checkbox.checked = true;
-    checkbox.onchange = updateAuswahlInfo;
+  typen.forEach(({ art, label }) => {
+    const eintraege = nachArt.get(art);
+    if (!eintraege || !eintraege.length) return;
 
-    const label = document.createElement("label");
-    label.className = "konto-label";
-    label.htmlFor = checkbox.id;
+    const feld = document.createElement("fieldset");
+    feld.className = "field-card";
+    const legend = document.createElement("legend");
+    legend.textContent = label;
+    feld.appendChild(legend);
 
-    const nummer = document.createElement("div");
-    nummer.className = "konto-nummer";
-    nummer.textContent = kontoNr;
+    const liste = document.createElement("div");
+    liste.className = "konto-liste";
 
-    const beschreibung = document.createElement("div");
-    beschreibung.className = "konto-beschreibung";
-    beschreibung.textContent = info.beschreibung;
+    eintraege.forEach(([kontoNr, info]) => {
+      const item = document.createElement("div");
+      item.className = "konto-checkbox-item";
 
-    label.appendChild(nummer);
-    label.appendChild(beschreibung);
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = `konto-${kontoNr.replace(/\s/g, "-")}`;
+      checkbox.value = kontoNr;
+      checkbox.checked = true;
+      checkbox.onchange = updateAuswahlInfo;
 
-    item.appendChild(checkbox);
-    item.appendChild(label);
+      const label = document.createElement("label");
+      label.className = "konto-label";
+      label.htmlFor = checkbox.id;
 
-    kontoGrid.appendChild(item);
+      const nummer = document.createElement("div");
+      nummer.className = "konto-nummer";
+      nummer.textContent = kontoNr;
+
+      const beschreibung = document.createElement("div");
+      beschreibung.className = "konto-beschreibung";
+      beschreibung.textContent = info.beschreibung || "";
+
+      label.appendChild(nummer);
+      label.appendChild(beschreibung);
+
+      item.appendChild(checkbox);
+      item.appendChild(label);
+
+      liste.appendChild(item);
+    });
+
+    feld.appendChild(liste);
+    kontoGrid.appendChild(feld);
   });
 
   updateAuswahlInfo();

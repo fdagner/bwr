@@ -103,7 +103,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=53" />
+    <link rel="stylesheet" href="css/style.css?v=54" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -128,20 +128,9 @@
         </p>
 
         <section class="form-section">
-  <h3>Aufgabe</h3>
-  <div class="form-grid form-grid--2">
-    <fieldset class="field-card field-card--primary">
-              <legend>Aufgabentyp</legend>
-              <div class="flex-row" id="kontoGrid">
-                <!-- Wird dynamisch befüllt -->
-              </div>
-
-              <div class="auswahl-info" id="auswahlInfo">
-                ℹ️ Keine Konten ausgewählt - es werden alle verfügbaren
-                Geschäftsfälle verwendet
-              </div>
-            </fieldset>
-    <fieldset class="field-card field-card--company">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
               <legend>Unternehmen</legend>
               <div class="form-field">
                 <label for="kunde">Unternehmen</label>
@@ -150,27 +139,14 @@
                 </select>
               </div>
             </fieldset>
-  </div>
+            </div>
+          </section>
 
-  <div class="auswahl-buttons">
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"alleKontenAuswaehlen","args":[]}]'
-                >
-                  Alle auswählen
-                </button>
-                <button
-                  type="button"
-                  data-on-click='[{"fn":"alleKontenAbwaehlen","args":[]}]'
-                >
-                  Alle abwählen
-                </button>
-              </div>
-</section>
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
+              <div id="kontoGrid" class="konto-karten-grid"></div>
 
-<section class="form-section">
-  <h3>Einstellungen</h3>
-  <div class="form-grid form-grid--2">
     <fieldset class="field-card">
               <legend>Anzahl</legend>
               <div class="form-field">
@@ -189,8 +165,27 @@
                 </select>
               </div>
             </fieldset>
-  </div>
-</section>
+
+            </div>
+            <div class="auswahl-buttons">
+                <button
+                  type="button"
+                  data-on-click='[{"fn":"alleKontenAuswaehlen","args":[]}]'
+                >
+                  Alle auswählen
+                </button>
+                <button
+                  type="button"
+                  data-on-click='[{"fn":"alleKontenAbwaehlen","args":[]}]'
+                >
+                  Alle abwählen
+                </button>
+              </div>
+            <div class="auswahl-info" id="auswahlInfo">
+                ℹ️ Keine Konten ausgewählt - es werden alle verfügbaren
+                Geschäftsfälle verwendet
+              </div>
+          </section>
         <br />
         <button
           type="button"
@@ -329,7 +324,7 @@
     </main>
 
     <script src="js/scorm-export.js?v=34"></script>
-    <script src="js/lb9-4-buchungenkapitalanlage.js?v=3"></script>
+    <script src="js/lb9-4-buchungenkapitalanlage.js?v=4"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>
