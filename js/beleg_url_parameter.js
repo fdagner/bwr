@@ -401,11 +401,6 @@ const URL_PARAM_CONFIG = {
       type: "input",
       default: String(UST_REGEL),
     },
-    immoZahlungsziel: {
-      elementId: "immobilienZahlungszielInput",
-      type: "input",
-      default: "30",
-    },
     immoTag: { elementId: "tagImmobilien", type: "select" },
     immoMonat: { elementId: "monatImmobilien", type: "select" },
     immoJahr: { elementId: "jahrImmobilien", type: "input" },

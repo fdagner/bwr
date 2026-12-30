@@ -603,7 +603,6 @@ function immoNotarBelegUrl(d) {
   params.set("immoGrundschuld", String(d.notarGrundschuld));
   params.set("immoGebuehren", String(d.notarGebuehren));
   params.set("immoUmsatzsteuer", String(UST_REGEL));
-  params.set("immoZahlungsziel", "30");
   params.set("immoTag", d.datumTag);
   params.set("immoMonat", String(d.datumMonat).padStart(2, "0"));
   params.set("immoJahr", String(d.datumJahr));

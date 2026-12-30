@@ -5959,10 +5959,6 @@ const BELEG_APPLY_CONFIG = {
       set("immobilienUstSatz", `+ ${ustSatz}`);
       set("immobilienUstBetrag", FormatHelper.currency(ustBetrag));
       set("immobilienRechnungsbetrag", FormatHelper.currency(brutto));
-      set(
-        "immobilienZahlungsziel",
-        value("immobilienZahlungszielInput", "30"),
-      );
       loadImmobilienData();
       set(
         "immobilienObjektAdresse",

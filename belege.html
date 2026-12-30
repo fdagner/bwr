@@ -3955,6 +3955,15 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
                     maxlength="60"
                   />
                 </div>
+                <div class="form-field">
+                  <label for="immobilienUstInput">Umsatzsteuer (%)</label>
+                  <input
+                    type="number"
+                    id="immobilienUstInput"
+                    min="0"
+                    max="100"
+                  />
+                </div>
               </fieldset>
 
               <fieldset class="artikel-gruppe">
@@ -3995,30 +4004,6 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
                 </div>
               </fieldset>
 
-              <fieldset class="zahlung-gruppe">
-                <legend>Zahlung</legend>
-                <div class="form-field">
-                  <label for="immobilienUstInput">Umsatzsteuer (%)</label>
-                  <input
-                    type="number"
-                    id="immobilienUstInput"
-                    min="0"
-                    max="100"
-                  />
-                </div>
-                <div class="form-field">
-                  <label for="immobilienZahlungszielInput"
-                    >Zahlungsziel (Tage)</label
-                  >
-                  <input
-                    type="number"
-                    id="immobilienZahlungszielInput"
-                    value="30"
-                    min="0"
-                    max="365"
-                  />
-                </div>
-              </fieldset>
             </div>
           </section>
 
@@ -4645,12 +4630,12 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=104"></script>
+    <script src="js/belege.js?v=105"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/belege-zufall.js?v=31"></script>
     <script src="js/lohnsteuertabelle.js?v=19"></script>
     <script src="js/lieferantenbewertung.js?v=10"></script>
-    <script src="js/beleg_url_parameter.js?v=46"></script>
+    <script src="js/beleg_url_parameter.js?v=47"></script>
     <script src="js/beleg_import.js?v=21"></script>
     <script src="js/belege-inline.js?v=6"></script>
   </body>
