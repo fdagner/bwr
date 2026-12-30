@@ -1395,7 +1395,7 @@ function b10ScormBeurteilungTeile(aufgabe) {
       typ: "lueckentext",
       titel: e.label,
       gruppe: "Aufgabe 2: Kennzahlen beurteilen –",
-      text: `Die ${e.label} beträgt ${b10Prozent(wert)}. Sie liegt {0}. {1}`,
+      text: `Die ${e.label} liegt {0}. {1}`,
       luecken: [
         {
           id: `${e.id}_lage`,
@@ -1443,9 +1443,7 @@ function b10ScormMassnahmeTeile(aufgabe) {
       typ: "lueckentext",
       titel: e.label,
       gruppe: "Aufgabe 3: Konkrete Maßnahmen ableiten –",
-      text:
-        `Die ${e.label} beträgt ${b10Prozent(wert)} und liegt ${b10ScormLageText(e, urteil)}. ` +
-        "Geeignete Maßnahme: {0}",
+      text: "Maßnahmen: {0}",
       luecken: [
         {
           id: `${e.id}_massnahme`,
