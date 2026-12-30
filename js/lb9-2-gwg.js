@@ -1012,9 +1012,19 @@ function gwgAufgaben(d) {
     if (fall.typ === "kauf" && fall.kauf) {
       const k = fall.kauf;
       const buchung = gwgKaufBuchung(k);
+      let punkte = buchung.soll.length + buchung.haben.length;
+      if (!k.positionen) {
+        if (k.rabatt > 0) punkte += 1;
+        if (k.nebenBetrag > 0) punkte += 1;
+      } else {
+        k.positionen.forEach((p) => {
+          if (p.rabatt > 0) punkte += 1;
+          if (p.nebenBetrag > 0) punkte += 1;
+        });
+      }
       tasks.push({
         text: "Bilde den Buchungssatz für den Kauf.",
-        punkte: buchung.soll.length + buchung.haben.length,
+        punkte,
         loesungHtml:
           gwgKaufLoesungHtml(k) +
           gwgBuchungHtml(buchung.soll, buchung.haben),
@@ -1539,6 +1549,7 @@ function erstelleMoodleMarkschemeGwg(d, inhalt) {
   ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
   ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
+  ms += "- Je 1 Zusatzpunkt, wenn eine Anschaffungspreisminderung (Rabatt) oder Anschaffungsnebenkosten zu berücksichtigen sind.\n";
   ms += "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
   ms += "- Falsche Werte, falsche Konten oder falsche Seitenzuordnung ergeben 0 Punkte für den betroffenen Block.\n";
   return ms;
