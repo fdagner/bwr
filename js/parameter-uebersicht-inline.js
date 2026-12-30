@@ -11,7 +11,10 @@
           maximumFractionDigits: 2,
         })
       : v;
-  const fmtPct = (v) => (typeof v === "number" ? v + " %" : v);
+  const fmtPct = (v) =>
+    typeof v === "number"
+      ? v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %"
+      : v;
 
   /**
    * Implements section.
@@ -108,6 +111,22 @@
       verwendung: [
         { label: "lb7-1-prozentrechnen", url: "lb7-1-prozentrechnen.html" },
         { label: "lb8-3-buchungmarketing", url: "lb8-3-buchungmarketing.html" },
+      ],
+    },
+  ]);
+
+  // Grunderwerbsteuer
+  out += section("Grunderwerbsteuer", [
+    {
+      name: "GRUNDERWERBSTEUER",
+      fachbegriff: "Grunderwerbsteuer (Bayern)",
+      wert: fmtPct(GRUNDERWERBSTEUER),
+      beschreibung: "Steuersatz in Bayern (3,5 %)",
+      verwendung: [
+        {
+          label: "lb9-2-immobilien",
+          url: "lb9-2-immobilien.html",
+        },
       ],
     },
   ]);

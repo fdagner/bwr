@@ -21,7 +21,10 @@ const IMMO_VORST = kontoLabel("2600"); // Vorsteuer
 const IMMO_VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const IMMO_BK = kontoLabel("2800"); // Bank
 const IMMO_VFA = kontoLabel("4830"); // Sonstige Steuerverbindlichkeiten
-const IMMO_GRENZE = 3.5; // Grunderwerbsteuer Bayern
+const IMMO_GRENZE =
+  typeof window.GRUNDERWERBSTEUER === "number"
+    ? window.GRUNDERWERBSTEUER
+    : 3.5; // Grunderwerbsteuer Bayern, zentral in js/utils.js
 
 const immoMonatsnamen = [
   "Januar",
@@ -81,7 +84,7 @@ function immoEsc(text) {
 
 function immoKaufZahlungText(ziel) {
   return ziel === "bank"
-    ? "Der Gesamtbetrag wird direkt von unserem Bankkonto eingezogen."
+    ? "Der Betrag wird direkt von unserem Bankkonto eingezogen."
     : "Der Kaufpreis wird auf Ziel beglichen.";
 }
 
@@ -387,16 +390,10 @@ function immoPunkteText(n) {
 }
 
 function immoGeschaeftsfallText(d) {
-  let text = `${d.kunde} kauft ${
+  let text =
     d.art === "bebaut"
-      ? "ein bebautes Grundstück mit Betriebsgebäude"
-      : "ein unbebautes Grundstück"
-  }. `;
-  if (d.art === "bebaut") {
-    text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)} für das Grundstück und ${immoFormatEuro(d.gebPreis)} für das Gebäude (Gesamtkaufpreis ${immoFormatEuro(d.gesamtPreis)}). `;
-  } else {
-    text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)}. `;
-  }
+      ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
+      : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
   text += immoKaufZahlungText(d.kaufZiel) + " ";
   text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}. `;
   text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. ${immoZahlungText(d.notarZiel)} `;
@@ -412,40 +409,35 @@ function immoGeschaeftsfallText(d) {
 }
 
 function immoGeschaeftsfallHtml(d) {
-  const kauf =
+  const kaufSatz =
     d.art === "bebaut"
-      ? `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>; Kaufpreis Gebäude: <strong>${immoFormatEuro(d.gebPreis)}</strong>; Gesamtkaufpreis: <strong>${immoFormatEuro(d.gesamtPreis)}</strong>`
-      : `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>`;
+      ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}).`
+      : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}.`;
   const notarRechnung = immoRound2(d.notarBrutto + d.grundbuch);
   const makler =
     d.maklerNetto > 0
-      ? `<p style="margin:0 0 6px;"><strong>Makler:</strong> ${immoFormatProzent(d.maklerSatz)} vom Gesamtkaufpreis = <strong>${immoFormatEuro(d.maklerNetto)}</strong> netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</p>`
+      ? `<p style="margin:0 0 6px;">Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</p>`
       : "";
   const finanzierung = d.zusatzkosten
     .map(
       (k) =>
-        `<li>${immoEsc(k.bezeichnung)}: <strong>${immoFormatEuro(k.betrag)}</strong> <span style="color:#5a6672;">(${immoEsc(k.detail)})</span></li>`,
+        `<li>${immoEsc(k.bezeichnung)}: ${immoFormatEuro(k.betrag)} <span style="color:#5a6672;">(${immoEsc(k.detail)})</span></li>`,
     )
     .join("");
 
   return `
-    <p style="margin:0 0 6px;">${immoEsc(d.kunde)} kauft ${
-      d.art === "bebaut"
-        ? "ein bebautes Grundstück mit Betriebsgebäude"
-        : "ein unbebautes Grundstück"
-    }.</p>
-    <p style="margin:0 0 6px;"><strong>Kauf:</strong> ${kauf}. ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</p>
-    <p style="margin:0 0 6px;"><strong>Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = <strong>${immoFormatEuro(d.steuer)}</strong>.</p>
-    <p style="margin:0 0 4px;"><strong>Notar und Grundbuch:</strong></p>
+    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)} ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</p>
+    <p style="margin:0 0 6px;">Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}.</p>
+    <p style="margin:0 0 4px;">Für Notar und Grundbuch fallen an:</p>
     <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
       <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
       <tr><td style="padding:2px 14px 2px 0;">${UST_REGEL} % Umsatzsteuer</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarUst)}</td></tr>
       <tr><td style="padding:2px 14px 2px 0;">Grundbuchgebühren</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.grundbuch)}</td></tr>
-      <tr style="border-top:1px solid #999;font-weight:600;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(notarRechnung)}</td></tr>
+      <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(notarRechnung)}</td></tr>
     </table>
     <p style="margin:0 0 6px;font-size:14px;">${immoEsc(immoZahlungText(d.notarZiel))}</p>
     ${makler}
-    <p style="margin:0 0 4px;"><strong>Finanzierung:</strong></p>
+    <p style="margin:0 0 4px;">Für die Finanzierung fallen an:</p>
     <ul style="margin:0 0 0 18px; padding:0; line-height:1.6;">${finanzierung}</ul>`;
 }
 
@@ -537,7 +529,7 @@ function renderAufgaben() {
 
       <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
-        <strong>Geschäftsfall:</strong>
+        Geschäftsfall:
         ${geschaeftsfallHtml}
       </div>
 

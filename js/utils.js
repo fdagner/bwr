@@ -286,6 +286,12 @@ const UST_ERMAESSIGT = 7; // % reduced rate
 window.UST_REGEL = UST_REGEL;
 window.UST_ERMAESSIGT = UST_ERMAESSIGT;
 
+// Grunderwerbsteuer in Bayern (3,5 %). Bei Änderung der gesetzlichen
+// Grundlage hier anpassen; die Aufgaben-Seiten lesen den Wert über
+// window.GRUNDERWERBSTEUER.
+const GRUNDERWERBSTEUER = 3.5;
+window.GRUNDERWERBSTEUER = GRUNDERWERBSTEUER;
+
 // ============================================================================
 // AUFBEWAHRUNGSFRISTEN FÜR BELEGE (HGB, AO, UStG)
 // ============================================================================
