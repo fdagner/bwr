@@ -130,22 +130,8 @@
         <section class="form-section">
           <h3>Aufgabe</h3>
           <div class="form-grid form-grid--2">
-            <fieldset class="field-card field-card--company">
-              <legend>Unternehmen</legend>
-              <div class="form-field">
-                <label for="baUnternehmen">Unternehmen</label>
-                <select
-                  id="baUnternehmen"
-                  class="meinUnternehmen"
-                  data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
-                >
-                  <!-- Wird automatisch befüllt -->
-                </select>
-              </div>
-            </fieldset>
-
-            <fieldset class="field-card">
-              <legend>Anzahl</legend>
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgaben</legend>
               <div class="form-field">
                 <label for="baAnzahl">Anzahl der Geschäftsvorfälle</label>
                 <select id="baAnzahl">
@@ -156,6 +142,20 @@
                   <option value="8" selected>8</option>
                   <option value="9">9</option>
                   <option value="10">10</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="baUnternehmen">Unternehmen</label>
+                <select
+                  id="baUnternehmen"
+                  class="meinUnternehmen"
+                  data-on-change='[{"fn":"generateBegriffeAbgrenzen","args":[]}]'
+                >
+                  <!-- Wird automatisch befüllt -->
                 </select>
               </div>
             </fieldset>

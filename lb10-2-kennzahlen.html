@@ -169,8 +169,43 @@
         </p>
 
         <section class="form-section">
-          <h3>Kennzahlen und Zielwerte</h3>
-          <div class="form-grid form-grid--3">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="wahl-barLiq" checked />
+                  Barliquidität
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="wahl-einzugsLiq" checked />
+                  Einzugsliquidität
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="wahl-deckung1" checked />
+                  Anlagendeckung I
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="wahl-deckung2" checked />
+                  Anlagendeckung II
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="wahl-ekRent" checked />
+                  Eigenkapitalrentabilität
+                </label>
+              </div>
+              <p class="kennzahl-hinweis">Mindestens eine Kennzahl auswählen.</p>
+            </fieldset>
+
             <fieldset class="field-card field-card--company">
               <legend>Unternehmen</legend>
               <div class="form-field">
@@ -186,16 +221,17 @@
                 Fertigerzeugnisse des gewählten Unternehmens.
               </p>
             </fieldset>
+          </div>
+        </section>
 
+        <section class="form-section">
+          <h3>Zielwerte</h3>
+          <div class="form-grid form-grid--3">
             <fieldset class="field-card">
               <legend>Barliquidität</legend>
               <div class="kennzahl-option">
-                <label class="kennzahl-name" for="wahl-barLiq">
-                  <input type="checkbox" id="wahl-barLiq" checked />
-                  Kennzahl verwenden
-                </label>
                 <span class="kennzahl-ziel">
-                  Zielkorridor:
+                  <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
                     type="number"
                     id="ziel-barLiq-min"
@@ -223,12 +259,8 @@
             <fieldset class="field-card">
               <legend>Einzugsliquidität</legend>
               <div class="kennzahl-option">
-                <label class="kennzahl-name" for="wahl-einzugsLiq">
-                  <input type="checkbox" id="wahl-einzugsLiq" checked />
-                  Kennzahl verwenden
-                </label>
                 <span class="kennzahl-ziel">
-                  Zielkorridor:
+                  <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
                     type="number"
                     id="ziel-einzugsLiq-min"
@@ -256,12 +288,8 @@
             <fieldset class="field-card">
               <legend>Anlagendeckung I</legend>
               <div class="kennzahl-option">
-                <label class="kennzahl-name" for="wahl-deckung1">
-                  <input type="checkbox" id="wahl-deckung1" checked />
-                  Kennzahl verwenden
-                </label>
                 <span class="kennzahl-ziel">
-                  Zielkorridor:
+                  <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
                     type="number"
                     id="ziel-deckung1-min"
@@ -289,10 +317,6 @@
             <fieldset class="field-card">
               <legend>Anlagendeckung II</legend>
               <div class="kennzahl-option">
-                <label class="kennzahl-name" for="wahl-deckung2">
-                  <input type="checkbox" id="wahl-deckung2" checked />
-                  Kennzahl verwenden
-                </label>
                 <span class="kennzahl-ziel">
                   gut über
                   <input
@@ -312,10 +336,6 @@
             <fieldset class="field-card">
               <legend>Eigenkapitalrentabilität</legend>
               <div class="kennzahl-option">
-                <label class="kennzahl-name" for="wahl-ekRent">
-                  <input type="checkbox" id="wahl-ekRent" checked />
-                  Kennzahl verwenden
-                </label>
                 <span class="kennzahl-ziel">
                   schwach unter
                   <input
@@ -352,7 +372,6 @@
               </div>
             </fieldset>
           </div>
-          <p class="kennzahl-hinweis">Mindestens eine Kennzahl auswählen.</p>
         </section>
 
         <button
