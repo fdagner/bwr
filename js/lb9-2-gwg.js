@@ -1087,7 +1087,7 @@ function gwgRechnungLieferant(k) {
   ];
   const werkzeug = ["bohrmaschine", "akkuschrauber"];
   const wunsch = moebel.includes(artId)
-    ? ["AB Möbel", "StadtKauf Nürnberg", "Nordlicht Markt"]
+    ? ["AB Möbel", "StadtKauf Nürnberg"]
     : werkzeug.includes(artId)
       ? ["BauMeister", "MachinePro", "Präzisions-Maschinen", "E.T.U."]
       : [
@@ -1158,10 +1158,10 @@ function gwgKassenbonHaendler(k) {
   const alleMoebel = ids.every((id) => moebel.includes(id));
   const alleElektro = ids.every((id) => !moebel.includes(id));
   const wunsch = alleMoebel
-    ? ["AB Möbel", "Nordlicht Markt", "StadtKauf Nürnberg"]
+    ? ["AB Möbel", "StadtKauf Nürnberg"]
     : alleElektro
       ? ["Elektro World", "SmartTrade", "TechMarkt Würzburg"]
-      : ["StadtKauf Nürnberg", "Nordlicht Markt"];
+      : ["StadtKauf Nürnberg"];
   const kandidaten = passend.filter((name) => wunsch.includes(name));
   return gwgPick(kandidaten.length ? kandidaten : passend);
 }
