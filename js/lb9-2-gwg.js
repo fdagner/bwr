@@ -294,7 +294,7 @@ function gwgZahlungText(zahlung, kartenart) {
   if (zahlung === "karte") {
     return `Die Bezahlung erfolgt mit Karte (${kartenart || "Girocard"}).`;
   }
-  return "Der Gesamtbetrag wird auf Ziel beglichen.";
+  return "Der Gesamtbetrag wird auf Ziel in Rechnung gestellt.";
 }
 
 function gwgWaehleZahlung(vorgabe) {
