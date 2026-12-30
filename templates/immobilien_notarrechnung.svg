@@ -64,7 +64,7 @@
     <text x="390" y="704" font-family="Arial" font-size="16" fill="#1f2933"><tspan id="immobilienUstSatz">+ 19</tspan> % USt</text>
     <text id="immobilienUstBetrag" x="690" y="704" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
     <rect x="390" y="716" width="300" height="1" fill="#243746"/>
-    <text x="390" y="740" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Rechnungsbetrag</text>
+    <text x="390" y="740" font-family="Arial" font-size="17" font-weight="bold" fill="#243746">Gesamtbetrag</text>
     <text id="immobilienRechnungsbetrag" x="690" y="740" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
