@@ -160,7 +160,7 @@ function immoSchreibeZufaelligeWerteInInputs() {
     gebPreis = preise.gebPreis;
   }
   const steuerSatz = IMMO_GRENZE;
-  const notarNetto = immoRnd(900, 2600, 100);
+  const notarNetto = immoRnd(500, 2600, 100);
 
   const setVal = (id, val) => {
     const el = document.getElementById(id);
@@ -192,7 +192,14 @@ function immoBaueDaten() {
   if (art === "unbebaut") gebPreis = 0;
 
   const steuerSatz = Math.max(0, immoLeseZahl("immoSteuerInput", IMMO_GRENZE));
-  const notarNetto = Math.max(0, Math.round(immoLeseZahl("immoNotarInput", 0)));
+  const notarNetto = Math.max(
+    500,
+    Math.round(immoLeseZahl("immoNotarInput", 500)),
+  );
+  const notarInput = document.getElementById("immoNotarInput");
+  if (notarInput && Number(notarInput.value) !== notarNetto) {
+    notarInput.value = notarNetto;
+  }
   const grundbuch = 0;
   const maklerSatz = 0;
 
@@ -372,7 +379,7 @@ function immoBuchungen(d) {
 }
 
 function immoPunkte(d) {
-  const a1 = 2;
+  const a1 = d.art === "bebaut" ? 3 : 2;
   const buchungen = immoBuchungen(d);
   const punkte = buchungen.map((b) => b.punkte);
   const a2 = punkte.reduce((summe, wert) => summe + wert, 0);
@@ -873,10 +880,12 @@ function erstelleMoodleMarkscheme(d, inhalt) {
   ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
   ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis: minus 1 Punkt.\n\n";
 
-  ms += `AUFGABE 1 – Anschaffungskosten (${immoPunkteText(p.a1)})\n`;
-  ms += "  1 P  Grunderwerbsteuer korrekt berechnet\n";
-  ms += "  1 P  Anschaffungskosten korrekt berechnet\n";
-  ms += "  Die anteilige Verteilung der Anschaffungsnebenkosten ist Bestandteil der Berechnung.\n\n";
+  ms += `AUFGABE 1 - Anschaffungskosten (${immoPunkteText(p.a1)})\n`;
+  if (d.art === "bebaut") {
+    ms += "  1 P  Aufschlüsselung der Notarkosten und Grunderwerbsteuer auf Grundstück und Gebäude\n";
+  }
+  ms += `  1 P  Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}) korrekt berechnet\n`;
+  ms += "  1 P  Anschaffungskosten korrekt berechnet (Summe)\n\n";
 
   immoBuchungen(d).forEach((b) => {
     ms += `AUFGABE ${b.nr} – ${b.titel} (${immoPunkteText(b.punkte)})\n`;
@@ -1010,18 +1019,25 @@ function immoScormFall(d) {
       ),
     },
   ];
-  const schritte = [{ felder: ["steuer_land"] }];
-  if (hatGeb) schritte.push({ felder: ["steuer_geb"] });
+  const schritte = hatGeb
+    ? [{ felder: ["steuer_land", "steuer_geb"] }]
+    : [{ felder: ["steuer_land"] }];
   if (d.notarNetto > 0 || d.grundbuch > 0) {
-    zeilen.push({
-      label: "+ Notarkosten",
-      zellen: zelle(
-        zahl(d.notarNetLand, "notar_land"),
-        zahl(d.notarNetGeb, "notar_geb"),
-      ),
-    });
-    schritte.push({ felder: ["notar_land"] });
-    if (hatGeb) schritte.push({ felder: ["notar_geb"] });
+    if (hatGeb) {
+      zeilen.push({
+        label: "+ Notarkosten",
+        zellen: zelle(
+          zahl(d.notarNetLand, "notar_land"),
+          zahl(d.notarNetGeb, "notar_geb"),
+        ),
+      });
+      schritte.push({ felder: ["notar_land", "notar_geb"] });
+    } else {
+      zeilen.push({
+        label: "+ Notarkosten",
+        zellen: zelle(fest(d.notarNetLand)),
+      });
+    }
   }
   if (d.maklerNetto > 0) {
     zeilen.push({
@@ -1037,8 +1053,11 @@ function immoScormFall(d) {
       zahl(d.akGeb, "ak_geb"),
     ),
   });
-  schritte.push({ felder: ["ak_land"] });
-  if (hatGeb) schritte.push({ felder: ["ak_geb"] });
+  schritte.push(
+    hatGeb
+      ? { felder: ["ak_land", "ak_geb"] }
+      : { felder: ["ak_land"] },
+  );
 
   const teile = [
     {
