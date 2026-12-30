@@ -2742,8 +2742,6 @@ function loadImmobilienData() {
     "immobilienNotarOrt",
     `${notar.adresse?.plz || ""} ${notar.adresse?.ort || ""}`.trim(),
   );
-  setText("immobilienNotarTelefon", notar.kontakt?.telefon);
-  setText("immobilienNotarEmail", notar.kontakt?.email);
   setText("immobilienBank", notar.bank);
   setText("immobilienIban", `IBAN: ${notar.iban || ""}`);
   setText("immobilienBic", `BIC: ${notar.bic || ""}`);
