@@ -67,18 +67,6 @@ const GWG_ARTEN = [
     nebenkosten: ["Softwareinstallation", "Lieferung", "Einrichtung"],
   },
   {
-    id: "scanner",
-    name: "Belegscanner",
-    artikel: "einen Belegscanner",
-    plural: "Belegscanner",
-    kontoNr: "0860",
-    min: 180,
-    max: 1600,
-    nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
-    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
-    absGrund: "nur mit Computer nutzbar",
-  },
-  {
     id: "drucker",
     name: "Laserdrucker",
     artikel: "einen Laserdrucker",
@@ -1217,7 +1205,7 @@ ZUSATZREGELN FÜR GERINGWERTIGE WIRTSCHAFTSGÜTER (GWG)
 - Bis 250,00 €: Kleingut, sofortiger Aufwand auf 6800 BMK.
 - 250,01 € bis 800,00 €: GWG, Konto 0890 GWG; am Jahresende vollständig abschreiben mit 6540 ABGWG an 0890 GWG.
 - Ab 800,01 €: normale Sachanlage, Abschreibung über die Nutzungsdauer.
-- Die ABS-Regel muss erfüllt sein: abnutzbar, beweglich und selbständig nutzbar. Ist sie nicht erfüllt (z. B. Computermonitor, Laserdrucker oder Scanner – nur mit Computer/Netzwerk nutzbar), wird das Wirtschaftsgut als normale Sachanlage aktiviert (z. B. 0860 BM), unabhängig vom Preis.
+- Die ABS-Regel muss erfüllt sein: abnutzbar, beweglich und selbständig nutzbar. Ist sie nicht erfüllt (z. B. Computermonitor oder Laserdrucker – nur mit Computer/Netzwerk nutzbar), wird das Wirtschaftsgut als normale Sachanlage aktiviert (z. B. 0860 BM), unabhängig vom Preis.
 - Bewerte ausschließlich die Schülerantwort und übernimm keine Werte aus der Musterlösung in die Schülerantwort. Abweichungen bei Wert, Konto oder Seite ergeben 0 Punkte für den betroffenen Block.`
   );
 }
