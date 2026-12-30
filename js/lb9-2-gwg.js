@@ -1217,10 +1217,16 @@ function renderAufgaben() {
   if (!container || !d) return;
   const tasks = gwgAufgaben(d);
   const faelle = d.faelle || [];
+  const mehrere = tasks.length > 1;
 
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Geringwertige Wirtschaftsgüter (GWG)</h2>
+      ${
+        mehrere
+          ? `<p style="margin:0 0 12px; max-width:1000px;"><strong>Aufgabe:</strong> Bilde den Buchungssatz zu den Geschäftsfällen.</p>`
+          : ""
+      }
       ${faelle
         .map(
           (fall, i) => `
@@ -1228,7 +1234,11 @@ function renderAufgaben() {
                     padding:12px 18px; margin-bottom:12px; max-width: 1000px">
           <strong>Geschäftsfall${faelle.length > 1 ? " " + (i + 1) : ""}:</strong>
           ${gwgFallHtml(fall)}
-          <p style="margin:8px 0 0;"><strong>Aufgabe${faelle.length > 1 ? " " + (i + 1) : ""}:</strong> ${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>
+          ${
+            mehrere
+              ? ""
+              : `<p style="margin:8px 0 0;"><strong>Aufgabe:</strong> ${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>`
+          }
         </div>`,
         )
         .join("")}
