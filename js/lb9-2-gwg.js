@@ -783,12 +783,7 @@ function gwgAufgaben(d) {
         punkte: buchung.soll.length + buchung.haben.length,
         loesungHtml:
           gwgKaufLoesungHtml(k) +
-          gwgBuchungHtml(buchung.soll, buchung.haben) +
-          (k.kategorie === "klein"
-            ? `<p style="margin:4px 0 0;color:#5a6672;">Kleingut: sofortiger Aufwand auf ${gwgEsc(GWG_KONTO_KLEIN)}.</p>`
-            : k.kategorie === "gwg"
-              ? `<p style="margin:4px 0 0;color:#5a6672;">GWG: am Jahresende vollständig abschreiben.</p>`
-              : `<p style="margin:4px 0 0;color:#5a6672;">Normale Sachanlage: Abschreibung über die Nutzungsdauer.</p>`),
+          gwgBuchungHtml(buchung.soll, buchung.haben),
       });
     } else if (fall.typ === "abschreibung" && fall.abschreibung) {
       const summe = fall.abschreibung.summe;
