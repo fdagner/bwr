@@ -4,7 +4,12 @@
  * Provides named functions used by the associated HTML page(s).
  */
 document.addEventListener("DOMContentLoaded", () => {
-  ["umsatzsteuerInput", "quittungUSTInput", "kassenbonUSTInput"].forEach(
+  [
+    "umsatzsteuerInput",
+    "quittungUSTInput",
+    "kassenbonUSTInput",
+    "immobilienUstInput",
+  ].forEach(
     (id) => {
       const el = document.getElementById(id);
       if (el) el.value = UST_REGEL;

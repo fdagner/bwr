@@ -5928,7 +5928,11 @@ const BELEG_APPLY_CONFIG = {
       const netto = FormatHelper.roundToTwo(
         beurkundung + grundschuld + gebuehren,
       );
-      const ustSatz = num("immobilienUstInput");
+      const ustRaw = value("immobilienUstInput");
+      const ustSatz =
+        ustRaw === ""
+          ? Number(window.UST_REGEL) || 0
+          : num("immobilienUstInput");
       const ustBetrag = FormatHelper.roundToTwo((netto * ustSatz) / 100);
       const brutto = FormatHelper.roundToTwo(netto + ustBetrag);
 
