@@ -992,6 +992,11 @@ function immoScormFall(d) {
   const fest = (wert) => ({ art: "betrag", wert: immoScormZahl(wert), fest: true });
   const zelle = (land, geb) => (hatGeb ? [land, geb] : [land]);
 
+  const zahl = (wert, id) => ({
+    art: "betrag",
+    wert: immoScormZahl(wert),
+    id,
+  });
   const zeilen = [
     {
       label: "Anschaffungspreis",
@@ -999,17 +1004,24 @@ function immoScormFall(d) {
     },
     {
       label: `+ Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)})`,
-      zellen: zelle(fest(d.steuerLand), fest(d.steuerGeb)),
+      zellen: zelle(
+        zahl(d.steuerLand, "steuer_land"),
+        zahl(d.steuerGeb, "steuer_geb"),
+      ),
     },
   ];
+  const schritte = [{ felder: ["steuer_land"] }];
+  if (hatGeb) schritte.push({ felder: ["steuer_geb"] });
   if (d.notarNetto > 0 || d.grundbuch > 0) {
     zeilen.push({
       label: "+ Notarkosten",
       zellen: zelle(
-        fest(d.notarNetLand),
-        fest(d.notarNetGeb),
+        zahl(d.notarNetLand, "notar_land"),
+        zahl(d.notarNetGeb, "notar_geb"),
       ),
     });
+    schritte.push({ felder: ["notar_land"] });
+    if (hatGeb) schritte.push({ felder: ["notar_geb"] });
   }
   if (d.maklerNetto > 0) {
     zeilen.push({
@@ -1021,12 +1033,11 @@ function immoScormFall(d) {
     label: "= Anschaffungskosten",
     trenn: true,
     zellen: zelle(
-      { art: "betrag", wert: immoScormZahl(d.akLand), id: "ak_land" },
-      { art: "betrag", wert: immoScormZahl(d.akGeb), id: "ak_geb" },
+      zahl(d.akLand, "ak_land"),
+      zahl(d.akGeb, "ak_geb"),
     ),
   });
-
-  const schritte = [{ felder: ["ak_land"] }];
+  schritte.push({ felder: ["ak_land"] });
   if (hatGeb) schritte.push({ felder: ["ak_geb"] });
 
   const teile = [
