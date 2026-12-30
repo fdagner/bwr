@@ -388,7 +388,7 @@
       category: "aufgabe-bycs",
       title: "Kauf von Immobilien",
       description:
-        "Aufgabe „Kauf von Immobilien“ als ByCS-Aktivität mit KI-Feedback aus Freitext – inklusive Geschäftsfall, fünf Teilaufgaben und Abgabestatus.",
+        "Aufgabe „Kauf von Immobilien“ als ByCS-Aktivität Aufgabe mit KI-Feedback aus Freitext.",
       image: "showroom/aufgabe-bycs-immobilien-ki-feedback.png",
       link: "lb9-2-immobilien.html",
     },
