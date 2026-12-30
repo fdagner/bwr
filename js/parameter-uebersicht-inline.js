@@ -131,6 +131,36 @@
     },
   ]);
 
+  // Geringwertige Wirtschaftsgüter
+  out += section("Geringwertige Wirtschaftsgüter (GWG)", [
+    {
+      name: "GWG_KLEINGUT_BIS",
+      fachbegriff: "Kleingut (bis 250 €)",
+      wert: fmt(GWG_KLEINGUT_BIS) + " €",
+      beschreibung:
+        "Anschaffungskosten netto pro Stück bis 250,00 €: sofortiger Aufwand, Konto 6800 BMK.",
+      verwendung: [
+        {
+          label: "lb9-2-gwg",
+          url: "lb9-2-gwg.html",
+        },
+      ],
+    },
+    {
+      name: "GWG_BIS",
+      fachbegriff: "Geringwertige Wirtschaftsgüter (GWG)",
+      wert: fmt(GWG_BIS) + " €",
+      beschreibung:
+        "Anschaffungskosten netto pro Stück von 250,01 € bis 800,00 €: Konto 0890 GWG, am Jahresende voll abschreiben (6540 ABGWG an 0890 GWG). Ab 800,01 € normale Sachanlage mit Abschreibung über die Nutzungsdauer.",
+      verwendung: [
+        {
+          label: "lb9-2-gwg",
+          url: "lb9-2-gwg.html",
+        },
+      ],
+    },
+  ]);
+
   // Aufbewahrungsfristen
   out += section("Aufbewahrungsfristen (HGB, AO, UStG)", [
     {

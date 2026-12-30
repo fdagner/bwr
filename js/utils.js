@@ -292,6 +292,13 @@ window.UST_ERMAESSIGT = UST_ERMAESSIGT;
 const GRUNDERWERBSTEUER = 3.5;
 window.GRUNDERWERBSTEUER = GRUNDERWERBSTEUER;
 
+// Geringwertige Wirtschaftsgüter: Anschaffungskosten netto pro Stück.
+// Die Seiten lesen die Werte über window.GWG_KLEINGUT_BIS / window.GWG_BIS.
+const GWG_KLEINGUT_BIS = 250; // bis 250,00 €: sofort Aufwand (6800 BMK)
+const GWG_BIS = 800; // 250,01 € bis 800,00 €: GWG (0890 GWG), am Jahresende voll abschreiben
+window.GWG_KLEINGUT_BIS = GWG_KLEINGUT_BIS;
+window.GWG_BIS = GWG_BIS;
+
 // ============================================================================
 // AUFBEWAHRUNGSFRISTEN FÜR BELEGE (HGB, AO, UStG)
 // ============================================================================
