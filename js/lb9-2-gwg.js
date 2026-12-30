@@ -176,16 +176,6 @@ const GWG_ARTEN = [
     nebenkosten: ["Lieferung", "Montage"],
   },
   {
-    id: "empfangstresen",
-    name: "Empfangstresen",
-    artikel: "einen Empfangstresen",
-    plural: "Empfangstresen",
-    kontoNr: "0870",
-    min: 800,
-    max: 4000,
-    nebenkosten: ["Lieferung", "Montage"],
-  },
-  {
     id: "grossformatdrucker",
     name: "Großformatdrucker",
     artikel: "einen Großformatdrucker",
