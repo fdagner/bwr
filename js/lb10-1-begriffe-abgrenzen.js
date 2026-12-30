@@ -496,11 +496,18 @@ function baClozeXml(faelle) {
   const luecke = (eintraege) =>
     `{1:MULTIRESPONSE_H:${optionen(eintraege)}}`;
 
+  const introStyle =
+    "margin:0 0 14px;padding:10px 14px;background:#f4f9fd;" +
+    "border-left:4px solid #2f6f96;border-radius:0 6px 6px 0;" +
+    "font-size:15px;line-height:1.55;color:#222;";
+  const labelStyle =
+    "width:94px;padding:8px 10px 8px 12px;background:#fbfdff;" +
+    "color:#2f6f96;font-size:13px;font-weight:700;vertical-align:top;" +
+    "white-space:nowrap;";
   const fragetext =
-    `<p>Für ${baEsc(faelle.firma || "")} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
-    `<ol>` +
+    `<p style="${introStyle}">Für ${baEsc(faelle.firma || "")} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
     faelle
-      .map((fall) => {
+      .map((fall, index) => {
         const begriffe = [
           { text: "Ausgabe", richtig: fall.ausgabe },
           { text: "Aufwand", richtig: fall.aufwand },
@@ -517,13 +524,30 @@ function baClozeXml(faelle) {
           { text: "erfolgswirksam", richtig: fall.wirkung === "erfolg" },
         ];
         return (
-          `<li style="margin-bottom:14px;">${baEsc(fall.text)}<br>` +
-          `Begriffe: ${luecke(begriffe)}<br>` +
-          `Wirkung: ${luecke(wirkung)}</li>`
+          `<table style="width:100%;border-collapse:collapse;margin:0 0 14px;` +
+          `border:1px solid #c9dcec;background:#ffffff;font-size:15px;line-height:1.5;color:#222;">` +
+          `<tbody>` +
+          `<tr>` +
+          `<td colspan="2" style="padding:10px 12px;background:#f4f9fd;` +
+          `border-bottom:1px solid #d7e6f2;line-height:1.55;">` +
+          `<span style="display:inline-block;min-width:24px;height:24px;line-height:24px;` +
+          `text-align:center;border-radius:12px;background:#2f6f96;color:#ffffff;` +
+          `font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle;">${index + 1}</span>` +
+          `${baEsc(fall.text)}` +
+          `</td>` +
+          `</tr>` +
+          `<tr>` +
+          `<td style="${labelStyle}border-bottom:1px solid #eef5fa;">Begriffe</td>` +
+          `<td style="padding:7px 12px 7px 4px;border-bottom:1px solid #eef5fa;line-height:1.9;">${luecke(begriffe)}</td>` +
+          `</tr>` +
+          `<tr>` +
+          `<td style="${labelStyle}">Wirkung</td>` +
+          `<td style="padding:7px 12px 8px 4px;line-height:1.9;">${luecke(wirkung)}</td>` +
+          `</tr>` +
+          `</tbody></table>`
         );
       })
-      .join("") +
-    `</ol>`;
+      .join("");
 
   const loesung =
     `<p><strong>Lösung</strong></p>` +
