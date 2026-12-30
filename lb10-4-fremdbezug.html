@@ -89,7 +89,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=47" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=28"></script>
@@ -112,111 +112,44 @@
           Es wird eine zufällige Aufgabe zur Entscheidung Eigenfertigung oder
           Fremdbezug erstellt.
         </p>
-        <h3>Unternehmen auswählen</h3>
-        <div
-          class="flex-row"
-          style="
-            align-items: center;
-            margin-bottom: 12px;
-            gap: 15px;
-            flex-wrap: wrap;
-          "
-        >
-          <div>
-            <label for="marketingKunde">Unternehmen:</label>
-            <select
-              id="marketingKunde"
-              class="meinUnternehmen"
-              data-on-change='[{"fn":"generateProblem","args":[]}]'
-            >
-              <!-- Wird automatisch aus YAML befüllt -->
-            </select>
-          </div>
-        </div>
-        <h3>Daten</h3>
-        <div class="grid3">
-          <fieldset class="vorlage-green">
-            <legend>Aufgabentyp</legend>
-            <div class="form-field">
-              <label for="problemType">Fall-Typ</label>
-              <select
-                id="problemType"
-                data-on-change='[{"fn":"generateProblem","args":[]}]'
-              >
-                <option value="1">Fremdbezug berechnen</option>
-                <option value="2">Eigenfertigung berechnen</option>
-                <option value="3" selected>
-                  Fremdbezug & Eigenfertigung berechnen
-                </option>
-                <option value="4">Entscheidung anhand der Grafik</option>
-              </select>
-            </div>
-          </fieldset>
-
-          <!-- Manuelle Eingabefelder (ohne oninput, Steuerung per Button) -->
-
-          <fieldset class="vorlage-red">
-            <legend>Fremdbezug</legend>
-            <div class="form-field">
-              <div>
-                <label for="listeneinkaufspreisInput"
-                  >Listeneinkaufspreis (€)</label
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-card">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="marketingKunde">Unternehmen</label>
+                <select
+                  id="marketingKunde"
+                  class="meinUnternehmen"
+                  data-on-change='[{"fn":"generateProblem","args":[]}]'
                 >
-                <input
-                  type="number"
-                  id="listeneinkaufspreisInput"
-                  placeholder="z. B. 60"
-                  min="10"
-                  max="500"
-                  step="5"
-                />
+                  <!-- Wird automatisch aus YAML befüllt -->
+                </select>
               </div>
-              <div>
-                <label for="rabattInput">Rabatt (%)</label>
-                <input
-                  type="number"
-                  id="rabattInput"
-                  placeholder="z. B. 10"
-                  min="0"
-                  max="50"
-                  step="1"
-                />
-              </div>
-            </div>
-          </fieldset>
+            </fieldset>
 
-          <fieldset class="vorlage-blue">
-            <legend>Eigenfertigung</legend>
-            <div class="form-field">
-              <div>
-                <label for="variableKostenInput">Variable Kosten (€)</label>
-                <input
-                  type="number"
-                  id="variableKostenInput"
-                  placeholder="z. B. 30"
-                  min="5"
-                  max="400"
-                  step="1"
-                />
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="problemType">Fall-Typ</label>
+                <select
+                  id="problemType"
+                  data-on-change='[{"fn":"generateProblem","args":[]}]'
+                >
+                  <option value="1">Fremdbezug berechnen</option>
+                  <option value="2">Eigenfertigung berechnen</option>
+                  <option value="3" selected>
+                    Fremdbezug &amp; Eigenfertigung berechnen
+                  </option>
+                  <option value="4">Entscheidung anhand der Grafik</option>
+                </select>
               </div>
-              <div>
-                <label for="fixkostenInput">Fixkosten gesamt (€)</label>
-                <input
-                  type="number"
-                  id="fixkostenInput"
-                  placeholder="z. B. 15000"
-                  min="0"
-                  max="200000"
-                  step="500"
-                />
-              </div>
-            </div>
-          </fieldset>
+            </fieldset>
 
-          <fieldset class="vorlage-pink">
-            <legend>Stückzahl</legend>
-            <div class="form-field">
-              <div>
+            <fieldset class="field-card">
+              <legend>Stückzahl</legend>
+              <div class="form-field">
                 <label for="mengeInput">Stückzahl / Menge</label>
                 <input
                   type="number"
@@ -227,9 +160,73 @@
                   step="50"
                 />
               </div>
-            </div>
-          </fieldset>
-        </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>Kostenvergleich</h3>
+          <div class="form-grid form-grid--2">
+            <!-- Manuelle Eingabefelder (ohne oninput, Steuerung per Button) -->
+            <fieldset class="field-card">
+              <legend>Fremdbezug</legend>
+              <div class="form-field">
+                <div>
+                  <label for="listeneinkaufspreisInput"
+                    >Listeneinkaufspreis (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="listeneinkaufspreisInput"
+                    placeholder="z. B. 60"
+                    min="10"
+                    max="500"
+                    step="5"
+                  />
+                </div>
+                <div>
+                  <label for="rabattInput">Rabatt (%)</label>
+                  <input
+                    type="number"
+                    id="rabattInput"
+                    placeholder="z. B. 10"
+                    min="0"
+                    max="50"
+                    step="1"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card">
+              <legend>Eigenfertigung</legend>
+              <div class="form-field">
+                <div>
+                  <label for="variableKostenInput">Variable Kosten (€)</label>
+                  <input
+                    type="number"
+                    id="variableKostenInput"
+                    placeholder="z. B. 30"
+                    min="5"
+                    max="400"
+                    step="1"
+                  />
+                </div>
+                <div>
+                  <label for="fixkostenInput">Fixkosten gesamt (€)</label>
+                  <input
+                    type="number"
+                    id="fixkostenInput"
+                    placeholder="z. B. 15000"
+                    min="0"
+                    max="200000"
+                    step="500"
+                  />
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </section>
 
         <br />
         <div class="btn-aktion-row">
