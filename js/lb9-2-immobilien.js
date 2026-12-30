@@ -387,28 +387,27 @@ function immoPunkteText(n) {
 }
 
 function immoGeschaeftsfallText(d) {
-  let text = `Beleg 1 – Kaufvertrag: ${d.kunde} kauft ${
+  let text = `${d.kunde} kauft ${
     d.art === "bebaut"
       ? "ein bebautes Grundstück mit Betriebsgebäude"
       : "ein unbebautes Grundstück"
   }. `;
-  text += `Kaufpreis Grundstück: ${immoFormatEuro(d.landPreis)}`;
+  text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)} für das Grundstück`;
   if (d.art === "bebaut") {
-    text += `; Kaufpreis Gebäude: ${immoFormatEuro(d.gebPreis)}`;
+    text += ` und ${immoFormatEuro(d.gebPreis)} für das Gebäude`;
   }
-  text += `; Gesamtkaufpreis: ${immoFormatEuro(d.gesamtPreis)}. `;
-  text += immoKaufZahlungText(d.kaufZiel) + "\n";
-  text += `Beleg 2 – Grunderwerbsteuerbescheid: Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = ${immoFormatEuro(d.steuer)} fest.\n`;
-  text += `Beleg 3 – Notarrechnung: Notarkosten ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % USt, Grundbuchgebühren ${immoFormatEuro(d.grundbuch)}. ${immoZahlungText(d.notarZiel)}\n`;
+  text += ` (Gesamtkaufpreis ${immoFormatEuro(d.gesamtPreis)}). `;
+  text += immoKaufZahlungText(d.kaufZiel) + " ";
+  text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}. `;
+  text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. ${immoZahlungText(d.notarZiel)} `;
   if (d.maklerNetto > 0) {
-    text += `Beleg ${d.belege.find((b) => b.art === "makler").nr} – Maklerrechnung: ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis = ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt. ${immoZahlungText(d.maklerZiel)}\n`;
+    text += `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer. ${immoZahlungText(d.maklerZiel)} `;
   }
-  const finBeleg = d.belege.find((b) => b.art === "finanzierung");
-  text += `Beleg ${finBeleg.nr} – Finanzierungskosten: `;
+  text += "Für die Finanzierung fallen an: ";
   text += d.zusatzkosten
     .map((k) => `${k.bezeichnung} ${immoFormatEuro(k.betrag)} (${k.detail})`)
     .join("; ");
-  text += ".\n";
+  text += ".";
   return text;
 }
 
@@ -460,7 +459,7 @@ function immoLoesungTask2Html(d) {
   return immoBuchungen(d)
     .map(
       (b) =>
-        `<div style="margin:0 0 10px;"><div style="font-weight:600;margin-bottom:3px;">Beleg ${b.nr} – ${b.titel}</div>${immoBuchungHtml(b)}</div>`,
+        `<div style="margin:0 0 10px;"><div style="font-weight:600;margin-bottom:3px;">${b.titel}</div>${immoBuchungHtml(b)}</div>`,
     )
     .join("");
 }
@@ -490,17 +489,10 @@ function renderAufgaben() {
     .filter(Boolean)
     .map((zeile) => `<div style="margin:2px 0;">${immoEsc(zeile)}</div>`)
     .join("");
-  const finBeleg = d.belege.find((b) => b.art === "finanzierung");
-  const buchungBelege = d.belege.filter((b) => b.art !== "finanzierung");
-  const buchungText =
-    buchungBelege.length === 3
-      ? "zu den Belegen 1 bis 3"
-      : `zu den Belegen 1 bis ${buchungBelege.length}`;
-
   const aufgaben = [
     `Berechne die Anschaffungskosten für das Grundstück${d.art === "bebaut" ? " und das Gebäude" : ""}. Verteile die Anschaffungsnebenkosten anteilig nach den Kaufpreisen.`,
-    `Bilde die Buchungssätze ${buchungText}.`,
-    `Prüfe die Finanzierungskosten aus Beleg ${finBeleg.nr}: Dürfen sie in die Anschaffungskosten einbezogen werden? Begründe kurz.`,
+    "Bilde die Buchungssätze zu den Geschäftsfällen.",
+    "Prüfe die Finanzierungskosten: Dürfen sie in die Anschaffungskosten einbezogen werden? Begründe kurz.",
   ];
 
   container.innerHTML = `
@@ -509,7 +501,7 @@ function renderAufgaben() {
 
       <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
-        <strong>Geschäftsfälle / Belege:</strong><br>
+        <strong>Geschäftsfall:</strong><br>
         ${belegText}
       </div>
 
@@ -543,165 +535,57 @@ function renderAufgaben() {
 }
 
 // ============================================================================
-// BELEGE ALS BUTTONS UND GENERIERTE BELEGDOKUMENTE
+// BELEGE ÜBER belege.html (LINK-PARAMETER)
 // ============================================================================
+
+/**
+ * Baut die URL für die Notarrechnung über den Belege-Generator.
+ * Die Vorlage "Rechnung" existiert in belege.html; dort wird das
+ * Unternehmen "Notariat Weidner" als Lieferer verwendet.
+ *
+ * @param {Object} d Gespeicherte Aufgabendaten.
+ * @returns {string} Relative URL zu belege.html.
+ */
+function immoNotarBelegUrl(d) {
+  const params = new URLSearchParams();
+  params.set("beleg", "rechnung");
+  params.set("artikel1", "Notarkosten");
+  params.set("menge1", "1");
+  params.set("einheit1", "pauschal");
+  params.set("einzelpreis1", String(d.notarNetto));
+  params.set("umsatzsteuer", String(UST_REGEL));
+  params.set("zahlungsziel", "30");
+  params.set("skonto", "0");
+  params.set("skontofrist", "0");
+  params.set("tag", d.datumTag);
+  params.set("monat", String(d.datumMonat).padStart(2, "0"));
+  params.set("jahr", String(d.datumJahr));
+  params.set("lieferer", "Notariat Weidner");
+  if (d.kunde && !/^\[/.test(d.kunde)) params.set("kunde", d.kunde);
+  return `belege.html?${params.toString()}`;
+}
 
 function renderBelegButtons() {
   const d = letzteImmobilienAufgabe;
   const col = document.getElementById("button-column");
   if (!col || !d) return;
   col.innerHTML = "";
-  d.belege.forEach((beleg) => {
-    const wrap = document.createElement("div");
-    wrap.style.margin = "12px 0";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "geschaeftsfall-beleg-button";
-    button.style.cssText =
-      "width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;";
-    button.textContent = `${beleg.nr}. ${beleg.titel} erstellen`;
-    button.title = `${beleg.titel} für die aktuelle Aufgabe erstellen`;
-    button.dataset.onClick = JSON.stringify([
-      { fn: "immoOeffneBeleg", args: [beleg.art] },
-    ]);
-    wrap.appendChild(button);
-    col.appendChild(wrap);
-  });
-}
 
-function immoBelegRahmen(titel, inhalt, d) {
-  return `<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<title>${immoEsc(titel)}</title>
-<style>
-  body { margin: 0; padding: 28px; background: #eef1f5; font-family: Arial, Helvetica, sans-serif; color: #1f2933; }
-  .sheet { max-width: 820px; margin: 0 auto; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.16); padding: 34px 42px; line-height: 1.45; }
-  .toolbar { max-width: 820px; margin: 0 auto 12px; text-align: right; }
-  .toolbar button { padding: 8px 14px; border: 0; border-radius: 5px; background: #2e7dba; color: #fff; cursor: pointer; font-size: 14px; }
-  .kopf { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 22px; }
-  .firma { font-size: 21px; font-weight: 700; }
-  .klein { font-size: 13px; color: #52606d; }
-  .doktitel { font-size: 24px; font-weight: 700; margin: 18px 0 14px; }
-  .zeile { display: flex; justify-content: space-between; gap: 24px; padding: 4px 0; }
-  .zeile span:last-child { text-align: right; white-space: nowrap; }
-  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
-  th, td { border-bottom: 1px solid #d9e2ec; padding: 7px 4px; text-align: left; }
-  th:last-child, td:last-child { text-align: right; white-space: nowrap; }
-  .summe td { border-top: 2px solid #333; font-weight: 700; }
-  .hinweis { margin-top: 16px; padding: 10px 12px; background: #f4f7fa; border-left: 3px solid #2e7dba; font-size: 14px; }
-  @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } .sheet { box-shadow: none; max-width: none; padding: 0; } }
-</style>
-</head>
-<body>
-<div class="toolbar"><button id="printBtn" type="button">Drucken / als PDF speichern</button></div>
-<div class="sheet">${inhalt}</div>
-</body>
-</html>`;
-}
-
-function immoBelegHtml(art, d) {
-  if (art === "kauf") {
-    const zeilen = d.art === "bebaut"
-      ? `<div class="zeile"><span>Kaufpreis Grundstück</span><span>${immoFormatEuro(d.landPreis)}</span></div>
-         <div class="zeile"><span>Kaufpreis Betriebsgebäude</span><span>${immoFormatEuro(d.gebPreis)}</span></div>
-         <div class="zeile summe"><span>Gesamtkaufpreis</span><span>${immoFormatEuro(d.gesamtPreis)}</span></div>`
-      : `<div class="zeile"><span>Kaufpreis Grundstück</span><span>${immoFormatEuro(d.landPreis)}</span></div>
-         <div class="zeile summe"><span>Gesamtkaufpreis</span><span>${immoFormatEuro(d.landPreis)}</span></div>`;
-    const inhalt = `
-      <div class="kopf"><div><div class="firma">Notariat Weidner</div><div class="klein">Dr. jur. Werner Weidner · Notarstraße 10 · 92639 Weiden</div></div><div class="klein">${d.datumText}</div></div>
-      <div class="doktitel">Kaufvertrag</div>
-      <p>Zwischen <strong>${immoEsc(d.kunde)}</strong> (Käufer) und dem Eigentümer (Verkäufer) wird folgender Kaufvertrag geschlossen:</p>
-      <p>Der Verkäufer verkauft und übergibt dem Käufer ${d.art === "bebaut" ? "das bebaute Grundstück mit dem darauf befindlichen Betriebsgebäude" : "das unbebaute Grundstück"}.</p>
-      ${zeilen}
-      <div class="hinweis">${immoKaufZahlungText(d.kaufZiel)}</div>
-    `;
-    return immoBelegRahmen("Kaufvertrag", inhalt, d);
-  }
-
-  if (art === "steuer") {
-    const inhalt = `
-      <div class="kopf"><div><div class="firma">Finanzamt</div><div class="klein">Festsetzung der Grunderwerbsteuer</div></div><div class="klein">${d.datumText}</div></div>
-      <div class="doktitel">Grunderwerbsteuerbescheid</div>
-      <p>Für den Erwerb des Grundstücks durch <strong>${immoEsc(d.kunde)}</strong> wird die Grunderwerbsteuer wie folgt festgesetzt:</p>
-      <table>
-        <tr><th>Bemessungsgrundlage</th><th>Betrag</th></tr>
-        <tr><td>Kaufpreis Grundstück${d.art === "bebaut" ? " und Gebäude" : ""}</td><td>${immoFormatEuro(d.gesamtPreis)}</td></tr>
-        <tr><td>Steuersatz</td><td>${immoFormatProzent(d.steuerSatz)}</td></tr>
-        <tr class="summe"><td>Festgesetzte Grunderwerbsteuer</td><td>${immoFormatEuro(d.steuer)}</td></tr>
-      </table>
-      <div class="hinweis">Die Steuer ist innerhalb eines Monats nach Bekanntgabe des Bescheids fällig.</div>
-    `;
-    return immoBelegRahmen("Grunderwerbsteuerbescheid", inhalt, d);
-  }
-
-  if (art === "notar") {
-    const inhalt = `
-      <div class="kopf"><div><div class="firma">Notariat Weidner</div><div class="klein">Dr. jur. Werner Weidner · Notarstraße 10 · 92639 Weiden</div></div><div class="klein">${d.datumText}</div></div>
-      <div class="doktitel">Notarrechnung</div>
-      <p>Rechnung für <strong>${immoEsc(d.kunde)}</strong> im Rahmen des Grundstückskaufs:</p>
-      <table>
-        <tr><th>Leistung</th><th>Betrag</th></tr>
-        <tr><td>Notarkosten (netto)</td><td>${immoFormatEuro(d.notarNetto)}</td></tr>
-        <tr><td>${UST_REGEL} % Umsatzsteuer</td><td>${immoFormatEuro(d.notarUst)}</td></tr>
-        <tr><td>Grundbuchgebühren</td><td>${immoFormatEuro(d.grundbuch)}</td></tr>
-        <tr class="summe"><td>Rechnungsbetrag</td><td>${immoFormatEuro(immoRound2(d.notarBrutto + d.grundbuch))}</td></tr>
-      </table>
-      <div class="hinweis">${immoZahlungText(d.notarZiel)}</div>
-    `;
-    return immoBelegRahmen("Notarrechnung", inhalt, d);
-  }
-
-  if (art === "makler") {
-    const inhalt = `
-      <div class="kopf"><div><div class="firma">Immobilienmakler</div><div class="klein">Vermittlung von Grundstücken</div></div><div class="klein">${d.datumText}</div></div>
-      <div class="doktitel">Maklerrechnung</div>
-      <p>Für die Vermittlung des Grundstücks an <strong>${immoEsc(d.kunde)}</strong> berechnen wir:</p>
-      <table>
-        <tr><th>Leistung</th><th>Betrag</th></tr>
-        <tr><td>Maklergebühren (${immoFormatProzent(d.maklerSatz)} vom Gesamtkaufpreis, netto)</td><td>${immoFormatEuro(d.maklerNetto)}</td></tr>
-        <tr><td>${UST_REGEL} % Umsatzsteuer</td><td>${immoFormatEuro(d.maklerUst)}</td></tr>
-        <tr class="summe"><td>Rechnungsbetrag</td><td>${immoFormatEuro(d.maklerBrutto)}</td></tr>
-      </table>
-      <div class="hinweis">${immoZahlungText(d.maklerZiel)}</div>
-    `;
-    return immoBelegRahmen("Maklerrechnung", inhalt, d);
-  }
-
-  const fin = d.zusatzkosten
-    .map(
-      (k) =>
-        `<tr><td>${immoEsc(k.bezeichnung)} (${immoEsc(k.detail)})</td><td>${immoFormatEuro(k.betrag)}</td></tr>`,
-    )
-    .join("");
-  const inhalt = `
-    <div class="kopf"><div><div class="firma">Hausbank</div><div class="klein">Finanzierung des Grundstückskaufs</div></div><div class="klein">${d.datumText}</div></div>
-    <div class="doktitel">Finanzierungskosten</div>
-    <p>Für die Finanzierung des Grundstückskaufs durch <strong>${immoEsc(d.kunde)}</strong> fallen folgende Kosten an:</p>
-    <table><tr><th>Kostenart</th><th>Betrag</th></tr>${fin}</table>
-  `;
-  return immoBelegRahmen("Finanzierungskosten", inhalt, d);
-}
-
-function immoOeffneBeleg(art) {
-  const d = letzteImmobilienAufgabe;
-  if (!d) {
-    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
-    return;
-  }
-  const html = immoBelegHtml(art, d);
-  const w = window.open("", "_blank");
-  if (!w) {
-    zeigeModal("Das Belegfenster wurde vom Browser blockiert. Bitte Popups erlauben.");
-    return;
-  }
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  const printBtn = w.document.getElementById("printBtn");
-  if (printBtn) printBtn.addEventListener("click", () => w.print());
-  w.focus();
+  // Für den Kaufvertrag, den Grunderwerbsteuerbescheid, die Maklerrechnung
+  // und die Finanzierungskosten gibt es in belege.html derzeit keine
+  // passende Vorlage. Daher wird nur die Notarrechnung als Button angeboten.
+  const url = immoNotarBelegUrl(d);
+  const wrap = document.createElement("div");
+  wrap.style.margin = "12px 0";
+  wrap.innerHTML = `
+    <button class="geschaeftsfall-beleg-button"
+      data-url="${url.replace(/&/g, "&amp;")}"
+      data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
+      title="Notarrechnung für die aktuelle Aufgabe erstellen"
+      style="width:100%; padding:10px 12px; font-size:14px; margin-bottom:8px;">
+      Notarrechnung erstellen
+    </button>`;
+  col.appendChild(wrap);
 }
 
 // ============================================================================
@@ -783,7 +667,7 @@ Buchungssätze:
 ${immoBuchungen(d)
   .map(
     (b) =>
-      `Beleg ${b.nr} – ${b.titel}: ` +
+      `${b.titel}: ` +
       b.soll.map((p) => `${p.konto} ${immoFormatEuro(p.betrag)}`).join(" / ") +
       ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`,
   )
@@ -874,7 +758,7 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     if (d.art === "bebaut") ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
     ms += "\nBuchungssätze:\n";
     immoBuchungen(d).forEach((b) => {
-      ms += `Beleg ${b.nr} – ${b.titel}: ` +
+      ms += `${b.titel}: ` +
         b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
         ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
     });
@@ -899,7 +783,7 @@ function erstelleMoodleMarkscheme(d, inhalt) {
 
   ms += `AUFGABE 2 – Buchungssätze (${immoPunkteText(p.a2)})\n`;
   immoBuchungen(d).forEach((b) => {
-    ms += `  Beleg ${b.nr} – ${b.titel}: 3 P (ein Punkt je erforderlichem Konto)\n`;
+    ms += `  ${b.titel}: 3 P (ein Punkt je erforderlichem Konto)\n`;
   });
   ms += "\n";
 
@@ -1059,8 +943,8 @@ function immoScormFall(d) {
   immoBuchungen(d).forEach((b) => {
     teile.push({
       typ: "buchungssatz",
-      titel: `2. Buchungssatz – Beleg ${b.nr}: ${b.titel}`,
-      text: `Bilde den Buchungssatz zu Beleg ${b.nr} (${b.titel}).`,
+      titel: `2. Buchungssatz – ${b.titel}`,
+      text: `Bilde den Buchungssatz: ${b.titel}.`,
       soll: b.soll.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
@@ -1091,7 +975,7 @@ function immoScormFall(d) {
 
   let loesungHtml = `<p><b>Anschaffungskosten:</b></p>` + immoAkTabelleHtml(d);
   immoBuchungen(d).forEach((b) => {
-    loesungHtml += `<p><b>Beleg ${b.nr} – ${b.titel}:</b></p>` + immoBuchungHtml(b);
+    loesungHtml += `<p><b>${b.titel}:</b></p>` + immoBuchungHtml(b);
   });
   loesungHtml += `<p><b>Nicht aktivierbare Kosten:</b> ` +
     d.zusatzkosten
