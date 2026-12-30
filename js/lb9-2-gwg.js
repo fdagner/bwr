@@ -351,6 +351,37 @@ function gwgAbsPruefungText(art) {
   return text;
 }
 
+function gwgAbsTabelleHtml(art) {
+  const p = gwgAbsPruefung(art);
+  const erfuellt = p.abnutzbar && p.beweglich && p.selbstaendig;
+  const haken = (ok) =>
+    ok
+      ? `<span style="color:#1e7e5e; font-weight:700;">✓</span>`
+      : `<span style="color:#c0392b; font-weight:700;">✗</span>`;
+  const grund = art && art.absGrund ? String(art.absGrund) : "";
+  const zeile = (label, ok, hinweis = "") => `<tr>
+      <td style="min-width:190px; padding:2px 16px 2px 0;">${label}</td>
+      <td style="min-width:70px; padding:2px 16px 2px 0;">${haken(ok)}</td>
+      <td style="padding:2px 0;${ok ? "" : " color:#c0392b;"}">${hinweis ? gwgEsc(hinweis) : ""}</td>
+    </tr>`;
+  const status = erfuellt ? "erfüllt" : "nicht erfüllt";
+  const statusFarbe = erfuellt ? "#1e7e5e" : "#c0392b";
+  let html = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
+  html += `<tr style="border-bottom:1px solid #ccc; font-weight:700;">
+      <td style="padding:2px 16px 2px 0;">Kriterium</td>
+      <td style="padding:2px 16px 2px 0;">erfüllt?</td>
+      <td style="padding:2px 0;">Hinweis</td>
+    </tr>`;
+  html += zeile("abnutzbar", p.abnutzbar);
+  html += zeile("beweglich", p.beweglich);
+  html += zeile("selbständig nutzbar", p.selbstaendig, grund);
+  html += `<tr style="border-top:2px solid #555; font-weight:700;">
+      <td style="padding:4px 16px 2px 0;">ABS-Regel</td>
+      <td colspan="2" style="padding:4px 0; color:${statusFarbe};">${status}</td>
+    </tr></table>`;
+  return html;
+}
+
 function gwgWaehleArt(artId, kategorie) {
   const passend = GWG_ARTEN.filter((a) => {
     if (!gwgAbsErfuellt(a)) {
@@ -714,7 +745,7 @@ function gwgKaufLoesungHtml(k) {
     html += summenZeile("= Anschaffungskosten (netto gesamt)", euro(k.gesamtNetto));
     html += `</table>`;
     html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: jeweils zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)}</p>`;
-    html += `<p style="margin:2px 0 4px;"><strong>ABS-Regel:</strong> alle Positionen abnutzbar, beweglich und selbständig nutzbar – erfüllt.</p>`;
+    html += gwgAbsTabelleHtml(k.positionen[0]?.art);
     html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
     return html;
   }
@@ -772,7 +803,7 @@ function gwgKaufLoesungHtml(k) {
     html += summenZeile("= Anschaffungskosten (netto)", euro(k.gesamtNetto));
   }
   html += `</table>`;
-  html += `<p style="margin:2px 0 4px;"><strong>ABS-Regel:</strong> ${gwgEsc(gwgAbsPruefungText(k.art))}.</p>`;
+  html += gwgAbsTabelleHtml(k.art);
   if (!gwgAbsErfuellt(k.art)) {
     html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(gwgKontoFuerArt(k.art))}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.</p>`;
   } else if (k.kategorie === "klein") {
