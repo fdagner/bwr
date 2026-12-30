@@ -420,7 +420,10 @@
 
   function renderFilters() {
     dom.filters.innerHTML = "";
-    const filters = [{ id: "alle", label: "Auswahl" }].concat(CATEGORIES);
+    const sortiert = CATEGORIES.slice().sort((a, b) =>
+      a.label.localeCompare(b.label, "de", { sensitivity: "base" }),
+    );
+    const filters = [{ id: "alle", label: "Auswahl" }].concat(sortiert);
     filters.forEach((category) => {
       const button = createElement(
         "button",
