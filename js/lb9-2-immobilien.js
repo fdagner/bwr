@@ -407,7 +407,7 @@ function immoBuchungen(d) {
       titel: "Abschreibung Verwaltungsgebäude",
       soll: [{ konto: IMMO_ABSA, betrag: d.afa }],
       haben: [{ konto: IMMO_BVG, betrag: d.afa }],
-      punkte: 2,
+      punkte: d.anschaffungMonat === 1 ? 3 : 4,
     });
   }
 
@@ -974,7 +974,18 @@ function erstelleMoodleMarkscheme(d, inhalt) {
   ms += "  1 P  Anschaffungskosten korrekt berechnet (Summe)\n\n";
 
   immoBuchungen(d).forEach((b) => {
-    ms += `AUFGABE ${b.nr} – ${b.titel} (${immoPunkteText(b.punkte)})\n`;
+    ms += `AUFGABE ${b.nr} - ${b.titel} (${immoPunkteText(b.punkte)})\n`;
+    if (b.nr === 5) {
+      ms += `  Jahres-AfA: ${immoFormatEuro(d.akGeb)} × ${immoFormatProzent(d.afaSatz)} = ${immoFormatEuro(d.afaJahres)} (1 P)\n`;
+      if (d.anschaffungMonat !== 1) {
+        ms += `  AfA 1. Jahr: ${immoFormatEuro(d.afaJahres)} × ${d.afaMonate}/12 = ${immoFormatEuro(d.afa)} (1 P)\n`;
+      }
+      ms += `  Buchungssatz: ${b.soll
+        .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
+        .join(" / ")} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)} (2 P)\n`;
+      ms += `  Ein Punkt je erforderlichem Konto mit Betrag und Seite.\n\n`;
+      return;
+    }
     ms += `  Buchungssatz: ${b.soll
       .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
       .join(" / ")} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
@@ -1157,13 +1168,49 @@ function immoScormFall(d) {
   ];
 
   immoBuchungen(d).forEach((b) => {
+    if (b.nr === 5) {
+      const zeilenAfa = [
+        {
+          label: `Jahres-AfA (${immoFormatProzent(d.afaSatz)} von AK Gebäude)`,
+          zellen: [zahl(d.afaJahres, "afa_jahr")],
+        },
+      ];
+      const schritteAfa = [{ felder: ["afa_jahr"] }];
+      if (d.anschaffungMonat !== 1) {
+        zeilenAfa.push({
+          label: "AfA 1. Jahr (zeitanteilig)",
+          zellen: [zahl(d.afa, "afa")],
+        });
+        schritteAfa.push({ felder: ["afa"] });
+      }
+      teile.push({
+        typ: "tabelle",
+        titel: "5. Abschreibung Verwaltungsgebäude",
+        text: `Der Abschreibungssatz für das Verwaltungsgebäude beträgt ${immoFormatProzent(d.afaSatz)}. Berechne die Abschreibung zum 31.12. des Geschäftsjahres.`,
+        spalten: [],
+        zeilen: zeilenAfa,
+        schritte: schritteAfa,
+      });
+      teile.push({
+        typ: "buchungssatz",
+        titel: "5. Buchungssatz - Abschreibung Verwaltungsgebäude",
+        text: "Bilde den Buchungssatz für die Abschreibung des Verwaltungsgebäudes zum 31.12. des Geschäftsjahres.",
+        soll: b.soll.map((x) => ({
+          konto: x.konto,
+          betrag: immoScormZahl(x.betrag),
+        })),
+        haben: b.haben.map((x) => ({
+          konto: x.konto,
+          betrag: immoScormZahl(x.betrag),
+        })),
+        punkte: 2,
+      });
+      return;
+    }
     teile.push({
       typ: "buchungssatz",
       titel: `${b.nr}. Buchungssatz - ${b.titel}`,
-      text:
-        b.nr === 5
-          ? immoAbschreibungAufgabeText(d)
-          : `Bilde den Buchungssatz: ${b.titel}.`,
+      text: `Bilde den Buchungssatz: ${b.titel}.`,
       soll: b.soll.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
