@@ -102,18 +102,6 @@ const GWG_ARTEN = [
     absGrund: "fest eingebaut",
   },
   {
-    id: "absauganlage",
-    name: "Absauganlage",
-    artikel: "eine fest installierte Absauganlage",
-    plural: "fest installierte Absauganlagen",
-    kontoNr: "0700",
-    min: 500,
-    max: 3500,
-    nebenkosten: ["Montage", "Lieferung"],
-    absPruefung: { abnutzbar: true, beweglich: false, selbstaendig: true },
-    absGrund: "fest installiert",
-  },
-  {
     id: "headset",
     name: "Headset",
     artikel: "ein Headset",
