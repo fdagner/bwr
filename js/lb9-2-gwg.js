@@ -187,6 +187,28 @@ const GWG_ARTEN = [
     nebenkosten: ["Lieferung", "Montage"],
   },
   {
+    id: "bueroleuchte",
+    name: "Büroleuchte",
+    artikel: "eine Büroleuchte",
+    plural: "Büroleuchten",
+    kontoNr: "0870",
+    min: 45,
+    max: 450,
+    nebenkosten: ["Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: true },
+  },
+  {
+    id: "regal",
+    name: "Regal",
+    artikel: "ein Regal",
+    plural: "Regale",
+    kontoNr: "0870",
+    min: 80,
+    max: 1500,
+    nebenkosten: ["Lieferung", "Montage"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: true },
+  },
+  {
     id: "grossformatdrucker",
     name: "Großformatdrucker",
     artikel: "einen Großformatdrucker",
@@ -832,6 +854,8 @@ function gwgKassenbonHaendler(k) {
     "schreibtisch",
     "empfangstresen",
     "einbauschrank",
+    "regal",
+    "bueroleuchte",
   ];
   const wunsch = moebel.includes(artId)
     ? ["AB Möbel", "Nordlicht Markt", "StadtKauf Nürnberg"]
