@@ -406,8 +406,59 @@ function immoNebenrechnungSteuerHtml(d) {
   return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = ${immoFormatEuro(d.steuer)}.${aufteilung}</p>`;
 }
 
+function immoVerteilungHtml(d) {
+  if (d.art !== "bebaut" || d.gesamtPreis <= 0) return "";
+  const prozentText = (wert) =>
+    immoRound2(wert).toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }) + " %";
+  const anteilLand = immoRound2((d.landPreis / d.gesamtPreis) * 100);
+  const anteilGeb = immoRound2(100 - anteilLand);
+  const pLand = prozentText(anteilLand);
+  const pGeb = prozentText(anteilGeb);
+
+  const posten = [
+    ["Grunderwerbsteuer", d.steuer, d.steuerLand, d.steuerGeb],
+  ];
+  if (d.notarNetto > 0) {
+    posten.push([
+      "Notarkosten (netto)",
+      d.notarNetto,
+      d.notarNetLand,
+      d.notarNetGeb,
+    ]);
+  }
+  if (d.grundbuch > 0) {
+    posten.push([
+      "Grundbuchgebühren",
+      d.grundbuch,
+      d.grundbuchLand,
+      d.grundbuchGeb,
+    ]);
+  }
+  const berechnungen = posten
+    .map(
+      ([label, gesamt, land, geb]) =>
+        `<li>${immoEsc(label)} ${immoFormatEuro(gesamt)}: Grundstück ${immoFormatEuro(gesamt)} × ${pLand} = ${immoFormatEuro(land)}; Gebäude ${immoFormatEuro(gesamt)} × ${pGeb} = ${immoFormatEuro(geb)}</li>`,
+    )
+    .join("");
+
+  return `
+    <div style="margin:8px 0 10px;padding:10px 12px;background:#f7fafc;border:1px solid #dde3ea;border-radius:6px;font-size:15px;">
+      <strong>Verteilung der Anschaffungsnebenkosten:</strong><br>
+      Kaufpreisanteil Grundstück: ${immoFormatEuro(d.landPreis)} / ${immoFormatEuro(d.gesamtPreis)} = ${pLand}<br>
+      Kaufpreisanteil Gebäude: ${immoFormatEuro(d.gebPreis)} / ${immoFormatEuro(d.gesamtPreis)} = ${pGeb}
+      <ul style="margin:6px 0 0 18px;padding:0;">${berechnungen}</ul>
+    </div>`;
+}
+
 function immoLoesungTask1Html(d) {
-  return immoAkTabelleHtml(d) + immoNebenrechnungSteuerHtml(d);
+  return (
+    immoAkTabelleHtml(d) +
+    immoVerteilungHtml(d) +
+    immoNebenrechnungSteuerHtml(d)
+  );
 }
 
 function immoLoesungTask2Html(d) {
