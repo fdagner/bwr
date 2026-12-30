@@ -32,15 +32,8 @@
   --field-radius: 10px;
   --field-padding: 18px 20px;
   --field-bg-white: #ffffff;
-  --field-control-bg: #f8fafc;
-  --field-control-border: #d8e1ea;
-  --field-control-accent: #2c3e50;
-  --field-data-bg: #f5faff;
-  --field-data-border: #cfe2f3;
-  --field-data-accent: #1f5f8b;
-  --field-result-bg: #f4faf7;
-  --field-result-border: #cfe6d9;
-  --field-result-accent: #1e7e5e;
+  --field-card-bg: #f8fafc;
+  --field-card-border: #d8e1ea;
 }
 
 * {
@@ -1636,9 +1629,8 @@ legend {
 
 /* ============================================
    EINHEITLICHE FORMULAR-KARTEN (Aufgabenseiten)
-   Drei Rollen: Steuerung (neutral), Daten (blau),
-   Ergebnis/Hinweis (grün). Farbe nur als Akzent,
-   nicht als vollflächige Füllung.
+   Alle Karten verwenden dieselbe dezente Farbe und
+   dieselbe Legendenoptik – nur das Raster variiert.
    ============================================ */
 
 .form-grid {
@@ -1660,9 +1652,7 @@ legend {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-fieldset.field-control,
-fieldset.field-data,
-fieldset.field-result {
+fieldset.field-card {
   width: 100%;
   min-width: 0;
   max-width: none;
@@ -1670,79 +1660,34 @@ fieldset.field-result {
   margin: 0;
   padding: var(--field-padding);
   border-radius: var(--field-radius);
-  border: 2px solid var(--border-light);
+  border: 2px solid var(--field-card-border);
+  background-color: var(--field-card-bg);
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    box-shadow 0.2s ease;
 }
 
-fieldset.field-control {
-  background-color: var(--field-control-bg);
-  border-color: var(--field-control-border);
-}
-
-fieldset.field-data {
-  background-color: var(--field-data-bg);
-  border-color: var(--field-data-border);
-}
-
-fieldset.field-result {
-  background-color: var(--field-result-bg);
-  border-color: var(--field-result-border);
-}
-
-fieldset.field-control > legend,
-fieldset.field-data > legend,
-fieldset.field-result > legend {
+fieldset.field-card > legend {
   padding: 3px 10px;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   border-radius: 7px;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--field-card-border);
   background-color: var(--field-bg-white);
+  color: var(--primary-color);
 }
 
-fieldset.field-control > legend {
-  color: var(--field-control-accent);
-  border-color: var(--field-control-border);
-}
-
-fieldset.field-data > legend {
-  color: var(--field-data-accent);
-  border-color: var(--field-data-border);
-}
-
-fieldset.field-result > legend {
-  color: var(--field-result-accent);
-  border-color: var(--field-result-border);
-}
-
-fieldset.field-control:hover {
-  border-color: var(--field-control-accent);
+fieldset.field-card:hover {
+  border-color: var(--accent-color);
   box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
 }
 
-fieldset.field-data:hover {
-  border-color: var(--field-data-accent);
-  box-shadow: 0 2px 8px rgba(31, 95, 139, 0.1);
-}
-
-fieldset.field-result:hover {
-  border-color: var(--field-result-accent);
-  box-shadow: 0 2px 8px rgba(30, 126, 94, 0.1);
-}
-
-fieldset.field-control .form-field,
-fieldset.field-data .form-field,
-fieldset.field-result .form-field {
+fieldset.field-card .form-field {
   margin-bottom: 14px;
 }
 
-fieldset.field-control .form-field:last-child,
-fieldset.field-data .form-field:last-child,
-fieldset.field-result .form-field:last-child {
+fieldset.field-card .form-field:last-child {
   margin-bottom: 0;
 }
 
@@ -1753,9 +1698,7 @@ fieldset.field-result .form-field:last-child {
     grid-template-columns: 1fr;
   }
 
-  fieldset.field-control,
-  fieldset.field-data,
-  fieldset.field-result {
+  fieldset.field-card {
     padding: 16px;
   }
 }
