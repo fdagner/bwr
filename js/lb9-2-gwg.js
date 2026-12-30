@@ -780,7 +780,7 @@ function gwgFallText(d) {
       }
       return `${p.anzahl} ${p.art.plural} (je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)})`;
     });
-    return `${d.kunde} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft: ${teile.join("; ")}. Zum 31.12. des Geschäftsjahres sind diese abzuschreiben.`;
+    return `${d.kunde} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft: ${teile.join("; ")}. Bilde den Buchungssatz zur Abschreibung am 31.12.`;
   }
   return gwgKaufSatz(d.kauf);
 }
@@ -798,7 +798,7 @@ function gwgFallHtml(d) {
     return `
       <p style="margin:0 0 6px;">${gwgEsc(d.kunde)} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft:</p>
       <ul style="margin:4px 0 6px 20px;padding:0;">${li}</ul>
-      <p style="margin:0;">Zum 31.12. des Geschäftsjahres sind diese abzuschreiben.</p>`;
+      <p style="margin:0;">Bilde den Buchungssatz zur Abschreibung am 31.12.</p>`;
   }
   return `<p style="margin:0 0 6px;">${gwgEsc(gwgKaufSatz(d.kauf))}</p>`;
 }
