@@ -40,6 +40,59 @@ function formatNumberWithSpace(number) {
 let gewinnschwelleChart = null;
 let gsChartGeneration = 0;
 
+function gsEscHtml(wert) {
+  return String(wert ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function gsFillCompanyDropdowns() {
+  const daten = Array.isArray(window.yamlData) ? window.yamlData : [];
+  if (!daten.length) return;
+  const sortedCompanies = [...daten].sort((a, b) => {
+    const brancheA = a.unternehmen?.branche || "";
+    const brancheB = b.unternehmen?.branche || "";
+    if (brancheA !== brancheB) return brancheA.localeCompare(brancheB);
+    return (a.unternehmen?.name || "").localeCompare(b.unternehmen?.name || "");
+  });
+  const kundeSelect = document.getElementById("marketingKunde");
+  if (!kundeSelect) return;
+  kundeSelect.innerHTML = "";
+  sortedCompanies.forEach((company) => {
+    const u = company.unternehmen;
+    if (!u?.name) return;
+    const fullCompanyName = u.rechtsform
+      ? `${u.name} ${u.rechtsform}`.trim()
+      : u.name;
+    const displayText = u.branche
+      ? `${u.branche} - ${fullCompanyName}`
+      : fullCompanyName;
+    const option = document.createElement("option");
+    option.value = fullCompanyName;
+    option.textContent = displayText;
+    kundeSelect.appendChild(option);
+  });
+  gsAutoSelectMyCompany();
+}
+
+function gsAutoSelectMyCompany() {
+  const myCompanyName = localStorage.getItem("myCompany");
+  if (!myCompanyName) return;
+  const dropdown = document.getElementById("marketingKunde");
+  if (!dropdown) return;
+  const match = Array.from(dropdown.options).find((o) =>
+    o.value.includes(myCompanyName),
+  );
+  if (match) dropdown.value = match.value;
+}
+
+function gsAktuellesUnternehmen() {
+  const select = document.getElementById("marketingKunde");
+  return select && select.value ? select.value : "[Modellunternehmen]";
+}
+
 // ============================================================================
 // BEPUNKTUNG (Anzeige und Moodle-Export)
 // ============================================================================
@@ -323,6 +376,8 @@ async function generateChart() {
   let nettoverkaufserlösestück = parseFloat(
     document.getElementById("nettoverkaufserlösestück").value,
   );
+  const unternehmen = gsAktuellesUnternehmen();
+  const unternehmenHtml = gsEscHtml(unternehmen);
 
   if (
     isNaN(fixkosten) ||
@@ -906,20 +961,20 @@ async function generateChart() {
     // Variante 3: Nur das Grafikdiagramm ist gegeben (ohne Beschriftung der
     // Source-derived values; review when the underlying legal basis changes.
     aufgabeSatz += `<p>${aufgabeGrafik}</p>`;
-    aufgabeSatz += `<p>Es liegt die obige Darstellung vor. Ermitteln Sie daraus die <b>Gewinnschwellenmenge</b></p>`;
+    aufgabeSatz += `<p>${unternehmenHtml} möchte die Gewinnschwelle ermitteln. Es liegt die obige Darstellung vor. Ermitteln Sie daraus die <b>Gewinnschwellenmenge</b>.</p>`;
   } else if (aufgabenVariante === "variante4") {
     aufgabeSatz += `<p>${aufgabeGrafik}</p>`;
-    aufgabeSatz += `<p>In der Grafik sind die Fachbegriffe durch die Buchstaben <b>A</b>, <b>B</b>, <b>C</b>, <b>D</b> und <b>E</b> ersetzt.</p>`;
+    aufgabeSatz += `<p>Für ${unternehmenHtml} sind in der Grafik die Fachbegriffe durch die Buchstaben <b>A</b>, <b>B</b>, <b>C</b>, <b>D</b> und <b>E</b> ersetzt.</p>`;
     aufgabeSatz += `<p>Nennen Sie für jeden Buchstaben den zugehörigen Fachbegriff (z. B. „A = …“).</p>`;
   } else {
     // Source-derived values; review when the underlying legal basis changes.
     if (randomAufgabeSatz < 0.5) {
-      aufgabeSatz += `Wir planen die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${nettoverkaufserlösestück} verkauft werden sollen. 
-      Die Fixkosten belaufen sich auf ${fixkosten}. Bei der Produktion entstehen variable Kosten je Stück in Höhe von ${variablestückkosten}. 
+      aufgabeSatz += `${unternehmenHtml} plant die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${nettoverkaufserlösestück} verkauft werden sollen.
+      Die Fixkosten belaufen sich auf ${fixkosten}. Bei der Produktion entstehen variable Kosten je Stück in Höhe von ${variablestückkosten}.
       Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse mindestens hergestellt und abgesetzt werden müssen, um Gewinn zu erwirtschaften.`;
     } else {
-      aufgabeSatz += `Wir produzierten im letzten Quartal ${gewinnschwelleMitVerlust} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${nettoverkaufserlösestück} verkauft wurden. 
-      Bei der Produktion entstanden variable Kosten je Stück in Höhe von ${variablestückkosten}. Wir haben einen Verlust in Höhe von ${verlust} erzielt.
+      aufgabeSatz += `${unternehmenHtml} produzierte im letzten Quartal ${gewinnschwelleMitVerlust} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${nettoverkaufserlösestück} verkauft wurden.
+      Bei der Produktion entstanden variable Kosten je Stück in Höhe von ${variablestückkosten}. ${unternehmenHtml} hat einen Verlust in Höhe von ${verlust} erzielt.
       Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse hergestellt und abgesetzt werden müssen, um im nächsten Quartal Gewinn zu erwirtschaften.`;
     }
   }
@@ -1000,6 +1055,7 @@ async function generateChart() {
   // Daten für den Export merken
   letzteGsDaten = {
     variante: aufgabenVariante,
+    unternehmen,
     aufgabeHtml: aufgabeSatz,
     loesungHtml: loesungSatz,
     gewinnschwelle: gewinnzoneWert,
@@ -1593,9 +1649,10 @@ function gsScormAufgabentext(daten) {
   const preis = formatCurrency(daten.nettoverkaufspreisStueckRoh);
   const variableKosten = formatCurrency(daten.variableKostenStueckRoh);
   const fixkosten = formatCurrency(daten.fixkostenRoh);
+  const unternehmen = daten.unternehmen || "[Modellunternehmen]";
   if (daten.variante === "variante2") {
     return (
-      `Wir produzierten im letzten Quartal ${formatNumberWithSpace(daten.mengeMitVerlustRoh)} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${preis} verkauft wurden.\n\n` +
+      `${unternehmen} produzierte im letzten Quartal ${formatNumberWithSpace(daten.mengeMitVerlustRoh)} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${preis} verkauft wurden.\n\n` +
       `Variable Kosten je Stück: ${variableKosten}\n` +
       `Verlust: ${formatCurrency(daten.verlustRoh)}\n\n` +
       `Aufgabe:\n` +
@@ -1604,20 +1661,20 @@ function gsScormAufgabentext(daten) {
   }
   if (daten.variante === "variante4") {
     return (
-      `In der Grafik sind die Fachbegriffe durch die Buchstaben A, B, C, D und E ersetzt.\n\n` +
+      `Für ${unternehmen} sind in der Grafik die Fachbegriffe durch die Buchstaben A, B, C, D und E ersetzt.\n\n` +
       `Aufgabe:\n` +
       `Ordnen Sie den Buchstaben A bis E den richtigen Fachbegriff zu.`
     );
   }
   if (daten.variante === "variante3") {
     return (
-      `Es liegt die folgende Darstellung vor.\n\n` +
+      `${unternehmen} möchte die Gewinnschwelle ermitteln. Es liegt die folgende Darstellung vor.\n\n` +
       `Aufgabe:\n` +
       `Ermitteln Sie daraus die Gewinnschwellenmenge.`
     );
   }
   return (
-    `Wir planen die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${preis} verkauft werden sollen.\n\n` +
+    `${unternehmen} plant die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${preis} verkauft werden sollen.\n\n` +
     `Fixkosten: ${fixkosten}\n` +
     `Variable Kosten je Stück: ${variableKosten}\n\n` +
     `Aufgabe:\n` +
@@ -1890,5 +1947,18 @@ window.exportiereScormGewinnschwelle = exportiereScormGewinnschwelle;
 
 // Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
-  validateAndGenerateChart();
+  const kundeSelect = document.getElementById("marketingKunde");
+  if (kundeSelect) {
+    kundeSelect.addEventListener("change", validateAndGenerateChart);
+  }
+  const start = () => {
+    gsFillCompanyDropdowns();
+    validateAndGenerateChart();
+  };
+  if (Array.isArray(window.yamlData) && window.yamlData.length > 0) {
+    start();
+  } else {
+    validateAndGenerateChart();
+    document.addEventListener("yamlDataLoaded", start, { once: true });
+  }
 });

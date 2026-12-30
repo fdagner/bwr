@@ -97,9 +97,11 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=48" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js"></script>
+    <script src="js/libraries/js-yaml.min.js"></script>
+    <script src="js/company-loader.js"></script>
     <script src="js/utils.js?v=28"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -123,53 +125,100 @@
           werden.
         </p>
         <form>
-          <label for="fixkosten">Fixkosten:</label>
-          <input
-            type="number"
-            id="fixkosten"
-            name="fixkosten"
-            min="0"
-            max="9999999"
-            step="1000"
-            value="20000"
-          /><br />
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label for="aufgabenVariante">Aufgabentyp</label>
+                  <select id="aufgabenVariante" name="aufgabenVariante">
+                    <option value="variante1">
+                      Variante 1: Planungsaufgabe
+                    </option>
+                    <option value="variante2">
+                      Variante 2: Verlustberechnung
+                    </option>
+                    <option value="variante3">
+                      Variante 3: Aufgabengrafik ohne Beschriftung
+                    </option>
+                    <option value="variante4">
+                      Variante 4: Fachbegriffe A–E im Diagramm zuordnen
+                    </option>
+                  </select>
+                </div>
+              </fieldset>
 
-          <label for="variablestückkosten">Variable Stückkosten:</label>
-          <input
-            type="number"
-            id="variablestückkosten"
-            name="variablestückkosten"
-            min="0"
-            max="50000"
-            step="1"
-            value="5"
-          /><br />
+              <fieldset class="field-card">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="marketingKunde">Unternehmen</label>
+                  <select id="marketingKunde" class="meinUnternehmen">
+                    <!-- Wird automatisch aus YAML befüllt -->
+                  </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
-          <label for="nettoverkaufserlösestück"
-            >Nettoverkaufserlöse pro Stück:</label
-          >
-          <input
-            type="number"
-            id="nettoverkaufserlösestück"
-            name="nettoverkaufserlösestück"
-            min="0"
-            max="50000"
-            step="1"
-            value="10"
-            required
-          /><br />
+          <section class="form-section">
+            <h3>Werte</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card">
+                <legend>Fixkosten</legend>
+                <div class="form-field">
+                  <label for="fixkosten">Fixkosten (€)</label>
+                  <input
+                    type="number"
+                    id="fixkosten"
+                    name="fixkosten"
+                    min="0"
+                    max="9999999"
+                    step="1000"
+                    value="20000"
+                  />
+                </div>
+              </fieldset>
 
-          <label for="aufgabenVariante">Aufgabenvariante:</label>
-          <select id="aufgabenVariante" name="aufgabenVariante">
-            <option value="variante1">Variante 1: Planungsaufgabe</option>
-            <option value="variante2">Variante 2: Verlustberechnung</option>
-            <option value="variante3">
-              Variante 3: Aufgabengrafik ohne Beschriftung
-            </option>
-            <option value="variante4">
-              Variante 4: Fachbegriffe A–E im Diagramm zuordnen
-            </option></select
-          ><br /><br />
+              <fieldset class="field-card">
+                <legend>Variable Stückkosten</legend>
+                <div class="form-field">
+                  <label for="variablestückkosten"
+                    >Variable Stückkosten (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="variablestückkosten"
+                    name="variablestückkosten"
+                    min="0"
+                    max="50000"
+                    step="1"
+                    value="5"
+                  />
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card">
+                <legend>Nettoverkaufserlöse</legend>
+                <div class="form-field">
+                  <label for="nettoverkaufserlösestück"
+                    >Nettoverkaufserlöse pro Stück (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="nettoverkaufserlösestück"
+                    name="nettoverkaufserlösestück"
+                    min="0"
+                    max="50000"
+                    step="1"
+                    value="10"
+                    required
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
           <div
             id="gewinnschwelleContainer"
             style="min-width: 700px; height: 500px; width: 100%"
@@ -281,7 +330,7 @@
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=34"></script>
-    <script src="js/lb10-4-gewinnschwelle.js?v=23"></script>
+    <script src="js/lb10-4-gewinnschwelle.js?v=24"></script>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>
 </html>
