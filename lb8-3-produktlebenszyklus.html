@@ -184,7 +184,12 @@
         width: auto;
         margin-top: 12px;
       }
-    </style>
+          .kurvenpunkte-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px 24px;
+      }
+</style>
   </head>
 
   <body>
@@ -193,10 +198,8 @@
       <h2>Produktlebenszyklus</h2>
       <div class="box">
 <section class="form-section">
-          <h3>Einstellungen</h3>
-          <div class="form-grid form-grid--2">
-            <fieldset class="field-card">
-              <legend>Kurvenpunkte</legend>
+          <h3>Kurvenpunkte</h3>
+          <div class="kurvenpunkte-grid">
                 <div class="form-field">
                   <label for="point1Slider">Einführung</label>
                   <input
@@ -269,7 +272,7 @@
               data-on-input='[{"fn":"updateChartPoint","args":[6,"__VALUE__"]}]'
             />
                 </div>
-            </fieldset>
+
           </div>
         </section>
 
