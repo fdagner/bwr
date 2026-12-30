@@ -20,6 +20,8 @@ const IMMO_VORST = kontoLabel("2600"); // Vorsteuer
 const IMMO_VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const IMMO_BK = kontoLabel("2800"); // Bank
 const IMMO_VFA = kontoLabel("4830"); // Sonstige Steuerverbindlichkeiten
+const IMMO_ABSA = kontoLabel("6520"); // Abschreibungen auf Sachanlagen
+const IMMO_AFASATZ = 3; // Abschreibungssatz Verwaltungsgebäude (%)
 const IMMO_GRENZE =
   typeof window.GRUNDERWERBSTEUER === "number"
     ? window.GRUNDERWERBSTEUER
@@ -240,6 +242,23 @@ function immoBaueDaten() {
   );
   const akGesamt = immoRound2(akLand + akGeb);
 
+  const monatSelect = document.getElementById("immoAnschaffungMonatInput");
+  const monatRaw = parseInt(monatSelect?.value, 10);
+  const anschaffungMonat =
+    Number.isInteger(monatRaw) && monatRaw >= 1 && monatRaw <= 12
+      ? monatRaw
+      : 1;
+  const anschaffungMonatName = immoMonatsnamen[anschaffungMonat - 1];
+  const afaJahres =
+    art === "bebaut" ? immoRound2((akGeb * IMMO_AFASATZ) / 100) : 0;
+  const afaMonate = 13 - anschaffungMonat;
+  const afa =
+    art !== "bebaut"
+      ? 0
+      : anschaffungMonat === 1
+        ? afaJahres
+        : immoRound2((afaJahres * afaMonate) / 12);
+
   const kundeEl = document.getElementById("marketingKunde");
   const kunde =
     kundeEl && kundeEl.value
@@ -247,7 +266,7 @@ function immoBaueDaten() {
       : immoKunde || "[Modellunternehmen]";
 
   const datumJahr = new Date().getFullYear();
-  const datumMonat = immoPick([2, 3, 4, 5, 9, 10, 11]);
+  const datumMonat = anschaffungMonat;
   const datumText = `05.${String(datumMonat).padStart(2, "0")}.${datumJahr}`;
 
   const firma = (window.yamlData || []).find(
@@ -300,6 +319,12 @@ function immoBaueDaten() {
     akLand,
     akGeb,
     akGesamt,
+    anschaffungMonat,
+    anschaffungMonatName,
+    afaSatz: IMMO_AFASATZ,
+    afaJahres,
+    afaMonate,
+    afa,
     zahlung: immoZahlungsArt(),
     belege,
     datumText,
@@ -375,6 +400,17 @@ function immoBuchungen(d) {
     punkte: notarSoll.length + 1,
   });
 
+  // Aufgabe 5: Abschreibung Verwaltungsgebäude
+  if (d.art === "bebaut") {
+    buchungen.push({
+      nr: 5,
+      titel: "Abschreibung Verwaltungsgebäude",
+      soll: [{ konto: IMMO_ABSA, betrag: d.afa }],
+      haben: [{ konto: IMMO_BVG, betrag: d.afa }],
+      punkte: 2,
+    });
+  }
+
   return buchungen;
 }
 
@@ -393,8 +429,8 @@ function immoPunkteText(n) {
 function immoGeschaeftsfallText(d) {
   let text =
     d.art === "bebaut"
-      ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
-      : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
+      ? `${d.kunde} kauft im ${d.anschaffungMonatName} ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
+      : `${d.kunde} kauft im ${d.anschaffungMonatName} ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
   text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. `;
   if (d.grundbuch > 0) {
     text += `Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
@@ -408,8 +444,8 @@ function immoGeschaeftsfallText(d) {
 function immoGeschaeftsfallHtml(d) {
   const kaufSatz =
     d.art === "bebaut"
-      ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}).`
-      : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}.`;
+      ? `${d.kunde} kauft im ${d.anschaffungMonatName} ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}).`
+      : `${d.kunde} kauft im ${d.anschaffungMonatName} ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}.`;
   const grundbuchSatz =
     d.grundbuch > 0
       ? ` Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an.`
@@ -563,7 +599,22 @@ function immoLoesungTask1Html(d) {
   return immoAkTabelleHtml(d);
 }
 
+function immoAbschreibungAufgabeText(d) {
+  return `Der Abschreibungssatz für das Verwaltungsgebäude beträgt ${immoFormatProzent(d.afaSatz)}. Bilde den Buchungssatz für die Abschreibung des Verwaltungsgebäudes zum 31.12. des Geschäftsjahres.`;
+}
 
+function immoAbschreibungRechnungHtml(d) {
+  if (d.art !== "bebaut") return "";
+  const euro = immoFormatEuro;
+  let html = `<p style="margin:2px 0 4px;">Abschreibungssatz: ${immoFormatProzent(d.afaSatz)}</p>`;
+  html += `<p style="margin:2px 0 4px;">Jahres-AfA: ${euro(d.akGeb)} · ${immoFormatProzent(d.afaSatz)} = ${euro(d.afaJahres)}</p>`;
+  if (d.anschaffungMonat !== 1) {
+    html += `<p style="margin:2px 0 4px;">Anschaffung im ${d.anschaffungMonatName} (Monat ${d.anschaffungMonat}) → ${d.afaMonate} Monate: ${euro(d.afaJahres)} · ${d.afaMonate}/12 = ${euro(d.afa)}</p>`;
+  } else {
+    html += `<p style="margin:2px 0 4px;">Anschaffung im Januar → volle Jahres-AfA: ${euro(d.afa)}</p>`;
+  }
+  return html;
+}
 
 function renderAufgaben() {
   const d = letzteImmobilienAufgabe;
@@ -584,10 +635,17 @@ function renderAufgaben() {
     "Es geht der Bescheid über die Grunderwerbsteuer ein. Bilde den Buchungssatz.",
     `Es geht die Kostenrechnung des Notars über ${immoFormatEuro(d.notarBrutto)} (netto ${immoFormatEuro(d.notarNetto)} zzgl. ${UST_REGEL} % USt) ein. Bilde den Buchungssatz.`,
   ];
+  if (d.art === "bebaut") {
+    aufgaben.push(immoAbschreibungAufgabeText(d));
+  }
   const buchungen = immoBuchungen(d);
   const loesungen = [
     immoLoesungTask1Html(d),
-    ...buchungen.map((b) => immoBuchungHtml(b)),
+    ...buchungen.map((b) =>
+      b.nr === 5
+        ? immoAbschreibungRechnungHtml(d) + immoBuchungHtml(b)
+        : immoBuchungHtml(b),
+    ),
   ];
   const punkteListe = [p.a1, ...p.punkte];
 
@@ -736,10 +794,16 @@ Zu den Anschaffungsnebenkosten gehören z. B. Grunderwerbsteuer und Notarkosten.
 - 2600 VORST = Vorsteuer (19 %)
 - 4400 VE  = Verbindlichkeiten aus Lieferungen und Leistungen
 - 2800 BK  = Bank
+- 6520 ABSA = Abschreibungen auf Sachanlagen
 
 ### Umsatzsteuer
 - Notarkosten: 19 % Umsatzsteuer → Vorsteuer
 - Grunderwerbsteuer: keine Umsatzsteuer
+
+### Abschreibung Verwaltungsgebäude
+Jahres-AfA = Anschaffungskosten Gebäude × 3 %
+Bei Anschaffung im Monat M: AfA 1. Jahr = Jahres-AfA × (13 − M) / 12
+Bei Anschaffung im Januar: volle Jahres-AfA
 
 ### Buchungssätze
 Kauf:
@@ -748,6 +812,8 @@ Grunderwerbsteuer:
 0500 GR … / 0530 BVG … an 4830 VFA (alternativ auch 4400 VE)
 Kostenrechnung Notar (geht als Verbindlichkeit ein):
 0500 GR … / 0530 BVG … / 2600 VORST … an 4400 VE
+Abschreibung Verwaltungsgebäude:
+6520 ABSA … an 0530 BVG …
 
 ## Was du NICHT tust
 - Fertige Buchungssätze oder Rechenwege nennen, bevor der Schüler selbst darauf gekommen ist.
@@ -773,6 +839,15 @@ ${immoAkTabelleHtml(d)
   .replace(/<[^>]*>/g, " ")
   .replace(/\s+/g, " ")
   .trim()}
+${
+  d.art === "bebaut"
+    ? `
+${immoAbschreibungRechnungHtml(d)
+  .replace(/<[^>]*>/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()}`
+    : ""
+}
 
 Buchungssätze:
 ${immoBuchungen(d)
@@ -834,9 +909,12 @@ window.immoAktualisiereKiPrompt = function () {
 // MOODLE-EXPORT (KI-FEEDBACK)
 // ============================================================================
 
-const MOODLE_AI_AIPROMPT = MoodleAiText.basisPrompt(4, {
-  bereich: "Kauf von Immobilien, Anschaffungskosten und Buchungssätze",
-});
+function moodleAiPrompt(d) {
+  const anzahl = 1 + immoBuchungen(d).length;
+  return MoodleAiText.basisPrompt(anzahl, {
+    bereich: "Kauf von Immobilien, Anschaffungskosten und Buchungssätze",
+  });
+}
 
 function moodleAiEsc(s) {
   return MoodleAiText.xmlEsc(s);
@@ -863,7 +941,15 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     ms += `Notarkosten netto: ${immoFormatEuro(d.notarNetto)}\n`;
     if (d.maklerNetto > 0) ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
     ms += `Anschaffungskosten Grundstück: ${immoFormatEuro(d.akLand)}\n`;
-    if (d.art === "bebaut") ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
+    if (d.art === "bebaut") {
+      ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
+      ms += `Abschreibungssatz Gebäude: ${immoFormatProzent(d.afaSatz)}\n`;
+      ms += `Jahres-AfA Gebäude: ${immoFormatEuro(d.afaJahres)}\n`;
+      if (d.anschaffungMonat !== 1) {
+        ms += `Anschaffung im ${d.anschaffungMonatName} (${d.afaMonate} Monate): ${immoFormatEuro(d.afaJahres)} × ${d.afaMonate}/12\n`;
+      }
+      ms += `AfA 1. Jahr: ${immoFormatEuro(d.afa)}\n`;
+    }
     ms += "\nBuchungssätze:\n";
     immoBuchungen(d).forEach((b) => {
       ms += `${b.titel}: ` +
@@ -913,7 +999,7 @@ function erstelleMoodleAiXml(d, inhalt) {
     titel: `Kauf von Immobilien – ${d.art === "bebaut" ? "bebautes Grundstück" : "unbebautes Grundstück"}`,
     frageHtml: inhalt ? inhalt.aufgabeHtml : "",
     graderHtml: inhalt ? inhalt.loesungHtml : "",
-    aiprompt: MOODLE_AI_AIPROMPT,
+    aiprompt: moodleAiPrompt(d),
     markscheme: erstelleMoodleMarkscheme(d, inhalt),
     punkte: p.gesamt,
     dateiPraefix: "immobilien",
@@ -934,7 +1020,7 @@ async function kopiereMoodleKiPrompt() {
     return;
   }
   const text = MoodleAiText.promptText(
-    MOODLE_AI_AIPROMPT,
+    moodleAiPrompt(letzteImmobilienAufgabe),
     erstelleMoodleMarkscheme(letzteImmobilienAufgabe, inhalt),
   );
   const ok = await MoodleAiText.kopiereInZwischenablage(text);
@@ -1073,8 +1159,11 @@ function immoScormFall(d) {
   immoBuchungen(d).forEach((b) => {
     teile.push({
       typ: "buchungssatz",
-      titel: `${b.nr}. Buchungssatz – ${b.titel}`,
-      text: `Bilde den Buchungssatz: ${b.titel}.`,
+      titel: `${b.nr}. Buchungssatz - ${b.titel}`,
+      text:
+        b.nr === 5
+          ? immoAbschreibungAufgabeText(d)
+          : `Bilde den Buchungssatz: ${b.titel}.`,
       soll: b.soll.map((x) => ({
         konto: x.konto,
         betrag: immoScormZahl(x.betrag),
@@ -1092,7 +1181,9 @@ function immoScormFall(d) {
 
   let loesungHtml = `<p><b>Anschaffungskosten:</b></p>` + immoAkTabelleHtml(d);
   immoBuchungen(d).forEach((b) => {
-    loesungHtml += `<p><b>${b.titel}:</b></p>` + immoBuchungHtml(b);
+    loesungHtml += `<p><b>${b.titel}:</b></p>`;
+    if (b.nr === 5) loesungHtml += immoAbschreibungRechnungHtml(d);
+    loesungHtml += immoBuchungHtml(b);
   });
 
   return {
