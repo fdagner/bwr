@@ -275,29 +275,42 @@ function gwgKontoFuerArt(art) {
 }
 
 function gwgZahlungKonto(zahlung) {
-  if (zahlung === "bank") return GWG_BK;
+  if (zahlung === "bank" || zahlung === "karte") return GWG_BK;
   if (zahlung === "bar") return GWG_KA;
   return GWG_VE;
 }
 
-function gwgZahlungText(zahlung) {
+function gwgKartenart() {
+  return gwgPick(["Girocard", "Kreditkarte"]);
+}
+
+function gwgZahlungText(zahlung, kartenart) {
   if (zahlung === "bank") {
     return "Der Gesamtbetrag wird direkt von unserem Bankkonto eingezogen.";
   }
   if (zahlung === "bar") {
     return "Die Bezahlung erfolgt bar gegen Quittung.";
   }
+  if (zahlung === "karte") {
+    return `Die Bezahlung erfolgt mit Karte (${kartenart || "Girocard"}).`;
+  }
   return "Der Gesamtbetrag wird auf Ziel beglichen.";
 }
 
 function gwgWaehleZahlung(vorgabe) {
-  if (vorgabe === "ziel" || vorgabe === "bank" || vorgabe === "bar") {
+  if (
+    vorgabe === "ziel" ||
+    vorgabe === "bank" ||
+    vorgabe === "bar" ||
+    vorgabe === "karte"
+  ) {
     return vorgabe;
   }
   const r = Math.random();
-  if (r < 0.5) return "ziel";
-  if (r < 0.8) return "bank";
-  return "bar";
+  if (r < 0.4) return "ziel";
+  if (r < 0.62) return "bank";
+  if (r < 0.82) return "bar";
+  return "karte";
 }
 
 function gwgWaehleKategorie(vorgabe, zwingendGwg) {
@@ -380,6 +393,7 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
   }
   const art = gwgWaehleArt(artId, kategorie);
   const zahlung = gwgWaehleZahlung(zahlungVorgabe);
+  const kartenart = zahlung === "karte" ? gwgKartenart() : "";
   const rabattNamen = [
     "Sonderrabatt",
     "Sofortrabatt",
@@ -482,6 +496,7 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
       vorsteuer,
       brutto,
       zahlung,
+      kartenart,
     };
   }
 
@@ -508,6 +523,7 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
     vorsteuer: gwgRound2(500 * UST_REGEL / 100),
     brutto: gwgRound2(500 + (500 * UST_REGEL) / 100),
     zahlung: "ziel",
+    kartenart: "",
   };
 }
 
@@ -536,11 +552,13 @@ function gwgErzeugeBarSammelkauf() {
   );
   const vorsteuer = gwgRound2((gesamtNetto * UST_REGEL) / 100);
   const brutto = gwgRound2(gesamtNetto + vorsteuer);
+  const zahlung = Math.random() < 0.5 ? "bar" : "karte";
   return {
     sammel: true,
     positionen,
     kategorie: "gwg",
-    zahlung: "bar",
+    zahlung,
+    kartenart: zahlung === "karte" ? gwgKartenart() : "",
     gesamtNetto,
     vorsteuer,
     brutto,
@@ -582,7 +600,9 @@ function gwgKaufSatz(k) {
         ? `${p.art.artikel} (${gwgEuro(p.akStueck)} netto)`
         : `${p.anzahl} ${p.art.plural} (je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)})`,
     );
-    return `${k.kunde} kauft gegen Barzahlung folgende Wirtschaftsgüter: ${teile.join(", ")}. ${gwgZahlungText("bar")}`;
+    const zahlungsEinleitung =
+      k.zahlung === "bar" ? "gegen Barzahlung " : "";
+    return `${k.kunde} kauft ${zahlungsEinleitung}folgende Wirtschaftsgüter: ${teile.join(", ")}. ${gwgZahlungText(k.zahlung, k.kartenart)}`;
   }
   const anzahlText =
     k.anzahl === 1 ? k.art.artikel : `${k.anzahl} ${k.art.plural}`;
@@ -607,7 +627,7 @@ function gwgKaufSatz(k) {
       satz += ` Außerdem sind auf dem zugehörigen Beleg ${betragText} für ${k.nebenArt} aufgeführt.`;
     }
   }
-  satz += ` ${gwgZahlungText(k.zahlung)}`;
+  satz += ` ${gwgZahlungText(k.zahlung, k.kartenart)}`;
   return satz;
 }
 
@@ -731,7 +751,7 @@ function gwgKaufBuchung(k) {
         { konto: GWG_KONTO_GWG, betrag: k.gesamtNetto },
         { konto: GWG_VORST, betrag: k.vorsteuer },
       ],
-      haben: [{ konto: GWG_KA, betrag: k.brutto }],
+      haben: [{ konto: gwgZahlungKonto(k.zahlung), betrag: k.brutto }],
     };
   }
   const konto =
@@ -886,6 +906,10 @@ function gwgKassenbonUrl(k) {
     params.set("netto", gwgZahlParam(k.gesamtNetto));
     params.set("ust", String(UST_REGEL));
   }
+  params.set(
+    "zahlungsart",
+    k.zahlung === "karte" ? k.kartenart || "Girocard" : "Barzahlung",
+  );
   params.set("iceer", gwgKassenbonHaendler(k));
   gwgDatumParams(params);
   if (k.kunde && !/^\[/.test(k.kunde)) params.set("kunde", k.kunde);
@@ -900,9 +924,10 @@ function renderBelegButtons() {
   (d.faelle || []).forEach((fall, index) => {
     if (fall.typ !== "kauf" || !fall.kauf) return;
     const k = fall.kauf;
-    const istBar = k.zahlung === "bar";
-    const url = istBar ? gwgKassenbonUrl(k) : gwgRechnungUrl(k);
-    const belegName = istBar ? "Kassenbon" : "Rechnung";
+    const istKassenbon =
+      k.zahlung === "bar" || k.zahlung === "karte";
+    const url = istKassenbon ? gwgKassenbonUrl(k) : gwgRechnungUrl(k);
+    const belegName = istKassenbon ? "Kassenbon" : "Rechnung";
     const wrap = document.createElement("div");
     wrap.style.margin = "12px 0";
     wrap.innerHTML = `
@@ -1078,8 +1103,8 @@ Ist die ABS-Regel nicht erfüllt, wird das Wirtschaftsgut als normale Sachanlage
 - ${GWG_KONTO_ABGWG} = Abschreibungen auf GWG
 - ${GWG_VORST} = Vorsteuer (19 %)
 - ${GWG_VE} = Verbindlichkeiten aus Lieferungen und Leistungen
-- ${GWG_BK} = Bank
-- ${GWG_KA} = Kasse
+- ${GWG_BK} = Bank (auch Kartenzahlung)
+- ${GWG_KA} = Kasse (Barzahlung)
 - ${GWG_GESCHENK_KONTO_0860} / ${GWG_GESCHENK_KONTO_0870} / ${GWG_GESCHENK_KONTO_0700} = normale Sachanlagen
 
 ### Buchungssätze
