@@ -1832,24 +1832,7 @@ fieldset.field-card .werkstoff-bezeichnung-item {
   margin-top: 2px;
 }
 
-@media (max-width: 920px) {
-  .form-grid--3 {
-    grid-template-columns: repeat(2, var(--field-card-width));
-  }
-}
 
-@media (max-width: 760px) {
-  .form-grid--2,
-  .form-grid--3,
-  .form-grid--4 {
-    grid-template-columns: 1fr;
-  }
-
-  fieldset.field-card {
-    max-width: none;
-    padding: 16px;
-  }
-}
 
 .auswahl-buttons {
   display: flex;
