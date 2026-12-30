@@ -437,16 +437,16 @@ function immoAkTabelleHtml(d) {
   )}</tr>`;
   if (d.notarNetto > 0) {
     const notarLand = hatGeb
-      ? `${euro(d.notarNetto)} · ${euro(d.landPreis)} / ${euro(d.gesamtPreis)} = ${euro(d.notarNetLand)}`
+      ? `${euro(d.notarNetto)} · ${euro(d.landPreis)} / ${euro(d.gesamtPreis)}<br>= ${euro(d.notarNetLand)}`
       : euro(d.notarNetLand);
     const notarGeb = hatGeb
-      ? `${euro(d.notarNetto)} · ${euro(d.gebPreis)} / ${euro(d.gesamtPreis)} = ${euro(d.notarNetGeb)}`
+      ? `${euro(d.notarNetto)} · ${euro(d.gebPreis)} / ${euro(d.gesamtPreis)}<br>= ${euro(d.notarNetGeb)}`
       : "";
     html += `<tr><td style="padding:3px 8px;">+ Notarkosten in Euro</td>${col(notarLand, notarGeb)}</tr>`;
   }
-  const steuerLand = `${euro(d.landPreis)} · ${satz} / 100 = ${euro(d.steuerLand)}`;
+  const steuerLand = `${euro(d.landPreis)} · ${satz} / 100<br>= ${euro(d.steuerLand)}`;
   const steuerGeb = hatGeb
-    ? `${euro(d.gebPreis)} · ${satz} / 100 = ${euro(d.steuerGeb)}`
+    ? `${euro(d.gebPreis)} · ${satz} / 100<br>= ${euro(d.steuerGeb)}`
     : "";
   html += `<tr><td style="padding:3px 8px;">+ Grunderwerbsteuer in Prozent</td>${col(steuerLand, steuerGeb)}</tr>`;
   html += `<tr style="border-top:2px solid #555;font-weight:700;"><td style="padding:4px 8px;">= Anschaffungskosten</td>${hatGeb ? `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td><td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akGeb)}</span></td>` : `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td>`}</tr>`;
