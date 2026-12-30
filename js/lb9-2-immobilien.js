@@ -416,9 +416,10 @@ function immoGeschaeftsfallHtml(d) {
     d.art === "bebaut"
       ? `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>; Kaufpreis Gebäude: <strong>${immoFormatEuro(d.gebPreis)}</strong>; Gesamtkaufpreis: <strong>${immoFormatEuro(d.gesamtPreis)}</strong>`
       : `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>`;
+  const notarRechnung = immoRound2(d.notarBrutto + d.grundbuch);
   const makler =
     d.maklerNetto > 0
-      ? `<li><strong>Makler:</strong> ${immoFormatProzent(d.maklerSatz)} vom Gesamtkaufpreis = <strong>${immoFormatEuro(d.maklerNetto)}</strong> netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</li>`
+      ? `<p style="margin:0 0 6px;"><strong>Makler:</strong> ${immoFormatProzent(d.maklerSatz)} vom Gesamtkaufpreis = <strong>${immoFormatEuro(d.maklerNetto)}</strong> netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</p>`
       : "";
   const finanzierung = d.zusatzkosten
     .map(
@@ -433,15 +434,19 @@ function immoGeschaeftsfallHtml(d) {
         ? "ein bebautes Grundstück mit Betriebsgebäude"
         : "ein unbebautes Grundstück"
     }.</p>
-    <ul style="margin:0 0 0 18px; padding:0; line-height:1.65;">
-      <li><strong>Kauf:</strong> ${kauf}. ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</li>
-      <li><strong>Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = <strong>${immoFormatEuro(d.steuer)}</strong>.</li>
-      <li><strong>Notar und Grundbuch:</strong> Notarkosten <strong>${immoFormatEuro(d.notarNetto)}</strong> netto zzgl. ${UST_REGEL} % USt; Grundbuchgebühren <strong>${immoFormatEuro(d.grundbuch)}</strong>. ${immoEsc(immoZahlungText(d.notarZiel))}</li>
-      ${makler}
-      <li><strong>Finanzierung:</strong>
-        <ul style="margin:2px 0 0 18px; padding:0; line-height:1.6;">${finanzierung}</ul>
-      </li>
-    </ul>`;
+    <p style="margin:0 0 6px;"><strong>Kauf:</strong> ${kauf}. ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</p>
+    <p style="margin:0 0 6px;"><strong>Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = <strong>${immoFormatEuro(d.steuer)}</strong>.</p>
+    <p style="margin:0 0 4px;"><strong>Notar und Grundbuch:</strong></p>
+    <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
+      <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
+      <tr><td style="padding:2px 14px 2px 0;">${UST_REGEL} % Umsatzsteuer</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarUst)}</td></tr>
+      <tr><td style="padding:2px 14px 2px 0;">Grundbuchgebühren</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.grundbuch)}</td></tr>
+      <tr style="border-top:1px solid #999;font-weight:600;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(notarRechnung)}</td></tr>
+    </table>
+    <p style="margin:0 0 6px;font-size:14px;">${immoEsc(immoZahlungText(d.notarZiel))}</p>
+    ${makler}
+    <p style="margin:0 0 4px;"><strong>Finanzierung:</strong></p>
+    <ul style="margin:0 0 0 18px; padding:0; line-height:1.6;">${finanzierung}</ul>`;
 }
 
 function immoAkTabelleHtml(d) {
