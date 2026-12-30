@@ -392,11 +392,11 @@ function immoGeschaeftsfallText(d) {
       ? "ein bebautes Grundstück mit Betriebsgebäude"
       : "ein unbebautes Grundstück"
   }. `;
-  text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)} für das Grundstück`;
   if (d.art === "bebaut") {
-    text += ` und ${immoFormatEuro(d.gebPreis)} für das Gebäude`;
+    text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)} für das Grundstück und ${immoFormatEuro(d.gebPreis)} für das Gebäude (Gesamtkaufpreis ${immoFormatEuro(d.gesamtPreis)}). `;
+  } else {
+    text += `Der Kaufpreis beträgt ${immoFormatEuro(d.landPreis)}. `;
   }
-  text += ` (Gesamtkaufpreis ${immoFormatEuro(d.gesamtPreis)}). `;
   text += immoKaufZahlungText(d.kaufZiel) + " ";
   text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest, das sind ${immoFormatEuro(d.steuer)}. `;
   text += `Für die Beurkundung fallen Notarkosten von ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer sowie Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. ${immoZahlungText(d.notarZiel)} `;
