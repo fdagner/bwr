@@ -1671,7 +1671,6 @@ fieldset.field-result {
   padding: var(--field-padding);
   border-radius: var(--field-radius);
   border: 2px solid var(--border-light);
-  border-left-width: 4px;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -1681,19 +1680,16 @@ fieldset.field-result {
 fieldset.field-control {
   background-color: var(--field-control-bg);
   border-color: var(--field-control-border);
-  border-left-color: var(--field-control-accent);
 }
 
 fieldset.field-data {
   background-color: var(--field-data-bg);
   border-color: var(--field-data-border);
-  border-left-color: var(--field-data-accent);
 }
 
 fieldset.field-result {
   background-color: var(--field-result-bg);
   border-color: var(--field-result-border);
-  border-left-color: var(--field-result-accent);
 }
 
 fieldset.field-control > legend,
