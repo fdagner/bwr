@@ -832,50 +832,34 @@ function gwgKaufLoesungHtml(k) {
     });
     html += summenZeile("= Anschaffungskosten (netto gesamt)", euro(k.gesamtNetto));
     html += `</table>`;
-    html += `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">
-      <tr style="border-bottom:1px solid #ccc; font-weight:700;">
-        <td style="padding:2px 14px 2px 0;">Wirtschaftsgut</td>
-        <td style="padding:2px 14px 2px 0; text-align:right;">AK netto pro Stück</td>
-        <td style="padding:2px 14px; text-align:center;">ABS-Regel</td>
-        <td style="padding:2px 0;">Einordnung</td>
-      </tr>`;
-    k.positionen.forEach((p) => {
-      const absOk = gwgAbsErfuellt(p.art);
-      const absText = absOk
-        ? "erfüllt"
-        : `nicht erfüllt (${gwgEsc(p.art.absGrund || "ABS-Regel")})`;
-      const kategorie = gwgPositionKategorie(p);
-      const konto = gwgPositionKonto(p);
-      let einordnung;
-      if (kategorie === "klein") {
-        einordnung = `Kleingut → ${konto}`;
-      } else if (kategorie === "gwg") {
-        einordnung = `GWG → ${konto}`;
-      } else if (!absOk) {
-        einordnung = `normale Sachanlage (ABS nicht erfüllt) → ${konto}`;
-      } else {
-        einordnung = `normale Sachanlage (AK > ${euro(GWG_GRENZE_GWG)}) → ${konto}`;
-      }
-      const name =
-        p.anzahl === 1
-          ? gwgEsc(p.art.name)
-          : `${p.anzahl} × ${gwgEsc(p.art.name)}`;
-      html += `<tr>
-        <td style="padding:2px 14px 2px 0;">${name}</td>
-        <td style="padding:2px 14px 2px 0; text-align:right;">${euro(p.akStueck)}</td>
-        <td style="padding:2px 14px; text-align:center;${absOk ? "" : " color:#c0392b;"}">${absText}</td>
-        <td style="padding:2px 0;">${gwgEsc(einordnung)}</td>
-      </tr>`;
-    });
-    html += `</table>`;
     const hatNormal = k.positionen.some(
       (p) => gwgPositionKategorie(p) === "normal",
     );
     if (hatNormal) {
-      html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Gemischter Einkauf – GWG werden mit ${gwgEsc(GWG_KONTO_GWG)} gebucht und am Jahresende voll abgeschrieben; normale Sachanlagen werden auf dem jeweiligen Anlagekonto aktiviert und über die Nutzungsdauer abgeschrieben.</p>`;
-    } else {
-      html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
+      html += `<p style="margin:2px 0 6px;"><strong>Hinweis:</strong> Gemischter Einkauf – GWG und normale Sachanlagen werden getrennt gebucht.</p>`;
     }
+    k.positionen.forEach((p) => {
+      const absOk = gwgAbsErfuellt(p.art);
+      const kategorie = gwgPositionKategorie(p);
+      const konto = gwgPositionKonto(p);
+      const name =
+        p.anzahl === 1
+          ? gwgEsc(p.art.name)
+          : `${p.anzahl} × ${gwgEsc(p.art.name)}`;
+      html += `<p style="margin:8px 0 2px;"><strong>${name}</strong> – Anschaffungskosten netto pro Stück: <strong>${euro(p.akStueck)}</strong></p>`;
+      html += gwgAbsTabelleHtml(p.art);
+      let einordnung;
+      if (kategorie === "klein") {
+        einordnung = `${euro(p.akStueck)} ≤ ${euro(GWG_GRENZE_KLEIN)} → <strong>Kleingut</strong>; sofortiger Aufwand, Konto ${gwgEsc(konto)}.`;
+      } else if (kategorie === "gwg") {
+        einordnung = `${euro(p.akStueck)} liegt zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)} → <strong>GWG</strong>, Konto ${gwgEsc(konto)}; am Jahresende voll abschreiben.`;
+      } else if (!absOk) {
+        einordnung = `ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(konto)}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.`;
+      } else {
+        einordnung = `${euro(p.akStueck)} ab ${euro(GWG_GRENZE_GWG + 0.01)} → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(konto)}; Abschreibung über die Nutzungsdauer.`;
+      }
+      html += `<p style="margin:0 0 4px;"><strong>Einordnung:</strong> ${einordnung}</p>`;
+    });
     return html;
   }
   const mehr = k.anzahl > 1;
