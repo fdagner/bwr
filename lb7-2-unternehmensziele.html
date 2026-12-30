@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -112,14 +112,24 @@
       <h2>Unternehmensziele</h2>
       <form id="unternehmenszieleForm" class="box">
         <p>Es werden zufällige Unternehmensziele generiert.</p>
-        <label for="anzahlZiele">Anzahl der Ziele:</label>
-        <input
+<section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card">
+              <legend>Anzahl</legend>
+              <div class="form-field">
+                <label for="anzahlZiele">Anzahl der Ziele</label>
+                <input
           type="number"
           id="anzahlZiele"
           min="3"
           max="10"
           value="6"
-        /><br /><br />
+        />
+              </div>
+            </fieldset>
+          </div>
+        </section>
         <button
           type="button"
           class="btn-zufall"

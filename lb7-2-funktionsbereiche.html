@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -124,19 +124,24 @@
             <strong>wahr</strong> oder <strong>falsch</strong> ist, und
             begründen ihre Entscheidung.
           </p>
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahlAussagen">Anzahl der Aussagen:</label>
-              <select id="anzahlAussagen">
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
+      <legend>Anzahl</legend>
+      <div class="form-field">
+          <label for="anzahlAussagen">Anzahl der Aussagen</label>
+          <select id="anzahlAussagen">
                 <option value="4">4</option>
                 <option value="6" selected>6</option>
                 <option value="8">8</option>
                 <option value="10">10</option>
                 <option value="12">12</option>
               </select>
+        </div>
+    </fieldset>
             </div>
-          </div>
+          </section>
           <br />
           <button
             type="button"

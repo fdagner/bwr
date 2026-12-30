@@ -92,7 +92,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -120,53 +120,43 @@
           </p>
 
           <!-- Optionen -->
-          <h3>Optionen</h3>
-          <div class="flex-row">
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="optMitRabattVD" />
-              Rabatt einbeziehen
-            </label>
-          </div>
-
-          <!-- Unternehmen + Produkt -->
-          <h3>Unternehmen auswählen</h3>
-          <div
-            class="flex-row"
-            style="gap: 24px; flex-wrap: wrap; align-items: flex-end"
-          >
-            <div>
-              <label for="vdKunde">Unternehmen:</label>
-              <select id="vdKunde" class="meinUnternehmen">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="vdKunde">Unternehmen</label>
+                  <select id="vdKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
-            </div>
-            <div>
-              <label for="vdProdukt">Bezeichnung des Fertigerzeugnisses:</label>
-              <input
+                </div>
+                <div class="form-field">
+                  <label for="vdProdukt">Bezeichnung des Fertigerzeugnisses</label>
+                  <input
                 type="text"
                 id="vdProdukt"
                 placeholder="z. B. Mountainbikes"
-                style="
-                  padding: 6px 10px;
-                  font-size: 14px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  min-width: 220px;
-                "
                 maxlength="60"
               />
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <br />
-          <button
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Optionen</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="optMitRabattVD" /><span>Rabatt einbeziehen</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+                    <button
             type="button"
             class="btn-zufall"
             data-on-click='[{"fn":"erstelleVordrucke","args":[]}]'

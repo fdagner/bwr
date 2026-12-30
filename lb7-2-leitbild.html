@@ -92,7 +92,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -113,18 +113,15 @@
           Hier wird ein zufälliges Unternehmens-Leitbild erstellt. Es werden
           jeweils ökonomische, ökologische und soziale Ziele integriert.
         </p>
-        <h3>Einstellungen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="typFilter">Branche:</label>
-            <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
+      <legend>Branche</legend>
+      <div class="form-field">
+          <label for="typFilter">Branche</label>
+          <select
               id="typFilter"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="alle">Alle Branchen (zufällig)</option>
               <option value="baeckerei">Bäckerei</option>
@@ -146,8 +143,10 @@
                 Holzverarbeitung / Sägewerk
               </option>
             </select>
-          </div>
         </div>
+    </fieldset>
+            </div>
+          </section>
 
         <br />
         <button

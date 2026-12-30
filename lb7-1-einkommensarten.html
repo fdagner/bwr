@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -117,18 +117,15 @@
           Hier können Sie zufällige Aufgaben zur Zuordnung von Einkommensarten
           und Einkommensquellen erstellen.
         </p>
-        <h3>Einstellungen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="anzahlAufgaben">Anzahl der Aufgaben:</label>
-            <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
+      <legend>Anzahl</legend>
+      <div class="form-field">
+          <label for="anzahlAufgaben">Anzahl der Aufgaben</label>
+          <select
               id="anzahlAufgaben"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="1">1</option>
               <option value="2">2</option>
@@ -145,17 +142,14 @@
               <option value="18">18</option>
               <option value="20">20</option>
             </select>
-          </div>
-          <div>
-            <label for="typFilter">Einkommensart filtern:</label>
-            <select
+        </div>
+    </fieldset>
+    <fieldset class="field-card">
+      <legend>Einkommensart</legend>
+      <div class="form-field">
+          <label for="typFilter">Einkommensart filtern</label>
+          <select
               id="typFilter"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="alle">Alle (gemischt)</option>
               <option value="arbeit_n">Nur nichtselbstständige Arbeit</option>
@@ -163,8 +157,10 @@
               <option value="vermoegen">Nur Vermögen</option>
               <option value="transfer">Nur staatl. / soziale Leistungen</option>
             </select>
-          </div>
         </div>
+    </fieldset>
+            </div>
+          </section>
 
         <button
           type="button"

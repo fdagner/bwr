@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -128,64 +128,54 @@
             >
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="ekKunde">Unternehmen:</label>
-              <select id="ekKunde" class="meinUnternehmen">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="ekKunde">Unternehmen</label>
+                  <select id="ekKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahlJahre">Geschäftsjahre je Tabelle:</label>
-              <select id="anzahlJahre">
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlJahre">Geschäftsjahre je Tabelle</label>
+                  <select id="anzahlJahre">
                 <option value="2" selected>2 Jahre</option>
                 <option value="3">3 Jahre</option>
               </select>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Optionen</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="mitVerlust" checked /><span>Auch Verlustjahre einbeziehen</span></label>
+                  <label><input type="checkbox" id="anknuepfen" checked /><span>EK zum 01.01. = EK zum 31.12. des Vorjahres</span></label>
+                  <label><input type="checkbox" id="zeigeRechenweg" checked /><span>In der Lösung den Rechenweg anzeigen</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Sichtbare Spalten</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="spalteAufwErtr" checked /><span>Aufw./Erträge</span></label>
+                  <label><input type="checkbox" id="spalteGewinn" checked /><span>Gewinn/Verlust</span></label>
+                  <label><input type="checkbox" id="spalteEk" checked /><span>Eigenkapital (01.01. / 31.12.)</span></label>
+                </div>
+              </fieldset>
             </div>
-          </div>
-          <div class="flex-row" style="margin-top: 10px">
-            <div>
-              <label for="mitVerlust">
-                <input type="checkbox" id="mitVerlust" checked />
-                Auch Verlustjahre einbeziehen
-              </label>
-            </div>
-            <div>
-              <label for="anknuepfen">
-                <input type="checkbox" id="anknuepfen" checked />
-                EK zum 01.01. = EK zum 31.12. des Vorjahres
-              </label>
-            </div>
-            <div>
-              <label for="zeigeRechenweg">
-                <input type="checkbox" id="zeigeRechenweg" checked />
-                In der Lösung den Rechenweg anzeigen
-              </label>
-            </div>
-          </div>
-          <div style="margin: 10px 0">
-            <strong>Sichtbare Spalten:</strong><br />
-            <label
-              ><input type="checkbox" id="spalteAufwErtr" checked />
-              Aufw./Erträge</label
-            >&nbsp;&nbsp;
-            <label
-              ><input type="checkbox" id="spalteGewinn" checked />
-              Gewinn/Verlust</label
-            >&nbsp;&nbsp;
-            <label
-              ><input type="checkbox" id="spalteEk" checked /> Eigenkapital
-              (01.01. / 31.12.)</label
-            >
-          </div>
+          </section>
 
-          <br />
-          <button
+                    <button
             type="button"
             class="btn-zufall"
             data-on-click='[{"fn":"zeigeZufaelligeEkAufgaben","args":[]}]'

@@ -91,7 +91,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -114,18 +114,15 @@
           Firmenname den gesetzlichen Anforderungen entspricht, nennen den
           betroffenen Grundsatz und begründen ihre Entscheidung.
         </p>
-        <h3>Einstellungen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="anzahl">Anzahl der Aufgaben:</label>
-            <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
+      <legend>Anzahl</legend>
+      <div class="form-field">
+          <label for="anzahl">Anzahl der Aufgaben</label>
+          <select
               id="anzahl"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="2">2 Aufgaben</option>
               <option value="3">3 Aufgaben</option>
@@ -140,17 +137,14 @@
               <option value="18">18 Aufgaben</option>
               <option value="18">20 Aufgaben</option>
             </select>
-          </div>
-          <div>
-            <label for="filter">Grundsatz-Filter:</label>
-            <select
+        </div>
+    </fieldset>
+    <fieldset class="field-card">
+      <legend>Grundsatz-Filter</legend>
+      <div class="form-field">
+          <label for="filter">Grundsatz-Filter</label>
+          <select
               id="filter"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="alle">Alle Grundsätze (gemischt)</option>
               <option value="wahrheit">Nur Firmenwahrheit</option>
@@ -160,8 +154,10 @@
               </option>
               <option value="bestaendigkeit">Nur Firmenbeständigkeit</option>
             </select>
-          </div>
         </div>
+    </fieldset>
+            </div>
+          </section>
       </div>
 
       <br />

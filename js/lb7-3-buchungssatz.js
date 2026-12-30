@@ -786,35 +786,63 @@ function initializeKontoAuswahl() {
     (t.kontFilter || []).forEach((k) => used.add(k));
   });
 
+  const typen = [
+    { art: "aktiv", label: "Aktivkonten" },
+    { art: "passiv", label: "Passivkonten" },
+  ];
+  const nachArt = new Map();
   Object.entries(kontenDefinitionen).forEach(([kto, info]) => {
     if (!used.has(kto)) return;
+    const art = info.seite === "passiv" ? "passiv" : "aktiv";
+    if (!nachArt.has(art)) nachArt.set(art, []);
+    nachArt.get(art).push([kto, info]);
+  });
 
-    const item = document.createElement("div");
-    item.className = "konto-checkbox-item";
+  typen.forEach(({ art, label }) => {
+    const eintraege = nachArt.get(art);
+    if (!eintraege || !eintraege.length) return;
 
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.id = `konto-${kto}`;
-    cb.value = kto;
-    cb.checked = true;
-    cb.onchange = updateAuswahlInfo;
+    const feld = document.createElement("fieldset");
+    feld.className = "field-card";
+    const legend = document.createElement("legend");
+    legend.textContent = label;
+    feld.appendChild(legend);
 
-    const lbl = document.createElement("label");
-    lbl.className = "konto-label";
-    lbl.htmlFor = cb.id;
+    const liste = document.createElement("div");
+    liste.className = "konto-liste";
 
-    const nummer = document.createElement("div");
-    nummer.className = "konto-nummer";
-    nummer.textContent = kto;
+    eintraege.forEach(([kto, info]) => {
+      const item = document.createElement("div");
+      item.className = "konto-checkbox-item";
 
-    const beschreibung = document.createElement("div");
-    beschreibung.className = "konto-beschreibung";
-    beschreibung.textContent = info.beschreibung;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = `konto-${kto}`;
+      cb.value = kto;
+      cb.checked = true;
+      cb.onchange = updateAuswahlInfo;
 
-    lbl.appendChild(nummer);
-    item.appendChild(cb);
-    item.appendChild(lbl);
-    grid.appendChild(item);
+      const lbl = document.createElement("label");
+      lbl.className = "konto-label";
+      lbl.htmlFor = cb.id;
+
+      const nummer = document.createElement("div");
+      nummer.className = "konto-nummer";
+      nummer.textContent = kto;
+
+      const beschreibung = document.createElement("div");
+      beschreibung.className = "konto-beschreibung";
+      beschreibung.textContent = info.beschreibung;
+
+      lbl.appendChild(nummer);
+      lbl.appendChild(beschreibung);
+      item.appendChild(cb);
+      item.appendChild(lbl);
+      liste.appendChild(item);
+    });
+
+    feld.appendChild(liste);
+    grid.appendChild(feld);
   });
 
   updateAuswahlInfo();

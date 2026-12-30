@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -122,97 +122,58 @@
             formulieren.
           </p>
 
-          <p><strong>Konten auswählen:</strong></p>
-          <div class="flex-row">
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="cb_AWR" value="AWR" checked /> 6000 AWR
-              – Rohstoffe
-            </label>
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="cb_AWF" value="AWF" checked /> 6010 AWF
-              – Fremdbauteile
-            </label>
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="cb_AWH" value="AWH" checked /> 6020 AWH
-              – Hilfsstoffe
-            </label>
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="cb_AWB" value="AWB" checked /> 6030 AWB
-              – Betriebsstoffe
-            </label>
-          </div>
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="unternehmenSelect">Unternehmen</label>
+                  <select
+                id="unternehmenSelect"
+              >
+                <option value="">– allgemein (Rohstoffe usw.) –</option>
+              </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
-          <p>
-            <label>
-              <strong>Einträge pro Konto:</strong>
-              <select
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card">
+                <legend>Aufwandskonten</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="cb_AWR" value="AWR" checked /><span>6000 AWR – Rohstoffe</span></label>
+                  <label><input type="checkbox" id="cb_AWF" value="AWF" checked /><span>6010 AWF – Fremdbauteile</span></label>
+                  <label><input type="checkbox" id="cb_AWH" value="AWH" checked /><span>6020 AWH – Hilfsstoffe</span></label>
+                  <label><input type="checkbox" id="cb_AWB" value="AWB" checked /><span>6030 AWB – Betriebsstoffe</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlSelect">Einträge pro Konto</label>
+                  <select
                 id="anzahlSelect"
-                style="
-                  padding: 4px 8px;
-                  font-size: 1em;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                "
               >
                 <option value="1">1</option>
                 <option value="2" selected>2</option>
                 <option value="3">3</option>
               </select>
-            </label>
-          </p>
-          <p>
-            <label>
-              <strong>Modellunternehmen:</strong>
-              <select
-                id="unternehmenSelect"
-                style="
-                  padding: 4px 8px;
-                  font-size: 1em;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                "
-              >
-                <option value="">– allgemein (Rohstoffe usw.) –</option>
-              </select>
-            </label>
-          </p>
-          <p style="margin-top: 10px">
-            <label>
-              <input type="checkbox" id="showKontoNr" />
-              Kontonummer im T-Konto anzeigen (z.&nbsp;B.
-              <em>6000 AWR</em> statt nur <em>AWR</em>)
-            </label>
-          </p>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Optionen</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="showKontoNr" /><span>Kontonummer im T-Konto anzeigen (z.&nbsp;B. <em>6000 AWR</em> statt nur <em>AWR</em>)</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
-          <button
+                    <button
             type="button"
             class="btn-zufall"
             data-on-click='[{"fn":"generiereAufgabe","args":[]}]'

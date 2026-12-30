@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -130,19 +130,15 @@
         </p>
 
         <!-- ── Einstellungen ──────────────────────────────────────────────── -->
-        <h3>Einstellungen</h3>
-
-        <div class="flex-row">
-          <div>
-            <label for="anzahlAufgaben">Anzahl der Aufgaben:</label>
-            <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+    <fieldset class="field-card">
+      <legend>Anzahl</legend>
+      <div class="form-field">
+          <label for="anzahlAufgaben">Anzahl der Aufgaben</label>
+          <select
               id="anzahlAufgaben"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="1">1</option>
               <option value="2">2</option>
@@ -155,8 +151,10 @@
               <option value="9">9</option>
               <option value="10">10</option>
             </select>
-          </div>
         </div>
+    </fieldset>
+            </div>
+          </section>
         <button
           type="button"
           class="btn-zufall"

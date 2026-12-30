@@ -86,7 +86,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <script src="js/menu.js"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
@@ -105,35 +105,27 @@
           ein.
         </p>
 
-        <div class="ig-full">
-          <label>Vorlage laden</label>
-          <select
+        <section class="form-section">
+          <h3>Einstellungen</h3>
+          <div class="form-grid form-grid--3">
+          <fieldset class="field-card">
+            <legend>Vorlage</legend>
+            <div class="form-field">
+              <label for="inp-template">Vorlage laden</label>
+              <select
             id="inp-template"
             data-on-change='[{"fn":"loadTemplate","args":["__VALUE__"]}]'
           >
             <option value="">— Vorlage wählen —</option>
           </select>
-        </div>
-
-        <hr
-          style="
-            grid-column: 1/-1;
-            border: none;
-            border-top: 1px solid #e0e0e0;
-            margin: 4px 0;
-          "
-        />
-
-        <!-- Metadaten -->
-        <div class="ig-full">
-          <label
-            >Titel
-            <span style="color: #aaa; font-weight: normal"
-              >(Pflichtfeld)</span
-            ></label
-          >
-          <div class="ig-field-wrap">
-            <input
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Titel</legend>
+            <div class="form-field">
+              <label for="inp-title">Titel <span style="color: #aaa; font-weight: normal">(Pflichtfeld)</span></label>
+              <div class="ig-field-wrap">
+                <input
               type="text"
               id="inp-title"
               placeholder="Titel der Infografik"
@@ -141,18 +133,19 @@
               data-on-input='[{"fn":"updateCharCounter","args":["__THIS__",80]},{"fn":"validateField","args":["__THIS__",1]}]'
               data-on-paste='[{"fn":"sanitizePaste","args":["__EVENT__",80]}]'
             />
-            <div style="display: flex; justify-content: space-between">
-              <div class="ig-field-error" id="err-title">
-                Bitte einen Titel eingeben.
+                <div style="display: flex; justify-content: space-between">
+                  <div class="ig-field-error" id="err-title">Bitte einen Titel eingeben.</div>
+                  <div class="ig-char-counter" id="counter-inp-title">0 / 80</div>
+                </div>
               </div>
-              <div class="ig-char-counter" id="counter-inp-title">0 / 80</div>
             </div>
-          </div>
-        </div>
-        <div class="ig-full">
-          <label>Untertitel</label>
-          <div class="ig-field-wrap">
-            <input
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Untertitel</legend>
+            <div class="form-field">
+              <label for="inp-subtitle">Untertitel</label>
+              <div class="ig-field-wrap">
+                <input
               type="text"
               id="inp-subtitle"
               placeholder="Untertitel / Teilüberschrift"
@@ -160,19 +153,16 @@
               data-on-input='[{"fn":"updateCharCounter","args":["__THIS__",120]}]'
               data-on-paste='[{"fn":"sanitizePaste","args":["__EVENT__",120]}]'
             />
-            <div
-              class="ig-char-counter"
-              id="counter-inp-subtitle"
-              style="text-align: right"
-            >
-              0 / 120
+                <div class="ig-char-counter" id="counter-inp-subtitle" style="text-align: right">0 / 120</div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div>
-          <label>Quelle</label>
-          <div class="ig-field-wrap">
-            <input
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Quelle</legend>
+            <div class="form-field">
+              <label for="inp-source">Quelle</label>
+              <div class="ig-field-wrap">
+                <input
               type="text"
               id="inp-source"
               placeholder="z. B. Statistisches Bundesamt, 2024"
@@ -180,19 +170,16 @@
               data-on-input='[{"fn":"updateCharCounter","args":["__THIS__",100]}]'
               data-on-paste='[{"fn":"sanitizePaste","args":["__EVENT__",100]}]'
             />
-            <div
-              class="ig-char-counter"
-              id="counter-inp-source"
-              style="text-align: right"
-            >
-              0 / 100
+                <div class="ig-char-counter" id="counter-inp-source" style="text-align: right">0 / 100</div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div>
-          <label>Einheit</label>
-          <div class="ig-field-wrap">
-            <input
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Einheit</legend>
+            <div class="form-field">
+              <label for="inp-unit">Einheit</label>
+              <div class="ig-field-wrap">
+                <input
               type="text"
               id="inp-unit"
               placeholder="z. B. Mrd. €"
@@ -200,38 +187,97 @@
               data-on-input='[{"fn":"updateCharCounter","args":["__THIS__",30]}]'
               data-on-paste='[{"fn":"sanitizePaste","args":["__EVENT__",30]}]'
             />
-            <div
-              class="ig-char-counter"
-              id="counter-inp-unit"
-              style="text-align: right"
-            >
-              0 / 30
+                <div class="ig-char-counter" id="counter-inp-unit" style="text-align: right">0 / 30</div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div>
-          <label>Achsenbeschriftung</label>
-          <input
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Achsenbeschriftung</legend>
+            <div class="form-field">
+              <label for="inp-xlabel">Achsenbeschriftung</label>
+              <input
             type="text"
             id="inp-xlabel"
             placeholder="z. B. Jahr"
             maxlength="60"
           />
-        </div>
-        <div>
-          <label>Diagrammart</label>
-          <select id="inp-charttype">
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Diagrammart</legend>
+            <div class="form-field">
+              <label for="inp-charttype">Diagrammart</label>
+              <select id="inp-charttype">
             <option value="bar">Balkendiagramm</option>
             <option value="column">Säulendiagramm</option>
             <option value="line">Liniendiagramm</option>
             <option value="pie">Kreisdiagramm</option>
             <option value="donut">Ringdiagramm</option>
           </select>
-        </div>
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Datenbeschriftung</legend>
+            <div class="form-field">
+              <label for="inp-datalabel-show">Datenbeschriftung anzeigen</label>
+              <select id="inp-datalabel-show">
+            <option value="yes">Ja</option>
+            <option value="no">Nein</option>
+          </select>
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>1000er-Trennung</legend>
+            <div class="form-field">
+              <label for="inp-thousand-sep">1000er-Trennung</label>
+              <select id="inp-thousand-sep">
+            <option value="point">Tausenderpunkt (1.234)</option>
+            <option value="space">Leerzeichen (1 234)</option>
+            <option value="none">Keine Trennung (1234)</option>
+          </select>
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Schriftfarbe</legend>
+            <div class="form-field">
+              <label for="inp-label-auto">Schriftfarbe</label>
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+                <label id="inp-label-auto-wrap" style="display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: #555; cursor: pointer">
+                  <input type="checkbox" id="inp-label-auto" checked data-on-change='[{"fn":"toggleLabelColorAuto","args":[]}]' style="width: auto; accent-color: #1f4e79" />
+                  Auto (Kontrast)
+                </label>
+                <div id="inp-label-color-wrap" style="display: flex; gap: 6px; align-items: center; opacity: 0.35; pointer-events: none; flex: 1">
+                  <input type="color" id="inp-label-color" value="#333333" style="width: 36px; height: 32px; padding: 2px; border-radius: 3px; cursor: pointer; flex-shrink: 0; border: 1px solid #ccc" />
+                  <input type="text" id="inp-label-color-hex" value="#333333" style="flex: 1" placeholder="#333333" data-on-input='[{"fn":"syncColorFromHex","args":[]}]' pattern="^#[0-9a-fA-F]{6}$" />
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Position der Beschriftung</legend>
+            <div class="form-field">
+              <label for="inp-label-position">Position der Beschriftung</label>
+              <select id="inp-label-position"></select>
+            </div>
+          </fieldset>
+          <div id="ig-xaxis-wrap" style="display: none">
+            <fieldset class="field-card">
+              <legend>X-Achse</legend>
+              <div class="form-field">
+                <label for="inp-xaxis-show">X-Achse anzeigen</label>
+                <select id="inp-xaxis-show">
+            <option value="no">Nein</option>
+            <option value="yes">Ja</option>
+          </select>
+              </div>
+            </fieldset>
+          </div>
+          </div>
+        </section>
 
-        <!-- Datenpunkte -->
-        <div id="ig-data-section">
-          <label>Datenpunkte</label>
+        <section class="form-section">
+          <h3>Datenpunkte</h3>
+          <div id="ig-data-section">
 
           <div class="ig-sort-bar">
             <button
@@ -282,111 +328,14 @@
             + Datenpunkt hinzufügen
           </button>
         </div>
+        </section>
 
-        <!-- Datenbeschriftung -->
-        <div>
-          <label>Datenbeschriftung anzeigen</label>
-          <select id="inp-datalabel-show">
-            <option value="yes">Ja</option>
-            <option value="no">Nein</option>
-          </select>
-        </div>
-        <div>
-          <label>1000er-Trennung</label>
-          <select id="inp-thousand-sep">
-            <option value="point">Tausenderpunkt (1.234)</option>
-            <option value="space">Leerzeichen (1 234)</option>
-            <option value="none">Keine Trennung (1234)</option>
-          </select>
-        </div>
-        <div>
-          <label>Schriftfarbe</label>
-          <div
-            style="
-              display: flex;
-              gap: 6px;
-              align-items: center;
-              flex-wrap: wrap;
-            "
-          >
-            <!-- id="inp-label-auto-wrap" ermöglicht Ein-/Ausblenden per JS -->
-            <label
-              id="inp-label-auto-wrap"
-              style="
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                font-size: 0.8rem;
-                color: #555;
-                cursor: pointer;
-              "
-            >
-              <input
-                type="checkbox"
-                id="inp-label-auto"
-                checked
-                data-on-change='[{"fn":"toggleLabelColorAuto","args":[]}]'
-                style="width: auto; accent-color: #1f4e79"
-              />
-              Auto (Kontrast)
-            </label>
-            <div
-              id="inp-label-color-wrap"
-              style="
-                display: flex;
-                gap: 6px;
-                align-items: center;
-                opacity: 0.35;
-                pointer-events: none;
-                flex: 1;
-              "
-            >
-              <input
-                type="color"
-                id="inp-label-color"
-                value="#333333"
-                style="
-                  width: 36px;
-                  height: 32px;
-                  padding: 2px;
-                  border-radius: 3px;
-                  cursor: pointer;
-                  flex-shrink: 0;
-                  border: 1px solid #ccc;
-                "
-              />
-              <input
-                type="text"
-                id="inp-label-color-hex"
-                value="#333333"
-                style="flex: 1"
-                placeholder="#333333"
-                data-on-input='[{"fn":"syncColorFromHex","args":[]}]'
-                pattern="^#[0-9a-fA-F]{6}$"
-              />
-            </div>
-          </div>
-        </div>
-        <div>
-          <label>Position der Beschriftung</label>
-          <select id="inp-label-position"></select>
-        </div>
-        <div id="ig-xaxis-wrap" style="display: none">
-          <label>X-Achse anzeigen</label>
-          <select id="inp-xaxis-show">
-            <option value="no">Nein</option>
-            <option value="yes">Ja</option>
-          </select>
-        </div>
-
-        <!-- Farbschema -->
-        <div class="ig-full">
-          <label>Farbschema</label>
+        <section class="form-section">
+          <h3>Farbschema</h3>
           <div class="ig-schemes" id="color-schemes"></div>
-        </div>
+        </section>
 
-        <!-- Button -->
-        <div class="ig-full" style="margin-top: 4px">
+        <div style="margin: 16px 0">
           <button
             type="button"
             class="btn-uebernehmen"
@@ -408,7 +357,7 @@
             Daten übernehmen
           </button>
         </div>
-      </div>
+</div>
 
       <!-- ════ INFOGRAFIK-AUSGABE ════ -->
       <div id="ig-output-area" style="min-width: 750px">

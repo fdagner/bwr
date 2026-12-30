@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -123,8 +123,36 @@
           </p>
 
           <!-- Anzahl -->
-          <label for="anzahlDropdownV">Anzahl der Geschäftsfälle:</label>
-          <select id="anzahlDropdownV">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="verkaufKunde">Unternehmen</label>
+                  <select id="verkaufKunde" class="meinUnternehmen">
+                <!-- Wird automatisch befüllt -->
+              </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Optionen</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="optMitRabattV" /><span>Rabatt einbeziehen</span></label>
+                  <label><input type="checkbox" id="optUstAngegeben" /><span>Umsatzsteuer in der Aufgabe angeben</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlDropdownV">Anzahl der Geschäftsfälle</label>
+                  <select id="anzahlDropdownV">
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -183,11 +211,12 @@
               <select id="verkaufKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <br />
-          <button
+                    <button
             type="button"
             class="btn-zufall"
             data-on-click='[{"fn":"zeigeZufaelligeGeschaeftsfaelleV","args":[]}]'

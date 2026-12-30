@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -123,9 +123,14 @@
         </p>
 
         <!-- ── Familienname ── -->
-        <div class="name-row">
-          <label for="familiennameInput">Familienname:</label>
-          <input
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Familienname</legend>
+                <div class="form-field">
+                  <label for="familiennameInput">Familienname</label>
+                  <input
             type="text"
             id="familiennameInput"
             value="Müller"
@@ -133,14 +138,14 @@
             placeholder="z. B. Müller"
             autocomplete="off"
           />
-          <span class="name-hint"
-            >Der Name erscheint im Diagramm und den Aufgaben.</span
-          >
-        </div>
-
-        <div class="flex-row">
-          <label for="themaSelect">Thema wählen:</label>
-          <select
+                  <small style="color: #666">Der Name erscheint im Diagramm und den Aufgaben.</small>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Thema</legend>
+                <div class="form-field">
+                  <label for="themaSelect">Thema wählen</label>
+                  <select
             class="dropdown dropbtn"
             id="themaSelect"
             data-on-change='[{"fn":"zeigeZufaelligeProzentAufgaben","args":[]}]'
@@ -152,8 +157,13 @@
             <option value="3">🏦 Jährliche Zinseinnahmen</option>
             <option value="4">⚡ Energieverbrauch nach Monaten</option>
           </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
-          <button
+          <div style="margin-bottom: 16px">
+            <button
             type="button"
             class="btn-zufall"
             data-on-click='[{"fn":"zeigeZufaelligeProzentAufgaben","args":[]}]'
@@ -172,9 +182,9 @@
             </svg>
             Neue Aufgabe
           </button>
-        </div>
+          </div>
 
-        <div
+                  <div
           id="chartRahmen"
           style="
             margin: 20px auto 1.5rem auto;

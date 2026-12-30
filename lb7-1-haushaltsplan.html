@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=18" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -118,18 +118,15 @@
           erstellt. Im Fließtext werden Einnahmen und Ausgaben genannt – diese
           müssen in den Haushaltsplan übertragen und berechnet werden.
         </p>
-        <h3>Einstellungen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="anzahlAufgaben">Anzahl der Aufgaben:</label>
-            <select
+<section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--3">
+    <fieldset class="field-card">
+      <legend>Anzahl</legend>
+      <div class="form-field">
+          <label for="anzahlAufgaben">Anzahl der Aufgaben</label>
+          <select
               id="anzahlAufgaben"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="1" selected>1</option>
               <option value="2">2</option>
@@ -142,17 +139,14 @@
               <option value="9">9</option>
               <option value="10">10</option>
             </select>
-          </div>
-          <div>
-            <label for="typFilter">Familientyp:</label>
-            <select
+        </div>
+    </fieldset>
+    <fieldset class="field-card">
+      <legend>Familientyp</legend>
+      <div class="form-field">
+          <label for="typFilter">Familientyp</label>
+          <select
               id="typFilter"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
             >
               <option value="alle">Alle Familientypen (zufällig)</option>
               <option value="familie_jung">Junge Familie</option>
@@ -160,25 +154,19 @@
               <option value="familie_rente">Rentnerpaar</option>
               <option value="familie_gross">Großfamilie</option>
             </select>
-          </div>
-          <div>
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-              "
-            >
-              <input
-                type="checkbox"
-                id="optClozeHP"
-                data-on-change='[{"fn":"aktualisiereClozeAnzeige","args":[]}]'
-              />
-              Moodle-Cloze-Syntax einbinden
-            </label>
-          </div>
         </div>
+    </fieldset>
+    <fieldset class="field-card">
+      <legend>Optionen</legend>
+      <div class="checkbox-list">
+          <label>
+            <input type="checkbox" id="optClozeHP" data-on-change='[{"fn":"aktualisiereClozeAnzeige","args":[]}]' />
+            <span>Moodle-Cloze-Syntax einbinden</span>
+          </label>
+        </div>
+    </fieldset>
+            </div>
+          </section>
 
         <button
           type="button"

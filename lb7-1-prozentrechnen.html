@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -127,9 +127,13 @@
           </p>
 
           <!-- ── Aufgabentypen ── -->
-          <div class="flex-row">
-            <label>Aufgabentypen:</label>
-            <label
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="checkbox-list">
+<label
               ><input type="checkbox" id="cb-W" checked /> Prozentwert
               (W)</label
             >
@@ -156,12 +160,19 @@
               ><input type="checkbox" id="cb-Ge_r" checked /> G aus vermehrten
               Grundwert</label
             >
-          </div>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
-          <!-- ── Anzahl + Generieren ── -->
-          <div class="flex-row">
-            <label for="anzahlSelect">Anzahl der Aufgaben:</label>
-            <select class="dropdown dropbtn" id="anzahlSelect">
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlSelect">Anzahl der Aufgaben</label>
+                  <select class="dropdown dropbtn" id="anzahlSelect">
               <option value="1">1 Aufgaben</option>
               <option value="2">2 Aufgaben</option>
               <option value="3">3 Aufgaben</option>
@@ -178,6 +189,12 @@
               <option value="40">40 Aufgaben</option>
               <option value="50">50 Aufgaben</option>
             </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <div style="margin-bottom: 16px">
             <button
               type="button"
               class="btn-zufall"

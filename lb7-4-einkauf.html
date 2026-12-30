@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -124,8 +124,36 @@
           </p>
 
           <!-- Anzahl -->
-          <label for="anzahlDropdownW">Anzahl der Geschäftsfälle:</label>
-          <select id="anzahlDropdownW">
+<section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="werkstoffeKunde">Unternehmen</label>
+                  <select id="werkstoffeKunde" class="meinUnternehmen">
+                <!-- Wird automatisch befüllt -->
+              </select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Einstellungen</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card">
+                <legend>Optionen</legend>
+                <div class="checkbox-list">
+                  <label><input type="checkbox" id="optMitRabattW" /><span>Rabatt einbeziehen</span></label>
+                  <label><input type="checkbox" id="optVorstAngegeben" /><span>Vorsteuer in der Aufgabe angeben</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahlDropdownW">Anzahl der Geschäftsfälle</label>
+                  <select id="anzahlDropdownW">
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -181,28 +209,26 @@
               <select id="werkstoffeKunde" class="meinUnternehmen">
                 <!-- Wird automatisch befüllt -->
               </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
 
-          <!-- Werkstoff-Bezeichnungen -->
-          <h3>
-            Werkstoff-Bezeichnungen
-            <span
-              style="font-weight: normal; font-size: 0.88em; color: #666"
-            ></span>
-          </h3>
-          <div class="werkstoff-bezeichnungen-grid">
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+<section class="form-section">
+            <h3>Werkstoff-Bezeichnungen</h3>
+            <div class="form-grid form-grid--3">
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWR"
                 title="Alle Haken für Rohstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awr">AWR</span>
                 Rohstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWR_0"
@@ -250,19 +276,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWF"
                 title="Alle Haken für Fremdbauteile umschalten"
               >
                 <span class="wb-konto-badge wb-awf">AWF</span>
                 Fremdbauteil
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWF_0"
@@ -310,19 +337,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWH"
                 title="Alle Haken für Hilfsstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awh">AWH</span>
                 Hilfsstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWH_0"
@@ -370,19 +398,20 @@
                   autocomplete="off"
                 />
               </div>
-            </div>
-
-            <div class="werkstoff-bezeichnung-item">
-              <button
-                type="button"
-                class="werkstoff-bezeichnung-toggle"
+              </div>
+            </fieldset>
+            <fieldset class="field-card">
+              <legend>
+                <span class="werkstoff-bezeichnung-toggle" role="button" tabindex="0"
                 data-werkstoff="AWB"
                 title="Alle Haken für Betriebsstoffe umschalten"
               >
                 <span class="wb-konto-badge wb-awb">AWB</span>
                 Betriebsstoff
-              </button>
-              <div class="werkstoff-bezeichnung-row">
+              </span>
+              </legend>
+              <div class="werkstoff-bezeichnung-item">
+                <div class="werkstoff-bezeichnung-row">
                 <input
                   type="checkbox"
                   id="aktivAWB_0"
@@ -430,8 +459,10 @@
                   autocomplete="off"
                 />
               </div>
+              </div>
+            </fieldset>
             </div>
-          </div>
+          </section>
 
           <br />
           <button
