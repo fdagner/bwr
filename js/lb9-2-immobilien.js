@@ -411,6 +411,39 @@ function immoGeschaeftsfallText(d) {
   return text;
 }
 
+function immoGeschaeftsfallHtml(d) {
+  const kauf =
+    d.art === "bebaut"
+      ? `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>; Kaufpreis Gebäude: <strong>${immoFormatEuro(d.gebPreis)}</strong>; Gesamtkaufpreis: <strong>${immoFormatEuro(d.gesamtPreis)}</strong>`
+      : `Kaufpreis Grundstück: <strong>${immoFormatEuro(d.landPreis)}</strong>`;
+  const makler =
+    d.maklerNetto > 0
+      ? `<li><strong>Makler:</strong> ${immoFormatProzent(d.maklerSatz)} vom Gesamtkaufpreis = <strong>${immoFormatEuro(d.maklerNetto)}</strong> netto zzgl. ${UST_REGEL} % USt. ${immoEsc(immoZahlungText(d.maklerZiel))}</li>`
+      : "";
+  const finanzierung = d.zusatzkosten
+    .map(
+      (k) =>
+        `<li>${immoEsc(k.bezeichnung)}: <strong>${immoFormatEuro(k.betrag)}</strong> <span style="color:#5a6672;">(${immoEsc(k.detail)})</span></li>`,
+    )
+    .join("");
+
+  return `
+    <p style="margin:0 0 6px;">${immoEsc(d.kunde)} kauft ${
+      d.art === "bebaut"
+        ? "ein bebautes Grundstück mit Betriebsgebäude"
+        : "ein unbebautes Grundstück"
+    }.</p>
+    <ul style="margin:0 0 0 18px; padding:0; line-height:1.65;">
+      <li><strong>Kauf:</strong> ${kauf}. ${immoEsc(immoKaufZahlungText(d.kaufZiel))}</li>
+      <li><strong>Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = <strong>${immoFormatEuro(d.steuer)}</strong>.</li>
+      <li><strong>Notar und Grundbuch:</strong> Notarkosten <strong>${immoFormatEuro(d.notarNetto)}</strong> netto zzgl. ${UST_REGEL} % USt; Grundbuchgebühren <strong>${immoFormatEuro(d.grundbuch)}</strong>. ${immoEsc(immoZahlungText(d.notarZiel))}</li>
+      ${makler}
+      <li><strong>Finanzierung:</strong>
+        <ul style="margin:2px 0 0 18px; padding:0; line-height:1.6;">${finanzierung}</ul>
+      </li>
+    </ul>`;
+}
+
 function immoAkTabelleHtml(d) {
   const hatGeb = d.art === "bebaut";
   const col = (land, geb) =>
@@ -484,13 +517,11 @@ function renderAufgaben() {
   if (!container || !d) return;
 
   const p = immoPunkte(d);
-  const belegText = immoGeschaeftsfallText(d)
-    .split("\n")
-    .filter(Boolean)
-    .map((zeile) => `<div style="margin:2px 0;">${immoEsc(zeile)}</div>`)
-    .join("");
+  const geschaeftsfallHtml = immoGeschaeftsfallHtml(d);
   const aufgaben = [
-    `Berechne die Anschaffungskosten für das Grundstück${d.art === "bebaut" ? " und das Gebäude" : ""}. Verteile die Anschaffungsnebenkosten anteilig nach den Kaufpreisen.`,
+    d.art === "bebaut"
+      ? "Berechne die Anschaffungskosten für das Grundstück und das Gebäude. Verteile die Anschaffungsnebenkosten anteilig nach den Kaufpreisen."
+      : "Berechne die Anschaffungskosten für das Grundstück.",
     "Bilde die Buchungssätze zu den Geschäftsfällen.",
     "Prüfe die Finanzierungskosten: Dürfen sie in die Anschaffungskosten einbezogen werden? Begründe kurz.",
   ];
@@ -501,8 +532,8 @@ function renderAufgaben() {
 
       <div style="background:#fff; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
-        <strong>Geschäftsfall:</strong><br>
-        ${belegText}
+        <strong>Geschäftsfall:</strong>
+        ${geschaeftsfallHtml}
       </div>
 
       <ol>${aufgaben.map((a) => `<li>${immoEsc(a)}</li>`).join("")}</ol>
