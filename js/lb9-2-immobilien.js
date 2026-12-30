@@ -314,8 +314,12 @@ function immoGeschaeftsfallText(d) {
       ? `${d.kunde} kauft ein bebautes Grundstück mit Betriebsgebäude zum Gesamtkaufpreis von ${immoFormatEuro(d.gesamtPreis)} (Grundstück: ${immoFormatEuro(d.landPreis)}; Gebäude: ${immoFormatEuro(d.gebPreis)}). `
       : `${d.kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(d.landPreis)}. `;
   text += `Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. `;
-  text += `Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
-  text += `An Notarkosten fallen ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer an. `;
+  if (d.grundbuch > 0) {
+    text += `Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an. `;
+  }
+  if (d.notarNetto > 0) {
+    text += `An Notarkosten fallen ${immoFormatEuro(d.notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer an. `;
+  }
   if (d.maklerNetto > 0) {
     text += `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer. `;
   }
@@ -333,15 +337,23 @@ function immoGeschaeftsfallHtml(d) {
       ? `Für die Vermittlung werden ${immoFormatProzent(d.maklerSatz)} Maklergebühren vom Gesamtkaufpreis berechnet, das sind ${immoFormatEuro(d.maklerNetto)} netto zzgl. ${UST_REGEL} % USt. `
       : "";
   const zahlungText = immoZahlungAlleText(d.zahlung);
-
-  return `
-    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest. Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an.</p>
-    <p style="margin:0 0 4px;">An Notarkosten fallen an:</p>
+  const grundbuchSatz =
+    d.grundbuch > 0
+      ? ` Es fallen Grundbuchgebühren von ${immoFormatEuro(d.grundbuch)} an.`
+      : "";
+  const notarBlock =
+    d.notarNetto > 0
+      ? `<p style="margin:0 0 4px;">An Notarkosten fallen an:</p>
     <table style="border-collapse:collapse;font-size:14px;margin:0 0 4px;background:#fff;min-width:320px;">
       <tr><td style="padding:2px 14px 2px 0;">Notarkosten (netto)</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarNetto)}</td></tr>
       <tr><td style="padding:2px 14px 2px 0;">${UST_REGEL} % Umsatzsteuer</td><td style="padding:2px 0;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarUst)}</td></tr>
       <tr style="border-top:1px solid #999;"><td style="padding:3px 14px 2px 0;">Rechnungsbetrag</td><td style="padding:3px 0 2px;text-align:right;white-space:nowrap;">${immoFormatEuro(d.notarBrutto)}</td></tr>
-    </table>
+    </table>`
+      : "";
+
+  return `
+    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.${grundbuchSatz}</p>
+    ${notarBlock}
     <p style="margin:0 0 0;">${immoEsc(maklerText + zahlungText)}</p>`;
 }
 
@@ -357,8 +369,12 @@ function immoAkTabelleHtml(d) {
   let html = `<table style="border-collapse:collapse;font-size:15px;margin:4px 0 8px;background:#fff;">${kopf}`;
   html += `<tr><td style="padding:3px 6px;">Anschaffungspreis</td>${col(d.landPreis, d.gebPreis)}</tr>`;
   html += `<tr><td style="padding:3px 6px;">+ Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)})</td>${col(d.steuerLand, d.steuerGeb)}</tr>`;
-  html += `<tr><td style="padding:3px 6px;">+ Notarkosten (netto)</td>${col(d.notarNetLand, d.notarNetGeb)}</tr>`;
-  html += `<tr><td style="padding:3px 6px;">+ Grundbuchgebühren</td>${col(d.grundbuchLand, d.grundbuchGeb)}</tr>`;
+  if (d.notarNetto > 0) {
+    html += `<tr><td style="padding:3px 6px;">+ Notarkosten (netto)</td>${col(d.notarNetLand, d.notarNetGeb)}</tr>`;
+  }
+  if (d.grundbuch > 0) {
+    html += `<tr><td style="padding:3px 6px;">+ Grundbuchgebühren</td>${col(d.grundbuchLand, d.grundbuchGeb)}</tr>`;
+  }
   if (d.maklerNetto > 0) {
     html += `<tr><td style="padding:3px 6px;">+ Maklergebühren (${immoFormatProzent(d.maklerSatz)}, netto)</td>${col(d.maklerLand, d.maklerGeb)}</tr>`;
   }
@@ -807,15 +823,19 @@ function immoScormFall(d) {
       label: `+ Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)})`,
       zellen: zelle(fest(d.steuerLand), fest(d.steuerGeb)),
     },
-    {
+  ];
+  if (d.notarNetto > 0) {
+    zeilen.push({
       label: "+ Notarkosten (netto)",
       zellen: zelle(fest(d.notarNetLand), fest(d.notarNetGeb)),
-    },
-    {
+    });
+  }
+  if (d.grundbuch > 0) {
+    zeilen.push({
       label: "+ Grundbuchgebühren",
       zellen: zelle(fest(d.grundbuchLand), fest(d.grundbuchGeb)),
-    },
-  ];
+    });
+  }
   if (d.maklerNetto > 0) {
     zeilen.push({
       label: `+ Maklergebühren (${immoFormatProzent(d.maklerSatz)}, netto)`,
