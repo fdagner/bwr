@@ -359,6 +359,12 @@ function gwgAbsTabelleHtml(art) {
       ? `<span style="color:#1e7e5e; font-weight:700;">✓</span>`
       : `<span style="color:#c0392b; font-weight:700;">✗</span>`;
   const grund = art && art.absGrund ? String(art.absGrund) : "";
+  let grundVerwendet = false;
+  const hinweisFuer = (ok) => {
+    if (ok || !grund || grundVerwendet) return "";
+    grundVerwendet = true;
+    return grund;
+  };
   const zeile = (label, ok, hinweis = "") => `<tr>
       <td style="min-width:190px; padding:2px 16px 2px 0;">${label}</td>
       <td style="min-width:70px; padding:2px 16px; text-align:center;">${haken(ok)}</td>
@@ -372,9 +378,13 @@ function gwgAbsTabelleHtml(art) {
       <td style="padding:2px 16px; text-align:center;">erfüllt?</td>
       <td style="padding:2px 0;">Hinweis</td>
     </tr>`;
-  html += zeile("abnutzbar", p.abnutzbar);
-  html += zeile("beweglich", p.beweglich);
-  html += zeile("selbständig nutzbar", p.selbstaendig, grund);
+  html += zeile("abnutzbar", p.abnutzbar, hinweisFuer(p.abnutzbar));
+  html += zeile("beweglich", p.beweglich, hinweisFuer(p.beweglich));
+  html += zeile(
+    "selbständig nutzbar",
+    p.selbstaendig,
+    hinweisFuer(p.selbstaendig),
+  );
   html += `<tr style="border-top:2px solid #555; font-weight:700;">
       <td style="padding:4px 16px 2px 0;">ABS-Regel</td>
       <td style="padding:4px 16px; text-align:center; color:${statusFarbe};">${status}</td>
