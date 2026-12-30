@@ -53,6 +53,8 @@ const GWG_ARTEN = [
     min: 150,
     max: 900,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer/Netzwerk nutzbar",
   },
   {
     id: "handy",
@@ -73,6 +75,8 @@ const GWG_ARTEN = [
     min: 180,
     max: 1600,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer nutzbar",
   },
   {
     id: "drucker",
@@ -83,6 +87,8 @@ const GWG_ARTEN = [
     min: 150,
     max: 1800,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer/Netzwerk nutzbar",
   },
   {
     id: "monitor",
@@ -129,6 +135,8 @@ const GWG_ARTEN = [
     min: 40,
     max: 350,
     nebenkosten: ["Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer/Telefon nutzbar",
   },
   {
     id: "tastatur",
@@ -139,6 +147,8 @@ const GWG_ARTEN = [
     min: 30,
     max: 250,
     nebenkosten: ["Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer nutzbar",
   },
   {
     id: "bohrmaschine",
@@ -219,6 +229,8 @@ const GWG_ARTEN = [
     min: 1200,
     max: 8000,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Computer/Netzwerk nutzbar",
   },
   {
     id: "server",
@@ -239,6 +251,8 @@ const GWG_ARTEN = [
     min: 250,
     max: 1500,
     nebenkosten: ["Lieferung", "Einrichtung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
+    absGrund: "nur mit Zuspieler nutzbar",
   },
 ];
 
@@ -1203,7 +1217,7 @@ ZUSATZREGELN FÜR GERINGWERTIGE WIRTSCHAFTSGÜTER (GWG)
 - Bis 250,00 €: Kleingut, sofortiger Aufwand auf 6800 BMK.
 - 250,01 € bis 800,00 €: GWG, Konto 0890 GWG; am Jahresende vollständig abschreiben mit 6540 ABGWG an 0890 GWG.
 - Ab 800,01 €: normale Sachanlage, Abschreibung über die Nutzungsdauer.
-- Die ABS-Regel muss erfüllt sein: abnutzbar, beweglich und selbständig nutzbar. Ist sie nicht erfüllt (z. B. Computermonitor – nicht selbständig nutzbar), wird das Wirtschaftsgut als normale Sachanlage aktiviert (z. B. 0860 BM), unabhängig vom Preis.
+- Die ABS-Regel muss erfüllt sein: abnutzbar, beweglich und selbständig nutzbar. Ist sie nicht erfüllt (z. B. Computermonitor, Laserdrucker oder Scanner – nur mit Computer/Netzwerk nutzbar), wird das Wirtschaftsgut als normale Sachanlage aktiviert (z. B. 0860 BM), unabhängig vom Preis.
 - Bewerte ausschließlich die Schülerantwort und übernimm keine Werte aus der Musterlösung in die Schülerantwort. Abweichungen bei Wert, Konto oder Seite ergeben 0 Punkte für den betroffenen Block.`
   );
 }
