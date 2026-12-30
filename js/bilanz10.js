@@ -1274,24 +1274,6 @@ function b10ScormAngabeHtml(aufgabe) {
 }
 
 /**
- * Liefert die allgemeinen Einordnungs-Optionen einer Kennzahl
- * (ohne konkrete Prozentwerte).
- *
- * @param {Object} e Kennzahl-Eintrag mit Zielwert.
- * @returns {Array<string>} Einordnungs-Optionen.
- */
-function b10ScormBeziehungOptionen(e) {
-  const zielart = e.zielart || (e.ziel && e.ziel.typ);
-  if (zielart === "korridor") {
-    return ["zu niedrig (schlecht)", "gut", "zu hoch (schlecht)"];
-  }
-  if (zielart === "ueber") {
-    return ["schlecht", "gut"];
-  }
-  return ["schlecht", "mittel", "gut", "sehr gut"];
-}
-
-/**
  * Mischt die Optionen einer Lücke, damit die richtige Antwort nicht immer
  * an derselben Stelle steht.
  *
@@ -1305,29 +1287,6 @@ function b10ScormMischeOptionen(optionen) {
     [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
   }
   return kopie;
-}
-
-/**
- * Formuliert die Einordnung einer Kennzahl allgemein (ohne Prozentwerte).
- *
- * @param {Object} e Kennzahl-Eintrag.
- * @param {Object} urteil Ergebnis von `b10Beurteile()`.
- * @returns {string} Allgemeiner Einordnungstext.
- */
-function b10ScormLageText(e, urteil) {
-  const zielart = e.zielart || (e.ziel && e.ziel.typ);
-  if (zielart === "korridor") {
-    if (urteil.zustand === "unter") return "zu niedrig (schlecht)";
-    if (urteil.zustand === "im") return "gut";
-    return "zu hoch (schlecht)";
-  }
-  if (zielart === "ueber") {
-    return urteil.zustand === "ueber" ? "gut" : "schlecht";
-  }
-  if (urteil.zustand === "schwach") return "schlecht";
-  if (urteil.zustand === "mittel") return "mittel";
-  if (urteil.zustand === "solide") return "gut";
-  return "sehr gut";
 }
 
 /**
@@ -1388,11 +1347,6 @@ function b10ScormBeurteilungTeile(aufgabe) {
   return eintraege.map((e) => {
     const wert = e.berechne(daten);
     const urteil = b10Beurteile(e, wert, e.ziel);
-    const lageOptionen = b10ScormBeziehungOptionen(e);
-    const lageRichtig = b10ScormLageText(e, urteil);
-    if (lageRichtig && !lageOptionen.includes(lageRichtig)) {
-      lageOptionen.push(lageRichtig);
-    }
     const beurteilungOptionen = b10ScormBeurteilungOptionen(e);
     const beurteilungRichtig = b10ScormText(urteil.text);
     if (beurteilungRichtig && !beurteilungOptionen.includes(beurteilungRichtig)) {
@@ -1402,19 +1356,13 @@ function b10ScormBeurteilungTeile(aufgabe) {
       typ: "lueckentext",
       titel: e.label,
       gruppe: "Aufgabe 2: Kennzahlen beurteilen –",
-      text: `Die ${e.label} ist {0}. {1}`,
+      text: "Beurteilung: {0}",
       luecken: [
-        {
-          id: `${e.id}_lage`,
-          optionen: b10ScormMischeOptionen(lageOptionen),
-          richtig: lageRichtig,
-          punkte: 1,
-        },
         {
           id: `${e.id}_beurteilung`,
           optionen: b10ScormMischeOptionen(beurteilungOptionen),
           richtig: beurteilungRichtig,
-          punkte: 1,
+          punkte: b10PunkteVerteilung(e).beurteilung,
         },
       ],
     };
@@ -1478,7 +1426,7 @@ function b10ScormFall(aufgabe) {
   const text =
     "Bilanzanalyse mit Kennzahlen\n\n" +
     `1. Berechnen Sie folgende ${eineKennzahl ? "Kennzahl" : "Kennzahlen"}: ${namen}.\n` +
-    `2. Beurteilen Sie ${eineKennzahl ? "die Kennzahl" : "jede Kennzahl"} anhand des Zielwerts und wählen Sie die passende Einordnung und Beurteilung aus.\n` +
+    `2. Beurteilen Sie ${eineKennzahl ? "die Kennzahl" : "jede Kennzahl"} anhand des Zielwerts und wählen Sie die passende Beurteilung aus.\n` +
     `3. Wählen Sie für ${eineKennzahl ? "die Kennzahl" : "jede Kennzahl"} eine passende Maßnahme aus.`;
   const loesungHtml = eintraege
     .map((e) => {
