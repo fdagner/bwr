@@ -31,6 +31,7 @@
       return Math.max(1, Number(teil.punkte) || 1);
     }
     if (teil.typ === "lueckentext") {
+      if (teil.optional) return 0;
       let punkte = (Array.isArray(teil.luecken) ? teil.luecken : []).reduce(
         function (sum, l) {
           return sum + (Number(l && l.punkte) || 1);
@@ -293,6 +294,7 @@
             })
             .filter(Boolean)
         : [];
+      let optional = !!teil.optional;
       let punkte = luecken.reduce(function (sum, l) {
         return sum + (Number(l.punkte) || 1);
       }, 0);
@@ -302,8 +304,11 @@
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
         luecken: luecken,
-        punkte: Math.max(1, punkte || Number(teil.punkte) || 1),
+        punkte: optional
+          ? 0
+          : Math.max(1, punkte || Number(teil.punkte) || 1),
       };
+      if (optional) ergebnis.optional = true;
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;
     }
@@ -1062,6 +1067,16 @@
   }
 
   function bewerteLueckentextTeil(teil, eingabe) {
+    if (teil && teil.optional) {
+      return {
+        typ: "lueckentext",
+        punkte: 0,
+        maxPunkte: 0,
+        geloest: true,
+        kontenNur: false,
+        felderStatus: {},
+      };
+    }
     let antworten =
       eingabe && eingabe.luecken && typeof eingabe.luecken === "object"
         ? eingabe.luecken

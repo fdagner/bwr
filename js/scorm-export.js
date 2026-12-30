@@ -277,6 +277,7 @@
             })
             .filter(Boolean)
         : [];
+      let optional = !!teil.optional;
       let punkte = luecken.reduce(function (sum, l) {
         return sum + (Number(l.punkte) || 1);
       }, 0);
@@ -286,8 +287,11 @@
         gruppe: String(teil.gruppe || ""),
         text: String(teil.text || ""),
         luecken: luecken,
-        punkte: Math.max(1, punkte || Number(teil.punkte) || 1),
+        punkte: optional
+          ? 0
+          : Math.max(1, punkte || Number(teil.punkte) || 1),
       };
+      if (optional) ergebnis.optional = true;
       let beleg = normalisiereBeleg(teil.beleg);
       if (beleg) ergebnis.beleg = beleg;
       return ergebnis;

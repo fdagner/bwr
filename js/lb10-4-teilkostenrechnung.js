@@ -4913,10 +4913,12 @@ function tkScormZusatzTeile2P(daten) {
  * @returns {Object} Lückentext-Teil.
  */
 function tkScormKapazitaetTeil(daten) {
+  const optional = daten.kapazitaetReicht === true;
   return {
     typ: "lueckentext",
     titel: "Kapazitätsprüfung",
     text: "Die {0}.",
+    optional: optional,
     luecken: [
       {
         id: "kapazitaet_ausreichend",
