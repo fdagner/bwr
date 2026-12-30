@@ -24,8 +24,7 @@
 
   <!-- Kontakt / Rechnungsdaten -->
   <g id="immobilienRechnungsdaten">
-    <text x="690" y="154" font-family="Arial" font-size="14" text-anchor="end" fill="#5a6672">Datum</text>
-    <text id="immobilienDatum" x="690" y="176" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933">05.11.2026</text>
+    <text id="immobilienDatum" x="690" y="154" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933">05.11.2026</text>
   </g>
 
   <line x1="20" y1="256" x2="700" y2="256" stroke="#243746" stroke-width="1"/>
