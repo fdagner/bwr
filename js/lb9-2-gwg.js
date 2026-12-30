@@ -75,8 +75,7 @@ const GWG_ARTEN = [
     min: 180,
     max: 1600,
     nebenkosten: ["Softwareinstallation", "Einrichtung", "Lieferung"],
-    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: false },
-    absGrund: "nur mit Computer nutzbar",
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: true },
   },
   {
     id: "drucker",
