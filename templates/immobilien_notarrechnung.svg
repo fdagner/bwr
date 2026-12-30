@@ -15,8 +15,8 @@
 
   <!-- Empfänger -->
   <g id="immobilienEmpfaenger">
-    <text x="20" y="154" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933">An</text>
-    <text id="immobilienKundeName" x="20" y="176" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933"/>
+    <text x="20" y="154" font-family="Arial" font-size="16" fill="#1f2933">An</text>
+    <text id="immobilienKundeName" x="20" y="176" font-family="Arial" font-size="16" fill="#1f2933"/>
     <text id="immobilienKundeInhaber" x="20" y="198" font-family="Arial" font-size="16" fill="#1f2933"/>
     <text id="immobilienKundeStrasse" x="20" y="219" font-family="Arial" font-size="16" fill="#1f2933"/>
     <text id="immobilienKundeOrt" x="20" y="240" font-family="Arial" font-size="16" fill="#1f2933"/>
