@@ -1,7 +1,7 @@
-<svg id="bescheidSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 820" font-family="Arial" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border: 1px solid #ccc;border-bottom:0px">
+<svg id="bescheidSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 880" font-family="Arial" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border: 1px solid #ccc;border-bottom:0px">
  <defs id="customDefsBescheid"/>
  <!--Gruppe für Firmeninformationen-->
- <rect x="0.5" y="0.5" width="719" height="814" stroke="#ccc" stroke-width="1" fill="white" />
+ <rect x="0.5" y="0.5" width="719" height="874" stroke="#ccc" stroke-width="1" fill="white" />
  <rect x="0" y="120" width="720" height="5" fill="#1f4e79" />
  <g id="liefererInformationen2" fill="#000">
   <text x="700" y="75" font-size="34" font-weight="bold" text-anchor="end">Finanzamt <tspan class="bescheidOrt"></tspan></text>
@@ -57,44 +57,46 @@
  </g>
 
  <text x="20" y="738" fill="#000" font-size="16" text-anchor="start">Die Grunderwerbsteuer ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids fällig.</text>
- <text x="20" y="760" fill="#000" font-size="16" text-anchor="start">Bitte überweisen Sie den Betrag unter Angabe des Kassenzeichens auf das Konto des Finanzamts.</text>
- <text x="20" y="792" fill="#555" font-size="13" text-anchor="start">Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch eingelegt werden.</text>
+ <text x="20" y="760" fill="#000" font-size="16" text-anchor="start">Bitte überweisen Sie den Betrag unter Angabe des Kassenzeichens</text>
+ <text x="20" y="782" fill="#000" font-size="16" text-anchor="start">auf das Konto des Finanzamts.</text>
+ <text x="20" y="812" fill="#555" font-size="13" text-anchor="start">Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats</text>
+ <text x="20" y="830" fill="#555" font-size="13" text-anchor="start">nach Bekanntgabe Einspruch eingelegt werden.</text>
 
- <circle cx="10" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="30" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="50" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="70" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="90" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="110" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="130" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="150" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="170" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="190" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="210" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="230" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="250" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="270" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="290" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="310" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="330" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="350" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="370" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="390" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="410" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="430" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="450" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="470" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="490" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="510" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="530" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="550" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="570" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="590" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="610" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="630" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="650" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="670" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="690" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="710" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
- <circle cx="730" cy="820" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="10" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="30" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="50" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="70" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="90" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="110" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="130" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="150" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="170" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="190" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="210" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="230" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="250" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="270" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="290" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="310" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="330" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="350" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="370" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="390" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="410" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="430" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="450" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="470" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="490" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="510" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="530" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="550" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="570" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="590" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="610" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="630" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="650" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="670" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="690" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="710" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
+ <circle cx="730" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
 </svg>
