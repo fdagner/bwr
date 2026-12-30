@@ -361,7 +361,7 @@ function gwgAbsTabelleHtml(art) {
   const grund = art && art.absGrund ? String(art.absGrund) : "";
   const zeile = (label, ok, hinweis = "") => `<tr>
       <td style="min-width:190px; padding:2px 16px 2px 0;">${label}</td>
-      <td style="min-width:70px; padding:2px 16px 2px 0;">${haken(ok)}</td>
+      <td style="min-width:70px; padding:2px 16px; text-align:center;">${haken(ok)}</td>
       <td style="padding:2px 0;${ok ? "" : " color:#c0392b;"}">${hinweis ? gwgEsc(hinweis) : ""}</td>
     </tr>`;
   const status = erfuellt ? "erfüllt" : "nicht erfüllt";
@@ -369,7 +369,7 @@ function gwgAbsTabelleHtml(art) {
   let html = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
   html += `<tr style="border-bottom:1px solid #ccc; font-weight:700;">
       <td style="padding:2px 16px 2px 0;">Kriterium</td>
-      <td style="padding:2px 16px 2px 0;">erfüllt?</td>
+      <td style="padding:2px 16px; text-align:center;">erfüllt?</td>
       <td style="padding:2px 0;">Hinweis</td>
     </tr>`;
   html += zeile("abnutzbar", p.abnutzbar);
