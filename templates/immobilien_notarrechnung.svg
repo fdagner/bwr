@@ -15,18 +15,18 @@
 
   <!-- Empfänger -->
   <g id="immobilienEmpfaenger">
-    <text x="20" y="142" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933">An</text>
-    <text id="immobilienKundeName" x="20" y="164" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933"/>
-    <text id="immobilienKundeInhaber" x="20" y="186" font-family="Arial" font-size="16" fill="#1f2933"/>
-    <text id="immobilienKundeStrasse" x="20" y="207" font-family="Arial" font-size="16" fill="#1f2933"/>
-    <text id="immobilienKundeOrt" x="20" y="228" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text x="20" y="154" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933">An</text>
+    <text id="immobilienKundeName" x="20" y="176" font-family="Arial" font-size="16" font-weight="bold" fill="#1f2933"/>
+    <text id="immobilienKundeInhaber" x="20" y="198" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text id="immobilienKundeStrasse" x="20" y="219" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text id="immobilienKundeOrt" x="20" y="240" font-family="Arial" font-size="16" fill="#1f2933"/>
   </g>
 
   <!-- Kontakt / Rechnungsdaten -->
   <g id="immobilienRechnungsdaten">
-    <text x="690" y="142" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG NR-<tspan id="immobilienRechnungsnummer"></tspan></text>
-    <text x="690" y="184" font-family="Arial" font-size="14" text-anchor="end" fill="#5a6672">Datum</text>
-    <text id="immobilienDatum" x="690" y="202" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933">05.11.2026</text>
+    <text x="690" y="154" font-family="Arial" font-size="13" font-weight="bold" text-anchor="end" fill="#5a6672">RECHNUNG NR-<tspan id="immobilienRechnungsnummer"></tspan></text>
+    <text x="690" y="196" font-family="Arial" font-size="14" text-anchor="end" fill="#5a6672">Datum</text>
+    <text id="immobilienDatum" x="690" y="214" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933">05.11.2026</text>
   </g>
 
   <line x1="20" y1="256" x2="700" y2="256" stroke="#243746" stroke-width="1"/>

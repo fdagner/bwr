@@ -1018,9 +1018,12 @@ function applySupplierSpecificData(data) {
       window.nummerKunde * data.unternehmen.id * 9 + 133;
   }
 
-  // Accent color
+  // Accent color (nur Rechnungsvorlagen; andere Beleg-Tabs wie Immobilien
+  // setzen ihre Akzentfarbe selbst)
   const akzentColor = data.unternehmen.akzent || "#7db9f5";
-  const colorSVGElements = document.querySelectorAll(".colorSVG");
+  const colorSVGElements = document.querySelectorAll(
+    "#rechnung1Container .colorSVG",
+  );
   colorSVGElements.forEach((element) => {
     if (element instanceof SVGElement) {
       element.setAttribute("fill", akzentColor);
@@ -1028,9 +1031,11 @@ function applySupplierSpecificData(data) {
       element.style.backgroundColor = akzentColor;
     }
   });
-  document.querySelectorAll(".colorSVGStroke").forEach((element) => {
-    element.setAttribute("stroke", akzentColor);
-  });
+  document
+    .querySelectorAll("#rechnung1Container .colorSVGStroke")
+    .forEach((element) => {
+      element.setAttribute("stroke", akzentColor);
+    });
 
   const colorPicker = document.getElementById("colorPicker");
   if (colorPicker) colorPicker.value = akzentColor;
@@ -4102,7 +4107,7 @@ function updateLocalStorageStatus(message) {
   */
 function updateColors() {
   let colorPicker = document.getElementById("colorPicker");
-  let colorElements = document.querySelectorAll(".colorSVG");
+  let colorElements = document.querySelectorAll("#rechnung1Container .colorSVG");
   let textColorliefererInformationen2 = document.getElementById(
     "liefererInformationen2",
   );
@@ -4118,9 +4123,11 @@ function updateColors() {
       element.style.backgroundColor = colorPicker.value;
     }
   });
-  document.querySelectorAll(".colorSVGStroke").forEach(function (element) {
-    element.setAttribute("stroke", colorPicker.value);
-  });
+  document
+    .querySelectorAll("#rechnung1Container .colorSVGStroke")
+    .forEach(function (element) {
+      element.setAttribute("stroke", colorPicker.value);
+    });
   adjustTextColor();
 }
 
