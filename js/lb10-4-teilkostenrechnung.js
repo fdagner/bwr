@@ -3487,7 +3487,7 @@ function teilkostenErstelleKiPrompt() {
     typen: ["rechnen", "theorie"],
     bereich: `Teilkostenrechnung (Deckungsbeitragsrechnung) – ${info.titel} (BwR 10.4)`,
     fehlerRegel:
-      "- Bei Fehlern immer den richtigen Rechenweg, die richtigen Zwischenergebnisse und das richtige Endergebnis nennen; bei Entscheidungen (Preisuntergrenze, Zusatzauftrag) die Begründung über den Deckungsbeitrag erklären.",
+      "- Bei Fehlern immer den richtigen Rechenweg, die richtigen Zwischenergebnisse und das richtige Endergebnis nennen; bei Entscheidungen (Preisuntergrenze, Zusatzauftrag) die Begründung über den Deckungsbeitrag erklären. Zulässig ist auch der alternative Rechenweg, im Schema zuerst die Nettoverkaufserlöse gesamt und die variablen Kosten gesamt zu berechnen (bei zwei Produkten jeweils je Produkt) und daraus den Deckungsbeitrag direkt gesamt zu ermitteln, statt den Deckungsbeitrag je Stück mit der Menge zu multiplizieren. Dieser Weg ist gleichwertig und darf nicht als Fehler gewertet werden.",
   });
 }
 
@@ -3507,6 +3507,8 @@ function teilkostenErstelleKiMarkscheme(inhalt) {
   });
   ms +=
     "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Alternativer Rechenweg zulässig: Nettoverkaufserlöse gesamt und variable Kosten gesamt berechnen (bei zwei Produkten jeweils je Produkt) und daraus den Deckungsbeitrag direkt gesamt ermitteln (statt Deckungsbeitrag je Stück × Menge). Dieser Weg ist gleichwertig und darf nicht als Fehler gewertet werden.\n";
   ms +=
     "- Folgefehler: Ist ein Zwischenergebnis falsch, aber mit diesem Wert korrekt weitergerechnet, werden die Folgeschritte bepunktet.\n";
   ms +=
