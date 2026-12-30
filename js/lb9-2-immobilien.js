@@ -923,9 +923,22 @@ window.immoAktualisiereKiPrompt = function () {
 
 function moodleAiPrompt(d) {
   const anzahl = 1 + immoBuchungen(d).length;
-  return MoodleAiText.basisPrompt(anzahl, {
+  const basis = MoodleAiText.basisPrompt(anzahl, {
     bereich: "Kauf von Immobilien, Anschaffungskosten und Buchungssätze",
   });
+  return (
+    basis +
+    `
+
+ZUSATZREGELN FÜR KAUF VON IMMOBILIEN
+- Übernimm niemals Beträge oder Konten aus der Musterlösung in die Schülerantwort. Prüfe ausschließlich, was tatsächlich in der Schülerantwort steht.
+- Aufgabe 2: Steht in der Aufgabe "Der Kaufpreis wird auf Ziel beglichen.", ist das Habenkonto 4400 VE. Steht dort "Der Kaufpreis wird direkt von unserem Bankkonto eingezogen.", ist das Habenkonto 2800 BK. Das jeweils andere Konto ist falsch und erhält keinen Punkt.
+- Aufgabe 3: Habenkonto 4830 VFA; alternativ ist 4400 VE richtig. 2800 BK ist falsch.
+- Aufgabe 4: Habenkonto ist immer 4400 VE; 2800 BK ist falsch.
+- Aufgabe 5: Buchungssatz 6520 ABSA an 0530 BVG; ein anderes Konto ist falsch. Die Jahres-AfA wird mit 3 % der Anschaffungskosten des Gebäudes berechnet; bei Anschaffung ab Februar zeitanteilig mit (13 - Monat)/12.
+- Aufgabe 1: Für die Punkte müssen die konkreten Beträge für Grunderwerbsteuer, Notarkosten und Anschaffungskosten für Grundstück und Gebäude in der Schülerantwort stehen und mit der Musterlösung übereinstimmen.
+- Wenn du eine Abweichung bei Wert, Konto oder Seite nennst, darf die betroffene Aufgabe nicht mit voller Punktzahl bewertet werden. Korrigiere die Punkte entsprechend, bevor du antwortest.`
+  );
 }
 
 function moodleAiEsc(s) {
@@ -936,6 +949,47 @@ function moodleAiCdata(s) {
   return MoodleAiText.cdata(s);
 }
 
+function immoMoodleWerteblock(d) {
+  let ms = "";
+  ms += `Kaufpreis Grundstück: ${immoFormatEuro(d.landPreis)}\n`;
+  if (d.art === "bebaut") ms += `Kaufpreis Gebäude: ${immoFormatEuro(d.gebPreis)}\n`;
+  ms += `Gesamtkaufpreis: ${immoFormatEuro(d.gesamtPreis)}\n`;
+  ms += `Zahlungsart Aufgabe 2: ${d.zahlung === "bank" ? "Bankkonto (2800 BK)" : "auf Ziel (4400 VE)"}\n`;
+  ms += `Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}): ${immoFormatEuro(d.steuer)}\n`;
+  if (d.art === "bebaut") {
+    ms += `Grunderwerbsteuer Grundstück: ${immoFormatEuro(d.steuerLand)}; Gebäude: ${immoFormatEuro(d.steuerGeb)}\n`;
+  }
+  ms += `Notarkosten netto: ${immoFormatEuro(d.notarNetto)}\n`;
+  if (d.art === "bebaut") {
+    ms += `Notarkosten Grundstück: ${immoFormatEuro(d.notarNetLand)}; Gebäude: ${immoFormatEuro(d.notarNetGeb)}\n`;
+  } else {
+    ms += `Notarkosten Grundstück: ${immoFormatEuro(d.notarNetLand)}\n`;
+  }
+  if (d.maklerNetto > 0) ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
+  ms += `Anschaffungskosten Grundstück: ${immoFormatEuro(d.akLand)}\n`;
+  if (d.art === "bebaut") {
+    ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
+    ms += `Abschreibungssatz Gebäude: ${immoFormatProzent(d.afaSatz)}\n`;
+    ms += `Jahres-AfA Gebäude: ${immoFormatEuro(d.afaJahres)}\n`;
+    if (d.anschaffungMonat !== 1) {
+      ms += `Anschaffung im ${d.anschaffungMonatName} (${d.afaMonate} Monate): ${immoFormatEuro(d.afaJahres)} × ${d.afaMonate}/12\n`;
+    }
+    ms += `AfA 1. Jahr: ${immoFormatEuro(d.afa)}\n`;
+  }
+  ms += "\nBuchungssätze:\n";
+  immoBuchungen(d).forEach((b) => {
+    ms += `${b.titel}: ` +
+      b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
+      ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`;
+    if (Array.isArray(b.haben[0].alternativ) && b.haben[0].alternativ.length) {
+      ms += ` (alternativ an ${b.haben[0].alternativ.join(" oder ")} ${immoFormatEuro(b.haben[0].betrag)})`;
+    }
+    ms += "\n";
+  });
+  ms += "\n";
+  return ms;
+}
+
 function erstelleMoodleMarkscheme(d, inhalt) {
   const p = immoPunkte(d);
   let ms = "BEPUNKTUNGSSCHEMA\n\n";
@@ -944,43 +998,27 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
     ms += "MUSTERLÖSUNG\n";
     ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+    ms += "VERBINDLICHE WERTE UND KONTEN\n";
+    ms += immoMoodleWerteblock(d);
   } else {
     ms += "MUSTERLÖSUNG – VERBINDLICHE WERTE\n";
-    ms += `Kaufpreis Grundstück: ${immoFormatEuro(d.landPreis)}\n`;
-    if (d.art === "bebaut") ms += `Kaufpreis Gebäude: ${immoFormatEuro(d.gebPreis)}\n`;
-    ms += `Gesamtkaufpreis: ${immoFormatEuro(d.gesamtPreis)}\n`;
-    ms += `Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}): ${immoFormatEuro(d.steuer)}\n`;
-    ms += `Notarkosten netto: ${immoFormatEuro(d.notarNetto)}\n`;
-    if (d.maklerNetto > 0) ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
-    ms += `Anschaffungskosten Grundstück: ${immoFormatEuro(d.akLand)}\n`;
-    if (d.art === "bebaut") {
-      ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
-      ms += `Abschreibungssatz Gebäude: ${immoFormatProzent(d.afaSatz)}\n`;
-      ms += `Jahres-AfA Gebäude: ${immoFormatEuro(d.afaJahres)}\n`;
-      if (d.anschaffungMonat !== 1) {
-        ms += `Anschaffung im ${d.anschaffungMonatName} (${d.afaMonate} Monate): ${immoFormatEuro(d.afaJahres)} × ${d.afaMonate}/12\n`;
-      }
-      ms += `AfA 1. Jahr: ${immoFormatEuro(d.afa)}\n`;
-    }
-    ms += "\nBuchungssätze:\n";
-    immoBuchungen(d).forEach((b) => {
-      ms += `${b.titel}: ` +
-        b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
-        ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
-    });
-    ms += "\n";
+    ms += immoMoodleWerteblock(d);
   }
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
   ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
   ms += "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
+  ms += "- Falsche Werte, falsche Konten oder falsche Seitenzuordnung ergeben 0 Punkte für den betroffenen Block – auch wenn die Abweichung erst im Fazit genannt wird.\n";
   ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
   ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis: minus 1 Punkt.\n\n";
 
   ms += `AUFGABE 1 - Anschaffungskosten (${immoPunkteText(p.a1)})\n`;
   if (d.art === "bebaut") {
     ms += "  1 P  Aufschlüsselung der Notarkosten und Grunderwerbsteuer auf Grundstück und Gebäude\n";
+    ms += `        Musterwerte: Grunderwerbsteuer Grundstück ${immoFormatEuro(d.steuerLand)} / Gebäude ${immoFormatEuro(d.steuerGeb)}; Notarkosten Grundstück ${immoFormatEuro(d.notarNetLand)} / Gebäude ${immoFormatEuro(d.notarNetGeb)}; Anschaffungskosten Grundstück ${immoFormatEuro(d.akLand)} / Gebäude ${immoFormatEuro(d.akGeb)}\n`;
+  } else {
+    ms += `        Musterwerte: Grunderwerbsteuer Grundstück ${immoFormatEuro(d.steuerLand)}; Notarkosten Grundstück ${immoFormatEuro(d.notarNetLand)}; Anschaffungskosten Grundstück ${immoFormatEuro(d.akLand)}\n`;
   }
   ms += `  1 P  Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}) korrekt berechnet\n`;
   ms += "  1 P  Anschaffungskosten korrekt berechnet (Summe)\n\n";

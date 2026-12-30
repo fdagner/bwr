@@ -35,6 +35,12 @@ Bereich ###BEREICH###.`;
 1. Die Aufgabenstellung steht im Fragetext.
 2. Das Bepunktungsschema enthält die verbindliche Musterlösung mit allen Werten
    sowie die Punktzuordnung.
+3. Bewertet wird ausschließlich die Schülerantwort. Die Musterlösung ist nur der
+   Vergleichsmaßstab und zählt nicht als Schülerantwort.
+4. Weicht ein Wert, ein Konto, die Seite oder ein Ergebnis in der Schülerantwort
+   von der Musterlösung ab oder fehlt es, wird für die betroffene Teilleistung
+   kein Punkt vergeben. Volle Punktzahl gibt es nur, wenn die Schülerantwort die
+   geforderten Werte und Konten selbst enthält.
 
 Bei Widersprüchen gilt das Bepunktungsschema. Erfinde keine zusätzlichen
 Anforderungen, Konten, Beträge oder Punktzahlen. Übernimm alle Punktzahlen
@@ -83,7 +89,14 @@ Musterlösung. Nimm keine Korrektur an der Musterlösung vor, auch nicht bei
 Steuerbeträgen, Abschreibungen oder Rundungen. Schreibe im Feedback nur Beträge,
 die wörtlich in der Musterlösung oder in der Schülerantwort stehen. Erfinde keine
 abweichenden Beträge und keine "richtig:"-Werte, die nicht in der Musterlösung
-enthalten sind.`;
+enthalten sind.
+
+Wichtig: Die Musterlösung ist nicht die Schülerantwort. Ein Betrag, Konto oder
+eine Seite gilt nur dann als richtig, wenn sie in der Schülerantwort steht und
+mit der Musterlösung übereinstimmt. Fehlt der Wert in der Schülerantwort oder
+weicht er ab, gibt es dafür 0 Punkte – auch wenn der Wert in der Musterlösung
+richtig ist. Nenne im Feedback die abweichende Angabe der Schülerantwort und die
+richtige Angabe aus der Musterlösung.`;
 
   const ZAHLEN = String.raw`- Zahlen: mit oder ohne Tausenderpunkt, mit Komma als Dezimalzeichen,
   mit oder ohne Eurozeichen bzw. "EUR". Cent-Beträge mit beiden Nachkommastellen
@@ -377,7 +390,11 @@ bewertet.`;
     text +=
       "Prüfe vor der Ausgabe, dass jeder Betrag, den du im Feedback nennst, entweder in\n" +
       "der Schülerantwort oder in der Musterlösung steht. Entferne jeden selbst\n" +
-      "berechneten Betrag.";
+      "berechneten Betrag.\n" +
+      "Prüfe außerdem jede Aufgabe: Wenn du dort eine Abweichung bei Wert, Konto, Seite\n" +
+      "oder Ergebnis nennst, darf die Aufgabe nicht die volle Punktzahl haben. Vergib\n" +
+      "die volle Punktzahl nur, wenn die Schülerantwort alle geforderten Werte und\n" +
+      "Konten selbst enthält. Korrigiere die Punkte vor der Ausgabe.";
     return text;
   }
 
