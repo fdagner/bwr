@@ -1,9 +1,8 @@
-<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 1018" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 790" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
   <defs id="customDefsImmobilien"/>
-  <rect x="2" y="2" width="716" height="1014" stroke="#243746" stroke-width="1" fill="#fff"/>
+  <rect x="2" y="2" width="716" height="786" stroke="#243746" stroke-width="1" fill="#fff"/>
   <rect class="colorSVG" x="3" y="3" width="714" height="98" fill="#243746"/>
   <rect x="3" y="101" width="714" height="4" fill="#c9a227"/>
-  <rect x="3" y="946" width="714" height="70" fill="#243746"/>
 
   <!-- Aussteller / Notariat -->
   <g id="immobilienAussteller" fill="#000">
@@ -70,18 +69,4 @@
     <text id="immobilienRechnungsbetrag" x="690" y="740" font-family="Arial" font-size="17" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
-  <!-- Zahlung -->
-  <g id="immobilienZahlung">
-    <text x="20" y="810" font-family="Arial" font-size="14" fill="#1f2933">Zahlbar innerhalb von <tspan id="immobilienZahlungsziel">30</tspan> Tagen rein netto.</text>
-    <text x="20" y="830" font-family="Arial" font-size="13" fill="#5a6672">Bitte geben Sie bei der Zahlung die Rechnungsnummer an.</text>
-  </g>
-
-  <!-- Footer -->
-  <g id="immobilienFooter" fill="#fff">
-    <text id="immobilienBank" x="20" y="972" font-family="Arial" font-size="14">Rechtsbank</text>
-    <text id="immobilienIban" x="20" y="989" font-family="Arial" font-size="14">IBAN: DE89370400440532013034</text>
-    <text id="immobilienBic" x="20" y="1004" font-family="Arial" font-size="14">BIC: GENODEF1WEI</text>
-    <text id="immobilienUstId" x="700" y="972" font-family="Arial" font-size="14" text-anchor="end">USt-IdNr.: DE987654321</text>
-    <text id="immobilienSteuernummer" x="700" y="989" font-family="Arial" font-size="13" text-anchor="end">Steuernummer: 181/037/37373</text>
-  </g>
 </svg>
