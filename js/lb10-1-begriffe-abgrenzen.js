@@ -775,6 +775,21 @@ async function kopiereMoodleKiPrompt() {
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 /**
+ * Liest die leere Ankreuztabelle aus dem aktuellen Editorinhalt der Aufgabe.
+ *
+ * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
+ * @returns {string} HTML der Tabelle oder leerer String.
+ */
+function baAntwortVorlageAusEditor(inhalt) {
+  const html = String((inhalt && inhalt.aufgabeHtml) || "").trim();
+  if (!html) return "";
+  const halter = document.createElement("div");
+  halter.innerHTML = html;
+  const tabelle = halter.querySelector("table");
+  return tabelle ? tabelle.outerHTML : "";
+}
+
+/**
  * Baut das Moodle-XML für den Fragetyp Freitext (`essay`).
  *
  * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Lösung).
@@ -825,9 +840,11 @@ function exportiereMoodleFreitext() {
     return;
   }
   const anzahl = letzteBegriffeFaelle.length || 1;
-  const vorlage = letzteBegriffeFaelle.length
-    ? baTabelleHtml(letzteBegriffeFaelle, false)
-    : "";
+  const vorlage =
+    baAntwortVorlageAusEditor(inhalt) ||
+    (letzteBegriffeFaelle.length
+      ? baTabelleHtml(letzteBegriffeFaelle, false)
+      : "");
   const xml = baErstelleEssayXml(inhalt, anzahl * 2, vorlage);
   MoodleAiText.herunterladen(
     xml,
