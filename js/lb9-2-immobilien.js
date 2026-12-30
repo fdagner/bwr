@@ -640,8 +640,6 @@ function immoNotarBelegUrl(d) {
   params.set("beleg", "immobilien");
   params.set("immoVorlage", "immobilien_notarrechnung.svg");
   params.set("immoArtikel", "Beurkundung und Gebühren lt. Anlage");
-  params.set("immoObjektStrasse", d.objektStrasse || "");
-  params.set("immoObjektOrt", d.objektOrt || "");
   params.set("immoBeurkundung", String(d.notarBeurkundung));
   params.set("immoGrundschuld", String(d.notarGrundschuld));
   params.set("immoGebuehren", String(d.notarGebuehren));
@@ -660,8 +658,6 @@ function immoGrunderwerbsteuerBelegUrl(d) {
   params.set("art", "bescheid5.svg");
   params.set("kaufpreis", String(d.gesamtPreis));
   params.set("steuersatz", String(d.steuerSatz));
-  params.set("objekt", d.objektStrasse || "");
-  params.set("objektOrt", d.objektOrt || "");
   params.set("tag", d.datumTag);
   params.set("monat", String(d.datumMonat).padStart(2, "0"));
   params.set("jahr", String(d.datumJahr));
