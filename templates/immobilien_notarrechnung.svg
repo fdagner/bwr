@@ -17,8 +17,9 @@
   <g id="immobilienEmpfaenger">
     <text x="20" y="142" font-family="Arial" font-size="13" font-weight="bold" fill="#5a6672">RECHNUNGSEMPFÄNGER</text>
     <text id="immobilienKundeName" x="20" y="164" font-family="Arial" font-size="19" font-weight="bold" fill="#1f2933"/>
-    <text id="immobilienKundeStrasse" x="20" y="186" font-family="Arial" font-size="16" fill="#1f2933"/>
-    <text id="immobilienKundeOrt" x="20" y="206" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text x="20" y="186" font-family="Arial" font-size="15" fill="#5a6672">Inhaber: <tspan id="immobilienKundeInhaber"/></text>
+    <text id="immobilienKundeStrasse" x="20" y="207" font-family="Arial" font-size="16" fill="#1f2933"/>
+    <text id="immobilienKundeOrt" x="20" y="228" font-family="Arial" font-size="16" fill="#1f2933"/>
   </g>
 
   <!-- Kontakt / Rechnungsdaten -->

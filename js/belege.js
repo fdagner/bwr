@@ -372,6 +372,7 @@ const BELEG_FIELD_MAPPING = {
     fields: {
       immobilienKundeName: (data) =>
         `${data.unternehmen.name} ${data.unternehmen.rechtsform || ""}`.trim(),
+      immobilienKundeInhaber: "unternehmen.inhaber",
       immobilienKundeStrasse: "unternehmen.adresse.strasse",
       immobilienKundeOrt: (data) =>
         `${data.unternehmen.adresse.plz} ${data.unternehmen.adresse.ort}`,
