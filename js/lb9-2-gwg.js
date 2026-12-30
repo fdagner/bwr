@@ -66,6 +66,17 @@ const GWG_ARTEN = [
     nebenkosten: ["Softwareinstallation", "Lieferung", "Einrichtung"],
   },
   {
+    id: "aktenvernichter",
+    name: "Aktenvernichter",
+    artikel: "einen Aktenvernichter",
+    plural: "Aktenvernichter",
+    kontoNr: "0860",
+    min: 80,
+    max: 900,
+    nebenkosten: ["Lieferung"],
+    absPruefung: { abnutzbar: true, beweglich: true, selbstaendig: true },
+  },
+  {
     id: "drucker",
     name: "Laserdrucker",
     artikel: "einen Laserdrucker",
