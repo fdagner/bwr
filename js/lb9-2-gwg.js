@@ -622,9 +622,9 @@ function gwgKaufSatz(k) {
   if (k.nebenBetrag > 0) {
     const betragText = `${gwgEuro(k.nebenBetrag)} ${k.nebenBrutto ? "brutto" : "netto"}`;
     if (k.anzahl > 1) {
-      satz += ` Außerdem werden ${betragText} für ${k.nebenArt} (für alle ${k.anzahl} ${k.art.plural}) berechnet.`;
+      satz += ` Außerdem werden ${betragText} für die ${k.nebenArt} (für alle ${k.anzahl} ${k.art.plural}) berechnet.`;
     } else {
-      satz += ` Außerdem sind auf dem zugehörigen Beleg ${betragText} für ${k.nebenArt} aufgeführt.`;
+      satz += ` Außerdem sind auf dem zugehörigen Beleg ${betragText} für die ${k.nebenArt} aufgeführt.`;
     }
   }
   satz += ` ${gwgZahlungText(k.zahlung, k.kartenart)}`;
@@ -690,47 +690,88 @@ function gwgBuchungHtml(soll, haben) {
 
 function gwgKaufLoesungHtml(k) {
   const euro = gwgEuro;
+  const tabStart = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
+  const zeile = (label, wert, style = "") =>
+    `<tr${style ? ` style="${style}"` : ""}>
+      <td style="min-width:340px; padding:2px 12px 2px 0;${style.includes("color") ? style.match(/color:[^;]+/)?.[0] : ""}">${label}</td>
+      <td style="text-align:right; min-width:130px; padding:2px 0;${style.includes("color") ? style.match(/color:[^;]+/)?.[0] : ""}">${wert}</td>
+    </tr>`;
+  const summenZeile = (label, wert) =>
+    `<tr style="border-top:2px solid #555; font-weight:700;">
+      <td style="padding:4px 12px 2px 0;">${label}</td>
+      <td style="text-align:right; padding:4px 0;"><span class="val">${wert}</span></td>
+    </tr>`;
   let html = "";
   if (k.positionen) {
-    html += `<p style="margin:2px 0 4px;">${k.positionen
-      .map((p) =>
+    html += tabStart;
+    k.positionen.forEach((p) => {
+      const label =
         p.anzahl === 1
-          ? `${gwgEsc(p.art.artikel)}: ${euro(p.akStueck)} netto`
-          : `${p.anzahl} ${gwgEsc(p.art.plural)}: je ${euro(p.akStueck)} netto = ${euro(p.gesamt)}`,
-      )
-      .join("<br>")}</p>`;
+          ? `${gwgEsc(p.art.name)} (netto)`
+          : `${p.anzahl} × ${gwgEsc(p.art.name)} (je ${euro(p.akStueck)} netto)`;
+      html += zeile(label, euro(p.gesamt));
+    });
+    html += summenZeile("= Anschaffungskosten (netto gesamt)", euro(k.gesamtNetto));
+    html += `</table>`;
     html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: jeweils zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)}</p>`;
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto gesamt: <strong>${euro(k.gesamtNetto)}</strong></p>`;
     html += `<p style="margin:2px 0 4px;"><strong>ABS-Regel:</strong> alle Positionen abnutzbar, beweglich und selbständig nutzbar – erfüllt.</p>`;
     html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> Alle Positionen sind <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
     return html;
   }
+  const mehr = k.anzahl > 1;
+  const gesamtBasis = k.preisBasis === "gesamt" && mehr;
+  const basis = gesamtBasis ? "Gesamtpreis" : "Anschaffungspreis";
+  const basisNettoLabel = mehr && !gesamtBasis
+    ? `${basis} (netto je Stück)`
+    : `${basis} (netto)`;
+  html += tabStart;
   if (k.istBrutto) {
-    html += `<p style="margin:2px 0 4px;">${k.preisBasis === "gesamt" && k.anzahl > 1 ? "Gesamtpreis" : "Preis"} brutto: ${euro(k.preis)}</p>`;
-    html += `<p style="margin:2px 0 4px;">netto: ${euro(k.preis)} : ${(1 + UST_REGEL / 100).toLocaleString("de-DE")} = ${euro(k.nettoRoh)}</p>`;
+    html += zeile(
+      mehr && !gesamtBasis ? `${basis} (brutto je Stück)` : `${basis} (brutto)`,
+      euro(k.preis),
+    );
+    html += zeile(
+      `= ${basis} (netto${mehr && !gesamtBasis ? " je Stück" : ""}) (${euro(k.preis)} : ${(1 + UST_REGEL / 100).toLocaleString("de-DE")})`,
+      euro(k.nettoRoh),
+    );
   } else {
-    html += `<p style="margin:2px 0 4px;">${k.preisBasis === "gesamt" && k.anzahl > 1 ? "Gesamtpreis" : "Preis"} netto: ${euro(k.preis)}</p>`;
+    html += zeile(basisNettoLabel, euro(k.nettoRoh));
   }
   if (k.rabatt > 0) {
-    html += `<p style="margin:2px 0 4px;">− Rabatt ${k.rabatt} %: ${euro(k.nettoRoh)} × ${k.rabatt} % = ${euro(k.rabattBetrag)}</p>`;
-    html += `<p style="margin:2px 0 4px;">= ${euro(k.nettoRoh)} − ${euro(k.rabattBetrag)} = ${euro(k.nettoNachRabatt)}</p>`;
+    html += zeile(
+      `− Anschaffungspreisminderung (${gwgEsc(k.rabattName)} ${k.rabatt} %)`,
+      `− ${euro(k.rabattBetrag)}`,
+      "color:#c0392b;",
+    );
+  }
+  if (mehr && !gesamtBasis) {
+    const zwischen = gwgRound2(k.nettoNachRabatt * k.anzahl);
+    html += zeile(
+      `= Zwischensumme netto (${k.anzahl} × ${euro(k.nettoNachRabatt)})`,
+      euro(zwischen),
+    );
   }
   if (k.nebenBetrag > 0) {
-    html += `<p style="margin:2px 0 4px;">${k.nebenBrutto ? `Nebenkosten brutto: ${euro(k.nebenBetrag)} → netto: ${euro(k.nebenNetto)}` : `Nebenkosten netto: ${euro(k.nebenBetrag)}`} (${gwgEsc(k.nebenArt)})</p>`;
+    const nebenLabel = `${gwgEsc(k.nebenArt)}${k.nebenBrutto ? `, ${euro(k.nebenBetrag)} brutto` : ""}`;
+    html += zeile(
+      `+ Anschaffungsnebenkosten (${nebenLabel})`,
+      `+ ${euro(k.nebenNetto)}`,
+      "color:#1e7e5e;",
+    );
   }
-  if (k.preisBasis === "gesamt" && k.anzahl > 1) {
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto gesamt: ${euro(k.nettoNachRabatt)}${k.nebenBetrag > 0 ? ` + ${euro(k.nebenNetto)}` : ""} = ${euro(k.gesamtNetto)}</p>`;
-  } else if (k.anzahl > 1) {
-    const zwischen = gwgRound2(k.nettoNachRabatt * k.anzahl);
-    html += `<p style="margin:2px 0 4px;">${euro(k.nettoNachRabatt)} × ${k.anzahl} = ${euro(zwischen)}${k.nebenBetrag > 0 ? ` + ${euro(k.nebenNetto)}` : ""} = ${euro(k.gesamtNetto)} (netto gesamt)</p>`;
+  if (mehr) {
+    html += zeile(
+      "= Anschaffungskosten (netto gesamt)",
+      `<strong>${euro(k.gesamtNetto)}</strong>`,
+    );
+    html += summenZeile(
+      `= Anschaffungskosten (netto pro Stück) (${euro(k.gesamtNetto)} : ${k.anzahl})`,
+      euro(k.akStueck),
+    );
   } else {
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto: ${euro(k.nettoNachRabatt)}${k.nebenBetrag > 0 ? ` + ${euro(k.nebenNetto)}` : ""} = ${euro(k.gesamtNetto)}</p>`;
+    html += summenZeile("= Anschaffungskosten (netto)", euro(k.gesamtNetto));
   }
-  if (k.anzahl > 1) {
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: ${euro(k.gesamtNetto)} : ${k.anzahl} = <strong>${euro(k.akStueck)}</strong></p>`;
-  } else {
-    html += `<p style="margin:2px 0 4px;">Anschaffungskosten netto pro Stück: <strong>${euro(k.akStueck)}</strong></p>`;
-  }
+  html += `</table>`;
   html += `<p style="margin:2px 0 4px;"><strong>ABS-Regel:</strong> ${gwgEsc(gwgAbsPruefungText(k.art))}.</p>`;
   if (!gwgAbsErfuellt(k.art)) {
     html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(gwgKontoFuerArt(k.art))}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.</p>`;
@@ -833,10 +874,49 @@ function gwgDatumParams(params) {
   params.set("jahr", String(now.getFullYear()));
 }
 
+function gwgRechnungLieferant(k) {
+  const alle = (window.yamlData || [])
+    .map((item) => item?.unternehmen)
+    .filter((u) => u?.name)
+    .map((u) => u.name);
+  const vorhanden = new Set(alle);
+  const artId = k && k.art ? k.art.id : "";
+  const moebel = [
+    "aktenschrank",
+    "buerostuhl",
+    "schreibtisch",
+    "einbauschrank",
+    "regal",
+    "bueroleuchte",
+  ];
+  const werkzeug = ["bohrmaschine", "akkuschrauber"];
+  const wunsch = moebel.includes(artId)
+    ? ["Mayer Möbel", "AB Möbel"]
+    : werkzeug.includes(artId)
+      ? ["BauMeister", "MachinePro", "Präzisions-Maschinen", "E.T.U."]
+      : [
+          "Bürosysteme Altan",
+          "Bürosysteme Öztürk",
+          "Office 2000",
+          "Elektro World",
+          "SmartTrade",
+          "TechMarkt Würzburg",
+        ];
+  const kunde = String(k?.kunde || "").trim();
+  const kandidaten = wunsch.filter(
+    (name) => vorhanden.has(name) && name !== kunde,
+  );
+  if (kandidaten.length) return gwgPick(kandidaten);
+  const ersatz = alle.filter((name) => name !== kunde);
+  return ersatz.length ? gwgPick(ersatz) : "";
+}
+
 function gwgRechnungUrl(k) {
   if (k.positionen) return gwgKassenbonUrl(k);
   const params = new URLSearchParams();
   params.set("beleg", "rechnung");
+  const lieferer = gwgRechnungLieferant(k);
+  if (lieferer) params.set("lieferer", lieferer);
   const gesamtPreis = k.preisBasis === "gesamt" && k.anzahl > 1;
   if (gesamtPreis) {
     params.set("artikel1", `${k.anzahl} ${k.art.plural}`);
