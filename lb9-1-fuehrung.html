@@ -92,7 +92,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -117,52 +117,44 @@
             Nachteile.
           </p>
 
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahl">Anzahl der Aufgaben:</label>
-              <select
-                id="anzahl"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
-              >
-                <option value="1">1 Aufgabe</option>
-                <option value="2">2 Aufgaben</option>
-                <option value="3">3 Aufgaben</option>
-                <option value="4" selected>4 Aufgaben</option>
-                <option value="5">5 Aufgaben</option>
-                <option value="6">6 Aufgaben</option>
-                <option value="8">8 Aufgaben</option>
-                <option value="10">10 Aufgaben</option>
-                <option value="12">12 Aufgaben</option>
-                <option value="14">14 Aufgaben</option>
-                <option value="16">16 Aufgaben</option>
-                <option value="18">18 Aufgaben</option>
-                <option value="20">20 Aufgaben</option>
-              </select>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label for="filter">Technik-Filter</label>
+                  <select id="filter">
+                    <option value="alle">Alle Techniken (gemischt)</option>
+                    <option value="mbo">Nur Management by Objectives</option>
+                    <option value="mbd">Nur Management by Delegation</option>
+                    <option value="mbe">Nur Management by Exception</option>
+                  </select>
+                </div>
+              </fieldset>
+              <fieldset class="field-card">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="anzahl">Anzahl der Aufgaben</label>
+                  <select id="anzahl">
+                    <option value="1">1 Aufgabe</option>
+                    <option value="2">2 Aufgaben</option>
+                    <option value="3">3 Aufgaben</option>
+                    <option value="4" selected>4 Aufgaben</option>
+                    <option value="5">5 Aufgaben</option>
+                    <option value="6">6 Aufgaben</option>
+                    <option value="8">8 Aufgaben</option>
+                    <option value="10">10 Aufgaben</option>
+                    <option value="12">12 Aufgaben</option>
+                    <option value="14">14 Aufgaben</option>
+                    <option value="16">16 Aufgaben</option>
+                    <option value="18">18 Aufgaben</option>
+                    <option value="20">20 Aufgaben</option>
+                  </select>
+                </div>
+              </fieldset>
             </div>
-            <div>
-              <label for="filter">Technik-Filter:</label>
-              <select
-                id="filter"
-                style="
-                  padding: 6px 10px;
-                  border: 1px solid #ccc;
-                  border-radius: 4px;
-                  font-size: 0.95rem;
-                "
-              >
-                <option value="alle">Alle Techniken (gemischt)</option>
-                <option value="mbo">Nur Management by Objectives</option>
-                <option value="mbd">Nur Management by Delegation</option>
-                <option value="mbe">Nur Management by Exception</option>
-              </select>
-            </div>
-          </div>
+          </section>
           <br />
           <button
             type="button"

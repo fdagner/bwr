@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -128,23 +128,28 @@
             sowie die
             <strong>Refinanzierung über den Abschreibungskreislauf</strong> ab.
           </p>
-          <h3>Einstellungen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="anzahlAussagen">Anzahl der Aussagen:</label>
-              <select id="anzahlAussagen">
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6" selected>6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-              </select>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgaben</legend>
+                <div class="form-field">
+                  <label for="anzahlAussagen">Anzahl der Aussagen</label>
+                  <select id="anzahlAussagen">
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6" selected>6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+              </fieldset>
             </div>
-          </div>
+          </section>
           <br />
           <button
             type="button"

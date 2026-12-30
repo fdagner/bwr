@@ -101,7 +101,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -129,65 +129,73 @@
           gemischt erzeugt und erscheinen mit ausführlicher Lösung.
         </p>
 
-        <h3>Einstellungen</h3>
-        <div class="flex-row">
-          <label>Aufgabentypen:</label>
-          <label
-            ><input type="checkbox" id="zinsTyp_z_einfach" checked /> Zinsen
-            berechnen (K, p und t in Tagen)</label
-          >
-          <label
-            ><input type="checkbox" id="zinsTyp_t_darlehen" checked />
-            Laufzeit – Darlehen (K, p und Z)</label
-          >
-          <label
-            ><input type="checkbox" id="zinsTyp_t_geldanlage" checked />
-            Laufzeit – Geldanlage (K, p und Z)</label
-          >
-          <label
-            ><input type="checkbox" id="zinsTyp_z_datum" checked /> Zinsen mit
-            Datumsangabe (K, p und Zeitraum)</label
-          >
-          <label
-            ><input type="checkbox" id="zinsTyp_k_datum" checked /> Kapital mit
-            Datumsangabe (p, Zeitraum und Z)</label
-          >
-        </div>
-        <div class="flex-row">
-          <div>
-            <label for="zinsAnzahl">Anzahl der Aufgaben:</label>
-            <select
-              id="zinsAnzahl"
-              style="
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-              "
-            >
-              <option value="1">1 Aufgabe</option>
-              <option value="2">2 Aufgaben</option>
-              <option value="3">3 Aufgaben</option>
-              <option value="4">4 Aufgaben</option>
-              <option value="5" selected>5 Aufgaben</option>
-              <option value="6">6 Aufgaben</option>
-              <option value="7">7 Aufgaben</option>
-              <option value="8">8 Aufgaben</option>
-              <option value="9">9 Aufgaben</option>
-              <option value="10">10 Aufgaben</option>
-              <option value="11">11 Aufgaben</option>
-              <option value="12">12 Aufgaben</option>
-              <option value="13">13 Aufgaben</option>
-              <option value="14">14 Aufgaben</option>
-              <option value="15">15 Aufgaben</option>
-              <option value="16">16 Aufgaben</option>
-              <option value="17">17 Aufgaben</option>
-              <option value="18">18 Aufgaben</option>
-              <option value="19">19 Aufgaben</option>
-              <option value="20">20 Aufgaben</option>
-            </select>
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--2">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="zinsTyp_z_einfach" checked />
+                  Zinsen berechnen (K, p und t in Tagen)
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="zinsTyp_t_darlehen" checked />
+                  Laufzeit – Darlehen (K, p und Z)
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="zinsTyp_t_geldanlage" checked />
+                  Laufzeit – Geldanlage (K, p und Z)
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="zinsTyp_z_datum" checked />
+                  Zinsen mit Datumsangabe (K, p und Zeitraum)
+                </label>
+              </div>
+              <div class="form-field checkbox-field">
+                <label>
+                  <input type="checkbox" id="zinsTyp_k_datum" checked />
+                  Kapital mit Datumsangabe (p, Zeitraum und Z)
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card">
+              <legend>Anzahl</legend>
+              <div class="form-field">
+                <label for="zinsAnzahl">Anzahl der Aufgaben</label>
+                <select id="zinsAnzahl">
+                  <option value="1">1 Aufgabe</option>
+                  <option value="2">2 Aufgaben</option>
+                  <option value="3">3 Aufgaben</option>
+                  <option value="4">4 Aufgaben</option>
+                  <option value="5" selected>5 Aufgaben</option>
+                  <option value="6">6 Aufgaben</option>
+                  <option value="7">7 Aufgaben</option>
+                  <option value="8">8 Aufgaben</option>
+                  <option value="9">9 Aufgaben</option>
+                  <option value="10">10 Aufgaben</option>
+                  <option value="11">11 Aufgaben</option>
+                  <option value="12">12 Aufgaben</option>
+                  <option value="13">13 Aufgaben</option>
+                  <option value="14">14 Aufgaben</option>
+                  <option value="15">15 Aufgaben</option>
+                  <option value="16">16 Aufgaben</option>
+                  <option value="17">17 Aufgaben</option>
+                  <option value="18">18 Aufgaben</option>
+                  <option value="19">19 Aufgaben</option>
+                  <option value="20">20 Aufgaben</option>
+                </select>
+              </div>
+            </fieldset>
           </div>
-        </div>
+        </section>
         <br />
         <button
           type="button"

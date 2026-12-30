@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -129,18 +129,9 @@
           </p>
 
           <section class="form-section">
-            <h3>Unternehmen auswählen</h3>
-            <div class="flex-row">
-              <div>
-                <label for="irKunde">Unternehmen</label>
-                <select id="irKunde" class="meinUnternehmen">
-                  <!-- Wird automatisch befüllt -->
-                </select>
-              </div>
-            </div>
-            <br />
-            <div class="grid3">
-              <fieldset class="vorlage-green">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card field-card--primary">
                 <legend>Aufgabentyp</legend>
                 <div class="form-field">
                   <label for="irAufgabe">Stil der Aufgabe</label>
@@ -161,6 +152,16 @@
                       Kostenvergleichsrechnung mit Buchungssatz
                     </option>
                     <option value="datenblatt">Datenblatt</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="irKunde">Unternehmen</label>
+                  <select id="irKunde" class="meinUnternehmen">
+                    <!-- Wird automatisch befüllt -->
                   </select>
                 </div>
               </fieldset>

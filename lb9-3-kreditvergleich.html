@@ -89,7 +89,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/kontenplan.js"></script>
@@ -144,61 +144,59 @@
             </span>
           </p>
 
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <div>
-              <label for="kkKreditnehmer">Modellunternehmen:</label>
-              <select id="kkKreditnehmer" class="meinUnternehmen"></select>
-            </div>
-          </div>
-          <h3>Aufgabentyp</h3>
-          <div class="flex-row">
-            <div>
-              <label for="kkVariante">Fall-Typ:</label>
-              <select
-                id="kkVariante"
-                data-on-change='[{"fn":"zeigeZufaelligenSatz","args":[]}]'
-              >
-                <option value="1">
-                  Effektiver Zinssatz (nur Angebot A – Hausbank)
-                </option>
-                <option value="2" selected>
-                  Kreditvergleich (Angebot A + B)
-                </option>
-              </select>
-            </div>
-          </div>
-          <h3>Daten</h3>
-          <!-- ════════════════════════════════════════════════════════════
-           KREDITVERGLEICH – EINSTELLUNGEN
-      ════════════════════════════════════════════════════════════ -->
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label for="kkVariante">Fall-Typ</label>
+                  <select
+                    id="kkVariante"
+                    data-on-change='[{"fn":"zeigeZufaelligenSatz","args":[]}]'
+                  >
+                    <option value="1">
+                      Effektiver Zinssatz (nur Angebot A – Hausbank)
+                    </option>
+                    <option value="2" selected>
+                      Kreditvergleich (Angebot A + B)
+                    </option>
+                  </select>
+                </div>
+              </fieldset>
 
-          <div class="grid3">
-            <fieldset class="vorlage-grey">
-              <legend>Einstellungen</legend>
-              <div class="form-field">
-                <label for="kkKredit">Kreditbetrag (€)</label>
-                <input
-                  type="number"
-                  id="kkKredit"
-                  min="100"
-                  max="1000000"
-                  step="1000"
-                  placeholder="zufällig"
-                />
-                <label for="kkTage">Laufzeit (Tage)</label>
-                <input
-                  type="number"
-                  id="kkTage"
-                  min="30"
-                  max="3600"
-                  step="1"
-                  placeholder="zufällig"
-                />
-                <label for="kkHrs" style="margin-top: 8px"
-                  >Hauptrefinanzierungssatz (%)</label
-                >
-                <div style="display: flex; gap: 8px; align-items: center">
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="kkKreditnehmer">Unternehmen</label>
+                  <select id="kkKreditnehmer" class="meinUnternehmen"></select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card">
+                <legend>Einstellungen</legend>
+                <div class="form-field">
+                  <label for="kkKredit">Kreditbetrag (€)</label>
+                  <input
+                    type="number"
+                    id="kkKredit"
+                    min="100"
+                    max="1000000"
+                    step="1000"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkTage">Laufzeit (Tage)</label>
+                  <input
+                    type="number"
+                    id="kkTage"
+                    min="30"
+                    max="3600"
+                    step="1"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkHrs" style="margin-top: 8px"
+                    >Hauptrefinanzierungssatz (%)</label
+                  >
                   <input
                     type="number"
                     id="kkHrs"
@@ -207,71 +205,71 @@
                     step="0.1"
                     title="Ankerwert für alle Zinsberechnungen"
                   />
+                  <small style="color: #666"
+                    >Ankerwert (EZB). Änderungen wirken auf neu erstellte
+                    Aufgaben.</small
+                  >
                 </div>
-                <small style="color: #666"
-                  >Ankerwert (EZB). Änderungen wirken auf neu erstellte
-                  Aufgaben.</small
-                >
-              </div>
-            </fieldset>
+              </fieldset>
+            </div>
+          </section>
 
-            <!-- ── Angebot A ─────────────────────────────────────────── -->
+          <section class="form-section">
+            <h3>Angebote</h3>
+            <div class="form-grid form-grid--2">
+              <fieldset class="field-card" id="kkFeldA">
+                <legend>Angebot A – vorgegeben</legend>
+                <div class="form-field">
+                  <label for="kkZinsA">Zinssatz p. a. A (%)</label>
+                  <input
+                    type="number"
+                    id="kkZinsA"
+                    min="0"
+                    max="15"
+                    step="0.1"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkDisagioA">Disagio A (%)</label>
+                  <input
+                    type="number"
+                    id="kkDisagioA"
+                    min="0"
+                    max="10"
+                    step="0.5"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkBankA">Bank A</label>
+                  <select id="kkBankA"></select>
+                </div>
+              </fieldset>
 
-            <fieldset class="vorlage-pink" id="kkFeldA">
-              <legend>Angebot A – vorgegeben</legend>
-              <div class="form-field">
-                <label for="kkZinsA">Zinssatz p. a. A (%)</label>
-                <input
-                  type="number"
-                  id="kkZinsA"
-                  min="0"
-                  max="15"
-                  step="0.1"
-                  placeholder="zufällig"
-                />
-                <label for="kkDisagioA">Disagio A (%)</label>
-                <input
-                  type="number"
-                  id="kkDisagioA"
-                  min="0"
-                  max="10"
-                  step="0.5"
-                  placeholder="zufällig"
-                />
-                <label for="kkBankA">Bank A:</label>
-                <select id="kkBankA"></select>
-              </div>
-            </fieldset>
-            <!-- ── Angebot B ─────────────────────────────────────────── -->
-
-            <fieldset class="vorlage-blue" id="kkFeldB">
-              <legend>Angebot B - zum Berechnen</legend>
-
-              <div class="form-field">
-                <label for="kkZinsB">Zinssatz p. a. B (%)</label>
-                <input
-                  type="number"
-                  id="kkZinsB"
-                  min="0"
-                  max="15"
-                  step="0.1"
-                  placeholder="zufällig"
-                />
-                <label for="kkDisagioB">Disagio B (%)</label>
-                <input
-                  type="number"
-                  id="kkDisagioB"
-                  min="0"
-                  max="10"
-                  step="0.5"
-                  placeholder="zufällig"
-                />
-                <label for="kkBankB">Bank B:</label>
-                <select id="kkBankB"></select>
-              </div>
-            </fieldset>
-            <br />
-          </div>
+              <fieldset class="field-card" id="kkFeldB">
+                <legend>Angebot B – zum Berechnen</legend>
+                <div class="form-field">
+                  <label for="kkZinsB">Zinssatz p. a. B (%)</label>
+                  <input
+                    type="number"
+                    id="kkZinsB"
+                    min="0"
+                    max="15"
+                    step="0.1"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkDisagioB">Disagio B (%)</label>
+                  <input
+                    type="number"
+                    id="kkDisagioB"
+                    min="0"
+                    max="10"
+                    step="0.5"
+                    placeholder="zufällig"
+                  />
+                  <label for="kkBankB">Bank B</label>
+                  <select id="kkBankB"></select>
+                </div>
+              </fieldset>
+            </div>
+          </section>
 
           <div class="btn-aktion-row" style="margin-top: 18px">
             <button

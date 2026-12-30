@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=28"></script>
@@ -123,100 +123,99 @@
             Buchungssatz zum Kauf sowie die ggf. zeitanteilige lineare
             Abschreibung im ersten Nutzungsjahr.
           </p>
-          <h3>Unternehmen auswählen</h3>
-          <div class="flex-row">
-            <label for="marketingKunde">Unternehmen:</label>
-            <select id="marketingKunde" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
-          </div>
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Sachanlage</legend>
+                <div class="form-field">
+                  <label for="anlageSelect">Anlage</label>
+                  <select
+                    class="dropdown"
+                    id="anlageSelect"
+                    data-on-change='[{"fn":"zeigeZufaelligeAufgabe","args":[]}]'
+                  >
+                    <option value="-1">🔀 Zufällig</option>
+                    <option value="MA">🏭 Maschinen &amp; Anlagen</option>
+                    <option value="FP">🚗 Fuhrpark</option>
+                    <option value="BM">🖥️ Büromaschinen</option>
+                    <option value="BGA">
+                      🪑 Büromöbel &amp; Geschäftsausstattung
+                    </option>
+                  </select>
+                </div>
+              </fieldset>
 
-          <h3>Daten</h3>
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="marketingKunde">Unternehmen</label>
+                  <select id="marketingKunde" class="meinUnternehmen">
+                    <!-- Wird automatisch befüllt -->
+                  </select>
+                </div>
+              </fieldset>
 
-          <div class="grid3">
-            <fieldset class="vorlage-green" style="max-width: 350px">
-              <legend>Sachanlage</legend>
+              <fieldset class="field-card">
+                <legend>Anschaffungskosten</legend>
+                <div class="form-field">
+                  <label for="akInput">Anschaffungspreis (€, netto)</label>
+                  <input
+                    type="number"
+                    id="akInput"
+                    placeholder="z. B. 42000"
+                    min="800"
+                    max="500000"
+                    step="100"
+                  />
+                  <label for="rabattInput">Rabatt (%)</label>
+                  <input
+                    type="number"
+                    id="rabattInput"
+                    placeholder="z. B. 10"
+                    min="0"
+                    max="50"
+                    step="1"
+                  />
+                  <label for="bezugskostenInput"
+                    >Anschaffungsnebenkosten (€)</label
+                  >
+                  <input
+                    type="number"
+                    id="bezugskostenInput"
+                    placeholder="z. B. 800"
+                    min="0"
+                    max="20000"
+                    step="50"
+                  />
+                </div>
+              </fieldset>
 
-              <label for="anlageSelect">Anlage:</label>
-              <div class="form-field">
-                <select
-                  class="dropdown"
-                  id="anlageSelect"
-                  data-on-change='[{"fn":"zeigeZufaelligeAufgabe","args":[]}]'
-                >
-                  <option value="-1">🔀 Zufällig</option>
-                  <option value="MA">🏭 Maschinen &amp; Anlagen</option>
-                  <option value="FP">🚗 Fuhrpark</option>
-                  <option value="BM">🖥️ Büromaschinen</option>
-                  <option value="BGA">
-                    🪑 Büromöbel &amp; Geschäftsausstattung
-                  </option>
-                </select>
-              </div>
-            </fieldset>
-
-            <fieldset class="vorlage-red" style="max-width: 350px">
-              <legend>Anschaffungskosten</legend>
-              <div class="form-field">
-                <label for="akInput">Anschaffungspreis (€, netto)</label>
-                <input
-                  type="number"
-                  id="akInput"
-                  placeholder="z. B. 42000"
-                  min="800"
-                  max="500000"
-                  step="100"
-                />
-
-                <label for="rabattInput">Rabatt (%)</label>
-                <input
-                  type="number"
-                  id="rabattInput"
-                  placeholder="z. B. 10"
-                  min="0"
-                  max="50"
-                  step="1"
-                />
-
-                <label for="bezugskostenInput"
-                  >Anschaffungsnebenkosten (€)</label
-                >
-                <input
-                  type="number"
-                  id="bezugskostenInput"
-                  placeholder="z. B. 800"
-                  min="0"
-                  max="20000"
-                  step="50"
-                />
-              </div>
-            </fieldset>
-
-            <fieldset class="vorlage-blue" style="max-width: 350px">
-              <legend>Datum und Nutzungsdauer</legend>
-              <div class="form-field">
-                <label for="kaufMonatInput">Kaufmonat (1–12)</label>
-                <input
-                  type="number"
-                  id="kaufMonatInput"
-                  placeholder="z. B. 4 (April)"
-                  min="1"
-                  max="12"
-                  step="1"
-                />
-
-                <label for="ndInput">Nutzungsdauer (Jahre)</label>
-                <input
-                  type="number"
-                  id="ndInput"
-                  placeholder="laut AfA-Tabelle"
-                  min="1"
-                  max="50"
-                  step="1"
-                />
-              </div>
-            </fieldset>
-          </div>
+              <fieldset class="field-card">
+                <legend>Datum und Nutzungsdauer</legend>
+                <div class="form-field">
+                  <label for="kaufMonatInput">Kaufmonat (1–12)</label>
+                  <input
+                    type="number"
+                    id="kaufMonatInput"
+                    placeholder="z. B. 4 (April)"
+                    min="1"
+                    max="12"
+                    step="1"
+                  />
+                  <label for="ndInput">Nutzungsdauer (Jahre)</label>
+                  <input
+                    type="number"
+                    id="ndInput"
+                    placeholder="laut AfA-Tabelle"
+                    min="1"
+                    max="50"
+                    step="1"
+                  />
+                </div>
+              </fieldset>
+            </div>
+          </section>
           <br />
           <!-- ▼▼▼ ZWEI BUTTONS ▼▼▼ -->
           <div class="btn-aktion-row">

@@ -100,7 +100,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -126,45 +126,65 @@
           werden. Wählen Sie Kauf oder Verkauf.
         </p>
         <div id="controls" class="flex-column">
-          <div>
-            <label for="wertpapiereArtInput">Art: </label><br />
-            <select id="wertpapiereArtInput">
-              <option value="wertpapiereKauf">Kauf</option>
-              <option value="wertpapiereVerkauf">Verkauf</option>
-              <option value="dividende">Dividende</option>
-              <option value="nachhaltig">Nachhaltige Geldanlage</option>
-            </select>
-          </div>
-          <div>
-            <label for="aktienKaeufer"
-              >Käufer/Verkäufer (eigenes Unternehmen):</label
-            ><br />
-            <select id="aktienKaeufer" class="meinUnternehmen">
-              <!-- Wird aus localStorage/YAML befüllt -->
-            </select>
-          </div>
-          <div id="agUnternehmenControls">
-            <label for="unternehmen">AG-Unternehmen wählen:</label><br />
-            <select id="unternehmen">
-              <!-- Dropdown-Optionen werden hier dynamisch hinzugefügt -->
-            </select>
-          </div>
-          <div style="display: none">
-            <label for="year">Jahr für den Schlusswert (nur bei Monate):</label>
-            <input type="number" id="year" min="1900" max="2100" />
-          </div>
-          <div class="flex-row" id="zeitraumControls">
-            <div>
-              <label for="period">Zeitraum:</label>
-              <input type="number" id="period" value="8" min="6" max="13" />
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Aufgabentyp</legend>
+                <div class="form-field">
+                  <label for="wertpapiereArtInput">Art</label>
+                  <select id="wertpapiereArtInput">
+                    <option value="wertpapiereKauf">Kauf</option>
+                    <option value="wertpapiereVerkauf">Verkauf</option>
+                    <option value="dividende">Dividende</option>
+                    <option value="nachhaltig">Nachhaltige Geldanlage</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="aktienKaeufer"
+                    >Käufer/Verkäufer (eigenes Unternehmen)</label
+                  >
+                  <select id="aktienKaeufer" class="meinUnternehmen">
+                    <!-- Wird aus localStorage/YAML befüllt -->
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card" id="agUnternehmenControls">
+                <legend>AG-Unternehmen</legend>
+                <div class="form-field">
+                  <label for="unternehmen">AG-Unternehmen</label>
+                  <select id="unternehmen">
+                    <!-- Dropdown-Optionen werden hier dynamisch hinzugefügt -->
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card" id="zeitraumControls">
+                <legend>Zeitraum</legend>
+                <div class="form-field">
+                  <label for="period">Zeitraum</label>
+                  <input type="number" id="period" value="8" min="6" max="13" />
+                </div>
+                <div class="form-field">
+                  <label for="timeframe">Einheit</label>
+                  <select id="timeframe">
+                    <option value="days">Tage</option>
+                  </select>
+                </div>
+                <div style="display: none">
+                  <label for="year"
+                    >Jahr für den Schlusswert (nur bei Monate)</label
+                  >
+                  <input type="number" id="year" min="1900" max="2100" />
+                </div>
+              </fieldset>
             </div>
-            <div>
-              <label for="timeframe">Einheit:</label>
-              <select id="timeframe">
-                <option value="days">Tage</option>
-              </select>
-            </div>
-          </div>
+          </section>
           <div id="chart" style="width: 100%"></div>
 
           <div>

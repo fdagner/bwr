@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -123,58 +123,71 @@
             Abschreibung wird hier nicht berücksichtigt.
           </p>
 
-          <div class="flex-row">
-            <label for="anlageSelect">Anlage:</label>
-            <select
-              class="dropdown"
-              id="anlageSelect"
-              data-on-change='[{"fn":"zeigeZufaelligeAbschreibungsAufgabe","args":[]}]'
-            >
-              <option value="-1">🔀 Zufällig (MA oder FP)</option>
-              <option value="0">🏭 Maschinen (MA)</option>
-              <option value="1">🚚 Fuhrpark (FP)</option>
-            </select>
-            <label for="marketingKunde">Unternehmen:</label>
-            <select id="marketingKunde" class="meinUnternehmen">
-              <!-- Wird automatisch befüllt -->
-            </select>
-          </div>
-          <!-- Manuelle Eingabe -->
-          <div class="flex-row">
-            <div>
-              <label for="akInput">Anschaffungskosten (€)</label>
-              <input
-                type="number"
-                id="akInput"
-                placeholder="z. B. 70000"
-                min="1000"
-                max="500000"
-                step="1000"
-              />
+          <section class="form-section">
+            <h3>Aufgabe</h3>
+            <div class="form-grid form-grid--3">
+              <fieldset class="field-card field-card--primary">
+                <legend>Anlage</legend>
+                <div class="form-field">
+                  <label for="anlageSelect">Anlage</label>
+                  <select
+                    class="dropdown"
+                    id="anlageSelect"
+                    data-on-change='[{"fn":"zeigeZufaelligeAbschreibungsAufgabe","args":[]}]'
+                  >
+                    <option value="-1">🔀 Zufällig (MA oder FP)</option>
+                    <option value="0">🏭 Maschinen (MA)</option>
+                    <option value="1">🚚 Fuhrpark (FP)</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card field-card--company">
+                <legend>Unternehmen</legend>
+                <div class="form-field">
+                  <label for="marketingKunde">Unternehmen</label>
+                  <select id="marketingKunde" class="meinUnternehmen">
+                    <!-- Wird automatisch befüllt -->
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card">
+                <legend>Daten</legend>
+                <div class="form-field">
+                  <label for="akInput">Anschaffungskosten (€)</label>
+                  <input
+                    type="number"
+                    id="akInput"
+                    placeholder="z. B. 70000"
+                    min="1000"
+                    max="500000"
+                    step="1000"
+                  />
+                  <label for="ndInput">Nutzungsdauer (Jahre)</label>
+                  <input
+                    type="number"
+                    id="ndInput"
+                    placeholder="z. B. 9"
+                    min="1"
+                    max="50"
+                    step="1"
+                  />
+                  <p style="font-size: 12px; color: #888; margin: 8px 0 0">
+                    Leer lassen = zufällige Werte. Die AK werden ggf. minimal
+                    angepasst, damit die AfA ganzzahlig ist.
+                  </p>
+                </div>
+              </fieldset>
             </div>
-            <div>
-              <label for="ndInput">Nutzungsdauer (Jahre)</label>
-              <input
-                type="number"
-                id="ndInput"
-                placeholder="z. B. 9"
-                min="1"
-                max="50"
-                step="1"
-              />
-            </div>
-            <p style="font-size: 12px; color: #888; margin: 8px 0 0">
-              Leer lassen = zufällige Werte. Die AK werden ggf. minimal
-              angepasst, damit die AfA ganzzahlig ist.
-            </p>
-            <!-- Diagramm -->
-            <div
-              id="afaChartWrapper"
-              class="chart-wrapper"
-              style="display: none; min-width: 700px; background-color: #fff"
-            >
-              <div class="chart-inner" id="afaChartInner"></div>
-            </div>
+          </section>
+          <!-- Diagramm -->
+          <div
+            id="afaChartWrapper"
+            class="chart-wrapper"
+            style="display: none; min-width: 700px; background-color: #fff"
+          >
+            <div class="chart-inner" id="afaChartInner"></div>
           </div>
           <br />
           <button

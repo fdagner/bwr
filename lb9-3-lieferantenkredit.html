@@ -91,7 +91,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <style>
       .lk-zeitstrahl-section {
@@ -142,75 +142,77 @@
           <strong>Lieferantenkredit</strong> generieren.
         </p>
 
-        <h3>Unternehmen auswählen</h3>
-        <div class="flex-row">
-          <div>
-            <label for="lkKunde">Modellunternehmen:</label>
-            <select id="lkKunde" class="meinUnternehmen"></select>
+        <section class="form-section">
+          <h3>Aufgabe</h3>
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-card field-card--primary">
+              <legend>Rechnung und Skonto</legend>
+              <div class="form-field">
+                <label for="lkKaufdatum">Datum</label>
+                <input type="date" id="lkKaufdatum" />
+                <label for="lkRechnungsbetrag">Rechnungsbetrag netto (€)</label>
+                <input
+                  type="number"
+                  id="lkRechnungsbetrag"
+                  min="500"
+                  max="100000"
+                  step="100"
+                  placeholder="zufällig"
+                />
+                <label for="lkSkonto">Skonto (%)</label>
+                <input
+                  type="number"
+                  id="lkSkonto"
+                  min="0"
+                  max="10"
+                  step="0.5"
+                  placeholder="zufällig"
+                />
+                <label for="lkSkontofrist">Skontofrist (Tage)</label>
+                <input
+                  type="number"
+                  id="lkSkontofrist"
+                  min="1"
+                  max="90"
+                  step="1"
+                  placeholder="zufällig"
+                />
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card field-card--company">
+              <legend>Unternehmen</legend>
+              <div class="form-field">
+                <label for="lkKunde">Unternehmen</label>
+                <select id="lkKunde" class="meinUnternehmen"></select>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-card">
+              <legend>Zahlungsziel und Kredit</legend>
+              <div class="form-field">
+                <label for="lkZahlungsziel">Zahlungsziel (Tage)</label>
+                <input
+                  type="number"
+                  id="lkZahlungsziel"
+                  min="2"
+                  max="180"
+                  step="1"
+                  placeholder="zufällig"
+                />
+                <label for="lkZins">Kontokorrentzins (% p. a.)</label>
+                <input
+                  type="number"
+                  id="lkZins"
+                  min="0"
+                  max="30"
+                  step="0.1"
+                  placeholder="zufällig"
+                />
+              </div>
+            </fieldset>
           </div>
-        </div>
-
-        <h3>Daten</h3>
-        <div class="grid">
-          <fieldset class="vorlage-grey">
-            <legend>Rechnung und Skonto</legend>
-            <div class="form-field">
-              <label for="lkKaufdatum">Datum</label>
-              <input type="date" id="lkKaufdatum" />
-              <label for="lkRechnungsbetrag"> Rechnungsbetrag netto (€) </label>
-              <input
-                type="number"
-                id="lkRechnungsbetrag"
-                min="500"
-                max="100000"
-                step="100"
-                placeholder="zufällig"
-              />
-              <label for="lkSkonto">Skonto (%)</label>
-              <input
-                type="number"
-                id="lkSkonto"
-                min="0"
-                max="10"
-                step="0.5"
-                placeholder="zufällig"
-              />
-              <label for="lkSkontofrist">Skontofrist (Tage)</label>
-              <input
-                type="number"
-                id="lkSkontofrist"
-                min="1"
-                max="90"
-                step="1"
-                placeholder="zufällig"
-              />
-            </div>
-          </fieldset>
-
-          <fieldset class="vorlage-blue">
-            <legend>Zahlungsziel und Kredit</legend>
-            <div class="form-field">
-              <label for="lkZahlungsziel">Zahlungsziel (Tage)</label>
-              <input
-                type="number"
-                id="lkZahlungsziel"
-                min="2"
-                max="180"
-                step="1"
-                placeholder="zufällig"
-              />
-              <label for="lkZins">Kontokorrentzins (% p. a.)</label>
-              <input
-                type="number"
-                id="lkZins"
-                min="0"
-                max="30"
-                step="0.1"
-                placeholder="zufällig"
-              />
-            </div>
-          </fieldset>
-        </div>
+        </section>
 
         <br />
         <div class="btn-aktion-row">
