@@ -74,19 +74,6 @@ const URL_PARAM_CONFIG = {
     lieferzeit: { elementId: "angebotLieferzeitInput", type: "input" },
     vorlage: { elementId: "svgDropdown", type: "select" },
 
-    // Anlage Notar (Vorlage notarrechnung.svg)
-    notarObjektStrasse: {
-      elementId: "notarObjektStrasseInput",
-      type: "text",
-    },
-    notarObjektOrt: { elementId: "notarObjektOrtInput", type: "text" },
-    notarBeurkundung: {
-      elementId: "notarBeurkundungInput",
-      type: "input",
-    },
-    notarGrundschuld: { elementId: "notarGrundschuldInput", type: "input" },
-    notarGebuehren: { elementId: "notarGebuehrenInput", type: "input" },
-
     // Date
     tag: { elementId: "tag", type: "select" },
     monat: { elementId: "monat", type: "select" },
