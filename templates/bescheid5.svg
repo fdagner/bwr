@@ -60,7 +60,7 @@
  <text x="20" y="760" fill="#000" font-size="16" text-anchor="start">Bitte überweisen Sie den Betrag unter Angabe des Kassenzeichens</text>
  <text x="20" y="782" fill="#000" font-size="16" text-anchor="start">auf das Konto des Finanzamts.</text>
  <text x="20" y="812" fill="#555" font-size="13" text-anchor="start">Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats</text>
- <text x="20" y="830" fill="#555" font-size="13" text-anchor="start">nach Bekanntgabe Einspruch eingelegt werden.</text>
+ <text x="167" y="830" fill="#555" font-size="13" text-anchor="start">nach Bekanntgabe Einspruch eingelegt werden.</text>
 
  <circle cx="10" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
  <circle cx="30" cy="880" r="10" stroke-width="1" stroke="gray" fill="white" />
