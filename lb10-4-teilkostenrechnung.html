@@ -97,7 +97,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=39" />
+    <link rel="stylesheet" href="css/style.css?v=40" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -169,8 +169,8 @@
         <!-- ── AUFGABENVARIANTE & UNTERNEHMEN ─────────────────────────── -->
         <section class="form-section">
           <h3>Aufgabe</h3>
-          <div class="grid3">
-            <fieldset class="vorlage-grey">
+          <div class="form-grid form-grid--3">
+            <fieldset class="field-control">
               <legend>Variante</legend>
               <div class="form-field">
                 <label for="tkVariante">Aufgabenvariante</label>
@@ -221,7 +221,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="vorlage-blue">
+            <fieldset class="field-data">
               <legend>Unternehmen</legend>
               <div class="form-field">
                 <label for="tkKunde">Unternehmen</label>
@@ -269,14 +269,34 @@
                 </div>
               </div>
             </fieldset>
+
+            <fieldset class="field-control keep-active">
+              <legend>Runden</legend>
+              <div class="form-field">
+                <label for="mengeRunden">Mengen runden auf</label>
+                <select id="mengeRunden">
+                  <option value="100">100er-Schritte</option>
+                  <option value="500" selected>500er-Schritte</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="fixRunden">Fixkosten runden auf</label>
+                <select id="fixRunden">
+                  <option value="100">100 €</option>
+                  <option value="500">500 €</option>
+                  <option value="1000" selected>1.000 €</option>
+                  <option value="5000">5.000 €</option>
+                </select>
+              </div>
+            </fieldset>
           </div>
         </section>
 
         <!-- ── ZAHLENBEREICHE ─────────────────────────────────────────── -->
         <section class="form-section">
           <h3>Zahlenbereiche</h3>
-          <div class="grid3" id="zahlenbereiche-grid">
-            <fieldset class="vorlage-green">
+          <div class="form-grid form-grid--2" id="zahlenbereiche-grid">
+            <fieldset class="field-data">
               <legend>Nettoverkaufspreis (€ / Stk.)</legend>
               <div class="form-field">
                 <label>von</label>
@@ -302,7 +322,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="vorlage-red keep-active">
+            <fieldset class="field-data keep-active">
               <legend>Variable Kosten (€ / Stk.)</legend>
               <div class="form-field">
                 <label>von</label>
@@ -328,7 +348,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="vorlage-blue keep-active">
+            <fieldset class="field-data keep-active">
               <legend>Produktionsmenge (Stk.)</legend>
               <div class="form-field">
                 <label>von</label>
@@ -354,7 +374,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="vorlage-red keep-active">
+            <fieldset class="field-data keep-active">
               <legend>Fixkosten gesamt (€)</legend>
               <div class="form-field">
                 <label>von</label>
@@ -380,25 +400,6 @@
               </div>
             </fieldset>
 
-            <fieldset class="keep-active">
-              <legend>Runden</legend>
-              <div class="form-field">
-                <label for="mengeRunden">Mengen runden auf</label>
-                <select id="mengeRunden">
-                  <option value="100">100er-Schritte</option>
-                  <option value="500" selected>500er-Schritte</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="fixRunden">Fixkosten runden auf</label>
-                <select id="fixRunden">
-                  <option value="100">100 €</option>
-                  <option value="500">500 €</option>
-                  <option value="1000" selected>1.000 €</option>
-                  <option value="5000">5.000 €</option>
-                </select>
-              </div>
-            </fieldset>
           </div>
         </section>
 
