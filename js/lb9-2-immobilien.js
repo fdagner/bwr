@@ -412,10 +412,7 @@ function immoLoesungTask1Html(d) {
 
 function immoLoesungTask2Html(d) {
   return immoBuchungen(d)
-    .map(
-      (b) =>
-        `<div style="margin:0 0 10px;"><div style="font-weight:600;margin-bottom:3px;">${b.titel}</div>${immoBuchungHtml(b)}</div>`,
-    )
+    .map((b) => `<div style="margin:0 0 10px;">${immoBuchungHtml(b)}</div>`)
     .join("");
 }
 
