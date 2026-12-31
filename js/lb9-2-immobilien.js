@@ -1047,7 +1047,9 @@ function immoFallGrunderwerbsteuer(kunde, variante) {
       ],
     ],
     nebenrechnungPunkte: 1,
-    grunderwerbsteuerBeleg: { kaufpreis, steuerSatz: satz },
+    ...(perBank
+      ? { kontoauszugBeleg: { betreff: "Grunderwerbsteuer", betrag: steuer } }
+      : { grunderwerbsteuerBeleg: { kaufpreis, steuerSatz: satz } }),
   };
 }
 
@@ -1096,7 +1098,9 @@ function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
       [`davon Gebäude (${anteile[1]} %)`, immoFormatEuro(steuerGeb)],
     ],
     nebenrechnungPunkte: 2,
-    grunderwerbsteuerBeleg: { kaufpreis, steuerSatz: satz },
+    ...(perBank
+      ? { kontoauszugBeleg: { betreff: "Grunderwerbsteuer", betrag: steuer } }
+      : { grunderwerbsteuerBeleg: { kaufpreis, steuerSatz: satz } }),
   };
 }
 
@@ -1121,7 +1125,9 @@ function immoFallGrundsteuer(kunde, variante) {
     haben: [{ konto: perBank ? IMMO_BK : IMMO_VE, betrag }],
     hinweis:
       "Die Grundsteuer ist eine laufende Steuer und damit Aufwand (7020 GRST). Im Unterschied zur Grunderwerbsteuer wird sie nicht aktiviert.",
-    grundsteuerBeleg: { messbetrag, hebesatz },
+    ...(perBank
+      ? { kontoauszugBeleg: { betreff: "Grundsteuer", betrag } }
+      : { grundsteuerBeleg: { messbetrag, hebesatz } }),
   };
 }
 
@@ -1378,6 +1384,31 @@ function immoGrundsteuerBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+function immoKontoauszugBelegUrl(d, basis) {
+  const params = new URLSearchParams();
+  params.set("beleg", "kontoauszug");
+  params.set("vorgang1", `Lastschrift ${d.betreff || "Steuer"}`);
+  const betragText = immoFormatEuro(d.betrag).replace(/\s*€/, "").trim();
+  params.set("wertstellung1", `-${betragText}`);
+  const jetzt = new Date();
+  params.set("tag", String(jetzt.getDate()).padStart(2, "0"));
+  params.set("monat", String(jetzt.getMonth() + 1).padStart(2, "0"));
+  params.set("jahr", String(jetzt.getFullYear()));
+  params.set("nummer", String(Math.floor(Math.random() * 90) + 10));
+  const kontostand = Math.floor(Math.random() * 20000) + 5000;
+  params.set(
+    "kontostand_alt",
+    kontostand.toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+  );
+  if (basis?.kunde && !/^\[/.test(basis.kunde)) {
+    params.set("kontoinhaber", basis.kunde);
+  }
+  return `belege.html?${params.toString()}`;
+}
+
 function immoBelegBasisDaten(kunde) {
   const firma = (window.yamlData || []).find(
     (item) => item?.unternehmen?.name === kunde,
@@ -1458,6 +1489,13 @@ function immoGeschaeftsfaelleBelegButtons(d) {
         }),
         title: `Grundsteuerbescheid zu Aufgabe ${nr} erstellen`,
         label: `${nr}. Grundsteuerbescheid`,
+      });
+    }
+    if (fall.kontoauszugBeleg) {
+      buttons.push({
+        url: immoKontoauszugBelegUrl(fall.kontoauszugBeleg, basis),
+        title: `Kontoauszug zu Aufgabe ${nr} erstellen`,
+        label: `${nr}. Kontoauszug`,
       });
     }
     if (buttons.length === vorher) {
