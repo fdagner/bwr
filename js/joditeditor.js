@@ -43,17 +43,51 @@
   }
 
   /**
+   * Ergänzt bei Überschriften im Editor eine kleinere Schriftgröße inline,
+   * damit Aufgabe und Lösung nicht wie Seitentitel (28px) wirken und die
+   * Darstellung auch bei Export/Kopie erhalten bleibt.
+   *
+   * @param {any} html
+   * @returns {string}
+   */
+  function normalisiereUeberschriften(html) {
+    if (!html || html.indexOf("<h2") === -1) return html || "";
+    return String(html).replace(/<h2\b([^>]*)>/gi, function (treffer, attribute) {
+      if (/\bfont-size\s*:/i.test(attribute)) return treffer;
+      const styleMatch = /\bstyle\s*=\s*("([^"]*)"|'([^']*)')/i.exec(attribute);
+      if (styleMatch) {
+        const wert =
+          styleMatch[2] !== undefined ? styleMatch[2] : styleMatch[3];
+        const bereinigt = wert.trim().replace(/;\s*$/, "");
+        const neuerWert =
+          (bereinigt ? bereinigt + "; " : "") + "font-size: 20px;";
+        const neuesAttr =
+          attribute.slice(0, styleMatch.index) +
+          'style="' +
+          neuerWert +
+          '"' +
+          attribute.slice(styleMatch.index + styleMatch[0].length);
+        return "<h2" + neuesAttr + ">";
+      }
+      return "<h2" + attribute + ' style="font-size: 20px;">';
+    });
+  }
+
+  /**
    * Implements mitSeitenumbruch.
    *
    * @param {any} html
    * @returns {unknown}
    */
   function mitSeitenumbruch(html) {
-    if (!html || html.indexOf('class="seitenumbruch"') !== -1) return html;
-    return html.replace(
-      /<h2 class="loesung">/g,
-      '<div class="seitenumbruch"></div><h2 class="loesung">',
-    );
+    if (!html) return html;
+    if (html.indexOf('class="seitenumbruch"') === -1) {
+      html = html.replace(
+        /<h2\b([^>]*\bclass="[^"]*\bloesung\b[^"]*"[^>]*)>/gi,
+        '<div class="seitenumbruch"></div><h2$1>',
+      );
+    }
+    return normalisiereUeberschriften(html);
   }
 
   // JODIT-CUSTOM: Lösung aus-/einblenden (nicht entfernen bei Updates)
@@ -1813,10 +1847,10 @@
           ed.value = mitSeitenumbruch(html || "");
         } catch (e) {
           console.warn("setContent failed", e);
-          el.innerHTML = html || "";
+          el.innerHTML = normalisiereUeberschriften(html || "");
         }
       } else {
-        el.innerHTML = html || "";
+        el.innerHTML = normalisiereUeberschriften(html || "");
       }
     },
     getHTML: function (el) {
