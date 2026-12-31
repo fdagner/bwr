@@ -782,7 +782,7 @@ function immoFallKaufBebaut(kunde) {
     typ: "kauf",
     typLabel: "Kauf einer Immobilie",
     titel: "Kauf eines bebauten Grundstücks",
-    text: `${kunde} kauft ein bebautes Grundstück zum Gesamtkaufpreis von ${immoFormatEuro(gesamt)} (Grundstück: ${immoFormatEuro(landPreis)}; Gebäude: ${immoFormatEuro(gebPreis)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des bebauten Grundstücks.`,
+    text: `${kunde} kauft ein bebautes Grundstück zum Gesamtkaufpreis von ${immoFormatEuro(gesamt)} (Grundstück: ${immoFormatEuro(landPreis)}; Gebäude: ${immoFormatEuro(gebPreis)}). ${zahlung.text} Bilde den Buchungssatz zum Kauf des bebauten Grundstücks.`,
     soll: [
       { konto: IMMO_GR, betrag: landPreis },
       { konto: IMMO_BVG, betrag: gebPreis },
@@ -803,7 +803,7 @@ function immoFallKaufUnbebaut(kunde) {
     typ: "kauf",
     typLabel: "Kauf einer Immobilie",
     titel: "Kauf eines unbebauten Grundstücks",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des unbebauten Grundstücks.`,
+    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. ${zahlung.text} Bilde den Buchungssatz zum Kauf des unbebauten Grundstücks.`,
     soll: [{ konto: IMMO_GR, betrag: landPreis }],
     haben: [{ konto: zahlung.konto, betrag: landPreis }],
     hinweis:
