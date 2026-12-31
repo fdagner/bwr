@@ -388,6 +388,10 @@ const URL_PARAM_CONFIG = {
   immobilien: {
     immoVorlage: { elementId: "svgDropdownImmobilien", type: "select" },
     immoArtikel: { elementId: "immobilienArtikelInput", type: "input" },
+    immoGrundstueckArt: {
+      elementId: "immobilienGrundstueckArtInput",
+      type: "select",
+    },
     immoObjektStrasse: {
       elementId: "immobilienObjektStrasseInput",
       type: "text",
@@ -402,6 +406,14 @@ const URL_PARAM_CONFIG = {
       type: "input",
     },
     immoGebuehren: { elementId: "immobilienGebuehrenInput", type: "input" },
+    immoPreisGrundstueck: {
+      elementId: "immobilienKaufpreisGrundstueckInput",
+      type: "input",
+    },
+    immoPreisGebaeude: {
+      elementId: "immobilienKaufpreisGebaeudeInput",
+      type: "input",
+    },
     immoUmsatzsteuer: {
       elementId: "immobilienUstInput",
       type: "input",
@@ -411,6 +423,10 @@ const URL_PARAM_CONFIG = {
     immoMonat: { elementId: "monatImmobilien", type: "select" },
     immoJahr: { elementId: "jahrImmobilien", type: "input" },
     immoNotar: { elementId: "datenImmobilienNotar", type: "select" },
+    immoVerkaeufer: {
+      elementId: "datenImmobilienVerkaeufer",
+      type: "select",
+    },
     immoUnternehmen: { elementId: "datenImmobilien", type: "select" },
   },
 
@@ -598,6 +614,14 @@ function loadURLParametersForBeleg(belegType, params) {
         paramConfig.type,
       );
     }
+  }
+
+  // Immobilien: Feld-Sichtbarkeit an die gewählte Vorlage/Art anpassen.
+  if (
+    belegType === "immobilien" &&
+    typeof immobilienFelderAnpassen === "function"
+  ) {
+    immobilienFelderAnpassen();
   }
 
   // Source-derived values; review when the underlying legal basis changes.

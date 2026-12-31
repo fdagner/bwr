@@ -1,0 +1,51 @@
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 860" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
+  <defs id="customDefsImmobilien"/>
+  <rect x="2" y="2" width="716" height="856" fill="#fff"/>
+  <path d="M2 858 L2 2 L718 2 L718 858" fill="none" stroke="#243746" stroke-width="1"/>
+  <rect class="colorSVG" x="3" y="3" width="714" height="74" fill="#243746"/>
+  <rect x="3" y="77" width="714" height="3" fill="#c9a227"/>
+
+  <!-- Kopf -->
+  <text class="immobilienHeaderText" x="24" y="35" font-family="Calibri" font-size="28" font-weight="bold" fill="#fff">Kaufvertrag</text>
+  <text class="immobilienHeaderText" id="kaufvertragArtikel" x="24" y="59" font-family="Arial" font-size="14" fill="#e8eef3">Grundstückskaufvertrag</text>
+  <text class="immobilienHeaderText" id="kaufvertragDatum" x="690" y="35" font-family="Arial" font-size="16" text-anchor="end" fill="#fff">05.01.2026</text>
+  <text class="immobilienHeaderText" x="690" y="59" font-family="Arial" font-size="13" text-anchor="end" fill="#e8eef3">Vereinfachter Auszug</text>
+
+  <!-- § 1 Vertragsparteien -->
+  <text x="30" y="116" font-family="Calibri" font-size="18" font-weight="bold" fill="#243746">§ 1 Vertragsparteien</text>
+  <text x="30" y="142" font-family="Arial" font-size="14" fill="#1f2933">Zwischen</text>
+  <text id="kaufvertragVerkaeuferName" x="30" y="166" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">Firma Muster GmbH,</text>
+  <text id="kaufvertragVerkaeuferStrasseOrt" x="30" y="186" font-family="Arial" font-size="14" fill="#1f2933">Musterstraße 1, 90400 Nürnberg,</text>
+  <text id="kaufvertragVerkaeuferVertreter" x="30" y="206" font-family="Arial" font-size="14" fill="#1f2933">vertreten durch den Geschäftsführer Max Mustermann,</text>
+  <text x="30" y="228" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Verkäufer genannt –</text>
+  <text x="30" y="256" font-family="Arial" font-size="14" fill="#1f2933">und</text>
+  <text id="kaufvertragKaeuferName" x="30" y="280" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">Firma Beispiel GmbH,</text>
+  <text id="kaufvertragKaeuferStrasseOrt" x="30" y="300" font-family="Arial" font-size="14" fill="#1f2933">Beispielstraße 5, 90500 Schwabach,</text>
+  <text id="kaufvertragKaeuferVertreter" x="30" y="320" font-family="Arial" font-size="14" fill="#1f2933">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
+  <text x="30" y="342" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Käufer genannt –</text>
+  <text x="30" y="368" font-family="Arial" font-size="14" fill="#1f2933">wird folgender Vertrag geschlossen.</text>
+
+  <!-- § 2 Kaufgegenstand -->
+  <text x="30" y="412" font-family="Calibri" font-size="18" font-weight="bold" fill="#243746">§ 2 Kaufgegenstand</text>
+  <text x="30" y="438" font-family="Arial" font-size="13" fill="#1f2933">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts Nürnberg, Grundbuch von</text>
+  <text x="30" y="456" font-family="Arial" font-size="13" fill="#1f2933">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
+  <text x="30" y="482" font-family="Arial" font-size="13" fill="#1f2933">– Gemarkung: Musterstadt</text>
+  <text x="30" y="500" font-family="Arial" font-size="13" fill="#1f2933">– Flurstück: 123/4</text>
+  <text x="30" y="518" font-family="Arial" font-size="13" fill="#1f2933">– Grundstücksgröße: 2.500 m²</text>
+  <text x="30" y="536" font-family="Arial" font-size="13" fill="#1f2933">– Anschrift: <tspan id="kaufvertragObjektAdresse">Musterstraße 1, 90400 Nürnberg</tspan></text>
+  <text id="kaufvertragObjektBeschreibung1" x="30" y="566" font-family="Arial" font-size="13" fill="#1f2933">Das Grundstück ist mit einer gewerblich genutzten Produktionshalle</text>
+  <text id="kaufvertragObjektBeschreibung2" x="30" y="584" font-family="Arial" font-size="13" fill="#1f2933">einschließlich Büro- und Lagerflächen bebaut.</text>
+
+  <!-- § 3 Kaufpreis -->
+  <text x="30" y="628" font-family="Calibri" font-size="18" font-weight="bold" fill="#243746">§ 3 Kaufpreis</text>
+  <text id="kaufvertragKaufpreisZeile1" x="30" y="654" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
+  <text id="kaufvertragKaufpreisZeile2" x="30" y="672" font-family="Arial" font-size="13" fill="#1f2933">Gebäude beträgt insgesamt:</text>
+  <text id="kaufvertragKaufpreis" x="30" y="706" font-family="Calibri" font-size="24" font-weight="bold" fill="#243746">850.000 Euro</text>
+  <text id="kaufvertragKaufpreisAufteilung1" x="30" y="734" font-family="Arial" font-size="13" fill="#5a6672">Davon entfallen auf das Grundstück 350.000 Euro</text>
+  <text id="kaufvertragKaufpreisAufteilung2" x="30" y="752" font-family="Arial" font-size="13" fill="#5a6672">und auf das Gebäude 500.000 Euro.</text>
+  <text x="30" y="784" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis ist nach Vorliegen der vertraglich vereinbarten</text>
+  <text x="30" y="802" font-family="Arial" font-size="13" fill="#1f2933">Fälligkeitsvoraussetzungen auf das vom Verkäufer benannte Konto zu überweisen.</text>
+
+  <line x1="30" y1="830" x2="690" y2="830" stroke="#d4dde5" stroke-width="1"/>
+  <text x="30" y="847" font-family="Arial" font-size="11" fill="#8a96a3">Vereinfachter Auszug – Grundstückskaufvertrag</text>
+</svg>

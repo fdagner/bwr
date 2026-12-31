@@ -7,8 +7,8 @@
  * Grundstück und Gebäude verteilt. Alle Aufwendungen werden in einem
  * gemeinsamen Buchungssatz über Bank oder Verbindlichkeiten gebucht.
  *
- * Die Belege (Grunderwerbsteuerbescheid und Kostenrechnung Notar) werden als
- * Buttons neben der Aufgabe erzeugt.
+ * Die Belege (Kaufvertrag, Grunderwerbsteuerbescheid und Kostenrechnung
+ * Notar) werden als Buttons neben der Aufgabe erzeugt.
  */
 
 let immoKunde = "[Modellunternehmen]";
@@ -319,6 +319,7 @@ function immoBaueDaten() {
     notarNetGeb: notarSplit.geb,
     objektStrasse,
     objektOrt,
+    verkaeufer: immoKaufvertragVerkaeufer(kunde),
     grundbuch,
     grundbuchLand: grundbuchSplit.land,
     grundbuchGeb: grundbuchSplit.geb,
@@ -708,6 +709,40 @@ function renderAufgaben() {
  * @param {Object} d Gespeicherte Aufgabendaten.
  * @returns {string} Relative URL zu belege.html.
  */
+function immoKaufvertragVerkaeufer(kunde) {
+  const namen = (window.yamlData || [])
+    .map((item) => item?.unternehmen?.name)
+    .filter((name) => name && name !== kunde);
+  for (const bevorzugt of ["BauMeister", "Holz Design", "Stadt Lauf"]) {
+    if (namen.includes(bevorzugt)) return bevorzugt;
+  }
+  return namen[0] || "";
+}
+
+function immoKaufvertragBelegUrl(d) {
+  const params = new URLSearchParams();
+  params.set("beleg", "immobilien");
+  params.set("immoVorlage", "immobilien_kaufvertrag.svg");
+  params.set("immoArtikel", "Grundstückskaufvertrag");
+  params.set(
+    "immoGrundstueckArt",
+    d.art === "unbebaut" ? "unbebaut" : "bebaut",
+  );
+  params.set("immoPreisGrundstueck", String(d.landPreis));
+  if (d.art === "bebaut") {
+    params.set("immoPreisGebaeude", String(d.gebPreis));
+  }
+  if (d.objektStrasse) params.set("immoObjektStrasse", d.objektStrasse);
+  if (d.objektOrt) params.set("immoObjektOrt", d.objektOrt);
+  params.set("immoTag", d.datumTag);
+  params.set("immoMonat", String(d.datumMonat).padStart(2, "0"));
+  params.set("immoJahr", String(d.datumJahr));
+  const verkaeufer = d.verkaeufer || immoKaufvertragVerkaeufer(d.kunde);
+  if (verkaeufer) params.set("immoVerkaeufer", verkaeufer);
+  if (d.kunde && !/^\[/.test(d.kunde)) params.set("immoUnternehmen", d.kunde);
+  return `belege.html?${params.toString()}`;
+}
+
 function immoNotarBelegUrl(d) {
   const params = new URLSearchParams();
   params.set("beleg", "immobilien");
@@ -745,6 +780,11 @@ function renderBelegButtons() {
   col.innerHTML = "";
 
   const buttons = [
+    {
+      url: immoKaufvertragBelegUrl(d),
+      title: "Kaufvertrag für die aktuelle Aufgabe erstellen",
+      label: "Kaufvertrag erstellen",
+    },
     {
       url: immoGrunderwerbsteuerBelegUrl(d),
       title: "Grunderwerbsteuerbescheid für die aktuelle Aufgabe erstellen",

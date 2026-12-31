@@ -2597,6 +2597,10 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <section class="form-section"><h3>Aufgabe</h3><div class="form-grid form-grid--3"><fieldset class="field-card field-card--company"><legend>Unternehmen</legend><div class="form-field">
 <label for="datenImmobilien">Unternehmen / Käufer</label>
 <select class="meinUnternehmen" id="datenImmobilien"></select>
+</div>
+<div class="form-field" id="immobilienVerkaeuferField" style="display: none">
+<label for="datenImmobilienVerkaeufer">Unternehmen</label>
+<select id="datenImmobilienVerkaeufer"></select>
 </div></fieldset></div></section><section class="form-section"><h3>Einstellungen</h3><div class="form-grid form-grid--3"><fieldset class="field-card">
 <legend>Vorlage</legend>
 <div class="form-field">
@@ -2604,6 +2608,9 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <select id="svgDropdownImmobilien">
 <option value="immobilien_notarrechnung.svg">
                       Kostenrechnung Notar
+                    </option>
+<option value="immobilien_kaufvertrag.svg">
+                      Kaufvertrag
                     </option>
 </select>
 </div>
@@ -2703,23 +2710,38 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="immobilienArtikelInput">Bezeichnung</label>
 <input id="immobilienArtikelInput" maxlength="60" type="text" value="Beurkundung und Gebühren lt. Anlage"/>
 </div>
-<div class="form-field">
+<div class="form-field" id="immobilienGrundstueckArtField" style="display: none">
+<label for="immobilienGrundstueckArtInput">Grundstück</label>
+<select id="immobilienGrundstueckArtInput">
+<option value="bebaut">bebautes Grundstück</option>
+<option value="unbebaut">unbebautes Grundstück</option>
+</select>
+</div>
+<div class="form-field" id="immobilienUstField">
 <label for="immobilienUstInput">Umsatzsteuer (%)</label>
 <input id="immobilienUstInput" max="100" min="0" type="number"/>
 </div>
 </fieldset><fieldset class="field-card">
-<legend>Aufstellung (netto)</legend>
-<div class="form-field">
+<legend id="immobilienAufstellungLegend">Aufstellung (netto)</legend>
+<div class="form-field" id="immobilienBeurkundungField">
 <label for="immobilienBeurkundungInput">Notarielle Beurkundung (€)</label>
 <input id="immobilienBeurkundungInput" max="9999999" min="0" step="0.01" type="number"/>
 </div>
-<div class="form-field">
+<div class="form-field" id="immobilienGrundschuldField">
 <label for="immobilienGrundschuldInput">Grundschuld (€)</label>
 <input id="immobilienGrundschuldInput" max="9999999" min="0" step="0.01" type="number"/>
 </div>
-<div class="form-field">
+<div class="form-field" id="immobilienGebuehrenField">
 <label for="immobilienGebuehrenInput">Gebühren und Auslagen (€)</label>
 <input id="immobilienGebuehrenInput" max="9999999" min="0" step="0.01" type="number"/>
+</div>
+<div class="form-field" id="immobilienKaufpreisGrundstueckField" style="display: none">
+<label for="immobilienKaufpreisGrundstueckInput">Grundstück (€)</label>
+<input id="immobilienKaufpreisGrundstueckInput" max="99999999" min="0" step="0.01" type="number"/>
+</div>
+<div class="form-field" id="immobilienKaufpreisGebaeudeField" style="display: none">
+<label for="immobilienKaufpreisGebaeudeInput">Gebäude (€)</label>
+<input id="immobilienKaufpreisGebaeudeInput" max="99999999" min="0" step="0.01" type="number"/>
 </div>
 </fieldset></div></section><section class="form-section form-actions">
 <button class="btn-uebernehmen" data-on-click='[{"fn":"immobilienApplySVGholen","args":[]}]' type="button">
@@ -3144,13 +3166,13 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=108"></script>
+    <script src="js/belege.js?v=109"></script>
     <script src="js/collection.js?v=36"></script>
     <script src="js/belege-zufall.js?v=31"></script>
     <script src="js/lohnsteuertabelle.js?v=19"></script>
     <script src="js/lieferantenbewertung.js?v=10"></script>
-    <script src="js/beleg_url_parameter.js?v=50"></script>
+    <script src="js/beleg_url_parameter.js?v=51"></script>
     <script src="js/beleg_import.js?v=21"></script>
-    <script src="js/belege-inline.js?v=8"></script>
+    <script src="js/belege-inline.js?v=9"></script>
   </body>
 </html>

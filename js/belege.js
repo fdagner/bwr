@@ -259,6 +259,7 @@ const DROPDOWN_CONFIG = {
   datenAnlagenkarte: { onChange: loadAnlagenkarteData, autoUpdate: false },
   datenImmobilienNotar: { onChange: loadImmobilienData, autoUpdate: false },
   datenImmobilien: { onChange: loadImmobilienData, autoUpdate: false },
+  datenImmobilienVerkaeufer: { onChange: loadImmobilienData, autoUpdate: false },
   datenWertpapiere: { onChange: loadWertpapiereData, autoUpdate: false },
   datenLohnabrechnung: { onChange: loadLohnabrechnungFirma, autoUpdate: false },
   datenLieferantenbewertung: {
@@ -1696,6 +1697,7 @@ function exportSVG(containerId, filename = "download.svg", titel = "") {
     insolvenzContainer: "svgDropdownInsolvenz",
     mahnungContainer: "svgDropdownMahnung",
     anlagenkarteContainer: "svgDropdownAnlagenkarte",
+    immobilienContainer: "svgDropdownImmobilien",
     wertpapiereContainer: "svgDropdownWertpapiere",
     lohnabrechnungContainer: "svgDropdownLohnabrechnung",
     lieferantenbewertungContainer: "svgDropdownLieferantenbewertung",
@@ -2731,8 +2733,58 @@ function immobilienAkzentAnwenden(akzent) {
     (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
   const textColor = brightness > 150 ? "#1f2933" : "#fff";
   svg
-    .querySelectorAll("#immobilienAussteller text")
+    .querySelectorAll(
+      "#immobilienAussteller text, .immobilienHeaderText",
+    )
     .forEach((element) => element.setAttribute("fill", textColor));
+}
+
+function immobilienFelderAnpassen() {
+  const vorlage =
+    document.getElementById("svgDropdownImmobilien")?.value || "";
+  const kaufvertrag = vorlage === "immobilien_kaufvertrag.svg";
+  const grundstueckArt =
+    document.getElementById("immobilienGrundstueckArtInput")?.value ||
+    "bebaut";
+  const zeige = (id, sichtbar) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = sichtbar ? "" : "none";
+  };
+
+  zeige("immobilienVerkaeuferField", kaufvertrag);
+  zeige("immobilienUstField", !kaufvertrag);
+  zeige("immobilienGrundstueckArtField", kaufvertrag);
+  zeige("immobilienBeurkundungField", !kaufvertrag);
+  zeige("immobilienGrundschuldField", !kaufvertrag);
+  zeige("immobilienGebuehrenField", !kaufvertrag);
+  zeige("immobilienKaufpreisGrundstueckField", kaufvertrag);
+  zeige(
+    "immobilienKaufpreisGebaeudeField",
+    kaufvertrag && grundstueckArt === "bebaut",
+  );
+
+  const legend = document.getElementById("immobilienAufstellungLegend");
+  if (legend) {
+    legend.textContent = kaufvertrag ? "Kaufpreis" : "Aufstellung (netto)";
+  }
+
+  const artikel = document.getElementById("immobilienArtikelInput");
+  if (artikel) {
+    const aktuell = artikel.value.trim();
+    if (
+      kaufvertrag &&
+      (aktuell === "" ||
+        aktuell === "Beurkundung und Gebühren lt. Anlage")
+    ) {
+      artikel.value = "Grundstückskaufvertrag";
+    } else if (
+      !kaufvertrag &&
+      aktuell === "Grundstückskaufvertrag"
+    ) {
+      artikel.value = "Beurkundung und Gebühren lt. Anlage";
+    }
+  }
 }
 
 function loadImmobilienData() {
@@ -2760,6 +2812,43 @@ function loadImmobilienData() {
       `${selectedData.adresse?.plz || ""} ${selectedData.adresse?.ort || ""}`.trim(),
     );
   }
+
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value || "";
+  };
+  const setzeVertragspartei = (praefix, unternehmen) => {
+    setText(
+      `${praefix}Name`,
+      unternehmen
+        ? `${unternehmen.name}${unternehmen.rechtsform ? ` ${unternehmen.rechtsform}` : ""}`.trim()
+        : "",
+    );
+    setText(
+      `${praefix}StrasseOrt`,
+      unternehmen
+        ? [
+            unternehmen.adresse?.strasse,
+            `${unternehmen.adresse?.plz || ""} ${unternehmen.adresse?.ort || ""}`.trim(),
+          ]
+            .filter(Boolean)
+            .join(", ")
+        : "",
+    );
+    setText(
+      `${praefix}Vertreter`,
+      unternehmen?.inhaber ? `vertreten durch ${unternehmen.inhaber}` : "",
+    );
+  };
+  setzeVertragspartei("kaufvertragKaeufer", selectedData);
+
+  const verkaeuferName =
+    document.getElementById("datenImmobilienVerkaeufer")?.value?.trim() || "";
+  const verkaeuferData = (yamlData || []).find(
+    (item) => item?.unternehmen?.name === verkaeuferName,
+  )?.unternehmen;
+  setzeVertragspartei("kaufvertragVerkaeufer", verkaeuferData);
+
   const notarSelect = document.getElementById("datenImmobilienNotar");
   let notarName = notarSelect?.value?.trim() || "";
   if (!notarName) {
@@ -2770,10 +2859,6 @@ function loadImmobilienData() {
     (item) => item?.unternehmen?.name === notarName,
   )?.unternehmen;
   if (!notar) return;
-  const setText = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value || "";
-  };
   setText("immobilienNotarName", notar.name);
   setText("immobilienNotarInhaber", notar.inhaber);
   setText("immobilienNotarStrasse", notar.adresse?.strasse);
@@ -2789,7 +2874,12 @@ function loadImmobilienData() {
     "immobilienSteuernummer",
     `Steuernummer: ${notar.steuernummer || ""}`,
   );
-  immobilienAkzentAnwenden(notar.akzent);
+  const istKaufvertrag =
+    document.getElementById("svgDropdownImmobilien")?.value ===
+    "immobilien_kaufvertrag.svg";
+  immobilienAkzentAnwenden(
+    istKaufvertrag ? selectedData?.akzent || notar.akzent : notar.akzent,
+  );
 }
 
  /**
@@ -5964,16 +6054,106 @@ const BELEG_APPLY_CONFIG = {
         if (!raw) return 0;
         return parseFloat(raw.replace(/\./g, "").replace(",", ".")) || 0;
       };
+      const set = (id, text) => {
+        const el = img(id);
+        if (el) el.textContent = text;
+      };
+
+      if (typeof immobilienFelderAnpassen === "function") {
+        immobilienFelderAnpassen();
+      }
+
+      const vorlage = value("svgDropdownImmobilien");
+      const istKaufvertrag = vorlage === "immobilien_kaufvertrag.svg";
       const tag = value("tagImmobilien", "05");
       const monat = value("monatImmobilien", "01");
       const jahr = value("jahrImmobilien", String(new Date().getFullYear()));
       const datum = `${tag}.${monat}.${jahr}`;
       const strasse = value("immobilienObjektStrasseInput");
       const ort = value("immobilienObjektOrtInput");
+      const adresse = [strasse, ort].filter(Boolean).join(", ");
       const artikel = value(
         "immobilienArtikelInput",
-        "Beurkundung und Gebühren lt. Anlage",
+        istKaufvertrag
+          ? "Grundstückskaufvertrag"
+          : "Beurkundung und Gebühren lt. Anlage",
       );
+
+      if (istKaufvertrag) {
+        const grundstueckArt =
+          value("immobilienGrundstueckArtInput", "bebaut") === "unbebaut"
+            ? "unbebaut"
+            : "bebaut";
+        let landPreis = num("immobilienKaufpreisGrundstueckInput");
+        let gebPreis =
+          grundstueckArt === "bebaut"
+            ? num("immobilienKaufpreisGebaeudeInput")
+            : 0;
+        if (landPreis <= 0 && gebPreis <= 0) {
+          if (grundstueckArt === "bebaut") {
+            landPreis = 350000;
+            gebPreis = 500000;
+          } else {
+            landPreis = 850000;
+          }
+        }
+        const gesamtPreis = FormatHelper.roundToTwo(landPreis + gebPreis);
+        const euroText = (wert) =>
+          `${(Number(wert) || 0).toLocaleString("de-DE", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          })} Euro`;
+
+        set("kaufvertragArtikel", artikel || "Grundstückskaufvertrag");
+        set("kaufvertragDatum", datum);
+        set("kaufvertragObjektAdresse", adresse);
+        set("kaufvertragKaufpreis", euroText(gesamtPreis));
+        if (grundstueckArt === "bebaut") {
+          set(
+            "kaufvertragObjektBeschreibung1",
+            "Das Grundstück ist mit einer gewerblich genutzten Produktionshalle",
+          );
+          set(
+            "kaufvertragObjektBeschreibung2",
+            "einschließlich Büro- und Lagerflächen bebaut.",
+          );
+          set(
+            "kaufvertragKaufpreisZeile1",
+            "Der Kaufpreis für das Grundstück einschließlich der vorhandenen",
+          );
+          set(
+            "kaufvertragKaufpreisZeile2",
+            "Gebäude beträgt insgesamt:",
+          );
+          set(
+            "kaufvertragKaufpreisAufteilung1",
+            `Davon entfallen auf das Grundstück ${euroText(landPreis)}`,
+          );
+          set(
+            "kaufvertragKaufpreisAufteilung2",
+            `und auf das Gebäude ${euroText(gebPreis)}.`,
+          );
+        } else {
+          set(
+            "kaufvertragObjektBeschreibung1",
+            "Das Grundstück ist unbebaut.",
+          );
+          set("kaufvertragObjektBeschreibung2", "");
+          set(
+            "kaufvertragKaufpreisZeile1",
+            "Der Kaufpreis für das Grundstück beträgt insgesamt:",
+          );
+          set("kaufvertragKaufpreisZeile2", "");
+          set(
+            "kaufvertragKaufpreisAufteilung1",
+            `Davon entfallen auf das Grundstück ${euroText(landPreis)}.`,
+          );
+          set("kaufvertragKaufpreisAufteilung2", "");
+        }
+        loadImmobilienData();
+        return;
+      }
+
       const beurkundung = num("immobilienBeurkundungInput");
       const grundschuld = num("immobilienGrundschuldInput");
       const gebuehren = num("immobilienGebuehrenInput");
@@ -5988,10 +6168,6 @@ const BELEG_APPLY_CONFIG = {
       const ustBetrag = FormatHelper.roundToTwo((netto * ustSatz) / 100);
       const brutto = FormatHelper.roundToTwo(netto + ustBetrag);
 
-      const set = (id, text) => {
-        const el = img(id);
-        if (el) el.textContent = text;
-      };
       set("immobilienDatum", datum);
       const rechnungsnummer =
         typeof rechnungsnummerAusDatum === "function"
@@ -6012,15 +6188,7 @@ const BELEG_APPLY_CONFIG = {
       set("immobilienUstBetrag", FormatHelper.currency(ustBetrag));
       set("immobilienRechnungsbetrag", FormatHelper.currency(brutto));
       loadImmobilienData();
-      set(
-        "immobilienObjektAdresse",
-        [
-          value("immobilienObjektStrasseInput"),
-          value("immobilienObjektOrtInput"),
-        ]
-          .filter(Boolean)
-          .join(", "),
-      );
+      set("immobilienObjektAdresse", adresse);
     },
   },
   wertpapiere: {
