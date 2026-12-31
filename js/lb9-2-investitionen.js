@@ -355,10 +355,10 @@ function updateInvestitionen() {
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
     anweisung.textContent = istKombi
-      ? "Ordne den folgenden Unternehmenssituationen jeweils die Investitionsart und das verfolgte Investitionsziel (bzw. die Ziele) zu."
+      ? "Ordne den folgenden Unternehmenssituationen jeweils die Investitionsart und das verfolgte Investitionsziel (bzw. die Ziele) zu. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
       : istArten
         ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
-        : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
+        : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
   }
   const spalteMitte = istKombi
     ? "Unternehmenssituation"
@@ -496,7 +496,7 @@ function invBaueMatchingXml(art, aufgaben) {
   const anweisung =
     art === "arten"
       ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
-      : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
+      : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
   const titel = `${MOODLE_INV_PRAEFIX}${invMoodleIdBasis()}${MOODLE_INV_TITELENDE}`;
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n' +
@@ -606,7 +606,7 @@ function exportiereScormInvestitionen() {
         {
           typ: "auswahl",
           titel: "",
-          text: "Welches Investitionsziel wird verfolgt?",
+          text: "Welches Investitionsziel bzw. welche Ziele werden verfolgt?",
           label: "Investitionsziel",
           optionen: INVESTITIONS_ZIEL_OPTIONEN,
           richtig: INVESTITIONS_ZIEL_OPTIONEN.indexOf(e.zielName),
