@@ -97,6 +97,9 @@
     }
     const ueberschriftText = ersteH2[2].replace(/<[^>]*>/g, "").trim();
     if (/^(muster)?l(ö|oe)sung/i.test(ueberschriftText)) return text;
+    // Teilaufgaben-Überschriften wie "Aufgabe A – ..." / "Aufgabe 1A – ..."
+    // sind Gliederungselemente und müssen erhalten bleiben.
+    if (/^Aufgabe\s+(?:\d+)?[A-Z]\b/i.test(ueberschriftText)) return text;
     return text.slice(0, ersteH2.index) + text.slice(ersteH2.index + ersteH2[0].length);
   }
 
