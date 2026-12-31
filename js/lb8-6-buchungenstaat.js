@@ -335,10 +335,13 @@ const geschaeftsfallTypen = {
     ],
     mitVorsteuer: false,
     geschaeftsfaelle: [
-      { beschreibung: " Ein Gebührenbescheid für eine Gewerbeanmeldung " },
       {
         beschreibung:
-          " Ein Bescheid für Verwaltungsgebühren für eine Sondernutzungserlaubnis ",
+          " Ein Gebührenbescheid für die Anmeldung einer Sondernutzung ",
+      },
+      {
+        beschreibung:
+          " Ein Bescheid für Verwaltungsgebühren für die Einrichtung einer Halteverbotszone ",
       },
     ],
     betragsbereich: { min: 50, max: 500 },
