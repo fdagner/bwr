@@ -1199,3 +1199,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.collapsible-section").forEach((details) => {
+    details.addEventListener("toggle", () => {
+      if (!details.open) return;
+      if (details.querySelector("#kzChart")) {
+        requestAnimationFrame(() => kzRenderChart());
+      }
+    });
+  });
+});

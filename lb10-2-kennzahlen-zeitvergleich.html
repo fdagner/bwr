@@ -185,6 +185,67 @@
       .kz-hinweis {
         color: #5a6672;
       }
+      .collapsible-section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: none;
+      }
+      .collapsible-section > summary::-webkit-details-marker {
+        display: none;
+      }
+      .collapsible-section > summary::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        border-left: 5px solid #6b7280;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
+      }
+      .collapsible-section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .collapsible-section > summary:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--accent-color);
+      }
+      .collapsible-section > summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .collapsible-section:not([open]) {
+        margin-bottom: 16px;
+      }
+      .collapsible-section:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .kz-subheading {
+        margin: 20px 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+      .kennzahlen-actions {
+        margin-top: 6px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+      }
     </style>
   </head>
   <body>
@@ -204,8 +265,9 @@
           Vergleichswert der letzten fünf Jahre.
         </p>
 
-        <section class="form-section">
-  <h3>Aufgabe</h3>
+        <details class="form-section collapsible-section" open>
+          <summary>Aufgabe</summary>
+
   <div class="form-grid form-grid--3">
     <fieldset class="field-card field-card--primary">
               <legend>Aufgabentyp</legend>
@@ -278,10 +340,11 @@
               </div>
             </fieldset>
   </div>
-</section>
+</details>
 
-<section class="form-section">
-  <h3>Einstellungen</h3>
+        <details class="form-section collapsible-section">
+          <summary>Einstellungen</summary>
+
   <div class="form-grid form-grid--3">
     <fieldset class="field-card">
               <legend>Entwicklung der Werte</legend>
@@ -304,20 +367,22 @@
               </div>
             </fieldset>
   </div>
-</section>
 
-      <h3>Liniendiagramm (Zeitvergleich)</h3>
+
+      <h4 class="kz-subheading">Liniendiagramm (Zeitvergleich)</h4>
       <div class="kz-chart-scroll">
         <div id="kzChart"></div>
       </div>
 
-      <h3>Werte (bearbeitbar)</h3>
+      <h4 class="kz-subheading">Werte (bearbeitbar)</h4>
       <div id="kzTabelleWrap"></div>
       <p id="kzValidierungHinweis" style="display: none"></p>
 
+</details>
+
       <div
-        class="btn-aktion-row"
-        style="display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0"
+        class="btn-aktion-row kennzahlen-actions"
+        style="display: flex; gap: 12px; flex-wrap: wrap; margin: 0"
       >
         <button type="button" class="btn-zufall" id="kzNeueWerte">
           <svg
@@ -485,7 +550,7 @@
     </main>
     <div w3-include-html="footer.html"></div>
     <script src="js/moodle-aitext.js?v=11"></script>
-    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=27"></script>
-      <script src="js/export-kommentare.js?v=13"></script>
+    <script src="js/lb10-2-kennzahlen-zeitvergleich.js?v=28"></script>
+    <script src="js/export-kommentare.js?v=13"></script>
 </body>
 </html>
