@@ -6180,12 +6180,15 @@ const BELEG_APPLY_CONFIG = {
       const brutto = FormatHelper.roundToTwo(netto + ustBetrag);
 
       set("immobilienDatum", datum);
+      const rechnungsnummerJahr = /^\d{4}$/.test(jahr)
+        ? Number.parseInt(jahr, 10)
+        : new Date().getFullYear();
       const rechnungsnummer =
         typeof rechnungsnummerAusDatum === "function"
           ? rechnungsnummerAusDatum(
               Number.parseInt(tag, 10),
               Number.parseInt(monat, 10),
-              Number.parseInt(jahr, 10),
+              rechnungsnummerJahr,
             )
           : "";
       set("immobilienRechnungsnummer", rechnungsnummer || "");
