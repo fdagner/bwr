@@ -1153,7 +1153,6 @@
     const html = `
       <article class="rechnung-aufgabe">
         <header class="aufgabe-kopf">
-          <h2>Beleg auswerten</h2>
           <p>
             Gib auf deinem Lösungsblatt unter Angabe des Kennbuchstabens an, ob die
             Aussagen A bis C zum Beleg richtig oder falsch sind. Begründe deine
@@ -1461,7 +1460,6 @@
   function erstelleRechnungZuordnungXml() {
     const punkte = aktuelleAussagen.length;
     const frageHtml =
-      "<h2>Beleg auswerten</h2>" +
       "<p><strong>Arbeitsauftrag:</strong> Gib an, ob die folgenden Aussagen A bis C zum Beleg <strong>richtig</strong> oder <strong>falsch</strong> sind.</p>" +
       `<div class="beleg-vorschau">${belegVorschauHtml(aktuellerBeleg)}</div>`;
     const grafik = MoodleAiText.grafikenAlsDateien(frageHtml, "beleg");

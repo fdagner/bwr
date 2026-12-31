@@ -1542,7 +1542,7 @@
     const datums = datumsTeileHeute();
     const eigenes = document.getElementById("laufendKundeLB")?.value?.trim() || "";
 
-    const aufgaben = ["<h2>Laufende Buchungen mit Kontonummern</h2><h3>Bilde zu den Geschäftsfällen die Buchungssätze!</h3><ol>"];
+    const aufgaben = ["<h2>Laufende Buchungen mit Kontonummern</h2><p>Bilde zu den Geschäftsfällen die Buchungssätze!</p><ol>"];
     const loesungen = ['<h2 class="loesung">Lösung</h2>'];
 
     letzteGeschaeftsfaelle.forEach((gf, idx) => {
