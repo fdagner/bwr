@@ -77,6 +77,7 @@ const investitionsZiele = {
     "Das Unternehmen {UNTERNEHMEN} will eine neue Fertigungsstraße anschaffen, um die Produktion zu erweitern und seinen Absatz zu erhöhen.",
   ],
   sozial: [
+    "Das Unternehmen {UNTERNEHMEN} will ergonomische Bürostühle, höhenverstellbare Schreibtische und gute Bürobeleuchtung anschaffen, um die Gesundheit seiner Mitarbeitenden zu schützen.",
     "Das Unternehmen {UNTERNEHMEN} plant die Anschaffung ergonomischer Hebehilfen und verstellbarer Bedienpulte für seine Produktionsmaschinen, um die körperliche Belastung seiner Mitarbeitenden zu verringern.",
     "Das Unternehmen {UNTERNEHMEN} will in moderne Sicherheitseinrichtungen und Schutzeinrichtungen an seinen Produktionsmaschinen investieren, um Arbeitsunfälle zu vermeiden.",
     "Das Unternehmen {UNTERNEHMEN} plant die Anschaffung schadstoffarmer Absauganlagen für seine Werkstätten, um die Arbeitsbedingungen und die Gesundheit der Mitarbeitenden zu verbessern.",
@@ -175,6 +176,10 @@ const kombinierteInvestitionen = {
     },
     {
       text: "Das Unternehmen {UNTERNEHMEN} ersetzt verschlissene Schutzvorrichtungen an seinen Produktionsmaschinen durch neue Sicherheitseinrichtungen, um die Gesundheit seiner Mitarbeitenden zu schützen.",
+      ziele: ["sozial"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} ersetzt seine alten Bürostühle durch ergonomische Stühle und höhenverstellbare Schreibtische, um die Gesundheit seiner Mitarbeitenden zu schützen.",
       ziele: ["sozial"],
     },
     {
