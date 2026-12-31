@@ -121,13 +121,12 @@ if (jahrBescheidFeld) {
 }
 
   // Immobilien: "Kaufvertrag" blendet USt und Notarkosten aus und zeigt
-  // Grundstücksart, Verkäufer und die Kaufpreisfelder ein.
+  // Grundstücksart sowie die Kaufpreisfelder ein.
 (function () {
   const vorlage = document.getElementById("svgDropdownImmobilien");
   const grundstueckArt = document.getElementById(
     "immobilienGrundstueckArtInput",
   );
-  const verkaeufer = document.getElementById("datenImmobilienVerkaeufer");
   if (!vorlage) return;
 
   const aktualisiere = () => {
@@ -141,7 +140,6 @@ if (jahrBescheidFeld) {
 
   vorlage.addEventListener("change", aktualisiere);
   grundstueckArt?.addEventListener("change", aktualisiere);
-  verkaeufer?.addEventListener("change", aktualisiere);
   if (typeof immobilienFelderAnpassen === "function") {
     immobilienFelderAnpassen();
   }

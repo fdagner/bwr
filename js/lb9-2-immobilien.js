@@ -319,7 +319,6 @@ function immoBaueDaten() {
     notarNetGeb: notarSplit.geb,
     objektStrasse,
     objektOrt,
-    verkaeufer: immoKaufvertragVerkaeufer(kunde),
     grundbuch,
     grundbuchLand: grundbuchSplit.land,
     grundbuchGeb: grundbuchSplit.geb,
@@ -709,16 +708,6 @@ function renderAufgaben() {
  * @param {Object} d Gespeicherte Aufgabendaten.
  * @returns {string} Relative URL zu belege.html.
  */
-function immoKaufvertragVerkaeufer(kunde) {
-  const namen = (window.yamlData || [])
-    .map((item) => item?.unternehmen?.name)
-    .filter((name) => name && name !== kunde);
-  for (const bevorzugt of ["BauMeister", "Holz Design", "Stadt Lauf"]) {
-    if (namen.includes(bevorzugt)) return bevorzugt;
-  }
-  return namen[0] || "";
-}
-
 function immoKaufvertragBelegUrl(d) {
   const params = new URLSearchParams();
   params.set("beleg", "immobilien");
@@ -737,8 +726,6 @@ function immoKaufvertragBelegUrl(d) {
   params.set("immoTag", d.datumTag);
   params.set("immoMonat", String(d.datumMonat).padStart(2, "0"));
   params.set("immoJahr", String(d.datumJahr));
-  const verkaeufer = d.verkaeufer || immoKaufvertragVerkaeufer(d.kunde);
-  if (verkaeufer) params.set("immoVerkaeufer", verkaeufer);
   if (d.kunde && !/^\[/.test(d.kunde)) params.set("immoUnternehmen", d.kunde);
   return `belege.html?${params.toString()}`;
 }

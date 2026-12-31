@@ -259,7 +259,6 @@ const DROPDOWN_CONFIG = {
   datenAnlagenkarte: { onChange: loadAnlagenkarteData, autoUpdate: false },
   datenImmobilienNotar: { onChange: loadImmobilienData, autoUpdate: false },
   datenImmobilien: { onChange: loadImmobilienData, autoUpdate: false },
-  datenImmobilienVerkaeufer: { onChange: loadImmobilienData, autoUpdate: false },
   datenWertpapiere: { onChange: loadWertpapiereData, autoUpdate: false },
   datenLohnabrechnung: { onChange: loadLohnabrechnungFirma, autoUpdate: false },
   datenLieferantenbewertung: {
@@ -2752,7 +2751,6 @@ function immobilienFelderAnpassen() {
     el.style.display = sichtbar ? "" : "none";
   };
 
-  zeige("immobilienVerkaeuferField", kaufvertrag);
   zeige("immobilienUstField", !kaufvertrag);
   zeige("immobilienGrundstueckArtField", kaufvertrag);
   zeige("immobilienBeurkundungField", !kaufvertrag);
@@ -2841,13 +2839,6 @@ function loadImmobilienData() {
     );
   };
   setzeVertragspartei("kaufvertragKaeufer", selectedData);
-
-  const verkaeuferName =
-    document.getElementById("datenImmobilienVerkaeufer")?.value?.trim() || "";
-  const verkaeuferData = (yamlData || []).find(
-    (item) => item?.unternehmen?.name === verkaeuferName,
-  )?.unternehmen;
-  setzeVertragspartei("kaufvertragVerkaeufer", verkaeuferData);
 
   const notarSelect = document.getElementById("datenImmobilienNotar");
   let notarName = notarSelect?.value?.trim() || "";

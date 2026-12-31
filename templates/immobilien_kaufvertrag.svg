@@ -9,21 +9,18 @@
   <text class="immobilienHeaderText" x="24" y="35" font-family="Calibri" font-size="28" font-weight="bold" fill="#fff">Kaufvertrag</text>
   <text class="immobilienHeaderText" id="kaufvertragArtikel" x="24" y="59" font-family="Arial" font-size="14" fill="#e8eef3">Grundstückskaufvertrag</text>
   <text class="immobilienHeaderText" id="kaufvertragDatum" x="690" y="35" font-family="Arial" font-size="16" text-anchor="end" fill="#fff">05.01.2026</text>
-  <text class="immobilienHeaderText" x="690" y="59" font-family="Arial" font-size="13" text-anchor="end" fill="#e8eef3">Vereinfachter Auszug</text>
 
   <!-- § 1 Vertragsparteien -->
   <text x="30" y="116" font-family="Calibri" font-size="18" font-weight="bold" fill="#243746">§ 1 Vertragsparteien</text>
   <text x="30" y="142" font-family="Arial" font-size="14" fill="#1f2933">Zwischen</text>
-  <text id="kaufvertragVerkaeuferName" x="30" y="166" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">Firma Muster GmbH,</text>
-  <text id="kaufvertragVerkaeuferStrasseOrt" x="30" y="186" font-family="Arial" font-size="14" fill="#1f2933">Musterstraße 1, 90400 Nürnberg,</text>
-  <text id="kaufvertragVerkaeuferVertreter" x="30" y="206" font-family="Arial" font-size="14" fill="#1f2933">vertreten durch den Geschäftsführer Max Mustermann,</text>
-  <text x="30" y="228" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Verkäufer genannt –</text>
-  <text x="30" y="256" font-family="Arial" font-size="14" fill="#1f2933">und</text>
-  <text id="kaufvertragKaeuferName" x="30" y="280" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">Firma Beispiel GmbH,</text>
-  <text id="kaufvertragKaeuferStrasseOrt" x="30" y="300" font-family="Arial" font-size="14" fill="#1f2933">Beispielstraße 5, 90500 Schwabach,</text>
-  <text id="kaufvertragKaeuferVertreter" x="30" y="320" font-family="Arial" font-size="14" fill="#1f2933">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
-  <text x="30" y="342" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Käufer genannt –</text>
-  <text x="30" y="368" font-family="Arial" font-size="14" fill="#1f2933">wird folgender Vertrag geschlossen.</text>
+  <text x="30" y="166" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">...</text>
+  <text x="30" y="188" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Verkäufer genannt –</text>
+  <text x="30" y="218" font-family="Arial" font-size="14" fill="#1f2933">und</text>
+  <text id="kaufvertragKaeuferName" x="30" y="242" font-family="Arial" font-size="14" font-weight="bold" fill="#1f2933">Firma Beispiel GmbH,</text>
+  <text id="kaufvertragKaeuferStrasseOrt" x="30" y="262" font-family="Arial" font-size="14" fill="#1f2933">Beispielstraße 5, 90500 Schwabach,</text>
+  <text id="kaufvertragKaeuferVertreter" x="30" y="282" font-family="Arial" font-size="14" fill="#1f2933">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
+  <text x="30" y="304" font-family="Arial" font-size="14" font-style="italic" fill="#5a6672">– nachfolgend Käufer genannt –</text>
+  <text x="30" y="330" font-family="Arial" font-size="14" fill="#1f2933">wird folgender Vertrag geschlossen.</text>
 
   <!-- § 2 Kaufgegenstand -->
   <text x="30" y="412" font-family="Calibri" font-size="18" font-weight="bold" fill="#243746">§ 2 Kaufgegenstand</text>
@@ -47,5 +44,5 @@
   <text x="30" y="802" font-family="Arial" font-size="13" fill="#1f2933">Fälligkeitsvoraussetzungen auf das vom Verkäufer benannte Konto zu überweisen.</text>
 
   <line x1="30" y1="830" x2="690" y2="830" stroke="#d4dde5" stroke-width="1"/>
-  <text x="30" y="847" font-family="Arial" font-size="11" fill="#8a96a3">Vereinfachter Auszug – Grundstückskaufvertrag</text>
+  <text x="30" y="847" font-family="Arial" font-size="11" fill="#8a96a3">Grundstückskaufvertrag</text>
 </svg>

@@ -423,10 +423,6 @@ const URL_PARAM_CONFIG = {
     immoMonat: { elementId: "monatImmobilien", type: "select" },
     immoJahr: { elementId: "jahrImmobilien", type: "input" },
     immoNotar: { elementId: "datenImmobilienNotar", type: "select" },
-    immoVerkaeufer: {
-      elementId: "datenImmobilienVerkaeufer",
-      type: "select",
-    },
     immoUnternehmen: { elementId: "datenImmobilien", type: "select" },
   },
 
