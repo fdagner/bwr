@@ -2159,12 +2159,7 @@ function immoScormFall(d) {
     });
   });
 
-  let loesungHtml = `<p><b>Anschaffungskosten:</b></p>` + immoAkTabelleHtml(d);
-  immoBuchungen(d).forEach((b) => {
-    loesungHtml += `<p><b>${b.titel}:</b></p>`;
-    if (b.nr === 5) loesungHtml += immoAbschreibungRechnungHtml(d);
-    loesungHtml += immoBuchungHtml(b);
-  });
+  const loesungHtml = "";
 
   return {
     text: immoScormText(immoGeschaeftsfallText(d)),
@@ -2201,10 +2196,7 @@ function exportiereScormImmobilien() {
             ? { alternativ: x.alternativ }
             : {}),
         })),
-        loesungHtml:
-          `<p><b>${immoEsc(fall.titel)}</b></p>` +
-          immoNebenrechnungHtml(fall) +
-          immoBuchungHtml({ soll: fall.soll, haben: fall.haben }),
+        loesungHtml: immoNebenrechnungHtml(fall),
       }))
     : [immoScormFall(d)];
   window.SCORMExport.exportiereScormPaket({
