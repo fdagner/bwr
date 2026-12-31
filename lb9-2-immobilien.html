@@ -312,6 +312,29 @@
                   />
                 </div>
               </fieldset>
+
+              <fieldset class="field-card" id="immoGfAnzahlFieldset" style="display: none">
+                <legend>Anzahl</legend>
+                <div class="form-field">
+                  <label for="immoGfAnzahl">Anzahl der Geschäftsfälle</label>
+                  <select
+                    class="dropdown"
+                    id="immoGfAnzahl"
+                    data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]'
+                  >
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6" selected>6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+              </fieldset>
             </div>
           </details>
 
@@ -502,7 +525,7 @@
 
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-immobilien.js?v=63"></script>
+    <script src="js/lb9-2-immobilien.js?v=64"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

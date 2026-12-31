@@ -123,8 +123,11 @@ function immoArtAnpassen() {
   };
   const einstellungen = document.getElementById("immoEinstellungenDetails");
   if (einstellungen) {
-    einstellungen.style.display = geschaeftsfaelle ? "none" : "";
+    einstellungen.style.display = "";
   }
+  zeige("immoKaufpreiseFieldset", !geschaeftsfaelle);
+  zeige("immoNebenkostenFieldset", !geschaeftsfaelle);
+  zeige("immoGfAnzahlFieldset", geschaeftsfaelle);
   zeige("immoGeschaeftsfaelleFieldset", geschaeftsfaelle);
   const monatField = document.getElementById("immoAnschaffungMonatField");
   if (monatField) {
@@ -839,23 +842,21 @@ function immoFallNotarkosten(kunde) {
   const notarNetto = immoPick([1200, 1400, 1600, 1800, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(notarNetto + ust);
-  const zahlung = immoFallZahlung();
   const notarBeurkundung = immoRound2(notarNetto * 0.55);
   const notarGrundschuld = immoRound2(notarNetto * 0.25);
   const notarGebuehren = immoRound2(
     notarNetto - notarBeurkundung - notarGrundschuld,
   );
-  const zahlungSatz = zahlung.ziel ? "" : `${zahlung.text} `;
   return {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Notarkosten",
-    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlungSatz}Bilde den Buchungssatz.`,
+    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: notarNetto },
       { konto: IMMO_VORST, betrag: ust },
     ],
-    haben: [{ konto: zahlung.konto, betrag: gesamt }],
+    haben: [{ konto: IMMO_VE, betrag: gesamt }],
     hinweis: `Notarkosten (netto) sind Anschaffungsnebenkosten und werden auf 0500 GR aktiviert. Die Umsatzsteuer (${immoFormatEuro(ust)}) wird als Vorsteuer auf 2600 VORST gebucht.`,
     nebenrechnung: [
       ["Notarkosten (netto)", immoFormatEuro(notarNetto)],
@@ -873,18 +874,16 @@ function immoFallMaklergebuehren(kunde) {
   ]);
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(maklerNetto + ust);
-  const zahlung = immoFallZahlung();
-  const zahlungSatz = zahlung.ziel ? "" : `${zahlung.text} `;
   return {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Maklergebühren",
-    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlungSatz}Bilde den Buchungssatz.`,
+    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: maklerNetto },
       { konto: IMMO_VORST, betrag: ust },
     ],
-    haben: [{ konto: zahlung.konto, betrag: gesamt }],
+    haben: [{ konto: IMMO_VE, betrag: gesamt }],
     hinweis: `Maklergebühren (netto) sind Anschaffungsnebenkosten und werden auf 0500 GR aktiviert. Die Umsatzsteuer (${immoFormatEuro(ust)}) wird als Vorsteuer auf 2600 VORST gebucht.`,
     nebenrechnung: [
       ["Maklergebühren (netto)", immoFormatEuro(maklerNetto)],
@@ -963,7 +962,8 @@ function immoFallGrundsteuer(kunde, variante) {
 
 function immoFallAbschreibung(kunde) {
   const ak = immoPick([
-    250000, 300000, 360000, 450000, 500000, 600000, 750000, 900000,
+    150000, 200000, 250000, 300000, 360000, 400000, 450000, 500000,
+    550000, 600000, 650000, 700000, 750000, 800000, 900000, 1000000,
   ]);
   const afa = immoRound2((ak * IMMO_AFASATZ) / 100);
   return {
@@ -1023,16 +1023,32 @@ function immoGfPool(kunde, kategorie) {
   }
 }
 
+function immoGfAnzahl() {
+  const el = document.getElementById("immoGfAnzahl");
+  const n = parseInt(el?.value, 10);
+  if (!Number.isFinite(n)) return 6;
+  return Math.max(1, Math.min(10, n));
+}
+
 function immoErstelleGeschaeftsfaelle(kunde) {
+  const ziel = immoGfAnzahl();
   const kategorien = immoGfKategorien();
-  const pools = kategorien
-    .map((kategorie) => immoGfPool(kunde, kategorie))
-    .filter((pool) => pool.length);
-  const alleGeneratoren = pools.flat();
+  const poolsNachKategorie = kategorien
+    .map((kategorie) => ({
+      kategorie,
+      pool: immoGfPool(kunde, kategorie),
+    }))
+    .filter((eintrag) => eintrag.pool.length);
+  const alleGeneratoren = poolsNachKategorie.flatMap((eintrag) => eintrag.pool);
   const faelle = [];
   const gesehen = new Set();
 
-  pools.forEach((pool) => {
+  const basis = [...poolsNachKategorie];
+  for (let i = basis.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [basis[i], basis[j]] = [basis[j], basis[i]];
+  }
+  basis.slice(0, ziel).forEach(({ pool }) => {
     let fall = null;
     for (let versuch = 0; versuch < 30; versuch++) {
       const kandidat = immoPick(pool)();
@@ -1045,9 +1061,8 @@ function immoErstelleGeschaeftsfaelle(kunde) {
     }
   });
 
-  const ziel = 6;
   let versuche = 0;
-  while (faelle.length < ziel && versuche < 300) {
+  while (faelle.length < ziel && versuche < 400) {
     versuche++;
     const kandidat = immoPick(alleGeneratoren)();
     if (gesehen.has(kandidat.text)) continue;
