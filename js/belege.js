@@ -2785,6 +2785,17 @@ function immobilienFelderAnpassen() {
   }
 }
 
+let immobilienFlurstueck = "";
+
+function immobilienFlurstueckWert() {
+  if (!immobilienFlurstueck) {
+    const flur = Math.floor(Math.random() * 998) + 1;
+    const stueck = Math.floor(Math.random() * 99) + 1;
+    immobilienFlurstueck = `${flur}/${stueck}`;
+  }
+  return immobilienFlurstueck;
+}
+
 function loadImmobilienData() {
   loadBelegData("immobilien", "datenImmobilien");
   const selectedName = document.getElementById("datenImmobilien")?.value;
@@ -2843,6 +2854,11 @@ function loadImmobilienData() {
     "kaufvertragAmtsgericht",
     selectedData?.adresse?.ort || "Musterstadt",
   );
+  setText(
+    "kaufvertragGemarkung",
+    selectedData?.adresse?.ort || "Musterstadt",
+  );
+  setText("kaufvertragFlurstueck", immobilienFlurstueckWert());
 
   const notarSelect = document.getElementById("datenImmobilienNotar");
   let notarName = notarSelect?.value?.trim() || "";
