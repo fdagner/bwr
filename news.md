@@ -1,5 +1,6 @@
 ## 2026-12-31 | Dezember 2026
 
+- [neu] **Beleg Kaufvertrag** - Neue Vorlage [Kaufvertrag](belege.html?beleg=immobilien) für die Immobilien-Aufgabe: Grundstückskaufvertrag mit Vertragsparteien, Grundbuchdaten, Kaufpreis und Aufteilung auf Grundstück und Gebäude (bebaut/unbebaut), zufälligem Verkäufer sowie Link-Button in [Kauf von Immobilien](lb9-2-immobilien.html).
 - [update] **Zinsparameter 2027** - In der [Parameterübersicht](parameter-uebersicht.html) sind die neuen Zinssätze ergänzt: EZB-Hauptrefinanzierungssatz 2,9 % (gültig seit 23.12.2026) und Basiszinssatz 2,02 % (gültig seit 01.01.2027). Daraus ergeben sich Verzugszinsen von 7,02 % für Verbraucher und 11,02 % für Unternehmen. Die neuen Werte werden auch im [Kreditvergleich](lb9-3-kreditvergleich.html) und in den Belegen verwendet.
 
 ## 2026-12-30 | Dezember 2026
