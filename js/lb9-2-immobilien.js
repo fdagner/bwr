@@ -823,7 +823,7 @@ function immoFallKaufUnbebautGrundbuch(kunde) {
     typ: "kauf",
     typLabel: "Kauf einer Immobilie",
     titel: "Kauf eines unbebauten Grundstücks mit Grundbuchgebühren",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Für die Eintragung im Grundbuch fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks einschließlich der Grundbuchgebühren.`,
+    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Für die Eintragung im Grundbuch fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
     soll: [{ konto: IMMO_GR, betrag: gesamt }],
     haben: [{ konto: zahlung.konto, betrag: gesamt }],
     hinweis:
@@ -856,7 +856,7 @@ function immoFallKaufUnbebautNotar(kunde) {
     typ: "kauf",
     typLabel: "Kauf einer Immobilie",
     titel: "Kauf eines unbebauten Grundstücks mit Notarkosten",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Notarkosten betragen ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks einschließlich der Notarkosten.`,
+    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Notarkosten betragen ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
     soll: [
       { konto: IMMO_GR, betrag: aktiviert },
       { konto: IMMO_VORST, betrag: ust },
@@ -891,7 +891,7 @@ function immoFallKaufUnbebautMakler(kunde) {
     typ: "kauf",
     typLabel: "Kauf einer Immobilie",
     titel: "Kauf eines unbebauten Grundstücks mit Maklergebühren",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Maklergebühren betragen ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks einschließlich der Maklergebühren.`,
+    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Maklergebühren betragen ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
     soll: [
       { konto: IMMO_GR, betrag: aktiviert },
       { konto: IMMO_VORST, betrag: ust },
