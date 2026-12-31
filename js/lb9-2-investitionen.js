@@ -370,7 +370,7 @@ function updateInvestitionen() {
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
     anweisung.textContent = istKombi
-      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
+      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und trage bei den verfolgten Investitionszielen ein X ein. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
       : istArten
         ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
         : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
@@ -454,6 +454,55 @@ function updateInvestitionen() {
         </tr>`,
       )
       .join("");
+  }
+
+  const tabelleAufgabe = body?.closest("table");
+  const tabelleLoesung = bodyL?.closest("table");
+  const kartenAufgabe = document.getElementById("investitionenKartenAufgabe");
+  const kartenLoesung = document.getElementById("investitionenKartenLoesung");
+  if (tabelleAufgabe) tabelleAufgabe.style.display = istKombi ? "none" : "";
+  if (tabelleLoesung) tabelleLoesung.style.display = istKombi ? "none" : "";
+  if (kartenAufgabe) kartenAufgabe.style.display = istKombi ? "" : "none";
+  if (kartenLoesung) kartenLoesung.style.display = istKombi ? "" : "none";
+  if (istKombi) {
+    const zielZeile = (eintrag, loesung) =>
+      INVESTITIONS_ZIEL_SPALTEN.map(({ key }) => {
+        const markierung = loesung
+          ? Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key)
+            ? "X"
+            : ""
+          : "";
+        return `<span style="display:inline-block; margin-right:20px; white-space:nowrap;">${key} <span style="display:inline-block; min-width:28px; border-bottom:1px solid #555; text-align:center; font-weight:bold; line-height:1.2;">${markierung}</span></span>`;
+      }).join("");
+    const karteStyle =
+      "border:1px solid #ccc; border-radius:6px; padding:12px 14px; margin:0 0 12px; background:#fff; font-family:Arial,sans-serif; font-size:16px; line-height:1.5;";
+    if (kartenAufgabe) {
+      kartenAufgabe.innerHTML = gemischt
+        .map(
+          (eintrag, i) => `
+          <div style="${karteStyle}">
+            <p style="margin:0 0 10px;"><strong>${i + 1}.</strong> ${invEsc(eintrag.text)}</p>
+            <p style="margin:0 0 6px;"><strong>Investitionsart:</strong> <span style="display:inline-block; min-width:280px; border-bottom:1px solid #555;">&nbsp;</span></p>
+            <p style="margin:0;"><strong>Investitionsziele:</strong> ${zielZeile(eintrag, false)}</p>
+          </div>`,
+        )
+        .join("");
+    }
+    if (kartenLoesung) {
+      kartenLoesung.innerHTML = gemischt
+        .map(
+          (eintrag, i) => `
+          <div style="${karteStyle}">
+            <p style="margin:0 0 10px;"><strong>${i + 1}.</strong> ${invEsc(eintrag.text)}</p>
+            <p style="margin:0 0 6px;"><strong>Investitionsart:</strong> ${invEsc(eintrag.artName)}</p>
+            <p style="margin:0;"><strong>Investitionsziele:</strong> ${zielZeile(eintrag, true)}</p>
+          </div>`,
+        )
+        .join("");
+    }
+  } else {
+    if (kartenAufgabe) kartenAufgabe.innerHTML = "";
+    if (kartenLoesung) kartenLoesung.innerHTML = "";
   }
 }
 
