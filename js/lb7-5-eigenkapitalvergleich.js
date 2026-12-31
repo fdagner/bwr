@@ -483,7 +483,7 @@ function zeigeZufaelligeEkAufgaben() {
     aufgabenContainer.innerHTML = `<${listenTag}${listenStyle}>${aufgabenHTML}</${listenTag}>`;
     loesungenContainer.innerHTML = loesungenHTML;
   } else {
-    container.innerHTML = `<${listenTag}${listenStyle}>${aufgabenHTML}</${listenTag}><hr style="margin: 2em 0;">${loesungenHTML}`;
+    container.innerHTML = `<${listenTag}${listenStyle}>${aufgabenHTML}</${listenTag}>${loesungenHTML}`;
   }
 }
 // ============================================================================
