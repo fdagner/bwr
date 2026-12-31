@@ -2810,17 +2810,45 @@ const IMMOBILIEN_VERKAEUFER_STRASSEN = [
   "Schulstraße",
 ];
 let immobilienVerkaeufer = null;
+let immobilienVerkaeuferLetzterIndex = -1;
+let immobilienVerkaeuferLetzteStrasse = -1;
 
 function immobilienVerkaeuferWert() {
   if (!immobilienVerkaeufer) {
-    const person =
-      IMMOBILIEN_VERKAEUFER[
-        Math.floor(Math.random() * IMMOBILIEN_VERKAEUFER.length)
-      ];
-    const strasse =
-      IMMOBILIEN_VERKAEUFER_STRASSEN[
-        Math.floor(Math.random() * IMMOBILIEN_VERKAEUFER_STRASSEN.length)
-      ];
+    let personIndex = Math.floor(
+      Math.random() * IMMOBILIEN_VERKAEUFER.length,
+    );
+    if (
+      IMMOBILIEN_VERKAEUFER.length > 1 &&
+      personIndex === immobilienVerkaeuferLetzterIndex
+    ) {
+      personIndex =
+        (personIndex +
+          1 +
+          Math.floor(
+            Math.random() * (IMMOBILIEN_VERKAEUFER.length - 1),
+          )) %
+        IMMOBILIEN_VERKAEUFER.length;
+    }
+    let strasseIndex = Math.floor(
+      Math.random() * IMMOBILIEN_VERKAEUFER_STRASSEN.length,
+    );
+    if (
+      IMMOBILIEN_VERKAEUFER_STRASSEN.length > 1 &&
+      strasseIndex === immobilienVerkaeuferLetzteStrasse
+    ) {
+      strasseIndex =
+        (strasseIndex +
+          1 +
+          Math.floor(
+            Math.random() * (IMMOBILIEN_VERKAEUFER_STRASSEN.length - 1),
+          )) %
+        IMMOBILIEN_VERKAEUFER_STRASSEN.length;
+    }
+    immobilienVerkaeuferLetzterIndex = personIndex;
+    immobilienVerkaeuferLetzteStrasse = strasseIndex;
+    const person = IMMOBILIEN_VERKAEUFER[personIndex];
+    const strasse = IMMOBILIEN_VERKAEUFER_STRASSEN[strasseIndex];
     const hausnummer = Math.floor(Math.random() * 99) + 1;
     immobilienVerkaeufer = {
       name: `${person.vorname} ${person.nachname}`,
@@ -6098,6 +6126,7 @@ const BELEG_APPLY_CONFIG = {
     scriptId: "customJsImmobilien",
     scriptFunction: "SVGonLoadImmobilien",
     dataFunction: () => {
+      immobilienVerkaeufer = null;
       const img = (id) => document.getElementById(id);
       const value = (id, fallback = "") => {
         const el = img(id);
