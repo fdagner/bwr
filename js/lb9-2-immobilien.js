@@ -1137,14 +1137,28 @@ function immoFallAbschreibung(kunde) {
     550000, 600000, 650000, 700000, 750000, 800000, 900000, 1000000,
   ]);
   const afa = immoRound2((ak * IMMO_AFASATZ) / 100);
+  const gebaeude = immoPick([
+    {
+      genitiv: "des Betriebs- und Verwaltungsgebäudes",
+      nominativ: "Das Gebäude",
+      dativ: "des Gebäudes",
+      titel: "Abschreibung eines Gebäudes",
+    },
+    {
+      genitiv: "der Lagerhalle",
+      nominativ: "Die Lagerhalle",
+      dativ: "der Lagerhalle",
+      titel: "Abschreibung der Lagerhalle",
+    },
+  ]);
   return {
     typ: "abschreibung",
     typLabel: "Abschreibung",
-    titel: "Abschreibung eines Gebäudes",
-    text: `Die Anschaffungskosten des Betriebs- und Verwaltungsgebäudes von ${kunde} betragen ${immoFormatEuro(ak)}. Das Gebäude wird linear mit ${immoFormatProzent(IMMO_AFASATZ)} der Anschaffungskosten abgeschrieben. Zum 31.12. ist die Abschreibung für das Geschäftsjahr zu buchen. Bilde den Buchungssatz für die Abschreibung des Gebäudes.`,
+    titel: gebaeude.titel,
+    text: `Die Anschaffungskosten ${gebaeude.genitiv} von ${kunde} betragen ${immoFormatEuro(ak)}. ${gebaeude.nominativ} wird linear mit ${immoFormatProzent(IMMO_AFASATZ)} der Anschaffungskosten abgeschrieben. Zum 31.12. ist die Abschreibung für das Geschäftsjahr zu buchen. Bilde den Buchungssatz für die Abschreibung ${gebaeude.dativ}.`,
     soll: [{ konto: IMMO_ABSA, betrag: afa }],
     haben: [{ konto: IMMO_BVG, betrag: afa }],
-    hinweis: `Jahresabschreibung: ${immoFormatEuro(ak)} × ${immoFormatProzent(IMMO_AFASATZ)} = ${immoFormatEuro(afa)}. Die Abschreibung mindert den Buchwert des Gebäudes (0530 BVG).`,
+    hinweis: `Jahresabschreibung: ${immoFormatEuro(ak)} × ${immoFormatProzent(IMMO_AFASATZ)} = ${immoFormatEuro(afa)}. Die Abschreibung mindert den Buchwert ${gebaeude.dativ} (0530 BVG).`,
     nebenrechnung: [
       ["Anschaffungskosten Gebäude", immoFormatEuro(ak)],
       [
