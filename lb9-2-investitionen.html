@@ -292,14 +292,36 @@
                   </th>
                   <th
                     style="
-                      min-width: 200px;
+                      min-width: 90px;
                       border: 1px solid #ccc;
                       padding: 10px;
                       display: none;
                     "
-                    id="investitionenSpalteZusatz"
+                    id="investitionenSpalteZielOekonomisch"
                   >
-                    Investitionsziel(e)
+                    ökonomisch
+                  </th>
+                  <th
+                    style="
+                      min-width: 90px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZielOekologisch"
+                  >
+                    ökologisch
+                  </th>
+                  <th
+                    style="
+                      min-width: 90px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZielSozial"
+                  >
+                    sozial
                   </th>
                 </tr>
               </thead>
@@ -344,14 +366,36 @@
                   </th>
                   <th
                     style="
-                      min-width: 200px;
+                      min-width: 90px;
                       border: 1px solid #ccc;
                       padding: 10px;
                       display: none;
                     "
-                    id="investitionenSpalteZusatzLoesung"
+                    id="investitionenSpalteZielOekonomischLoesung"
                   >
-                    Investitionsziel(e)
+                    ökonomisch
+                  </th>
+                  <th
+                    style="
+                      min-width: 90px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZielOekologischLoesung"
+                  >
+                    ökologisch
+                  </th>
+                  <th
+                    style="
+                      min-width: 90px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZielSozialLoesung"
+                  >
+                    sozial
                   </th>
                 </tr>
               </thead>
@@ -383,6 +427,7 @@
             data-export="zuordnung"
             type="button"
             class="ki-prompt-btn ki-prompt-btn--primary"
+            id="moodleExportBtn"
             data-on-click='[{"fn":"exportiereMoodle","args":[]}]'
             title="Moodle-Fragetyp (Zuordnung)"
             aria-label="Moodle-Fragetyp (Zuordnung)"
@@ -393,7 +438,7 @@
       </div>
     </main>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-investitionen.js?v=5"></script>
+    <script src="js/lb9-2-investitionen.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

@@ -202,13 +202,22 @@ const kombinierteInvestitionen = {
   ],
 };
 
-const INVESTITIONS_ZIEL_OPTIONEN = [
-  "ökonomisch",
-  "ökologisch",
-  "sozial",
-  "ökonomisch und ökologisch",
-  "ökonomisch und sozial",
-  "ökologisch und sozial",
+const INVESTITIONS_ZIEL_SPALTEN = [
+  {
+    key: "ökonomisch",
+    headerId: "investitionenSpalteZielOekonomisch",
+    loesungId: "investitionenSpalteZielOekonomischLoesung",
+  },
+  {
+    key: "ökologisch",
+    headerId: "investitionenSpalteZielOekologisch",
+    loesungId: "investitionenSpalteZielOekologischLoesung",
+  },
+  {
+    key: "sozial",
+    headerId: "investitionenSpalteZielSozial",
+    loesungId: "investitionenSpalteZielSozialLoesung",
+  },
 ];
 
 function invZielName(ziele) {
@@ -341,6 +350,7 @@ function updateInvestitionen() {
           String(roh.text).replace(/\{UNTERNEHMEN\}/g, unternehmen),
         ),
         artName: labels[k],
+        ziele: roh.ziele,
         zielName: invZielName(roh.ziele),
       };
     }
@@ -355,13 +365,13 @@ function updateInvestitionen() {
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
     anweisung.textContent = istKombi
-      ? "Ordne den folgenden Unternehmenssituationen jeweils die Investitionsart und das verfolgte Investitionsziel (bzw. die Ziele) zu. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
+      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
       : istArten
         ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
         : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
   }
   const spalteMitte = istKombi
-    ? "Unternehmenssituation"
+    ? "Investitionssituation"
     : istArten
       ? "Investitionsvorhaben"
       : "Investitionsziel";
@@ -384,14 +394,34 @@ function updateInvestitionen() {
     const el = document.getElementById(id);
     if (el) el.textContent = spalteRechts;
   });
-  ["investitionenSpalteZusatz", "investitionenSpalteZusatzLoesung"].forEach(
-    (id) => {
+  INVESTITIONS_ZIEL_SPALTEN.forEach(({ headerId, loesungId }) => {
+    [headerId, loesungId].forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = "Investitionsziel(e)";
-      el.style.display = istKombi ? "" : "none";
-    },
-  );
+      if (el) el.style.display = istKombi ? "" : "none";
+    });
+  });
+  const moodleBtn = document.getElementById("moodleExportBtn");
+  if (moodleBtn) {
+    const buttonTitel = istKombi
+      ? "Moodle-Fragetyp (Lückentext)"
+      : "Moodle-Fragetyp (Zuordnung)";
+    moodleBtn.textContent = istKombi
+      ? "Fragetyp Lückentext"
+      : "Fragetyp Zuordnung";
+    moodleBtn.title = buttonTitel;
+    moodleBtn.setAttribute("aria-label", buttonTitel);
+    moodleBtn.dataset.export = istKombi ? "lueckentext" : "zuordnung";
+  }
+
+  const zielZellenAufgabe = INVESTITIONS_ZIEL_SPALTEN.map(
+    () =>
+      `<td style="text-align:center; border:1px solid #ccc; padding:10px; color:#777;">☐</td>`,
+  ).join("");
+  const zielZellenLoesung = (eintrag) =>
+    INVESTITIONS_ZIEL_SPALTEN.map(
+      ({ key }) =>
+        `<td style="text-align:center; border:1px solid #ccc; padding:10px; font-weight:bold; color:#1f7a1f;">${Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key) ? "✓" : ""}</td>`,
+    ).join("");
 
   const body = document.getElementById("investitionen-body");
   const bodyL = document.getElementById("investitionen-body-l");
@@ -403,7 +433,7 @@ function updateInvestitionen() {
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
           <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
           <td style="border:1px solid #ccc; padding:10px;"></td>
-          ${istKombi ? `<td style="border:1px solid #ccc; padding:10px;"></td>` : ""}
+          ${istKombi ? zielZellenAufgabe : ""}
         </tr>`,
       )
       .join("");
@@ -416,7 +446,7 @@ function updateInvestitionen() {
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
           <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
           <td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(istKombi ? eintrag.artName : eintrag.kategorieName)}</td>
-          ${istKombi ? `<td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(eintrag.zielName)}</td>` : ""}
+          ${istKombi ? zielZellenLoesung(eintrag) : ""}
         </tr>`,
       )
       .join("");
@@ -505,30 +535,55 @@ function invBaueMatchingXml(art, aufgaben) {
   );
 }
 
-function invBaueKombiMatchingXml(eintraege) {
+function invClozeOptionen(optionen, richtige) {
+  const richtig = Array.isArray(richtige) ? richtige : [richtige];
+  return optionen
+    .map((option) => (richtig.includes(option) ? "=" : "") + invMoodleEsc(option))
+    .join("~");
+}
+
+function invBaueKombiClozeXml(eintraege) {
   const basis = invMoodleIdBasis();
-  const artTitel = `${MOODLE_INV_PRAEFIX}${basis}Art${MOODLE_INV_TITELENDE}`;
-  const zielTitel = `${MOODLE_INV_PRAEFIX}${basis}Ziel${MOODLE_INV_TITELENDE}`;
-  const artAufgaben = eintraege.map((e) => ({
-    text: e.text,
-    label: e.artName,
-  }));
-  const zielAufgaben = eintraege.map((e) => ({
-    text: e.text,
-    label: e.zielName,
-  }));
+  const titel = `${MOODLE_INV_PRAEFIX}${basis}Kombi${MOODLE_INV_TITELENDE}`;
+  const artenOptionen = [
+    "Erweiterungsinvestition",
+    "Ersatzinvestition",
+    "Rationalisierungsinvestition",
+  ];
+  const zielOptionen = ["ökonomisch", "ökologisch", "sozial"];
+  const intro =
+    '<p style="margin:0 0 14px;padding:10px 14px;background:#f4f9fd;border-left:4px solid #2f6f96;border-radius:0 6px 6px 0;font-size:15px;line-height:1.55;color:#222;">Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen.</p>';
+  const faelleHtml = eintraege
+    .map((e, index) => {
+      const artFeld = `{1:MULTIRESPONSE_H:${invClozeOptionen(artenOptionen, [e.artName])}}`;
+      const zielFeld = `{1:MULTIRESPONSE_H:${invClozeOptionen(zielOptionen, e.ziele || [])}}`;
+      return (
+        `<div style="margin:0 0 16px;padding:10px 12px;border:1px solid #c9dcec;` +
+        `background:#fff;border-radius:6px;font-size:15px;line-height:1.7;color:#222;">` +
+        `<div style="margin-bottom:8px;"><strong>Situation ${index + 1}:</strong> ${invMoodleEsc(e.text)}</div>` +
+        `<div style="margin-bottom:4px;">Investitionsart: ${artFeld}</div>` +
+        `<div>Investitionsziele: ${zielFeld}</div>` +
+        `</div>`
+      );
+    })
+    .join("");
+  const fragetext = intro + faelleHtml;
+  const loesung =
+    `<p><strong>Lösung</strong></p><ol>` +
+    eintraege
+      .map(
+        (e) =>
+          `<li><strong>${invMoodleEsc(e.artName)}</strong> – ${invMoodleEsc(e.zielName)}</li>`,
+      )
+      .join("") +
+    `</ol>`;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-  xml += invBaueMatchingFrageXml(
-    artTitel,
-    "Ordne jeder Unternehmenssituation die richtige Investitionsart zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition.",
-    artAufgaben,
-  );
-  xml += invBaueMatchingFrageXml(
-    zielTitel,
-    "Ordne jeder Unternehmenssituation das verfolgte Investitionsziel (bzw. die Ziele) zu.",
-    zielAufgaben,
-  );
-  xml += "</quiz>\n";
+  xml += `  <question type="cloze">\n`;
+  xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(fragetext)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text>${invMoodleCdata(loesung)}</text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${eintraege.length * 2}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
   return xml;
 }
 
@@ -544,8 +599,10 @@ function exportiereMoodle() {
     return;
   }
   let xml;
+  let dateiPraefix = "quiz-investitionen";
   if (letzteInvestitionen.art === "kombination") {
-    xml = invBaueKombiMatchingXml(letzteInvestitionen.eintraege);
+    xml = invBaueKombiClozeXml(letzteInvestitionen.eintraege);
+    dateiPraefix = "cloze-investitionen";
   } else {
     const aufgaben = letzteInvestitionen.eintraege.map((e) => ({
       text: e.text,
@@ -556,7 +613,7 @@ function exportiereMoodle() {
 
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
-  const dateiname = `quiz-investitionen-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+  const dateiname = `${dateiPraefix}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -591,29 +648,47 @@ function exportiereScormInvestitionen() {
   let faelle;
 
   if (istKombi) {
-    faelle = letzteInvestitionen.eintraege.map((e) => ({
-      text: e.text,
-      teile: [
-        {
-          typ: "auswahl",
-          titel: "",
-          text: "Welche Investitionsart liegt vor?",
-          label: "Investitionsart",
-          optionen: artenOptionen,
-          richtig: artenOptionen.indexOf(e.artName),
-          punkte: 1,
-        },
-        {
-          typ: "auswahl",
-          titel: "",
-          text: "Welches Investitionsziel bzw. welche Ziele werden verfolgt?",
-          label: "Investitionsziel",
-          optionen: INVESTITIONS_ZIEL_OPTIONEN,
-          richtig: INVESTITIONS_ZIEL_OPTIONEN.indexOf(e.zielName),
-          punkte: 1,
-        },
-      ],
-    }));
+    const zielOptionen = ["ökonomisch", "ökologisch", "sozial"];
+    faelle = letzteInvestitionen.eintraege.map((e) => {
+      const richtigeZiele = Array.isArray(e.ziele) ? e.ziele : [];
+      return {
+        text: e.text,
+        teile: [
+          {
+            typ: "luecke",
+            titel: "",
+            text: "Kreuze die richtige Investitionsart an.",
+            luecken: [
+              {
+                id: "art",
+                label: "Investitionsart",
+                optionen: artenOptionen,
+                richtig: [artenOptionen.indexOf(e.artName)],
+                mehrfach: true,
+                punkte: 1,
+              },
+            ],
+          },
+          {
+            typ: "luecke",
+            titel: "",
+            text: "Kreuze die verfolgten Investitionsziele an (Mehrfachauswahl möglich).",
+            luecken: [
+              {
+                id: "ziele",
+                label: "Investitionsziele",
+                optionen: zielOptionen,
+                richtig: richtigeZiele
+                  .map((z) => zielOptionen.indexOf(z))
+                  .filter((i) => i >= 0),
+                mehrfach: true,
+                punkte: 1,
+              },
+            ],
+          },
+        ],
+      };
+    });
   } else {
     const optionen = istArten
       ? artenOptionen
