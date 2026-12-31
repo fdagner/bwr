@@ -6111,7 +6111,7 @@ const BELEG_APPLY_CONFIG = {
         const gesamtPreis = FormatHelper.roundToTwo(landPreis + gebPreis);
         const euroText = (wert) =>
           `${(Number(wert) || 0).toLocaleString("de-DE", {
-            minimumFractionDigits: 0,
+            minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           })} Euro`;
 
