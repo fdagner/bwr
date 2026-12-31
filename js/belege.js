@@ -6138,11 +6138,11 @@ const BELEG_APPLY_CONFIG = {
           );
           set(
             "kaufvertragKaufpreisAufteilung1",
-            `Davon entfallen auf das Grundstück ${euroText(landPreis)}`,
+            `Grundstück: ${euroText(landPreis)}`,
           );
           set(
             "kaufvertragKaufpreisAufteilung2",
-            `und auf das Gebäude ${euroText(gebPreis)}.`,
+            `Gebäude: ${euroText(gebPreis)}`,
           );
         } else {
           set(
@@ -6157,7 +6157,7 @@ const BELEG_APPLY_CONFIG = {
           set("kaufvertragKaufpreisZeile2", "");
           set(
             "kaufvertragKaufpreisAufteilung1",
-            `Davon entfallen auf das Grundstück ${euroText(landPreis)}.`,
+            `Grundstück: ${euroText(landPreis)}`,
           );
           set("kaufvertragKaufpreisAufteilung2", "");
         }
