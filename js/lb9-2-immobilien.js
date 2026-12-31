@@ -1139,9 +1139,9 @@ function immoFallAbschreibung(kunde) {
   const afa = immoRound2((ak * IMMO_AFASATZ) / 100);
   const gebaeude = immoPick([
     {
-      genitiv: "des Betriebs- und Verwaltungsgebäudes",
-      nominativ: "Das Gebäude",
-      dativ: "des Gebäudes",
+      genitiv: "eines Betriebs- und Verwaltungsgebäudes",
+      nominativ: "Es",
+      dativ: "eines Gebäudes",
       titel: "Abschreibung eines Gebäudes",
     },
     {
