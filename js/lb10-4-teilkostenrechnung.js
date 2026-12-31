@@ -984,7 +984,7 @@ function generiereBetriebsergebnis() {
       fixKosten,
     ) +
     `</div>` +
-    `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${quartal}.</p>` +
+    `<p style="margin-bottom:6px;">Ermitteln Sie rechnerisch Art und Höhe des gesamten Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsSchema(
@@ -1092,7 +1092,7 @@ function generiereBetriebsergebnis1P() {
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
     datentabelle1P(e.pr1, nvp1, vk1, menge1, fixKosten) +
     `</div>` +
-    `<p style="margin-bottom:6px;"><strong>Aufgabe:</strong> Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${quartal}.</p>` +
+    `<p style="margin-bottom:6px;">Ermitteln Sie rechnerisch Art und Höhe des Betriebsergebnisses für das ${quartal}.</p>` +
     `<div style="margin-top:28px;">` +
     `<h2 class="loesung">Lösung ${teilkostenPunkteTag(teilkostenPunkteInfo().punkte)}</h2>` +
     loesungsSchema1P(
@@ -3800,7 +3800,7 @@ function tkScormProduktBlock(pr, name, nvp, vk, menge, kapazitaet) {
  */
 function teilkostenScormAufgabentext(daten) {
   let text =
-    `Das Unternehmen „${daten.unternehmen}“ stellt ${daten.erzArt} her.\n\nAufgabe:\n`;
+    `Das Unternehmen „${daten.unternehmen}“ stellt ${daten.erzArt} her.\n\n`;
   if (daten.variante === "betriebsergebnis") {
     return (
       text +

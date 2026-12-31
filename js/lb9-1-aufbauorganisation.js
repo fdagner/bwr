@@ -218,7 +218,7 @@ function erstelleKiPromptText() {
     const merkmalsListe = letzteGenerierteMerkmale
       .map((m, idx) => `${idx + 1}. ${m.text}`)
       .join("\n");
-    aufgabenUndLoesungen = `Aufgabe:\nOrdne folgende Merkmale dem richtigen Organisationssystem zu (Einliniensystem oder Mehrliniensystem):\n\n${merkmalsListe}\n\nMusterlösung:\n${erstelleLoesungsText()}`;
+    aufgabenUndLoesungen = `Ordne folgende Merkmale dem richtigen Organisationssystem zu (Einliniensystem oder Mehrliniensystem):\n\n${merkmalsListe}\n\nMusterlösung:\n${erstelleLoesungsText()}`;
   }
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LÖSUNGEN###",

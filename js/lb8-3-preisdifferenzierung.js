@@ -650,7 +650,7 @@ function zeigeZufaelligePreisdifferenzierung() {
 
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    "<p><strong>Arbeitsauftrag:</strong> Ordne jedem Beispiel die passende " +
+    "<p>Ordne jedem Beispiel die passende " +
     "Art der Preisdifferenzierung zu – <strong>personenbezogen</strong>, " +
     "<strong>mengenbezogen</strong>, <strong>zeitbezogen</strong> oder " +
     "<strong>raumbezogen</strong>.</p>";
@@ -835,7 +835,7 @@ const MOODLE_PREIS_PRAEFIX = "8.3-03";
 const MOODLE_PREIS_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_FALL_TITELENDE = "meinBwR-Cloze";
 const MOODLE_PREIS_ANWEISUNG =
-  "<strong>Arbeitsauftrag:</strong> Ordne jedem Beispiel die passende Art der " +
+  "Ordne jedem Beispiel die passende Art der " +
   "Preisdifferenzierung zu: <strong>personenbezogen</strong>, " +
   "<strong>mengenbezogen</strong>, <strong>zeitbezogen</strong> oder " +
   "<strong>raumbezogen</strong>.";

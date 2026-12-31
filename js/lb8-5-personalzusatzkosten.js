@@ -435,7 +435,7 @@ function generiereAufgaben() {
   // --- AUFGABEN-TABELLE ---
   let aufgabenHTML = `
     <h2>Aufgaben Personalzusatzkosten</h2>
-    <p><strong>Arbeitsauftrag:</strong> Lies die Beispiele und kreuze in der jeweiligen Zeile an, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.</p>
+    <p>Lies die Beispiele und kreuze in der jeweiligen Zeile an, ob es sich um gesetzliche oder um tarifliche/betriebliche Personalzusatzkosten handelt.</p>
     <div style="overflow-x: auto;">
       <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 15px; margin-top: 10px;">
         <thead>
@@ -569,7 +569,7 @@ function toggleKiPromptVorschau() {
 const MOODLE_PZ_PRAEFIX = "8.5-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
 const MOODLE_PZ_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_PZ_ANWEISUNG =
-  "<strong>Arbeitsauftrag:</strong> Ordne jedes Beispiel der passenden Art der " +
+  "Ordne jedes Beispiel der passenden Art der " +
   "Personalzusatzkosten zu: <strong>gesetzlich</strong> oder " +
   "<strong>freiwillig/tariflich</strong>.";
 // Kurze Antworten für das Moodle-Dropdown (ohne „Personalzusatzkosten",

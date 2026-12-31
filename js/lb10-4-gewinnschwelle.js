@@ -1655,21 +1655,21 @@ function gsScormAufgabentext(daten) {
       `${unternehmen} produzierte im letzten Quartal ${formatNumberWithSpace(daten.mengeMitVerlustRoh)} Fertigerzeugnisse, die zu einem Nettoverkaufspreis von je ${preis} verkauft wurden.\n\n` +
       `Variable Kosten je Stück: ${variableKosten}\n` +
       `Verlust: ${formatCurrency(daten.verlustRoh)}\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse hergestellt und abgesetzt werden müssen, um im nächsten Quartal Gewinn zu erwirtschaften.`
     );
   }
   if (daten.variante === "variante4") {
     return (
       `Für ${unternehmen} sind in der Grafik die Fachbegriffe durch die Buchstaben A, B, C, D und E ersetzt.\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Ordnen Sie den Buchstaben A bis E den richtigen Fachbegriff zu.`
     );
   }
   if (daten.variante === "variante3") {
     return (
       `${unternehmen} möchte die Gewinnschwelle ermitteln. Es liegt die folgende Darstellung vor.\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Ermitteln Sie daraus die Gewinnschwellenmenge.`
     );
   }
@@ -1677,7 +1677,7 @@ function gsScormAufgabentext(daten) {
     `${unternehmen} plant die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${preis} verkauft werden sollen.\n\n` +
     `Fixkosten: ${fixkosten}\n` +
     `Variable Kosten je Stück: ${variableKosten}\n\n` +
-    `Aufgabe:\n` +
+    `` +
     `Berechnen Sie die Gewinnschwelle, also wie viele Fertigerzeugnisse mindestens hergestellt und abgesetzt werden müssen, um Gewinn zu erwirtschaften.`
   );
 }

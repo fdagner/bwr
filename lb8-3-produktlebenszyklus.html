@@ -190,15 +190,75 @@
         gap: 12px 24px;
       }
 </style>
+      <style>
+      .collapsible-section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: none;
+      }
+      .collapsible-section > summary::-webkit-details-marker {
+        display: none;
+      }
+      .collapsible-section > summary::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        border-left: 5px solid #6b7280;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
+      }
+      .collapsible-section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .collapsible-section > summary:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--accent-color);
+      }
+      .collapsible-section > summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .collapsible-section:not([open]) {
+        margin-bottom: 16px;
+      }
+      .collapsible-section:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .form-actions {
+        margin-top: 6px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+      }
+    </style>
   </head>
 
   <body>
     <main>
       <div w3-include-html="navigation.html"></div>
       <h2>Produktlebenszyklus</h2>
-      <div class="box">
-<section class="form-section">
-          <h3>Einstellungen</h3>
+            <div class="box">
+        <p>Hier können Sie den Produktlebenszyklus mit eigenen Kurvenpunkten und Markierungen gestalten.</p>
+        <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+        <details class="form-section collapsible-section">
+          <summary>Einstellungen</summary>
+
                     <div class="kurvenpunkte-grid">
                 <div class="form-field">
                   <label for="point1Slider">Einführung</label>
@@ -274,8 +334,9 @@
                 </div>
 
           </div>
-        </section>
-                    <div id="markierungenContainer"></div>
+          <div id="markierungenContainer"></div>
+        </details>
+        <div class="form-actions">
           <div class="flex-row">
             <button
               id="addMarkierungBtn"
@@ -295,8 +356,7 @@
               Markierung hinzufügen
             </button>
           </div>
-        </section>
-        </section>
+        </div>
       </div>
 
       <div class="portfolio-switches">

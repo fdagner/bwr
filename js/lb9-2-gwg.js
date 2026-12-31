@@ -1254,7 +1254,7 @@ function renderAufgaben() {
       <h2>Geringwertige Wirtschaftsgüter (GWG)</h2>
       ${
         mehrere
-          ? `<p style="margin:0 0 12px; max-width:1000px;"><strong>Aufgabe:</strong> Bilde jeweils den Buchungssatz zu den Geschäftsfällen.</p>`
+          ? `<p style="margin:0 0 12px; max-width:1000px;">Bilde jeweils den Buchungssatz zu den Geschäftsfällen.</p>`
           : ""
       }
       ${faelle
@@ -1267,7 +1267,7 @@ function renderAufgaben() {
           ${
             mehrere
               ? ""
-              : `<p style="margin:8px 0 0;"><strong>Aufgabe:</strong> ${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>`
+              : `<p style="margin:8px 0 0;">${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>`
           }
         </div>`,
         )

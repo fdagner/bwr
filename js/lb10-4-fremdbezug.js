@@ -1278,7 +1278,7 @@ function fdScormAufgabentext(daten) {
       `Fremdbezug:\n` +
       `- Listeneinkaufspreis: ${lep} je Stück\n` +
       `- Rabatt: ${rabatt} %\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Berechnen Sie die Kosten des Fremdbezugs und entscheiden Sie, welche Alternative wirtschaftlicher ist.`
     );
   }
@@ -1293,7 +1293,7 @@ function fdScormAufgabentext(daten) {
       `Eigenfertigung:\n` +
       `- Variable Kosten: ${vk} je Stück\n` +
       `- Fixkosten gesamt: ${fix}\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Berechnen Sie die Gesamtkosten der Eigenfertigung und entscheiden Sie, welche Alternative wirtschaftlicher ist.`
     );
   }
@@ -1306,13 +1306,13 @@ function fdScormAufgabentext(daten) {
       `Fremdbezug:\n` +
       `- Listeneinkaufspreis: ${lep} je Stück\n` +
       `- Rabatt: ${rabatt} %\n\n` +
-      `Aufgabe:\n` +
+      `` +
       `Überprüfen Sie rechnerisch, ob die Fremdbauteile in Eigenfertigung produziert oder per Fremdbezug beschafft werden sollen.`
     );
   }
   return (
     `Für die Ausweitung der Produktion benötigt das Unternehmen ${u} ${menge} ${daten.fremdteil}.\n\n` +
-    `Aufgabe:\n` +
+    `` +
     `Entscheiden Sie anhand der Grafik, ob die ${menge} ${daten.fremdteil} in Eigenfertigung hergestellt oder per Fremdbezug beschafft werden sollen.`
   );
 }

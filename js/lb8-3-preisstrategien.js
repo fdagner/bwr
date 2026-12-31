@@ -376,7 +376,7 @@ function zeigeZufaelligePreisstrategien() {
   }
   aufgabenListe = aufgabenListe.slice(0, anzahl);
 
-  let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
+  let aufgabenHTML = "<h2>Aufgaben</h2><p>Ordne den Fallbeispielen die Preisdifferenzierung mit Fachbegriff zu.</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   letztePreisAufgaben = [];
 

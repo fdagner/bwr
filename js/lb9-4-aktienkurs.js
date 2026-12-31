@@ -151,8 +151,8 @@ function aktienPostenText(bep) {
  */
 function aktienArbeitsauftragHtml(arbeitsauftrag) {
   return (
-    '<p style="font-style: italic; color: #555; font-size: 0.95rem;">' +
-    `<strong>Arbeitsauftrag:</strong> ${arbeitsauftrag}</p>`
+    '<p style="color: #555; font-size: 0.95rem;">' +
+    `${arbeitsauftrag}</p>`
   );
 }
 
@@ -1726,7 +1726,7 @@ function aktienErkenneBepunktung(inhalt) {
 function aktienBaueKiFrageHtml(inhalt) {
   const html = String(inhalt.aufgabeHtml || "").trim();
   if (html) return html;
-  return "<p><strong>Arbeitsauftrag:</strong> Bilde den Buchungssatz.</p>";
+  return "<p>Bilde den Buchungssatz.</p>";
 }
 
 /**
@@ -2094,7 +2094,7 @@ function aktienScormFallKauf(daten) {
     text:
       `Am ${daten.datum} kauft ${daten.kaeufer} ${daten.anzahl} Aktien der „${daten.firma}“. ` +
       "Die Spesen betragen 1 % vom Kurswert. Der Stückkurs ist dem Kursdiagramm " +
-      "zu entnehmen.\n\nArbeitsauftrag: Berechne den Kurswert und die " +
+      "zu entnehmen.\n\nBerechne den Kurswert und die " +
       "Banklastschrift und bilde den Buchungssatz.",
     teile: [
       aktienScormKaufTabelle({
@@ -2140,7 +2140,7 @@ function aktienScormFallVerkauf(daten) {
       `Am ${daten.datum} verkauft ${daten.kaeufer} ${daten.anzahl} Aktien der „${daten.firma}“. ` +
       "Die Spesen betragen 1 % vom Kurswert. Die Banklastschrift beim Kauf betrug " +
       `${formatCurrency(daten.banklastschriftAlt)}. Der Stückkurs ist dem ` +
-      "Kursdiagramm zu entnehmen.\n\nArbeitsauftrag: Berechne den Kurswert und " +
+      "Kursdiagramm zu entnehmen.\n\nBerechne den Kurswert und " +
       "die Bankgutschrift und bilde den Buchungssatz.",
     teile: [
       aktienScormVerkaufTabelle({
@@ -2186,7 +2186,7 @@ function aktienScormFallDividende(daten) {
       text:
         `Am ${daten.datum} hat ${daten.kaeufer} im Rahmen der Gewinnausschüttung der „${daten.firma}“ ` +
         `eine Stückdividende über ${formatBetrag(daten.stueck)} € für ${daten.anzahl} ${daten.firma} Aktien ` +
-        "per Bankgutschrift erhalten.\n\nArbeitsauftrag: Berechne die " +
+        "per Bankgutschrift erhalten.\n\nBerechne die " +
         "Gesamtdividende und bilde den entsprechenden Buchungssatz.",
       teile: [
         {
@@ -2228,7 +2228,7 @@ function aktienScormFallDividende(daten) {
     text:
       "Laut Kontoauszug erhalten wir eine Gesamtdividende in Höhe von " +
       `${formatCurrency(daten.gesamt)} für ${daten.anzahl} ${daten.firma} Aktien ` +
-      "auf dem Bankkonto gutgeschrieben.\n\nArbeitsauftrag: Bilde den " +
+      "auf dem Bankkonto gutgeschrieben.\n\nBilde den " +
       "entsprechenden Buchungssatz.",
     teile: [buchungssatz],
     loesungHtml:

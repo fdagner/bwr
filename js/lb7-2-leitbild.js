@@ -1156,7 +1156,7 @@ function mlBaueXml(aufgaben) {
     const tabelleLeer = mlLeereTabelleHtml(nr, gesamt);
     const loesung = mlLoesungHtml(lb, nr, gesamt);
 
-    const frageText = `${fallbeispiel}<p><strong>Aufgabe:</strong> Trage die ökonomischen, ökologischen und sozialen Ziele in die Tabelle ein.</p>`;
+    const frageText = `${fallbeispiel}<p>Trage die ökonomischen, ökologischen und sozialen Ziele in die Tabelle ein.</p>`;
     const vorlage = tabelleLeer;
     const bewerterInfo = loesung;
 

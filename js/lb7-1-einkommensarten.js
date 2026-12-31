@@ -382,7 +382,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
   }));
 
   // Source-derived values; review when the underlying legal basis changes.
-  let html = `<h2>Aufgabe: Einkommensarten</h2>`;
+  let html = `<h2>Einkommensarten</h2>`;
   html += `<p>Lies die folgenden Fallbeispiele. Trage für jedes Fallbeispiel genau einen Akteur, eine Einkommensart und eine Einkommensquelle in die Tabelle unten ein.</p>`;
   html += `<ol>`;
 

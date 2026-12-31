@@ -609,7 +609,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   if (typeof moodleReset === "function") moodleReset();
 
   let aufgabenHTML =
-    "<h2>Buchungen zu Ausgangsfrachten und Verpackungsmaterial</h2><h3>Bilde die Buchungssätze zu den folgenden Geschäftsfällen.</h3><ol>";
+    "<h2>Buchungen zu Ausgangsfrachten und Verpackungsmaterial</h2><p>Bilde die Buchungssätze zu den folgenden Geschäftsfällen.</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
   for (let i = 1; i <= anzahl; i++) {

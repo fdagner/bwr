@@ -460,8 +460,8 @@ function generiereErsatzmaschine() {
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
-    <h2>Aufgabe: Amortisationszeit</h2>
-    <h3>Berechne die Amortisationszeit des Angebots 1.</h3>
+    <h2>Amortisationszeit</h2>
+    <p>Berechne die Amortisationszeit des Angebots 1.</p>
    <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
@@ -667,7 +667,7 @@ function generiereProduktionsmaschineErweitert() {
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
-    <h2>Aufgabe: Amortisationszeit</h2>
+    <h2>Amortisationszeit</h2>
     <h3>Berechne die Amortisationszeit für die Produktionsmaschine &bdquo;${modell}&ldquo;.</h3>
   <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
@@ -890,7 +890,7 @@ function generiereKostenvergleichsrechnung() {
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
-    <h2>Aufgabe: Kostenvergleichsrechnung</h2>
+    <h2>Kostenvergleichsrechnung</h2>
     <h3>Berechne die Gesamtkosten pro Jahr für die ${art.n} &bdquo;${modell}&ldquo; und weise nach, dass sie die Obergrenze von ${euro(obergrenze)} nicht überschreiten.</h3>
  <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
@@ -1290,7 +1290,7 @@ function generiereAngebotsvergleich() {
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
-    <h2>Aufgabe: Angebotsvergleich</h2>
+    <h2>Angebotsvergleich</h2>
  <div style="background:#f5f5f5; border-left:4px solid #2e7dba; border-radius:0 8px 8px 0;
                   padding:12px 18px; margin-bottom:16px; font-size:15px; line-height:1.8;max-width: 1000px">
       ${einleitung}
@@ -1794,7 +1794,7 @@ function generiereProduktionsmaschine() {
   // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   container.innerHTML = `
-    <h2>Aufgabe: Amortisationszeit</h2>
+    <h2>Amortisationszeit</h2>
     <h3>Berechne die Amortisationszeit für die Produktionsmaschine &bdquo;${modell}&ldquo;.</h3>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
                 padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">

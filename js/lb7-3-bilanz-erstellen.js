@@ -206,7 +206,7 @@ function generiereAufgabe() {
   };
 
   let aufgabenHTML = `
-    <h2>Aufgabe: Eine Bilanz erstellen</h2>
+    <h2>Eine Bilanz erstellen</h2>
     <p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>
     <table style="border-collapse: collapse;font-family:calibri;background-color:#fff;min-width:500px;max-width:700px;line-height:1.4;">
       <tbody>

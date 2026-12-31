@@ -112,6 +112,63 @@
     <script src="js/company-loader.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
+      <style>
+      .collapsible-section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: none;
+      }
+      .collapsible-section > summary::-webkit-details-marker {
+        display: none;
+      }
+      .collapsible-section > summary::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        border-left: 5px solid #6b7280;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
+      }
+      .collapsible-section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .collapsible-section > summary:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--accent-color);
+      }
+      .collapsible-section > summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .collapsible-section:not([open]) {
+        margin-bottom: 16px;
+      }
+      .collapsible-section:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .form-actions {
+        margin-top: 6px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+      }
+    </style>
   </head>
 
   <body>
@@ -125,9 +182,10 @@
           heruntergeladen werden. Zum Schlusskurs kann eine Aufgabe erstellt
           werden. Wählen Sie Kauf oder Verkauf.
         </p>
-        <div id="controls" class="flex-column">
-          <section class="form-section">
-            <h3>Aufgabe</h3>
+                  <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+          <details class="form-section collapsible-section" open>
+          <summary>Aufgabe</summary>
+
             <div class="form-grid form-grid--3">
               <fieldset class="field-card field-card--primary">
                 <legend>Aufgabentyp</legend>
@@ -160,10 +218,11 @@
                 </div>
               </fieldset>
             </div>
-          </section>
+          </details>
 
-          <section class="form-section">
-            <h3>Einstellungen</h3>
+          <details class="form-section collapsible-section">
+          <summary>Einstellungen</summary>
+
             <div class="form-grid form-grid--3">
               <fieldset class="field-card" id="zeitraumControls">
                 <legend>Zeitraum</legend>
@@ -185,10 +244,11 @@
                 </div>
               </fieldset>
             </div>
-          </section>
-          <div id="chart" style="width: 100%"></div>
 
-          <div>
+          <div id="chart" style="width: 100%"></div>
+        </details>
+
+          <div class="form-actions">
             <button type="button" class="btn-zufall" id="generate-chart">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -205,7 +265,6 @@
               Neue Aufgabe
             </button>
           </div>
-        </div>
       </div>
 
       <!-- Zwei-Spalten-Layout für Aufgaben + Beleg-Buttons -->
@@ -257,7 +316,7 @@
     </main>
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=34"></script>
-    <script src="js/lb9-4-aktienkurs.js?v=24"></script>
+    <script src="js/lb9-4-aktienkurs.js?v=26"></script>
     <script src="js/collection.js?v=36"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>

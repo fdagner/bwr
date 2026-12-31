@@ -371,12 +371,8 @@ function punkteTagAbschluss(n) {
 }
 
 function renderAufgabeHtml(gefaehlle) {  // Source-derived values; review when the underlying legal basis changes.
-  let html = "<h2>Aufgabe: Abschlussbuchungssätze</h2>";
-  html += `<div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-              padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
-    Am Bilanzstichtag liegen folgende Salden im Hauptbuch vor.<br>
-    Bilde zu jedem Konto den Buchungssatz zur Vorabschluss- bzw. Abschlussbuchung.
-  </div>`;
+  let html = "<h2>Abschlussbuchungssätze</h2>";
+  html += `<p>Am Bilanzstichtag liegen folgende Salden im Hauptbuch vor. Bilde zu jedem Konto den Buchungssatz zur Vorabschluss- bzw. Abschlussbuchung.</p>`;
 
   html += `<table style="border:1px solid #999; font-size:16px; width:640px; max-width:100%;
         background-color:#fff;

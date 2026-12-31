@@ -345,7 +345,7 @@ function zeigeZufaelligeEntgeltformen() {
 
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    "<p><strong>Arbeitsauftrag:</strong> Ordne jedem Fall die passende Entgeltform zu: <strong>Zeitentgelt</strong>, <strong>Leistungsentgelt</strong> oder <strong>Gewinnbeteiligung</strong>.</p><ol>";
+    "<p>Ordne jedem Fall die passende Entgeltform zu: <strong>Zeitentgelt</strong>, <strong>Leistungsentgelt</strong> oder <strong>Gewinnbeteiligung</strong>.</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
   faelle.forEach((f, idx) => {
@@ -472,7 +472,7 @@ function toggleKiPromptVorschau() {
 const MOODLE_ENTGELT_PRAEFIX = "8.5-03#T";
 const MOODLE_ENTGELT_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_ENTGELT_ANWEISUNG =
-  "<strong>Arbeitsauftrag:</strong> Ordne jedem Fall die passende Entgeltform " +
+  "Ordne jedem Fall die passende Entgeltform " +
   "zu: <strong>Zeitentgelt</strong>, <strong>Leistungsentgelt</strong> oder " +
   "<strong>Gewinnbeteiligung</strong>.";
 const MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE = 1;

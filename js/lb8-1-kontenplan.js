@@ -379,7 +379,7 @@ function renderAufgabe() {
   const tabelle = head + body + `</tbody></table>`;
 
   container.innerHTML = `
-    <h2>Aufgabe: Kontenplan</h2>
+    <h2>Kontenplan</h2>
     <h3>Ergänze die fehlenden Werte in der Tabelle.</h3>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
       In der folgenden Tabelle fehlen je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"} (Kontennummer, Abkürzung oder Bezeichnung). Trage die fehlenden Werte ein.
@@ -417,7 +417,7 @@ function baueKlassenAufgabeHtml() {
   });
 
   return `
-    <h2>Aufgabe: Kontenklassen zuordnen</h2>
+    <h2>Kontenklassen zuordnen</h2>
     <h3>Ordne jedem Konto die richtige Kontenklasse zu.</h3>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
       Trage in die rechte Spalte die Kontenklasse ein.
@@ -478,7 +478,7 @@ function baueArtenAufgabeHtml() {
   });
 
   return `
-    <h2>Aufgabe: Kontoart und Abschlusskonto</h2>
+    <h2>Kontoart und Abschlusskonto</h2>
     <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px; padding:14px 18px; margin-bottom:12px; font-size:16px; line-height:1.7;">
       <p style="margin:0 0 8px;"><strong>1.1</strong> Gib für jedes Konto an, ob es sich um ein aktives oder passives Bestandskonto oder um ein Aufwands- bzw. Ertragskonto handelt.</p>
       <p style="margin:0;"><strong>1.2</strong> Ergänze außerdem, ob es über das Konto 8010 SBK oder 8020 GUV abgeschlossen wird.</p>

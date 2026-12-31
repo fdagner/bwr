@@ -279,7 +279,7 @@ function zeigeZufaelligeWahrFalsch() {
   // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
+    '<p style="color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
   aufgabenHTML += "<ol>";
 
   ausgewaehlte.forEach((item) => {
@@ -422,7 +422,7 @@ const MOODLE_MD_TITELENDE = "meinBwR-MagischesDreieck";
 const MOODLE_MD_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung wahr/falsch)
 const MOODLE_MD_PUNKTE_KI = 2; // 1 P Entscheidung + 1 P Begründung je Aussage
 const MOODLE_MD_ANWEISUNG =
-  "<strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen und ordne " +
+  "Lies die folgenden Aussagen und ordne " +
   "jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
   "Je Aussage gibt es 1 Punkt.";
 
@@ -608,7 +608,7 @@ function mdErstelleKiPrompt(anzahl) {
  */
 function mdBaueKiFrageHtml(aufgaben) {
   let html =
-    "<p><strong>Arbeitsauftrag:</strong> Lies die folgenden Aussagen. " +
+    "<p>Lies die folgenden Aussagen. " +
     "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
     "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
     "Entscheidung kurz.</p>";

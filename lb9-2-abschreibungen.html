@@ -107,6 +107,63 @@
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
+      <style>
+      .collapsible-section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: none;
+      }
+      .collapsible-section > summary::-webkit-details-marker {
+        display: none;
+      }
+      .collapsible-section > summary::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        border-left: 5px solid #6b7280;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
+      }
+      .collapsible-section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .collapsible-section > summary:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--accent-color);
+      }
+      .collapsible-section > summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .collapsible-section:not([open]) {
+        margin-bottom: 16px;
+      }
+      .collapsible-section:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .form-actions {
+        margin-top: 6px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+      }
+    </style>
   </head>
   <body>
     <main>
@@ -123,8 +180,10 @@
             Abschreibung wird hier nicht berücksichtigt.
           </p>
 
-          <section class="form-section">
-            <h3>Aufgabe</h3>
+          <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+          <details class="form-section collapsible-section" open>
+          <summary>Aufgabe</summary>
+
             <div class="form-grid form-grid--3">
               <fieldset class="field-card field-card--primary">
               <legend>Aufgabentyp</legend>
@@ -152,10 +211,11 @@
                 </div>
               </fieldset>
             </div>
-          </section>
+          </details>
 
-          <section class="form-section">
-            <h3>Einstellungen</h3>
+          <details class="form-section collapsible-section">
+          <summary>Einstellungen</summary>
+
             <div class="form-grid form-grid--3">
               <fieldset class="field-card">
                 <legend>Daten</legend>
@@ -185,17 +245,19 @@
                 </div>
               </fieldset>
             </div>
-          </section>
-          <!-- Diagramm -->
-          <div
+
+                    <div
             id="afaChartWrapper"
             class="chart-wrapper"
             style="display: none; min-width: 700px; background-color: #fff"
           >
             <div class="chart-inner" id="afaChartInner"></div>
           </div>
-          <br />
-          <button
+        </details>
+          <!-- Diagramm -->
+
+          <div class="form-actions">
+<button
             type="button"
             class="btn-uebernehmen"
             data-on-click='[{"fn":"zeigeAbschreibungMitManuellen","args":[]}]'
@@ -214,6 +276,7 @@
             </svg>
             Daten übernehmen
           </button>
+          </div>
         </div>
         <!-- /.afa-generator-wrap -->
 
