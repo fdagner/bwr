@@ -176,7 +176,10 @@
             umfassen die Berechnung der Anschaffungskosten, die anteilige
             Verteilung der Anschaffungsnebenkosten (z. B. Grunderwerbsteuer
             und Notarkosten), die Buchungssätze sowie die Abschreibung des
-            Verwaltungsgebäudes.
+            Verwaltungsgebäudes. Im Aufgabentyp „Geschäftsfälle“ werden
+            einfache Buchungssätze zu Immobilienkauf (mit Nebenkosten),
+            Grunderwerbsteuer, Grundsteuer und Abschreibung von Immobilien
+            erzeugt.
           </p>
           <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
           <details class="form-section collapsible-section" open>
@@ -192,11 +195,12 @@
                     id="immoArtSelect"
                     data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]'
                   >
-                    <option value="bebaut" selected>🏢 Bebautes Grundstück</option>
-                    <option value="unbebaut">🌳 Unbebautes Grundstück</option>
+                    <option value="bebaut" selected>🏢 Kauf von bebautem Grundstück</option>
+                    <option value="unbebaut">🌳 Kauf von unbebautem Grundstück</option>
+                    <option value="geschaeftsfaelle">📝 Geschäftsfälle</option>
                   </select>
                 </div>
-                <div class="form-field">
+                <div class="form-field" id="immoAnschaffungMonatField">
                   <label for="immoAnschaffungMonatInput"
                     >Anschaffungsdatum (Monat)</label
                   >
@@ -229,7 +233,7 @@
             </div>
           </details>
 
-          <details class="form-section collapsible-section" open>
+          <details class="form-section collapsible-section" id="immoEinstellungenDetails" open>
             <summary>Einstellungen</summary>
 
             <div class="form-grid form-grid--3">
@@ -472,7 +476,7 @@
 
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-immobilien.js?v=52"></script>
+    <script src="js/lb9-2-immobilien.js?v=53"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>
