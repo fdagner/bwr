@@ -175,6 +175,23 @@
         <details class="form-section collapsible-section" open>
           <summary>Aufgabe</summary>
           <div class="form-grid form-grid--3">
+            <fieldset class="field-card field-card--primary">
+              <legend>Aufgabentyp</legend>
+              <div class="form-field">
+                <label for="investitionenArt">Aufgabentyp</label>
+                <select class="dropdown" id="investitionenArt">
+                  <option value="ziele" selected>
+                    Investitionsziele zuordnen
+                  </option>
+                  <option value="arten">
+                    Investitionsarten zuordnen
+                  </option>
+                  <option value="kombination">
+                    Investitionsart und Investitionsziel kombinieren
+                  </option>
+                </select>
+              </div>
+            </fieldset>
             <fieldset class="field-card field-card--company">
               <legend>Unternehmen</legend>
               <div class="form-field">
@@ -184,20 +201,11 @@
                 </select>
               </div>
             </fieldset>
-            <fieldset class="field-card">
-              <legend>Aufgabentyp</legend>
-              <div class="form-field">
-                <label for="investitionenArt">Aufgabentyp</label>
-                <select id="investitionenArt">
-                  <option value="ziele" selected>
-                    Investitionsziele zuordnen
-                  </option>
-                  <option value="arten">
-                    Investitionsarten zuordnen
-                  </option>
-                </select>
-              </div>
-            </fieldset>
+          </div>
+        </details>
+        <details class="form-section collapsible-section" open>
+          <summary>Einstellungen</summary>
+          <div class="form-grid form-grid--3">
             <fieldset class="field-card">
               <legend>Anzahl</legend>
               <div class="form-field">
@@ -282,6 +290,17 @@
                   >
                     Kategorie
                   </th>
+                  <th
+                    style="
+                      min-width: 200px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZusatz"
+                  >
+                    Investitionsziel(e)
+                  </th>
                 </tr>
               </thead>
               <tbody id="investitionen-body"></tbody>
@@ -323,6 +342,17 @@
                   >
                     <span id="investitionenSpalteRechtsLoesung">Kategorie</span>
                   </th>
+                  <th
+                    style="
+                      min-width: 200px;
+                      border: 1px solid #ccc;
+                      padding: 10px;
+                      display: none;
+                    "
+                    id="investitionenSpalteZusatzLoesung"
+                  >
+                    Investitionsziel(e)
+                  </th>
                 </tr>
               </thead>
               <tbody id="investitionen-body-l"></tbody>
@@ -363,7 +393,7 @@
       </div>
     </main>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-investitionen.js?v=2"></script>
+    <script src="js/lb9-2-investitionen.js?v=4"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

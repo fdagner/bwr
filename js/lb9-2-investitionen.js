@@ -141,6 +141,81 @@ const investitionsArtenLabels = {
   rationalisierung: "Rationalisierungsinvestition",
 };
 
+// ============================================================================
+// KOMBINIERTE FÄLLE: Investitionsart + Investitionsziel(e)
+// ============================================================================
+
+const kombinierteInvestitionen = {
+  erweiterung: [
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} kauft eine neue, leistungsfähigere Maschine, um mehr Produkte herstellen und gleichzeitig die Stückkosten senken zu können.",
+      ziele: ["ökonomisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} errichtet eine zusätzliche Produktionshalle mit Photovoltaikanlage und Wärmedämmung, um die Kapazität zu erweitern und gleichzeitig Energiekosten und CO₂-Ausstoß zu senken.",
+      ziele: ["ökonomisch", "ökologisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} errichtet einen barrierefreien Erweiterungsbau mit Aufzug, um mehr Menschen mit Behinderung einzustellen und die Produktivität zu steigern.",
+      ziele: ["sozial", "ökonomisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} kauft zusätzliche Schulungscomputer, um die Qualifikation seiner Mitarbeitenden zu verbessern und die Fehlerquote zu senken.",
+      ziele: ["sozial", "ökonomisch"],
+    },
+  ],
+  ersatz: [
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} ersetzt eine verschlissene Drehmaschine durch eine neue Maschine gleicher Leistung, weil die alte nicht mehr wirtschaftlich repariert werden kann.",
+      ziele: ["ökonomisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} ersetzt seine alten Diesel-Transporter durch elektrisch betriebene Fahrzeuge, weil die bisherigen Fahrzeuge verschlissen sind, und senkt damit die Emissionen.",
+      ziele: ["ökologisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} ersetzt seine alten Bürostühle durch ergonomische Stühle, um die Gesundheit seiner Mitarbeitenden zu schützen.",
+      ziele: ["sozial"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} schafft als Ersatz für seine defekte Heizungsanlage eine moderne Wärmepumpe an, die Heizkosten und CO₂-Ausstoß deutlich senkt.",
+      ziele: ["ökonomisch", "ökologisch"],
+    },
+  ],
+  rationalisierung: [
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} schafft eine vollautomatische Montagelinie an, um bei gleicher Ausbringungsmenge Personal- und Fertigungskosten zu senken.",
+      ziele: ["ökonomisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} kauft eine neue Produktionsanlage mit Wärmerückgewinnung, um den Energieverbrauch und die Stückkosten bei gleicher Leistung zu senken.",
+      ziele: ["ökonomisch", "ökologisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} schafft automatische Hebehilfen an, um schwere körperliche Arbeit zu verringern und gleichzeitig die Arbeitskosten zu senken.",
+      ziele: ["sozial", "ökonomisch"],
+    },
+    {
+      text: "Das Unternehmen {UNTERNEHMEN} schafft leistungsfähige Computer und Scanner an, um die manuelle Dateneingabe zu beschleunigen und Personalkosten zu sparen.",
+      ziele: ["ökonomisch"],
+    },
+  ],
+};
+
+const INVESTITIONS_ZIEL_OPTIONEN = [
+  "ökonomisch",
+  "ökologisch",
+  "sozial",
+  "ökonomisch und ökologisch",
+  "ökonomisch und sozial",
+  "ökologisch und sozial",
+];
+
+function invZielName(ziele) {
+  const reihenfolge = ["ökonomisch", "ökologisch", "sozial"];
+  return reihenfolge.filter((z) => ziele.includes(z)).join(" und ");
+}
+
 let letzteInvestitionen = { art: "ziele", eintraege: [] };
 
 // ============================================================================
@@ -216,7 +291,10 @@ function invAutoSelectMyCompany() {
 
 function updateInvestitionen() {
   const artSelect = document.getElementById("investitionenArt");
-  const art = artSelect && artSelect.value === "arten" ? "arten" : "ziele";
+  const artWert = artSelect ? artSelect.value : "ziele";
+  const art = ["ziele", "arten", "kombination"].includes(artWert)
+    ? artWert
+    : "ziele";
   const anzahlInput = document.getElementById("anzahlInvestitionen");
   const anzahlRaw = parseInt(anzahlInput?.value, 10);
   const anzahl = Math.max(
@@ -228,9 +306,18 @@ function updateInvestitionen() {
   }
 
   const unternehmen = invAktuellerKunde();
-  const quellen = art === "arten" ? investitionsArten : investitionsZiele;
-  const labels =
-    art === "arten" ? investitionsArtenLabels : investitionsZieleLabels;
+  const istArten = art === "arten";
+  const istKombi = art === "kombination";
+  const quellen = istKombi
+    ? kombinierteInvestitionen
+    : istArten
+      ? investitionsArten
+      : investitionsZiele;
+  const labels = istKombi
+    ? investitionsArtenLabels
+    : istArten
+      ? investitionsArtenLabels
+      : investitionsZieleLabels;
   const keys = Object.keys(quellen);
 
   const auswahlKeys = [];
@@ -248,6 +335,15 @@ function updateInvestitionen() {
 
   const eintraege = auswahlKeys.map((k) => {
     const roh = gezogen[k].shift();
+    if (istKombi) {
+      return {
+        text: invErsetzteJahre(
+          String(roh.text).replace(/\{UNTERNEHMEN\}/g, unternehmen),
+        ),
+        artName: labels[k],
+        zielName: invZielName(roh.ziele),
+      };
+    }
     return {
       text: invErsetzteJahre(String(roh).replace(/\{UNTERNEHMEN\}/g, unternehmen)),
       kategorieName: labels[k],
@@ -256,15 +352,24 @@ function updateInvestitionen() {
   const gemischt = invShuffle(eintraege);
   letzteInvestitionen = { art, eintraege: gemischt };
 
-  const istArten = art === "arten";
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
-    anweisung.textContent = istArten
-      ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
-      : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
+    anweisung.textContent = istKombi
+      ? "Ordne den folgenden Unternehmenssituationen jeweils die Investitionsart und das verfolgte Investitionsziel (bzw. die Ziele) zu."
+      : istArten
+        ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
+        : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
   }
-  const spalteMitte = istArten ? "Investitionsvorhaben" : "Investitionsziel";
-  const spalteRechts = istArten ? "Investitionsart" : "Kategorie";
+  const spalteMitte = istKombi
+    ? "Unternehmenssituation"
+    : istArten
+      ? "Investitionsvorhaben"
+      : "Investitionsziel";
+  const spalteRechts = istKombi
+    ? "Investitionsart"
+    : istArten
+      ? "Investitionsart"
+      : "Kategorie";
   [
     "investitionenSpalteMitte",
     "investitionenSpalteMitteLoesung",
@@ -279,6 +384,14 @@ function updateInvestitionen() {
     const el = document.getElementById(id);
     if (el) el.textContent = spalteRechts;
   });
+  ["investitionenSpalteZusatz", "investitionenSpalteZusatzLoesung"].forEach(
+    (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = "Investitionsziel(e)";
+      el.style.display = istKombi ? "" : "none";
+    },
+  );
 
   const body = document.getElementById("investitionen-body");
   const bodyL = document.getElementById("investitionen-body-l");
@@ -290,6 +403,7 @@ function updateInvestitionen() {
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
           <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
           <td style="border:1px solid #ccc; padding:10px;"></td>
+          ${istKombi ? `<td style="border:1px solid #ccc; padding:10px;"></td>` : ""}
         </tr>`,
       )
       .join("");
@@ -301,7 +415,8 @@ function updateInvestitionen() {
         <tr>
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
           <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
-          <td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(eintrag.kategorieName)}</td>
+          <td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(istKombi ? eintrag.artName : eintrag.kategorieName)}</td>
+          ${istKombi ? `<td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(eintrag.zielName)}</td>` : ""}
         </tr>`,
       )
       .join("");
@@ -343,15 +458,9 @@ function invMoodleIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-function invBaueMatchingXml(art, aufgaben) {
+function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
   const punkte = aufgaben.length * 1;
-  const anweisung =
-    art === "arten"
-      ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
-      : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-  xml += `  <question type="matching">\n`;
-  const titel = `${MOODLE_INV_PRAEFIX}${invMoodleIdBasis()}${MOODLE_INV_TITELENDE}`;
+  let xml = `  <question type="matching">\n`;
   xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${invMoodleEsc(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
@@ -379,7 +488,47 @@ function invBaueMatchingXml(art, aufgaben) {
     xml += `    <hint format="html">\n      <text>${invMoodleCdata(h)}</text>\n    </hint>\n`;
   });
 
-  xml += `  </question>\n\n</quiz>\n`;
+  xml += `  </question>\n\n`;
+  return xml;
+}
+
+function invBaueMatchingXml(art, aufgaben) {
+  const anweisung =
+    art === "arten"
+      ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
+      : "Ordne die folgenden Investitionsziele den drei Kategorien zu: ökologisch, ökonomisch oder sozial.";
+  const titel = `${MOODLE_INV_PRAEFIX}${invMoodleIdBasis()}${MOODLE_INV_TITELENDE}`;
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n' +
+    invBaueMatchingFrageXml(titel, anweisung, aufgaben) +
+    "</quiz>\n"
+  );
+}
+
+function invBaueKombiMatchingXml(eintraege) {
+  const basis = invMoodleIdBasis();
+  const artTitel = `${MOODLE_INV_PRAEFIX}${basis}Art${MOODLE_INV_TITELENDE}`;
+  const zielTitel = `${MOODLE_INV_PRAEFIX}${basis}Ziel${MOODLE_INV_TITELENDE}`;
+  const artAufgaben = eintraege.map((e) => ({
+    text: e.text,
+    label: e.artName,
+  }));
+  const zielAufgaben = eintraege.map((e) => ({
+    text: e.text,
+    label: e.zielName,
+  }));
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += invBaueMatchingFrageXml(
+    artTitel,
+    "Ordne jeder Unternehmenssituation die richtige Investitionsart zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition.",
+    artAufgaben,
+  );
+  xml += invBaueMatchingFrageXml(
+    zielTitel,
+    "Ordne jeder Unternehmenssituation das verfolgte Investitionsziel (bzw. die Ziele) zu.",
+    zielAufgaben,
+  );
+  xml += "</quiz>\n";
   return xml;
 }
 
@@ -394,11 +543,16 @@ function exportiereMoodle() {
     );
     return;
   }
-  const aufgaben = letzteInvestitionen.eintraege.map((e) => ({
-    text: e.text,
-    label: e.kategorieName,
-  }));
-  const xml = invBaueMatchingXml(letzteInvestitionen.art, aufgaben);
+  let xml;
+  if (letzteInvestitionen.art === "kombination") {
+    xml = invBaueKombiMatchingXml(letzteInvestitionen.eintraege);
+  } else {
+    const aufgaben = letzteInvestitionen.eintraege.map((e) => ({
+      text: e.text,
+      label: e.kategorieName,
+    }));
+    xml = invBaueMatchingXml(letzteInvestitionen.art, aufgaben);
+  }
 
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
@@ -428,38 +582,74 @@ function exportiereScormInvestitionen() {
     return;
   }
   const istArten = letzteInvestitionen.art === "arten";
-  const optionen = istArten
-    ? [
-        "Erweiterungsinvestition",
-        "Ersatzinvestition",
-        "Rationalisierungsinvestition",
-      ]
-    : ["ökologisch", "ökonomisch", "sozial"];
-  const text = istArten
-    ? "Ordne das Investitionsvorhaben der richtigen Investitionsart zu."
-    : "Ordne das Investitionsziel der richtigen Kategorie zu.";
-  const label = istArten ? "Investitionsart" : "Kategorie";
+  const istKombi = letzteInvestitionen.art === "kombination";
+  const artenOptionen = [
+    "Erweiterungsinvestition",
+    "Ersatzinvestition",
+    "Rationalisierungsinvestition",
+  ];
+  let faelle;
 
-  const faelle = letzteInvestitionen.eintraege.map((e) => ({
-    text: e.text,
-    teile: [
-      {
-        typ: "auswahl",
-        titel: "",
-        text,
-        label,
-        optionen,
-        richtig: optionen.indexOf(e.kategorieName),
-        punkte: 1,
-      },
-    ],
-  }));
+  if (istKombi) {
+    faelle = letzteInvestitionen.eintraege.map((e) => ({
+      text: e.text,
+      teile: [
+        {
+          typ: "auswahl",
+          titel: "",
+          text: "Welche Investitionsart liegt vor?",
+          label: "Investitionsart",
+          optionen: artenOptionen,
+          richtig: artenOptionen.indexOf(e.artName),
+          punkte: 1,
+        },
+        {
+          typ: "auswahl",
+          titel: "",
+          text: "Welches Investitionsziel wird verfolgt?",
+          label: "Investitionsziel",
+          optionen: INVESTITIONS_ZIEL_OPTIONEN,
+          richtig: INVESTITIONS_ZIEL_OPTIONEN.indexOf(e.zielName),
+          punkte: 1,
+        },
+      ],
+    }));
+  } else {
+    const optionen = istArten
+      ? artenOptionen
+      : ["ökologisch", "ökonomisch", "sozial"];
+    const text = istArten
+      ? "Ordne das Investitionsvorhaben der richtigen Investitionsart zu."
+      : "Ordne das Investitionsziel der richtigen Kategorie zu.";
+    const label = istArten ? "Investitionsart" : "Kategorie";
+
+    faelle = letzteInvestitionen.eintraege.map((e) => ({
+      text: e.text,
+      teile: [
+        {
+          typ: "auswahl",
+          titel: "",
+          text,
+          label,
+          optionen,
+          richtig: optionen.indexOf(e.kategorieName),
+          punkte: 1,
+        },
+      ],
+    }));
+  }
 
   window.SCORMExport.exportiereScormPaket({
-    titel: istArten
-      ? "Investitionen in Sachanlagen – Investitionsarten"
-      : "Investitionen in Sachanlagen – Investitionsziele",
-    dateiPraefix: istArten ? "investitionsarten" : "investitionsziele",
+    titel: istKombi
+      ? "Investitionen in Sachanlagen – Investitionsart und Investitionsziel"
+      : istArten
+        ? "Investitionen in Sachanlagen – Investitionsarten"
+        : "Investitionen in Sachanlagen – Investitionsziele",
+    dateiPraefix: istKombi
+      ? "investitionen-kombination"
+      : istArten
+        ? "investitionsarten"
+        : "investitionsziele",
     maxVersuche: 3,
     faelle,
   });
