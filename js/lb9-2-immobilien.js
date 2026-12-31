@@ -117,10 +117,13 @@ function immoAktuellerKunde() {
 
 function immoArtAnpassen() {
   const geschaeftsfaelle = immoGetSelectedArt() === "geschaeftsfaelle";
-  const einstellungen = document.getElementById("immoEinstellungenDetails");
-  if (einstellungen) {
-    einstellungen.style.display = geschaeftsfaelle ? "none" : "";
-  }
+  const zeige = (id, sichtbar) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = sichtbar ? "" : "none";
+  };
+  zeige("immoKaufpreiseFieldset", !geschaeftsfaelle);
+  zeige("immoNebenkostenFieldset", !geschaeftsfaelle);
+  zeige("immoGeschaeftsfaelleFieldset", geschaeftsfaelle);
   const monatField = document.getElementById("immoAnschaffungMonatField");
   if (monatField) {
     monatField.style.display = geschaeftsfaelle ? "none" : "";
@@ -1008,31 +1011,89 @@ function immoFallAbschreibung(kunde) {
   };
 }
 
-function immoErstelleGeschaeftsfaelle(kunde) {
-  const faelle = [
-    immoFallKaufBebaut(kunde),
-    immoFallKaufUnbebautMitNebenkosten(kunde),
-    immoFallGrunderwerbsteuer(kunde),
-    immoFallGrundsteuer(kunde),
-    immoFallAbschreibung(kunde),
-  ];
-  const extras = [
-    () => immoFallKaufUnbebaut(kunde),
-    () => immoFallKaufBebaut(kunde),
-    () => immoFallKaufUnbebautMitNebenkosten(kunde),
-    () => immoFallGrunderwerbsteuer(kunde),
-    () => immoFallGrundsteuer(kunde),
-    () => immoFallAbschreibung(kunde),
-  ];
-  let extra = null;
-  for (let versuch = 0; versuch < 20; versuch++) {
-    const kandidat = immoPick(extras)();
-    if (!faelle.some((fall) => fall.text === kandidat.text)) {
-      extra = kandidat;
-      break;
-    }
+function immoGfAuswahl(id) {
+  const el = document.getElementById(id);
+  return el ? el.checked : true;
+}
+
+function immoGfKategorien() {
+  const aktiv = [];
+  if (immoGfAuswahl("immoGfKauf")) aktiv.push("kauf");
+  if (immoGfAuswahl("immoGfNebenkosten")) aktiv.push("nebenkosten");
+  if (immoGfAuswahl("immoGfGrunderwerbsteuer")) aktiv.push("grunderwerbsteuer");
+  if (immoGfAuswahl("immoGfGrundsteuer")) aktiv.push("grundsteuer");
+  if (immoGfAuswahl("immoGfAbschreibung")) aktiv.push("abschreibung");
+  if (!aktiv.length) {
+    return [
+      "kauf",
+      "nebenkosten",
+      "grunderwerbsteuer",
+      "grundsteuer",
+      "abschreibung",
+    ];
   }
-  if (extra) faelle.push(extra);
+  return aktiv;
+}
+
+function immoGfPool(kunde, kategorie) {
+  switch (kategorie) {
+    case "kauf":
+      return [
+        () => immoFallKaufBebaut(kunde),
+        () => immoFallKaufUnbebaut(kunde),
+      ];
+    case "nebenkosten":
+      return [
+        () => immoFallKaufUnbebautGrundbuch(kunde),
+        () => immoFallKaufUnbebautNotar(kunde),
+        () => immoFallKaufUnbebautMakler(kunde),
+      ];
+    case "grunderwerbsteuer":
+      return [() => immoFallGrunderwerbsteuer(kunde)];
+    case "grundsteuer":
+      return [() => immoFallGrundsteuer(kunde)];
+    case "abschreibung":
+      return [() => immoFallAbschreibung(kunde)];
+    default:
+      return [];
+  }
+}
+
+function immoErstelleGeschaeftsfaelle(kunde) {
+  const kategorien = immoGfKategorien();
+  const pools = kategorien
+    .map((kategorie) => immoGfPool(kunde, kategorie))
+    .filter((pool) => pool.length);
+  const alleGeneratoren = pools.flat();
+  const faelle = [];
+  const gesehen = new Set();
+
+  pools.forEach((pool) => {
+    let fall = null;
+    for (let versuch = 0; versuch < 30; versuch++) {
+      const kandidat = immoPick(pool)();
+      fall = kandidat;
+      if (!gesehen.has(kandidat.text)) break;
+    }
+    if (fall) {
+      gesehen.add(fall.text);
+      faelle.push(fall);
+    }
+  });
+
+  const ziel = 6;
+  let versuche = 0;
+  while (faelle.length < ziel && versuche < 300) {
+    versuche++;
+    const kandidat = immoPick(alleGeneratoren)();
+    if (gesehen.has(kandidat.text)) continue;
+    gesehen.add(kandidat.text);
+    faelle.push(kandidat);
+  }
+  while (faelle.length < ziel) {
+    faelle.push(immoPick(alleGeneratoren)());
+  }
+
   for (let i = faelle.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [faelle[i], faelle[j]] = [faelle[j], faelle[i]];

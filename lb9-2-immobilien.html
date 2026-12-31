@@ -237,7 +237,7 @@
             <summary>Einstellungen</summary>
 
             <div class="form-grid form-grid--3">
-              <fieldset class="field-card">
+              <fieldset class="field-card" id="immoKaufpreiseFieldset">
                 <legend>Kaufpreise</legend>
                 <div class="form-field">
                   <label for="immoGrundstueckInput"
@@ -263,7 +263,7 @@
                 </div>
               </fieldset>
 
-              <fieldset class="field-card">
+              <fieldset class="field-card" id="immoNebenkostenFieldset">
                 <legend>Anschaffungsnebenkosten</legend>
                 <div class="form-field">
                   <label for="immoSteuerInput">Grunderwerbsteuer (%)</label>
@@ -284,6 +284,40 @@
                     max="20000"
                     step="50"
                   />
+                </div>
+              </fieldset>
+
+              <fieldset class="field-card" id="immoGeschaeftsfaelleFieldset" style="display: none">
+                <legend>Geschäftsfälle</legend>
+                <div class="form-field checkbox-field">
+                  <label for="immoGfKauf">
+                    <input type="checkbox" id="immoGfKauf" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                    Kauf
+                  </label>
+                </div>
+                <div class="form-field checkbox-field">
+                  <label for="immoGfNebenkosten">
+                    <input type="checkbox" id="immoGfNebenkosten" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                    Nebenkosten
+                  </label>
+                </div>
+                <div class="form-field checkbox-field">
+                  <label for="immoGfGrunderwerbsteuer">
+                    <input type="checkbox" id="immoGfGrunderwerbsteuer" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                    Grunderwerbsteuer
+                  </label>
+                </div>
+                <div class="form-field checkbox-field">
+                  <label for="immoGfGrundsteuer">
+                    <input type="checkbox" id="immoGfGrundsteuer" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                    Grundsteuer
+                  </label>
+                </div>
+                <div class="form-field checkbox-field">
+                  <label for="immoGfAbschreibung">
+                    <input type="checkbox" id="immoGfAbschreibung" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                    Abschreibung
+                  </label>
                 </div>
               </fieldset>
             </div>
@@ -476,7 +510,7 @@
 
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-immobilien.js?v=57"></script>
+    <script src="js/lb9-2-immobilien.js?v=58"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>
