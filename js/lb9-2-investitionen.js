@@ -370,7 +370,7 @@ function updateInvestitionen() {
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
     anweisung.textContent = istKombi
-      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und trage bei den verfolgten Investitionszielen ein X ein. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
+      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
       : istArten
         ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
         : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
