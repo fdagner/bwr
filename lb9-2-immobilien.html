@@ -219,6 +219,32 @@
                     <option value="12">Dezember</option>
                   </select>
                 </div>
+                <div id="immoGeschaeftsfaelleFieldset" style="display: none; margin-top: 8px;">
+                  <div class="form-field checkbox-field">
+                    <label for="immoGfKauf">
+                      <input type="checkbox" id="immoGfKauf" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                      Kauf/Aktivierung
+                    </label>
+                  </div>
+                  <div class="form-field checkbox-field">
+                    <label for="immoGfNebenkosten">
+                      <input type="checkbox" id="immoGfNebenkosten" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                      Nebenkosten
+                    </label>
+                  </div>
+                  <div class="form-field checkbox-field">
+                    <label for="immoGfGrundsteuer">
+                      <input type="checkbox" id="immoGfGrundsteuer" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                      Grundsteuer
+                    </label>
+                  </div>
+                  <div class="form-field checkbox-field">
+                    <label for="immoGfAbschreibung">
+                      <input type="checkbox" id="immoGfAbschreibung" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
+                      Abschreibung
+                    </label>
+                  </div>
+                </div>
               </fieldset>
 
               <fieldset class="field-card field-card--company">
@@ -284,40 +310,6 @@
                     max="20000"
                     step="50"
                   />
-                </div>
-              </fieldset>
-
-              <fieldset class="field-card" id="immoGeschaeftsfaelleFieldset" style="display: none">
-                <legend>Geschäftsfälle</legend>
-                <div class="form-field checkbox-field">
-                  <label for="immoGfKauf">
-                    <input type="checkbox" id="immoGfKauf" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
-                    Kauf
-                  </label>
-                </div>
-                <div class="form-field checkbox-field">
-                  <label for="immoGfNebenkosten">
-                    <input type="checkbox" id="immoGfNebenkosten" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
-                    Nebenkosten
-                  </label>
-                </div>
-                <div class="form-field checkbox-field">
-                  <label for="immoGfGrunderwerbsteuer">
-                    <input type="checkbox" id="immoGfGrunderwerbsteuer" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
-                    Grunderwerbsteuer
-                  </label>
-                </div>
-                <div class="form-field checkbox-field">
-                  <label for="immoGfGrundsteuer">
-                    <input type="checkbox" id="immoGfGrundsteuer" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
-                    Grundsteuer
-                  </label>
-                </div>
-                <div class="form-field checkbox-field">
-                  <label for="immoGfAbschreibung">
-                    <input type="checkbox" id="immoGfAbschreibung" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
-                    Abschreibung
-                  </label>
                 </div>
               </fieldset>
             </div>
@@ -510,7 +502,7 @@
 
     <script src="js/moodle-aitext.js?v=11"></script>
     <script src="js/scorm-export.js?v=39"></script>
-    <script src="js/lb9-2-immobilien.js?v=58"></script>
+    <script src="js/lb9-2-immobilien.js?v=59"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

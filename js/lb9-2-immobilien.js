@@ -121,8 +121,10 @@ function immoArtAnpassen() {
     const el = document.getElementById(id);
     if (el) el.style.display = sichtbar ? "" : "none";
   };
-  zeige("immoKaufpreiseFieldset", !geschaeftsfaelle);
-  zeige("immoNebenkostenFieldset", !geschaeftsfaelle);
+  const einstellungen = document.getElementById("immoEinstellungenDetails");
+  if (einstellungen) {
+    einstellungen.style.display = geschaeftsfaelle ? "none" : "";
+  }
   zeige("immoGeschaeftsfaelleFieldset", geschaeftsfaelle);
   const monatField = document.getElementById("immoAnschaffungMonatField");
   if (monatField) {
@@ -815,40 +817,25 @@ function immoFallKaufUnbebaut(kunde) {
   };
 }
 
-function immoFallKaufUnbebautGrundbuch(kunde) {
-  const landPreis = immoPick([
-    180000, 200000, 220000, 240000, 260000, 280000, 300000,
-  ]);
-  const grundbuch = immoPick([350, 400, 450, 500, 550, 600, 750]);
-  const gesamt = immoRound2(landPreis + grundbuch);
+function immoFallGrundbuchgebuehren(kunde) {
+  const grundbuch = immoPick([350, 400, 450, 500, 550, 600, 750, 900, 1200]);
   const zahlung = immoFallZahlung();
   return {
-    typ: "kauf",
-    typLabel: "Kauf einer Immobilie",
-    titel: "Kauf eines unbebauten Grundstücks mit Grundbuchgebühren",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Für die Eintragung im Grundbuch fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
-    soll: [{ konto: IMMO_GR, betrag: gesamt }],
-    haben: [{ konto: zahlung.konto, betrag: gesamt }],
+    typ: "nebenkosten",
+    typLabel: "Nebenkosten",
+    titel: "Grundbuchgebühren",
+    text: `${kunde} lässt ein unbebautes Grundstück im Grundbuch eintragen. Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Grundbuchgebühren.`,
+    soll: [{ konto: IMMO_GR, betrag: grundbuch }],
+    haben: [{ konto: zahlung.konto, betrag: grundbuch }],
     hinweis:
-      "Grundbuchgebühren sind Anschaffungsnebenkosten und werden zusammen mit dem Kaufpreis auf 0500 GR aktiviert.",
-    nebenrechnung: [
-      ["Kaufpreis", immoFormatEuro(landPreis)],
-      ["+ Grundbuchgebühren", immoFormatEuro(grundbuch)],
-      ["= Gesamtbetrag", immoFormatEuro(gesamt)],
-    ],
-    nebenrechnungPunkte: 1,
-    kaufBeleg: { art: "unbebaut", landPreis },
+      "Grundbuchgebühren sind Anschaffungsnebenkosten und werden auf 0500 GR aktiviert.",
   };
 }
 
-function immoFallKaufUnbebautNotar(kunde) {
-  const landPreis = immoPick([
-    180000, 200000, 220000, 240000, 260000, 280000, 300000,
-  ]);
+function immoFallNotarkosten(kunde) {
   const notarNetto = immoPick([1200, 1400, 1600, 1800, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
-  const aktiviert = immoRound2(landPreis + notarNetto);
-  const gesamt = immoRound2(aktiviert + ust);
+  const gesamt = immoRound2(notarNetto + ust);
   const zahlung = immoFallZahlung();
   const notarBeurkundung = immoRound2(notarNetto * 0.55);
   const notarGrundschuld = immoRound2(notarNetto * 0.25);
@@ -856,69 +843,51 @@ function immoFallKaufUnbebautNotar(kunde) {
     notarNetto - notarBeurkundung - notarGrundschuld,
   );
   return {
-    typ: "kauf",
-    typLabel: "Kauf einer Immobilie",
-    titel: "Kauf eines unbebauten Grundstücks mit Notarkosten",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Notarkosten betragen ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
+    typ: "nebenkosten",
+    typLabel: "Nebenkosten",
+    titel: "Notarkosten",
+    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Notarkosten.`,
     soll: [
-      { konto: IMMO_GR, betrag: aktiviert },
+      { konto: IMMO_GR, betrag: notarNetto },
       { konto: IMMO_VORST, betrag: ust },
     ],
     haben: [{ konto: zahlung.konto, betrag: gesamt }],
     hinweis: `Notarkosten (netto) sind Anschaffungsnebenkosten und werden auf 0500 GR aktiviert. Die Umsatzsteuer (${immoFormatEuro(ust)}) wird als Vorsteuer auf 2600 VORST gebucht.`,
     nebenrechnung: [
-      ["Kaufpreis", immoFormatEuro(landPreis)],
-      ["+ Notarkosten (netto)", immoFormatEuro(notarNetto)],
-      ["= Aktivierungswert Grundstück", immoFormatEuro(aktiviert)],
+      ["Notarkosten (netto)", immoFormatEuro(notarNetto)],
       [`+ ${UST_REGEL} % Umsatzsteuer`, immoFormatEuro(ust)],
-      ["= Gesamtbetrag", immoFormatEuro(gesamt)],
+      ["= Rechnungsbetrag", immoFormatEuro(gesamt)],
     ],
-    nebenrechnungPunkte: 1,
-    kaufBeleg: { art: "unbebaut", landPreis },
+    nebenrechnungPunkte: 0,
     notarBeleg: { notarBeurkundung, notarGrundschuld, notarGebuehren },
   };
 }
 
-function immoFallKaufUnbebautMakler(kunde) {
-  const landPreis = immoPick([
-    180000, 200000, 220000, 240000, 260000, 280000, 300000,
-  ]);
+function immoFallMaklergebuehren(kunde) {
   const maklerNetto = immoPick([
     5000, 6000, 7000, 7500, 8000, 9000, 10000,
   ]);
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
-  const aktiviert = immoRound2(landPreis + maklerNetto);
-  const gesamt = immoRound2(aktiviert + ust);
+  const gesamt = immoRound2(maklerNetto + ust);
   const zahlung = immoFallZahlung();
   return {
-    typ: "kauf",
-    typLabel: "Kauf einer Immobilie",
-    titel: "Kauf eines unbebauten Grundstücks mit Maklergebühren",
-    text: `${kunde} kauft ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(landPreis)}. Die Maklergebühren betragen ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung des Grundstücks.`,
+    typ: "nebenkosten",
+    typLabel: "Nebenkosten",
+    titel: "Maklergebühren",
+    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Maklergebühren.`,
     soll: [
-      { konto: IMMO_GR, betrag: aktiviert },
+      { konto: IMMO_GR, betrag: maklerNetto },
       { konto: IMMO_VORST, betrag: ust },
     ],
     haben: [{ konto: zahlung.konto, betrag: gesamt }],
     hinweis: `Maklergebühren (netto) sind Anschaffungsnebenkosten und werden auf 0500 GR aktiviert. Die Umsatzsteuer (${immoFormatEuro(ust)}) wird als Vorsteuer auf 2600 VORST gebucht.`,
     nebenrechnung: [
-      ["Kaufpreis", immoFormatEuro(landPreis)],
-      ["+ Maklergebühren (netto)", immoFormatEuro(maklerNetto)],
-      ["= Aktivierungswert Grundstück", immoFormatEuro(aktiviert)],
+      ["Maklergebühren (netto)", immoFormatEuro(maklerNetto)],
       [`+ ${UST_REGEL} % Umsatzsteuer`, immoFormatEuro(ust)],
-      ["= Gesamtbetrag", immoFormatEuro(gesamt)],
+      ["= Rechnungsbetrag", immoFormatEuro(gesamt)],
     ],
-    nebenrechnungPunkte: 1,
-    kaufBeleg: { art: "unbebaut", landPreis },
+    nebenrechnungPunkte: 0,
   };
-}
-
-function immoFallKaufUnbebautMitNebenkosten(kunde) {
-  return immoPick([
-    immoFallKaufUnbebautGrundbuch,
-    immoFallKaufUnbebautNotar,
-    immoFallKaufUnbebautMakler,
-  ])(kunde);
 }
 
 function immoFallGrunderwerbsteuer(kunde, variante) {
@@ -1020,18 +989,9 @@ function immoGfKategorien() {
   const aktiv = [];
   if (immoGfAuswahl("immoGfKauf")) aktiv.push("kauf");
   if (immoGfAuswahl("immoGfNebenkosten")) aktiv.push("nebenkosten");
-  if (immoGfAuswahl("immoGfGrunderwerbsteuer")) aktiv.push("grunderwerbsteuer");
   if (immoGfAuswahl("immoGfGrundsteuer")) aktiv.push("grundsteuer");
   if (immoGfAuswahl("immoGfAbschreibung")) aktiv.push("abschreibung");
-  if (!aktiv.length) {
-    return [
-      "kauf",
-      "nebenkosten",
-      "grunderwerbsteuer",
-      "grundsteuer",
-      "abschreibung",
-    ];
-  }
+  if (!aktiv.length) return ["kauf", "nebenkosten", "grundsteuer", "abschreibung"];
   return aktiv;
 }
 
@@ -1044,12 +1004,11 @@ function immoGfPool(kunde, kategorie) {
       ];
     case "nebenkosten":
       return [
-        () => immoFallKaufUnbebautGrundbuch(kunde),
-        () => immoFallKaufUnbebautNotar(kunde),
-        () => immoFallKaufUnbebautMakler(kunde),
+        () => immoFallGrunderwerbsteuer(kunde),
+        () => immoFallNotarkosten(kunde),
+        () => immoFallMaklergebuehren(kunde),
+        () => immoFallGrundbuchgebuehren(kunde),
       ];
-    case "grunderwerbsteuer":
-      return [() => immoFallGrunderwerbsteuer(kunde)];
     case "grundsteuer":
       return [() => immoFallGrundsteuer(kunde)];
     case "abschreibung":
