@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Bestand (LB 8.1): Bestandsver?nderungen und Buchungss?tze.
+ * @file Aufgaben-Generator Bestand (LB 8.1): Bestandsveränderungen und Buchungssätze.
  */
 // js/bestand.js
 

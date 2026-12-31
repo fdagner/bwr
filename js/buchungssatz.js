@@ -1,5 +1,5 @@
 /**
- * @file Logik f?r den Buchungssatz-Generator (buchungssatz.html): erzeugt und pr?ft Buchungss?tze anhand des Kontenplans.
+ * @file Logik für den Buchungssatz-Generator (buchungssatz.html): erzeugt und prüft Buchungssätze anhand des Kontenplans.
  */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);

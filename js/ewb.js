@@ -1,5 +1,5 @@
 /**
- * @file Daten und Berechnungslogik f?r die Einzelwertberichtigung (EWB) mit Kundenliste und Forderungen.
+ * @file Daten und Berechnungslogik für die Einzelwertberichtigung (EWB) mit Kundenliste und Forderungen.
  */
 // Kundenliste für die Einzelwertberichtigung.
 const ewbKunden = [

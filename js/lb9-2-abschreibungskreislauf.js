@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Abschreibungskreislauf (LB 9.2) mit Moodle- und SCORM-Unterst?tzung.
+ * @file Aufgaben-Generator Abschreibungskreislauf (LB 9.2) mit Moodle- und SCORM-Unterstützung.
  */
 // ============================================================================
 // ============================================================================

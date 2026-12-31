@@ -1,5 +1,5 @@
 /**
- * @file Zufallsgeneratoren f?r Rechnungen in belege.html; erzeugt realistische Beispielrechnungen aus dem geladenen Unternehmensdatensatz.
+ * @file Zufallsgeneratoren für Rechnungen in belege.html; erzeugt realistische Beispielrechnungen aus dem geladenen Unternehmensdatensatz.
  */
 // js/belege-zufall.js
 // Random invoices (buttons in belege.html -> invoice)

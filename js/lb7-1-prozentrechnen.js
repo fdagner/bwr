@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Prozentrechnen (LB 7.1): Zufallsaufgaben und L?sungswege.
+ * @file Aufgaben-Generator Prozentrechnen (LB 7.1): Zufallsaufgaben und Lösungswege.
  */
 // ============================================================================
 // ============================================================================

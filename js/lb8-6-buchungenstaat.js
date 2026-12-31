@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Buchungen Staat und Geb?hren (LB 8.6) mit Bescheiden und SCORM-Export.
+ * @file Aufgaben-Generator Buchungen Staat und Gebühren (LB 8.6) mit Bescheiden und SCORM-Export.
  */
 // ============================================================================
 // ============================================================================

@@ -1,5 +1,5 @@
 /**
- * @file Inline-?bungslogik f?r kontle.html: pr?ft und verarbeitet eingegebene Kontonummern.
+ * @file Inline-Übungslogik für kontle.html: prüft und verarbeitet eingegebene Kontonummern.
  */
 "use strict";
 let wordList = [

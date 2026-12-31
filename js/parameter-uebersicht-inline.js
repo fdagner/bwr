@@ -1,5 +1,5 @@
 /**
- * @file Inline-Logik der Parameter?bersicht: l?dt und formatiert aktuelle Zinss?tze und Steuerparameter.
+ * @file Inline-Logik der Parameterübersicht: lädt und formatiert aktuelle Zinssätze und Steuerparameter.
  */
 (function () {
   /** Formatiert eine Zahl mit zwei Nachkommastellen im deutschen Zahlenformat. */

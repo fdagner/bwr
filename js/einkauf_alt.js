@@ -1,5 +1,5 @@
 /**
- * @file ?ltere Einkaufs-Generator-Logik f?r Werkstoffe und Sachanlagen; dient als historischer Stand bzw. Referenz.
+ * @file Ältere Einkaufs-Generator-Logik für Werkstoffe und Sachanlagen; dient als historischer Stand bzw. Referenz.
  */
 const inputWerkstoffe = document.getElementById("inputWerkstoffe");
 const inputSachanlagen = document.getElementById("inputSachanlagen");

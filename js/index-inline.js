@@ -1,5 +1,5 @@
 /**
- * @file Datei-Import- und Drag-and-Drop-Logik der Startseite (index.html) f?r Unternehmensdaten.
+ * @file Datei-Import- und Drag-and-Drop-Logik der Startseite (index.html) für Unternehmensdaten.
  */
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");

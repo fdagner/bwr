@@ -1,5 +1,5 @@
 /**
- * @file Daten und Berechnungslogik f?r die Pauschalwertberichtigung (PWB).
+ * @file Daten und Berechnungslogik für die Pauschalwertberichtigung (PWB).
  */
 /** Liefert eine ganzzahlige Zufallszahl zwischen min und max (jeweils inklusive). */
 function pwbZufallsZahl(min, max) {

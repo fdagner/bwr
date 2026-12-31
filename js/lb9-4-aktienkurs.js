@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Aktienkurs (LB 9.4) mit Diagramm, Buchungss?tzen und Exporten.
+ * @file Aufgaben-Generator Aktienkurs (LB 9.4) mit Diagramm, Buchungssätzen und Exporten.
  */
 // ============================================================================
 // ============================================================================

@@ -1,5 +1,5 @@
 /**
- * @file ?ltere Konflikt-/Sicherungskopie des Prozentdiagramm-Generators (nicht eingebunden).
+ * @file Ältere Konflikt-/Sicherungskopie des Prozentdiagramm-Generators (nicht eingebunden).
  */
 // ============================================================================
 // Allgemeine Hilfsfunktionen

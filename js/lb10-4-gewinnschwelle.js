@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Gewinnschwelle/Break-even (LB 10.4): Zufallsaufgaben, L?sungen und KI-Prompt.
+ * @file Aufgaben-Generator Gewinnschwelle/Break-even (LB 10.4): Zufallsaufgaben, Lösungen und KI-Prompt.
  */
 // Auf 2 Dezimalstellen runden
 

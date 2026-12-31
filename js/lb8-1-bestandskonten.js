@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Bestandskonten (LB 8.1) mit Kontenauswahl und Buchungss?tzen.
+ * @file Aufgaben-Generator Bestandskonten (LB 8.1) mit Kontenauswahl und Buchungssätzen.
  */
 /** Erzeugt einen zufälligen, auf round gerundeten Betrag im Bereich min–max. */
 function generateRandomSaldo(min, max, round = 100) {

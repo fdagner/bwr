@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Erfolgskonten (LB 8.1) mit Buchungss?tzen.
+ * @file Aufgaben-Generator Erfolgskonten (LB 8.1) mit Buchungssätzen.
  */
 /** Erzeugt einen zufälligen, auf rund gerundeten Saldo zwischen min und max. */
 function generateRandomSaldo(min, max, round = 100) {

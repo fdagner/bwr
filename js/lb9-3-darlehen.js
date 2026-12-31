@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Darlehensarten (LB 9.3) mit Zuordnung und Buchungss?tzen.
+ * @file Aufgaben-Generator Darlehensarten (LB 9.3) mit Zuordnung und Buchungssätzen.
  */
 let kunde = "<i>[Modellunternehmen]</i>";
 

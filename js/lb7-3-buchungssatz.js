@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Buchungss?tze Bestandskonten (LB 7.3) inklusive Kontenauswahl und Exporten.
+ * @file Aufgaben-Generator Buchungssätze Bestandskonten (LB 7.3) inklusive Kontenauswahl und Exporten.
  */
 // ============================================================================
 // GLOBALE ZUSTANDSVARIABLEN

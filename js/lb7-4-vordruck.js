@@ -1,5 +1,5 @@
 /**
- * @file Erzeugt den Vordruck f?r Ausgangsrechnungen (LB 7.4) mit optionaler Cloze-Ansicht.
+ * @file Erzeugt den Vordruck für Ausgangsrechnungen (LB 7.4) mit optionaler Cloze-Ansicht.
  */
 // ============================================================================
 // ============================================================================

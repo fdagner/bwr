@@ -1,5 +1,5 @@
 /**
- * @file Vorkontierungs-Generator (vorkontierung.html) f?r Buchungss?tze.
+ * @file Vorkontierungs-Generator (vorkontierung.html) für Buchungssätze.
  */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);

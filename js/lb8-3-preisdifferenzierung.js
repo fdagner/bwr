@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Preisdifferenzierung (LB 8.3) mit Zuordnung, Cloze und Buchungss?tzen.
+ * @file Aufgaben-Generator Preisdifferenzierung (LB 8.3) mit Zuordnung, Cloze und Buchungssätzen.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator F?hrungstechniken (LB 9.1).
+ * @file Aufgaben-Generator Führungstechniken (LB 9.1).
  */
 // ============================================================================
 // NAMEN-POOL

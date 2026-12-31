@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Verkauf (LB 8.4) mit Buchungss?tzen, Belegen und Exporten.
+ * @file Aufgaben-Generator Verkauf (LB 8.4) mit Buchungssätzen, Belegen und Exporten.
  */
 let lieferer = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteScormFaelleVerkauf = [];

@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator F?hrungsstil (LB 9.1).
+ * @file Aufgaben-Generator Führungsstil (LB 9.1).
  */
 const zufallsnamen = [
   { vorname: "Anna", nachname: "Bauer", geschlecht: "w" },

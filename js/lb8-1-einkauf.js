@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Einkauf (LB 8.1): Einkaufsf?lle, Belege sowie SCORM-, Moodle- und KI-Exporte.
+ * @file Aufgaben-Generator Einkauf (LB 8.1): Einkaufsfälle, Belege sowie SCORM-, Moodle- und KI-Exporte.
  */
 let kunde = "<i>[Modellunternehmen]</i>";
 

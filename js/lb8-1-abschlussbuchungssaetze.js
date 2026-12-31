@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Abschlussbuchungss?tze (LB 8.1) mit Buchungssatz-Exporten.
+ * @file Aufgaben-Generator Abschlussbuchungssätze (LB 8.1) mit Buchungssatz-Exporten.
  */
 // ============================================================================
 // ============================================================================

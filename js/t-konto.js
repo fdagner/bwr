@@ -1,5 +1,5 @@
 /**
- * @file T-Konto-Generator (t-konto.html): interaktive Kontendarstellung und Buchungss?tze.
+ * @file T-Konto-Generator (t-konto.html): interaktive Kontendarstellung und Buchungssätze.
  */
 // YAML-String in ein JavaScript-Objekt umwandeln
 const parsedData = jsyaml.load(kontoAuswahlYAML);

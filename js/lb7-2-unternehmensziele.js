@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Unternehmensziele (LB 7.2): Zuordnung ?kologisch/?konomisch/sozial mit Moodle-Export.
+ * @file Aufgaben-Generator Unternehmensziele (LB 7.2): Zuordnung ökologisch/ökonomisch/sozial mit Moodle-Export.
  */
 
 

@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Teilkostenrechnung (LB 10.4): Zufallsaufgaben, L?sungen, KI-Prompt und Exporte.
+ * @file Aufgaben-Generator Teilkostenrechnung (LB 10.4): Zufallsaufgaben, Lösungen, KI-Prompt und Exporte.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

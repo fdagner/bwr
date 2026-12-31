@@ -1,5 +1,5 @@
 /**
- * @file Inline-Berechnungsfunktionen f?r die Investitionsrechnung (Zufallsbetr?ge und Verfahrenslogik).
+ * @file Inline-Berechnungsfunktionen für die Investitionsrechnung (Zufallsbeträge und Verfahrenslogik).
  */
 // Zufallszahlen für die Investitionsrechnung
 /** Erzeugt eine Zufallszahl zwischen min und max, auf volle Hunderter gerundet. */

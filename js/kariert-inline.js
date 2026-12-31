@@ -1,5 +1,5 @@
 /**
- * @file Erzeugt ein kariertes Raster f?r kariert.html anhand der eingegebenen Zeilen- und Spaltenanzahl.
+ * @file Erzeugt ein kariertes Raster für kariert.html anhand der eingegebenen Zeilen- und Spaltenanzahl.
  */
 document.getElementById("generate").addEventListener("click", function () {
   const rowsInput = document.getElementById("rows");

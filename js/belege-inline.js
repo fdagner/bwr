@@ -1,5 +1,5 @@
 /**
- * @file Erg?nzende Inline-Funktionen f?r den Belege-Generator (belege.html): Initialisierung und Berechnungen zu Steuers?tzen und Formularfeldern.
+ * @file Ergänzende Inline-Funktionen für den Belege-Generator (belege.html): Initialisierung und Berechnungen zu Steuersätzen und Formularfeldern.
  */
 // Standard-Steuersätze in die Formularfelder eintragen
 document.addEventListener("DOMContentLoaded", () => {

@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator f?r Inventur- und Inventurdifferenzen (LB 7.5).
+ * @file Aufgaben-Generator für Inventur- und Inventurdifferenzen (LB 7.5).
  */
 
 /** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max (einschließlich). */

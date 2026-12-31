@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Weitere Buchungen im Anlageg?terbereich (LB 9.2).
+ * @file Aufgaben-Generator Weitere Buchungen im Anlagegüterbereich (LB 9.2).
  */
 // ============================================================================
 // ============================================================================

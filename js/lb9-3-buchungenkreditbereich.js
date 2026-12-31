@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Buchungen im Kreditbereich (LB 9.3) mit Kontoausz?gen.
+ * @file Aufgaben-Generator Buchungen im Kreditbereich (LB 9.3) mit Kontoauszügen.
  */
 // ============================================================================
 // ============================================================================

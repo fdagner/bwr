@@ -1,5 +1,5 @@
 /**
- * @file Diagramm- und Berechnungslogik f?r die BwR-8-?bersichtsseite (Aktualisierung der Diagrammpunkte).
+ * @file Diagramm- und Berechnungslogik für die BwR-8-Übersichtsseite (Aktualisierung der Diagrammpunkte).
  */
 // Begin Marketing
 

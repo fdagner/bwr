@@ -1,5 +1,5 @@
 /**
- * @file Initialisiert und synchronisiert den Jodit-HTML-Editor f?r Aufgaben- und L?sungscontainer auf den BwR-Seiten.
+ * @file Initialisiert und synchronisiert den Jodit-HTML-Editor für Aufgaben- und Lösungscontainer auf den BwR-Seiten.
  */
 // js/joditeditor.js
 // SVG-Container (Beleg-Vorschauen) werden uebersprungen.

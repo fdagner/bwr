@@ -1,5 +1,5 @@
 /**
- * @file Aufgaben-Generator Ausgangsfrachten (LB 8.4) mit Buchungss?tzen und Belegen.
+ * @file Aufgaben-Generator Ausgangsfrachten (LB 8.4) mit Buchungssätzen und Belegen.
  */
 // ============================================================================
 // ============================================================================
