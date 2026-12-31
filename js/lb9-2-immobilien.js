@@ -770,7 +770,7 @@ function immoFallZahlung() {
     konto: ziel ? IMMO_VE : IMMO_BK,
     text: ziel
       ? "Der Gesamtbetrag wird auf Ziel beglichen."
-      : "Der Gesamtbetrag wird per Bank überwiesen.",
+      : "Der Gesamtbetrag wird per Bank eingezogen.",
   };
 }
 
@@ -824,7 +824,7 @@ function immoFallGrundbuchgebuehren(kunde) {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Grundbuchgebühren",
-    text: `${kunde} lässt ein unbebautes Grundstück im Grundbuch eintragen. Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Grundbuchgebühren.`,
+    text: `${kunde} lässt ein unbebautes Grundstück im Grundbuch eintragen. Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz.`,
     soll: [{ konto: IMMO_GR, betrag: grundbuch }],
     haben: [{ konto: zahlung.konto, betrag: grundbuch }],
     hinweis:
@@ -846,7 +846,7 @@ function immoFallNotarkosten(kunde) {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Notarkosten",
-    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Notarkosten.`,
+    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: notarNetto },
       { konto: IMMO_VORST, betrag: ust },
@@ -874,7 +874,7 @@ function immoFallMaklergebuehren(kunde) {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Maklergebühren",
-    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz für die Aktivierung der Maklergebühren.`,
+    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: maklerNetto },
       { konto: IMMO_VORST, betrag: ust },
