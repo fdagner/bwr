@@ -42,6 +42,7 @@
     );
   }
 
+  // JODIT-CUSTOM: Kleinere h2-Schrift im Editor (nicht entfernen bei Updates)
   /**
    * Ergänzt bei Überschriften im Editor eine kleinere Schriftgröße inline,
    * damit Aufgabe und Lösung nicht wie Seitentitel (28px) wirken und die
@@ -79,6 +80,7 @@
    * @param {any} html
    * @returns {unknown}
    */
+  // JODIT-CUSTOM: Kleinere h2-Schrift im Editor (nicht entfernen bei Updates)
   function mitSeitenumbruch(html) {
     if (!html) return html;
     if (html.indexOf('class="seitenumbruch"') === -1) {
