@@ -414,13 +414,12 @@ function updateInvestitionen() {
   }
 
   const zielZellenAufgabe = INVESTITIONS_ZIEL_SPALTEN.map(
-    () =>
-      `<td style="text-align:center; border:1px solid #ccc; padding:10px; color:#777;">☐</td>`,
+    () => `<td style="border:1px solid #ccc; padding:10px;"></td>`,
   ).join("");
   const zielZellenLoesung = (eintrag) =>
     INVESTITIONS_ZIEL_SPALTEN.map(
       ({ key }) =>
-        `<td style="text-align:center; border:1px solid #ccc; padding:10px; font-weight:bold; color:#1f7a1f;">${Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key) ? "✓" : ""}</td>`,
+        `<td style="text-align:center; border:1px solid #ccc; padding:10px; font-weight:bold;">${Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key) ? "X" : ""}</td>`,
     ).join("");
 
   const body = document.getElementById("investitionen-body");
