@@ -842,11 +842,12 @@ function immoFallNotarkosten(kunde) {
   const notarGebuehren = immoRound2(
     notarNetto - notarBeurkundung - notarGrundschuld,
   );
+  const zahlungSatz = zahlung.ziel ? "" : `${zahlung.text} `;
   return {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Notarkosten",
-    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz.`,
+    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlungSatz}Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: notarNetto },
       { konto: IMMO_VORST, betrag: ust },
@@ -870,11 +871,12 @@ function immoFallMaklergebuehren(kunde) {
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(maklerNetto + ust);
   const zahlung = immoFallZahlung();
+  const zahlungSatz = zahlung.ziel ? "" : `${zahlung.text} `;
   return {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Maklergebühren",
-    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlung.text} Bilde den Buchungssatz.`,
+    text: `${kunde} erhält für die Vermittlung eines unbebauten Grundstücks die Maklerrechnung über ${immoFormatEuro(maklerNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). ${zahlungSatz}Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: maklerNetto },
       { konto: IMMO_VORST, betrag: ust },
