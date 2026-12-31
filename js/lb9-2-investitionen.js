@@ -554,7 +554,7 @@ function invBaueKombiClozeXml(eintraege) {
     '<p style="margin:0 0 14px;padding:10px 14px;background:#f4f9fd;border-left:4px solid #2f6f96;border-radius:0 6px 6px 0;font-size:15px;line-height:1.55;color:#222;">Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen.</p>';
   const faelleHtml = eintraege
     .map((e, index) => {
-      const artFeld = `{1:MULTIRESPONSE_H:${invClozeOptionen(artenOptionen, [e.artName])}}`;
+      const artFeld = `{1:MULTICHOICE:${invClozeOptionen(artenOptionen, [e.artName])}}`;
       const zielFeld = `{1:MULTIRESPONSE_H:${invClozeOptionen(zielOptionen, e.ziele || [])}}`;
       return (
         `<div style="margin:0 0 16px;padding:10px 12px;border:1px solid #c9dcec;` +
@@ -654,19 +654,13 @@ function exportiereScormInvestitionen() {
         text: e.text,
         teile: [
           {
-            typ: "luecke",
+            typ: "auswahl",
             titel: "",
-            text: "Kreuze die richtige Investitionsart an.",
-            luecken: [
-              {
-                id: "art",
-                label: "Investitionsart",
-                optionen: artenOptionen,
-                richtig: [artenOptionen.indexOf(e.artName)],
-                mehrfach: true,
-                punkte: 1,
-              },
-            ],
+            text: "Wähle die richtige Investitionsart aus.",
+            label: "Investitionsart",
+            optionen: artenOptionen,
+            richtig: artenOptionen.indexOf(e.artName),
+            punkte: 1,
           },
           {
             typ: "luecke",
