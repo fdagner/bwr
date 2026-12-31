@@ -775,7 +775,6 @@ function kzRenderAufgabe() {
     ? `für die letzten fünf Jahre (Jahr 1 bis Jahr 5)`
     : `der Jahre ${labels[0]} bis ${labels[labels.length - 1]}`;
   const html =
-    `<h2 style="margin:0.4em 0 0.6em;">Kennzahlen im Zeitvergleich</h2>` +
     `<p style="line-height:1.6;">Für ${kzEsc(firma)} liegen die folgenden Kennzahlen ${zeitraum} vor:</p>` +
     diagramm +
     (mitTabelle ? tabelle : "") +
