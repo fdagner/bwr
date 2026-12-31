@@ -663,6 +663,76 @@
   }
 
   /**
+   * Bereinigt gespeichertes HTML-/SVG-Markup für die Ausgabe im Druckfenster:
+   * entfernt aktive Elemente, Ereignisattribute und unsichere URLs.
+   */
+  function sanitizeExportMarkup(markup) {
+    const text = String(markup || "");
+    if (!text.trim()) return "";
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const halter = doc.body;
+    const verboteneTags = new Set([
+      "SCRIPT",
+      "IFRAME",
+      "OBJECT",
+      "EMBED",
+      "LINK",
+      "META",
+      "BASE",
+      "FORM",
+      "INPUT",
+      "BUTTON",
+      "TEXTAREA",
+      "SELECT",
+      "OPTION",
+      "NOSCRIPT",
+      "TEMPLATE",
+      "FOREIGNOBJECT",
+      "FRAME",
+      "FRAMESET",
+      "APPLET",
+      "AUDIO",
+      "VIDEO",
+      "SOURCE",
+      "TRACK",
+    ]);
+    const gefahrImAttribut =
+      /^\s*(?:javascript|vbscript|data\s*:\s*text\/html)/i;
+    const styleGefahr =
+      /(?:expression\s*\(|javascript\s*:|vbscript\s*:|@import|behavior\s*:|-moz-binding)/i;
+    Array.from(halter.querySelectorAll("*")).forEach(function (el) {
+      if (verboteneTags.has(el.tagName ? el.tagName.toUpperCase() : "")) {
+        el.remove();
+        return;
+      }
+      Array.from(el.attributes).forEach(function (attr) {
+        const name = attr.name.toLowerCase();
+        const wert = String(attr.value || "");
+        if (name.startsWith("on") || name === "srcdoc" || name === "formaction") {
+          el.removeAttribute(attr.name);
+          return;
+        }
+        if (name === "style" && styleGefahr.test(wert)) {
+          el.removeAttribute(attr.name);
+          return;
+        }
+        if (
+          (name === "href" ||
+            name === "xlink:href" ||
+            name === "src" ||
+            name === "action" ||
+            name === "poster" ||
+            name === "background") &&
+          gefahrImAttribut.test(wert)
+        ) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return halter.innerHTML;
+  }
+
+  /**
    * Versieht gespeicherter SVG-Belege mit festen Maßen aus der viewBox und entfernt den responsiven Style.
    */
   function svgMitFestenMassen(markup) {
@@ -703,7 +773,7 @@
           escapeHtml(it.title) +
           "</h2>" +
           '<div class="content">' +
-          svgMitFestenMassen(it.content) +
+          svgMitFestenMassen(sanitizeExportMarkup(it.content)) +
           "</div>" +
           "</section>"
         );
@@ -714,7 +784,9 @@
         ? collection.cover
         : { title: collection ? collection.name : "", school: "", date: "" };
     return (
-      '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>' +
+      '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:">' +
+      "<title>" +
       escapeHtml(cover.title || "Sammlung") +
       "</title>" +
       "<style>" +
