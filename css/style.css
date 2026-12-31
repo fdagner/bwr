@@ -89,6 +89,12 @@ h2 {
   margin-bottom: 24px;
 }
 
+/* Erste Überschrift direkt in main: Flex-Gap (20px) + 4px = 24px wie in Seiten mit Wrapper */
+main > h1,
+main > h2 {
+  margin-bottom: 4px;
+}
+
 h3 {
   font-size: 20px;
   font-weight: 500;
