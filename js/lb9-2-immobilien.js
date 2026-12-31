@@ -1150,6 +1150,12 @@ function immoFallAbschreibung(kunde) {
       dativ: "einer Lagerhalle",
       titel: "Abschreibung einer Lagerhalle",
     },
+    {
+      genitiv: "einer Werkhalle",
+      nominativ: "Sie",
+      dativ: "einer Werkhalle",
+      titel: "Abschreibung einer Werkhalle",
+    },
   ]);
   return {
     typ: "abschreibung",
