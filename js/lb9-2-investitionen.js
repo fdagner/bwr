@@ -694,6 +694,139 @@ function exportiereMoodle() {
 }
 
 // ============================================================================
+// MOODLE-EXPORT: FREITEXT (TABELLE IN DER ANTWORTVORLAGE)
+// ============================================================================
+
+function invMoodleAntwortTabelle(art, eintraege, loesung) {
+  const kopfStil =
+    "border:1px solid #555; padding:6px 8px; background-color:#d9d9d9; text-align:left;";
+  const zellStil =
+    "border:1px solid #555; padding:6px 8px; vertical-align:middle;";
+  const leer = `<td style="${zellStil}">&nbsp;</td>`;
+
+  if (art === "kombination") {
+    const zielPaar = (eintrag, key) => {
+      const hatZiel =
+        Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
+      const inhalt = loesung && hatZiel ? "X" : "&nbsp;";
+      return `<td style="${zellStil}"><strong>${key}:</strong></td><td style="${zellStil} text-align:center; font-weight:bold;">${inhalt}</td>`;
+    };
+    const zeilen = eintraege
+      .map((eintrag, i) => {
+        const antwort = loesung ? invMoodleEsc(eintrag.artName) : "";
+        return `<tr>
+          <td rowspan="3" style="${zellStil} text-align:center;">${i + 1}</td>
+          <td colspan="6" style="${zellStil}">${invMoodleEsc(eintrag.text)}</td>
+        </tr>
+        <tr>
+          <td colspan="6" style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
+        </tr>
+        <tr>
+          ${zielPaar(eintrag, "ökonomisch")}
+          ${zielPaar(eintrag, "ökologisch")}
+          ${zielPaar(eintrag, "sozial")}
+        </tr>`;
+      })
+      .join("");
+    return `<table style="width:100%; max-width:760px; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif; font-size:15px; background-color:#fff;">
+      <colgroup>
+        <col style="width:6%;" /><col style="width:18%;" /><col style="width:13%;" />
+        <col style="width:18%;" /><col style="width:13%;" /><col style="width:18%;" /><col style="width:14%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th style="${kopfStil} text-align:center;">Nr.</th>
+          <th colspan="6" style="${kopfStil}">Investitionssituation</th>
+        </tr>
+      </thead>
+      <tbody>${zeilen}</tbody>
+    </table>`;
+  }
+
+  const istArten = art === "arten";
+  const spalte2 = istArten ? "Investitionsvorhaben" : "Investitionsziel";
+  const spalte3 = istArten ? "Investitionsart" : "Kategorie";
+  const zeilen = eintraege
+    .map((eintrag, i) => {
+      const antwort = loesung
+        ? `<td style="${zellStil}">${invMoodleEsc(eintrag.kategorieName)}</td>`
+        : leer;
+      return `<tr>
+        <td style="${zellStil} text-align:center;">${i + 1}</td>
+        <td style="${zellStil}">${invMoodleEsc(eintrag.text)}</td>
+        ${antwort}
+      </tr>`;
+    })
+    .join("");
+  return `<table style="width:100%; max-width:760px; border-collapse:collapse; font-family:Arial,sans-serif; font-size:15px; background-color:#fff;">
+    <thead>
+      <tr>
+        <th style="${kopfStil} width:40px; text-align:center;">Nr.</th>
+        <th style="${kopfStil}">${spalte2}</th>
+        <th style="${kopfStil} width:170px;">${spalte3}</th>
+      </tr>
+    </thead>
+    <tbody>${zeilen}</tbody>
+  </table>`;
+}
+
+function invBaueFreitextXml(art, eintraege) {
+  const basis = invMoodleIdBasis();
+  const anweisung =
+    art === "kombination"
+      ? "Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen."
+      : art === "arten"
+        ? "Ordne die folgenden Investitionen den drei Investitionsarten zu: Erweiterungsinvestition, Ersatzinvestition oder Rationalisierungsinvestition."
+        : "Ordne jedes der folgenden Investitionsziele der passenden Kategorie zu: ökologisch, ökonomisch oder sozial.";
+  const titel = `${MOODLE_INV_PRAEFIX}${basis}Freitext`;
+  const punkte =
+    eintraege.length * (art === "kombination" ? 2 : 1);
+  const vorlage = invMoodleAntwortTabelle(art, eintraege, false);
+  const loesung = invMoodleAntwortTabelle(art, eintraege, true);
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+  xml += `  <question type="essay">\n`;
+  xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${invMoodleEsc(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
+  xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
+  xml += `    <responseformat>editor</responseformat>\n`;
+  xml += `    <responserequired>1</responserequired>\n`;
+  xml += `    <responsefieldlines>20</responsefieldlines>\n`;
+  xml += `    <attachments>0</attachments>\n`;
+  xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
+  xml += `    <maxbytes>0</maxbytes>\n`;
+  xml += `    <filetypeslist></filetypeslist>\n`;
+  xml += `    <responsetemplate format="html">\n      <text>${invMoodleCdata(vorlage)}</text>\n    </responsetemplate>\n`;
+  xml += `    <graderinfo format="html">\n      <text>${invMoodleCdata(loesung)}</text>\n    </graderinfo>\n`;
+  xml += `  </question>\n\n</quiz>\n`;
+  return xml;
+}
+
+function exportiereMoodleFreitext() {
+  if (!letzteInvestitionen.eintraege.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  const xml = invBaueFreitextXml(
+    letzteInvestitionen.art,
+    letzteInvestitionen.eintraege,
+  );
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `freitext-investitionen-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dateiname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+window.exportiereMoodleFreitext = exportiereMoodleFreitext;
+
+// ============================================================================
 // SCORM-EXPORT
 // ============================================================================
 
