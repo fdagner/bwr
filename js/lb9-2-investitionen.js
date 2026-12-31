@@ -465,41 +465,43 @@ function updateInvestitionen() {
   if (kartenAufgabe) kartenAufgabe.style.display = istKombi ? "" : "none";
   if (kartenLoesung) kartenLoesung.style.display = istKombi ? "" : "none";
   if (istKombi) {
-    const zielZeile = (eintrag, loesung) =>
-      INVESTITIONS_ZIEL_SPALTEN.map(({ key }) => {
-        const markierung = loesung
-          ? Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key)
-            ? "X"
-            : ""
-          : "";
-        return `<span style="display:inline-block; margin-right:20px; white-space:nowrap;">${key} <span style="display:inline-block; min-width:28px; border-bottom:1px solid #555; text-align:center; font-weight:bold; line-height:1.2;">${markierung}</span></span>`;
-      }).join("");
-    const karteStyle =
-      "border:1px solid #ccc; border-radius:6px; padding:12px 14px; margin:0 0 12px; background:#fff; font-family:Arial,sans-serif; font-size:16px; line-height:1.5;";
-    if (kartenAufgabe) {
-      kartenAufgabe.innerHTML = gemischt
-        .map(
-          (eintrag, i) => `
-          <div style="${karteStyle}">
-            <p style="margin:0 0 10px;"><strong>${i + 1}.</strong> ${invEsc(eintrag.text)}</p>
-            <p style="margin:0 0 6px;"><strong>Investitionsart:</strong> <span style="display:inline-block; min-width:280px; border-bottom:1px solid #555;">&nbsp;</span></p>
-            <p style="margin:0;"><strong>Investitionsziele:</strong> ${zielZeile(eintrag, false)}</p>
-          </div>`,
-        )
+    const zellStil =
+      "border:1px solid #ccc; padding:9px 10px; vertical-align:middle;";
+    const kombinierteTabelle = (loesung) => {
+      const zeilen = gemischt
+        .map((eintrag, i) => {
+          const antwort = loesung ? invEsc(eintrag.artName) : "";
+          const ziel = (key) => {
+            const hatZiel =
+              Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
+            return `<strong>${key}:</strong>${loesung && hatZiel ? " X" : ""}`;
+          };
+          return `
+            <tr>
+              <td rowspan="2" style="${zellStil} text-align:center;">${i + 1}</td>
+              <td colspan="4" style="${zellStil}">${invEsc(eintrag.text)}</td>
+            </tr>
+            <tr>
+              <td style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
+              <td style="${zellStil}">${ziel("ökonomisch")}</td>
+              <td style="${zellStil}">${ziel("ökologisch")}</td>
+              <td style="${zellStil}">${ziel("sozial")}</td>
+            </tr>`;
+        })
         .join("");
-    }
-    if (kartenLoesung) {
-      kartenLoesung.innerHTML = gemischt
-        .map(
-          (eintrag, i) => `
-          <div style="${karteStyle}">
-            <p style="margin:0 0 10px;"><strong>${i + 1}.</strong> ${invEsc(eintrag.text)}</p>
-            <p style="margin:0 0 6px;"><strong>Investitionsart:</strong> ${invEsc(eintrag.artName)}</p>
-            <p style="margin:0;"><strong>Investitionsziele:</strong> ${zielZeile(eintrag, true)}</p>
-          </div>`,
-        )
-        .join("");
-    }
+      return `
+        <table style="width:100%; min-width:750px; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif; font-size:16px; overflow-wrap:break-word; hyphens:auto;">
+          <thead>
+            <tr style="background-color:#ededed; font-weight:bold; text-align:center;">
+              <th style="${zellStil} width:45px;">Nr.</th>
+              <th colspan="4" style="${zellStil}">Investitionssituation</th>
+            </tr>
+          </thead>
+          <tbody>${zeilen}</tbody>
+        </table>`;
+    };
+    if (kartenAufgabe) kartenAufgabe.innerHTML = kombinierteTabelle(false);
+    if (kartenLoesung) kartenLoesung.innerHTML = kombinierteTabelle(true);
   } else {
     if (kartenAufgabe) kartenAufgabe.innerHTML = "";
     if (kartenLoesung) kartenLoesung.innerHTML = "";
