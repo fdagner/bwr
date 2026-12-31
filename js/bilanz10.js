@@ -1215,7 +1215,6 @@ function generateBilanzUndKennzahlen() {
     : `Für ein Unternehmen liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`;
 
   const html =
-    `<h2>Bilanzanalyse mit Kennzahlen</h2>` +
     `<p>${einleitung}</p>` +
     b10BilanzTabelle(daten) +
     `<p style="margin-top:16px;"><strong>Jahresüberschuss (Gewinn) laut GuV:</strong> ${b10Euro(daten.gewinn)}</p>` +
