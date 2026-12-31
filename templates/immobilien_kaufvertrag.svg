@@ -4,7 +4,7 @@
   <path d="M2 638 L2 2 L718 2 L718 638" fill="none" stroke="#4b5563" stroke-width="1"/>
 
   <!-- Kopf -->
-  <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#000000">Kaufvertrag (Auszug)</text>
+  <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#000000">Kaufvertrag</text>
   <text id="kaufvertragDatum" x="360" y="52" font-family="Arial" font-size="13" text-anchor="middle" fill="#000000">05.01.2026</text>
   <line x1="24" y1="66" x2="690" y2="66" stroke="#4b5563" stroke-width="1"/>
 
