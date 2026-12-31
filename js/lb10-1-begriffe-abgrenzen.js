@@ -428,7 +428,6 @@ function generateBegriffeAbgrenzen() {
 
   const aufgabe =
     `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Tragen Sie ein X ein, wenn eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und tragen Sie auch dort ein X ein.</p>` +
-    `<h3 style="margin:0.8em 0 0.4em;line-height:1.35;">Aufgabe</h3>` +
     baTabelleHtml(faelle, false);
 
   const loesung =
