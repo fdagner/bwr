@@ -51,7 +51,7 @@
     <text x="34" y="552" font-family="Arial" font-size="16" fill="#1f2933">III. Gebühren, Auslagen und Grundbuchauszug</text>
     <text id="immobilienGebuehren" x="686" y="552" font-family="Arial" font-size="16" text-anchor="end" fill="#1f2933"/>
     <line x1="34" y1="566" x2="686" y2="566" stroke="#d4dde5" stroke-width="1"/>
-    <text x="34" y="590" font-family="Arial" font-size="16" font-weight="bold" fill="#243746">Summe Notar- und Gerichtskosten (netto)</text>
+    <text x="34" y="590" font-family="Arial" font-size="16" font-weight="bold" fill="#243746">Summe der Kosten (netto)</text>
     <text id="immobilienSumme" x="686" y="590" font-family="Arial" font-size="16" font-weight="bold" text-anchor="end" fill="#243746"/>
   </g>
 
