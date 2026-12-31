@@ -142,12 +142,14 @@ const kaufSzenarienPool = [
       "Die Hauptmotive sind Prestige und Trend – echte Notwendigkeit besteht nicht. Der Preis ist hoch im Verhältnis zum verfügbaren Budget. Nachhaltigkeitsaspekte spielen keine Rolle.",
     alternative:
       "Ein ähnlicher Hoodie ohne Markenlogo ist für 20–30 Euro erhältlich und erfüllt denselben praktischen Zweck.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> Fast alle in ${p.vars.vPossDat} Freundeskreis tragen seit einigen Wochen einen Hoodie der Marke „UrbanCore". ${p.name} findet die Marke eigentlich zu teuer – beim Schaufensterbummeln mit ${p.vars.vorname2} entdeckt ${p.vars.vNom} das aktuelle Modell für <strong>89,00 Euro</strong>. Zu Hause hängen bereits drei Hoodies, alle noch in gutem Zustand – keiner davon trägt jedoch das begehrte Logo. ${p.vars.vPoss} Eltern haben klargemacht, dass sie diesen Kauf nicht finanzieren werden.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} erwägt, sich den Hoodie vom Ersparten zu kaufen. ${p.vars.vPoss} monatliche Rücklage für ${p.vars.sparziel} würde dadurch wegfallen.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `Kauft ${p.name} den Hoodie, entfällt die monatliche Rücklage für ${p.vars.sparziel} vollständig. Das Sparziel verzögert sich damit um mindestens einen Monat. Außerdem besteht die Gefahr, dass ${p.vars.vNom} bei der nächsten Trendsaison erneut unter Druck gerät.`;
     },
@@ -174,12 +176,14 @@ const kaufSzenarienPool = [
       "Ein echter Bedarf liegt nicht vor – der Kauf entsteht allein durch das Sonderangebot. Wer ein Produkt kauft, das nicht gebraucht wird, spart kein Geld, sondern gibt mehr aus als geplant. Das ist ein typisches Marketingprinzip.",
     alternative:
       "Bei Bedarf nur ein T-Shirt kaufen – auch zum Normalpreis von 20,00 Euro bleibt man deutlich günstiger als beim Doppelkauf.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> ${p.name} betritt einen Bekleidungsladen mit dem klaren Ziel, ein einziges neues T-Shirt zu kaufen. An einem Aufsteller entdeckt ${p.vars.vNom} ein Angebot: „2 T-Shirts für je 18,00 Euro statt je 20,00 Euro – 10 % gespart!" Das bisherige T-Shirt zu Hause ist noch gut erhalten. Trotzdem klingt das Angebot verlockend.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} rechnet nach: Statt 20,00 Euro würde ${p.vars.vNom} nun 36,00 Euro ausgeben – also 16,00 Euro mehr als ursprünglich geplant. ${p.vars.vNom} fragt sich, ob das wirklich ein Vorteil ist.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `Kauft ${p.name} beide T-Shirts, gibt ${p.vars.vNom} 16,00 Euro mehr aus als notwendig. Obwohl der Stückpreis geringer ist, steigt die Gesamtausgabe – das ist kein echtes Sparen, sondern eine bewährte Marketingstrategie des Handels.`;
     },
@@ -204,12 +208,14 @@ const kaufSzenarienPool = [
       "Der Preis von 220,00 Euro ist extrem hoch im Verhältnis zum verfügbaren Budget. Die Kaufmotive sind fast ausschließlich Prestige und Trend. Es sind bereits genügend Schuhe vorhanden – eine Notwendigkeit besteht nicht.",
     alternative:
       "Funktionale Sportschuhe guter Qualität sind für 50–80 Euro erhältlich und erfüllen denselben Zweck – ohne Markenaufschlag.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> Am Samstag erscheint eine limitierte Edition des Sneaker-Labels „Stride X" – ein Release, auf den die Szene seit Monaten wartet. ${p.name} steht bereits um 7 Uhr morgens vor dem Laden. Der Preis: <strong>220,00 Euro</strong>. ${p.vars.vPoss} Schuhschrank enthält bereits drei Paar Sportschuhe und zwei Paar Alltagsschuhe, alle in gutem Zustand. „Limitiert" bedeutet jedoch: dieses Modell gibt es nie wieder.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} hat ${e.ersparnisHinweis} auf dem Konto. Der Kauf würde ${p.vars.akkPoss} nahezu vollständig aufbrauchen. Das Sparziel für ${p.vars.sparziel} wäre damit in weite Ferne gerückt.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `Nach dem Kauf hat ${p.name} kaum noch Rücklagen. Das Sparziel für ${p.vars.sparziel} ist damit unrealistisch geworden. Da die Schuhe „limitiert" sind, verlieren sie auf dem Wiederverkaufsmarkt nach einigen Monaten oft erheblich an Wert.`;
     },
@@ -236,12 +242,14 @@ const kaufSzenarienPool = [
       "Das Tablet wird für die Schule benötigt (klare Notwendigkeit). Der Kauf eines gebrauchten Geräts ist kostengünstig und nachhaltig – er verlängert den Produktlebenszyklus und spart gegenüber dem Neugerät fast 300 Euro.",
     alternative:
       "Falls das Budget noch knapper ist, kann die Schulbibliothek oder ein Familienmitglied gefragt werden, ob vorübergehend ein Gerät ausgeliehen werden kann.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> Im neuen Schuljahr empfiehlt die Schule für das Fach Informatik ein Tablet. ${p.name} hat eine Anzeige auf einer Gebrauchtwarenplattform gefunden: Ein Tablet, erst ein Jahr alt, in sehr gutem Zustand, für <strong>110,00 Euro</strong>. Ein vergleichbares Neugerät kostet im Laden <strong>399,00 Euro</strong>.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} hat genug Ersparnisse für den Kauf und ${p.vars.vPossLow} Eltern befürworten die Entscheidung ausdrücklich. Das Gerät wird täglich genutzt werden. Durch den Kauf eines Gebrauchtgeräts verlängert sich die Nutzungsdauer des Produkts – Ressourcen werden geschont.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `${p.name} kauft das Tablet bewusst und bedarfsorientiert. Die Rücklagen sinken, werden aber nicht aufgebraucht. Das Gerät wird täglich für die Schule eingesetzt – ein nachhaltiger Kauf mit klarem Nutzen.`;
     },
@@ -266,12 +274,14 @@ const kaufSzenarienPool = [
       "Das bisherige Gerät funktioniert noch einwandfrei – eine Notwendigkeit liegt nicht vor. Der Preis von 549,00 Euro entspricht einem sehr großen Teil des monatlichen Einkommens. Häufige Smartphone-Wechsel erzeugen zudem erheblichen Elektroschrott.",
     alternative:
       "Das bisherige Gerät noch 1–2 Jahre weiternutzen und gezielt sparen. Alternativ: ein günstiges Mittelklassegerät für ca. 200 Euro, das alle wesentlichen Funktionen bietet.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> Das neue Topmodell „ProMax Z15" ist gerade erschienen – verbesserte Kamera, schnellerer Prozessor, schlichtes Design für <strong>549,00 Euro</strong>. ${p.name} nutzt aktuell ein Gerät, das vor zwei Jahren gekauft wurde und einwandfrei funktioniert. Im Freundeskreis haben bereits drei Personen auf das neue Modell umgestellt.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} könnte das alte Gerät für ca. 120,00 Euro verkaufen, um die Differenz zu verringern. Dennoch würden mehrere Monate Erspartes verschwinden. ${p.vars.vNom} fragt sich, ob der Kauf wirklich notwendig ist – oder ob der Wunsch vor allem aus dem sozialen Umfeld entsteht.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `Ein Kauf würde ${p.name} mehrere Monate Ersparnisse kosten. Das alte Gerät – noch voll funktionsfähig – wird vorzeitig ausrangiert. Elektronikexperten weisen darauf hin, dass jährliche Smartphone-Upgrades weltweit Millionen Tonnen Elektroschrott erzeugen.`;
     },
@@ -299,12 +309,14 @@ const kaufSzenarienPool = [
       "Essen ist notwendig – tägliches Fast Food ist es nicht. Die kumulierten Kosten von ca. 192,00 Euro monatlich übersteigen das gesamte Taschengeld vieler Jugendlicher bei Weitem. Qualität und Nachhaltigkeit sind bei Fast Food gering.",
     alternative:
       "Ein Pausenbrot von zu Hause kostet nahezu nichts. Gelegentlicher Fast-Food-Besuch (1–2× pro Woche) senkt die Ausgaben auf 32–64 Euro monatlich.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> Nach der Schule geht ${p.name} mit der Clique fast täglich zur Fast-Food-Kette in der Nähe. Es gehört einfach dazu: Die anderen gehen auch, und zusammen essen macht Spaß. Pro Besuch gibt ${p.vars.vNom} etwa <strong>8,00 Euro</strong> aus (Menü mit Getränk). An 24 Schultagen summiert sich das auf ca. <strong>192,00 Euro pro Monat</strong>.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} hat bemerkt, dass am Monatsende kaum Geld mehr übrig ist. ${p.vars.vNom} hat bisher nie genau nachgerechnet, was die täglichen Fast-Food-Besuche insgesamt kosten – und was ${p.vars.vNom} stattdessen damit anstellen könnte.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `Die kumulierten Fast-Food-Ausgaben fressen einen Großteil des verfügbaren Einkommens auf. ${p.name} kann kaum etwas sparen und muss auf andere Wünsche verzichten. Tägliches Fast Food ist zudem langfristig gesundheitlich bedenklich und erzeugt erheblich mehr Verpackungsmüll als selbst zubereitetes Essen.`;
     },
@@ -331,12 +343,14 @@ const kaufSzenarienPool = [
       "Körperpflege ist eine echte Notwendigkeit. Die Wahl von Naturkosmetik ist bewusst und werteorientiert – Qualität und Nachhaltigkeit stehen im Vordergrund. Die Ausgabe ist dauerhaft im Budget eingeplant und nicht impulsiv.",
     alternative:
       "Einzelne Produkte können durch günstigere, aber ebenfalls schadstoffarme Drogerieprodukte ersetzt werden, wenn das Budget knapper wird.",
+    /** Erstellt den Situationstext für das Fallbeispiel. */
     situationFn(p, e, a) {
       return `<p><span class="fb-absatz-titel">Zur Person:</span> ${p.name} (${p.alter} Jahre) ist ${p.typ}. ${e.einnahmenText}</p>
 <p><span class="fb-absatz-titel">Ausgaben:</span> ${a.ausgabenText}</p>
 <p><span class="fb-absatz-titel">Situation:</span> ${p.name} kauft seit einem Jahr bewusst Naturkosmetik: ein schadstoffarmes Shampoo (9,50 Euro), ein veganes Duschgel (8,00 Euro) und eine Feuchtigkeitscreme ohne Silikone (10,50 Euro). Zusammen <strong>28,00 Euro pro Monat</strong>. Vergleichbare Discounterprodukte würden zusammen etwa 8,00 Euro kosten.</p>
 <p><span class="fb-absatz-titel">Überlegung:</span> ${p.name} ist überzeugt, mit diesen Produkten nicht nur die eigene Haut zu schonen, sondern auch einen Beitrag zum Umweltschutz zu leisten. Die Ausgabe ist seit Monaten fest im Budget eingeplant – ${p.vars.vNom} verzichtet dafür bewusst auf andere Dinge.</p>`;
     },
+    /** Beschreibt die Konsequenzen des Kaufs. */
     konsequenzFn(p) {
       return `${p.name} gibt bewusst mehr für Körperpflege aus, weil Nachhaltigkeit und Gesundheit ${p.vars.vDat} wichtig sind. Da die Ausgabe langfristig geplant und ins Budget integriert ist, entstehen keine finanziellen Engpässe.`;
     },
@@ -364,12 +378,7 @@ const freundePool = [
   "Jan",
 ];
 
-/**
- * Implements elternPool.
- *
- * @param {any} weiblich
- * @returns {unknown}
- */
+/** Liefert passende Formulierungen für „Eltern“ je nach Geschlecht. */
 function elternPool(weiblich) {
   // Dativ nach "von": von seinen Eltern / von seiner Mutter / von seinem Vater
   return weiblich
@@ -405,25 +414,13 @@ const kriterienLabel = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements rnd.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl zwischen min und max in Schritten von step. */
 function rnd(min, max, step = 5) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
-/**
- * Implements fmt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl deutsch mit zwei Dezimalstellen. */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -431,12 +428,7 @@ function fmt(n) {
   });
 }
 
-/**
- * Implements gVars.
- *
- * @param {any} person
- * @returns {unknown}
- */
+/** Erzeugt geschlechtsabhängige Pronomen und Zufallsbezüge für eine Person. */
 function gVars(person) {
   const w = person.geschlecht === "w";
   return {
@@ -457,12 +449,7 @@ function gVars(person) {
 // ============================================================================
 // EINNAHMEN GENERIEREN
 // ============================================================================
-/**
- * Implements genEinnahmen.
- *
- * @param {any} person
- * @returns {unknown}
- */
+/** Generiert zufällige Einnahmenposten passend zum Personentyp. */
 function genEinnahmen(person) {
   const typ = person.typ.toLowerCase();
   const istStudent = typ.includes("student");
@@ -509,12 +496,7 @@ function genEinnahmen(person) {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements genAusgaben.
- *
- * @param {any} person
- * @returns {unknown}
- */
+/** Generiert zufällige Ausgabenposten passend zum Personentyp. */
 function genAusgaben(person) {
   const typ = person.typ.toLowerCase();
   const istStudent = typ.includes("student");
@@ -555,14 +537,7 @@ function genAusgaben(person) {
 // ============================================================================
 // FLIESSTEXT AUFBAUEN
 // ============================================================================
-/**
- * Implements buildEinnahmenSatz.
- *
- * @param {any} lfdEin
- * @param {any} einmEin
- * @param {any} vars
- * @returns {unknown}
- */
+/** Formuliert die Einnahmen eines Fallbeispiels als Fließtext. */
 function buildEinnahmenSatz(lfdEin, einmEin, vars) {
   const texte = lfdEin.map((e) => {
     if (e.label.includes("Taschengeld"))
@@ -594,13 +569,7 @@ function buildEinnahmenSatz(lfdEin, einmEin, vars) {
   return satz;
 }
 
-/**
- * Implements buildAusgabenSatz.
- *
- * @param {any} ausPosten
- * @param {any} vars
- * @returns {unknown}
- */
+/** Formuliert die monatlichen Ausgaben als Fließtext. */
 function buildAusgabenSatz(ausPosten, vars) {
   const texte = ausPosten
     .map((e) => `${e.label} (<strong>${fmt(e.betrag)} Euro</strong>)`)
@@ -611,12 +580,7 @@ function buildAusgabenSatz(ausPosten, vars) {
 // ============================================================================
 // AUFGABE GENERIEREN
 // ============================================================================
-/**
- * Implements erstelleKonsumaufgabe.
- *
- * @param {any} personaTyp
- * @returns {unknown}
- */
+/** Erzeugt ein vollständiges Konsum-Fallbeispiel mit Szenario und Sparplan. */
 function erstelleKonsumaufgabe(personaTyp) {
   let pool;
   if (personaTyp === "alle")
@@ -649,6 +613,7 @@ function erstelleKonsumaufgabe(personaTyp) {
   const ersparnisHinweis =
     ersparnisse > 0 ? `${fmt(ersparnisse)} Euro` : "kaum Ersparnisse";
 
+  // Szenario passend zum Alter der Person auswählen
   let szPool = kaufSzenarienPool.filter(
     (s) => !person.minderjaehrig || s.minderjaehrigOk !== false,
   );
@@ -704,14 +669,7 @@ function erstelleKonsumaufgabe(personaTyp) {
 // ============================================================================
 // Render function
 // ============================================================================
-/**
- * Implements renderKonsumaufgabeBlock.
- *
- * @param {any} data
- * @param {any} nr
- * @param {any} gesamt
- * @returns {unknown}
- */
+/** Rendert Aufgaben- und Lösungsblock einer Konsumaufgabe als HTML. */
 function renderKonsumaufgabeBlock(data, nr, gesamt) {
   const {
     person,
@@ -971,11 +929,7 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 // ============================================================================
 // HAUPTFUNKTION
 // ============================================================================
-/**
- * Implements zeigeZufaelligeKonsumaufgaben.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Konsumaufgaben und zeigt sie auf der Seite an. */
 function zeigeZufaelligeKonsumaufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1068,12 +1022,9 @@ Alle Aufgaben mit Musterlösungen:
 ###AUFGABEN###
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den zuletzt generierten Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
+  /** Wandelt HTML-Text in einfachen Klartext um. */
   const klartext = (html) =>
     html
       .replace(/<\/p>/gi, "\n")
@@ -1126,11 +1077,7 @@ Konsequenz ohne Sparen: ${d.konsequenz}`;
   return KI_SYSTEM_PROMPT.replace("###AUFGABEN###", () => aufgabenBlock);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt Erfolgsfeedback. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1152,11 +1099,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Zeigt oder verblendet die Vorschau des KI-Prompts. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

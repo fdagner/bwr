@@ -12,9 +12,11 @@
  * @param {Object} d Additional booking case data.
  * @returns {void}
  */
+/** Fügt einen weiteren Buchungsfall als Moodle-Frage zur Fragenliste hinzu. */
 function moodleErfasseWeitereBuchungen(d) {
   const nr = String(d.nr).padStart(2, "0");
 
+  // Buchungszeilen je nach Vorsteuerfall aufbauen
   // With input tax: debit (net) + 2600 VORST to the payment account (gross).
   const zeilen = d.mitVorsteuer
     ? [
@@ -40,10 +42,12 @@ function moodleErfasseWeitereBuchungen(d) {
         },
       ];
 
+  // Feedbacktext mit Steuersatz oder Hinweis ergänzen
   const feedback = d.mitVorsteuer
     ? `<p>Steuersatz: ${d.vstSatz} %</p>`
     : "<p>Keine Vorsteuer (z. B. bei Versicherungsbeiträgen).</p>";
 
+  // Frage mit Text, Feedback und Buchungszeilen registrieren
   moodleFragen.push({
     name: `${String(d.typName).replace(/[\/\\]/g, "-")}_${nr}`,
     text: `<p>Bilde den Buchungssatz mit Kontennummern.</p><p>${d.satz}</p>`,

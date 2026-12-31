@@ -32,24 +32,13 @@ const zufallsnamen = [
   { vorname: "Erwin", nachname: "Ziegler", geschlecht: "m" },
 ];
 
-/**
- * Implements zufallsname.
- *
- * @param {any} ausschluss
- * @returns {unknown}
- */
+/** Wählt zufällig eine Person aus, deren Nachname noch nicht verwendet wurde. */
 function zufallsname(ausschluss = []) {
   const v = zufallsnamen.filter((n) => !ausschluss.includes(n.nachname));
   return v[Math.floor(Math.random() * v.length)];
 }
 
-/**
- * Implements ersetzeText.
- *
- * @param {any} text
- * @param {any} person
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter im Aufgabentext durch Namen und geschlechtsabhängige Pronomen. */
 function ersetzeText(text, person) {
   const w = person.geschlecht === "w";
   return text
@@ -275,12 +264,7 @@ const KATEGORIE_LABEL = {
   tariflich: "Tarifliche/betriebliche Personalzusatzkosten",
 };
 
-/**
- * Implements kategorieLabel.
- *
- * @param {any} k
- * @returns {unknown}
- */
+/** Liefert die Bezeichnung einer Kategorie der Personalzusatzkosten. */
 function kategorieLabel(k) {
   return KATEGORIE_LABEL[k] || k;
 }
@@ -346,11 +330,7 @@ Am Ende einer erfolgreich gelösten Übung:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Erstellt den KI-Prompt mit den zuletzt generierten Aufgaben und Musterlösungen. */
 function erstelleKiPromptText() {
   if (letzteGenerierteAufgaben.length === 0)
     return KI_PROMPT.replace(
@@ -365,26 +345,14 @@ function erstelleKiPromptText() {
   return KI_PROMPT.replace("###AUFGABEN und LOESUNGEN###", aufgabenText);
 }
 
-/**
- * Implements nimm.
- *
- * @param {any} pool
- * @param {any} n
- * @returns {unknown}
- */
+/** Zieht zufällig n Elemente aus einem Pool, bei Bedarf mit Wiederholung. */
 function nimm(pool, n) {
   let r = [];
   while (r.length < n) r = r.concat(shuffle(pool));
   return r.slice(0, n);
 }
 
-/**
- * Implements waehleAufgaben.
- *
- * @param {any} anzahl
- * @param {any} filter
- * @returns {unknown}
- */
+/** Wählt Aufgaben nach Kategorie oder gemischt gesetzlich und tariflich aus. */
 function waehleAufgaben(anzahl, filter) {
   if (filter !== "alle") {
     return nimm(
@@ -401,9 +369,7 @@ function waehleAufgaben(anzahl, filter) {
 }
 
 /**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
+ * Erzeugt Aufgaben und Lösungen, setzt sie in den Container und aktualisiert die KI-Vorschau.
  */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
@@ -464,6 +430,7 @@ function generiereAufgaben() {
     </div>
   `;
 
+  // --- LÖSUNGSTABELLE ---
   let loesungenHTML = `
     <br>
     <h2 class="loesung">Lösungen</h2>
@@ -512,11 +479,7 @@ function generiereAufgaben() {
   }
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -533,11 +496,7 @@ function kopiereKiPrompt() {
     .catch(() => zeigeModal("Kopieren nicht möglich."));
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -571,35 +530,21 @@ const MOODLE_PZ_ANTWORT_LABEL = {
 const MOODLE_PZ_PUNKTE_PRO_AUFGABE = 1;
 const MOODLE_PZ_ABLENKER = [];
 
-/**
- * Implements mfEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Zeichen für die sichere Ausgabe in Moodle-XML. */
 function mfEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mfCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Umhüllt einen Text als CDATA-Abschnitt für Moodle-XML. */
 function mfCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mfIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine eindeutige Zeitstempel-Basis für Moodle-Fragenamen. */
 function mfIdBasis() {
   const SCHLUESSEL = "moodlePzLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -611,16 +556,13 @@ function mfIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 // Liest Sachverhalt und Kategorie aus den Aufgaben-Boxen
-/**
- * Implements mfLeseAufgaben.
- *
- * @returns {unknown}
- */
+/** Liest die zuletzt generierten Aufgaben und ihre Kategorien für den Moodle-Export aus. */
 function mfLeseAufgaben() {
   const aufgaben = [];
   (letzteGenerierteAufgaben || []).forEach(({ fall, sachverhalt }) => {
@@ -634,12 +576,7 @@ function mfLeseAufgaben() {
   return aufgaben;
 }
 
-/**
- * Implements mfBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-XML für eine Zuordnungsfrage aus den Aufgaben. */
 function mfBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PZ_PUNKTE_PRO_AUFGABE;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -671,11 +608,7 @@ function mfBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktuellen Aufgaben als Moodle-Zuordnungsfrage. */
 function exportiereMoodle() {
   const aufgaben = mfLeseAufgaben();
   if (!aufgaben.length) {
@@ -685,6 +618,7 @@ function exportiereMoodle() {
   const xml = mfBaueMatchingXml(aufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-personalzusatzkosten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

@@ -453,6 +453,7 @@ bewertet.`;
       opts.fehlerRegel ||
       (mitBuchungen ? FEHLER_REGEL_BUCHUNG : FEHLER_REGEL_ALLGEMEIN);
 
+    // Prompt-Blöcke in fester Reihenfolge zusammenstellen.
     const teile = [];
     teile.push(ROLLE.replace("###BEREICH###", () => bereich));
     teile.push(GRUNDLAGE);
@@ -483,6 +484,7 @@ bewertet.`;
     teile.push(FORMATIERUNG);
     teile.push(REGELN + "\n" + fehlerRegel);
 
+    // Leerzeilen und überflüssige Leerzeichen am Zeilenende bereinigen.
     return teile
       .join("\n\n")
       .replace(/[ \t]+$/gm, "")
@@ -515,12 +517,7 @@ bewertet.`;
     return bauePrompt(opts);
   }
 
-  /**
-   * Escapes a value for use in XML text nodes and attributes.
-   *
-   * @param {any} s Value to escape.
-   * @returns {string} Escaped string.
-   */
+  /** Wandelt Sonderzeichen für die Verwendung in XML-Texten und -Attributen um. */
   function xmlEsc(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -529,24 +526,14 @@ bewertet.`;
       .replace(/"/g, "&quot;");
   }
 
-  /**
-   * Wraps a value in a CDATA section safe for Moodle XML.
-   *
-   * @param {any} s Value to wrap.
-   * @returns {string} CDATA block.
-   */
+  /** Bettet einen Text als CDATA-Abschnitt ein und maskiert enthaltene Endsequenzen. */
   function cdata(s) {
     return (
       "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
     );
   }
 
-  /**
-   * Encodes a UTF-8 string as Base64.
-   *
-   * @param {string} text UTF-8 text.
-   * @returns {string} Base64 string.
-   */
+  /** Kodiert einen UTF-8-Text blockweise als Base64-String. */
   function base64(text) {
     const bytes = new TextEncoder().encode(String(text ?? ""));
     let binaer = "";
@@ -557,13 +544,9 @@ bewertet.`;
     return btoa(binaer);
   }
 
-  /**
-   * Returns the pixel size of an SVG element for an `img` tag.
-   *
-   * @param {Element} svg SVG element.
-   * @returns {{w: number, h: number}} Width and height (0 when unknown).
-   */
+  /** Liest Breite und Höhe eines SVG-Elements aus Attributen bzw. viewBox aus. */
   function svgMasse(svg) {
+    /** Parst ein Größenattribut in ganze Pixel; Prozentangaben ergeben 0. */
     const zahl = function (name) {
       const roh = svg.getAttribute(name) || "";
       if (roh.indexOf("%") >= 0) return 0;
@@ -590,16 +573,8 @@ bewertet.`;
   }
 
   /**
-   * Builds a Moodle-safe file name for an embedded graphic.
-   *
-   * Moodle uses the `<file name="…">` attribute as the stored file name, so the
-   * name can be chosen freely. It is derived from the SVG id (e.g.
-   * `rechnungSVG` → `rechnung`) and reduced to ASCII letters, digits, dot,
-   * dash and underscore — other characters are replaced by `-`.
-   *
-   * @param {Element} svg SVG element.
-   * @param {string} ersatz Fallback base name.
-   * @returns {string} Sanitised base name without extension.
+   * Erzeugt aus SVG-ID, Titel oder Ersatz einen sicheren ASCII-Dateinamen
+   * ohne Endung für eingebettete Grafiken.
    */
   function dateiBasis(svg, ersatz) {
     const titelEl = svg.querySelector("title");
@@ -618,15 +593,8 @@ bewertet.`;
   }
 
   /**
-   * Turns graphics embedded in HTML into Moodle question files.
-   *
-   * Inline `<svg>` elements and `data:` images are replaced by
-   * `<img src="@@PLUGINFILE@@/name">`; the file content is returned separately
-   * so it can be written as `<file … encoding="base64">` into the XML.
-   *
-   * @param {string} html Question text HTML.
-   * @param {string} praefix File name prefix, e.g. "beleg".
-   * @returns {{html: string, dateien: Array<{name: string, base64: string}>}}
+   * Wandelt eingebettete SVG- und Data-URL-Bilder in Moodle-Plugin-Dateien um
+   * und liefert das angepasste HTML samt Dateiinhalten zurück.
    */
   function grafikenAlsDateien(html, praefix) {
     const prefix = praefix || "grafik";
@@ -635,6 +603,7 @@ bewertet.`;
     const dateien = [];
     const vergeben = Object.create(null);
     let nr = 0;
+    /** Vergibt einen eindeutigen Dateinamen mit Endung und merkt ihn als belegt. */
     const nameFuer = function (basis, endung) {
       nr += 1;
       let name = (basis || prefix + "-" + nr) + "." + endung;
@@ -647,6 +616,7 @@ bewertet.`;
       return name;
     };
 
+    // Inline-SVGs als eigenständige SVG-Dateien ablegen und durch img-Tags ersetzen.
     Array.from(halter.querySelectorAll("svg")).forEach(function (svg) {
       if (svg.parentElement && svg.parentElement.closest("svg")) return;
       let svgFuerDatei = svg;
@@ -687,6 +657,7 @@ bewertet.`;
       dateien.push({ name: name, base64: base64(markup) });
     });
 
+    // Data-URL-Bilder als Dateien übernehmen und src auf @@PLUGINFILE@@ umstellen.
     Array.from(halter.querySelectorAll("img")).forEach(function (img) {
       const treffer = /^data:image\/([a-z0-9.+-]+);base64,(.*)$/i.exec(
         img.getAttribute("src") || "",
@@ -704,19 +675,11 @@ bewertet.`;
   }
 
   /**
-   * Builds the complete Moodle XML for an `aitext` question.
-   *
-   * @param {Object} o Options.
-   * @param {string} o.titel Question name.
-   * @param {string} o.frageHtml Question text HTML.
-   * @param {string} [o.graderHtml] "Informationen für Beurteiler" HTML.
-   * @param {string} o.aiprompt Prompt for the AI grader.
-   * @param {string} o.markscheme Plain-text markscheme.
-   * @param {number} o.punkte Total points (`defaultgrade`).
-   * @param {string} [o.dateiPraefix="beleg"] Prefix for embedded file names.
-   * @returns {string} Complete quiz XML document.
+   * Baut das vollständige Moodle-XML für einen Fragetyp `aitext`
+   * einschließlich der eingebetteten Dateien.
    */
   function erstelleXml(o) {
+    // Grafiken aus Frage und Lösung als Dateien aufbereiten.
     const frage = grafikenAlsDateien(
       o.frageHtml || "",
       o.dateiPraefix || "beleg",
@@ -724,6 +687,7 @@ bewertet.`;
     const loesung = o.graderHtml
       ? grafikenAlsDateien(o.graderHtml, "loesung")
       : { html: "", dateien: [] };
+    /** Serialisiert eine Dateiliste als Base64-`<file>`-Einträge für das XML. */
     const dateienXml = function (liste) {
       return liste
         .map(
@@ -733,6 +697,7 @@ bewertet.`;
         .join("");
     };
 
+    // XML-Kopf und Frageelement mit eingebetteten Dateien zusammensetzen.
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
     xml += `  <question type="aitext">\n`;
     xml += `    <name>\n      <text>${xmlEsc(o.titel)}</text>\n    </name>\n`;
@@ -844,13 +809,7 @@ bewertet.`;
     }
   }
 
-  /**
-   * Starts the download of the generated XML.
-   *
-   * @param {string} xml XML content.
-   * @param {string} dateiname File name.
-   * @returns {void}
-   */
+  /** Startet den Download einer XML-Datei über einen temporären Blob-Link. */
   function herunterladen(xml, dateiname) {
     const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -872,6 +831,7 @@ bewertet.`;
    */
   function dateiname(thema) {
     const d = new Date();
+    /** Formatiert eine Zahl zweistellig mit führender Null. */
     const p = (n) => String(n).padStart(2, "0");
     return (
       "quiz-" +
@@ -957,6 +917,7 @@ bewertet.`;
    */
   function findeLoesungsMarker(root) {
     if (!root || !root.querySelector) return null;
+    // Zuerst über Klasse, sonst über typische Lösungsüberschriften suchen.
     let marker = root.querySelector(".loesung, .loesung-section");
     if (!marker) {
       marker = Array.from(root.querySelectorAll("h1,h2,h3,h4,h5,h6")).find(
@@ -1030,6 +991,7 @@ bewertet.`;
     const vorher = document.createElement("div");
     const nachher = document.createElement("div");
     let imLoesungsteil = false;
+    // Knoten bis zum Lösungsmarker der Aufgabe, alle folgenden der Lösung zuordnen.
     Array.from(halter.childNodes).forEach((knoten) => {
       if (knoten === marker) imLoesungsteil = true;
       (imLoesungsteil ? nachher : vorher).appendChild(knoten.cloneNode(true));

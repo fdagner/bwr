@@ -168,6 +168,7 @@ function bilanz7AuftragText(name) {
  * @returns {{av: string, ek: string, fk: string}} Rechenwege.
  */
 function bilanz7Rechenwege(stand) {
+  /** Formatiert einen Betrag für die Rechenwege. */
   const betrag = (n) => bilanz7Betrag(n);
   const av =
     stand.av.map((posten) => betrag(posten.wert)).join(" + ") +
@@ -196,8 +197,10 @@ function bilanz7Rechenwege(stand) {
  */
 function bilanz7LoesungHtml(stand) {
   const wege = bilanz7Rechenwege(stand);
+  /** Erzeugt eine Lösungszeile im Monospace-Stil. */
   const zeile = (text) =>
     `<p style="font-family:'Courier New',monospace; font-size:0.95em; margin:6px 0;">${text}</p>`;
+  // Rechenwege als Lösungszeilen ausgeben
   let html = `<h2 class="loesung">Lösung ${bilanz7PunkteTag(BILANZ7_PUNKTE)}</h2>`;
   html += zeile("Anlagevermögen = " + wege.av);
   html += zeile("Eigenkapital = " + wege.ek);
@@ -272,6 +275,7 @@ function zeigeBilanz7() {
   const stand = bilanz7Stand;
   const berechnung = bilanz7Typ() === "berechnung";
 
+  // Werte und Summen in die Bilanzzellen schreiben
   Object.keys(stand.werte).forEach((id) => {
     const zelle = bilanz7El(id);
     if (zelle) zelle.textContent = bilanz7Betrag(stand.werte[id]);
@@ -290,6 +294,7 @@ function zeigeBilanz7() {
   const datum = bilanz7El("bilanz7Datum");
   if (datum) datum.textContent = "01.01." + bilanz7Jahr();
 
+  // Aufgabenstellung, Lösung und Exportbereich ein-/ausblenden
   const auftrag = bilanz7El("bilanz7Auftrag");
   if (auftrag) {
     auftrag.hidden = !berechnung;
@@ -320,11 +325,13 @@ function zeigeBilanz7() {
  * @returns {void}
  */
 function generateRandomBilanz7() {
+  // Zufallswerte für alle Bilanzposten erzeugen
   const werte = {};
   BILANZ7_AKTIVA.concat(BILANZ7_UMLAUF, BILANZ7_FREMD).forEach((posten) => {
     werte[posten.id] = bilanz7Zufallswert(posten.min, posten.max);
   });
 
+  /** Erstellt die Postenobjekte einer Bilanzliste mit Wert. */
   const posten = (liste) =>
     liste.map((eintrag) => ({
       id: eintrag.id,
@@ -332,6 +339,7 @@ function generateRandomBilanz7() {
       wert: werte[eintrag.id],
     }));
 
+  // Summen und Eigenkapital berechnen
   const av = posten(BILANZ7_AKTIVA);
   const uv = posten(BILANZ7_UMLAUF);
   const fk = posten(BILANZ7_FREMD);
@@ -394,6 +402,7 @@ function bilanz7Fuellen() {
   platzhalter.selected = true;
   select.appendChild(platzhalter);
 
+  // Unternehmen sortiert ins Dropdown eintragen
   [...yamlData]
     .sort((a, b) => {
       const brancheA = a.unternehmen?.branche || "";
@@ -426,12 +435,7 @@ function bilanz7Fuellen() {
 // MOODLE-EXPORT: LÜCKENTEXT
 // ============================================================================
 
-/**
- * Escapes a value for use in XML text nodes and attributes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapter Text.
- */
+/** Maskiert einen Wert für XML-Textknoten und Attribute. */
 function bilanz7Esc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -440,12 +444,7 @@ function bilanz7Esc(s) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Wraps a value in a CDATA section safe for Moodle XML.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Verpackt einen Wert in einen CDATA-Block für Moodle-XML. */
 function bilanz7Cdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -469,6 +468,7 @@ function bilanz7IdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sekunde * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -683,6 +683,7 @@ function bilanz7BaueKiXml(stand, inhalt) {
  */
 function bilanz7ScormFall(stand) {
   const wege = bilanz7Rechenwege(stand);
+  /** Formatiert einen Betrag mit Eurozeichen für die SCORM-Lösung. */
   const betrag = (n) => bilanz7Esc(bilanz7Betrag(n)) + " €";
   let loesung = "<h3>Lösung</h3><ul>";
   loesung += `<li><strong>Anlagevermögen:</strong> ${betrag(stand.avSumme)} (${bilanz7Esc(wege.av)})</li>`;

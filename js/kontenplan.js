@@ -65,6 +65,7 @@ function baueKontoAuswahlYAML() {
   return _kontoAuswahlYAMLCache;
 }
 
+// Globale Getter-Eigenschaft bereitstellen, damit bestehende Zugriffe unverändert funktionieren.
 // Expose it globally under the previous name (getter instead of const) so that
 // accesses like const parsedData = jsyaml.load(kontoAuswahlYAML);
 // keep working unchanged.

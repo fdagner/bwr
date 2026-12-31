@@ -5,6 +5,7 @@ function randnum(length) {
   return Math.floor(Math.random() * length);
 }
 
+// Gespeicherte Codes und Einstellungen für die Fragengenerierung.
 var codes = [];
 
 // angezeigte Optionen in der Frage
@@ -19,11 +20,7 @@ var anzahl;
 // Anzahl der Antwortoptionen pro Frage
 var optionen;
 
-/**
- * Implements addInput.
- *
- * @returns {unknown}
- */
+/** Fügt dem Formular ein neues Code-Feld mit Gewicht-Eingabe hinzu. */
 function addInput() {
   var inputContainer = document.getElementById("input-container");
   var newInput = document.createElement("input");
@@ -41,12 +38,8 @@ function addInput() {
   inputContainer.appendChild(lineBreak);
 }
 
-// Generates the questions
-/**
- * Implements generateQuestions.
- *
- * @returns {unknown}
- */
+// Fragen aus den Formulareingaben erzeugen.
+/** Erstellt die GIFT-Fragen mit Antwortoptionen und Stashdrop-Codes und lädt die Datei herunter. */
 function generateQuestions() {
   // Array mit den eingegebenen Codes und Gewichten erstellen
   var codeInputs = document.getElementsByName("code[]");
@@ -60,6 +53,7 @@ function generateQuestions() {
     weights.push(parseInt(weightInputs[i].value));
   }
 
+  // Codes entsprechend ihrer Gewichtung mehrfach in die Ziehliste aufnehmen.
   for (var i = 0; i < codes.length; i++) {
     for (var j = 0; j < weights[i]; j++) {
       codes.push(codes[i]);
@@ -78,6 +72,7 @@ function generateQuestions() {
   // Fragen generieren
   var fragenContainer = document.getElementById("fragen-container");
   fragenContainer.innerHTML = "";
+  // GIFT-Fragen mit Antwortoptionen und Stashdrop-Shortcodes erzeugen.
   for (var i = 1; i <= anzahl; i++) {
     var frage = document.createElement("p");
     frage.innerHTML = "::Frage" + i + "::<br>Wähle eine Option aus.{<br>";
@@ -118,18 +113,14 @@ function generateQuestions() {
     frage.appendChild(endbr);
     fragenContainer.appendChild(frage);
   }
+  // GIFT-Inhalt als Textdatei zum Speichern anbieten.
   var myFile = new File([fragenContainer.innerText], "GIFTforStash.txt", {
     type: "text/plain;charset=utf-8",
   });
   saveAs(myFile);
 }
 
-/**
- * Implements removeRandomCode.
- *
- * @param {any} codesArray
- * @returns {unknown}
- */
+/** Entnimmt ein zufälliges Element aus dem Array und liefert es zurück. */
 function removeRandomCode(codesArray) {
   if (codesArray.length === 0) {
     return "";
@@ -139,11 +130,7 @@ function removeRandomCode(codesArray) {
   return removedCode;
 }
 
-/**
- * Implements addInput.
- *
- * @returns {unknown}
- */
+/** Fügt dem Formular ein neues Code-Feld mit Gewicht-Eingabe hinzu. */
 function addInput() {
   var inputContainer = document.getElementById("input-container");
   var newInput = document.createElement("input");
@@ -161,16 +148,14 @@ function addInput() {
   inputContainer.appendChild(lineBreak);
 }
 
-/**
- * Implements handleFileUpload.
- *
- * @returns {unknown}
- */
+/** Liest eine hochgeladene Code-Datei (Shortcode- oder CSV-Format) und füllt die Eingabefelder. */
 function handleFileUpload() {
   var fileInput = document.getElementById("file-input");
   var file = fileInput.files[0];
   var reader = new FileReader();
+  // Datei einlesen und je nach Format in die Eingabefelder übernehmen.
   reader.readAsText(file);
+  // Hochgeladenen Dateiinhalt nach dem Einlesen verarbeiten.
   reader.onload = function (event) {
     var inputContainer = document.getElementById("input-container");
     var codes = [];
@@ -178,7 +163,7 @@ function handleFileUpload() {
     var secrets = [];
     var text = event.target.result;
     if (text.indexOf("[stashdrop") !== -1) {
-      // Shortcode format
+      // Shortcode-Format
       codes = text.split("\n");
       for (var i = 0; i < codes.length; i++) {
         var weight = 1;
@@ -238,7 +223,7 @@ function handleFileUpload() {
       codes.splice(0, 2);
       weights.splice(0, 2);
     } else {
-      // CSV format
+      // CSV-Format
       codes = text.split("\n");
       for (var i = 0; i < codes.length; i++) {
         var weight = 1;
@@ -294,6 +279,7 @@ function handleFileUpload() {
 }
 
 // Existierende Inputs markieren
+// Bereits vorhandene Eingabefelder für den Dateiimport markieren.
 var existingInputs = document.getElementsByName("code[]");
 for (var i = 0; i < existingInputs.length; i++) {
   existingInputs[i].classList.add("existing-input");

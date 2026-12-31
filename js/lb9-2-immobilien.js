@@ -43,19 +43,23 @@ const immoMonatsnamen = [
   "Dezember",
 ];
 
+/** Wählt ein zufälliges Element aus einer Liste. */
 function immoPick(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }
 
+/** Erzeugt eine Zufallszahl zwischen min und max im angegebenen Schritt. */
 function immoRnd(min, max, step = 100) {
   const anzahl = Math.floor((max - min) / step) + 1;
   return min + Math.floor(Math.random() * anzahl) * step;
 }
 
+/** Rundet einen Wert auf zwei Nachkommastellen. */
 function immoRound2(wert) {
   return Math.round((Number(wert) || 0) * 100) / 100;
 }
 
+/** Formatiert eine Zahl als Euro-Betrag mit zwei Nachkommastellen. */
 function immoFormatEuro(wert) {
   const n = Number(wert) || 0;
   return (
@@ -66,6 +70,7 @@ function immoFormatEuro(wert) {
   );
 }
 
+/** Formatiert eine Zahl als Prozentangabe mit 0 bis 2 Nachkommastellen. */
 function immoFormatProzent(wert) {
   const n = Number(wert) || 0;
   return (
@@ -76,6 +81,7 @@ function immoFormatProzent(wert) {
   );
 }
 
+/** Escaped HTML-Sonderzeichen für die sichere Ausgabe im HTML. */
 function immoEsc(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -84,30 +90,36 @@ function immoEsc(text) {
     .replace(/"/g, "&quot;");
 }
 
+/** Liefert den Aufgabentext zur Zahlungsart des Kaufpreises. */
 function immoKaufZahlungText(ziel) {
   return ziel === "bank"
     ? "Der Kaufpreis wird direkt von unserem Bankkonto eingezogen."
     : "Der Kaufpreis wird auf Ziel beglichen.";
 }
 
+/** Gibt das Gegenkonto für Bankzahlung oder Kauf auf Ziel zurück. */
 function immoZahlungsKonto(ziel) {
   return ziel === "bank" ? IMMO_BK : IMMO_VE;
 }
 
+/** Wählt zufällig die Zahlungsart (Bank oder Ziel). */
 function immoZahlungsArt() {
   return Math.random() < 0.5 ? "ziel" : "bank";
 }
 
+/** Liest die gewählte Immobilienart aus dem Auswahlfeld. */
 function immoGetSelectedArt() {
   const sel = document.getElementById("immoArtSelect");
   if (sel && sel.value === "geschaeftsfaelle") return "geschaeftsfaelle";
   return sel && sel.value === "unbebaut" ? "unbebaut" : "bebaut";
 }
 
+/** Prüft, ob die übergebene Aufgabe im Modus Geschäftsfälle läuft. */
 function immoIstGeschaeftsfaelle(d = letzteImmobilienAufgabe) {
   return d?.modus === "geschaeftsfaelle";
 }
 
+/** Ermittelt den aktuell gewählten Kunden aus Eingabefeld oder Fallback. */
 function immoAktuellerKunde() {
   const kundeEl = document.getElementById("marketingKunde");
   return kundeEl && kundeEl.value
@@ -115,8 +127,10 @@ function immoAktuellerKunde() {
     : immoKunde || "[Modellunternehmen]";
 }
 
+/** Blendet die Eingabefelder passend zur gewählten Immobilienart ein oder aus. */
 function immoArtAnpassen() {
   const geschaeftsfaelle = immoGetSelectedArt() === "geschaeftsfaelle";
+  /** Schaltet die Sichtbarkeit eines Elements per ID um. */
   const zeige = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (el) el.style.display = sichtbar ? "" : "none";
@@ -135,6 +149,7 @@ function immoArtAnpassen() {
   }
 }
 
+/** Erhöht die Hausnummer in einer Straßenangabe um eins, falls vorhanden. */
 function immoObjektStrasse(strasse) {
   const text = String(strasse || "").trim();
   if (!text) return "";
@@ -160,6 +175,7 @@ function immoVerteile(betrag, landPreis, gebPreis) {
   return { land, geb };
 }
 
+/** Wählt zufällige Kaufpreise für Grundstück und Gebäude mit sinnvollen Anteilen. */
 function immoWaehleBebautePreise() {
   const anteile = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70];
   for (let versuch = 0; versuch < 80; versuch++) {
@@ -183,6 +199,7 @@ function immoWaehleBebautePreise() {
   return { landPreis: 300000, gebPreis: 500000 };
 }
 
+/** Füllt die Eingabefelder mit zufälligen Werten für Kaufpreis, Steuer und Notar. */
 function immoSchreibeZufaelligeWerteInInputs() {
   const art = immoGetSelectedArt();
   let landPreis = immoRnd(180000, 520000, 10000);
@@ -195,6 +212,7 @@ function immoSchreibeZufaelligeWerteInInputs() {
   const steuerSatz = IMMO_GRENZE;
   const notarNetto = immoRnd(500, 2600, 100);
 
+  /** Setzt den Wert eines Eingabefelds, sofern das Element existiert. */
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val;
@@ -205,6 +223,7 @@ function immoSchreibeZufaelligeWerteInInputs() {
   setVal("immoNotarInput", notarNetto);
 }
 
+/** Liest eine Zahl aus einem Eingabefeld und liefert bei ungültigen Werten den Standard. */
 function immoLeseZahl(id, standard) {
   const el = document.getElementById(id);
   if (!el) return standard;
@@ -216,6 +235,7 @@ function immoLeseZahl(id, standard) {
   return Number.isFinite(n) ? n : standard;
 }
 
+/** Berechnet aus Eingaben und Einstellungen alle Daten der Immobilienaufgabe. */
 function immoBaueDaten() {
   const art = immoGetSelectedArt();
   let landPreis = Math.round(immoLeseZahl("immoGrundstueckInput", 0));
@@ -317,6 +337,7 @@ function immoBaueDaten() {
     belege.push({ nr: 4, art: "makler", titel: "Maklerrechnung" });
   }
 
+  // Alle berechneten Werte für Anzeige, Belege und Exporte speichern.
   letzteImmobilienAufgabe = {
     art,
     kunde,
@@ -366,6 +387,7 @@ function immoBaueDaten() {
   return letzteImmobilienAufgabe;
 }
 
+/** Erstellt die Buchungssätze zum Kauf, zur Grunderwerbsteuer, Notarkosten und Abschreibung. */
 function immoBuchungen(d) {
   const zahlungsKonto = immoZahlungsKonto(d.zahlung);
   const buchungen = [];
@@ -445,6 +467,7 @@ function immoBuchungen(d) {
   return buchungen;
 }
 
+/** Ermittelt die Punkteverteilung der aktuellen Immobilienaufgabe. */
 function immoPunkte(d) {
   const a1 = d.art === "bebaut" ? 3 : 2;
   const buchungen = immoBuchungen(d);
@@ -453,10 +476,12 @@ function immoPunkte(d) {
   return { a1, a2, punkte, gesamt: a1 + a2 };
 }
 
+/** Formatiert eine Punktzahl über die Moodle-Klassenhelfer. */
 function immoPunkteText(n) {
   return MoodleAiText.punkteText(n);
 }
 
+/** Baut den Aufgabentext für den Immobilienkauf als Klartext. */
 function immoGeschaeftsfallText(d) {
   let text =
     d.art === "bebaut"
@@ -472,6 +497,7 @@ function immoGeschaeftsfallText(d) {
   return text;
 }
 
+/** Baut die HTML-Darstellung des Immobilien-Geschäftsfalls. */
 function immoGeschaeftsfallHtml(d) {
   const kaufSatz =
     d.art === "bebaut"
@@ -496,10 +522,12 @@ function immoGeschaeftsfallHtml(d) {
     ${notarBlock}`;
 }
 
+/** Erstellt die Tabelle der Anschaffungskosten mit anteiliger Verteilung. */
 function immoAkTabelleHtml(d) {
   const hatGeb = d.art === "bebaut";
   const euro = immoFormatEuro;
   const satz = String(d.steuerSatz).replace(".", ",");
+  /** Gibt die Tabellenzellen für Grundstück und optional Gebäude aus. */
   const col = (land, geb) =>
     hatGeb
       ? `<td style="text-align:right;padding:3px 8px;white-space:nowrap;font-size:13px;">${land}</td><td style="text-align:right;padding:3px 8px;white-space:nowrap;font-size:13px;">${geb}</td>`
@@ -531,9 +559,11 @@ function immoAkTabelleHtml(d) {
   return html;
 }
 
+/** Stellt einen Buchungssatz als HTML-Tabelle mit Alternativkonten dar. */
 function immoBuchungHtml(b) {
   const soll = Array.isArray(b.soll) ? b.soll : [];
   const haben = Array.isArray(b.haben) ? b.haben : [];
+  /** Baut eine Buchungssatztabelle mit dem angegebenen Habenkonto und Betrag. */
   const makeTable = (hKonto, hBetrag) => {
     let rows = "";
     soll.forEach((p, i) => {
@@ -560,6 +590,7 @@ function immoBuchungHtml(b) {
   return html;
 }
 
+/** Erstellt die Nebenrechnung zur anteiligen Grunderwerbsteuer. */
 function immoNebenrechnungSteuerHtml(d) {
   const aufteilung =
     d.art === "bebaut"
@@ -568,8 +599,10 @@ function immoNebenrechnungSteuerHtml(d) {
   return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = ${immoFormatEuro(d.steuer)}.${aufteilung}</p>`;
 }
 
+/** Zeigt die prozentuale Verteilung der Anschaffungsnebenkosten auf Grundstück und Gebäude. */
 function immoVerteilungHtml(d) {
   if (d.art !== "bebaut" || d.gesamtPreis <= 0) return "";
+  /** Formatiert einen Prozentwert mit zwei Nachkommastellen. */
   const prozentText = (wert) =>
     immoRound2(wert).toLocaleString("de-DE", {
       minimumFractionDigits: 2,
@@ -600,6 +633,7 @@ function immoVerteilungHtml(d) {
       ),
     ]);
   }
+  // Rechenzeilen für die anteilige Verteilung der Nebenkosten erzeugen.
   const berechnungen = posten
     .map(
       ([label, gesamt, land, geb]) =>
@@ -616,6 +650,7 @@ function immoVerteilungHtml(d) {
     </div>`;
 }
 
+/** Erstellt die Nebenrechnung zu Notarkosten und Grundbuchgebühren. */
 function immoNebenrechnungNebenkostenHtml(d) {
   if (
     d.art !== "unbebaut" ||
@@ -626,14 +661,17 @@ function immoNebenrechnungNebenkostenHtml(d) {
   return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Nebenkosten:</strong> Notarkosten ${immoFormatEuro(d.notarNetto)} + Grundbuchgebühren ${immoFormatEuro(d.grundbuch)} = ${immoFormatEuro(immoRound2(d.notarNetto + d.grundbuch))}</p>`;
 }
 
+/** Liefert die Lösungstabelle zur Aufgabe mit den Anschaffungskosten. */
 function immoLoesungTask1Html(d) {
   return immoAkTabelleHtml(d);
 }
 
+/** Formuliert den Aufgabentext zur Gebäudeabschreibung. */
 function immoAbschreibungAufgabeText(d) {
   return `Der Abschreibungssatz für das Verwaltungsgebäude beträgt ${immoFormatProzent(d.afaSatz)}. Bilde den Buchungssatz für die Abschreibung des Verwaltungsgebäudes zum 31.12. des Geschäftsjahres.`;
 }
 
+/** Zeigt die Rechnung zur Jahres- und zeitanteiligen Abschreibung des Gebäudes. */
 function immoAbschreibungRechnungHtml(d) {
   if (d.art !== "bebaut") return "";
   const euro = immoFormatEuro;
@@ -647,6 +685,7 @@ function immoAbschreibungRechnungHtml(d) {
   return html;
 }
 
+/** Rendert Aufgabenstellung, Lösungen und Punkte der Immobilienaufgabe in den Container. */
 function renderAufgaben() {
   const d = letzteImmobilienAufgabe;
   const container = document.getElementById("Container");
@@ -719,6 +758,7 @@ function renderAufgaben() {
 // GESCHÄFTSFÄLLE (EINFACHE BUCHUNGSSÄTZE)
 // ============================================================================
 
+/** Berechnet die Punkte eines einzelnen Geschäftsfalls. */
 function immoFallPunkte(fall) {
   return (
     fall.soll.length +
@@ -727,6 +767,7 @@ function immoFallPunkte(fall) {
   );
 }
 
+/** Stellt die Nebenrechnung eines Geschäftsfalls als HTML-Tabelle dar. */
 function immoNebenrechnungHtml(fall) {
   if (!Array.isArray(fall.nebenrechnung) || !fall.nebenrechnung.length) {
     return "";
@@ -747,6 +788,7 @@ function immoNebenrechnungHtml(fall) {
   </div>`;
 }
 
+/** Summiert die Punkte aller Geschäftsfälle. */
 function immoGeschaeftsfaellePunkte(d) {
   return (d.faelle || []).reduce(
     (summe, fall) => summe + immoFallPunkte(fall),
@@ -754,6 +796,7 @@ function immoGeschaeftsfaellePunkte(d) {
   );
 }
 
+/** Formatiert einen Buchungssatz als Klartext mit Alternativkonten. */
 function immoBuchungPlainText(b) {
   const soll = b.soll
     .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
@@ -766,6 +809,7 @@ function immoBuchungPlainText(b) {
   return text;
 }
 
+/** Wählt zufällig Ziel- oder Bankzahlung für einen Geschäftsfall. */
 function immoFallZahlung() {
   const ziel = Math.random() < 0.5;
   return {
@@ -777,6 +821,7 @@ function immoFallZahlung() {
   };
 }
 
+/** Wählt zufällig Kaufpreisanteile für Grundstück und Gebäude (Summe 100 %). */
 function immoGfBebauteAnteile() {
   return immoPick([
     [20, 80],
@@ -795,6 +840,7 @@ function immoGfBebauteAnteile() {
   ]);
 }
 
+/** Erzeugt einen Geschäftsfall zum Kauf eines bebauten Grundstücks. */
 function immoFallKaufBebaut(kunde) {
   const landPreis = immoPick([
     150000, 180000, 200000, 220000, 240000, 260000,
@@ -820,6 +866,7 @@ function immoFallKaufBebaut(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zum Kauf eines unbebauten Grundstücks. */
 function immoFallKaufUnbebaut(kunde) {
   const landPreis = immoPick([
     180000, 200000, 220000, 240000, 260000, 280000, 300000,
@@ -838,6 +885,7 @@ function immoFallKaufUnbebaut(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Grundbuchgebühren für ein unbebautes Grundstück. */
 function immoFallGrundbuchgebuehren(kunde) {
   const grundbuch = immoPick([350, 400, 450, 500, 550, 600, 750, 900, 1200]);
   const zahlung = immoFallZahlung();
@@ -856,6 +904,7 @@ function immoFallGrundbuchgebuehren(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Grundbuchgebühren mit Anteilen für Grundstück und Gebäude. */
 function immoFallGrundbuchgebuehrenBebaut(kunde) {
   const grundbuch = immoPick([400, 500, 600, 750, 900, 1200, 1500]);
   const anteile = immoGfBebauteAnteile();
@@ -886,6 +935,7 @@ function immoFallGrundbuchgebuehrenBebaut(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Notarkosten für ein unbebautes Grundstück. */
 function immoFallNotarkosten(kunde) {
   const notarNetto = immoPick([1200, 1400, 1600, 1800, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
@@ -916,6 +966,7 @@ function immoFallNotarkosten(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Maklergebühren für ein unbebautes Grundstück. */
 function immoFallMaklergebuehren(kunde) {
   const maklerNetto = immoPick([
     5000, 6000, 7000, 7500, 8000, 9000, 10000,
@@ -942,6 +993,7 @@ function immoFallMaklergebuehren(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Notarkosten mit Anteilen für Grundstück und Gebäude. */
 function immoFallNotarkostenBebaut(kunde) {
   const notarNetto = immoPick([1200, 1600, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
@@ -978,6 +1030,7 @@ function immoFallNotarkostenBebaut(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zu Maklergebühren mit Anteilen für Grundstück und Gebäude. */
 function immoFallMaklergebuehrenBebaut(kunde) {
   const maklerNetto = immoPick([
     5000, 6000, 7000, 7500, 8000, 9000, 10000,
@@ -1010,6 +1063,7 @@ function immoFallMaklergebuehrenBebaut(kunde) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zur Grunderwerbsteuer für ein unbebautes Grundstück. */
 function immoFallGrunderwerbsteuer(kunde, variante) {
   const kaufpreis = immoPick([
     180000, 200000, 240000, 250000, 300000, 320000, 350000, 400000,
@@ -1053,6 +1107,7 @@ function immoFallGrunderwerbsteuer(kunde, variante) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zur Grunderwerbsteuer mit Verteilung auf Grundstück und Gebäude. */
 function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
   const kaufpreis = immoPick([
     300000, 350000, 400000, 450000, 500000, 550000, 600000, 700000,
@@ -1104,6 +1159,7 @@ function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zur Grundsteuer als laufende Steuer. */
 function immoFallGrundsteuer(kunde, variante) {
   const messbetrag = immoPick([100, 150, 200, 250, 300, 350, 400, 500]);
   const hebesatz = immoPick([300, 350, 400, 450, 500, 550, 600]);
@@ -1131,6 +1187,7 @@ function immoFallGrundsteuer(kunde, variante) {
   };
 }
 
+/** Erzeugt einen Geschäftsfall zur Abschreibung eines Gebäudes. */
 function immoFallAbschreibung(kunde) {
   const ak = immoPick([
     150000, 200000, 250000, 300000, 360000, 400000, 450000, 500000,
@@ -1176,11 +1233,13 @@ function immoFallAbschreibung(kunde) {
   };
 }
 
+/** Liest den Zustand einer Kategorie-Checkbox (standardmäßig aktiv). */
 function immoGfAuswahl(id) {
   const el = document.getElementById(id);
   return el ? el.checked : true;
 }
 
+/** Ermittelt die aktivierten Geschäftsfall-Kategorien aus den Checkboxen. */
 function immoGfKategorien() {
   const aktiv = [];
   if (immoGfAuswahl("immoGfKauf")) aktiv.push("kauf");
@@ -1191,6 +1250,7 @@ function immoGfKategorien() {
   return aktiv;
 }
 
+/** Liefert die Generatorfunktionen einer Geschäftsfall-Kategorie. */
 function immoGfPool(kunde, kategorie) {
   switch (kategorie) {
     case "kauf":
@@ -1218,6 +1278,7 @@ function immoGfPool(kunde, kategorie) {
   }
 }
 
+/** Liest die gewünschte Anzahl an Geschäftsfällen (1 bis 10). */
 function immoGfAnzahl() {
   const el = document.getElementById("immoGfAnzahl");
   const n = parseInt(el?.value, 10);
@@ -1225,6 +1286,7 @@ function immoGfAnzahl() {
   return Math.max(1, Math.min(10, n));
 }
 
+/** Generiert die gewünschte Anzahl unterschiedlicher Geschäftsfälle ohne Text-Duplikate. */
 function immoErstelleGeschaeftsfaelle(kunde) {
   const ziel = immoGfAnzahl();
   const kategorien = immoGfKategorien();
@@ -1238,6 +1300,7 @@ function immoErstelleGeschaeftsfaelle(kunde) {
   const faelle = [];
   const gesehen = new Set();
 
+  // Generatorliste vorbereiten und durchmischen, damit zuerst jeder Bereich vorkommt.
   const basisGeneratoren =
     poolsNachKategorie.length === 1
       ? [...poolsNachKategorie[0].pool]
@@ -1281,6 +1344,7 @@ function immoErstelleGeschaeftsfaelle(kunde) {
   return faelle;
 }
 
+/** Erstellt die HTML-Liste der Geschäftsfall-Aufgabentexte. */
 function immoGeschaeftsfaelleAufgabenHtml(d) {
   return `
     <ol>${d.faelle
@@ -1288,6 +1352,7 @@ function immoGeschaeftsfaelleAufgabenHtml(d) {
       .join("")}</ol>`;
 }
 
+/** Erstellt die HTML-Lösungen zu allen Geschäftsfällen. */
 function immoGeschaeftsfaelleLoesungenHtml(d) {
   return d.faelle
     .map(
@@ -1309,6 +1374,7 @@ function immoGeschaeftsfaelleLoesungenHtml(d) {
     .join("");
 }
 
+/** Rendert die Geschäftsfälle mit Lösungen in den Container. */
 function renderGeschaeftsfaelle() {
   const d = letzteImmobilienAufgabe;
   const container = document.getElementById("Container");
@@ -1361,6 +1427,7 @@ function immoKaufvertragBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Baut die URL für die Notarkostenrechnung über belege.html. */
 function immoNotarBelegUrl(d) {
   const params = new URLSearchParams();
   params.set("beleg", "immobilien");
@@ -1378,6 +1445,7 @@ function immoNotarBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Baut die URL für den Grunderwerbsteuerbescheid über belege.html. */
 function immoGrunderwerbsteuerBelegUrl(d) {
   const params = new URLSearchParams();
   params.set("beleg", "bescheid");
@@ -1391,6 +1459,7 @@ function immoGrunderwerbsteuerBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Baut die URL für den Grundsteuerbescheid über belege.html. */
 function immoGrundsteuerBelegUrl(d) {
   const params = new URLSearchParams();
   params.set("beleg", "bescheid");
@@ -1404,6 +1473,7 @@ function immoGrundsteuerBelegUrl(d) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Baut die URL für einen Kontoauszug zur Steuerabbuchung. */
 function immoKontoauszugBelegUrl(d, basis) {
   const params = new URLSearchParams();
   params.set("beleg", "kontoauszug");
@@ -1429,6 +1499,7 @@ function immoKontoauszugBelegUrl(d, basis) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Ermittelt Kunde, Objektadresse und aktuelles Datum als Basis für Belege. */
 function immoBelegBasisDaten(kunde) {
   const firma = (window.yamlData || []).find(
     (item) => item?.unternehmen?.name === kunde,
@@ -1446,6 +1517,7 @@ function immoBelegBasisDaten(kunde) {
   };
 }
 
+/** Fügt die übergebenen Beleg-Buttons in die Button-Spalte ein. */
 function immoFuegeBelegButtonsEin(col, buttons) {
   buttons.forEach((entry) => {
     const wrap = document.createElement("div");
@@ -1467,9 +1539,11 @@ function immoFuegeBelegButtonsEin(col, buttons) {
   });
 }
 
+/** Erstellt je Geschäftsfall die passenden Beleg-Buttons. */
 function immoGeschaeftsfaelleBelegButtons(d) {
   const basis = immoBelegBasisDaten(d.kunde);
   const buttons = [];
+  // Für jeden Geschäftsfall passende Belege sammeln.
   (d.faelle || []).forEach((fall, idx) => {
     const nr = idx + 1;
     const vorher = buttons.length;
@@ -1528,6 +1602,7 @@ function immoGeschaeftsfaelleBelegButtons(d) {
   return buttons;
 }
 
+/** Rendert die Beleg-Buttons für die aktuelle Aufgabe oder die Geschäftsfälle. */
 function renderBelegButtons() {
   const d = letzteImmobilienAufgabe;
   const col = document.getElementById("button-column");
@@ -1629,6 +1704,7 @@ Abschreibung Verwaltungsgebäude:
 ###AUFGABEN###
 `;
 
+/** Baut den KI-Prompt aus Grundprompt und aktuellen Aufgabenlösungen. */
 function erstelleKiPromptText() {
   if (!letzteImmobilienAufgabe) {
     return IMMO_KI_BASE_PROMPT.replace(
@@ -1691,6 +1767,7 @@ ${immoBuchungen(d)
   return IMMO_KI_BASE_PROMPT.replace("###AUFGABEN###", kontext);
 }
 
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPromptImmobilien() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -1709,6 +1786,7 @@ function kopiereKiPromptImmobilien() {
     });
 }
 
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschauImmobilien() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1724,6 +1802,7 @@ function toggleKiPromptVorschauImmobilien() {
   }
 }
 
+/** Aktualisiert die sichtbare KI-Prompt-Vorschau bei Änderungen. */
 window.immoAktualisiereKiPrompt = function () {
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && getComputedStyle(vorschau).display !== "none") {
@@ -1735,6 +1814,7 @@ window.immoAktualisiereKiPrompt = function () {
 // MOODLE-EXPORT (KI-FEEDBACK)
 // ============================================================================
 
+/** Erstellt den Bewertungs-Prompt für den Moodle-KI-Export. */
 function moodleAiPrompt(d) {
   if (immoIstGeschaeftsfaelle(d)) {
     const basis = MoodleAiText.basisPrompt(d.faelle.length, {
@@ -1774,14 +1854,17 @@ ZUSATZREGELN FÜR KAUF VON IMMOBILIEN
   );
 }
 
+/** Escaped Text für XML über die Moodle-Klassenhelfer. */
 function moodleAiEsc(s) {
   return MoodleAiText.xmlEsc(s);
 }
 
+/** Verpackt Text in einen CDATA-Abschnitt für XML. */
 function moodleAiCdata(s) {
   return MoodleAiText.cdata(s);
 }
 
+/** Stellt die verbindlichen Werte und Buchungssätze für das Bewertungsschema zusammen. */
 function immoMoodleWerteblock(d) {
   let ms = "";
   ms += `Kaufpreis Grundstück: ${immoFormatEuro(d.landPreis)}\n`;
@@ -1823,6 +1906,7 @@ function immoMoodleWerteblock(d) {
   return ms;
 }
 
+/** Erstellt das Bepunktungsschema für den Modus Geschäftsfälle. */
 function erstelleMoodleMarkschemeGeschaeftsfaelle(d, inhalt) {
   let ms = "BEPUNKTUNGSSCHEMA\n\n";
   if (inhalt && inhalt.aufgabeHtml) {
@@ -1856,6 +1940,7 @@ function erstelleMoodleMarkschemeGeschaeftsfaelle(d, inhalt) {
   return ms;
 }
 
+/** Erstellt das Bepunktungsschema für die aktuelle Immobilienaufgabe. */
 function erstelleMoodleMarkscheme(d, inhalt) {
   if (immoIstGeschaeftsfaelle(d)) {
     return erstelleMoodleMarkschemeGeschaeftsfaelle(d, inhalt);
@@ -1923,6 +2008,7 @@ function erstelleMoodleMarkscheme(d, inhalt) {
   return ms;
 }
 
+/** Baut das vollständige Moodle-XML für die KI-Frage. */
 function erstelleMoodleAiXml(d, inhalt) {
   if (immoIstGeschaeftsfaelle(d)) {
     return MoodleAiText.erstelleXml({
@@ -1947,6 +2033,7 @@ function erstelleMoodleAiXml(d, inhalt) {
   });
 }
 
+/** Kopiert Prompt und Bepunktungsschema in die Zwischenablage. */
 async function kopiereMoodleKiPrompt() {
   if (!letzteImmobilienAufgabe) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -1973,6 +2060,7 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
+/** Exportiert die aktuelle Aufgabe als Moodle-XML-Datei. */
 function exportiereMoodle() {
   if (!letzteImmobilienAufgabe) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -1995,6 +2083,7 @@ window.exportiereMoodle = exportiereMoodle;
 // SCORM-EXPORT
 // ============================================================================
 
+/** Wandelt einen Betrag in eine SCORM-taugliche Zahl um. */
 function immoScormZahl(wert) {
   const n = Number(wert);
   if (!Number.isFinite(n)) return 0;
@@ -2009,6 +2098,7 @@ function immoScormZahl(wert) {
   );
 }
 
+/** Wandelt HTML in Klartext für den SCORM-Export um. */
 function immoScormText(wert) {
   return String(wert || "")
     .replace(/<br\s*\/?>/gi, " ")
@@ -2022,12 +2112,16 @@ function immoScormText(wert) {
     .trim();
 }
 
+/** Baut den SCORM-Fall der aktuellen Immobilienaufgabe. */
 function immoScormFall(d) {
   const hatGeb = d.art === "bebaut";
   const spalten = hatGeb ? ["Grundstück", "Gebäude"] : ["Grundstück"];
+  /** Erzeugt einen festen Betragseintrag für die SCORM-Tabelle. */
   const fest = (wert) => ({ art: "betrag", wert: immoScormZahl(wert), fest: true });
+  /** Ordnet Werte den Spalten Grundstück und optional Gebäude zu. */
   const zelle = (land, geb) => (hatGeb ? [land, geb] : [land]);
 
+  /** Erzeugt einen prüfbaren Betragseintrag mit Feld-ID. */
   const zahl = (wert, id) => ({
     art: "betrag",
     wert: immoScormZahl(wert),
@@ -2168,6 +2262,7 @@ function immoScormFall(d) {
   };
 }
 
+/** Exportiert die aktuelle Aufgabe oder die Geschäftsfälle als SCORM-Paket. */
 function exportiereScormImmobilien() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -2177,6 +2272,7 @@ function exportiereScormImmobilien() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
+  /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
   const konten = (window.KONTENPLAN || []).map((konto) =>
     kontoLabel(konto.nr),
   );
@@ -2217,6 +2313,7 @@ window.exportiereScormImmobilien = exportiereScormImmobilien;
 // HAUPTGENERATOR / INITIALISIERUNG
 // ============================================================================
 
+/** Erzeugt Geschäftsfälle, speichert sie und rendert Aufgaben samt Belegen. */
 function zeigeImmobilienGeschaeftsfaelle() {
   const kunde = immoAktuellerKunde();
   const faelle = immoErstelleGeschaeftsfaelle(kunde);
@@ -2225,6 +2322,7 @@ function zeigeImmobilienGeschaeftsfaelle() {
   renderBelegButtons();
 }
 
+/** Startet je nach Auswahl Geschäftsfälle oder eine zufällige Immobilienaufgabe. */
 function zeigeZufaelligeImmobilienAufgabe() {
   immoArtAnpassen();
   if (immoGetSelectedArt() === "geschaeftsfaelle") {
@@ -2235,6 +2333,7 @@ function zeigeZufaelligeImmobilienAufgabe() {
   zeigeImmobilienAufgabeMitInputs();
 }
 
+/** Generiert die Aufgabe aus den aktuellen Eingabewerten und rendert sie. */
 function zeigeImmobilienAufgabeMitInputs() {
   immoArtAnpassen();
   if (immoGetSelectedArt() === "geschaeftsfaelle") {
@@ -2246,6 +2345,7 @@ function zeigeImmobilienAufgabeMitInputs() {
   renderBelegButtons();
 }
 
+/** Befüllt das Kunden-Auswahlfeld mit den Unternehmen aus yamlData. */
 function immoFillCompanyDropdowns() {
   if (!Array.isArray(window.yamlData) || window.yamlData.length === 0) return;
   const sortedCompanies = [...window.yamlData].sort((a, b) => {
@@ -2284,6 +2384,7 @@ function immoFillCompanyDropdowns() {
   if (bisher) kundeSelect.value = bisher;
 }
 
+/** Wählt das gespeicherte eigene Unternehmen im Kunden-Dropdown aus. */
 function immoAutoSelectMyCompany() {
   if (typeof autoSelectMyCompany === "function") {
     autoSelectMyCompany();
@@ -2295,6 +2396,7 @@ function immoAutoSelectMyCompany() {
   if (company) select.value = company;
 }
 
+// Initialisierung: Firmenliste laden und danach die erste Aufgabe anzeigen.
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("marketingKunde");
   if (kundeSelect) {
@@ -2306,6 +2408,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /** Initialisiert Auswahl und zeigt die erste zufällige Aufgabe. */
   const start = () => {
     immoFillCompanyDropdowns();
     immoAutoSelectMyCompany();
@@ -2319,6 +2422,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     zeigeZufaelligeImmobilienAufgabe();
   };
+  // Auf bereits geladene Unternehmensdaten warten oder auf das YAML-Event reagieren.
   if (Array.isArray(window.yamlData) && window.yamlData.length > 0) {
     start();
   } else {

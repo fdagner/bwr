@@ -853,6 +853,7 @@ function lkZeigeValidierungsFehler(errors) {
   if (actions) actions.insertAdjacentElement("beforebegin", banner);
 }
 
+/** Fügt die CSS-Regeln für fehlerhafte Eingabefelder einmalig in den Dokumentkopf ein. */
 (function lkInjectValidierungsCss() {
   if (document.getElementById("lk-validierung-style")) return;
   const style = document.createElement("style");
@@ -1372,6 +1373,7 @@ function lkIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -1891,6 +1893,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /** Füllt Dropdown, wählt Standardunternehmen und rendert die erste Zufallsaufgabe. */
   const starten = () => {
     lkFillCompanyDropdown();
     lkAutoSelectMyCompany();

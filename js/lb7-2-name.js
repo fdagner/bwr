@@ -68,12 +68,7 @@ const zufallsnamen = [
   { vorname: "Erwin", nachname: "Ziegler", geschlecht: "m" },
 ];
 
-/**
- * Implements zufallsname.
- *
- * @param {any} ausschluss
- * @returns {unknown}
- */
+/** Wählt zufällig eine Person aus, deren Nachname nicht ausgeschlossen ist. */
 function zufallsname(ausschluss = []) {
   const verfuegbar = zufallsnamen.filter(
     (n) => !ausschluss.includes(n.nachname),
@@ -82,13 +77,7 @@ function zufallsname(ausschluss = []) {
 }
 
 // Passende Rechtsform bestimmen
-/**
- * Implements rechtsformFuer.
- *
- * @param {any} person
- * @param {any} urspruenglicheRechtsform
- * @returns {unknown}
- */
+/** Bestimmt die passende Rechtsform abhängig von Person und ursprünglicher Rechtsform. */
 function rechtsformFuer(person, urspruenglicheRechtsform) {
   const behalten = ["OHG", "GbR", "KG", "GmbH", "AG", "mbB", "GmbH & Co. KG"];
   if (behalten.includes(urspruenglicheRechtsform))
@@ -101,14 +90,7 @@ function rechtsformFuer(person, urspruenglicheRechtsform) {
 // Platzhalter:
 //
 
-/**
- * Implements ersetzeText.
- *
- * @param {any} text
- * @param {any} fall
- * @param {any} person
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter im Text durch Personendaten, Pronomen und Rechtsform. */
 function ersetzeText(text, fall, person) {
   const neueRechtsform = rechtsformFuer(person, fall._originalRechtsform);
   const w = person.geschlecht === "w";
@@ -134,6 +116,7 @@ function ersetzeText(text, fall, person) {
 // ============================================================================
 // ============================================================================
 
+// Fallbeispiele zu den vier Grundsätzen der Firmenbildung.
 const faelle = [
 
   {
@@ -594,13 +577,7 @@ let letzteGenerierteAufgaben = [];
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleLoesungsText.
- *
- * @param {any} fall
- * @param {any} person
- * @returns {unknown}
- */
+/** Formuliert Urteil und Begründung einer Aufgabe als Lösungstext. */
 function erstelleLoesungsText(fall, person) {
   const begruendung = ersetzeText(fall.begruendung, fall, person);
   const urteil = fall.korrekt
@@ -613,11 +590,7 @@ function erstelleLoesungsText(fall, person) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt mit den aktuellen Aufgaben und Musterlösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
 
@@ -720,12 +693,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements grundsatzLabel.
- *
- * @param {any} key
- * @returns {unknown}
- */
+/** Liefert die ausgeschriebene Bezeichnung eines Firmenrechts-Grundsatzes. */
 function grundsatzLabel(key) {
   const map = {
     wahrheit: "Firmenwahrheit",
@@ -739,14 +707,7 @@ function grundsatzLabel(key) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements ersetzeText.
- *
- * @param {any} text
- * @param {any} fall
- * @param {any} person
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter im Text durch Personendaten, Pronomen und Rechtsform. */
 function ersetzeText(text, fall, person) {
   const neueRechtsform = rechtsformFuer(person, fall._originalRechtsform);
   const w = person.geschlecht === "w";
@@ -772,11 +733,7 @@ function ersetzeText(text, fall, person) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Aufgaben mit Person, Firmenname, Sachverhalt und Lösung. */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
   const filter = document.getElementById("filter").value;
@@ -784,6 +741,7 @@ function generiereAufgaben() {
 
   if (!container) return;
 
+  // Aufgabenpool nach Filter auswählen und auf die gewünschte Anzahl auffüllen.
   let pool =
     filter === "alle" ? faelle : faelle.filter((f) => f.grundsatz === filter);
   let gefuellt = [...pool];
@@ -792,6 +750,7 @@ function generiereAufgaben() {
 
   const verwendeteNachname = [];
 
+  // Jeder Aufgabe eine Person zuordnen und Platzhalter im Text ersetzen.
   letzteGenerierteAufgaben = ausgewaehlt.map((fall) => {
     const person = zufallsname(verwendeteNachname);
     verwendeteNachname.push(person.nachname);
@@ -804,10 +763,12 @@ function generiereAufgaben() {
     };
   });
 
+  // Aufgaben- und Lösungslisten aufbauen.
   let aufgabenHTML =
     "<h2>Aufgabe</h2><p>Entscheide jeweils, ob der Firmenname den rechtlichen Vorgaben entspricht. Nenne den betroffenen Grundsatz und begründe deine Entscheidung.</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösungen</h2>';
 
+  // Aufgabe und Lösung je Fall in die HTML-Listen schreiben.
   letzteGenerierteAufgaben.forEach(
     ({ fall, firmenname, sachverhalt, begruendung }, idx) => {
       aufgabenHTML += `<li style="margin-bottom: 1.4em;">
@@ -846,11 +807,7 @@ function generiereAufgaben() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -872,11 +829,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -894,11 +847,13 @@ function toggleKiPromptVorschau() {
 // INITIALISIERUNG
 // ============================================================================
 
+// Initialisierung: Prompt-Vorschau setzen und Aufgaben verzögert generieren.
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
+  // Aufgaben nach kurzer Verzögerung generieren.
   setTimeout(() => {
     generiereAufgaben();
   }, 300);

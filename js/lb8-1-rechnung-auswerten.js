@@ -25,6 +25,8 @@
   const TABELLE_KOPF_STYLE =
     "border:1px solid #333;padding:8px 12px;vertical-align:top;text-align:left;background:#f2f5f9;font-weight:600;";
 
+  // Hilfsfunktionen für Formatierung und Belegauswertung
+  /** Maskiert Sonderzeichen für sichere HTML-Ausgabe. */
   function htmlEsc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -33,6 +35,7 @@
       .replace(/"/g, "&quot;");
   }
 
+  /** Erzeugt ein gestyltes Punkte-Tag für die Lösungsanzeige. */
   function punkteTag(punkte) {
     const n = Math.max(0, Number(punkte) || 0);
     return (
@@ -43,10 +46,12 @@
     );
   }
 
+  /** Rundet eine Zahl kaufmännisch auf zwei Dezimalstellen. */
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   }
 
+  /** Parst eine Zahl tolerant im deutschen oder internationalen Format. */
   function parseZahl(value) {
     if (typeof value === "number") {
       return Number.isFinite(value) ? value : NaN;
@@ -64,11 +69,13 @@
     return Number.isFinite(n) ? n : NaN;
   }
 
+  /** Liefert den Zahlenwert oder einen Fallback bei ungültiger Eingabe. */
   function zahlOder(value, fallback) {
     const n = parseZahl(value);
     return Number.isFinite(n) ? n : fallback;
   }
 
+  /** Formatiert einen Betrag als Euro-Währung. */
   function formatEuro(value) {
     if (typeof formatCurrency === "function") return formatCurrency(value);
     return (
@@ -78,6 +85,7 @@
     );
   }
 
+  /** Formatiert eine Zahl in deutscher Schreibweise mit optionalen Nachkommastellen. */
   function formatZahlDe(value, maxDigits) {
     const digits = maxDigits === undefined ? 2 : maxDigits;
     const n = Number(value);
@@ -88,16 +96,20 @@
     });
   }
 
+  /** Formatiert eine Zahl als Prozentwert im deutschen Format. */
   function formatProzent(value) {
     return formatZahlDe(value, 2) + " %";
   }
 
+  /** Formatiert ein Date als TT.MM.JJJJ. */
   function formatDatum(date) {
     if (!(date instanceof Date) || isNaN(date.getTime())) return "";
+    /** Formatiert Zahlen zweistellig. */
     const p = (n) => String(n).padStart(2, "0");
     return `${p(date.getDate())}.${p(date.getMonth() + 1)}.${date.getFullYear()}`;
   }
 
+  /** Addiert eine Anzahl Tage auf ein Datum. */
   function addDays(date, days) {
     if (!(date instanceof Date) || isNaN(date.getTime())) return null;
     const d = new Date(date.getTime());
@@ -105,6 +117,7 @@
     return d;
   }
 
+  /** Mischt eine Array-Kopie zufällig (Fisher-Yates). */
   function shuffle(list) {
     const arr = list.slice();
     for (let i = arr.length - 1; i > 0; i--) {
@@ -114,11 +127,13 @@
     return arr;
   }
 
+  /** Liefert ein zufälliges Element aus einer nicht leeren Liste. */
   function zufallsElement(list) {
     if (!Array.isArray(list) || !list.length) return null;
     return list[Math.floor(Math.random() * list.length)];
   }
 
+  /** Liest einen getrimmten Formularwert aus dem gespeicherten Beleg. */
   function feldWert(item, elementId) {
     const fields = item && item.formState && item.formState.fields;
     if (!fields || !Object.prototype.hasOwnProperty.call(fields, elementId)) {
@@ -128,6 +143,7 @@
     return String(info && info.value !== undefined ? info.value : "").trim();
   }
 
+  /** Prüft, ob ein Formularfeld im gespeicherten Beleg vorhanden ist. */
   function hatFeld(item, elementId) {
     const fields = item && item.formState && item.formState.fields;
     return !!(
@@ -136,6 +152,7 @@
     );
   }
 
+  /** Extrahiert den sichtbaren Text aus SVG-/HTML-Markup eines Belegs. */
   function markupText(item) {
     const raw =
       (item && (item.svgContent || item.htmlContent)) ||
@@ -156,6 +173,7 @@
     return text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   }
 
+  /** Liest den Text eines bestimmten Elements aus dem Beleg-Markup. */
   function belegElementText(item, elementId) {
     const raw =
       (item && (item.svgContent || item.htmlContent)) ||
@@ -183,6 +201,7 @@
     return "";
   }
 
+  /** Sucht ein Unternehmen nach Namen in den geladenen YAML-Daten. */
   function findeUnternehmen(name) {
     const liste = Array.isArray(window.yamlData) ? window.yamlData : [];
     const gesucht = String(name || "").trim();
@@ -193,6 +212,7 @@
     );
   }
 
+  /** Wartet, bis die Unternehmensdaten geladen sind. */
   async function warteAufFirmen() {
     if (typeof window.companiesReady === "function") {
       try {
@@ -203,8 +223,10 @@
       }
     }
     if (Array.isArray(window.yamlData) && window.yamlData.length) return;
+    // Auf yamlDataLoaded warten, höchstens 1,5 Sekunden
     await new Promise((resolve) => {
       let fertig = false;
+      /** Beendet das Warten auf die Unternehmensdaten. */
       const done = () => {
         if (fertig) return;
         fertig = true;
@@ -215,6 +237,7 @@
     });
   }
 
+  /** Befüllt die Auswahl der Modellunternehmen aus den YAML-Daten. */
   function fuelleModellunternehmenSelect() {
     const select = document.getElementById("modellunternehmenSelect");
     if (!select) return;
@@ -246,6 +269,7 @@
     aktuellesModellunternehmen = select.value;
   }
 
+  /** Liefert das aktuell ausgewählte Modellunternehmen. */
   function holeModellunternehmen() {
     const select = document.getElementById("modellunternehmenSelect");
     const selected = select ? String(select.value || "").trim() : "";
@@ -383,10 +407,13 @@
     };
   }
 
+  // Kategorien mit Antwortkandidaten für die Aussagen aufbauen
+  /** Erstellt einen Antwortkandidaten mit Text, Korrektheit und Begründung. */
   function kandidat(text, korrekt, begruendung) {
     return { text, korrekt, begruendung };
   }
 
+  /** Erzeugt Aussagen zur Lieferbedingung (ab Werk / frei Haus). */
   function kategorieLieferbedingung(f) {
     if (!f.lieferbedingung) return null;
     const istAbWerk = f.lieferbedingung === "ab Werk";
@@ -426,6 +453,7 @@
     };
   }
 
+  /** Erzeugt Aussagen zum Eigentumsvorbehalt. */
   function kategorieEigentumsvorbehalt(f) {
     const seller = `„${f.sellerName}“`;
     const istEingang = f.perspektive === "eingang";
@@ -462,6 +490,7 @@
     };
   }
 
+  /** Bestimmt Rechtsformgruppe, Artikel und Bezeichnung aus der Rechtsform. */
   function rechtsformInfo(u) {
     if (!u) return null;
     const rf = String(u.rechtsform || "").trim();
@@ -493,6 +522,7 @@
     return null;
   }
 
+  /** Erzeugt Aussagen zu Rechtsformen und gesellschaftsrechtlichen Begriffen. */
   function kategorieRechtsform(f) {
     const firmen = [];
     [f.sellerCompany, f.buyerCompany].forEach((firma) => {
@@ -537,6 +567,7 @@
       });
     });
 
+    /** Normalisiert die Rechtsform für den Vergleich. */
     const normalisiereRechtsform = (u) =>
       String((u && u.rechtsform) || "")
         .toLowerCase()
@@ -687,6 +718,7 @@
     return { name: "Rechtsform", candidates };
   }
 
+  /** Erzeugt Aussagen zum Zahlungsziel und Fälligkeitsdatum. */
   function kategorieZahlungsziel(f) {
     if (!f.faelligkeit) return null;
     const datum = formatDatum(f.faelligkeit);
@@ -733,6 +765,7 @@
     };
   }
 
+  /** Erzeugt Aussagen zu Skonto, Skontofrist und Abzugsmöglichkeiten. */
   function kategorieSkonto(f) {
     const hatSkonto = f.skonto > 0 && f.skontofrist > 0;
     const istEingang = f.perspektive === "eingang";
@@ -811,6 +844,7 @@
     return { name: "Skonto", candidates };
   }
 
+  /** Erzeugt Aussagen zur Zahlungsbedingung „rein netto“. */
   function kategorieReinNetto(f) {
     if (!f.faelligkeit || !f.hatReinNetto) return null;
     const tage = formatZahlDe(f.zahlungsziel, 0);
@@ -842,6 +876,7 @@
     };
   }
 
+  /** Erzeugt Aussagen zu Rabatt und Sofortrabatt. */
   function kategorieRabatt(f) {
     const istEingang = f.perspektive === "eingang";
     const geber = istEingang
@@ -879,6 +914,7 @@
     };
   }
 
+  /** Erzeugt Aussagen zu Umsatzsteuer und USt-IdNr. */
   function kategorieUmsatzsteuer(f) {
     const candidates = [];
     if (f.hatUstIdNr) {
@@ -913,6 +949,7 @@
     return { name: "Umsatzsteuer", candidates };
   }
 
+  /** Erzeugt Aussagen zur gesetzlichen Aufbewahrungsfrist. */
   function kategorieAufbewahrung() {
     const jahre =
       Number(window.AUFBEWAHRUNG_BUCHUNGSBELEGE) > 0
@@ -935,6 +972,7 @@
     };
   }
 
+  /** Erzeugt Aussagen zum Verwendungszweck von Überweisungen. */
   function kategorieZahlungsverkehr() {
     return {
       name: "Zahlungsverkehr",
@@ -953,6 +991,7 @@
     };
   }
 
+  /** Sammelt alle für den Beleg verfügbaren Aussagen-Kategorien. */
   function baueKategorien(fakten) {
     return [
       kategorieLieferbedingung(fakten),
@@ -1008,6 +1047,8 @@
     return [];
   }
 
+  // Belegauswahl, Vorschau und Editor-Ausgabe
+  /** Prüft, ob ein Sammlungseintrag eine Rechnung (kein Angebot/Gutschrift) ist. */
   function istRechnung(item) {
     if (!item || typeof item !== "object") return false;
     const typ = item.belegType || (item.formState && item.formState.belegType);
@@ -1027,6 +1068,7 @@
     return /rechnung/i.test(String(item.title || "")) || /rechnung/i.test(text);
   }
 
+  /** Erstellt die HTML-Vorschau eines gespeicherten Belegs. */
   function belegVorschauHtml(item) {
     const markup =
       (item && (item.svgContent || item.htmlContent)) ||
@@ -1046,6 +1088,7 @@
     return "<p>Für diesen Beleg ist keine Vorschau gespeichert.</p>";
   }
 
+  /** Bettet Beleg-Markup mit fester Anzeigebreite für die Vorschau ein. */
   function belegVorschauMitBreite(markup) {
     const halter = document.createElement("div");
     halter.innerHTML = markup;
@@ -1104,6 +1147,7 @@
     return halter.innerHTML;
   }
 
+  /** Schreibt HTML in den Editor (Jodit oder Container-Fallback). */
   function setzeEditorHtml(html) {
     const container = document.getElementById("Container");
     if (!container) return;
@@ -1117,6 +1161,7 @@
     }
   }
 
+  /** Rendert Aufgabenblatt und Lösung in den Editor. */
   function renderAufgabenblatt() {
     if (!aktuellerBeleg || !aktuelleAussagen.length) {
       setzeEditorHtml("");
@@ -1190,6 +1235,7 @@
     setzeEditorHtml(html);
   }
 
+  /** Aktiviert die Aussagen-Schaltfläche und aktualisiert den Status. */
   function aktualisiereButtons() {
     const hatBeleg = !!aktuellerBeleg && aktuelleAussagen.length > 0;
     const btnNeue = document.getElementById("neueAussagenBtn");
@@ -1219,6 +1265,8 @@
     }
   }
 
+  // Ablaufsteuerung der Aussagen-Generierung
+  /** Wählt einen Beleg, erzeugt Aussagen und zeigt das Aufgabenblatt an. */
   async function ladeBeleg(item) {
     if (!item) return false;
     await warteAufFirmen();
@@ -1258,11 +1306,13 @@
     return true;
   }
 
+  /** Erzeugt für den aktuellen Beleg neue Zufallsaussagen. */
   async function neueAussagen() {
     if (!aktuellerBeleg) return;
     await ladeBeleg(aktuellerBeleg);
   }
 
+  /** Öffnet die Sammlungsauswahl gefiltert nach Rechnungen. */
   async function oeffneBelegAuswahl() {
     const picker =
       window.JoditEditor &&
@@ -1288,6 +1338,8 @@
     });
   }
 
+  // Punkteberechnung und Exporte
+  /** Berechnet die Gesamtpunktzahl (richtig 1, falsch 2 Punkte). */
   function punkteFuerAussagen(aussagen) {
     return (aussagen || []).reduce(
       (summe, a) => summe + (a.korrekt ? 1 : 2),
@@ -1295,10 +1347,12 @@
     );
   }
 
+  /** Formatiert eine Punktzahl mit Singular/Plural. */
   function punkteText(punkte) {
     return `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}`;
   }
 
+  /** Prüft, ob Beleg und Aussagen für einen Export vorhanden sind. */
   function rechnungExportBereit() {
     if (!aktuellerBeleg || !aktuelleAussagen.length) {
       zeigeModal(
@@ -1309,12 +1363,15 @@
     return true;
   }
 
+  /** Erzeugt einen Zeitstempel als Basis für Moodle-Frage-IDs. */
   function rechnungIdBasis() {
     const d = new Date();
+    /** Formatiert Zahlen zweistellig. */
     const p = (n) => String(n).padStart(2, "0");
     return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
   }
 
+  /** Konvertiert einen Beleg in die passende SCORM-Inhaltsstruktur. */
   function belegFuerScorm(item) {
     if (!item) return null;
     const content = item.content ? String(item.content) : "";
@@ -1346,6 +1403,7 @@
     return null;
   }
 
+  /** Baut den SCORM-Fall mit Auswahlfragen zu den Aussagen. */
   function baueRechnungScormFall() {
     const fall = {
       text: "Beurteile die Aussagen A bis C zum vorliegenden Beleg: Richtig oder Falsch?",
@@ -1372,6 +1430,7 @@
     return fall;
   }
 
+  /** Exportiert die aktuelle Aufgabe als SCORM-Paket. */
   function exportiereRechnungScorm() {
     if (!window.SCORMExport) {
       zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1386,6 +1445,7 @@
     });
   }
 
+  /** Trennt Editor-HTML in Aufgaben- und Lösungsbereich. */
   function trenneRechnungInhalt(html) {
     const original = String(html || "").trim();
     if (!original) {
@@ -1418,6 +1478,7 @@
           "Keine Lösungsüberschrift im Editor gefunden. Bitte den Lösungsbereich mit der Überschrift „Lösung“ kennzeichnen oder neu generieren. Der Export wurde abgebrochen.",
       };
     }
+    // Pfad zum Lösungsbereich im DOM ermitteln und dort entfernen
     const pfad = [];
     let cur = loesung;
     while (cur && cur !== halter) {
@@ -1441,6 +1502,7 @@
     };
   }
 
+  /** Liest und validiert den aktuellen Editorinhalt für Exporte. */
   function holeRechnungEditorInhalt() {
     if (!rechnungExportBereit()) return null;
     if (typeof MoodleAiText === "undefined") {
@@ -1457,6 +1519,7 @@
     return inhalt;
   }
 
+  /** Baut das Moodle-XML für die Zuordnungsfrage der Aussagen. */
   function erstelleRechnungZuordnungXml() {
     const punkte = aktuelleAussagen.length;
     const frageHtml =
@@ -1491,6 +1554,7 @@
     return xml;
   }
 
+  /** Lädt die Zuordnungsfrage als Moodle-XML herunter. */
   function exportiereRechnungZuordnung() {
     if (typeof MoodleAiText === "undefined") {
       zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1503,6 +1567,7 @@
     );
   }
 
+  /** Baut die Bewerterinformationen mit Bepunktung für den Freitext-Export. */
   function erstelleRechnungGraderHtml(inhalt) {
     let html = String((inhalt && inhalt.loesungHtml) || "").trim();
     html = html.replace(
@@ -1524,6 +1589,7 @@
     return html;
   }
 
+  /** Erzeugt den KI-Bewertungsprompt für die Freitextantwort. */
   function erstelleRechnungKiPrompt() {
     const punkte = punkteFuerAussagen(aktuelleAussagen);
     const zeilen = aktuelleAussagen.map(
@@ -1560,6 +1626,7 @@
     ].join("\n");
   }
 
+  /** Erstellt das Bepunktungsschema für die KI-Bewertung. */
   function erstelleRechnungMarkscheme(inhalt) {
     const punkte = punkteFuerAussagen(aktuelleAussagen);
     const anzahlFalsch = aktuelleAussagen.filter((a) => !a.korrekt).length;
@@ -1589,6 +1656,7 @@
     return ms;
   }
 
+  /** Baut das Moodle-XML für die Freitextfrage. */
   function erstelleRechnungFreitextXml(inhalt) {
     const punkte = punkteFuerAussagen(aktuelleAussagen);
     const frage = MoodleAiText.grafikenAlsDateien(
@@ -1615,6 +1683,7 @@
     return xml;
   }
 
+  /** Exportiert die Aufgabe als KI-gestützte Freitextfrage (Moodle-XML). */
   function exportiereRechnungKiFreitext() {
     const inhalt = holeRechnungEditorInhalt();
     if (!inhalt) return;
@@ -1634,6 +1703,7 @@
     );
   }
 
+  /** Exportiert die Aufgabe als Freitextfrage (Moodle-XML). */
   function exportiereRechnungFreitext() {
     const inhalt = holeRechnungEditorInhalt();
     if (!inhalt) return;
@@ -1644,6 +1714,7 @@
     );
   }
 
+  /** Kopiert Prompt und Bepunktungsschema für die KI-Bewertung. */
   async function kopiereRechnungKiFeedback() {
     const inhalt = holeRechnungEditorInhalt();
     if (!inhalt) return;
@@ -1665,7 +1736,9 @@
   window.exportiereRechnungFreitext = exportiereRechnungFreitext;
   window.kopiereRechnungKiFeedback = kopiereRechnungKiFeedback;
 
+  /** Initialisiert Ereignisse, Modellunternehmen-Auswahl und Status. */
   async function init() {
+    // Schaltflächen und Modellunternehmen-Auswahl verdrahten
     const btnBeleg = document.getElementById("belegAuswahlBtn");
     const btnNeue = document.getElementById("neueAussagenBtn");
     const modellSelect = document.getElementById("modellunternehmenSelect");

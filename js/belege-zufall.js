@@ -5,11 +5,8 @@
 // Random invoices (buttons in belege.html -> invoice)
 // Loaded after belege.js; it uses the global functions/variables from there.
 
-/**
- * Implements setRechnungDatumHeute.
- *
- * @returns {unknown}
- */
+// Rechnungsformulare zufällig befüllen
+/** Setzt die Datumsfelder (Tag, Monat, Jahr) auf das heutige Datum. */
 function setRechnungDatumHeute() {
   const now = new Date();
   const tag = String(now.getDate()).padStart(2, "0");
@@ -38,11 +35,7 @@ function leereZweitenArtikel() {
   );
 }
 
-/**
- * Implements zufaelligeAusgangsrechnungErstellen.
- *
- * @returns {unknown}
- */
+/** Füllt das Rechnungsformular für eine zufällige Ausgangsrechnung mit Produktdaten. */
 function zufaelligeAusgangsrechnungErstellen() {
   leereZweitenArtikel();
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
@@ -105,11 +98,7 @@ function zufaelligeAusgangsrechnungErstellen() {
   }
 }
 
-/**
- * Implements zufaelligeEingangsrechnungErstellen.
- *
- * @returns {unknown}
- */
+/** Füllt das Rechnungsformular für eine zufällige Eingangsrechnung mit Werkstoffdaten. */
 function zufaelligeEingangsrechnungErstellen() {
   leereZweitenArtikel();
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
@@ -194,6 +183,7 @@ function zufaelligeEingangsrechnungErstellen() {
   }
 }
 
+// SVG-Normalisierung und PNG-Erzeugung
 // Explizit global exponieren
 /**
  * Erzeugt aus einem Live-SVG eine eigenständige, maßhaltige Kopie.
@@ -240,12 +230,7 @@ function normalisiereSvg(svg) {
   };
 }
 
-/**
- * Implements svgContainerToPng.
- *
- * @param {any} container
- * @returns {unknown}
- */
+/** Wandelt einen Beleg-Container bzw. dessen SVG in ein PNG-Datenbild um. */
 async function svgContainerToPng(container) {
   if (!container) throw new Error("Kein Container gefunden");
   const svg = container.querySelector(":scope > svg");
@@ -286,13 +271,7 @@ async function svgContainerToPng(container) {
   });
 }
 
-/**
- * Implements captureBelegFormState.
- *
- * @param {any} belegType
- * @param {any} container
- * @returns {unknown}
- */
+/** Liest die aktuellen Formularwerte eines Belegs für die Sammlung aus. */
 function captureBelegFormState(belegType, container) {
   const fields = {};
   if (typeof URL_PARAM_CONFIG !== "undefined" && URL_PARAM_CONFIG[belegType]) {
@@ -318,6 +297,7 @@ function captureBelegFormState(belegType, container) {
   };
 }
 
+// Zuordnung von Container-ID zu Belegtyp
 const BELEG_CONTAINER_TYPE = {
   rechnung1Container: "rechnung",
   kontoauszugContainer: "kontoauszug",
@@ -338,12 +318,7 @@ const BELEG_CONTAINER_TYPE = {
 };
 
 // Baut eine teilbare URL aus den aktuellen Formularfeldern
-/**
- * Implements buildBelegShareUrl.
- *
- * @param {any} containerId
- * @returns {unknown}
- */
+/** Baut eine teilbare URL mit Belegtyp und aktuellen Formularwerten. */
 function buildBelegShareUrl(containerId) {
   const cid = containerId || "rechnung1Container";
   // Belegtyp aus Container-ID ableiten
@@ -430,12 +405,8 @@ function buildBelegShareUrl(containerId) {
   );
 }
 
-/**
- * Implements belegZurSammlung.
- *
- * @param {any} containerId
- * @returns {unknown}
- */
+// Beleg in der Sammlung speichern oder aktualisieren
+/** Speichert den aktuellen Beleg samt Vorschau, Metadaten und Formularstand in der Sammlung. */
 async function belegZurSammlung(containerId) {
   const cid = containerId || "rechnung1Container";
   const container = document.getElementById(cid);
@@ -545,11 +516,8 @@ async function belegZurSammlung(containerId) {
   }
 }
 
-/**
- * Implements aktualisiereSammlungButtons.
- *
- * @returns {unknown}
- */
+// Sammlungs-Buttons an den Bearbeitungsmodus anpassen
+/** Beschriftet die Sammlungs-Buttons je nach Bearbeitungsmodus neu. */
 function aktualisiereSammlungButtons() {
   const offene = !!(window.belegAusSammlung && window.belegAusSammlung.id);
   document

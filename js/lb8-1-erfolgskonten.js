@@ -1,12 +1,14 @@
 /**
  * @file Aufgaben-Generator Erfolgskonten (LB 8.1) mit Buchungss?tzen.
  */
+/** Erzeugt einen zufälligen, auf rund gerundeten Saldo zwischen min und max. */
 function generateRandomSaldo(min, max, round = 100) {
   return Math.round((Math.random() * (max - min) + min) / round) * round;
 }
 
 
 
+// Konten-Zuordnungen für Buchungstypen, Nachlässe und Bezugskosten-Unterkonten
 const BUCHUNGSTYP_LABEL = {
   VE: kontoLabel("4400"),
   BK: kontoLabel("2800"),
@@ -75,12 +77,8 @@ const AWH = getKonto("6020").abk;
 const AWB = getKonto("6030").abk;
 
 
-/**
- * Implements erzeugeNachlassBuchungen.
- *
- * @param {any} hauptTyp
- * @returns {unknown}
- */
+// Zufallsgeneratoren für Buchungen und Salden
+/** Erzeugt Zufallsbuchungen für Nachlass-Unterkonten und liefert deren Saldo. */
 function erzeugeNachlassBuchungen(hauptTyp) {
   const rahmen = {
     [AWR]: [1000, 8000],
@@ -100,12 +98,7 @@ function erzeugeNachlassBuchungen(hauptTyp) {
 }
 
 
-/**
- * Implements erzeugeBzkUnterkontoBuchungen.
- *
- * @param {any} hauptTyp
- * @returns {unknown}
- */
+/** Erzeugt Zufallsbuchungen für Bezugskosten-Unterkonten und liefert deren Saldo. */
 function erzeugeBzkUnterkontoBuchungen(hauptTyp) {
   const rahmen = {
     [AWR]: [500, 5000],
@@ -125,12 +118,7 @@ function erzeugeBzkUnterkontoBuchungen(hauptTyp) {
 }
 
 
-/**
- * Implements erzeugeKontoBuchungen.
- *
- * @param {any} typ
- * @returns {unknown}
- */
+/** Erzeugt Zufallsbuchungen mit passenden Beträgen für ein Aufwandskonto. */
 function erzeugeKontoBuchungen(typ) {
   const buchungsTypen = ["VE", "VE", "VE", "VE", "VE", "BK", "BK", "KA"];
   const rahmen = {
@@ -152,12 +140,7 @@ function erzeugeKontoBuchungen(typ) {
   return { buchungen, saldo };
 }
 
-/**
- * Implements erzeugeUefeBuchungen.
- *
- * @param {any} zielSaldo
- * @returns {unknown}
- */
+/** Erzeugt Buchungen für das UEFE-Konto mit vorgegebenem Zielsaldo. */
 function erzeugeUefeBuchungen(zielSaldo) {
   const buchungsTypen = ["VE", "VE", "VE", "VE", "VE", "BK", "BK", "KA"];
   const ziel = Math.max(Math.round(zielSaldo / 100) * 100, 100);
@@ -201,11 +184,7 @@ const ALLE_KONTENTYPEN = Object.fromEntries(
   WERKSTOFF_NUMMERN.map((nr) => [kontoLabel(nr), getKonto(nr).abk]),
 );
 
-/**
- * Implements getAusgewaehlteKonten.
- *
- * @returns {unknown}
- */
+/** Liest die ausgewählten Werkstoffkonten aus den Checkboxen. */
 function getAusgewaehlteKonten() {
   const auswahl = {};
   for (const nr of WERKSTOFF_NUMMERN) {
@@ -215,11 +194,7 @@ function getAusgewaehlteKonten() {
   return auswahl;
 }
 
-/**
- * Implements getErfolgswunsch.
- *
- * @returns {unknown}
- */
+/** Liest den gewünschten Unternehmenserfolg (Gewinn, Verlust oder Zufall). */
 function getErfolgswunsch() {
   return (
     document.querySelector('input[name="erfolgsart"]:checked')?.value ||
@@ -227,6 +202,7 @@ function getErfolgswunsch() {
   );
 }
 
+/** Erzeugt Konten, Nachlässe, BZK-Unterkonten, UEFE und Unternehmenserfolg für eine Abschlussaufgabe. */
 function erstelleZufaelligenBestandsabschluss(
   mitNachlaesse,
   mitBzkUnterkonten,
@@ -299,25 +275,14 @@ function erstelleZufaelligenBestandsabschluss(
 }
 
 
-/**
- * Implements maxBuchungsanzahl.
- *
- * @param {any} buchungsArrays
- * @returns {unknown}
- */
+/** Ermittelt die größte Buchungsanzahl in einer Liste von Buchungsarrays. */
 function maxBuchungsanzahl(buchungsArrays) {
   return Math.max(...buchungsArrays.map((b) => b.length));
 }
 
 
-/**
- * Implements renderTKontoAufgabe.
- *
- * @param {any} kontoNr
- * @param {any} buchungen
- * @param {any} minZeilen
- * @returns {unknown}
- */
+// T-Konten als HTML aufbauen
+/** Baut das leere T-Konto eines Aufwandskontos mit Buchungen auf der Sollseite. */
 function renderTKontoAufgabe(kontoNr, buchungen, minZeilen) {
   const alleZeilen = Math.max(buchungen.length, minZeilen || 3) + 2;
   let html = `<table class="tkonto" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -339,14 +304,7 @@ function renderTKontoAufgabe(kontoNr, buchungen, minZeilen) {
   return html;
 }
 
-/**
- * Implements renderTKontoNachlassAufgabe.
- *
- * @param {any} bzkNr
- * @param {any} buchungen
- * @param {any} minZeilen
- * @returns {unknown}
- */
+/** Baut das leere T-Konto eines Nachlass-Unterkontos mit Buchungen auf der Habenseite. */
 function renderTKontoNachlassAufgabe(bzkNr, buchungen, minZeilen) {
   const alleZeilen = Math.max(buchungen.length, minZeilen || 3) + 2;
   let html = `<table class="tkonto" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -368,14 +326,7 @@ function renderTKontoNachlassAufgabe(bzkNr, buchungen, minZeilen) {
   return html;
 }
 
-/**
- * Implements renderTKontoBzkUnterkontoAufgabe.
- *
- * @param {any} bzkNr
- * @param {any} buchungen
- * @param {any} minZeilen
- * @returns {unknown}
- */
+/** Baut das leere T-Konto eines Bezugskosten-Unterkontos mit Buchungen auf der Sollseite. */
 function renderTKontoBzkUnterkontoAufgabe(bzkNr, buchungen, minZeilen) {
   const alleZeilen = Math.max(buchungen.length, minZeilen || 3) + 2;
   let html = `<table class="tkonto" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -397,13 +348,7 @@ function renderTKontoBzkUnterkontoAufgabe(bzkNr, buchungen, minZeilen) {
   return html;
 }
 
-/**
- * Implements renderTKontoUEFEAufgabe.
- *
- * @param {any} buchungen
- * @param {any} minZeilen
- * @returns {unknown}
- */
+/** Baut das leere T-Konto des UEFE-Kontos mit Buchungen auf der Habenseite. */
 function renderTKontoUEFEAufgabe(buchungen, minZeilen) {
   const alleZeilen = Math.max(buchungen.length, minZeilen || 3) + 2;
   let html = `<table class="tkonto" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -425,12 +370,7 @@ function renderTKontoUEFEAufgabe(buchungen, minZeilen) {
   return html;
 }
 
-/**
- * Implements renderTKontoGUVAufgabe.
- *
- * @param {any} minZeilen
- * @returns {unknown}
- */
+/** Baut das leere GuV-T-Konto mit der angegebenen Zeilenzahl. */
 function renderTKontoGUVAufgabe(minZeilen) {
   // Wir nehmen das Maximum beider Seiten + 2 Puffer
   const alleZeilen = Math.max(minZeilen || 6, 6) + 2;
@@ -453,6 +393,7 @@ function renderTKontoGUVAufgabe(minZeilen) {
 }
 
 
+/** Baut das abgeschlossene T-Konto eines Nachlass-Unterkontos mit Abschlusszeile. */
 function renderTKontoNachlassLoesung(
   bzkNr,
   hauptkontoNr,
@@ -486,6 +427,7 @@ function renderTKontoNachlassLoesung(
   return html;
 }
 
+/** Baut das abgeschlossene T-Konto eines Bezugskosten-Unterkontos mit Abschlusszeile. */
 function renderTKontoBzkUnterkontoLoesung(
   bzkNr,
   hauptkontoNr,
@@ -519,6 +461,7 @@ function renderTKontoBzkUnterkontoLoesung(
   return html;
 }
 
+/** Baut das abgeschlossene T-Konto eines Aufwandskontos inklusive GuV-Abschluss. */
 function renderTKontoLoesung(
   kontoNr,
   buchungen,
@@ -582,14 +525,7 @@ function renderTKontoLoesung(
   return html;
 }
 
-/**
- * Implements renderTKontoUEFELoesung.
- *
- * @param {any} buchungen
- * @param {any} saldo
- * @param {any} minZeilen
- * @returns {unknown}
- */
+/** Baut das abgeschlossene T-Konto des UEFE-Kontos mit Abschlusszeile. */
 function renderTKontoUEFELoesung(buchungen, saldo, minZeilen) {
   const alleZeilen = Math.max(buchungen.length, minZeilen || 3);
   let html = `<table class="tkonto" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -617,15 +553,7 @@ function renderTKontoUEFELoesung(buchungen, saldo, minZeilen) {
   return html;
 }
 
-/**
- * Implements renderTKontoGUV.
- *
- * @param {any} guvSaldos
- * @param {any} uefe
- * @param {any} erfolgHoehe
- * @param {any} erfolgArt
- * @returns {unknown}
- */
+/** Baut das GuV-T-Konto mit Aufwand, UEFE und Gewinn- bzw. Verlustabschluss. */
 function renderTKontoGUV(guvSaldos, uefe, erfolgHoehe, erfolgArt) {
   const gesamtAufwand = Object.values(guvSaldos).reduce((s, v) => s + v, 0);
   const isGewinn = erfolgArt === "Gewinn";
@@ -673,11 +601,7 @@ function renderTKontoGUV(guvSaldos, uefe, erfolgHoehe, erfolgArt) {
 }
 
 
-/**
- * Implements zeigeZufaelligenBestandsabschluss.
- *
- * @returns {unknown}
- */
+/** Erstellt und zeigt eine zufällige Abschlussaufgabe samt Lösung und Buchungssätzen. */
 function zeigeZufaelligenBestandsabschluss() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -714,6 +638,7 @@ function zeigeZufaelligenBestandsabschluss() {
   const hatUnterkonten = mitNachlaesse || mitBzkUnterkonten;
 
 
+  // Maximale Zeilenzahlen für die T-Konten-Aufgaben und -Lösungen ermitteln
   const bzkBuchungsArrays = Object.keys(konten).map(
     (nr) => bzkUnterkonten[nr]?.buchungen || [],
   );
@@ -757,6 +682,7 @@ function zeigeZufaelligenBestandsabschluss() {
 
   const guvAufgabeZeilen = 6;
 
+  // Aufgabenbereich mit T-Konten aufbauen
   let html = "<h2>Aufgabe</h2>";
 
   let aufgabentext =
@@ -798,6 +724,7 @@ function zeigeZufaelligenBestandsabschluss() {
 
   html += `<h2 class="loesung" style="margin-top:2.5em">Lösung</h2>`;
 
+  // Lösung: Buchungssätze in fachlicher Reihenfolge
   html += `<strong>Buchungssätze:</strong>
   <table style="white-space:nowrap;background-color:#fff;font-family:courier;min-width:700px;"><tbody>`;
 
@@ -921,6 +848,7 @@ function zeigeZufaelligenBestandsabschluss() {
 }
 
 
+// KI-Assistent
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis des Jahresabschlusses – speziell beim Abschluss der Erfolgskonten (Aufwandskonten und Ertragskonten) über das GuV-Konto.
 
@@ -1043,11 +971,7 @@ Was du NICHT tust:
 - Nicht vorrechnen, bevor der Schüler es versucht hat
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -1068,11 +992,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1087,11 +1007,7 @@ function toggleKiPromptVorschau() {
 }
 
 
-/**
- * Implements addPrintCSS.
- *
- * @returns {unknown}
- */
+/** Fügt die Druck- und Layout-Styles für die T-Konto-Aufgaben in den Dokumentkopf ein. */
 function addPrintCSS() {
   const style = document.createElement("style");
   style.innerHTML = `
@@ -1185,6 +1101,7 @@ function addPrintCSS() {
   document.head.appendChild(style);
 }
 
+// Initialisierung: Checkbox-Labels, Aufgabe und Druck-CSS
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".kontoCheckboxBez[data-konto]").forEach((el) => {
     el.textContent = kontoLabel(el.dataset.konto);

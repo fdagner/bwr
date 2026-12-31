@@ -50,12 +50,7 @@ function anleitungUrl(anleitung) {
   );
 }
 
-/**
- * Escapes text for safe insertion into HTML.
- *
- * @param {any} s
- * @returns {string}
- */
+/** Escaped Text für die sichere Ausgabe in HTML. */
 function anleitungEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -133,6 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
   rendereAnleitungTeaser("anleitungTeaser");
 });
 
+// Funktionen für die Verwendung auf der Startseite bereitstellen.
 window.ladeAnleitungen = ladeAnleitungen;
 window.anleitungUrl = anleitungUrl;
 window.tippDesTagesIndex = tippDesTagesIndex;

@@ -30,9 +30,13 @@ const GWG_GRENZE_GWG_STANDARD =
   typeof window.GWG_BIS === "number" ? window.GWG_BIS : 800;
 let GWG_GRENZE_KLEIN = GWG_GRENZE_KLEIN_STANDARD;
 let GWG_GRENZE_GWG = GWG_GRENZE_GWG_STANDARD;
+/** Rechnet einen Eurobetrag in Cent um. */
 const gwgCent = (euro) => Math.round(Number(euro) * 100);
+/** Liefert die kleinste GWG-Grenze in Cent (knapp über der Kleingut-Grenze). */
 const gwgGwgMinCents = () => gwgCent(GWG_GRENZE_KLEIN) + 1000;
+/** Liefert die größte GWG-Grenze in Cent (knapp unter der GWG-Grenze). */
 const gwgGwgMaxCents = () => Math.max(gwgGwgMinCents(), gwgCent(GWG_GRENZE_GWG) - 1000);
+/** Liefert die Mindestgrenze für normale Sachanlagen in Cent. */
 const gwgNormalMinCents = () => gwgCent(GWG_GRENZE_GWG) + 5000;
 
 /**
@@ -240,19 +244,24 @@ const GWG_ARTEN = [
   },
 ];
 
+// Hilfsfunktionen für Zufall, Formatierung und ABS-Prüfung
+/** Wählt ein zufälliges Element aus einer Liste. */
 function gwgPick(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }
 
+/** Liefert eine ganzzahlige Zufallszahl zwischen min und max mit optionalem Schritt. */
 function gwgZufallInt(min, max, step = 1) {
   const anzahl = Math.floor((max - min) / step) + 1;
   return min + Math.floor(Math.random() * anzahl) * step;
 }
 
+/** Rundet einen Wert auf zwei Nachkommastellen. */
 function gwgRound2(wert) {
   return Math.round((Number(wert) + Number.EPSILON) * 100) / 100;
 }
 
+/** Formatiert einen Betrag als Eurobetrag mit zwei Nachkommastellen (de-DE). */
 function gwgEuro(wert) {
   return (
     (Number(wert) || 0).toLocaleString("de-DE", {
@@ -262,10 +271,12 @@ function gwgEuro(wert) {
   );
 }
 
+/** Formatiert einen Prozentwert mit Komma und Prozentzeichen. */
 function gwgProzent(wert) {
   return String(wert).replace(".", ",") + " %";
 }
 
+/** Maskiert HTML-Sonderzeichen in einem Text. */
 function gwgEsc(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -274,22 +285,26 @@ function gwgEsc(text) {
     .replace(/"/g, "&quot;");
 }
 
+/** Liefert das passende Anlagenkonto zu einer GWG-Artikelart. */
 function gwgKontoFuerArt(art) {
   if (art.kontoNr === "0860") return GWG_GESCHENK_KONTO_0860;
   if (art.kontoNr === "0870") return GWG_GESCHENK_KONTO_0870;
   return GWG_GESCHENK_KONTO_0700;
 }
 
+/** Liefert das Zahlungskonto zu einer Zahlungsart (Bank/Karte, Kasse oder Verbindlichkeiten). */
 function gwgZahlungKonto(zahlung) {
   if (zahlung === "bank" || zahlung === "karte") return GWG_BK;
   if (zahlung === "bar") return GWG_KA;
   return GWG_VE;
 }
 
+/** Wählt zufällig Girocard oder Kreditkarte. */
 function gwgKartenart() {
   return gwgPick(["Girocard", "Kreditkarte"]);
 }
 
+/** Erzeugt den Beschreibungstext zur Zahlungsart. */
 function gwgZahlungText(zahlung, kartenart) {
   if (zahlung === "bank") {
     return "Der Gesamtbetrag wird direkt von unserem Bankkonto eingezogen.";
@@ -303,6 +318,7 @@ function gwgZahlungText(zahlung, kartenart) {
   return "Der Gesamtbetrag wird auf Ziel in Rechnung gestellt.";
 }
 
+/** Wählt die Zahlungsart (ggf. vorgegeben) zufällig aus. */
 function gwgWaehleZahlung(vorgabe) {
   if (
     vorgabe === "ziel" ||
@@ -319,6 +335,7 @@ function gwgWaehleZahlung(vorgabe) {
   return "karte";
 }
 
+/** Wählt die GWG-Kategorie (Kleingut, GWG oder normal) passend zur Vorgabe. */
 function gwgWaehleKategorie(vorgabe, zwingendGwg) {
   if (zwingendGwg) return "gwg";
   if (vorgabe === "klein" || vorgabe === "gwg" || vorgabe === "normal") {
@@ -330,6 +347,7 @@ function gwgWaehleKategorie(vorgabe, zwingendGwg) {
   return "normal";
 }
 
+/** Liefert die ABS-Prüfwerte einer Artikelart (Standard: alle Kriterien erfüllt). */
 function gwgAbsPruefung(art) {
   return (
     (art && art.absPruefung) || {
@@ -340,13 +358,16 @@ function gwgAbsPruefung(art) {
   );
 }
 
+/** Prüft, ob eine Artikelart die ABS-Regel erfüllt. */
 function gwgAbsErfuellt(art) {
   const p = gwgAbsPruefung(art);
   return p.abnutzbar && p.beweglich && p.selbstaendig;
 }
 
+/** Erzeugt einen kurzen Text zur ABS-Prüfung mit Häkchen und Hinweis. */
 function gwgAbsPruefungText(art) {
   const p = gwgAbsPruefung(art);
+  /** Gibt ein Häkchen oder Kreuz für einen Wahrheitswert zurück. */
   const haken = (wert) => (wert ? "✓" : "✗");
   let text = `abnutzbar ${haken(p.abnutzbar)}, beweglich ${haken(p.beweglich)}, selbständig nutzbar ${haken(p.selbstaendig)}`;
   if (!gwgAbsErfuellt(art)) {
@@ -357,20 +378,24 @@ function gwgAbsPruefungText(art) {
   return text;
 }
 
+/** Baut die HTML-Tabelle zur ABS-Prüfung einer Artikelart. */
 function gwgAbsTabelleHtml(art) {
   const p = gwgAbsPruefung(art);
   const erfuellt = p.abnutzbar && p.beweglich && p.selbstaendig;
+  /** Erzeugt ein farbiges Häkchen bzw. Kreuz als HTML. */
   const haken = (ok) =>
     ok
       ? `<span style="color:#1e7e5e; font-weight:700;">✓</span>`
       : `<span style="color:#c0392b; font-weight:700;">✗</span>`;
   const grund = art && art.absGrund ? String(art.absGrund) : "";
   let grundVerwendet = false;
+  /** Liefert den Ablehnungsgrund einmalig für das erste nicht erfüllte Kriterium. */
   const hinweisFuer = (ok) => {
     if (ok || !grund || grundVerwendet) return "";
     grundVerwendet = true;
     return grund;
   };
+  /** Erzeugt eine Tabellenzeile der ABS-Prüfung mit Status und Hinweis. */
   const zeile = (label, ok, hinweis = "") => `<tr>
       <td style="min-width:190px; padding:2px 16px 2px 0;">${label}</td>
       <td style="min-width:70px; padding:2px 16px; text-align:center;">${haken(ok)}</td>
@@ -399,6 +424,7 @@ function gwgAbsTabelleHtml(art) {
   return html;
 }
 
+/** Wählt eine zur Kategorie passende Artikelart, bevorzugt die vorgegebene ID. */
 function gwgWaehleArt(artId, kategorie) {
   const passend = GWG_ARTEN.filter((a) => {
     if (!gwgAbsErfuellt(a)) {
@@ -430,6 +456,7 @@ function gwgWaehleArt(artId, kategorie) {
   return gwgPick(passend.length ? passend : GWG_ARTEN);
 }
 
+/** Ordnet Anschaffungskosten je Stück als Kleingut, GWG oder normale Sachanlage ein. */
 function gwgKlassifiziere(akStueck, art) {
   if (art && !gwgAbsErfuellt(art)) return "normal";
   if (akStueck <= GWG_GRENZE_KLEIN) return "klein";
@@ -437,6 +464,7 @@ function gwgKlassifiziere(akStueck, art) {
   return "normal";
 }
 
+/** Erzeugt einen zufälligen GWG-Kauffall mit Preis, Rabatt, Nebenkosten und Zahlung. */
 function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
   let kategorie = gwgWaehleKategorie(katVorgabe, zwingendGwg);
   const gewaehlteArt = artId
@@ -457,6 +485,7 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
     "Preisnachlass",
   ];
 
+  // Zufallsdaten würfeln, bis Preis und Einordnung zusammenpassen
   for (let versuch = 0; versuch < 1200; versuch++) {
     const anzahl =
       kategorie === "klein"
@@ -584,6 +613,7 @@ function gwgErzeugeKauf(artId, katVorgabe, zwingendGwg, zahlungVorgabe) {
   };
 }
 
+/** Erzeugt einen Sammelkauf mit mehreren GWG- und/oder normalen Positionen. */
 function gwgErzeugeBarSammelkauf() {
   const gwgPool = GWG_ARTEN.filter(
     (a) =>
@@ -596,8 +626,10 @@ function gwgErzeugeBarSammelkauf() {
   );
   const verwendete = new Set();
   const positionen = [];
+  // Gemischte oder reine GWG-Positionen zusammenstellen
   const gemischt = Math.random() < 0.5;
 
+  /** Erzeugt eine noch nicht verwendete GWG-Position für den Sammelkauf. */
   const baueGwgPosition = () => {
     const kandidaten = gwgPool.filter((a) => !verwendete.has(a.id));
     if (!kandidaten.length) return null;
@@ -619,6 +651,7 @@ function gwgErzeugeBarSammelkauf() {
     };
   };
 
+  /** Erzeugt eine noch nicht verwendete normale Sachanlagen-Position für den Sammelkauf. */
   const baueNormalPosition = () => {
     const kandidaten = normalPool.filter((a) => !verwendete.has(a.id));
     if (!kandidaten.length) return null;
@@ -667,6 +700,7 @@ function gwgErzeugeBarSammelkauf() {
       if (p) positionen.push(p);
     }
   }
+  // Reihenfolge der Positionen mischen
   for (let i = positionen.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [positionen[i], positionen[j]] = [positionen[j], positionen[i]];
@@ -691,6 +725,7 @@ function gwgErzeugeBarSammelkauf() {
   };
 }
 
+/** Erzeugt Positionen für die GWG-Abschreibung zum Jahresende. */
 function gwgErzeugeAbschreibungsPositionen(artId) {
   const moegliche = GWG_ARTEN.filter(
     (a) =>
@@ -734,6 +769,7 @@ function gwgErzeugeAbschreibungsPositionen(artId) {
   return { positionen: gewaehlt, summe };
 }
 
+/** Formuliert den Geschäftsfalltext für einen Kauf oder Sammelkauf. */
 function gwgKaufSatz(k) {
   if (k.positionen) {
     const teile = k.positionen.map((p) =>
@@ -772,6 +808,7 @@ function gwgKaufSatz(k) {
   return satz;
 }
 
+/** Liefert den Klartext eines Falls (Kauf oder Abschreibung). */
 function gwgFallText(d) {
   if (d.typ === "abschreibung") {
     const teile = d.abschreibung.positionen.map((p) => {
@@ -785,6 +822,7 @@ function gwgFallText(d) {
   return gwgKaufSatz(d.kauf);
 }
 
+/** Liefert die HTML-Darstellung eines Falls (Kauf oder Abschreibung). */
 function gwgFallHtml(d) {
   if (d.typ === "abschreibung") {
     const li = d.abschreibung.positionen
@@ -803,7 +841,9 @@ function gwgFallHtml(d) {
   return `<p style="margin:0 0 6px;">${gwgEsc(gwgKaufSatz(d.kauf))}</p>`;
 }
 
+/** Baut die HTML-Buchungssatzdarstellung mit Soll- und Habenseite. */
 function gwgBuchungHtml(soll, haben) {
+  /** Erzeugt die Buchungssatztabelle für eine Haben-Gegenbuchung. */
   const makeTable = (hKonto, hBetrag) => {
     let rows = "";
     soll.forEach((p, i) => {
@@ -829,10 +869,12 @@ function gwgBuchungHtml(soll, haben) {
   return html;
 }
 
+/** Liefert die Kategorie einer Sammelkauf-Position. */
 function gwgPositionKategorie(p) {
   return p.kategorie || gwgKlassifiziere(p.akStueck, p.art);
 }
 
+/** Liefert das Buchungskonto einer Sammelkauf-Position. */
 function gwgPositionKonto(p) {
   const kategorie = gwgPositionKategorie(p);
   if (kategorie === "klein") return GWG_KONTO_KLEIN;
@@ -840,19 +882,23 @@ function gwgPositionKonto(p) {
   return GWG_KONTO_GWG;
 }
 
+/** Baut die ausführliche HTML-Lösung zur Anschaffungskosten- und GWG-Einordnung. */
 function gwgKaufLoesungHtml(k) {
   const euro = gwgEuro;
   const tabStart = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
+  /** Erzeugt eine Lösungszeile mit Beschriftung und Wert. */
   const zeile = (label, wert, style = "") =>
     `<tr${style ? ` style="${style}"` : ""}>
       <td style="min-width:340px; padding:2px 12px 2px 0;${style.includes("color") ? style.match(/color:[^;]+/)?.[0] : ""}">${label}</td>
       <td style="text-align:right; min-width:130px; padding:2px 0;${style.includes("color") ? style.match(/color:[^;]+/)?.[0] : ""}">${wert}</td>
     </tr>`;
+  /** Erzeugt eine hervorgehobene Summenzeile mit Beschriftung und Wert. */
   const summenZeile = (label, wert) =>
     `<tr style="border-top:2px solid #555; font-weight:700;">
       <td style="padding:4px 12px 2px 0;">${label}</td>
       <td style="text-align:right; padding:4px 0;"><span class="val">${wert}</span></td>
     </tr>`;
+  // Lösung für Sammel- bzw. Einzelkauf aufbauen
   let html = "";
   if (k.positionen) {
     html += tabStart;
@@ -962,7 +1008,9 @@ function gwgKaufLoesungHtml(k) {
   return html;
 }
 
+/** Liefert Soll- und Habenbuchungen für einen Kauf oder Sammelkauf. */
 function gwgKaufBuchung(k) {
+  // Sammelkauf: Beträge je Konto zusammenfassen; Einzelkauf: direkt buchen
   if (k.positionen) {
     const summen = new Map();
     k.positionen.forEach((p) => {
@@ -999,6 +1047,7 @@ function gwgKaufBuchung(k) {
   return { soll, haben };
 }
 
+/** Liefert den Buchungssatz für die GWG-Abschreibung zum 31.12. */
 function gwgAbschreibungBuchung(betrag) {
   return {
     soll: [{ konto: GWG_KONTO_ABGWG, betrag }],
@@ -1006,8 +1055,10 @@ function gwgAbschreibungBuchung(betrag) {
   };
 }
 
+/** Erzeugt die Teilaufgaben mit Punktzahl und Lösung aus den Fällen. */
 function gwgAufgaben(d) {
   const tasks = [];
+  // Kauf- und Abschreibungsfälle in Teilaufgaben umwandeln
   (d.faelle || []).forEach((fall) => {
     if (fall.typ === "kauf" && fall.kauf) {
       const k = fall.kauf;
@@ -1052,14 +1103,17 @@ function gwgAufgaben(d) {
   return tasks;
 }
 
+/** Summiert die Punkte aller Aufgaben. */
 function gwgGesamtPunkte(tasks) {
   return tasks.reduce((summe, t) => summe + t.punkte, 0);
 }
 
+/** Formatiert eine Zahl mit Komma und zwei Nachkommastellen für URL-Parameter. */
 function gwgZahlParam(wert) {
   return (Number(wert) || 0).toFixed(2).replace(".", ",");
 }
 
+/** Schreibt das heutige Datum als Tag, Monat und Jahr in die URL-Parameter. */
 function gwgDatumParams(params) {
   const now = new Date();
   params.set("tag", String(now.getDate()).padStart(2, "0"));
@@ -1067,6 +1121,7 @@ function gwgDatumParams(params) {
   params.set("jahr", String(now.getFullYear()));
 }
 
+/** Wählt einen passenden Rechnungslieferanten aus den YAML-Unternehmen. */
 function gwgRechnungLieferant(k) {
   const alle = (window.yamlData || [])
     .map((item) => item?.unternehmen)
@@ -1113,6 +1168,7 @@ function gwgRechnungLieferant(k) {
   return ersatz.length ? gwgPick(ersatz) : "";
 }
 
+/** Baut die URL für eine Rechnung bzw. einen Kassenbon zum Kauffall. */
 function gwgRechnungUrl(k) {
   if (k.positionen) return gwgKassenbonUrl(k);
   const params = new URLSearchParams();
@@ -1141,6 +1197,7 @@ function gwgRechnungUrl(k) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Wählt einen passenden Einzelhandelshändler für den Kassenbon. */
 function gwgKassenbonHaendler(k) {
   const passend = (window.yamlData || [])
     .map((item) => item?.unternehmen)
@@ -1183,6 +1240,7 @@ function gwgKassenbonHaendler(k) {
   return gwgPick(ersatz.length ? ersatz : passend);
 }
 
+/** Baut die Beleg-URL für einen Kassenbon aus den Kauffall-Daten. */
 function gwgKassenbonUrl(k) {
   const params = new URLSearchParams();
   params.set("beleg", "kassenbon");
@@ -1215,6 +1273,7 @@ function gwgKassenbonUrl(k) {
   return `belege.html?${params.toString()}`;
 }
 
+/** Erzeugt Beleg-Buttons (Rechnung oder Kassenbon) für alle Kauf-Fälle. */
 function renderBelegButtons() {
   const d = letzteGwgAufgabe;
   const col = document.getElementById("button-column");
@@ -1241,6 +1300,7 @@ function renderBelegButtons() {
   });
 }
 
+/** Zeigt Geschäftsfälle und Lösungen der aktuellen GWG-Aufgabe an. */
 function renderAufgaben() {
   const d = letzteGwgAufgabe;
   const container = document.getElementById("Container");
@@ -1249,6 +1309,7 @@ function renderAufgaben() {
   const faelle = d.faelle || [];
   const mehrere = tasks.length > 1;
 
+  // Aufgaben- und Lösungsbereich aus den Fällen erzeugen
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Geringwertige Wirtschaftsgüter (GWG)</h2>
@@ -1300,6 +1361,7 @@ function renderAufgaben() {
   }
 }
 
+/** Liest die Anzahl der Fälle aus dem Eingabefeld und begrenzt sie auf 1 bis 20. */
 function gwgLeseAnzahl() {
   const feld = document.getElementById("gwgAnzahlInput");
   let anzahl = parseInt(feld?.value, 10);
@@ -1309,6 +1371,7 @@ function gwgLeseAnzahl() {
   return anzahl;
 }
 
+/** Baut eine zufällige GWG-Aufgabe mit Kauf- und optionalen Abschreibungsfällen. */
 function gwgBaueDaten() {
   const anzahl = gwgLeseAnzahl();
   const mitAbschreibung = !!document.getElementById("gwgAbschreibungCheckbox")
@@ -1332,6 +1395,7 @@ function gwgBaueDaten() {
     [typen[i], typen[j]] = [typen[j], typen[i]];
   }
 
+  // Fälle aus den gewählten Typen erzeugen
   const faelle = typen.map((typ, index) => {
     const nr = index + 1;
     if (typ === "abschreibung") {
@@ -1357,6 +1421,7 @@ function gwgBaueDaten() {
   return { kunde: gwgKunde, anzahl, faelle };
 }
 
+/** Liest die Grenzwerte, erzeugt eine neue GWG-Aufgabe und rendert sie. */
 function zeigeGwgAufgabe() {
   if (typeof gwgLeseGrenzwerteAusInputs === "function") {
     gwgLeseGrenzwerteAusInputs();
@@ -1366,10 +1431,12 @@ function zeigeGwgAufgabe() {
   renderBelegButtons();
 }
 
+/** Erzeugt und zeigt eine zufällige GWG-Aufgabe. */
 function zeigeZufaelligeGwgAufgabe() {
   zeigeGwgAufgabe();
 }
 
+/** Erzeugt und zeigt eine GWG-Aufgabe mit den aktuellen Einstellungen. */
 function zeigeGwgAufgabeMitEinstellungen() {
   zeigeGwgAufgabe();
 }
@@ -1378,6 +1445,7 @@ function zeigeGwgAufgabeMitEinstellungen() {
 // KI-ASSISTENT
 // ============================================================================
 
+/** Liefert den Grundprompt für den KI-Assistenten zum Thema GWG. */
 function gwgKiBasePrompt() {
   return `
 Du bist ein freundlicher BwR-Assistent für Schülerinnen und Schüler der Realschule (Bayern, Klasse 9/10).
@@ -1437,6 +1505,7 @@ ${GWG_KONTO_ABGWG} … an ${GWG_KONTO_GWG} …
 `;
 }
 
+/** Baut den KI-Prompt mit den aktuellen Geschäftsfällen und der Lösung. */
 function erstelleKiPromptText() {
   if (!letzteGwgAufgabe) {
     return gwgKiBasePrompt().replace(
@@ -1475,6 +1544,7 @@ ${loesung}
   return gwgKiBasePrompt().replace("###AUFGABEN###", kontext);
 }
 
+/** Kopiert den KI-Prompt für GWG in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPromptGwg() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -1493,6 +1563,7 @@ function kopiereKiPromptGwg() {
     });
 }
 
+/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert sie. */
 function toggleKiPromptVorschauGwg() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1508,6 +1579,7 @@ function toggleKiPromptVorschauGwg() {
   }
 }
 
+/** Aktualisiert die KI-Prompt-Vorschau, falls sie gerade sichtbar ist. */
 window.gwgAktualisiereKiPrompt = function () {
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && getComputedStyle(vorschau).display !== "none") {
@@ -1519,6 +1591,7 @@ window.gwgAktualisiereKiPrompt = function () {
 // MOODLE-EXPORT (KI-FEEDBACK)
 // ============================================================================
 
+/** Baut den Moodle-KI-Prompt mit GWG-spezifischen Zusatzregeln. */
 function gwgMoodlePrompt(d) {
   const anzahl = gwgAufgaben(d).length;
   return (
@@ -1537,6 +1610,7 @@ ZUSATZREGELN FÜR GERINGWERTIGE WIRTSCHAFTSGÜTER (GWG)
   );
 }
 
+/** Baut das Bepunktungsschema für den Moodle-KI-Export der GWG-Aufgabe. */
 function erstelleMoodleMarkschemeGwg(d, inhalt) {
   const tasks = gwgAufgaben(d);
   const punkte = gwgGesamtPunkte(tasks);
@@ -1574,6 +1648,7 @@ function erstelleMoodleMarkschemeGwg(d, inhalt) {
   return ms;
 }
 
+/** Baut das vollständige Moodle-XML (aitext) für die aktuelle GWG-Aufgabe. */
 function erstelleMoodleAiXmlGwg(d, inhalt) {
   const tasks = gwgAufgaben(d);
   return MoodleAiText.erstelleXml({
@@ -1587,6 +1662,7 @@ function erstelleMoodleAiXmlGwg(d, inhalt) {
   });
 }
 
+/** Kopiert Moodle-Prompt und Bepunktungsschema als Text in die Zwischenablage. */
 async function kopiereMoodleKiPromptGwg() {
   if (!letzteGwgAufgabe) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -1612,6 +1688,7 @@ async function kopiereMoodleKiPromptGwg() {
   );
 }
 
+/** Lädt die aktuelle GWG-Aufgabe als Moodle-XML (aitext) herunter. */
 function exportiereMoodleGwg() {
   if (!letzteGwgAufgabe) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -1636,6 +1713,7 @@ window.exportiereMoodleGwg = exportiereMoodleGwg;
 // SCORM-EXPORT (nur Buchungssätze)
 // ============================================================================
 
+/** Wandelt HTML in bereinigten Klartext für den SCORM-Export um. */
 function gwgScormText(wert) {
   return String(wert ?? "")
     .replace(/<[^>]*>/g, " ")
@@ -1648,6 +1726,7 @@ function gwgScormText(wert) {
     .trim();
 }
 
+/** Kopiert eine Buchungsliste auf Konto und Betrag für den SCORM-Export. */
 function gwgScormPosten(liste) {
   return (liste || []).map((p) => ({
     konto: p.konto,
@@ -1655,6 +1734,7 @@ function gwgScormPosten(liste) {
   }));
 }
 
+/** Baut einen SCORM-Fall (Text, Soll- und Habenbuchungen) aus einem GWG-Fall. */
 function gwgScormFall(fall) {
   const text = gwgScormText(gwgFallText(fall));
   if (fall.typ === "abschreibung" && fall.abschreibung) {
@@ -1673,6 +1753,7 @@ function gwgScormFall(fall) {
   };
 }
 
+/** Lädt die aktuelle GWG-Aufgabe als SCORM-Paket herunter. */
 function exportiereScormGwg() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1704,6 +1785,7 @@ window.exportiereScormGwg = exportiereScormGwg;
 // INITIALISIERUNG
 // ============================================================================
 
+/** Füllt das Unternehmens-Dropdown sortiert nach Branche und Name. */
 function gwgFillCompanyDropdowns() {
   if (!Array.isArray(window.yamlData) || window.yamlData.length === 0) return;
   const sorted = [...window.yamlData].sort((a, b) => {
@@ -1735,6 +1817,7 @@ function gwgFillCompanyDropdowns() {
   if (bisher) select.value = bisher;
 }
 
+/** Schreibt die aktuellen GWG-Grenzwerte in die Eingabefelder. */
 function gwgSetzeGrenzwerteInputs() {
   const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
   const gwgEl = document.getElementById("gwgGwgGrenzeInput");
@@ -1742,9 +1825,11 @@ function gwgSetzeGrenzwerteInputs() {
   if (gwgEl) gwgEl.value = String(GWG_GRENZE_GWG);
 }
 
+/** Liest die GWG-Grenzwerte aus den Eingabefeldern und übernimmt sie global. */
 function gwgLeseGrenzwerteAusInputs() {
   const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
   const gwgEl = document.getElementById("gwgGwgGrenzeInput");
+  /** Liest einen positiven Zahlenwert aus einem Eingabefeld oder verwendet den Fallback. */
   const lesen = (el, fallback) => {
     if (!el) return fallback;
     const wert = parseFloat(String(el.value).replace(",", "."));
@@ -1760,6 +1845,7 @@ function gwgLeseGrenzwerteAusInputs() {
   if (gwgEl) gwgEl.value = String(gwg);
 }
 
+/** Wählt das eigene Unternehmen im Dropdown aus (nutzt vorhandene Hilfsfunktion, sonst localStorage). */
 function gwgAutoSelectMyCompany() {
   if (typeof autoSelectMyCompany === "function") {
     autoSelectMyCompany();
@@ -1771,6 +1857,7 @@ function gwgAutoSelectMyCompany() {
   if (company) select.value = company;
 }
 
+// Initialisierung: Grenzwerte, Unternehmen und erste Aufgabe
 document.addEventListener("DOMContentLoaded", () => {
   gwgSetzeGrenzwerteInputs();
   ["gwgKleingutGrenzeInput", "gwgGwgGrenzeInput"].forEach((id) => {
@@ -1789,6 +1876,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /** Befüllt die Unternehmensauswahl, wählt ein Unternehmen und erzeugt die erste Aufgabe. */
   const start = () => {
     gwgFillCompanyDropdowns();
     gwgAutoSelectMyCompany();

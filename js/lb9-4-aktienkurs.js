@@ -218,9 +218,7 @@ function aktienErfolgsrechnungHtml(
 
 
 /**
- * Implements loadYAML.
- *
- * @returns {unknown}
+ * Lädt die Unternehmensliste aus `yamlData` oder aus `js/unternehmen.yml` und gibt die enthaltenen Unternehmen zurück.
  */
 async function loadYAML() {
   if (Array.isArray(yamlData) && yamlData.length > 0) {
@@ -239,11 +237,7 @@ async function loadYAML() {
 }
 
   // Filter all companies with the legal form "AG"
-/**
- * Implements filterAGUnternehmen.
- *
- * @returns {unknown}
- */
+/** Filtert aus den geladenen Unternehmen nur die Aktiengesellschaften (Rechtsform „AG“). */
 async function filterAGUnternehmen() {
   const unternehmen = await loadYAML();
 
@@ -259,9 +253,7 @@ async function filterAGUnternehmen() {
 }
 
 /**
- * Implements fillKaeuferDropdown.
- *
- * @returns {unknown}
+ * Befüllt das Käufer-Dropdown `#aktienKaeufer` mit allen Unternehmen aus `yamlData`, sortiert nach Branche und Name.
  */
 function fillKaeuferDropdown() {
   if (!yamlData || yamlData.length === 0) {
@@ -314,11 +306,7 @@ function fillKaeuferDropdown() {
   );
 }
 
-/**
- * Implements populateDropdown.
- *
- * @returns {unknown}
- */
+/** Befüllt das AG-Dropdown `#unternehmen` und zeichnet anschließend Diagramm und Aufgabentext. */
 async function populateDropdown() {
   const agUnternehmen = await filterAGUnternehmen();
   const dropdown = document.getElementById("unternehmen");
@@ -345,12 +333,7 @@ async function populateDropdown() {
 }
 
 /**
- * Implements generateStockData.
- *
- * @param {any} period
- * @param {any} year
- * @param {any} timeframe
- * @returns {unknown}
+ * Erzeugt eine zufällige Kursreihe (`{x: Datum, y: Kurs}`) für die gewählte Anzahl Perioden und Zeiteinheit.
  */
 function generateStockData(period, year, timeframe) {
   const today = new Date();
@@ -382,12 +365,7 @@ function generateStockData(period, year, timeframe) {
   return data;
 }
 
-/**
- * Implements calculateChartWidth.
- *
- * @param {any} months
- * @returns {unknown}
- */
+/** Berechnet die Diagrammbreite aus der Monatsanzahl (höchstens 800 px). */
 function calculateChartWidth(months) {
   const widthPerMonth = 75;
   const maxWidth = 800;
@@ -395,13 +373,7 @@ function calculateChartWidth(months) {
   return Math.min(calculatedWidth, maxWidth);
 }
 
-/**
- * Implements formatXAxisDate.
- *
- * @param {any} date
- * @param {any} timeframe
- * @returns {unknown}
- */
+/** Formatiert ein Datum für die X-Achse (Tag und Monat bei Tagen, sonst Monat und Jahr). */
 function formatXAxisDate(date, timeframe) {
   const months = [
     "Jan",
@@ -429,12 +401,7 @@ function formatXAxisDate(date, timeframe) {
   }
 }
 
-/**
- * Implements getYearForLastPoint.
- *
- * @param {any} data
- * @returns {unknown}
- */
+/** Gibt das Jahr des letzten Datenpunkts zurück. */
 function getYearForLastPoint(data) {
   const lastDate = data[data.length - 1].x;
   const year = lastDate.getFullYear();
@@ -444,9 +411,7 @@ function getYearForLastPoint(data) {
 let chart;
 
 /**
- * Implements updateChartAndText.
- *
- * @returns {unknown}
+ * Erzeugt je nach gewählter Wertpapierart eine neue Aufgabe, rendert das Diagramm und schreibt den Text in den Container.
  */
 async function updateChartAndText() {
   aktienLetzteDaten = null;
@@ -509,14 +474,7 @@ async function updateChartAndText() {
   );
 }
 
-/**
- * Implements renderChart.
- *
- * @param {any} data
- * @param {any} company
- * @param {any} timeframe
- * @returns {unknown}
- */
+/** Rendert die Kursreihe als ApexCharts-Liniendiagramm in `#chart`. */
 function renderChart(data, company, timeframe) {
   const prices = data.map((point) => point.y);
   const lastPrice = prices[prices.length - 1];
@@ -653,21 +611,13 @@ function renderChart(data, company, timeframe) {
   return chart.render();
 }
 
-/**
- * Implements onArtChange.
- *
- * @returns {unknown}
- */
+/** Reagiert auf die Änderung der Wertpapierart und aktualisiert UI und Aufgabe. */
 function onArtChange() {
   updateDividendeUI();
   updateChartAndText();
 }
 
-/**
- * Implements onNeueAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt per Button eine neue Aufgabe mit neuem Diagramm und Text. */
 function onNeueAufgabe() {
   updateChartAndText();
 }
@@ -723,11 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-/**
- * Implements generateRandomStep.
- *
- * @returns {unknown}
- */
+/** Wählt zufällig eine prozentuale Kursschwankung aus. */
 function generateRandomStep() {
   const possibleValues = [-0.2, -0.1, -0.05, 0.05, 0.1, 0.2];
   const randomIndex = Math.floor(Math.random() * possibleValues.length);
@@ -737,11 +683,7 @@ function generateRandomStep() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements updateDividendeUI.
- *
- * @returns {unknown}
- */
+/** Blendet Diagramm-, Zeitraum- und AG-Auswahl je nach Wertpapierart ein oder aus. */
 function updateDividendeUI() {
   const art = document.getElementById("wertpapiereArtInput")?.value;
   const isDividende = art === "dividende";
@@ -763,12 +705,7 @@ function updateDividendeUI() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements aktienParseNumericValue.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Wandelt einen deutschen Betrags- oder Zahlenstring in einen punktgetrennten Zahlenstring um. */
 function aktienParseNumericValue(value) {
   if (!value) return "0";
   return value
@@ -778,11 +715,7 @@ function aktienParseNumericValue(value) {
     .replace(",", ".");
 }
 
-/**
- * Implements generiereISIN.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige ISIN mit Präfix „DE“ und zehn Ziffern. */
 function generiereISIN() {
   const ziffern = Array.from({ length: 10 }, () =>
     Math.floor(Math.random() * 10),
@@ -790,12 +723,7 @@ function generiereISIN() {
   return `DE${ziffern}`;
 }
 
-/**
- * Implements aktienErzeugeURLFuerBeleg.
- *
- * @param {any} geschaeftsfallDaten
- * @returns {unknown}
- */
+/** Baut die URL zu `belege.html` für eine Aktienkauf- oder -verkaufsabrechnung. */
 function aktienErzeugeURLFuerBeleg(geschaeftsfallDaten) {
   const params = new URLSearchParams();
 
@@ -846,12 +774,7 @@ function aktienErzeugeURLFuerBeleg(geschaeftsfallDaten) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Implements aktienErstelleBelegButton.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erzeugt den HTML-Button zum Öffnen der Aktienabrechnung als Beleg. */
 function aktienErstelleBelegButton(daten) {
   const url = aktienErzeugeURLFuerBeleg(daten);
   const artText =
@@ -870,12 +793,7 @@ function aktienErstelleBelegButton(daten) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements dividendenErzeugeURLFuerBeleg.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Baut die URL zu `belege.html` für einen Kontoauszug mit Dividendengutschrift. */
 function dividendenErzeugeURLFuerBeleg(daten) {
   const params = new URLSearchParams();
 
@@ -905,12 +823,7 @@ function dividendenErzeugeURLFuerBeleg(daten) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Implements dividendenErstelleBelegButton.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erzeugt den HTML-Button zum Öffnen des Dividenden-Kontoauszugs. */
 function dividendenErstelleBelegButton(daten) {
   const url = dividendenErzeugeURLFuerBeleg(daten);
   return `
@@ -923,15 +836,7 @@ function dividendenErstelleBelegButton(daten) {
                 `;
 }
 
-/**
- * Implements insertDividendenText.
- *
- * @param {any} date
- * @param {any} company
- * @param {any} formattedDate
- * @param {any} kaeuferName
- * @returns {unknown}
- */
+/** Erzeugt die Dividendaufgabe (zwei Varianten) mit Lösung, Bepunktung und Beleg-Button. */
 function insertDividendenText(date, company, formattedDate, kaeuferName) {
   const anzahl = Math.floor(Math.random() * ((1000 - 100) / 10 + 1)) * 10 + 100;
   const stueck =
@@ -1065,6 +970,7 @@ function insertNachhaltigeGeldanlageText(
   imgURI,
 ) {
   const anzahlAktien = 150;
+  /** Rundet einen Wert kaufmännisch auf zwei Dezimalstellen. */
   const round2 = (v) => Math.round(v * 100) / 100;
   const agName = `${company.name} ${company.rechtsform}`.trim();
 
@@ -1276,14 +1182,7 @@ function insertNachhaltigeGeldanlageText(
 }
 
 /**
- * Implements insertDynamicText.
- *
- * @param {any} date
- * @param {any} company
- * @param {any} lastPrice
- * @param {any} chartData
- * @param {any} imgURI
- * @returns {unknown}
+ * Erzeugt die Aktienaufgabe (Kauf/Verkauf) mit Nebenrechnung, Buchungssatz, Bepunktung und Beleg.
  */
 function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
   aktienLetzteDaten = null;
@@ -1490,6 +1389,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
   }
 }
 
+// ClipboardJS: Kopieren der Tabelle mit Erfolgs- und Fehlermeldung
 let clipboardaktien = new ClipboardJS("#aktienOfficeButton");
 
 clipboardaktien.on("success", function (e) {
@@ -1502,6 +1402,7 @@ clipboardaktien.on("error", function (e) {
   zeigeModal("Fehler beim Kopieren der Tabelle.");
 });
 
+// Initialisierung: Jahr setzen, Dropdowns befüllen und Chart erzeugen
 document.addEventListener("DOMContentLoaded", () => {
   const yearInput = document.getElementById("year");
   if (yearInput) {
@@ -1536,9 +1437,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
+ * Wählt das in `localStorage` gespeicherte eigene Unternehmen automatisch in passenden Dropdowns aus.
  */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
@@ -1578,11 +1477,7 @@ function aktienLeseInhalt() {
   return MoodleAiText.leseEditorInhalt("Container");
 }
 
-/**
- * Implements aktienZurSammlung.
- *
- * @returns {unknown}
- */
+/** Speichert die aktuelle Aktienaufgabe samt Lösung über den Sammlungs-Dialog. */
 async function aktienZurSammlung() {
   const inhalt = aktienLeseInhalt();
   if (!inhalt) {
@@ -1637,6 +1532,7 @@ function aktienIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }

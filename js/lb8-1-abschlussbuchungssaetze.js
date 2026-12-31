@@ -12,13 +12,7 @@ const SBK_KONTO = kontoLabel("8010"); // Schlussbilanzkonto
 const GUV_KONTO = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const UEFE_KONTO = kontoLabel("5000");
 
-/**
- * Implements zufallsSaldo.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen, auf 100 € gerundeten Saldo im Bereich min–max. */
 function zufallsSaldo(min, max) {
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
@@ -103,12 +97,7 @@ const SALDO_UMFANG = {
   bestandPassiv: [5000, 250000],
 };
 
-/**
- * Implements saldoTitel.
- *
- * @param {any} typ
- * @returns {unknown}
- */
+/** Liefert die Saldo-Seite (Soll oder Haben) für einen Kontotyp. */
 function saldoTitel(typ) {
   switch (typ) {
     case "aufwand":
@@ -130,12 +119,7 @@ function saldoTitel(typ) {
 }
 
 // Er macht aus einem Auswahl-Eintrag {nr, typ, haupt?} den Abschlussbuchungssatz
-/**
- * Implements abschlussSatz.
- *
- * @param {any} k
- * @returns {unknown}
- */
+/** Erzeugt Soll- und Haben-Konto sowie Merksatz für den Abschlussbuchungssatz. */
 function abschlussSatz(k) {
   const eigen = kontoLabel(k.nr);
   const haupt = k.haupt ? kontoLabel(k.haupt) : null;
@@ -190,11 +174,7 @@ function abschlussSatz(k) {
 // KONTEN-CHECKBOXEN (Formular) mit Speicherung der Auswahl
 // ============================================================================
 
-/**
- * Implements erstelleKontoCheckboxes.
- *
- * @returns {unknown}
- */
+/** Erstellt die Konten-Checkboxen gruppiert nach Kontoart und merkt sich die Auswahl. */
 function erstelleKontoCheckboxes() {
   const box = document.getElementById("kontoCheckboxes");
   if (!box) return;
@@ -208,6 +188,7 @@ function erstelleKontoCheckboxes() {
   })();
   const vorher = Array.isArray(gespeichert) ? gespeichert : null;
 
+  // Konten nach Kontoart gruppieren und Checkboxen erzeugen
   const typen = [
     { art: "aktiv", label: "Aktivkonten" },
     { art: "passiv", label: "Passivkonten" },
@@ -266,11 +247,7 @@ function erstelleKontoCheckboxes() {
   });
 }
 
-/**
- * Implements auswahlKonten.
- *
- * @returns {unknown}
- */
+/** Liest die ausgewählten Konten; ohne Auswahl werden alle Konten verwendet. */
 function auswahlKonten() {
   const box = document.getElementById("kontoCheckboxes");
   if (!box) return ABSCHLUSS_GRUPPEN.flatMap((g) => g.konten);
@@ -287,15 +264,12 @@ function auswahlKonten() {
 
 let letzteGefaehlle = [];
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Abschlussbuchungssätze und zeigt Aufgabe samt Lösung. */
 function generiereAufgabe() {
   const anzahlSel = document.getElementById("anzGefaehlle");
   const n = anzahlSel ? Math.max(1, parseInt(anzahlSel.value, 10) || 4) : 4;
 
+  // Konten zufällig auswählen und Fälle erzeugen
   // Auswahl mischen; jedes Konto nur einmal (keine doppelten Zeilen in der Aufgabe).
   const pool = auswahlKonten()
     .slice()
@@ -331,6 +305,7 @@ function generiereAufgabe() {
     window.SCORMExport.setzeFaelle(erstelleScormFaelleAbschluss());
   }
 
+  // Aufgabe, KI-Text und Vorschau aktualisieren
   const container = document.getElementById("Container");
   if (container) container.innerHTML = renderAufgabeHtml(gefaehlle);
 
@@ -342,12 +317,6 @@ function generiereAufgabe() {
 }
 
 /**
- * Implements renderAufgabeHtml.
- *
- * @param {any} gefaehlle
- * @returns {unknown}
- */
-/**
  * Baut das graue Punkte-Tag für die Lösungsanzeige.
  *
  * @param {number} n Punktzahl.
@@ -357,6 +326,7 @@ function punkteTagAbschluss(n) {
   return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
 }
 
+/** Rendert Aufgabe und Lösungstabelle der Abschlussbuchungssätze. */
 function renderAufgabeHtml(gefaehlle) {
   let html = "<h2>Abschlussbuchungssätze</h2>";
   html += `<p>Am Bilanzstichtag liegen folgende Salden im Hauptbuch vor. Bilde zu jedem Konto den Buchungssatz zur Vorabschluss- bzw. Abschlussbuchung.</p>`;
@@ -462,12 +432,7 @@ Aufgabe mit Lösung:
 
 let letzteAufgabeKiText = null;
 
-/**
- * Implements setzeAufgabeKiText.
- *
- * @param {any} text
- * @returns {unknown}
- */
+/** Speichert den aktuellen KI-Aufgabetext und aktualisiert die Vorschau. */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
@@ -476,11 +441,7 @@ function setzeAufgabeKiText(text) {
   }
 }
 
-/**
- * Implements erstelleAufgabenText.
- *
- * @returns {unknown}
- */
+/** Baut Klartext mit Kontosalden und Musterlösungen für den KI-Prompt. */
 function erstelleAufgabenText() {
   let text = "Gegeben sind folgende Konten mit Salden:\n\n";
   letzteGefaehlle.forEach((g, i) => {
@@ -495,11 +456,7 @@ function erstelleAufgabenText() {
   return text;
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Fügt Aufgaben- und Lösungstext in die KI-Prompt-Vorlage ein. */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LOESUNGEN###",
@@ -605,11 +562,7 @@ window.exportiereMoodle = exportiereMoodle;
 // SCORM-EXPORT
 // ============================================================================
 
-/**
- * Exports the currently generated closing booking cases as SCORM package.
- *
- * @returns {void}
- */
+/** Erstellt die SCORM-Fälle aus den generierten Abschlussbuchungssätzen. */
 function erstelleScormFaelleAbschluss() {
   return (letzteGefaehlle || [])
     .filter((g) => !!g.satz)
@@ -627,6 +580,7 @@ function erstelleScormFaelleAbschluss() {
     }));
 }
 
+/** Exportiert die generierten Abschlussbuchungssätze als SCORM-Paket. */
 function exportiereScormAbschluss() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -689,11 +643,7 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -716,11 +666,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -735,6 +681,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
+/** Liefert den Export-Dateinamen für das gewählte Format. */
 window.exportDateiname = function (format) {
   return "abschlussbuchungssaetze." + format;
 };
@@ -749,6 +696,7 @@ document.addEventListener("DOMContentLoaded", () => {
     anzahlSel.addEventListener("change", () => generiereAufgabe());
   }
 
+  // Kontoauswahl und Aufgabe initialisieren
   erstelleKontoCheckboxes();
   generiereAufgabe();
 

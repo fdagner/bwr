@@ -1,6 +1,7 @@
 /**
  * @file Inline-Logik des Kontenplan-Tools (kontenplan.html): Kontenliste, Auswahl und Zuordnung.
  */
+// Feste Kontenliste für die erste Variante des Kontenplans
 const myList = [
   "0500 GR (Grundstücke)",
   "0530 BVG (Betriebs- und Verwaltungsgebäude)",
@@ -82,11 +83,7 @@ const myList = [
 ];
 
 /**
- * Implements filterListByFirstDigit.
- *
- * @param {any} list
- * @param {any} digit
- * @returns {unknown}
+ * Filtert eine Kontenliste auf Einträge, die mit der angegebenen Ziffer beginnen.
  */
 function filterListByFirstDigit(list, digit) {
   const filteredList = [];
@@ -99,10 +96,7 @@ function filterListByFirstDigit(list, digit) {
 }
 
 /**
- * Implements filterListByDigit.
- *
- * @param {any} digit
- * @returns {unknown}
+ * Zeigt in der Listenansicht nur die Konten an, die mit der gewählten Ziffer beginnen.
  */
 function filterListByDigit(digit) {
   const filteredList = filterListByFirstDigit(myList, digit);
@@ -116,9 +110,7 @@ function filterListByDigit(digit) {
 }
 
 /**
- * Implements showAllAccounts.
- *
- * @returns {unknown}
+ * Zeigt alle Konten der jeweiligen Kontenliste in der Listenansicht an.
  */
 function showAllAccounts() {
   const listContainer = document.getElementById("list-container");
@@ -131,9 +123,7 @@ function showAllAccounts() {
 }
 
 /**
- * Implements handleDropdownChange.
- *
- * @returns {unknown}
+ * Wertet die Kontenplan-Auswahl aus und zeigt alle oder nur passende Konten an.
  */
 function handleDropdownChange() {
   const selectedValue = document.getElementById("kontenplan-dropdown").value;
@@ -146,9 +136,7 @@ function handleDropdownChange() {
 }
 
 /**
- * Implements handleSearchInput.
- *
- * @returns {unknown}
+ * Filtert die Kontenliste anhand des Suchtexts und aktualisiert die Anzeige.
  */
 function handleSearchInput() {
   const searchValue = document
@@ -166,14 +154,11 @@ function handleSearchInput() {
   }
 }
 
+// Zentrale Kontenliste aus js/utils.js (überschreibt die folgenden gleichnamigen Handler)
 const myList2 = KONTENPLAN.map((k) => kontoLangBez(k.nr)); // zentrale Quelle: js/utils.js
 
 /**
- * Implements filterListByFirstDigit.
- *
- * @param {any} list
- * @param {any} digit
- * @returns {unknown}
+ * Filtert eine Kontenliste auf Einträge, die mit der angegebenen Ziffer beginnen.
  */
 function filterListByFirstDigit(list, digit) {
   const filteredList = [];
@@ -186,10 +171,7 @@ function filterListByFirstDigit(list, digit) {
 }
 
 /**
- * Implements filterListByDigit.
- *
- * @param {any} digit
- * @returns {unknown}
+ * Zeigt in der Listenansicht nur die Konten an, die mit der gewählten Ziffer beginnen.
  */
 function filterListByDigit(digit) {
   const filteredList = filterListByFirstDigit(myList2, digit);
@@ -203,9 +185,7 @@ function filterListByDigit(digit) {
 }
 
 /**
- * Implements showAllAccounts.
- *
- * @returns {unknown}
+ * Zeigt alle Konten der jeweiligen Kontenliste in der Listenansicht an.
  */
 function showAllAccounts() {
   const listContainer = document.getElementById("list-container");
@@ -218,9 +198,7 @@ function showAllAccounts() {
 }
 
 /**
- * Implements handleDropdownChange.
- *
- * @returns {unknown}
+ * Wertet die Kontenplan-Auswahl aus und zeigt alle oder nur passende Konten an.
  */
 function handleDropdownChange() {
   const selectedValue = document.getElementById("kontenplan-dropdown").value;
@@ -233,9 +211,7 @@ function handleDropdownChange() {
 }
 
 /**
- * Implements handleSearchInput.
- *
- * @returns {unknown}
+ * Filtert die Kontenliste anhand des Suchtexts und aktualisiert die Anzeige.
  */
 function handleSearchInput() {
   const searchValue = document

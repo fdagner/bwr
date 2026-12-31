@@ -36,11 +36,7 @@ const kontenDefinitionen = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements initializeKontoAuswahl.
- *
- * @returns {unknown}
- */
+/** Registriert die Änderungs-Listener der Themen-Checkboxen und aktualisiert die Auswahlanzeige. */
 function initializeKontoAuswahl() {
   document.querySelectorAll(".typCheckbox").forEach((cb) => {
     cb.addEventListener("change", aktualisiereAuswahlInfo);
@@ -48,11 +44,7 @@ function initializeKontoAuswahl() {
   aktualisiereAuswahlInfo();
 }
 
-/**
- * Implements aktualisiereAuswahlInfo.
- *
- * @returns {unknown}
- */
+/** Zeigt an, wie viele Themen ausgewählt sind, und weist bei leerer Auswahl auf die Nutzung aller Themen hin. */
 function aktualisiereAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(".typCheckbox");
@@ -78,11 +70,7 @@ function aktualisiereAuswahlInfo() {
   }
 }
 
-/**
- * Implements alleTypenAuswaehlen.
- *
- * @returns {unknown}
- */
+/** Aktiviert alle Themen-Checkboxen und aktualisiert die Auswahlanzeige. */
 function alleTypenAuswaehlen() {
   document
     .querySelectorAll(".typCheckbox")
@@ -90,11 +78,7 @@ function alleTypenAuswaehlen() {
   aktualisiereAuswahlInfo();
 }
 
-/**
- * Implements alleTypenAbwaehlen.
- *
- * @returns {unknown}
- */
+/** Deaktiviert alle Themen-Checkboxen und aktualisiert die Auswahlanzeige. */
 function alleTypenAbwaehlen() {
   document
     .querySelectorAll(".typCheckbox")
@@ -102,30 +86,20 @@ function alleTypenAbwaehlen() {
   aktualisiereAuswahlInfo();
 }
 
-/**
- * Implements getAusgewaehlteTypen.
- *
- * @returns {unknown}
- */
+/** Liefert die Werte der aktuell ausgewählten Themen-Checkboxen. */
 function getAusgewaehlteTypen() {
   const checkboxes = document.querySelectorAll(".typCheckbox:checked");
   return Array.from(checkboxes).map((cb) => cb.value);
 }
 
-/**
- * Implements generateGlattenBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} schritt
- * @returns {unknown}
- */
+/** Erzeugt einen gerundeten Zufallsbetrag im Raster von schritt zwischen min und max. */
 function generateGlattenBetrag(min = 10000, max = 100000, schritt = 5000) {
   const anzahlSchritte = Math.floor((max - min) / schritt);
   return min + Math.floor(Math.random() * (anzahlSchritte + 1)) * schritt;
 }
 
 // ============================================================================
+// Geschäftsfalltypen mit Konten, Texten und Betragsspannen
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
@@ -409,13 +383,7 @@ const geschaeftsfallTypen = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generateRandomBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Betrag in 5-Euro-Schritten zwischen min und max. */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -442,11 +410,7 @@ const variantenHaben = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleZufallsGeschaeftsfall.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Geschäftsfall aus dem Kreditbereich inklusive Text, Betrag und Zusatzdaten. */
 function erstelleZufallsGeschaeftsfall() {
   const ausgewaehlteTypen = getAusgewaehlteTypen();
 
@@ -486,6 +450,7 @@ function erstelleZufallsGeschaeftsfall() {
     extraDaten: {},
   };
 
+  // Geschäftsfalltyp-spezifische Daten und Texte erzeugen
   switch (zufallsTyp) {
     case "kredit_disagio": {
       const zinssatz = typ.disagioSatz || 1.5;
@@ -645,12 +610,7 @@ function erstelleZufallsGeschaeftsfall() {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN (Mit Nebenrechnung bei Disagio)
 // ============================================================================
-/**
- * Implements erstelleBuchungssatz.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut den Buchungssatz als HTML-Tabelle, bei Disagio mit Nebenrechnung und bei zusammengesetzten Fällen mit mehreren Sollbuchungen. */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -740,12 +700,7 @@ function erstelleBuchungssatz(geschaeftsfall) {
       </tbody>
     </table><br>`;
 }
-/**
- * Implements erstellePlainBuchungssatz.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Liefert den Buchungssatz als einzeiligen Klartext für den KI-Prompt. */
 function erstellePlainBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
   if (
@@ -767,12 +722,7 @@ function erstellePlainBuchungssatz(geschaeftsfall) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBelegURL.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut die URL zum Kontoauszug-Beleg passend zum Geschäftsfall oder liefert null, wenn kein Beleg verfügbar ist. */
 function erstelleBelegURL(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -825,13 +775,7 @@ function erstelleBelegURL(geschaeftsfall) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBelegButton.
- *
- * @param {any} nummer
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Erzeugt den Beleg-Button oder einen Platzhalter, falls kein Kontoauszug verfügbar ist. */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
 
@@ -862,11 +806,7 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelle.
- *
- * @returns {unknown}
- */
+/** Generiert die gewählte Anzahl Geschäftsfälle und zeigt Aufgaben, Lösungen und Beleg-Buttons an. */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -929,11 +869,14 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
+// Aufbereitung der Geschäftsfälle für den SCORM-Export
 // ============================================================================
+/** Wandelt einen formatierten Betrag in eine Zahl für den SCORM-Export um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Bereinigt HTML-Text zu Klartext für den SCORM-Export. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -942,6 +885,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Baut die SCORM-Falldaten (Text und Soll-/Haben-Buchungen) aus einem Geschäftsfall. */
 function scormBaueFallKredit(gf) {
   const typ = gf.typDaten;
 
@@ -1055,6 +999,7 @@ function scormBaueFallKredit(gf) {
   };
 }
 
+/** Exportiert die zuletzt generierten Geschäftsfälle als SCORM-Paket. */
 function exportiereScormKreditbereich() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1079,11 +1024,7 @@ function exportiereScormKreditbereich() {
 }
 window.exportiereScormKreditbereich = exportiereScormKreditbereich;
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown mit den nach Branche und Name sortierten Unternehmen aus der YAML. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -1216,11 +1157,7 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den aktuellen Geschäftsfällen und Musterlösungen. */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -1238,11 +1175,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1265,11 +1198,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1326,11 +1255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 

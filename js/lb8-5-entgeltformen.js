@@ -14,11 +14,7 @@ let letzteEntgeltAufgaben = [];
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown `#entgeltKunde` mit allen Unternehmen aus `yamlData`. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -64,12 +60,7 @@ function fillCompanyDropdowns() {
 
 // Zufallszahl von min bis max in festen Schritten
 /**
- * Implements rnd.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
+ * Erzeugt eine Zufallszahl zwischen `min` und `max` in Schritten von `step` (auf zwei Dezimalstellen gerundet).
  */
 function rnd(min, max, step) {
   const n = Math.floor((max - min) / step);
@@ -79,12 +70,7 @@ function rnd(min, max, step) {
 }
 
 // Zahl mit zwei Dezimalstellen (deutsches Format)
-/**
- * Implements fmt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit genau zwei Dezimalstellen im deutschen Format. */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -93,12 +79,7 @@ function fmt(n) {
 }
 
 // Zahl ohne feste Dezimalstellen (deutsches Format, z. B. 3,5 oder 120.000)
-/**
- * Implements fmtInt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl im deutschen Format mit höchstens zwei Dezimalstellen. */
 function fmtInt(n) {
   return n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 }
@@ -113,6 +94,7 @@ const unternehmensVarianten = [
 // Jede Formulierung erzeugt ihre Zufallszahlen selbst und liefert den Text.
 // ============================================================================
 
+// Entgeltformen mit ihren Formulierungen und Zufallszahlen
 const entgeltformen = {
   zeit: {
     label: "Zeitentgelt",
@@ -293,9 +275,7 @@ const entgeltformen = {
 // ============================================================================
 
 /**
- * Implements zeigeZufaelligeEntgeltformen.
- *
- * @returns {unknown}
+ * Erzeugt zufällige Fälle zu Zeit-, Leistungsentgelt und Gewinnbeteiligung und zeigt Aufgaben und Lösung.
  */
 function zeigeZufaelligeEntgeltformen() {
   const container = document.getElementById("Container");
@@ -412,11 +392,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -438,11 +414,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -467,35 +439,21 @@ const MOODLE_ENTGELT_ANWEISUNG =
   "<strong>Gewinnbeteiligung</strong>.";
 const MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE = 1;
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped Sonderzeichen für die Verwendung in XML. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Packt einen Text in einen CDATA-Block für Moodle-XML. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen eindeutigen Zeitstempel (`JJMMTTHHMMSS`) für Moodle-Fragenamen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleEntgeltLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -507,16 +465,12 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements mxBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-XML für eine Zuordnungsfrage (Matching) aus den generierten Fällen. */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE;
   const titel = `${MOODLE_ENTGELT_PRAEFIX}${mxIdBasis()}${MOODLE_ENTGELT_TITELENDE}`;
@@ -543,11 +497,7 @@ function mxBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Lädt die generierten Entgeltformen-Fälle als Moodle-XML-Datei herunter. */
 function exportiereMoodle() {
   if (!letzteEntgeltAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -556,6 +506,7 @@ function exportiereMoodle() {
   const xml = mxBaueMatchingXml(letzteEntgeltAufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-entgeltformen-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -575,9 +526,7 @@ function exportiereMoodle() {
 // ============================================================================
 
 /**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
+ * Wählt das in `localStorage` gespeicherte eigene Unternehmen automatisch in passenden Dropdowns aus.
  */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
@@ -595,6 +544,7 @@ function autoSelectMyCompany() {
   });
 }
 
+// Initialisierung: Dropdowns befüllen und Fälle anzeigen
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("entgeltKunde");
 

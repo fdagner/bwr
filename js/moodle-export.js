@@ -91,6 +91,7 @@ const MOODLE_KONTENPLAN = [
   "7510 ZAW",
 ];
 
+// Zwischenspeicher der erfassten Moodle-Fragen
 let moodleFragen = [];
 
  /**
@@ -155,6 +156,7 @@ function moodleCdata(s) {
   * @returns {string} HTML table snippet.
   */
 function moodleTabelle(zeilen) {
+  /** Rendert eine Tabellenzeile mit drei Spalten und optionalem oberen Rand. */
   const tr = ([a, b, c, top]) =>
     `<tr><td${top ? ' style="border-top:1px solid #ccc"' : ""}>${a}</td>` +
     `<td style="text-align:right;padding-left:16px${top ? ";border-top:1px solid #ccc" : ""}">${b}</td>` +
@@ -200,6 +202,7 @@ function baueMoodleXml(fragen, praefix) {
     `  <question type="category">\n    <category>\n      <text>${moodleEsc("$course$/top/" + kategorie)}</text>\n    </category>\n` +
     `    <info format="moodle_auto_format">\n      <text></text>\n    </info>\n    <idnumber></idnumber>\n  </question>\n\n`;
 
+  // Fragen mit Kontenplan, Eingabezeilen und Punkten als XML ausgeben
   fragen.forEach((f) => {
     const punkte = moodlePunkte(f.zeilen);
     xml += `  <question type="accounting">\n`;
@@ -249,6 +252,7 @@ function exportiereMoodle() {
   const xml = baueMoodleXml(moodleFragen, praefix);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-${praefix
     .toLowerCase()

@@ -6,10 +6,7 @@
 const AKTUELLES_JAHR = new Date().getFullYear();
 
 /**
- * Implements ersetzteJahre.
- *
- * @param {any} text
- * @returns {unknown}
+ * Ersetzt Jahres-Platzhalter wie {Y+4} durch das konkrete Jahr relativ zum aktuellen Jahr.
  */
 function ersetzteJahre(text) {
   return text.replace(/\{[YB]([+-]\d+)\}/g, (_, offset) => {
@@ -116,11 +113,7 @@ const zielVorlagen = {
 
 
 /**
- * Implements randomSample.
- *
- * @param {any} arr
- * @param {any} n
- * @returns {unknown}
+ * Zieht zufällig `n` Einträge aus einer Liste; bei Bedarf wird die Liste wiederholt.
  */
 function randomSample(arr, n) {
   const result = [];
@@ -134,10 +127,7 @@ function randomSample(arr, n) {
 }
 
 /**
- * Implements shuffleArray.
- *
- * @param {any} array
- * @returns {unknown}
+ * Mischt eine Liste nach Fisher-Yates und gibt eine neue Kopie zurück.
  */
 function shuffleArray(array) {
   const a = [...array];
@@ -151,9 +141,7 @@ function shuffleArray(array) {
 // Hauptfunktion
 
 /**
- * Implements updateZiele.
- *
- * @returns {unknown}
+ * Erzeugt eine gemischte Auswahl an Unternehmenszielen und füllt Aufgabe sowie Lösungstabelle.
  */
 function updateZiele() {
   const anzahl = parseInt(document.getElementById("anzahlZiele").value) || 6;
@@ -232,10 +220,7 @@ const MOODLE_ZIELE_ANWEISUNG =
 const MOODLE_ZIELE_PUNKTE_PRO_AUFGABE = 1;
 
 /**
- * Implements mzEsc.
- *
- * @param {any} s
- * @returns {unknown}
+ * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
  */
 function mzEsc(s) {
   return String(s ?? "")
@@ -244,10 +229,7 @@ function mzEsc(s) {
     .replace(/>/g, "&gt;");
 }
 /**
- * Implements mzCdata.
- *
- * @param {any} s
- * @returns {unknown}
+ * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
  */
 function mzCdata(s) {
   return (
@@ -256,9 +238,7 @@ function mzCdata(s) {
 }
 
 /**
- * Implements mzIdBasis.
- *
- * @returns {unknown}
+ * Liefert eine eindeutige, zeitbasierte ID für den Moodle-Fragenamen.
  */
 function mzIdBasis() {
   const SCHLUESSEL = "moodleZieleLetzteIdSekunde";
@@ -271,14 +251,13 @@ function mzIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 /**
- * Implements mzLeseAufgaben.
- *
- * @returns {unknown}
+ * Liest die Ziele und ihre Kategorien aus der Lösungstabelle im Dokument.
  */
 function mzLeseAufgaben() {
   const zeilen = document.querySelectorAll("#ziele-body-l tr");
@@ -294,10 +273,7 @@ function mzLeseAufgaben() {
 }
 
 /**
- * Implements mzBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
+ * Baut das Moodle-XML für eine Zuordnungsfrage (matching) aus den Zielen.
  */
 function mzBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_ZIELE_PUNKTE_PRO_AUFGABE;
@@ -336,9 +312,7 @@ function mzBaueMatchingXml(aufgaben) {
 }
 
 /**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
+ * Exportiert die aktuellen Unternehmensziele als Moodle-Zuordnungsfrage (XML-Download).
  */
 function exportiereMoodle() {
   const aufgaben = mzLeseAufgaben();
@@ -349,6 +323,7 @@ function exportiereMoodle() {
   const xml = mzBaueMatchingXml(aufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-unternehmensziele-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

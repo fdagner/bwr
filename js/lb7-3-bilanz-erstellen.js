@@ -64,21 +64,17 @@ const bilanzPostenDefinitionen = [
 ];
 
 // ============================================================================
+// ZUFALLSWERTE
 // ============================================================================
 
-/**
- * Implements getRandomValueInRange.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl im Bereich min bis max, auf volle 5.000er-Schritte aufgerundet. */
 function getRandomValueInRange(min, max) {
   const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
   return Math.ceil(randomValue / 5000) * 5000;
 }
 
 // ============================================================================
+// ZUSTAND DER ZULETZT GENERIERTEN AUFGABE
 // ============================================================================
 
 let letztePosten = [];
@@ -133,21 +129,12 @@ Was du NICHT tust:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Bilanz selbst erstellt und versteht.
 `;
 
-/**
- * Implements erstellePostenText.
- *
- * @param {any} posten
- * @returns {unknown}
- */
+/** Formatiert die Bilanzposten als Aufzählung mit Name und Währungsbetrag für den KI-Prompt. */
 function erstellePostenText(posten) {
   return posten.map((p) => `- ${p.name}: ${formatCurrency(p.wert)}`).join("\n");
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Setzt die aktuellen Bilanzposten in den KI-Assistenten-Prompt ein. */
 function erstelleKiPromptText() {
   const postenText = letztePosten.length
     ? erstellePostenText(letztePosten)
@@ -156,27 +143,27 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
+// AUFGABEN-GENERIERUNG
 // ============================================================================
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Bilanzposten, berechnet Eigenkapital und Bilanzsumme und zeigt Aufgabe, leere Bilanz und Lösung an. */
 function generiereAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
 
+  // Jedem Bilanzposten einen zufälligen Wert im vorgegebenen Bereich zuweisen
   const posten = bilanzPostenDefinitionen.map((def) => ({
     ...def,
     wert: getRandomValueInRange(def.min, def.max),
   }));
   letztePosten = posten;
 
+  // Posten nach Anlagevermögen, Umlaufvermögen und Fremdkapital gruppieren
   const av = posten.filter((p) => p.kategorie === "AV");
   const uv = posten.filter((p) => p.kategorie === "UV");
   const fk = posten.filter((p) => p.kategorie === "FK");
 
+  // Summen und daraus das Eigenkapital berechnen
   const avSumme = av.reduce((sum, p) => sum + p.wert, 0);
   const uvSumme = uv.reduce((sum, p) => sum + p.wert, 0);
   const fkSumme = fk.reduce((sum, p) => sum + p.wert, 0);
@@ -185,6 +172,7 @@ function generiereAufgabe() {
 
   const shuffled = shuffle(posten);
 
+  // Berechnete Lösung für spätere Exporte und Prompts zwischenspeichern
   letzteBilanzLoesung = {
     av,
     uv,
@@ -198,6 +186,7 @@ function generiereAufgabe() {
     shuffled,
   };
 
+  // Aufgaben-HTML mit unsortierter Postenliste aufbauen
   let aufgabenHTML = `
     <h2>Eine Bilanz erstellen</h2>
     <p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>
@@ -208,6 +197,7 @@ function generiereAufgabe() {
           <th style="text-align:right;padding:4px 6px;">Betrag</th>
         </tr>`;
 
+  // Posten als Tabellenzeilen ausgeben
   shuffled.forEach((p) => {
     aufgabenHTML += `
         <tr style="border-top:1px solid #AAAAAA;">
@@ -220,6 +210,7 @@ function generiereAufgabe() {
       </tbody>
     </table>`;
 
+  // Lösungs-HTML mit Aktiva- und Passivseite aufbauen
   let loesungHTML = `<h2 class="loesung">Lösung</h2>
     <table style="border-collapse: collapse;font-family:calibri;background-color:#fff;min-width:700px;max-width:1400px;line-height:1;margin:0 auto;" class="bilanz-tabelle">
       <tbody>
@@ -235,6 +226,7 @@ function generiereAufgabe() {
           <td style="width:25%;text-align:right;padding-right:4px;">${formatCurrency(ek)}</td>
         </tr>`;
 
+  // Zeilen für beide Bilanzseiten als Listen vorbereiten
   const aktivaZeilen = [
     ...av.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
     { label: "II. Umlaufvermögen", value: "", bold: true },
@@ -246,6 +238,7 @@ function generiereAufgabe() {
     ...fk.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
   ];
 
+  // Zeilen beider Seiten nebeneinander in die Tabelle schreiben
   const zeilenAnzahl = Math.max(aktivaZeilen.length, passivaZeilen.length);
   for (let i = 0; i < zeilenAnzahl; i++) {
     const a = aktivaZeilen[i];
@@ -271,8 +264,10 @@ function generiereAufgabe() {
       </tbody>
     </table>`;
 
+  // Aufgabe, leere Bilanzvorlage und Lösung in den Container einfügen
   container.innerHTML = aufgabenHTML + "\n" + mbLeereBilanzHtml() + "\n" + loesungHTML;
 
+  // Sichtbare KI-Prompt-Vorschau aktualisieren
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && getComputedStyle(vorschau).display !== "none") {
     vorschau.textContent = erstelleKiPromptText();
@@ -283,16 +278,13 @@ function generiereAufgabe() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt mit den aktuellen Posten in die Zwischenablage. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
     .writeText(promptText)
     .then(() => {
+      // Erfolgsmeldung am Button anzeigen und nach kurzer Zeit zurücksetzen
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
       btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
@@ -303,17 +295,14 @@ function kopiereKiPrompt() {
       }, 2500);
     })
     .catch(() =>
+      // Fehler beim Kopieren anzeigen
       zeigeModal(
         "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
       ),
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert dabei den Prompt-Text. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -329,18 +318,14 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
+// MOODLE-EXPORT
+// Aufgabe: unsortierte Bilanzposten-Liste mit Aufforderung, die Bilanz zu
+// erstellen. Vorlage (HTML-Editor): leere Bilanz (Aktiva/Passiva).
 // ============================================================================
-// Aufgabe: unsortierte Bilanzposten-Liste + Aufforderung, die Bilanz zu
-// erstellen. Vorlage (HTML-Editor): leere Bilanz (Aktiva/Passiva) zum
 
 const MOODLE_BILANZ_PUNKTE = 3; // 3 Punkte je Frage
 
-/**
- * Implements mbEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped &, < und > für die sichere Ausgabe in XML/HTML. */
 function mbEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -348,23 +333,14 @@ function mbEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Implements mbCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Bettet einen Text als CDATA-Abschnitt in XML ein und escaped enthaltenes „]]>". */
 function mbCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mbLeereBilanzHtml.
- *
- * @returns {unknown}
- */
+/** Erzeugt die leere Bilanzvorlage (Aktiva/Passiva) passend zur Anzahl der aktuellen Bilanzposten. */
 function mbLeereBilanzHtml() {
   const L = letzteBilanzLoesung;
   if (!L) return "";
@@ -383,6 +359,7 @@ function mbLeereBilanzHtml() {
     <td style="width:25%;text-align:right;padding-right:4px;"></td>
   </tr>`;
 
+  // Leere Zeilen für Aktiv- und Passivseite anlegen
   const aktivaZeilen = [
     ...av.map(() => ({ label: "", value: "" })),
     { label: "", value: "", bold: true },
@@ -392,6 +369,7 @@ function mbLeereBilanzHtml() {
     { label: "", value: "", bold: true },
     ...fk.map(() => ({ label: "", value: "" })),
   ];
+  // Beide Seiten zeilenweise als leere Tabelle ausgeben
   const zeilenAnzahl = Math.max(aktivaZeilen.length, passivaZeilen.length);
   for (let i = 0; i < zeilenAnzahl; i++) {
     const a = aktivaZeilen[i];
@@ -416,17 +394,13 @@ function mbLeereBilanzHtml() {
 }
 
 
-// Aufgaben-HTML (unsortierte Bilanzposten)
-/**
- * Implements mbAufgabeHtml.
- *
- * @returns {unknown}
- */
+/** Erzeugt das Aufgaben-HTML mit der unsortierten Liste der Bilanzposten. */
 function mbAufgabeHtml() {
   if (!letztePosten || !letztePosten.length) return "";
   let html = `<p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>`;
   html += `<table style="border-collapse: collapse; font-family:calibri; background-color:#fff; min-width:400px; max-width:600px; line-height:1.4;">`;
   html += `<tbody><tr style="background-color:#ccc;"><th style="text-align:left;padding:4px 6px;">Bilanzposten</th><th style="text-align:right;padding:4px 6px;">Betrag</th></tr>`;
+  // Posten als Tabellenzeilen mit Name und Betrag ausgeben
   letztePosten.forEach((p) => {
     html += `<tr style="border-top:1px solid #AAAAAA;"><td style="padding:4px 6px;">${mbEsc(p.name)}</td><td style="padding:4px 6px;text-align:right;">${formatCurrency(p.wert)}</td></tr>`;
   });
@@ -434,11 +408,7 @@ function mbAufgabeHtml() {
   return html;
 }
 
-/**
- * Implements mbLoesungHtml.
- *
- * @returns {unknown}
- */
+/** Erzeugt das Lösungs-HTML der vollständigen Bilanz mit Aktiva- und Passivseite. */
 function mbLoesungHtml() {
   const L = letzteBilanzLoesung;
   if (!L) return "";
@@ -457,6 +427,7 @@ function mbLoesungHtml() {
     <td style="width:25%;text-align:right;padding-right:4px;">${formatCurrency(ek)}</td>
   </tr>`;
 
+  // Zeilen für Aktiva und Passiva als Listen vorbereiten
   const aktivaZeilen = [
     ...av.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
     { label: "II. Umlaufvermögen", value: "", bold: true },
@@ -466,6 +437,7 @@ function mbLoesungHtml() {
     { label: "II. Fremdkapital", value: "", bold: true },
     ...fk.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
   ];
+  // Beide Bilanzseiten zeilenweise nebeneinander ausgeben
   const zeilenAnzahl = Math.max(aktivaZeilen.length, passivaZeilen.length);
   for (let i = 0; i < zeilenAnzahl; i++) {
     const a = aktivaZeilen[i];
@@ -479,6 +451,7 @@ function mbLoesungHtml() {
       <td style="width:25%;text-align:right;padding-right:4px;">${p ? p.value : ""}</td>
     </tr>`;
   }
+  // Bilanzsumme auf beiden Seiten eintragen
   html += `<tr style="border-bottom:6px double #AAAAAA;border-top:2px solid #AAAAAA;">
     <td style="width:25%"></td>
     <td style="text-align:right;padding-right:2px;font-weight:bold">${formatCurrency(bilanzsumme)}</td>
@@ -489,21 +462,19 @@ function mbLoesungHtml() {
   return html;
 }
 
-/**
- * Implements mbBaueXml.
- *
- * @returns {unknown}
- */
+/** Baut aus Aufgabe und Lösung ein Moodle-XML-Quiz mit einer Essay-Frage. */
 function mbBaueXml(inhalt) {
   if (!inhalt) {
     return null;
   }
+  // Zufälligen Fragentitel und Inhalte vorbereiten
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `7.3-07#R${basis}-Rechnen`;
   const aufgabe = inhalt.aufgabeHtml || "";
   const vorlage = "";
   const loesung = inhalt.loesungHtml || "";
 
+  // XML-Struktur der Essay-Frage aufbauen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
   xml += `    <name>\n      <text>${mbEsc(titel)}</text>\n    </name>\n`;
@@ -526,16 +497,13 @@ function mbBaueXml(inhalt) {
   return xml;
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktuelle Bilanzaufgabe als Moodle-XML-Datei zum Download. */
 function exportiereMoodle() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
     return;
   }
+  // Editor-Inhalt auslesen und validieren
   const inhalt = MoodleAiText.leseEditorInhalt("Container");
   const fehler = MoodleAiText.pruefeEditorInhalt(inhalt);
   if (fehler) {
@@ -548,10 +516,13 @@ function exportiereMoodle() {
     return;
   }
 
+  // Dateiname mit aktuellem Datum und Uhrzeit bilden
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null für den Dateinamen. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-bilanz-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
+  // XML als Datei über einen temporären Download-Link speichern
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -567,6 +538,7 @@ function exportiereMoodle() {
 // INITIALISIERUNG
 // ============================================================================
 
+// Prompt-Text vorbefüllen und Aufgabe kurz verzögert generieren
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {

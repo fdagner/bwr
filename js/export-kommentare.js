@@ -6,6 +6,7 @@
  * auf der Seite angeboten werden.
  */
 (function () {
+  // Zentrale Kommentartexte je Exportart
   const KOMMENTARE = {
     scorm: {
       titel: "SCORM-Paket (ZIP)",
@@ -55,6 +56,7 @@
   const PRUEF_HINWEIS =
     "Nach Änderungen im Editor bitte den Export vor der Verwendung nochmals sorgfältig prüfen.";
 
+  /** Ermittelt den Export-Schlüssel eines Buttons aus data-export oder seinem Text. */
   function exportKeyAusButton(button) {
     if (button.dataset.export && KOMMENTARE[button.dataset.export]) {
       return button.dataset.export;
@@ -70,6 +72,7 @@
     return null;
   }
 
+  /** Setzt den vollständigen Kommentartext zum angegebenen Export-Schlüssel zusammen. */
   function kommentarText(key) {
     const eintrag = KOMMENTARE[key];
     if (!eintrag) return "";
@@ -79,6 +82,7 @@
     return eintrag.editor === "immer" ? `${basis} ${PRUEF_HINWEIS}` : basis;
   }
 
+  /** Blendet Kommentarzeilen und -block abhängig von der Sichtbarkeit der zugehörigen Buttons ein oder aus. */
   function aktualisiereSichtbarkeit(box) {
     const block = box.querySelector(":scope > .export-kommentare");
     if (!block) return;
@@ -104,6 +108,7 @@
     if (block.hidden !== alleVerborgen) block.hidden = alleVerborgen;
   }
 
+  /** Beobachtet eine Export-Box per MutationObserver und aktualisiert bei Änderungen die Sichtbarkeit. */
   function beobachteBox(box) {
     if (box.dataset.exportKommentarObserver === "1") return;
     box.dataset.exportKommentarObserver = "1";
@@ -116,7 +121,9 @@
     });
   }
 
+  /** Sammelt die Export-Buttons einer Box und rendert die zugehörigen standardisierten Kommentare. */
   function rendereBox(box) {
+    // Buttons einsammeln, Export-Schlüssel zuordnen und barrierefrei beschriften
     const buttons = Array.from(
       box.querySelectorAll("button.ki-prompt-btn, .ki-actions button"),
     );
@@ -145,6 +152,7 @@
       .forEach((element) => element.remove());
     if (keys.length === 0) return;
 
+    // Kommentarblock mit einer Zeile je Exportart aufbauen
     const block = document.createElement("div");
     block.className = "ki-hinweis export-kommentare";
 
@@ -179,6 +187,7 @@
     });
     block.appendChild(inhalt);
 
+    // Block passend in die Export-Box einsetzen
     const header = box.querySelector(":scope > .ki-assistent-header");
     if (header) header.insertAdjacentElement("afterend", block);
     else box.appendChild(block);
@@ -189,6 +198,7 @@
     aktualisiereSichtbarkeit(box);
   }
 
+  /** Rendert die Export-Kommentare in allen `.export-aktivitaeten`-Boxen der Seite. */
   function rendereAlle() {
     document.querySelectorAll(".export-aktivitaeten").forEach(rendereBox);
   }
@@ -196,6 +206,7 @@
   window.EXPORT_KOMMENTARE = KOMMENTARE;
   window.rendereExportKommentare = rendereAlle;
 
+  // Kommentare beim Laden und nach dem vollständigen Seitenaufbau rendern
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", rendereAlle);
   } else {

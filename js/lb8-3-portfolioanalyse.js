@@ -6,12 +6,7 @@ const svgWidth = 550;
 const svgHeight = 380;
 const PORTFOLIO_NAME_MAX_LAENGE = 30;
 
-/**
- * Shortens a portfolio label to the maximum input length (30 characters).
- *
- * @param {string} name Raw label.
- * @returns {string} Limited label.
- */
+/** Kürzt eine Portfolio-Bezeichnung auf höchstens 30 Zeichen und hängt bei Bedarf „…“ an. */
 function portfolioKuerzeName(name) {
   const text = String(name ?? "").trim();
   if (text.length <= PORTFOLIO_NAME_MAX_LAENGE) return text;
@@ -61,11 +56,7 @@ let portfolioEntries = [
   },
 ];
 
-/**
- * Implements initPortfolioInputs.
- *
- * @returns {unknown}
- */
+/** Baut die Eingabefelder für alle Portfolio-Einträge neu im DOM auf. */
 function initPortfolioInputs() {
   const container = document.getElementById("portfolioEntries");
   if (!container) {
@@ -75,6 +66,7 @@ function initPortfolioInputs() {
 
   container.innerHTML = "";
 
+  // Eingabefeld mit Name, Marktanteil, Wachstum und Umsatz je Eintrag aufbauen
   portfolioEntries.forEach((entry, index) => {
     const feld = document.createElement("fieldset");
     feld.className = "field-card portfolio-entry";
@@ -109,11 +101,7 @@ function initPortfolioInputs() {
   });
 }
 
-/**
- * Implements addPortfolioEntry.
- *
- * @returns {unknown}
- */
+/** Fügt einen zufällig positionierten Portfolio-Eintrag hinzu und zeichnet die Grafik neu. */
 function addPortfolioEntry() {
   const newEntry = {
     id: "extra_" + Date.now(),
@@ -128,12 +116,7 @@ function addPortfolioEntry() {
   generatePortfolio();
 }
 
-/**
- * Implements removePortfolioEntry.
- *
- * @param {any} index
- * @returns {unknown}
- */
+/** Entfernt den Portfolio-Eintrag an der angegebenen Position und zeichnet die Grafik neu. */
 function removePortfolioEntry(index) {
   if (index < 0 || index >= portfolioEntries.length) return;
   portfolioEntries.splice(index, 1);
@@ -142,11 +125,7 @@ function removePortfolioEntry(index) {
 }
 
 // Hauptzeichnungsfunktion
-/**
- * Implements generatePortfolio.
- *
- * @returns {unknown}
- */
+/** Zeichnet alle Portfolio-Kreise samt Beschriftungen in die SVG-Grafik und aktualisiert abhängige Aufgaben. */
 function generatePortfolio() {
   if (!validateAllInputs()) return;
 
@@ -250,11 +229,7 @@ function generatePortfolio() {
   }
 }
 
-/**
- * Implements validateAllInputs.
- *
- * @returns {unknown}
- */
+/** Prüft alle Eingabefelder auf gültige Werte und zeigt bei Fehlern eine Meldung. */
 function validateAllInputs() {
   const entries = document.querySelectorAll(".portfolio-entry");
   for (let el of entries) {
@@ -286,11 +261,7 @@ function validateAllInputs() {
   return true;
 }
 
-/**
- * Implements getRandomColor.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Hex-Farbe wie „#A1B2C3“. */
 function getRandomColor() {
   const letters = "0123456789ABCDEF";
   let color = "#";
@@ -301,11 +272,7 @@ function getRandomColor() {
 }
 
 // Zufalls-Modus
-/**
- * Implements randomizePortfolios.
- *
- * @returns {unknown}
- */
+/** Füllt die Eingabefelder mit Zufallswerten (die ersten vier in festen Quadranten) und zeichnet neu. */
 function randomizePortfolios() {
   const entryElements = document.querySelectorAll(".portfolio-entry");
 
@@ -355,13 +322,7 @@ function randomizePortfolios() {
   generatePortfolio();
 }
 
-/**
- * Implements randomInRange.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Liefert eine ganzzahlige Zufallszahl zwischen min und max (beide inklusive). */
 function randomInRange(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -372,25 +333,14 @@ let circleLabelsVisible = true;
 let gitterLabelsVisible = true;
 let kreisGroesseAktiv = false;
 
-/**
- * Sets the visibility of all elements matching a selector.
- *
- * @param {string} selektor CSS selector.
- * @param {boolean} sichtbar Whether the elements are visible.
- * @returns {void}
- */
+/** Blendet alle Elemente, die dem CSS-Selektor entsprechen, ein oder aus. */
 function portfolioSetzeSichtbarkeit(selektor, sichtbar) {
   document.querySelectorAll(selektor).forEach((el) => {
     el.style.display = sichtbar ? "inline" : "none";
   });
 }
 
-/**
- * Implements portfolioToggleText.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Schaltet die Sichtbarkeit der Modell-Bezeichnungen um oder übernimmt den Checkbox-Stand. */
 function portfolioToggleText(input) {
   textLabelsVisible =
     input && typeof input.checked === "boolean"
@@ -399,12 +349,7 @@ function portfolioToggleText(input) {
   portfolioSetzeSichtbarkeit(".text", textLabelsVisible);
 }
 
-/**
- * Implements portfolioToggleCircle.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Schaltet die Sichtbarkeit der Kreise um oder übernimmt den Checkbox-Stand. */
 function portfolioToggleCircle(input) {
   circleLabelsVisible =
     input && typeof input.checked === "boolean"
@@ -413,12 +358,7 @@ function portfolioToggleCircle(input) {
   portfolioSetzeSichtbarkeit(".circle", circleLabelsVisible);
 }
 
-/**
- * Implements portfolioToggleGitter.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Schaltet die Sichtbarkeit des Gitters um oder übernimmt den Checkbox-Stand. */
 function portfolioToggleGitter(input) {
   gitterLabelsVisible =
     input && typeof input.checked === "boolean"
@@ -427,12 +367,7 @@ function portfolioToggleGitter(input) {
   portfolioSetzeSichtbarkeit(".gitter", gitterLabelsVisible);
 }
 
-/**
- * Calculates the circle radius for a given revenue.
- *
- * @param {number} umsatz Revenue value 1-10.
- * @returns {number} Radius in SVG units.
- */
+/** Berechnet den Kreisradius aus dem Umsatz (1–10) oder nutzt die feste Größe bei Umsatz 3. */
 function portfolioBerechneRadius(umsatz) {
   // Schalter aus: feste Größe wie bei Eingabe "Umsatz 3"
   const effektiverUmsatz = kreisGroesseAktiv ? umsatz : 3;
@@ -475,11 +410,8 @@ function portfolioWendeSchalterStatusAn() {
 }
 
 /**
- * Implements portfolioToggleKreisgroesse.
- * Aus = feste Größe wie bei Umsatz 3, an = Größe nach Umsatz.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {void}
+ * Schaltet die Umsatz-abhängige Kreisgröße um (aus = feste Größe wie bei
+ * Umsatz 3, an = Größe nach Umsatz) und aktualisiert alle Kreise.
  */
 function portfolioToggleKreisgroesse(input) {
   kreisGroesseAktiv =
@@ -500,20 +432,17 @@ function portfolioToggleKreisgroesse(input) {
  */
 function portfolioDatumIso() {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// Dateiname für alle Exporte: z. B. 2026-12-11-Portfolio.png
+/** Liefert den Export-Dateinamen aus aktuellem Datum und Endung (z. B. 2026-12-11-Portfolio.png). */
 window.exportDateiname = function (format) {
   return `${portfolioDatumIso()}-Portfolio.${format}`;
 };
 
-/**
- * Implements portfolioHerunterladen.
- *
- * @returns {unknown}
- */
+/** Serialisiert die aktuelle SVG-Grafik und lädt sie als SVG-Datei herunter. */
 function portfolioHerunterladen() {
   const svg = document.getElementById("portfolioSVG");
   if (!svg) return;
@@ -532,11 +461,7 @@ function portfolioHerunterladen() {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Implements portfolioKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert den SVG-Code der aktuellen Grafik in die Zwischenablage. */
 function portfolioKopiereInZwischenablage() {
   const svg = document.getElementById("portfolioSVG");
   if (!svg) return;
@@ -550,11 +475,7 @@ function portfolioKopiereInZwischenablage() {
     .catch((err) => console.error("Kopieren fehlgeschlagen:", err));
 }
 
-/**
- * Implements portfolioHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Wandelt die SVG-Grafik in ein PNG um und lädt es herunter. */
 function portfolioHerunterladenAlsPNG() {
   const svg = document.getElementById("portfolioSVG");
   if (!svg) {
@@ -1116,6 +1037,7 @@ function portfolioSchreibeAufgabenEditor() {
       <th style="border:1px solid #ddd;padding:4px 6px;width:70px">falsch</th>
     </tr>
   </thead>`;
+  /** Baut eine Tabellenzeile für eine Aussage (mit Kästchen oder Lösungsmarkierung). */
   const zeileHtml = (aussage, index, mitLoesung) => {
     const wahrZelle = mitLoesung
       ? aussage.korrekt
@@ -1184,12 +1106,7 @@ const MOODLE_PA_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung)
 const MOODLE_PA_PUNKTE_KI = 1; // 1 Punkt je Aussage (wahr/falsch)
 const MOODLE_PA_PUNKTE_AUFGABE2 = 3; // 1 P Marktanteil (hoch/niedrig), 1 P Marktwachstum (hoch/niedrig), 1 P Zuordnung
 
-/**
- * Escapes a value for XML text nodes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapeter Text.
- */
+/** Escapet &, < und > für die Verwendung in XML-Textknoten. */
 function paEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -1197,12 +1114,7 @@ function paEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Kapselt einen Text als CDATA-Abschnitt und teilt enthaltene „]]>“ auf. */
 function paCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -1225,6 +1137,7 @@ function paIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -1256,6 +1169,7 @@ function paLadeXml(xml, dateiname) {
  */
 function paDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 }
@@ -1427,12 +1341,7 @@ window.exportiereScormPortfolio = exportiereScormPortfolio;
 // MOODLE-EXPORT: FRAGETYP LÜCKENTEXT (CLOZE) ZU AUFGABE 2
 // ============================================================================
 
-/**
- * Escapet Sonderzeichen für die Moodle-Cloze-Syntax.
- *
- * @param {any} s Wert.
- * @returns {string} Escapter Text.
- */
+/** Escapet Sonderzeichen für die Moodle-Cloze-Syntax. */
 function paClozeEsc(s) {
   return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
 }
@@ -1470,6 +1379,7 @@ function paBaueClozeXml(aufgaben, modell) {
   const titel = `${MOODLE_PA_PRAEFIX}${paIdBasis()}-Lueckentext`;
   const buchstaben = ["A", "B", "C", "D"];
   const zelleStil = "border:1px solid #ccc;padding:4px 6px;";
+  // Wahr/Falsch-Tabelle mit Cloze-Auswahlfeldern aufbauen
   const aussagenHtml =
     `<table style="border-collapse:collapse;width:100%;background-color:#fff;font-family:Calibri,Arial,sans-serif;">` +
     `<thead><tr style="background-color:#ccc;">` +
@@ -1488,6 +1398,7 @@ function paBaueClozeXml(aufgaben, modell) {
       )
       .join("") +
     `</tbody></table>`;
+  // Fragetext mit Matrix, Aufgabe 1 und Lückentext zu Aufgabe 2 zusammensetzen
   const frageHtml =
     "<p><strong>Arbeitsauftrag:</strong> Beantworte die folgenden Aufgaben zur Portfolio-Analyse.</p>" +
     portfolioMatrixHtml() +
@@ -1505,12 +1416,14 @@ function paBaueClozeXml(aufgaben, modell) {
       daten.feldLabel,
     )} zuzuordnen.</p>`;
   let frage = { html: frageHtml, dateien: [] };
+  // Grafiken als separate Dateien auslagern, falls die Export-Bausteine verfügbar sind
   if (
     typeof MoodleAiText !== "undefined" &&
     typeof MoodleAiText.grafikenAlsDateien === "function"
   ) {
     frage = MoodleAiText.grafikenAlsDateien(frageHtml, "portfolio");
   }
+  // Lösungstext und Gesamtpunktzahl bestimmen
   const loesungHtml =
     "<p><strong>Lösung Aufgabe 1:</strong> " +
     (aufgaben || [])
@@ -1527,6 +1440,7 @@ function paBaueClozeXml(aufgaben, modell) {
   const punkte =
     (aufgaben || []).length * MOODLE_PA_PUNKTE + MOODLE_PA_PUNKTE_AUFGABE2;
 
+  // XML-Dokument mit der Cloze-Frage zusammensetzen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
@@ -1740,6 +1654,7 @@ function paBaueEssayXml(aufgaben, aufgabe2, inhalt) {
     ? inhalt.loesungHtml
     : paBaueKiGraderHtml(aufgaben, aufgabe2);
 
+  // XML-Dokument mit der Freitext-Frage zusammensetzen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
   xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
@@ -1932,6 +1847,7 @@ function portfolioModellunternehmenName() {
 function portfolioFillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
+  // Modellunternehmen nach Branche und Name sortieren
   const sortedCompanies = [...yamlData].sort((a, b) => {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
@@ -1952,6 +1868,7 @@ function portfolioFillCompanyDropdowns() {
   opt.selected = true;
   select.appendChild(opt);
 
+  // Auswahloptionen für jedes Unternehmen anlegen
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -2082,6 +1999,7 @@ function portfolioUebernehmeUnternehmen() {
  * @returns {void}
  */
 function portfolioInitUnternehmen() {
+  /** Füllt das Dropdown, wählt das gespeicherte Unternehmen und übernimmt dessen Produktnamen. */
   const starte = () => {
     portfolioFillCompanyDropdowns();
     portfolioAutoSelectMyCompany();
@@ -2230,6 +2148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
+  // Bei Wechsel des Modellunternehmens Produktnamen und Editor aktualisieren
   const kundeSelect = document.getElementById("portfolioKunde");
   if (kundeSelect) {
     kundeSelect.addEventListener("change", () => {
@@ -2239,6 +2158,7 @@ document.addEventListener("DOMContentLoaded", () => {
   portfolioInitUnternehmen();
 });
 
+// Schalterstellung nach Seitenwiederherstellung erneut auf die Grafik anwenden
 window.addEventListener("pageshow", () => {
   portfolioLeseSchalterStatus();
   portfolioWendeSchalterStatusAn();

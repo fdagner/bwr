@@ -1,7 +1,9 @@
 /**
  * @file Aufgaben-Generator Inventar (LB 7.3) mit Bestandsverzeichnis und Bewertung.
  */
+/** Füllt das Inventarformular mit Zufallswerten und berechnet Zwischen- und Gesamtsummen. */
 function generateRandomInventar() {
+  // Wertebereiche der einzelnen Inventarpositionen
   const valueRanges = {
     "GR-value": { min: 500000, max: 1000000 },
     "BVG-value": { min: 800000, max: 1500000 },
@@ -20,25 +22,13 @@ function generateRandomInventar() {
     "VE-value": { min: 5000, max: 50000 },
   };
 
-  /**
-   * Implements getRandomValueInRange.
-   *
-   * @param {any} min
-   * @param {any} max
-   * @returns {unknown}
-   */
+  /** Liefert eine Zufallszahl im Bereich `[min, max]`, aufgerundet auf Vielfache von 5000. */
   function getRandomValueInRange(min, max) {
     const randomValue = Math.ceil(Math.random() * (max - min + 1)) + min;
     return Math.ceil(randomValue / 5000) * 5000;
   }
 
-  /**
-   * Implements updateCellValueById.
-   *
-   * @param {any} id
-   * @param {any} value
-   * @returns {unknown}
-   */
+  /** Schreibt einen Wert formatiert als Währung in die Tabellenzelle mit der ID `id`. */
   function updateCellValueById(id, value) {
     const cell = document.getElementById(id);
     if (cell) {
@@ -46,13 +36,7 @@ function generateRandomInventar() {
     }
   }
 
-  /**
-   * Implements calculateAndSetSum.
-   *
-   * @param {any} cellIds
-   * @param {any} resultCellId
-   * @returns {unknown}
-   */
+  /** Summiert die Währungswerte der Zellen `cellIds` und schreibt sie in `resultCellId`. */
   function calculateAndSetSum(cellIds, resultCellId) {
     const resultCell = document.getElementById(resultCellId);
     if (!resultCell) return;
@@ -68,6 +52,7 @@ function generateRandomInventar() {
     resultCell.textContent = formatCurrency(sum);
   }
 
+  // Zufallswerte in die Positionszellen eintragen
   for (const id in valueRanges) {
     const randomValue = getRandomValueInRange(
       valueRanges[id].min,
@@ -79,6 +64,7 @@ function generateRandomInventar() {
   calculateAndSetSum(["FP1-value", "FP2-value"], "FP-value");
   calculateAndSetSum(["BK1-value", "BK2-value"], "BK-value");
 
+  // Summen für Anlagevermögen, Umlaufvermögen und Fremdkapital bilden
   const avCellIds = [
     "GR-value",
     "BVG-value",
@@ -94,6 +80,7 @@ function generateRandomInventar() {
   calculateAndSetSum(uvCellIds, "UV-value");
   calculateAndSetSum(fkCellIds, "FK-value");
 
+  // Gesamtvermögen und Eigenkapital ableiten
   const avuvCellIds = ["AV-value", "UV-value"];
   const fkCellId = "FK-value";
   const ekCellId = "EK-value";
@@ -102,6 +89,7 @@ function generateRandomInventar() {
   calculateAndSetSum(["LBKV-value", "KBKV-value", "VE-value"], "FK-value");
   calculateAndSetSum(["AVUV-value", "FK-value"], ekCellId);
 
+  // Fremdkapital in die Summenzelle übernehmen und Eigenkapital berechnen
   const fkSumValue =
     parseFloat(
       document.getElementById("FK-value").textContent.replace(/[^0-9,-]+/g, ""),

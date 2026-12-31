@@ -6,19 +6,10 @@
  * Moodle XML).
  */
 // ============================================================================
-// ============================================================================
-// the script tag. The module renders the buttons automatically on load.
+// Export-Buttons und Hilfsfunktionen; die Buttons werden beim Laden gerendert.
 // ============================================================================
 
-  /**
-   * Builds the export file name.
-   *
-   * If `window.exportDateiname` is defined, it is used. Otherwise the file
-   * name defaults to `download.<format>`.
-   *
-   * @param {string} format Export format key (e.g. `png`, `svg`, `html`).
-   * @returns {string} File name to use for the download.
-   */
+/** Ermittelt den Export-Dateinamen über `window.exportDateiname` oder als Fallback `download.<format>`. */
 function dateinameExport(format) {
   if (typeof window.exportDateiname === "function") {
     try {
@@ -32,11 +23,7 @@ function dateinameExport(format) {
 }
 
 
-/**
- * Exports the current `#Container` HTML as a standalone `.html` file.
- *
- * @returns {void}
- */
+/** Lädt den aktuellen HTML-Inhalt von `#Container` als eigenständige HTML-Datei herunter. */
 function exportHTML() {
   const codeHTML = document.getElementById("Container").innerHTML;
   const blob = new Blob([codeHTML], { type: "text/html" });
@@ -48,11 +35,7 @@ function exportHTML() {
   document.body.removeChild(a);
 }
 
-/**
- * Copies the current `#Container` HTML source into the clipboard.
- *
- * @returns {void}
- */
+/** Kopiert den aktuellen HTML-Quelltext von `#Container` in die Zwischenablage. */
 function exportSource() {
   const codeHTML = document.getElementById("Container").innerHTML;
   navigator.clipboard
@@ -63,11 +46,7 @@ function exportSource() {
     );
 }
 
-/**
- * Renders `#Container` to a canvas via `html2canvas` and downloads a PNG.
- *
- * @returns {void}
- */
+/** Rendert `#Container` per `html2canvas` in ein Canvas und lädt es als PNG herunter. */
 function exportPNG() {
   if (typeof window.exportPNGCustom === "function") {
     window.exportPNGCustom();
@@ -85,11 +64,7 @@ function exportPNG() {
   });
 }
 
-/**
- * Downloads the first SVG found inside `#Container` as a standalone `.svg`.
- *
- * @returns {void}
- */
+/** Lädt das erste in `#Container` gefundene SVG als eigenständige SVG-Datei herunter. */
 function exportSVG() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -105,13 +80,9 @@ function exportSVG() {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Exports to Office via ClipboardJS (copies the HTML to clipboard on first use).
- *
- * @returns {void}
- */
+/** Kopiert den Container-Inhalt per ClipboardJS für die Office-Einfügung in die Zwischenablage. */
 function exportOffice() {
-  // ClipboardJS is initialized on first use.
+  // ClipboardJS wird beim ersten Aufruf initialisiert
   if (!window._clipboardOffice) {
     window._clipboardOffice = new ClipboardJS("#officeButton", {
       target: () => document.getElementById("Container"),
@@ -129,20 +100,12 @@ function exportOffice() {
   if (btn) btn.click();
 }
 
-/**
- * Opens the browser print dialog.
- *
- * @returns {void}
- */
+/** Öffnet den Druckdialog des Browsers. */
 function exportPrint() {
   window.print();
 }
 
-/**
- * Triggers the page-specific SCORM export (calls `window.exportiereKontleScorm()`).
- *
- * @returns {void}
- */
+/** Startet den seitenspezifischen SCORM-Export über `window.exportiereKontleScorm()`. */
 function exportScorm() {
   if (typeof window.exportiereKontleScorm === "function") {
     window.exportiereKontleScorm();
@@ -151,11 +114,7 @@ function exportScorm() {
   }
 }
 
-/**
- * Triggers the page-specific Moodle XML export (calls `window.exportiereMoodle()`).
- *
- * @returns {void}
- */
+/** Startet den seitenspezifischen Moodle-XML-Export über `window.exportiereMoodle()`. */
 function exportMoodle() {
   if (typeof window.exportiereMoodle === "function") {
     window.exportiereMoodle();
@@ -164,13 +123,7 @@ function exportMoodle() {
   }
 }
 
-/**
- * Triggers the page-specific Moodle AI-feedback export (calls
- * `window.exportiereMoodleKi()`). Seiten mit beiden Fragetypen (z. B.
- * Lückentext *und* KI-Feedback) stellen damit zwei Buttons bereit.
- *
- * @returns {void}
- */
+/** Startet den seitenspezifischen Moodle-Export mit KI-Feedback über `window.exportiereMoodleKi()`. */
 function exportMoodleAi() {
   if (typeof window.exportiereMoodleKi === "function") {
     window.exportiereMoodleKi();
@@ -179,12 +132,7 @@ function exportMoodleAi() {
   }
 }
 
-/**
- * Kopiert Prompt und Bepunktungsschema für den Fragetyp KI-Feedback als Text
- * (Seiten stellen dafür `window.kopiereMoodleKiPrompt()` bereit).
- *
- * @returns {void}
- */
+/** Kopiert Prompt und Bepunktungsschema für KI-Feedback über `window.kopiereMoodleKiPrompt()`. */
 function exportMoodlePrompt() {
   if (typeof window.kopiereMoodleKiPrompt === "function") {
     window.kopiereMoodleKiPrompt();
@@ -193,8 +141,9 @@ function exportMoodlePrompt() {
   }
 }
 
-// ---- Rendering logic ----
+// ---- Rendering-Logik ----
 
+/** Konfigurationstabelle der verfügbaren Export-Buttons (Bezeichnung, Tooltip, Funktion). */
 const EXPORT_LABELS = {
   png: { label: "PNG", title: "Als PNG herunterladen", fn: "exportPNG" },
   svg: { label: "SVG", title: "Als SVG herunterladen", fn: "exportSVG" },
@@ -237,13 +186,10 @@ const EXPORT_LABELS = {
   },
 };
 
-/**
- * Renders export buttons for each `.export-buttons` container.
- *
- * @returns {void}
- */
+/** Erzeugt für jeden `.export-buttons`-Container die konfigurierten Export-Buttons. */
 function renderExportButtons() {
   document.querySelectorAll(".export-buttons").forEach((container) => {
+    // Export-Schlüssel aus dem data-Attribut lesen und bereinigen
     const exports = (container.getAttribute("data-exports") || "")
       .split(",")
       .map((s) => s.trim())
@@ -274,7 +220,7 @@ function renderExportButtons() {
   });
 }
 
-// Make global functions available.
+// Funktionen global verfügbar machen
 window.exportHTML = exportHTML;
 window.exportSource = exportSource;
 window.exportPNG = exportPNG;
@@ -286,8 +232,8 @@ window.exportMoodle = exportMoodle;
 window.exportMoodleAi = exportMoodleAi;
 window.exportMoodlePrompt = exportMoodlePrompt;
 
-// Dynamic Moodle button label (for pages with a changing question type,
-// e.g. lb8-3-preisdifferenzierung). The page sets it via
+// Dynamische Beschriftung des Moodle-Buttons für Seiten mit wechselndem Fragetyp
+/** Aktualisiert Beschriftung und Tooltip der Moodle-Buttons anhand `window.exportMoodleLabel` oder der data-Attribute. */
 window.updateMoodleButtonLabel = function () {
   let label = null;
   let title = null;
@@ -302,6 +248,7 @@ window.updateMoodleButtonLabel = function () {
     if (customLabel && !label) label = customLabel;
     if (customTitle && !title) title = customTitle;
   });
+  // Nur Buttons mit Moodle-Beschriftung anpassen
   document.querySelectorAll(".export-buttons .card-btn").forEach((btn) => {
     if (!/moodle/i.test(btn.textContent || "")) return;
     if (label) btn.textContent = label;
@@ -315,7 +262,7 @@ window.updateMoodleButtonLabel = function () {
 window.dateinameExport = dateinameExport;
 window.renderExportButtons = renderExportButtons;
 
-// Auto-init on page load.
+// Automatische Initialisierung beim Laden der Seite
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", renderExportButtons);
 } else {

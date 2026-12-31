@@ -29,11 +29,7 @@ const kontenDefinitionen = {
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
-/**
- * Implements initializeKontoAuswahl.
- *
- * @returns {unknown}
- */
+/** Baut die Konto-Auswahl mit Kontrollkästchen nach Kontoart auf und aktualisiert die Auswahlanzeige. */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -107,11 +103,7 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements updateAuswahlInfo.
- *
- * @returns {unknown}
- */
+/** Zeigt an, wie viele Konten ausgewählt sind, und färbt den Hinweis passend ein. */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -135,11 +127,7 @@ function updateAuswahlInfo() {
   }
 }
 
-/**
- * Implements alleKontenAuswaehlen.
- *
- * @returns {unknown}
- */
+/** Aktiviert alle Konto-Kontrollkästchen und aktualisiert die Anzeige. */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -147,11 +135,7 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements alleKontenAbwaehlen.
- *
- * @returns {unknown}
- */
+/** Deaktiviert alle Konto-Kontrollkästchen und aktualisiert die Anzeige. */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -159,11 +143,7 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements getAusgewaehlteKonten.
- *
- * @returns {unknown}
- */
+/** Liefert die Kontonummern der aktuell ausgewählten Kontrollkästchen. */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -316,13 +296,7 @@ const geschaeftsfallTypen = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generateRandomBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen Zufallsbetrag in 5-Euro-Schritten zwischen min und max. */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -332,11 +306,7 @@ const wertFormulierungen = [" in Höhe von ", " über "];
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements erstelleZufallsGeschaeftsfall.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Geschäftsfall (Typ, Zahlungsart, Betrag, USt) samt Aufgabentext. */
 function erstelleZufallsGeschaeftsfall() {
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
@@ -415,12 +385,7 @@ function erstelleZufallsGeschaeftsfall() {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBuchungssatz.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut den Buchungssatz als HTML-Tabelle, bei USt mit geteiltem Haben (Netto + USt). */
 function erstelleBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -459,12 +424,7 @@ function erstelleBuchungssatz(geschaeftsfall) {
     </table><br>`;
 }
 
-/**
- * Implements erstellePlainBuchungssatz.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut den Buchungssatz als Klartextzeile. */
 function erstellePlainBuchungssatz(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
 
@@ -478,12 +438,7 @@ function erstellePlainBuchungssatz(geschaeftsfall) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 //// ============================================================================
-/**
- * Implements erstelleBelegURL.
- *
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut die URL des Kontoauszug-Belegs mit Vorgang, Betrag und aktuellem Datum. */
 function erstelleBelegURL(geschaeftsfall) {
   const typ = geschaeftsfall.typDaten;
   const konkreterFall = geschaeftsfall; // oder direkt geschaeftsfall verwenden
@@ -523,13 +478,7 @@ function erstelleBelegURL(geschaeftsfall) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBelegButton.
- *
- * @param {any} nummer
- * @param {any} geschaeftsfall
- * @returns {unknown}
- */
+/** Baut den Beleg-Button bzw. einen Hinweis, wenn kein Beleg verfügbar ist. */
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
 
@@ -561,11 +510,7 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelle.
- *
- * @returns {unknown}
- */
+/** Erzeugt Geschäftsfälle, rendert Aufgaben, Lösungen und Beleg-Buttons und bereitet den SCORM-Export vor. */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -642,6 +587,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleKapital);
   }
 
+  // Aufgaben, Lösungen und Beleg-Buttons für alle Geschäftsfälle aufbauen.
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
     aufgabenHTML += `<li>${gf.text}</li>`;
@@ -663,11 +609,14 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
+// SCORM-EXPORT
 // ============================================================================
+/** Wandelt einen formatierten Betrag in eine Zahl für den SCORM-Export um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Entfernt HTML-Auszeichnungen und normalisiert Leerzeichen für SCORM-Texte. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -676,6 +625,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Lädt die aktuell generierten Geschäftsfälle als SCORM-Paket herunter. */
 function exportiereScormKapitalanlage() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -700,11 +650,7 @@ function exportiereScormKapitalanlage() {
 }
 window.exportiereScormKapitalanlage = exportiereScormKapitalanlage;
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Unternehmens-Dropdown mit sortierten Unternehmen. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -831,11 +777,7 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Setzt die aktuelle Aufgabe samt Musterlösungen in den KI-Prompt ein. */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -854,11 +796,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und bestätigt kurz am Button. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -881,11 +819,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus und erzeugt den Inhalt dynamisch. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -902,6 +836,7 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
+// Kontenauswahl aufbauen, Unternehmen laden und erste Geschäftsfälle rendern.
 document.addEventListener("DOMContentLoaded", () => {
   initializeKontoAuswahl();
 
@@ -939,11 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das im localStorage gespeicherte eigene Unternehmen in allen Unternehmens-Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

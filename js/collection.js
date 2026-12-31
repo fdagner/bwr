@@ -11,20 +11,12 @@
   let db = null;
   let openPromise = null;
 
-  /**
-   * Implements genId.
-   *
-   * @returns {unknown}
-   */
+  /** Erzeugt eine eindeutige ID für Sammlungen und Einträge. */
   function genId() {
     return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
   }
 
-  /**
-   * Implements openDB.
-   *
-   * @returns {unknown}
-   */
+  /** Öffnet die IndexedDB-Datenbank und legt die nötigen Stores beim ersten Start an. */
   function openDB() {
     return new Promise(function (resolve, reject) {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -58,11 +50,7 @@
     });
   }
 
-  /**
-   * Implements ensureDB.
-   *
-   * @returns {unknown}
-   */
+  /** Liefert die geöffnete Datenbankverbindung und öffnet sie bei Bedarf einmalig. */
   function ensureDB() {
     if (db) return Promise.resolve(db);
     if (!openPromise) {
@@ -78,25 +66,14 @@
     return openPromise;
   }
 
-  /**
-   * Implements tx.
-   *
-   * @param {any} storeNames
-   * @param {any} mode
-   * @returns {unknown}
-   */
+  /** Startet eine IndexedDB-Transaktion mit den angegebenen Stores und dem Modus. */
   function tx(storeNames, mode) {
     return ensureDB().then(function (db) {
       return db.transaction(storeNames, mode);
     });
   }
 
-  /**
-   * Implements reqPromise.
-   *
-   * @param {any} request
-   * @returns {unknown}
-   */
+  /** Wandelt eine IndexedDB-Anfrage in ein Promise um. */
   function reqPromise(request) {
     return new Promise(function (resolve, reject) {
       request.onsuccess = function () {
@@ -108,11 +85,7 @@
     });
   }
 
-  /**
-   * Implements dispatchChanged.
-   *
-   * @returns {unknown}
-   */
+  /** Meldet Änderungen an der Sammlung über ein CustomEvent auf dem Dokument. */
   function dispatchChanged() {
     try {
       document.dispatchEvent(new CustomEvent("collectionChanged"));
@@ -120,11 +93,7 @@
   }
 
   // ---- Collections ----
-  /**
-   * Implements getCollections.
-   *
-   * @returns {unknown}
-   */
+  /** Lädt alle Sammlungen aus der Datenbank. */
   function getCollections() {
     return ensureDB().then(function (db) {
       const t = db.transaction("collections", "readonly");
@@ -136,12 +105,7 @@
     });
   }
 
-  /**
-   * Implements getCollection.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Lädt eine einzelne Sammlung anhand ihrer ID. */
   function getCollection(id) {
     return ensureDB().then(function (db) {
       const t = db.transaction("collections", "readonly");
@@ -149,12 +113,7 @@
     });
   }
 
-  /**
-   * Implements createCollection.
-   *
-   * @param {any} name
-   * @returns {unknown}
-   */
+  /** Legt eine neue Sammlung an, sofern das Maximum nicht erreicht ist. */
   function createCollection(name) {
     return getCollections().then(function (cols) {
       if (cols.length >= MAX_COLLECTIONS) {
@@ -187,13 +146,7 @@
     });
   }
 
-  /**
-   * Implements renameCollection.
-   *
-   * @param {any} id
-   * @param {any} name
-   * @returns {unknown}
-   */
+  /** Benennt eine Sammlung inklusive Deckblatt-Titel um. */
   function renameCollection(id, name) {
     return getCollection(id).then(function (col) {
       if (!col) return null;
@@ -216,12 +169,7 @@
     });
   }
 
-  /**
-   * Implements deleteCollection.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Löscht eine Sammlung samt aller enthaltenen Einträge. */
   function deleteCollection(id) {
     return getItems(id).then(function (items) {
       return ensureDB().then(function (db) {
@@ -244,13 +192,7 @@
     });
   }
 
-  /**
-   * Implements updateCollectionCover.
-   *
-   * @param {any} id
-   * @param {any} patch
-   * @returns {unknown}
-   */
+  /** Aktualisiert die Deckblatt-Daten einer Sammlung. */
   function updateCollectionCover(id, patch) {
     return getCollection(id).then(function (col) {
       if (!col) return null;
@@ -273,12 +215,7 @@
   }
 
   // ---- Items ----
-  /**
-   * Implements getItems.
-   *
-   * @param {any} collectionId
-   * @returns {unknown}
-   */
+  /** Lädt alle Einträge einer Sammlung, sortiert nach Reihenfolge und Erstellzeit. */
   function getItems(collectionId) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -293,11 +230,7 @@
     });
   }
 
-  /**
-   * Implements getAllItems.
-   *
-   * @returns {unknown}
-   */
+  /** Lädt alle Einträge aus allen Sammlungen. */
   function getAllItems() {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -307,12 +240,7 @@
     });
   }
 
-  /**
-   * Implements getItem.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Lädt einen einzelnen Eintrag anhand seiner ID. */
   function getItem(id) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readonly");
@@ -320,12 +248,7 @@
     });
   }
 
-  /**
-   * Implements getItemCount.
-   *
-   * @param {any} collectionId
-   * @returns {unknown}
-   */
+  /** Ermittelt die Anzahl der Einträge in einer Sammlung. */
   function getItemCount(collectionId) {
     return getItems(collectionId).then(function (items) {
       return items.length;
@@ -335,12 +258,7 @@
   const MAX_ITEMS = 25;
   const MAX_COLLECTIONS = 10;
 
-  /**
-   * Implements addItem.
-   *
-   * @param {any} item
-   * @returns {unknown}
-   */
+  /** Legt einen neuen Eintrag an und normalisiert dabei Titel und Felder. */
   function addItem(item) {
     return getItemCount(item.collectionId).then(function (count) {
       if (count >= MAX_ITEMS) {
@@ -383,12 +301,7 @@
     });
   }
 
-  /**
-   * Implements addItems.
-   *
-   * @param {any} items
-   * @returns {unknown}
-   */
+  /** Fügt mehrere Einträge nacheinander hinzu und liefert die angelegten Einträge. */
   function addItems(items) {
     const results = [];
     return items
@@ -404,13 +317,7 @@
       });
   }
 
-  /**
-   * Implements updateItem.
-   *
-   * @param {any} id
-   * @param {any} patch
-   * @returns {unknown}
-   */
+  /** Aktualisiert einen Eintrag anhand seiner ID mit den übergebenen Änderungen. */
   function updateItem(id, patch) {
     return getItem(id).then(function (item) {
       if (!item) return null;
@@ -439,12 +346,7 @@
     });
   }
 
-  /**
-   * Implements deleteItem.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Löscht einen Eintrag samt seiner zugehörigen Lösungeinträge. */
   function deleteItem(id) {
     return getAllItems().then(function (all) {
       const toDelete = [id].concat(
@@ -475,13 +377,7 @@
     });
   }
 
-  /**
-   * Implements reorderItems.
-   *
-   * @param {any} collectionId
-   * @param {any} orderedIds
-   * @returns {unknown}
-   */
+  /** Setzt die Sortierreihenfolge der Einträge einer Sammlung anhand der ID-Liste. */
   function reorderItems(collectionId, orderedIds) {
     return ensureDB().then(function (db) {
       const t = db.transaction("items", "readwrite");
@@ -508,12 +404,7 @@
     });
   }
 
-  /**
-   * Implements clearCollection.
-   *
-   * @param {any} collectionId
-   * @returns {unknown}
-   */
+  /** Entfernt alle Einträge einer Sammlung, ohne die Sammlung selbst zu löschen. */
   function clearCollection(collectionId) {
     return getItems(collectionId).then(function (items) {
       return ensureDB().then(function (db) {
@@ -535,13 +426,8 @@
     });
   }
 
-  // Active collection (remembered across pages)
-  /**
-   * Implements populateSelect.
-   *
-   * @param {any} selectId
-   * @returns {unknown}
-   */
+  // Aktive Sammlung (wird seitenübergreifend gemerkt)
+  /** Füllt ein Auswahlfeld mit den Sammlungen und ergänzt die Option für eine neue Sammlung. */
   async function populateSelect(selectId) {
     const sel = document.getElementById(selectId);
     if (!sel) return;
@@ -589,16 +475,11 @@
     };
   }
 
-  /**
-   * Implements showCollectDialog.
-   *
-   * @param {any} options
-   * @returns {unknown}
-   */
+  /** Zeigt einen Dialog zum Speichern eines Belegs in einer Sammlung und liefert die Auswahl. */
   function showCollectDialog(options) {
     options = options || {};
     return new Promise(function (resolve) {
-      // Overlay
+      // Overlay und Dialog anlegen
       const overlay = document.createElement("div");
       overlay.style.cssText =
         "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;";
@@ -649,12 +530,7 @@
         sel.appendChild(no);
       });
 
-      /**
-       * Implements close.
-       *
-       * @param {any} result
-       * @returns {unknown}
-       */
+      /** Schließt den Dialog und übergibt das Ergebnis an die aufrufende Funktion. */
       function close(result) {
         overlay.remove();
         resolve(result);
@@ -704,19 +580,14 @@
           format: format,
         });
       };
-      // Enter key
+      // Eingabetaste bestätigt den Dialog
       box.querySelector("#cdTitle").addEventListener("keydown", function (e) {
         if (e.key === "Enter") box.querySelector("#cdOk").click();
       });
     });
   }
 
-  /**
-   * Implements escapeHtmlAttr.
-   *
-   * @param {any} s
-   * @returns {unknown}
-   */
+  /** Maskiert Zeichen für die sichere Verwendung in HTML-Attributen. */
   function escapeHtmlAttr(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -724,20 +595,11 @@
       .replace(/</g, "&lt;");
   }
 
-  /**
-   * Implements getActiveCollectionId.
-   *
-   * @returns {unknown}
-   */
+  /** Liest die ID der aktuell aktiven Sammlung aus dem localStorage. */
   function getActiveCollectionId() {
     return localStorage.getItem("activeCollectionId");
   }
-  /**
-   * Implements setActiveCollectionId.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Speichert die aktive Sammlungs-ID und löst ein Änderungsereignis aus. */
   function setActiveCollectionId(id) {
     if (localStorage.getItem("activeCollectionId") === id) return;
     localStorage.setItem("activeCollectionId", id);
@@ -745,9 +607,7 @@
   }
 
   /**
-   * Implements ensureDefaultCollection.
-   *
-   * @returns {unknown}
+   * Stellt sicher, dass mindestens eine Sammlung existiert und eine gültige aktive Sammlung gesetzt ist.
    */
   async function ensureDefaultCollection() {
     const cols = await getCollections();
@@ -767,12 +627,9 @@
     return cols[0];
   }
 
-  // Collect helper for tool pages
+  // Hilfsfunktion für Werkzeugseiten zum Sammeln von Belegen
   /**
-   * Implements collectItem.
-   *
-   * @param {any} item
-   * @returns {unknown}
+   * Speichert einen neuen Eintrag in der aktiven Sammlung und legt optional eine Lösung als eigenen Eintrag ab.
    */
   async function collectItem(item) {
     await ensureDefaultCollection();
@@ -791,7 +648,7 @@
     }
     item.collectionId = cid;
     const added = await addItem(item);
-    // Auto-collect solution as separate item if provided
+    // Lösung bei Bedarf als eigenen Eintrag mitspeichern
     if (item.solutionContent) {
       await addItem({
         collectionId: cid,
@@ -806,14 +663,7 @@
   }
 
   /**
-   * Setzt bei gespeicherten SVG-Belegen feste Maße aus der `viewBox` und
-   * entfernt den responsiven Inline-Style
-   * (`width:100%;max-width:720px;height:auto`). Ältere Einträge tragen den
-   * Style noch; beim Export/Druck würde das Seitenverhältnis sonst je nach
-   * Browser anders berechnet.
-   *
-   * @param {any} markup Gespeichertes Markup (`it.content`).
-   * @returns {any} Markup mit festen Maßen (unverändert, wenn kein SVG).
+   * Versieht gespeicherter SVG-Belege mit festen Maßen aus der viewBox und entfernt den responsiven Style.
    */
   function svgMitFestenMassen(markup) {
     const text = String(markup || "");
@@ -834,14 +684,7 @@
     return halter.innerHTML;
   }
 
-  /**
-   * Implements buildExportHTML.
-   *
-   * @param {any} items
-   * @param {any} collection
-   * @param {any} includeSolutions
-   * @returns {unknown}
-   */
+  /** Erstellt ein vollständiges HTML-Dokument für Export oder Druck einer Sammlung. */
   function buildExportHTML(items, collection, includeSolutions) {
     const base = items.filter(function (it) {
       return it.type !== "loesung";
@@ -896,9 +739,7 @@
   }
 
   /**
-   * Implements druckenPDF.
-   *
-   * @returns {unknown}
+   * Öffnet die aktive Sammlung als druckbares HTML in einem neuen Fenster und startet den Druck.
    */
   function druckenPDF() {
     const activeId = getActiveCollectionId();
@@ -935,12 +776,7 @@
     });
   }
 
-  /**
-   * Implements escapeHtml.
-   *
-   * @param {any} s
-   * @returns {unknown}
-   */
+  /** Maskiert Zeichen für die sichere Ausgabe als HTML-Text. */
   function escapeHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -949,13 +785,7 @@
   }
 
 
-  /**
-   * Implements downloadHTML.
-   *
-   * @param {any} html
-   * @param {any} filename
-   * @returns {unknown}
-   */
+  /** Lädt den übergebenen HTML-Inhalt als Datei herunter. */
   function downloadHTML(html, filename) {
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);

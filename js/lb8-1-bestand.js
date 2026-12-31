@@ -29,12 +29,7 @@ const werkstoffe = [
   },
 ];
 
-/**
- * Implements generateRandomBestand.
- *
- * @param {any} faktor
- * @returns {unknown}
- */
+/** Erzeugt einen gerundeten Zufallsbetrag zwischen 1.000 € × Faktor und 50.000 € × Faktor. */
 function generateRandomBestand(faktor = 1) {
   const min = 1000 * faktor;
   const max = 50000 * faktor;
@@ -42,11 +37,7 @@ function generateRandomBestand(faktor = 1) {
 }
 
 
-/**
- * Implements erstelleZufaelligeBestandsveraenderungen.
- *
- * @returns {unknown}
- */
+/** Berechnet je Werkstoff zufällige Bestände, Veränderung, Art (Mehrung/Minderung) und den passenden Buchungssatz. */
 function erstelleZufaelligeBestandsveraenderungen() {
   const bestandsdaten = werkstoffe.map((w) => {
     // Rohstoffe bekommen explizit den 10-fachen Faktor
@@ -70,11 +61,7 @@ function erstelleZufaelligeBestandsveraenderungen() {
   return bestandsdaten;
 }
 
-/**
- * Implements zeigeZufaelligeBestandsveraenderungen.
- *
- * @returns {unknown}
- */
+/** Rendert Aufgaben- und Lösungstabelle samt Buchungssätzen und aktualisiert die SCORM-Fälle. */
 function zeigeZufaelligeBestandsveraenderungen() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -238,11 +225,7 @@ Was du NICHT tust:
 - Nicht vorrechnen, bevor der Schüler es versucht hat
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und bestätigt kurz am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -263,11 +246,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -281,10 +260,12 @@ function toggleKiPromptVorschau() {
   }
 }
 
+/** Wandelt einen formatierten Betrag in eine Zahl für den SCORM-Export um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Entfernt HTML-Auszeichnungen und normalisiert Leerzeichen für SCORM-Texte. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -293,6 +274,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Baut aus den aktuellen Bestandsdaten die SCORM-Fälle mit Soll-/Haben-Buchung. */
 function erstelleScormFaelleBestand() {
   const buchungsfaelle = (letzteBestandsdaten || []).filter(
     (d) => d && d.veraenderung !== 0,
@@ -310,6 +292,7 @@ function erstelleScormFaelleBestand() {
   });
 }
 
+/** Lädt die aktuellen Bestandsveränderungen als SCORM-Paket herunter. */
 function exportiereScormBestand() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -335,6 +318,7 @@ function exportiereScormBestand() {
 }
 window.exportiereScormBestand = exportiereScormBestand;
 
+// Initialisierung: Aufgabe rendern und KI-Prompt einsetzen.
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligeBestandsveraenderungen();
   const vorschauEl = document.getElementById("kiPromptVorschau");

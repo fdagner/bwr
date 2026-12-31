@@ -1,25 +1,17 @@
 /**
  * @file Aufgaben-Generator Bestandskonten (LB 8.1) mit Kontenauswahl und Buchungss?tzen.
  */
+/** Erzeugt einen zufälligen, auf round gerundeten Betrag im Bereich min–max. */
 function generateRandomSaldo(min, max, round = 100) {
   return Math.round((Math.random() * (max - min) + min) / round) * round;
 }
 
-/**
- * Implements anzahl12.
- *
- * @returns {unknown}
- */
+/** Liefert zufällig die Anzahl 1 oder 2. */
 function anzahl12() {
   return 1 + Math.floor(Math.random() * 2);
 }
 
-/**
- * Implements summe.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Summiert die Beträge einer Buchungsliste. */
 function summe(arr) {
   return arr.reduce((s, b) => s + b.betrag, 0);
 }
@@ -63,40 +55,21 @@ const ANLAGEN = {
 const VE_AUFWAND_KONTEN = [kontoLabel("6000"), kontoLabel("6020")];
 
 const UST_SATZ = 19;
-/**
- * Implements mitUst.
- *
- * @param {any} netto
- * @returns {unknown}
- */
+/** Rechnet einen Nettobetrag mit Umsatzsteuer in Brutto um. */
 function mitUst(netto) {
   return Math.round(netto * (100 + UST_SATZ)) / 100;
 }
-/**
- * Implements ustBetrag.
- *
- * @param {any} netto
- * @returns {unknown}
- */
+/** Berechnet den Umsatzsteuerbetrag zu einem Nettobetrag. */
 function ustBetrag(netto) {
   return Math.round(netto * UST_SATZ) / 100;
 }
 
-/**
- * Implements chkId.
- *
- * @param {any} nr
- * @returns {unknown}
- */
+/** Bildet aus einer Kontobezeichnung die zugehörige Checkbox-ID. */
 function chkId(nr) {
   return "chk" + nr.split(" ")[0];
 }
 
-/**
- * Implements getAusgewaehlteKonten.
- *
- * @returns {unknown}
- */
+/** Liest die ausgewählten Aktiv- und Passivkonten (FO und BK immer aktiv). */
 function getAusgewaehlteKonten() {
   const aktiv = AKTIV_REIHE.filter(
     (nr) =>
@@ -109,14 +82,7 @@ function getAusgewaehlteKonten() {
 }
 
 
-/**
- * Implements verteileBetrag.
- *
- * @param {any} nrListe
- * @param {any} gesamt
- * @param {any} rund
- * @returns {unknown}
- */
+/** Verteilt einen Gesamtbetrag zufällig auf Konten, mindestens 5000 € je Konto. */
 function verteileBetrag(nrListe, gesamt, rund) {
   for (let versuch = 0; versuch < 50; versuch++) {
     const gew = nrListe.map(() => 1 + Math.random() * 3);
@@ -136,33 +102,17 @@ function verteileBetrag(nrListe, gesamt, rund) {
   return null;
 }
 
-/**
- * Implements neuesKonto.
- *
- * @param {any} istAktiv
- * @returns {unknown}
- */
+/** Legt ein leeres Konto mit Soll- und Haben-Liste an. */
 function neuesKonto(istAktiv) {
   return { istAktiv, soll: [], haben: [] };
 }
 
-/**
- * Implements aufTausend.
- *
- * @param {any} x
- * @returns {unknown}
- */
+/** Rundet einen Betrag auf volle Tausend auf. */
 function aufTausend(x) {
   return Math.ceil(x / 1000) * 1000;
 }
 
-/**
- * Implements versucheAufgabe.
- *
- * @param {any} aktivNr
- * @param {any} passivNr
- * @returns {unknown}
- */
+/** Versucht, einen konsistenten Bestandsabschluss aus Zufallsbuchungen zu erzeugen. */
 function versucheAufgabe(aktivNr, passivNr) {
   // FO und BK sind immer dabei (Umsatzsteuer, Zahllast, Zahlungen)
   if (!aktivNr.includes(FO) || !aktivNr.includes(BK)) return null;
@@ -185,6 +135,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     ? generateRandomSaldo(500, 2000, 500)
     : 0; // Barabhebung
 
+  // Anlagekonten mit Anfangsbestand und Zukäufen füllen
   aktivNr
     .filter((nr) => ANLAGEN[nr])
     .forEach((nr) => {
@@ -203,6 +154,7 @@ function versucheAufgabe(aktivNr, passivNr) {
       k[nr] = konto;
     });
 
+  // Einkäufe auf Ziel mit Vorsteuer erzeugen
   VE_AUFWAND_KONTEN.forEach((nr) => {
     const netto = generateRandomSaldo(1000, 4000, 1000);
     veAufwand.push({ label: `${nr}, ${VORST}`, betrag: mitUst(netto) });
@@ -210,12 +162,14 @@ function versucheAufgabe(aktivNr, passivNr) {
     aufwandNetto += netto;
   });
 
+  // Forderungen aus Lieferungen und Leistungen inkl. Umsatzsteuer erzeugen
   {
     const konto = neuesKonto(true);
     let netto = [];
     const nU = anzahl12();
     for (let i = 0; i < nU; i++)
       netto.push(generateRandomSaldo(5000, 15000, 1000));
+    /** Summiert die Nettobeträge der Umsatzerlöse. */
     const summeNetto = () => netto.reduce((s, b) => s + b, 0);
     const nettoMin = Math.max(
       aufwandNetto + 2000,
@@ -282,6 +236,7 @@ function versucheAufgabe(aktivNr, passivNr) {
     k[KA] = konto;
   }
 
+  // Verbindlichkeiten aus Lieferungen und Leistungen ermitteln
   const veKonto = neuesKonto(false);
   const habenOhneAB = [...veAufwand, ...veHaben];
   const veAB =
@@ -352,13 +307,7 @@ function versucheAufgabe(aktivNr, passivNr) {
   };
 }
 
-/**
- * Implements erstelleBestandsabschluss.
- *
- * @param {any} aktivNr
- * @param {any} passivNr
- * @returns {unknown}
- */
+/** Wiederholt Zufallsversuche, bis ein gültiger Bestandsabschluss entsteht. */
 function erstelleBestandsabschluss(aktivNr, passivNr) {
   for (let i = 0; i < 300; i++) {
     const r = versucheAufgabe(aktivNr, passivNr);
@@ -368,12 +317,7 @@ function erstelleBestandsabschluss(aktivNr, passivNr) {
 }
 
 
-/**
- * Implements berechneSaldo.
- *
- * @param {any} k
- * @returns {unknown}
- */
+/** Berechnet Saldo und Summe eines Kontos aus Soll und Haben. */
 function berechneSaldo(k) {
   const s = summe(k.soll),
     h = summe(k.haben);
@@ -381,13 +325,7 @@ function berechneSaldo(k) {
 }
 
 
-/**
- * Implements tkKopf.
- *
- * @param {any} titel
- * @param {any} klein
- * @returns {unknown}
- */
+/** Erzeugt den Tabellenkopf eines T-Kontos. */
 function tkKopf(titel, klein) {
   const w = klein ? [26, 24, 26, 24] : [25, 25, 25, 25];
   return `<table class="tkonto${klein ? " tkonto-klein" : ""}" style="border-collapse:collapse;table-layout:fixed;width:100%;background:#fff;font-size:1.0em;">
@@ -399,19 +337,13 @@ function tkKopf(titel, klein) {
     </tr></thead><tbody>`;
 }
 
-/**
- * Implements tkZeile.
- *
- * @param {any} sLabel
- * @param {any} sBetrag
- * @param {any} hLabel
- * @param {any} hBetrag
- * @returns {unknown}
- */
+/** Erzeugt eine T-Konto-Zeile mit Soll- und Haben-Eintrag. */
 function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
+  /** Formatiert einen Betrag oder ein Leerzeichen. */
   const fmt = (b) =>
     b === null || b === undefined ? "&nbsp;" : formatBetrag(b);
   // lange Buchungstexte (z. B. "5000 UEFE, 4800 UST") kleiner, kurze (AB, 2800 BK) normal
+  /** Verkleinert lange Buchungstexte für die Kontodarstellung. */
   const lbl = (l) =>
     !l
       ? "&nbsp;"
@@ -426,13 +358,7 @@ function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
     </tr>`;
 }
 
-/**
- * Implements tkSumme.
- *
- * @param {any} sSumme
- * @param {any} hSumme
- * @returns {unknown}
- */
+/** Erzeugt die Summenzeile und schließt die T-Konto-Tabelle. */
 function tkSumme(sSumme, hSumme) {
   return `<tr style="border-top:2px solid #888;border-bottom:4px double #888;">
     <td style="padding:3px 2px;"></td>
@@ -442,14 +368,7 @@ function tkSumme(sSumme, hSumme) {
   </tr></tbody></table>`;
 }
 
-/**
- * Implements renderTKonto.
- *
- * @param {any} kontoNr
- * @param {any} k
- * @param {any} loesung
- * @returns {unknown}
- */
+/** Rendert ein T-Konto als HTML, optional mit Abschluss und Summen. */
 function renderTKonto(kontoNr, k, loesung) {
   const zeilen = Math.max(k.soll.length, k.haben.length) + (loesung ? 1 : 2);
   const soll = [...k.soll];
@@ -469,26 +388,14 @@ function renderTKonto(kontoNr, k, loesung) {
   return loesung ? html + tkSumme(sum, sum) : html + "</tbody></table>";
 }
 
-/**
- * Implements renderTKontoSBKAufgabe.
- *
- * @param {any} zeilen
- * @returns {unknown}
- */
+/** Rendert das leere Schlussbilanzkonto für die Aufgabe. */
 function renderTKontoSBKAufgabe(zeilen) {
   let html = tkKopf(SBK);
   for (let i = 0; i < zeilen; i++) html += tkZeile("", null, "", null);
   return html + "</tbody></table>";
 }
 
-/**
- * Implements renderTKontoSBKLoesung.
- *
- * @param {any} aktivSalden
- * @param {any} passivSalden
- * @param {any} sum
- * @returns {unknown}
- */
+/** Rendert das ausgefüllte Schlussbilanzkonto mit Aktiv- und Passivsalden. */
 function renderTKontoSBKLoesung(aktivSalden, passivSalden, sum) {
   const a = Object.entries(aktivSalden);
   const p = Object.entries(passivSalden);
@@ -506,11 +413,7 @@ function renderTKontoSBKLoesung(aktivSalden, passivSalden, sum) {
 }
 
 
-/**
- * Implements zeigeZufaelligenBestandsabschluss.
- *
- * @returns {unknown}
- */
+/** Erzeugt und zeigt eine zufällige Abschlussaufgabe mit Lösung. */
 function zeigeZufaelligenBestandsabschluss() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -543,6 +446,7 @@ function zeigeZufaelligenBestandsabschluss() {
   const anzahlSBK =
     Math.max(Object.keys(aktiv).length, Object.keys(passiv).length) + 1; // eine Zeile extra
 
+  // Aufgabe mit Konten und leerem SBK rendern
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Die folgenden Bestandskonten weisen zum Jahresende die aufgeführten Buchungen auf.<br>Ermittle die Salden und schließe alle Konten ab. Bilde die Buchungssätze.</p>`;
 
@@ -566,11 +470,13 @@ function zeigeZufaelligenBestandsabschluss() {
     passivSalden[nr] = berechneSaldo(k).saldo;
   });
 
+  // Lösung mit Abschlussbuchungssätzen und abgeschlossenen Konten rendern
   html += `<h2 class="loesung" style="margin-top:2.5em">Lösung</h2>`;
 
   html += `<strong>Buchungssätze:</strong>
   <table style="white-space:nowrap;background-color:#fff;font-family:courier;min-width:700px;"><tbody>`;
 
+  /** Erzeugt eine Zeile für einen Abschlussbuchungssatz. */
   const bsZeile = (soll, haben, betrag) => `<tr>
       <td style="border-width:0px;padding:2px 10px 2px 0;white-space:nowrap;">${soll}</td>
       <td style="border-width:0px;padding:2px 10px;text-align:right;min-width:120px;">${formatBetrag(betrag)} €</td>
@@ -706,11 +612,7 @@ Was du NICHT tust:
 - Nicht vorrechnen, bevor der Schüler es versucht hat
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -731,11 +633,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -750,11 +648,7 @@ function toggleKiPromptVorschau() {
 }
 
 
-/**
- * Implements addPrintCSS.
- *
- * @returns {unknown}
- */
+/** Fügt CSS für T-Konto-Layout und Druckansicht ein. */
 function addPrintCSS() {
   const style = document.createElement("style");
   style.innerHTML = `
@@ -827,6 +721,7 @@ function addPrintCSS() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  // Kontenbeschriftungen, Aufgabe und Druck-CSS initialisieren
   document.querySelectorAll(".kontoCheckboxBez[data-konto]").forEach((el) => {
     el.textContent = kontoLabel(el.dataset.konto);
   });

@@ -350,10 +350,12 @@ function baTabelleHtml(faelle, loesung) {
     tdBox + "border-left:3px solid #4a5560;";
   const thTrenner =
     th + "border-left:3px solid #4a5560;";
+  /** Gibt das Kreuz- bzw. Strich-Symbol für einen Ja/Nein-Wert zurück. */
   const kreuz = (ja) =>
     ja
       ? '<span style="color:#1b7f3b;font-weight:bold;">X</span>'
       : '<span style="color:#8a949e;">–</span>';
+  /** Liefert die Tabellenzelle: in der Lösung das Symbol, sonst ein leeres Feld. */
   const zelle = (ja) => (loesung ? kreuz(ja) : "&nbsp;");
 
   const zeilen = faelle
@@ -464,6 +466,7 @@ window.generateBegriffeAbgrenzen = generateBegriffeAbgrenzen;
  * @returns {string} Lösungstext.
  */
 function baLoesungKurz(fall) {
+  /** Wandelt einen Wahrheitswert in „ja“ oder „nein“ um. */
   const jaNein = (wert) => (wert ? "ja" : "nein");
   const wirkung =
     fall.wirkung === "bestand" ? "bestandswirksam" : "erfolgswirksam";
@@ -489,8 +492,10 @@ function baClozeXml(faelle) {
   const esc = MoodleAiText.xmlEsc;
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `Begriffe-abgrenzen-Lueckentext-${basis}`;
+  /** Formatiert Auswahloptionen als Moodle-Cloze-Optionen mit „=“ vor richtigen Einträgen. */
   const optionen = (eintraege) =>
     eintraege.map((e) => (e.richtig ? "=" : "") + e.text).join("~");
+  /** Baut eine Mehrfachauswahl-Lücke (MULTIRESPONSE_H) aus den übergebenen Optionen. */
   const luecke = (eintraege) =>
     `{1:MULTIRESPONSE_H:${optionen(eintraege)}}`;
 
@@ -617,6 +622,7 @@ function baScormLueckeTeil(fall) {
     { text: "bestandswirksam", richtig: fall.wirkung === "bestand" },
     { text: "erfolgswirksam", richtig: fall.wirkung === "erfolg" },
   ];
+  /** Ermittelt die Indizes aller richtigen Optionen einer Liste. */
   const richtigIndizes = (liste) =>
     liste
       .map((eintrag, index) => (eintrag.richtig ? index : -1))
@@ -855,6 +861,7 @@ window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 // KI-Assistent (System-Prompt)
 // ============================================================================
 
+// System-Prompt für den Lernassistenten; Aufgaben und Lösungen werden später eingesetzt
 const BA_KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für BwR an einer bayerischen Realschule (Klasse 10). Du hilfst Schülerinnen und Schülern, die Begriffe Ausgabe/Aufwand und Einnahme/Ertrag sowie bestandswirksame und erfolgswirksame Vorgänge zu unterscheiden.
 
 Sprich die Schülerinnen und Schüler mit „du“ an.
@@ -878,6 +885,9 @@ Aufgabe mit Lösung (nur für dich, nicht verraten):
 
 ###AUFGABEN und LOESUNGEN###`;
 
+/**
+ * Baut den vollständigen KI-Assistenten-Prompt mit den zuletzt erzeugten Fällen und ihren Lösungen.
+ */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen;
   if (!letzteBegriffeFaelle.length) {
@@ -897,6 +907,9 @@ function erstelleKiPromptText() {
   );
 }
 
+/**
+ * Kopiert den KI-Assistenten-Prompt in die Zwischenablage und gibt eine kurze Rückmeldung am Button.
+ */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -921,6 +934,9 @@ function kopiereKiPrompt() {
 }
 window.kopiereKiPrompt = kopiereKiPrompt;
 
+/**
+ * Blendet die Vorschau des KI-Prompts ein oder aus und aktualisiert die Button-Beschriftung.
+ */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -941,6 +957,9 @@ window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 // Unternehmen-Auswahl und Initialisierung
 // ============================================================================
 
+/**
+ * Befüllt die Unternehmens-Auswahlliste sortiert nach Branche und Name aus `yamlData`.
+ */
 function baFuelleUnternehmen() {
   if (!yamlData || yamlData.length === 0) return;
   const select = document.getElementById("baUnternehmen");
@@ -976,6 +995,9 @@ function baFuelleUnternehmen() {
   });
 }
 
+/**
+ * Wählt das gespeicherte eigene Unternehmen vor; ohne Treffer fällt sie auf die erste Option zurück.
+ */
 function baAutoSelectMyCompany() {
   const select = document.getElementById("baUnternehmen");
   if (!select) return;
@@ -994,7 +1016,11 @@ function baAutoSelectMyCompany() {
   }
 }
 
+// Initialisierung, sobald die Unternehmensdaten geladen sind
 document.addEventListener("DOMContentLoaded", function () {
+  /**
+   * Füllt die Unternehmensauswahl, wählt ein Unternehmen und erzeugt die erste Aufgabe.
+   */
   function starte() {
     baFuelleUnternehmen();
     baAutoSelectMyCompany();

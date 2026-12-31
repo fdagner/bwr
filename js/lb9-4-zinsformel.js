@@ -49,6 +49,7 @@ let zinsLetzteDaten = [];
 /** Signatur der zuletzt erzeugten Aufgabenserie, damit "Neue Aufgabe" variiert. */
 let zinsLetzteSignatur = "";
 
+/** Maskiert HTML-Sonderzeichen in einem Wert. */
 function zinsEscHtml(wert) {
   return String(wert ?? "")
     .replace(/&/g, "&amp;")
@@ -57,9 +58,11 @@ function zinsEscHtml(wert) {
     .replace(/"/g, "&quot;");
 }
 
+/** Füllt die Unternehmensauswahl aus den geladenen YAML-Daten und wählt das eigene Unternehmen. */
 function zinsFillCompanyDropdowns() {
   const daten = Array.isArray(window.yamlData) ? window.yamlData : [];
   if (!daten.length) return;
+  // Unternehmen nach Branche und Name sortieren und ins Dropdown eintragen
   const sorted = [...daten].sort((a, b) => {
     const ba = a.unternehmen?.branche || "";
     const bb = b.unternehmen?.branche || "";
@@ -83,6 +86,7 @@ function zinsFillCompanyDropdowns() {
   zinsAutoSelectMyCompany();
 }
 
+/** Wählt automatisch das in localStorage gespeicherte Unternehmen im Dropdown aus. */
 function zinsAutoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -94,6 +98,7 @@ function zinsAutoSelectMyCompany() {
   if (match) select.value = match.value;
 }
 
+/** Liefert den aktuell gewählten Unternehmensnamen oder einen Platzhalter. */
 function zinsAktuellesUnternehmen() {
   const select = document.getElementById("marketingKunde");
   return select && select.value ? select.value : "[Modellunternehmen]";
@@ -232,6 +237,7 @@ function zinsZinssatzText(p10) {
  * @returns {string} Kurzdatum.
  */
 function zinsDatumKurz(tag, monat) {
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(tag)}.${p(monat)}.`;
 }
@@ -654,6 +660,7 @@ function zinsNeueAufgabe() {
   }
   zinsMische(typen);
 
+  // Zufallsdaten mit eindeutiger Signatur erzeugen
   let datenListe;
   let signatur;
   let versuche = 0;
@@ -675,6 +682,7 @@ function zinsNeueAufgabe() {
     versuche++;
   } while (signatur === zinsLetzteSignatur && versuche < 10);
 
+  // Unternehmen zuordnen und Aufgabe anzeigen
   const unternehmen = zinsAktuellesUnternehmen();
   datenListe.forEach((d) => {
     d.unternehmen = unternehmen;
@@ -711,6 +719,7 @@ function zinsIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -931,12 +940,7 @@ function exportiereMoodleKi() {
 // MOODLE-EXPORT: LÜCKENTEXT (CLOZE)
 // ============================================================================
 
-/**
- * Escapes XML-spezifische Zeichen für Textknoten und Attribute.
- *
- * @param {*} s Zu escapender Wert.
- * @returns {string} Escapter Text.
- */
+/** Maskiert XML-spezifische Zeichen für Textknoten und Attribute. */
 function zinsXmlEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -959,12 +963,7 @@ function zinsCdata(s) {
   );
 }
 
-/**
- * Escapes Zeichen, die in der Moodle-Cloze-Syntax eine Sonderbedeutung haben.
- *
- * @param {*} s Wert.
- * @returns {string} Escapter Wert.
- */
+/** Maskiert Zeichen mit Sonderbedeutung in der Moodle-Cloze-Syntax. */
 function zinsClozeEsc(s) {
   return String(s ?? "").replace(/([\\{}#~])/g, "\\$1");
 }
@@ -1362,6 +1361,7 @@ function zinsScormTeil(d) {
       },
     ],
   };
+  /** Erzeugt eine Tabellenzeile für einen Geldbetrag im SCORM-Export. */
   const geldZeile = (label, wert) => ({
     label,
     zellen: [{ art: "betrag", wert, id: "ergebnis" }],
@@ -1455,6 +1455,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (kundeSelect) {
     kundeSelect.addEventListener("change", zinsNeueAufgabe);
   }
+  /** Füllt die Unternehmensauswahl und erzeugt die erste Zinsaufgabe. */
   const start = () => {
     zinsFillCompanyDropdowns();
     zinsNeueAufgabe();

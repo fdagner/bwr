@@ -121,6 +121,7 @@ const einnahmenBausteine = {
 };
 
 // ============================================================================
+// AUSGABEN-BAUSTEINE
 // ============================================================================
 const ausgabenBausteine = {
   miete: [
@@ -187,6 +188,7 @@ const ausgabenBausteine = {
 };
 
 // ============================================================================
+// ABSCHLUSS-SÄTZE
 // ============================================================================
 const abschlussSaetze = [
   "Am Ende des Monats schaut {name} gemeinsam auf den Haushaltsplan, um zu prüfen, wie gut sie mit dem Budget ausgekommen sind.",
@@ -221,49 +223,27 @@ const personenNamen = {
 };
 
 // ============================================================================
+// HILFSFUNKTIONEN
 // ============================================================================
 
-/**
- * Implements pickN.
- *
- * @param {any} arr
- * @param {any} n
- * @returns {unknown}
- */
+/** Wählt zufällig n Einträge aus einem Array aus. */
 function pickN(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
 // Glatte Zahlen (Vielfache von 50)
-/**
- * Implements randGlatt.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Liefert eine durch 50 teilbare Zufallszahl zwischen min und max. */
 function randGlatt(min, max) {
   const steps = Math.floor((max - min) / 50);
   return min + Math.floor(Math.random() * (steps + 1)) * 50;
 }
 
-/**
- * Implements formatEuro.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Formatiert einen Betrag deutsch mit Euro-Zeichen. */
 function formatEuro(betrag) {
   return betrag.toLocaleString("de-DE") + " €";
 }
 
-/**
- * Implements fuelleSatz.
- *
- * @param {any} vorlage
- * @param {any} vars
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter der Form {name} in einer Satzvorlage durch die übergebenen Werte. */
 function fuelleSatz(vorlage, vars) {
   let s = vorlage;
   for (const [k, v] of Object.entries(vars)) {
@@ -272,12 +252,7 @@ function fuelleSatz(vorlage, vars) {
   return s;
 }
 
-/**
- * Implements moodleZahlHP.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Formatiert einen Betrag deutsch mit zwei Dezimalstellen für Moodle. */
 function moodleZahlHP(betrag) {
   return betrag.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -285,12 +260,7 @@ function moodleZahlHP(betrag) {
   });
 }
 
-/**
- * Implements clozeInlineHP.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Erzeugt eine Moodle-Cloze-Antwort für einen Betrag mit und ohne Euro-Zeichen. */
 function clozeInlineHP(betrag) {
   const mitEuro = moodleZahlHP(betrag) + " €";
   const ohneEuro = moodleZahlHP(betrag);
@@ -300,13 +270,7 @@ function clozeInlineHP(betrag) {
 const CLOZE_SPAN = `font-family:'Courier New',monospace;font-size:10.5px;color:#1a5276;background:#eaf4fb;border:1px dashed #5dade2;border-radius:3px;padding:1px 5px;`;
 const LEER_FELD = `display:inline-block;width:110px;height:19px;border-bottom:1.5px solid #999;background:#fafaf7;vertical-align:bottom;`;
 
-/**
- * Implements zelleHP.
- *
- * @param {any} betrag
- * @param {any} clozeAktiv
- * @returns {unknown}
- */
+/** Liefert je nach Modus eine Cloze-Zelle oder ein leeres Eingabefeld für die Lösungstabelle. */
 function zelleHP(betrag, clozeAktiv) {
   if (clozeAktiv) {
     return `<span style="${CLOZE_SPAN}">${clozeInlineHP(betrag)}</span>`;
@@ -314,11 +278,7 @@ function zelleHP(betrag, clozeAktiv) {
   return `<span style="${LEER_FELD}"></span>`;
 }
 
-/**
- * Implements aktualisiereClozeAnzeige.
- *
- * @returns {unknown}
- */
+/** Rendert alle zuletzt generierten Haushaltspläne neu, z. B. nach Umschalten der Cloze-Anzeige. */
 function aktualisiereClozeAnzeige() {
   if (letzteGenerierteAufgaben.length === 0) return;
   const gesamt = letzteGenerierteAufgaben.length;
@@ -328,6 +288,7 @@ function aktualisiereClozeAnzeige() {
 }
 
 // ============================================================================
+// AUSGABENARTEN
 // ============================================================================
 const ausgabenArt = {
   miete: "regelmaessig",
@@ -549,6 +510,7 @@ const ausgabenwuenschePool = {
 };
 
 // ============================================================================
+// BEISPIELE FÜR AUSGABENARTEN
 // ============================================================================
 const regelmaessigBeispiele = [
   "Miete",
@@ -573,12 +535,7 @@ const unregelmaessigBeispiele = [
 // ============================================================================
 // AUFGABE GENERIEREN
 // ============================================================================
-/**
- * Implements erstelleHaushaltsplan.
- *
- * @param {any} profil
- * @returns {unknown}
- */
+/** Erzeugt ein zufälliges Fallbeispiel mit Einnahmen, Ausgaben, Saldo und Ausgabenwunsch für ein Familienprofil. */
 function erstelleHaushaltsplan(profil) {
   let name, intro, familienName, alleinerziehendGeschlecht;
 
@@ -737,11 +694,13 @@ function erstelleHaushaltsplan(profil) {
     });
   }
 
+  // Ausgabebudget aus den Einnahmen ableiten
   const gesamtEinnahmen = einnahmen.reduce((s, e) => s + e.betrag, 0);
 
   const zielFaktor = 0.8 + Math.random() * 0.3;
   let budgetRest = Math.round(gesamtEinnahmen * zielFaktor);
 
+  // Pflichtkategorien je nach Familienprofil festlegen
   const pflichtkategorien = [];
 
   if (profil.id === "familie_rente") {
@@ -779,6 +738,7 @@ function erstelleHaushaltsplan(profil) {
     }
   }
 
+  // Zusätzliche optionale Ausgabenkategorien zufällig ergänzen
   const optionalKeys = [
     "kleidung",
     "sparen",
@@ -813,6 +773,7 @@ function erstelleHaushaltsplan(profil) {
     ausgaben.push({ label, betrag, satz, art, key: pos.key });
   });
 
+  // Summen, Saldo und Ausgabenwunsch ermitteln
   const gesamtAusgaben = ausgaben.reduce((s, a) => s + a.betrag, 0);
   const saldo = gesamtEinnahmen - gesamtAusgaben;
 
@@ -841,12 +802,7 @@ function erstelleHaushaltsplan(profil) {
   };
 }
 
-/**
- * Implements labelFuerKey.
- *
- * @param {any} key
- * @returns {unknown}
- */
+/** Ordnet einem Ausgaben-Schlüssel die deutsche Bezeichnung für die Tabelle zu. */
 function labelFuerKey(key) {
   const map = {
     miete: "Miete",
@@ -869,14 +825,7 @@ function labelFuerKey(key) {
 // ============================================================================
 // Render function
 // ============================================================================
-/**
- * Implements renderHaushaltsplanBlock.
- *
- * @param {any} hp
- * @param {any} nr
- * @param {any} gesamt
- * @returns {unknown}
- */
+/** Erzeugt das komplette HTML für einen Haushaltsplan-Aufgabenblock samt Lösungsteil. */
 function renderHaushaltsplanBlock(hp, nr, gesamt) {
   const clozeAktiv = document.getElementById("optClozeHP")?.checked ?? false;
   const tdE = `border:1px solid #ccc; padding:7px 12px;`;
@@ -984,6 +933,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <td style="${tdE} text-align:right; width:35%;">&nbsp;</td>
   </tr></tbody></table>`;
 
+  // Aufgabe B: Ausgabenwunsch bewerten
   html += `<h2 style="margin-top:2em;">${aufgbTitel} – Ausgabenwunsch bewerten</h2>`;
 
   const awBg = aw.bewertung === "kritisch" ? "#fff8e1" : "#f1f8e9";
@@ -1000,6 +950,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <li>Nenne zwei Maßnahmen, mit denen die Familie ${hp.familienName} einer Überschuldung entgegenwirken kann.</li>
   </ol>`;
 
+  // Aufgabe C: Regelmäßige und unregelmäßige Ausgaben
   html += `<h2 style="margin-top:2em;">${aufgcTitel} – Regelmäßige und unregelmäßige Ausgaben</h2>`;
   html += `<p style="font-style:italic; color:#555; font-size:0.95rem; max-width:600px;">
     Beziehe dich auf den Haushaltsplan von der Familie ${hp.familienName}.
@@ -1026,6 +977,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
+  // Lösungsteil
   html += `<h2 style="margin-top:2.5em;" class="loesung">${loesungTitel}</h2>`;
 
   html += `<h3 style="margin-top:0;">${loesungTitel}A – Haushaltsplan</h3>`;
@@ -1071,6 +1023,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
     <td style="border:1px solid #ccc; padding:8px 12px; text-align:right; width:40%;">${clozeAktiv ? zelleHP(hp.saldo, true) : formatEuro(hp.saldo)}</td>
   </tr></tbody></table>`;
 
+  // Lösung B: Beurteilung und Auswirkung des Ausgabenwunsches
   html += `<h3 style="margin-top:1.6em;">${loesungTitel}B – Ausgabenwunsch</h3>`;
 
   const bewIcon = aw.bewertung === "kritisch" ? "⚠️" : "✅";
@@ -1092,6 +1045,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
   html += `<strong>4. Maßnahmen:</strong> z. B. Haushaltsbuch führen und Ausgaben reduzieren · Ratenkäufe und Konsumkredite vermeiden · Rücklagen für unvorhergesehene Ausgaben bilden · Schuldnerberatung aufsuchen.`;
   html += `</div>`;
 
+  // Lösung C: Einordnung der Ausgaben
   html += `<h3 style="margin-top:1.6em;">${loesungTitel}C – Regelmäßige und unregelmäßige Ausgaben</h3>`;
   html += `<div style="background:#f8f7f4; border:1px solid #ddd; border-radius:4px; padding:10px 16px; max-width:600px; font-size:0.88rem; line-height:1.9; margin-bottom:10px;">`;
   html += `<strong>1. Definition:</strong> <em>Regelmäßige Ausgaben</em> fallen jeden Monat in gleicher oder ähnlicher Höhe an (z. B. Miete, Versicherungen). <em>Unregelmäßige Ausgaben</em> entstehen nur gelegentlich oder schwankend (z. B. Kleidung, Reparaturen).<br><br>`;
@@ -1127,11 +1081,7 @@ function renderHaushaltsplanBlock(hp, nr, gesamt) {
 // ============================================================================
 // HAUPTFUNKTION
 // ============================================================================
-/**
- * Implements zeigeZufaelligeHaushaltsplaene.
- *
- * @returns {unknown}
- */
+/** Erzeugt die gewünschte Anzahl zufälliger Haushaltspläne und rendert sie in den Container. */
 function zeigeZufaelligeHaushaltsplaene() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1150,6 +1100,7 @@ function zeigeZufaelligeHaushaltsplaene() {
     pool = familienProfile.filter((p) => p.id === typFilter);
   if (pool.length === 0) pool = familienProfile;
 
+  // Aufgabenprofile ohne direkte Wiederholung auswählen
   letzteGenerierteAufgaben = [];
   const genutzt = [];
   for (let i = 0; i < anzahl; i++) {
@@ -1220,11 +1171,7 @@ Was du NICHT tust:
 Am Ende: „Möchtest du ein neues Fallbeispiel üben?" → wähle ein anderes aus der Liste.
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den vollständigen KI-Prompt inklusive aller aktuellen Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteAufgaben.length === 0) {
@@ -1259,11 +1206,7 @@ Monatlicher ${saldoLabel}: ${formatEuro(hp.saldo)}`;
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1285,11 +1228,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert die Button-Beschriftung. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1308,6 +1247,7 @@ function toggleKiPromptVorschau() {
 // INITIALISIERUNG
 // ============================================================================
 document.addEventListener("DOMContentLoaded", function () {
+  // Haushaltspläne nach kurzer Verzögerung initial anzeigen
   setTimeout(function () {
     zeigeZufaelligeHaushaltsplaene();
   }, 500);

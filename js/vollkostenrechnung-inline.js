@@ -10,19 +10,12 @@ let sondereinzelkosten = 15000;
 let dataLabelsVisible = true;
 let tickAmount = 10; // Initialer Wert der Y-Achsen-Ticks
 
-// Computes overhead costs for materials
-/**
- * Implements berechneMaterialgemeinkosten.
- *
- * @param {any} fertigungsmaterial
- * @param {any} zuschlagssatz
- * @returns {unknown}
- */
+/** Berechnet die Materialgemeinkosten aus Fertigungsmaterial und Zuschlagssatz in Prozent. */
 function berechneMaterialgemeinkosten(fertigungsmaterial, zuschlagssatz) {
   return (fertigungsmaterial * zuschlagssatz) / 100;
 }
 
-// Computes overhead costs for production
+/** Berechnet die Fertigungsgemeinkosten aus Fertigungslöhnen und Gemeinkostensatz in Prozent. */
 function berechneFertigungsgemeinkosten(
   fertigungslöhne,
   fertigungsgemeinkostenSatz,
@@ -128,10 +121,11 @@ let options = {
     },
   },
 };
-// Diagramm erstellen
+// Balkendiagramm für die Materialkosten erstellen
 let chart = new ApexCharts(document.querySelector("#chart"), options);
 chart.render();
 
+// Kreisdiagramm für die Fertigungskosten konfigurieren
 let pieOptions = {
   chart: {
     type: "pie",
@@ -195,15 +189,11 @@ let pieOptions = {
     },
   },
 };
+// Kreisdiagramm erstellen
 let pieChart = new ApexCharts(document.querySelector("#pieChart"), pieOptions);
 pieChart.render();
 
-// Updates the chart
-/**
- * Implements updateChart.
- *
- * @returns {unknown}
- */
+/** Liest die Eingabewerte, prüft sie und aktualisiert Balken- und Kreisdiagramm. */
 function updateChart() {
   let fertigungsmaterialInput =
     parseFloat(document.getElementById("fertigungsmaterial").value) || 0;
@@ -263,11 +253,7 @@ function updateChart() {
   });
 }
 
-/**
- * Implements toggleDataLabels.
- *
- * @returns {unknown}
- */
+/** Schaltet die Datenbeschriftungen des Balkendiagramms ein oder aus. */
 function toggleDataLabels() {
   dataLabelsVisible = !dataLabelsVisible;
   chart.updateOptions({
@@ -277,13 +263,7 @@ function toggleDataLabels() {
   });
 }
 
-// Updates the Y-axis tick label amount
-/**
- * Implements updateTickAmount.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Setzt die Anzahl der Y-Achsen-Ticks und aktualisiert die Anzeige. */
 function updateTickAmount(value) {
   tickAmount = parseInt(value, 10);
   document.getElementById("ticks-value").textContent = tickAmount;

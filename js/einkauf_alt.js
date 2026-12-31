@@ -19,54 +19,31 @@ inputSachanlagen.addEventListener("change", function () {
 mitBezugskosten.disabled = !inputWerkstoffe.checked;
 
 // Function to generate a random number for the quantity of fixed assets.
-/**
- * Implements generateRandomAnzahl.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Stückzahl zwischen 2 und 9. */
 function generateRandomAnzahl() {
   const randomNumber = getRandomIntegerWithSteps(2, 10, 1);
   return randomNumber;
 }
 
 // Function for random values: discount and incidental costs.
-/**
- * Implements getRandomIntegerWithSteps.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine zufällige Ganzzahl im Bereich min–max im Schrittabstand. */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
-/**
- * Implements getrandom_Rabatt.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Rabatt von 5 bis 20 % in 5er-Schritten. */
 function getrandom_Rabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
-/**
- * Implements getRandomBezugskosten.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Bezugskosten von 10 bis 45 € in 5er-Schritten. */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(10, 50, 5);
 }
 
 // Function to generate a random integer for the net value.
-/**
- * Implements generateRandomNettoWert.
- *
- * @returns {unknown}
- */
+/** Erzeugt den Nettowert abhängig davon, ob Werkstoffe oder Sachanlagen gewählt sind. */
 function generateRandomNettoWert() {
   if (inputWerkstoffe.checked) {
     return Math.round(Math.random() * 49 + 2) * 100;
@@ -159,11 +136,7 @@ const kontenSachanlagen_2 = {
 };
 
 let kontenZahlung;
-/**
- * Implements inputChangeCategory.
- *
- * @returns {unknown}
- */
+/** Legt die Zahlungsarten und Konten abhängig von Werkstoffen oder Sachanlagen fest. */
 function inputChangeCategory() {
   if (inputWerkstoffe.checked) {
     kontenZahlung = {
@@ -187,13 +160,10 @@ function inputChangeCategory() {
   }
 }
 
-/**
- * Implements erstelleZufallssatz.
- *
- * @returns {unknown}
- */
+/** Erstellt einen zufälligen Einkaufsfall mit Werten, Text und Rückgabedaten. */
 function erstelleZufallssatz() {
   inputChangeCategory();
+  // Zufallswerte und Satzbausteine vorbereiten
   const random_Rabatt = getrandom_Rabatt();
   let random_Bezugskosten = getRandomBezugskosten();
   random_Bezugskosten = formatCurrency(random_Bezugskosten);
@@ -329,6 +299,7 @@ function erstelleZufallssatz() {
     berechnung_nettoWert = parseFloat(nettoWert.replace(/[^\d,-]/g, ""));
   }
 
+  // Netto-, Steuer- und Bruttobeträge berechnen
   let antwortNettowert = formatCurrency(berechnung_nettoWert);
   let berechnung_USTWert = (berechnung_nettoWert * UST_REGEL) / 100;
   let berechnung_bruttoWert = berechnung_nettoWert + berechnung_USTWert;
@@ -364,6 +335,7 @@ function erstelleZufallssatz() {
   let USTWert = formatCurrency(berechnung_USTWert);
   let antwortBruttowert = formatCurrency(berechnung_bruttoWert);
 
+  // Falltext abhängig von Werkstoffen oder Sachanlagen zusammensetzen
   // Combine the selected elements into one sentence.
   const randomValue = Math.random();
   let zufaelligerSatz;
@@ -433,11 +405,7 @@ function erstelleZufallssatz() {
   }
 }
 
-/**
- * Implements zeigeZufaelligenSatz.
- *
- * @returns {unknown}
- */
+/** Zeigt zufällige Einkaufsfälle mit Lösungstabellen und Buchungssätzen. */
 function zeigeZufaelligenSatz() {
   const anzahl = parseInt(anzahlDropdown.value);
 
@@ -446,6 +414,7 @@ function zeigeZufaelligenSatz() {
   let antwortOutput = `<h2>Lösung</h2>`;
   antwortOutput += "<ol>";
 
+  // Aufgaben und Lösungen je Fall aufbauen
   for (let i = 1; i <= anzahl; i++) {
     const [
       zufaelligerSatz,

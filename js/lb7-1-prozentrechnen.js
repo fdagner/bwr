@@ -6,35 +6,19 @@
 let letzteGenerierteAufgaben = [];
 
 
-/**
- * Implements fmtE.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit genau zwei Dezimalstellen im deutschen Format. */
 function fmtE(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 }
-/**
- * Implements fmt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl im deutschen Format mit schmalen Leerzeichen als Tausendertrennung. */
 function fmt(n) {
   return n.toLocaleString("de-DE").replace(/\./g, "\u202F");
 }
 
-/**
- * Implements fmtU.
- *
- * @param {any} n
- * @param {any} einheit
- * @returns {unknown}
- */
+/** Formatiert eine Zahl passend zur Einheit (Euro mit zwei Dezimalstellen, sonst ohne). */
 function fmtU(n, einheit) {
   return einheit === "€" ? fmtE(n) : fmt(n);
 }
@@ -826,13 +810,7 @@ const AUFGABEN_TYPEN_DEF = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements buildLoesungW.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für die Berechnung des Prozentwerts W. */
 function buildLoesungW(eintrag, d) {
   return `
     <strong>Gegeben:</strong> G = ${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}, p = ${d.p} %<br>
@@ -847,13 +825,7 @@ function buildLoesungW(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungG.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für die Berechnung des Grundwerts G. */
 function buildLoesungG(eintrag, d) {
   return `
     <strong>Gegeben:</strong> W = ${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}, p = ${d.p} %<br>
@@ -868,13 +840,7 @@ function buildLoesungG(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungp.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für die Berechnung des Prozentsatzes p. */
 function buildLoesungp(eintrag, d) {
   return `
     <strong>Gegeben:</strong> G = ${fmtU(d.G, eintrag.einheit)} ${eintrag.einheit}, W = ${fmtU(d.W, eintrag.einheit)} ${eintrag.einheit}<br>
@@ -889,13 +855,7 @@ function buildLoesungp(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungGv.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für den verminderten Grundwert G−. */
 function buildLoesungGv(eintrag, d) {
   const faktor = 100 - d.p;
   return `
@@ -911,13 +871,7 @@ function buildLoesungGv(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungGe.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für den vermehrten Grundwert G+. */
 function buildLoesungGe(eintrag, d) {
   const faktor = 100 + d.p;
   return `
@@ -933,13 +887,7 @@ function buildLoesungGe(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungGe_r.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für den ursprünglichen Grundwert aus dem vermehrten Grundwert. */
 function buildLoesungGe_r(eintrag, d) {
   const faktor = 100 + d.p;
   return `
@@ -955,13 +903,7 @@ function buildLoesungGe_r(eintrag, d) {
   `;
 }
 
-/**
- * Implements buildLoesungGv_r.
- *
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Baut die Dreisatz-Lösung für den ursprünglichen Grundwert aus dem verminderten Grundwert. */
 function buildLoesungGv_r(eintrag, d) {
   const faktor = 100 - d.p;
   return `
@@ -980,13 +922,9 @@ function buildLoesungGv_r(eintrag, d) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements ergaenzeDaten.
- *
- * @param {any} d
- * @returns {unknown}
- */
+/** Ergänzt die Rohdaten um die Werte W, G− und G+ (auf zwei Dezimalstellen gerundet). */
 function ergaenzeDaten(d) {
+  /** Rundet eine Zahl kaufmännisch auf zwei Dezimalstellen. */
   const r2 = (x) => Math.round(x * 100) / 100;
   return {
     G: d.G,
@@ -1001,11 +939,7 @@ function ergaenzeDaten(d) {
 // GENERATOR
 // ============================================================================
 
-/**
- * Implements getAktiveTypen.
- *
- * @returns {unknown}
- */
+/** Liest die angehakten Aufgabentypen aus den Checkboxen. */
 function getAktiveTypen() {
   return Object.keys(AUFGABEN_TYPEN_DEF).filter((typ) => {
     const cb = document.getElementById(AUFGABEN_TYPEN_DEF[typ].cbId);
@@ -1013,11 +947,7 @@ function getAktiveTypen() {
   });
 }
 
-/**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Aufgaben der gewählten Typen und zeigt Aufgaben sowie Lösungen an. */
 function generiereAufgaben() {
   const aktiveTypen = getAktiveTypen();
   const container = document.getElementById("Container");
@@ -1148,11 +1078,7 @@ AUFGABEN MIT MUSTERLÖSUNGEN (nur zur Kontrolle, nie ungefragt oder vorab zeigen
 ###AUFGABEN###
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den zuletzt generierten Aufgaben und Musterlösungen. */
 function erstelleKiPromptText() {
   let aufgabenBlock = "";
 
@@ -1193,11 +1119,7 @@ ${loesungKlartext}`;
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN###", aufgabenBlock);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1216,11 +1138,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert deren Inhalt. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1240,12 +1158,7 @@ const MOODLE_PROZENT_TRENNER = "#R";
 const MOODLE_PROZENT_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_PROZENT_GRUPPE_08 = ["Gv", "Gv_r", "Ge", "Ge_r"];
 
-/**
- * Implements mpEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped Sonderzeichen für die Verwendung in XML. */
 function mpEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -1254,23 +1167,14 @@ function mpEsc(s) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Implements mpCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Packt einen Text in einen CDATA-Block für Moodle-XML. */
 function mpCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mpIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen eindeutigen Zeitstempel (`JJMMTTHHMMSS`) für Moodle-Fragenamen. */
 function mpIdBasis() {
   const SCHLUESSEL = "moodleProzentLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -1282,17 +1186,12 @@ function mpIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements mpEffektiverTyp.
- *
- * @param {any} typ
- * @param {any} eintrag
- * @returns {unknown}
- */
+/** Liefert den tatsächlich verwendeten Aufgabentyp (Umsatzsteuer-Gv wird als Ge_r gelöst). */
 function mpEffektiverTyp(typ, eintrag) {
   if (
     typ === "Gv" &&
@@ -1303,13 +1202,7 @@ function mpEffektiverTyp(typ, eintrag) {
 }
 
 // Gesuchter Wert je Aufgabentyp
-/**
- * Implements mpLoesungswert.
- *
- * @param {any} typ
- * @param {any} d
- * @returns {unknown}
- */
+/** Gibt den gesuchten Lösungswert zur gegebenen Aufgabe und Datenbasis zurück. */
 function mpLoesungswert(typ, d) {
   switch (typ) {
     case "W":
@@ -1333,10 +1226,7 @@ function mpLoesungswert(typ, d) {
 
 // Alle Schreibweisen einer Zahl: 20 / 20,00 bzw. 20,5 / 20,50 (jeweils auch mit Punkt und ohne Tausenderpunkt)
 /**
- * Implements mpZahlVarianten.
- *
- * @param {any} wert
- * @returns {unknown}
+ * Erzeugt zulässige Schreibweisen einer Zahl (mit/ohne Nachkommastellen, mit/ohne Tausenderpunkt).
  */
 function mpZahlVarianten(wert) {
   const zwei = wert.toLocaleString("de-DE", {
@@ -1349,14 +1239,7 @@ function mpZahlVarianten(wert) {
   return [...new Set([...basis, ...ohneTausender])];
 }
 
-/**
- * Implements mpAntworten.
- *
- * @param {any} typ
- * @param {any} eintrag
- * @param {any} d
- * @returns {unknown}
- */
+/** Erzeugt alle als richtig akzeptierten Antwortvarianten inklusive Einheit. */
 function mpAntworten(typ, eintrag, d) {
   const wert = mpLoesungswert(typ, d);
   const liste = [];
@@ -1376,12 +1259,7 @@ function mpAntworten(typ, eintrag, d) {
   return [...new Set(liste)];
 }
 
-/**
- * Implements mpBaueXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-XML mit Kurzantwort-Fragen und Feedback für alle generierten Aufgaben. */
 function mpBaueXml(aufgaben) {
   const basis = mpIdBasis();
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -1434,11 +1312,7 @@ function mpBaueXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Lädt die generierten Prozentrechen-Aufgaben als Moodle-XML-Datei herunter. */
 function exportiereMoodle() {
   if (
     typeof letzteGenerierteAufgaben === "undefined" ||
@@ -1450,6 +1324,7 @@ function exportiereMoodle() {
   const xml = mpBaueXml(letzteGenerierteAufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-prozentrechnen-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1464,6 +1339,7 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Beim Laden Aufgaben und Prompt-Vorschau erzeugen
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   setTimeout(() => {
@@ -1570,6 +1446,7 @@ async function kopiereMoodleKiPrompt() {
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 // Antworten derselben Frage erhalten dasselbe SVG.
+// Lob-Grafiken als SVG für richtige Antworten
 const MP_LOB_GRAPHIKEN = [
   `<svg style="width: 250px; max-width: 100%; height: auto;" viewBox="30 205 724 770">
   <title>Gut gemacht!</title>
@@ -1816,13 +1693,7 @@ const MP_LOB_GRAPHIKEN = [
 ];
 
 // Erzeugt eine Variante des SVG mit frage-eindeutigen IDs (Moodle rendert
-/**
- * Implements mpSvgEindeutig.
- *
- * @param {any} svg
- * @param {any} suffix
- * @returns {unknown}
- */
+/** Ergänzt SVG-IDs und `url(#…)`-Verweise um ein Suffix, damit sie je Frage eindeutig sind. */
 function mpSvgEindeutig(svg, suffix) {
   return String(svg)
     .replace(/id="([^"]+)"/g, (m, id) => `id="${id}-${suffix}"`)

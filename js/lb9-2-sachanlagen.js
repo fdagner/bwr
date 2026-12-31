@@ -104,25 +104,13 @@ const monatsnamen = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements rnd.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl zwischen min und max in Schritten von step. */
 function rnd(min, max, step = 100) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
-/**
- * Implements formatEuro.
- *
- * @param {any} v
- * @returns {unknown}
- */
+/** Formatiert einen Betrag im deutschen Zahlenformat mit Euro-Zeichen. */
 function formatEuro(v) {
   return (
     v.toLocaleString("de-DE", {
@@ -132,12 +120,7 @@ function formatEuro(v) {
   );
 }
 
-/**
- * Implements formatProzent.
- *
- * @param {any} p
- * @returns {unknown}
- */
+/** Formatiert eine Prozentzahl im deutschen Format mit Prozentzeichen. */
 function formatProzent(p) {
   return p.toLocaleString("de-DE") + "\u00a0%";
 }
@@ -148,11 +131,7 @@ function formatProzent(p) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt die Unternehmens-Auswahlfelder sortiert nach Branche und Namen. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -188,11 +167,7 @@ function fillCompanyDropdowns() {
   });
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte eigene Unternehmen automatisch in Dropdowns mit der Klasse „meinUnternehmen“ aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -211,12 +186,7 @@ function autoSelectMyCompany() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements getLieferantFuer.
- *
- * @param {any} katKey
- * @returns {unknown}
- */
+/** Sucht ein passendes Lieferunternehmen zur Anlagenkategorie und liefert einen Fallback-Namen. */
 function getLieferantFuer(katKey) {
   const conf = anlagenKonfig[katKey];
 
@@ -251,12 +221,7 @@ function getLieferantFuer(katKey) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleGeschaeftsfallText.
- *
- * @param {any} d
- * @returns {unknown}
- */
+/** Erzeugt den Sachverhaltstext des Anlagenkaufs aus den Aufgabendaten. */
 function erstelleGeschaeftsfallText(d) {
   const { conf, nd, anlage, ap, rbtProzent, nbk, monat, lieferant, kunde } = d;
   const monatName = monatsnamen[monat - 1];
@@ -283,12 +248,7 @@ function erstelleGeschaeftsfallText(d) {
   return satz;
 }
 
-/**
- * Implements ermittleArtikel.
- *
- * @param {any} bezeichnung
- * @returns {unknown}
- */
+/** Bestimmt den passenden Artikel (eine/ein/einen) anhand der Bezeichnung. */
 function ermittleArtikel(bezeichnung) {
   const bez = bezeichnung.toLowerCase();
   if (
@@ -304,11 +264,7 @@ function ermittleArtikel(bezeichnung) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements schreibeZufaelligeWerteInInputs.
- *
- * @returns {unknown}
- */
+/** Erzeugt Zufallswerte für Anschaffungspreis, Rabatt, Nebenkosten, Monat und Nutzungsdauer und trägt sie in die Eingabefelder ein. */
 function schreibeZufaelligeWerteInInputs() {
   const katKey = getSelectedKategorie();
   const conf = anlagenKonfig[katKey];
@@ -323,6 +279,7 @@ function schreibeZufaelligeWerteInInputs() {
   const monat = Math.ceil(Math.random() * 12);
   const nd = anlage.nd;
 
+  // Ganzzahlige Teilbarkeit für die Abschreibungsrechnung sicherstellen
   let ap;
   if (rbtProzent > 0) {
     const snapUnit = Math.round(100 / rbtProzent);
@@ -347,23 +304,11 @@ function schreibeZufaelligeWerteInInputs() {
   document.getElementById("ndInput").value = nd;
 }
 
-/**
- * Implements gcd.
- *
- * @param {any} a
- * @param {any} b
- * @returns {unknown}
- */
+/** Berechnet den größten gemeinsamen Teiler zweier Zahlen. */
 function gcd(a, b) {
   return b === 0 ? a : gcd(b, a % b);
 }
-/**
- * Implements lcm.
- *
- * @param {any} a
- * @param {any} b
- * @returns {unknown}
- */
+/** Berechnet das kleinste gemeinsame Vielfache zweier Zahlen. */
 function lcm(a, b) {
   return (a * b) / gcd(a, b);
 }
@@ -372,11 +317,7 @@ function lcm(a, b) {
 // HAUPTGENERATOR
 // ============================================================================
 
-/**
- * Implements getSelectedKategorie.
- *
- * @returns {unknown}
- */
+/** Liest die gewählte Anlagenkategorie aus dem Dropdown oder wählt zufällig eine. */
 function getSelectedKategorie() {
   const sel = document.getElementById("anlageSelect");
   const val = sel ? sel.value : "-1";
@@ -495,11 +436,7 @@ function zeigeAufgabeMitInputs() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements renderAufgaben.
- *
- * @returns {unknown}
- */
+/** Stellt die aktuelle Anlagenaufgabe inklusive Anschaffungskosten, Buchungssätzen und Abschreibung dar. */
 function renderAufgaben() {
   const d = letzteAufgabe;
   const container = document.getElementById("Container");
@@ -524,6 +461,7 @@ function renderAufgaben() {
 
   const monatName = monatsnamen[monat - 1];
 
+  // Aufgabenstellung und Lösungstabelle aufbauen
   const aufgaben = [
     `Berechne die Anschaffungskosten (AK).`,
     `Bilde den Buchungssatz zum Geschäftsfall.`,
@@ -635,11 +573,7 @@ function renderAufgaben() {
 // BELEG-BUTTONS
 // ============================================================================
 
-/**
- * Implements renderBelegButtons.
- *
- * @returns {unknown}
- */
+/** Erstellt Links zu Rechnung und Anlagenkarte für die aktuelle Aufgabe. */
 function renderBelegButtons() {
   const d = letzteAufgabe;
   const col = document.getElementById("button-column");
@@ -662,6 +596,7 @@ function renderBelegButtons() {
   const monatStr = monat.toString().padStart(2, "0");
   const jahr = new Date().getFullYear().toString();
 
+  // Beleg-URLs für Rechnung und Anlagenkarte zusammenstellen
   const rParams = new URLSearchParams();
   rParams.set("beleg", "rechnung");
   rParams.set("artikel1", anlage.bezeichnung);
@@ -764,11 +699,7 @@ Erinnerungswert: am Ende der Nutzungsdauer verbleiben 1,00 €.
 ###AUFGABEN###
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit Geschäftsfall und Lösung aus der aktuellen Aufgabe. */
 function erstelleKiPromptText() {
   if (!letzteAufgabe)
     return KI_BASE_PROMPT.replace(
@@ -825,11 +756,7 @@ Buchungssatz AfA:
   return KI_BASE_PROMPT.replace("###AUFGABEN###", kontext);
 }
 
-/**
- * Implements kopiereKiPromptKauf.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPromptKauf() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -850,11 +777,7 @@ function kopiereKiPromptKauf() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschauKauf.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschauKauf() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -882,22 +805,12 @@ function toggleKiPromptVorschauKauf() {
  */
 const MOODLE_AI_AIPROMPT = MoodleAiText.basisPrompt(3);
 
-/**
- * Escapes a value for use in XML text nodes.
- *
- * @param {any} s Value to escape.
- * @returns {string} Escaped string.
- */
+/** Maskiert einen Wert für die Verwendung in XML-Textknoten. */
 function moodleAiEsc(s) {
   return MoodleAiText.xmlEsc(s);
 }
 
-/**
- * Wraps a value in a CDATA section safe for Moodle XML.
- *
- * @param {any} s Value to wrap.
- * @returns {string} CDATA block.
- */
+/** Schließt einen Wert in einen CDATA-Block für Moodle-XML ein. */
 function moodleAiCdata(s) {
   return MoodleAiText.cdata(s);
 }

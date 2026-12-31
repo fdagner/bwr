@@ -71,6 +71,7 @@ const weiblVornamen = [
 // ============================================================================
 // ============================================================================
 
+// Farbschema und Beschriftungen der Einkommensquellen.
 const FARBEN = {
   arbeitN: { bg: "#1a9e8f", text: "#fff", label: "Nichtselbstständige Arbeit" },
   arbeitS: { bg: "#2980b9", text: "#fff", label: "Selbstständige Arbeit" },
@@ -316,12 +317,7 @@ const fallbeispiele = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements quelleFarbe.
- *
- * @param {any} quelle
- * @returns {unknown}
- */
+/** Ordnet einer Einkommensquelle die passende Hintergrund- und Textfarbe zu. */
 function quelleFarbe(quelle) {
   if (quelle.includes("Nichtselbst")) return FARBEN.arbeitN;
   if (quelle.includes("Selbst")) return FARBEN.arbeitS;
@@ -338,11 +334,7 @@ function quelleFarbe(quelle) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeEinkommensaufgaben.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Einkommensfall-Aufgaben und rendert Aufgaben- und Lösungstabelle. */
 function zeigeZufaelligeEinkommensaufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -356,6 +348,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
   );
   const typFilter = document.getElementById("typFilter")?.value || "alle";
 
+  // Filter auslesen und passende Fallbeispiele zufällig auswählen.
   let pool = fallbeispiele;
   if (typFilter !== "alle")
     pool = fallbeispiele.filter((f) => f.typ === typFilter);
@@ -370,6 +363,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
     text: fall.beschreibung(namen[idx]),
   }));
 
+  // Aufgaben- und Lösungstabellen mit Zufallsnamen aufbauen.
   let html = `<h2>Einkommensarten</h2>`;
   html += `<p>Lies die folgenden Fallbeispiele. Trage für jedes Fallbeispiel genau einen Akteur, eine Einkommensart und eine Einkommensquelle in die Tabelle unten ein.</p>`;
   html += `<ol>`;
@@ -389,6 +383,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left;">Einkommensquelle</th>
   </tr></thead><tbody>`;
 
+  // Leere Antwortzeilen für die Schülertabelle ausgeben.
   ausgewaehlte.forEach((fall, idx) => {
     html += `<tr>
         <td style="border:1px solid #ccc; padding:6px 10px; text-align:center; color:#888; font-size:0.85rem; vertical-align:top;">${idx + 1}</td>
@@ -409,6 +404,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left;">Einkommensquelle</th>
   </tr></thead><tbody>`;
 
+  // Lösungszeilen mit farbig markierter Einkommensquelle ausgeben.
   ausgewaehlte.forEach((fall, idx) => {
     const q = fall.quellen[0];
     const farbe = quelleFarbe(q.quelle);
@@ -432,13 +428,7 @@ function zeigeZufaelligeEinkommensaufgaben() {
 
 let letzteGenerierteAufgaben = []; // { fall, name } pro Aufgabe
 
-/**
- * Implements erstelleLoesungsTextV.
- *
- * @param {any} fall
- * @param {any} name
- * @returns {unknown}
- */
+/** Formatiert die Quellenlösungen eines Falls als Klartext. */
 function erstelleLoesungsTextV(fall, name) {
   return fall.quellen
     .map(
@@ -448,11 +438,7 @@ function erstelleLoesungsTextV(fall, name) {
     .join("\n");
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt mit den aktuellen Aufgaben und Musterlösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
 
@@ -545,11 +531,7 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Lösung selbst findet und versteht.
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -571,11 +553,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -600,12 +578,7 @@ const MOODLE_EINKOMMEN_ANWEISUNG =
   "Ordne jedem Fallbeispiel die passende Einkommensquelle zu!";
 const MOODLE_EINKOMMEN_PUNKTE_PRO_AUFGABE = 1;
 
-/**
- * Escapes text for XML.
- *
- * @param {any} s
- * @returns {string}
- */
+/** Escaped Text für die sichere Verwendung in Moodle-XML. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -613,23 +586,14 @@ function mxEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps text in a CDATA section for XML.
- *
- * @param {any} s
- * @returns {string}
- */
+/** Verpackt Text in einen CDATA-Abschnitt für XML. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Builds a timestamp-based, strictly increasing question id basis.
- *
- * @returns {string}
- */
+/** Bildet einen zeitstempelbasierten, streng aufsteigenden Basiswert für Fragenamen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleEinkommenLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -641,17 +605,12 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Builds a Moodle matching question: each case text is matched to its
- * Einkommensquelle.
- *
- * @param {Array<{text: string, label: string}>} aufgaben
- * @returns {string} Complete Moodle XML document.
- */
+/** Baut eine Moodle-Zuordnungsfrage aus den Fallbeispielen und Einkommensquellen. */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_EINKOMMEN_PUNKTE_PRO_AUFGABE;
   const titel = `${MOODLE_EINKOMMEN_PRAEFIX}${mxIdBasis()}${MOODLE_EINKOMMEN_TITELENDE}`;
@@ -678,24 +637,23 @@ function mxBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Exports the currently generated cases as a Moodle matching question.
- *
- * @returns {void}
- */
+/** Exportiert die aktuellen Aufgaben als Moodle-XML-Zuordnungsfrage. */
 function exportiereMoodle() {
   if (!letzteGenerierteAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
     return;
   }
 
+  // Falltexte und zugehörige Einkommensquelle für die Zuordnung sammeln.
   const aufgaben = letzteGenerierteAufgaben.map(({ fall, text }) => ({
     text,
     label: fall.quellen[0].quelle,
   }));
   const xml = mxBaueMatchingXml(aufgaben);
 
+  // XML-Datei erzeugen und herunterladen.
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-einkommensarten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -710,13 +668,14 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Make the export handler available for the data-on-click button in the HTML.
+// Export-Handler für den data-on-click-Button in der HTML-Datei bereitstellen.
 window.exportiereMoodle = exportiereMoodle;
 
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
 
+// Initialisierung: Aufgaben nach kurzer Verzögerung anzeigen.
 document.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     zeigeZufaelligeEinkommensaufgaben(); //

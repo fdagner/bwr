@@ -4,13 +4,11 @@
 // js/lebenslauf_improved.js
 
 // Foto-zu-Base64-Konverter
+// Cache für bereits geladene Fotos als Base64
 const fotoCache = {};
 
 /**
- * Implements loadFotoAsBase64.
- *
- * @param {any} fotoDateiname
- * @returns {unknown}
+ * Lädt ein Foto aus `media/pic/` als Base64-Daten-URL (mit Cache) oder erzeugt einen Platzhalter.
  */
 async function loadFotoAsBase64(fotoDateiname) {
   if (fotoCache[fotoDateiname]) return fotoCache[fotoDateiname];
@@ -50,12 +48,7 @@ async function loadFotoAsBase64(fotoDateiname) {
   return generatePlaceholderImage(fotoDateiname);
 }
 
-/**
- * Implements generatePlaceholderImage.
- *
- * @param {any} filename
- * @returns {unknown}
- */
+/** Erzeugt ein SVG-Platzhalterbild mit Initialen passend zu Geschlecht und Nummer des Fotos. */
 function generatePlaceholderImage(filename) {
   const match = filename.match(/([mw])_foto(\d)/);
   const geschlecht = match ? match[1] : "m";
@@ -108,6 +101,7 @@ const A4_STYLE = `
   line-height: 1.45;
 `;
 
+// HTML-Layouts für den Lebenslauf (jeweils DIN A4)
 const layouts = [
   `<div style="${A4_STYLE} font-family: Arial, Helvetica, sans-serif; padding: 32px 36px; background: #ffffff; color: #0f172a;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
@@ -404,6 +398,7 @@ const layouts = [
   </div>`,
 ];
 
+// Zufallsdaten für Personen, Adressen und Werdegang
 // Personendaten
 const personen = [
   { vorname: "Aghad", name: "Esen", geschlecht: "m", bildungsgrad: "mittel" },
@@ -844,22 +839,12 @@ const interessenPrivat = [
   "Film und Serien (Kino-Enthusiast), Film-Kritiken schreiben",
 ];
 
-/**
- * Implements zufallsauswahl.
- *
- * @param {any} array
- * @returns {unknown}
- */
+/** Wählt zufällig ein Element aus dem übergebenen Array aus. */
 function zufallsauswahl(array) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
-/**
- * Implements generateGeburtsdatum.
- *
- * @param {any} bildungsgrad
- * @returns {unknown}
- */
+/** Erzeugt ein zufälliges Geburtsdatum passend zum Bildungsgrad. */
 function generateGeburtsdatum(bildungsgrad) {
   const currentYear = new Date().getFullYear();
   let minAge, maxAge;
@@ -886,6 +871,7 @@ function generateGeburtsdatum(bildungsgrad) {
   };
 }
 
+/** Erzeugt eine stimmige Zeitlinie für Schule, Ausbildung und Berufspraxis ab dem Geburtsjahr. */
 function generateKonsistenteZeitlinie(
   geburtsjahr,
   bildungsgrad,
@@ -974,9 +960,7 @@ function generateKonsistenteZeitlinie(
 
 // Hauptfunktion
 /**
- * Implements generateLebenslauf.
- *
- * @returns {unknown}
+ * Erzeugt einen zufälligen Lebenslauf im HTML-Format mit Person, Foto, Werdegang und Kenntnissen.
  */
 async function generateLebenslauf() {
   const person = zufallsauswahl(personen);
@@ -1034,11 +1018,7 @@ async function generateLebenslauf() {
 }
 
 // Update- und Init-Funktionen
-/**
- * Implements updateLebenslauf.
- *
- * @returns {unknown}
- */
+/** Zeigt einen Ladehinweis, generiert einen Lebenslauf und setzt ihn in `#Container` ein. */
 async function updateLebenslauf() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -1052,11 +1032,7 @@ async function updateLebenslauf() {
   container.innerHTML = html;
 }
 
-/**
- * Implements checkFotoVerfuegbarkeit.
- *
- * @returns {unknown}
- */
+/** Prüft, unter welchem möglichen Pfad die Fotos unter `media/pic/` erreichbar sind. */
 async function checkFotoVerfuegbarkeit() {
   const moeglichePfade = [
     "media/pic/",
@@ -1079,11 +1055,7 @@ async function checkFotoVerfuegbarkeit() {
   return null;
 }
 
-/**
- * Implements initLebenslaufGenerator.
- *
- * @returns {unknown}
- */
+/** Initialisiert die Seite: prüft Fotos, erzeugt den ersten Lebenslauf und bindet den Button. */
 function initLebenslaufGenerator() {
   checkFotoVerfuegbarkeit();
   updateLebenslauf();
@@ -1103,6 +1075,7 @@ function initLebenslaufGenerator() {
   }
 }
 
+// Start beim Laden der Seite
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initLebenslaufGenerator);
 } else {

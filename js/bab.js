@@ -10,13 +10,7 @@
  * Used by: pages that display the BAB widget (e.g. lb10-3-betriebsabrechnungsbogen.html).
  */
 
-/**
- * Formats a numeric value as German-style Euro (2 decimals) with a trailing
- * currency sign.
- *
- * @param {number} val Amount to format.
- * @returns {string} Formatted amount like `12,34 €`.
- */
+/** Formatiert eine Zahl als Euro-Betrag mit zwei Nachkommastellen. */
 function formatEuro(val) {
   return (
     val.toLocaleString("de-DE", {
@@ -26,24 +20,12 @@ function formatEuro(val) {
   );
 }
 
-/**
- * Formats a numeric percentage value as an integer percentage with a `%`
- * suffix.
- *
- * @param {number} val Percentage value.
- * @returns {string} Formatted percentage like `15 %`.
- */
+/** Formatiert eine Prozentzahl ganzzahlig mit Prozentzeichen. */
 function formatPercent(val) {
   return val.toFixed(0) + " %";
 }
 
-/**
- * Returns a random number rounded to the nearest 20 within `[min, max)`.
- *
- * @param {number} min Lower bound (inclusive).
- * @param {number} max Upper bound (exclusive).
- * @returns {number} Random rounded value (step size 20).
- */
+/** Liefert eine Zufallszahl im Bereich `[min, max)`, gerundet auf Vielfache von 20. */
 function randRange(min, max) {
   return Math.round((Math.random() * (max - min) + min) / 20) * 20;
 }
@@ -53,12 +35,7 @@ let babDaten = null;
 /** `true`, wenn die Kurzform angezeigt wird. */
 let babKurzform = false;
 
-/**
- * Erzeugt die einzelnen Kostenarten-Zeilen aus den Zufallswerten.
- *
- * @returns {Array<{name: string, verteilung: string, basis: number, material: number, fertigung: number, verwaltung: number, vertrieb: number}>}
- *   Berechnete Zeilen.
- */
+/** Erzeugt die Kostenarten-Zeilen mit Zufallsbeträgen und verteilt sie nach Schlüssel auf die Kostenstellen. */
 function babErzeugeZeilen() {
   const kostenarten = [
     {
@@ -100,30 +77,30 @@ function babErzeugeZeilen() {
     },
   ];
 
-  // Distribution key (causality-based). Not all costs are allocated to every
-  // location/department.
+  // Verteilungsschlüssel nach Verursachung; nicht jede Kostenart wird auf alle
+  // Bereiche verteilt.
   const verteilungen = {
-    // Helpers: only material & production (no administration/sales)
+    // Hilfs- und Betriebsstoffe: nur Material und Fertigung
     Belege: { material: 0.04, fertigung: 0.96, verwaltung: 0, vertrieb: 0 },
-    // Rent: material, production and sales (no administration in the example).
+    // Miete: Material, Fertigung und Vertrieb (keine Verwaltung)
     Fläche: { material: 0.12, fertigung: 0.7, verwaltung: 0, vertrieb: 0.18 },
-    // Salaries & social costs: all departments.
+    // Gehälter und Sozialkosten: alle Bereiche
     Köpfe: {
       material: 0.08,
       fertigung: 0.62,
       verwaltung: 0.15,
       vertrieb: 0.15,
     },
-    // Electricity: mainly production, some share for other departments.
+    // Strom: überwiegend Fertigung, Rest auf die übrigen Bereiche
     kWh: { material: 0.05, fertigung: 0.8, verwaltung: 0.05, vertrieb: 0.1 },
-    // Imputed costs: all departments.
+    // Kalkulatorische Kosten: alle Bereiche
     Prozentsätze: {
       material: 0.1,
       fertigung: 0.5,
       verwaltung: 0.25,
       vertrieb: 0.15,
     },
-    // Depreciation: mainly production.
+    // Abschreibungen: überwiegend Fertigung
     "Wert Sachanlagen": {
       material: 0.06,
       fertigung: 0.69,
@@ -132,6 +109,7 @@ function babErzeugeZeilen() {
     },
   };
 
+  // Beträge je Kostenstelle berechnen und auf Vielfache von 20 runden
   return kostenarten.map((kostenart) => {
     const verteilung = verteilungen[kostenart.verteilung];
     return {
@@ -150,13 +128,7 @@ function babErzeugeZeilen() {
   });
 }
 
-/**
- * Baut das HTML für eine Kostenarten-Zeile.
- *
- * @param {{name: string, verteilung: string, basis: number, material: number, fertigung: number, verwaltung: number, vertrieb: number}} zeile
- *   Zeilendaten.
- * @returns {string} HTML-Tabellenzeile.
- */
+/** Baut das HTML einer BAB-Tabellenzeile aus den übergebenen Kostendaten. */
 function babZeileHtml(zeile) {
   return `
           <tr>
@@ -171,18 +143,14 @@ function babZeileHtml(zeile) {
         `;
 }
 
-/**
- * Schreibt den BAB (Lang- oder Kurzform) aus den zuletzt erzeugten Daten in
- * `#babBody`.
- *
- * @returns {void}
- */
+/** Schreibt den BAB (Lang- oder Kurzform) aus den zuletzt erzeugten Daten in `#babBody`. */
 function renderBAB() {
   if (!babDaten) return;
 
   const { zeilen, summen, gesamtKosten, zgMaterial, zgFertigung } = babDaten;
   let html = "";
 
+  // Zeilen der Lang- oder Kurzform aufbauen
   if (babKurzform) {
     // Kurzform: die Kostenarten von Hilfsstoffe bis Versicherungen werden
     // durch eine Zeile mit „...“ in jeder Spalte ersetzt.
@@ -248,11 +216,7 @@ function renderBAB() {
   babSyncEditor();
 }
 
-/**
- * Synchronisiert den sichtbaren Jodit-Editor mit dem Inhalt des Containers.
- *
- * @returns {void}
- */
+/** Synchronisiert den sichtbaren Jodit-Editor mit dem Inhalt des Containers. */
 function babSyncEditor() {
   const container = document.getElementById("Container");
   if (container && window.JoditEditor && container._jodit) {
@@ -260,11 +224,7 @@ function babSyncEditor() {
   }
 }
 
-/**
- * Erzeugt einen neuen BAB mit Zufallswerten und zeigt ihn an.
- *
- * @returns {void}
- */
+/** Erzeugt einen neuen BAB mit Zufallswerten samt Summen und zeigt ihn an. */
 function generateBAB() {
   const zeilen = babErzeugeZeilen();
   const summen = { material: 0, fertigung: 0, verwaltung: 0, vertrieb: 0 };
@@ -415,12 +375,7 @@ const BAB_AUSSAGEN = [
   },
 ];
 
-/**
- * Mischt ein Array zufällig (Fisher-Yates-Verfahren).
- *
- * @param {Array} liste Zu mischende Liste.
- * @returns {Array} Gemischte Kopie.
- */
+/** Mischt eine Kopie der Liste zufällig (Fisher-Yates-Verfahren). */
 function babMische(liste) {
   const kopie = liste.slice();
   for (let i = kopie.length - 1; i > 0; i--) {
@@ -430,24 +385,12 @@ function babMische(liste) {
   return kopie;
 }
 
-/**
- * Zieht `anzahl` verschiedene Einträge zufällig aus einer Liste.
- *
- * @param {Array} liste Quelle.
- * @param {number} anzahl Anzahl der Einträge.
- * @returns {Array} Zufällige Auswahl.
- */
+/** Zieht `anzahl` verschiedene Einträge zufällig aus einer Liste. */
 function babZufallsAuswahl(liste, anzahl) {
   return babMische(liste).slice(0, anzahl);
 }
 
-/**
- * Wählt drei verschiedene Aussagen aus, sodass mindestens eine richtig und
- * mindestens eine falsch ist.
- *
- * @returns {Array<{text: string, richtig: boolean}>} Drei Aussagen in
- *   zufälliger Reihenfolge (A bis C).
- */
+/** Wählt drei Aussagen aus (mindestens eine wahre und eine falsche) in zufälliger Reihenfolge. */
 function babWaehleAussagen() {
   const wahre = BAB_AUSSAGEN.filter((a) => a.richtig);
   const falsche = BAB_AUSSAGEN.filter((a) => !a.richtig);
@@ -460,13 +403,9 @@ function babWaehleAussagen() {
   return babMische(auswahl);
 }
 
-/**
- * Erzeugt eine Aufgabe mit drei Wahr/Falsch-Aussagen (A bis C) und Lösung und
- * schreibt sie in `#ContainerAussagen`.
- *
- * @returns {void}
- */
+/** Erzeugt eine Wahr/Falsch-Aufgabe mit drei Aussagen samt Lösung und schreibt sie in `#babAussagenBlock`. */
 function generateBABAussagen() {
+  // Drei Zufallsaussagen ziehen und Aufgabentabelle aufbauen
   const aussagen = babWaehleAussagen();
   letzteBABAussagen = aussagen;
   const buchstaben = ["A", "B", "C"];
@@ -482,6 +421,7 @@ function generateBABAussagen() {
               </tr>
             </thead>`;
 
+  /** Baut eine Tabellenzeile mit Kästchen bzw. Lösungskreuz für eine Aussage. */
   const zeileHtml = (aussage, index, mitLoesung) => {
     const richtigZelle = mitLoesung
       ? aussage.richtig
@@ -541,12 +481,7 @@ const MOODLE_BAB_ANWEISUNG =
   "zum Betriebsabrechnungsbogen <strong>wahr</strong> oder " +
   "<strong>falsch</strong> sind.";
 
-/**
- * Escapes a value for XML text nodes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapeter Text.
- */
+/** Maskiert &, < und > für die Verwendung in XML-Textknoten. */
 function babEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -554,23 +489,14 @@ function babEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Packt einen String in einen CDATA-Block und escaped enthaltenes `]]>`. */
 function babCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Zeitstempel-Basis für eindeutige Fragenamen (`JJMMTTHHMMSS`).
- *
- * @returns {string} Zeitstempel.
- */
+/** Liefert einen fortlaufenden Zeitstempel `JJMMTTHHMMSS` für eindeutige Fragenamen. */
 function babIdBasis() {
   const SCHLUESSEL = "moodleBabLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -582,17 +508,12 @@ function babIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Startet den Download einer XML-Datei.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Dateiname.
- * @returns {void}
- */
+/** Startet den Download einer XML-Datei mit dem angegebenen Inhalt und Dateinamen. */
 function babLadeXml(xml, dateiname) {
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -605,24 +526,15 @@ function babLadeXml(xml, dateiname) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/**
- * Baut einen Dateinamen mit Zeitstempel.
- *
- * @param {string} thema Kurzname des Themas.
- * @returns {string} Dateiname.
- */
+/** Baut einen XML-Dateinamen aus Themenname und aktuellem Zeitstempel. */
 function babDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 }
 
-/**
- * Baut das Moodle-XML der Zuordnungsfrage (wahr/falsch).
- *
- * @param {Array<{text: string, richtig: boolean}>} aufgaben Aussagen.
- * @returns {string} Vollständiges Quiz-XML.
- */
+/** Baut das Moodle-XML der Zuordnungsfrage (`matching`) mit Aussagen und Antworten wahr/falsch. */
 function babBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -638,6 +550,7 @@ function babBaueMatchingXml(aufgaben) {
   xml += `    <incorrectfeedback format="html">\n      <text>${babCdata("<p>Die Zuordnung ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
   xml += `    <shownumcorrect/>\n`;
 
+  // Zwei gestaffelte Feedback-Hinweise für falsche Antworten
   const hinweisStil =
     "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
   [
@@ -658,12 +571,7 @@ function babBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Lädt die aktuellen Aussagen als Moodle-Fragetyp `matching` (Zuordnung)
- * herunter.
- *
- * @returns {void}
- */
+/** Lädt die aktuellen Aussagen als Moodle-Fragetyp `matching` (Zuordnung) herunter. */
 function exportiereMoodle() {
   if (!Array.isArray(letzteBABAussagen) || !letzteBABAussagen.length) {
     if (typeof zeigeModal === "function") {
@@ -679,17 +587,13 @@ function exportiereMoodle() {
 
 window.exportiereMoodle = exportiereMoodle;
 
-/**
- * Erzeugt eine neue Seite mit BAB und Wahr/Falsch-Aussagen.
- *
- * @returns {void}
- */
+/** Erzeugt einen neuen BAB und neue Wahr/Falsch-Aussagen auf der Seite. */
 function generateBABSeite() {
   generateBAB();
   generateBABAussagen();
 }
 
-// Create a BAB automatically when the page loads.
+// Beim Seitenaufruf automatisch einen BAB mit Aussagen erzeugen.
 document.addEventListener("DOMContentLoaded", function () {
   const kurzformCheckbox = document.getElementById("babKurzform");
   if (kurzformCheckbox) {

@@ -10,12 +10,8 @@
   const managed = new Set();
   const versteckteLoesungen = new WeakMap();
 
-  /**
-   * Implements escapeHtml.
-   *
-   * @param {any} s
-   * @returns {unknown}
-   */
+  // Hilfsfunktionen für Jodit-Prüfung und HTML-Normalisierung
+  /** Maskiert Zeichen für die sichere Ausgabe als HTML-Text. */
   function escapeHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -23,12 +19,7 @@
       .replace(/>/g, "&gt;");
   }
 
-  /**
-   * Implements isJodit.
-   *
-   * @param {any} el
-   * @returns {unknown}
-   */
+  /** Prüft, ob am Element eine aktive Jodit-Instanz hängt. */
   function isJodit(el) {
     return !!(
       el &&
@@ -39,14 +30,7 @@
   }
 
   // JODIT-CUSTOM: Kleinere h2-Schrift im Editor (nicht entfernen bei Updates)
-  /**
-   * Ergänzt bei Überschriften im Editor eine kleinere Schriftgröße inline,
-   * damit Aufgabe und Lösung nicht wie Seitentitel (28px) wirken und die
-   * Darstellung auch bei Export/Kopie erhalten bleibt.
-   *
-   * @param {any} html
-   * @returns {string}
-   */
+  /** Ergänzt bei h2-Überschriften eine kleinere Inline-Schriftgröße von 20px. */
   function normalisiereUeberschriften(html) {
     if (!html || html.indexOf("<h2") === -1) return html || "";
     return String(html).replace(/<h2\b([^>]*)>/gi, function (treffer, attribute) {
@@ -71,14 +55,7 @@
   }
 
   // JODIT-CUSTOM: Erste Aufgabenüberschrift entfernen (nicht entfernen bei Updates)
-  /**
-   * Entfernt die erste Aufgabenüberschrift (h2) aus dem Editorinhalt, sofern
-   * eine Lösungsüberschrift vorhanden ist. Lösungsüberschriften sowie
-   * Sonderdokumente ohne Lösung (z. B. Lebenslauf) bleiben unangetastet.
-   *
-   * @param {any} html
-   * @returns {string}
-   */
+  /** Entfernt die erste Aufgabenüberschrift vor der Lösung, außer bei Sonderfällen. */
   function entferneErsteAufgabenUeberschrift(html) {
     if (!html) return html || "";
     const text = String(html);
@@ -100,10 +77,7 @@
   }
 
   /**
-   * Implements mitSeitenumbruch.
-   *
-   * @param {any} html
-   * @returns {unknown}
+   * Bereitet Editor-HTML für Druck und Export vor: Aufgabenüberschrift entfernen, Seitenumbruch vor Lösungen und Überschriften normalisieren.
    */
   // JODIT-CUSTOM: Kleinere h2-Schrift im Editor (nicht entfernen bei Updates)
   function mitSeitenumbruch(html) {
@@ -119,25 +93,15 @@
   }
 
   // JODIT-CUSTOM: Lösung aus-/einblenden (nicht entfernen bei Updates)
-  /**
-   * Toggles the visibility of solution sections (`h2.loesung`) in an editor.
-   *
-   * When hiding, the solution heading and all following elements up to the
-   * next `h2` are removed from the editor DOM and stored. This makes all
-   * export paths (HTML, clipboard, print) omit the solution automatically.
-   * Showing restores the stored nodes at their original position.
-   *
-   * @param {any} ed Jodit editor instance.
-   * @returns {boolean} `true` when solutions are now hidden, `false` otherwise.
-   */
+  /** Blendet Lösungsteile im Editor aus oder wieder ein und speichert ausgeblendete Knoten. */
   function toggleLoesung(ed) {
     const root = ed && ed.editor;
     if (!root) return false;
 
     const gespeichert = versteckteLoesungen.get(ed);
     if (gespeichert) {
-      // Restore in reverse order so following solution sections are back in
-      // the DOM before earlier sections are inserted before them.
+      // In umgekehrter Reihenfolge wiederherstellen, damit spätere Lösungsabschnitte
+      // vor den früheren im DOM stehen.
       for (let i = gespeichert.length - 1; i >= 0; i--) {
         const eintrag = gespeichert[i];
         const ziel =
@@ -168,13 +132,13 @@
       if (!h2.parentNode) return;
       let start = h2;
       const prev = h2.previousElementSibling;
-      // Also hide the page-break marker inserted before each solution.
+      // Auch den eingefügten Seitenumbruch vor der Lösung ausblenden.
       if (prev && prev.classList && prev.classList.contains("seitenumbruch")) {
         start = prev;
       }
-      // The next h2 after the solution (or null) stays in the DOM and is used
-      // as the restore anchor. Start at the solution heading, not at the
-      // optional page-break marker before it.
+      // Die nächste h2-Überschrift nach der Lösung (oder null) bleibt im DOM
+      // und dient als Anker zum Wiederherstellen; gestartet wird bei der
+      // Lösungsüberschrift, nicht beim optionalen Seitenumbruch davor.
       let before = h2.nextSibling;
       while (before && !(before.nodeType === 1 && before.tagName === "H2")) {
         before = before.nextSibling;
@@ -205,13 +169,7 @@
     return true;
   }
 
-  /**
-   * Updates the toolbar button state/tooltip for the solution toggle.
-   *
-   * @param {any} ed Jodit editor instance.
-   * @param {boolean} hidden Whether the solution is currently hidden.
-   * @returns {void}
-   */
+  /** Aktualisiert Tooltip und Zustand des Toolbar-Buttons zum Ein- und Ausblenden der Lösung. */
   function updateLoesungButton(ed, hidden) {
     const button =
       ed && ed.container
@@ -230,37 +188,21 @@
     } catch (e) {}
   }
 
-  /**
-   * Clears the hidden-solution state for an editor, e.g. before new content
-   * is loaded into it.
-   *
-   * @param {any} ed Jodit editor instance.
-   * @returns {void}
-   */
+  /** Setzt den ausgeblendeten Lösungszustand eines Editors zurück. */
   function clearLoesungState(ed) {
     if (!ed) return;
     versteckteLoesungen.delete(ed);
     updateLoesungButton(ed, false);
   }
 
-  /**
-   * Implements normHtml.
-   *
-   * @param {any} s
-   * @returns {unknown}
-   */
+  /** Normalisiert HTML über einen temporären DOM-Container. */
   function normHtml(s) {
     const d = document.createElement("div");
     d.innerHTML = s || "";
     return d.innerHTML;
   }
 
-  /**
-   * Implements destroyJodit.
-   *
-   * @param {any} el
-   * @returns {unknown}
-   */
+  /** Zerstört eine Jodit-Instanz und entfernt deren DOM aus dem Element. */
   function destroyJodit(el) {
     const j = el._jodit;
     el._jodit = null;
@@ -275,12 +217,8 @@
     el.style.display = "";
   }
 
-  /**
-   * Implements belegAlsPng.
-   *
-   * @param {any} content
-   * @returns {unknown}
-   */
+  // Belege (SVG, HTML, Bilder) für Einfügen und Zwischenablage konvertieren
+  /** Wandelt einen Beleginhalt (SVG, HTML oder Datenbild) in ein PNG-Datenbild um. */
   async function belegAlsPng(content) {
     if (!content) return null;
     const trimmed = content.trim();
@@ -345,10 +283,7 @@
   }
 
   /**
-   * Implements einfuegenAusSammlungJodit.
-   *
-   * @param {any} editor
-   * @returns {unknown}
+   * Öffnet einen Auswahldialog mit Sammlungseinträgen und fügt den gewählten Beleg in den Editor ein.
    */
   async function einfuegenAusSammlungJodit(editor, auswahlOptionen) {
     const auswahl =
@@ -361,6 +296,7 @@
     }
     const filter =
       auswahl && typeof auswahl.filter === "function" ? auswahl.filter : null;
+    /** Lädt die Einträge einer Sammlung und wendet dabei einen optionalen Filter an. */
     async function ladeEintraege(collectionId) {
       const eintraege = await Collection.getItems(collectionId);
       return filter ? (eintraege || []).filter(filter) : eintraege || [];
@@ -452,10 +388,7 @@
     let format = "png";
 
     /**
-     * Markiert den aktiven Format-Button.
-     *
-     * @param {string} neu "png" oder "svg"
-     * @returns {void}
+     * Schaltet das Einfügeformat im Auswahldialog zwischen PNG und SVG um und markiert den aktiven Button.
      */
     function setzeFormat(neu) {
       format = neu === "svg" ? "svg" : "png";
@@ -484,12 +417,7 @@
       });
     }
 
-    /**
-     * Implements zeichEintraefe.
-     *
-     * @param {any} eintragListe
-     * @returns {unknown}
-     */
+    /** Rendert die Liste der Sammeleinträge in den Auswahldialog. */
     function zeichEintraefe(eintragListe) {
       list.innerHTML = "";
       if (!eintragListe || eintragListe.length === 0) {
@@ -703,12 +631,7 @@
     box.appendChild(cancel);
   }
 
-  /**
-   * Implements blobZuDataUrl.
-   *
-   * @param {any} blob
-   * @returns {unknown}
-   */
+  /** Liest einen Blob als Data-URL ein. */
   function blobZuDataUrl(blob) {
     return new Promise(function (resolve, reject) {
       const reader = new FileReader();
@@ -720,13 +643,9 @@
     });
   }
 
-  /**
-   * Implements svgGroesse.
-   *
-   * @param {any} svg
-   * @returns {unknown}
-   */
+  /** Ermittelt Breite und Höhe eines SVG-Elements aus Attributen oder viewBox. */
   function svgGroesse(svg) {
+    /** Liest eine positive Pixelgröße aus einem SVG-Attribut aus. */
     const attr = function (n) {
       const raw = svg.getAttribute(n) || "";
       if (raw.includes("%")) return 0;
@@ -749,38 +668,14 @@
     return { w: Math.round(w) || 300, h: Math.round(h) || 150 };
   }
 
-  /**
-   * Delegates SVG finalisation to the shared export helper in utils.js.
-   *
-   * @param {string} markup SVG markup.
-   * @returns {string} Final SVG markup.
-   */
+  /** Bereitet SVG-Markup mit dem gemeinsamen Export-Helfer für das Einfügen vor. */
   function bereiteSvgMarkupFuerEinfuegenVor(markup) {
     return typeof window.bereiteSvgMarkupFuerExport === "function"
       ? window.bereiteSvgMarkupFuerExport(markup)
       : String(markup || "");
   }
 
-  /**
-   * Wandelt gespeichertes SVG-Markup in ein einsatzfertiges Inline-SVG.
-   *
-   * Warum Inline-SVG und kein `<img src="data:image/svg+xml…">`:
-   * Jodit ersetzt Data-URIs beim Einfügen sofort durch `blob:`-URLs; unsere
-   * Bereinigungsroutine (`editorZuBase64`) rastert solche Bilder danach zu
-   * PNG. Ein Inline-SVG bleibt dagegen vektoriell, und beim Kopieren für
-   * Word/Moodle wandelt `bereiteHtmlZumKopieren()` es automatisch in ein PNG.
-   *
-   * Das Attribut `data-beleg-vektor` markiert das SVG, damit die
-   * Auto-Konvertierung es in Ruhe lässt.
-   *
-   * Der responsive Inline-Style der Vorlagen
-   * (`width:100%;max-width:720px;height:auto`) wird entfernt und die Höhe
-   * aus der `viewBox` berechnet, damit das Seitenverhältnis stimmt.
-   *
-   * @param {string} markup SVG-Markup aus der Sammlung.
-   * @param {string|number} breite Zielbreite in px.
-   * @returns {string|null} Fertiges SVG-Markup oder `null`.
-   */
+  /** Wandelt gespeichertes SVG-Markup in ein einsatzfertiges Inline-SVG mit Zielbreite um. */
   function svgAlsBildHtml(markup, breite) {
     markup = bereiteSvgMarkupFuerEinfuegenVor(markup);
     const halter = document.createElement("div");
@@ -813,14 +708,7 @@
     return svg.outerHTML;
   }
 
-  /**
-   * Implements svgZuPng.
-   *
-   * @param {any} svg
-   * @param {any} w
-   * @param {any} h
-   * @returns {unknown}
-   */
+  /** Rendert ein SVG-Element auf ein Canvas und liefert es als PNG-Daten-URL. */
   function svgZuPng(svg, w, h) {
     return new Promise(function (resolve, reject) {
       const clone = svg.cloneNode(true);
@@ -845,12 +733,7 @@
     });
   }
 
-  /**
-   * Implements svgImgZuPng.
-   *
-   * @param {any} img
-   * @returns {unknown}
-   */
+  /** Ersetzt die Quelle eines SVG-Bildes durch eine gerasterte PNG-Daten-URL. */
   async function svgImgZuPng(img) {
     const src = img.getAttribute("src") || "";
     const blob = await (await fetch(src)).blob();
@@ -866,10 +749,7 @@
   }
 
   /**
-   * Implements bildFuerWordVorbereiten.
-   *
-   * @param {any} img
-   * @returns {unknown}
+   * Bereitet Bilder für die Word-Zwischenablage vor, indem es sie als PNG oder Data-URL einbettet.
    */
   async function bildFuerWordVorbereiten(img) {
     const src = img.getAttribute("src") || "";
@@ -883,18 +763,14 @@
     }
   }
 
-  /**
-   * Implements svgElementZuBild.
-   *
-   * @param {any} svg
-   * @returns {unknown}
-   */
+  /** Wandelt ein SVG-Element im Editor in ein PNG-Bild mit übernommener Anzeigegröße um. */
   async function svgElementZuBild(svg) {
     const g = svgGroesse(svg);
     // Anzeigegröße aus dem Inline-Style berücksichtigen, damit
     // width/height-Attribute des <img> zum sichtbaren Seitenverhältnis
     // passen (LibreOffice wertet sonst CSS-Breite + altes Höhen-Attribut aus).
     const style = svg.getAttribute("style") || "";
+    /** Liest einen Pixelwert einer CSS-Eigenschaft aus dem Inline-Style. */
     const styleWert = function (prop) {
       const m = new RegExp(
         "(?:^|;)\\s*" + prop + "\\s*:\\s*([0-9.]+)px",
@@ -922,20 +798,13 @@
     svg.replaceWith(img);
   }
 
-  /**
-   * Replaces `rgb(r, g, b)` in inline styles with `#RRGGBB`.
-   *
-   * Word importiert Hex-Farben zuverlässiger als die rgb()-Schreibweise;
-   * die Browser-Serialisierung würde sonst wieder rgb() erzeugen.
-   *
-   * @param {any} root
-   * @returns {void}
-   */
+  /** Ersetzt rgb()-Farbangaben in Inline-Styles durch Hex-Farbwerte. */
   function farbenAlsHex(root) {
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll("[style]").forEach(function (el) {
       const stil = el.getAttribute("style");
       if (!stil || stil.indexOf("rgb") === -1) return;
+      /** Formatiert einen Farbkanalwert als zweistellige Hex-Zahl. */
       const hex = function (n) {
         const v = Math.max(0, Math.min(255, Number(n) || 0));
         return ("0" + v.toString(16)).slice(-2);
@@ -952,11 +821,9 @@
     });
   }
 
+  // Kopieren und Bereinigen für Word, LibreOffice und Moodle
   /**
-   * Implements bereiteHtmlZumKopieren.
-   *
-   * @param {any} ed
-   * @returns {unknown}
+   * Bereitet den Editorinhalt für die Zwischenablage auf, indem SVGs und Bilder eingebettet werden.
    */
   async function bereiteHtmlZumKopieren(ed) {
     const wrap = document.createElement("div");
@@ -982,12 +849,7 @@
   }
 
   // "value" sonst NICHT aktualisiert und ein veralteter Quelltext stehen bleibt).
-  /**
-   * Implements editorZuBase64.
-   *
-   * @param {any} ed
-   * @returns {unknown}
-   */
+  /** Konvertiert SVGs und externe Bilder im Editor in eingebettete PNG-Daten. */
   async function editorZuBase64(ed) {
     const root = ed && ed.editor ? ed.editor : null;
     if (!root || !root.querySelectorAll) return;
@@ -1021,16 +883,7 @@
   }
 
   /**
-   * Copies prepared HTML natively via a selection so Word/LibreOffice receive
-   * the CF_HTML clipboard format.
-   *
-   * The `copy` event is filled with the prepared HTML explicitly. Otherwise
-   * Chromium serialises the hidden container with computed page styles (page
-   * background, page font, rgb() colors); Word then pastes an unwanted page
-   * background and may drop the intended text color.
-   *
-   * @param {any} html
-   * @returns {unknown}
+   * Kopiert vorbereitetes HTML über eine Auswahl und das native Copy-Event in die Zwischenablage.
    */
   function kopiereUeberAuswahl(html) {
     const tmp = document.createElement("div");
@@ -1043,6 +896,7 @@
     sel.removeAllRanges();
     sel.addRange(range);
     let gesetzt = false;
+    /** Schreibt beim Copy-Event HTML und Klartext in die Zwischenablage. */
     const setzen = function (e) {
       try {
         if (!e.clipboardData) return;
@@ -1067,12 +921,10 @@
   }
 
   /**
-   * Implements kopiereFormatierung.
-   *
-   * @param {any} ed
-   * @returns {unknown}
+   * Kopiert den formatierten Editorinhalt in die Zwischenablage und zeigt eine Rückmeldung an.
    */
   function kopiereFormatierung(ed) {
+    /** Zeigt eine kurze Toast-Meldung an oder fällt auf die Editor-Meldung zurück. */
     const msg = function (text) {
       try {
         let toast = document.getElementById("jodit-toast");
@@ -1129,13 +981,7 @@
     });
   }
 
-  /**
-   * Implements ausrichten.
-   *
-   * @param {any} ed
-   * @param {any} modus
-   * @returns {unknown}
-   */
+  /** Richtet das aktuelle Bild oder den Text links beziehungsweise zentriert aus. */
   function ausrichten(ed, modus) {
     const cur = ed.selection.current();
     let target = cur && cur.nodeType === 1 ? cur : cur && cur.parentElement;
@@ -1160,19 +1006,7 @@
     ed.execCommand(modus === "left" ? "justifyLeft" : "justifyCenter");
   }
 
-  /**
-   * Applies an inline text/background color to the current selection.
-   *
-   * Only the selected text nodes are wrapped in `<span style="…">`; block
-   * elements are never cloned or split. Jodit's own `commitStyle` path clones
-   * styled block containers (for example `<div><p>…</p></div>`), which pulls
-   * the text apart.
-   *
-   * @param {any} ed Jodit editor instance.
-   * @param {string} farbe CSS color value.
-   * @param {string} eigenschaft CSS property (`color` or `backgroundColor`).
-   * @returns {boolean} `true` when the selection was changed.
-   */
+  /** Färbt den ausgewählten Text durch Umwickeln der Textknoten mit Inline-Spans ein. */
   function farbeInlineAnwenden(ed, farbe, eigenschaft) {
     const root = ed && ed.editor;
     if (!root || !farbe || farbe === "transparent") return false;
@@ -1181,6 +1015,7 @@
     const range = sel.getRangeAt(0);
     if (!root.contains(range.commonAncestorContainer)) return false;
 
+    /** Erstellt ein leeres Span-Element mit der gewünschten Farbeigenschaft. */
     const spanErzeugen = function () {
       const span = document.createElement("span");
       span.style[eigenschaft] = farbe;
@@ -1242,19 +1077,15 @@
     return true;
   }
 
-  /**
-   * Kopiert den HTML-Quelltext des Editors in die Zwischenablage
-   * (Toolbar-Button „Quelltext kopieren“).
-   *
-   * @param {any} ed Jodit-Instanz.
-   * @returns {void}
-   */
+  /** Kopiert den HTML-Quelltext des Editors in die Zwischenablage. */
   function quelltextInZwischenablage(ed) {
     const html = (ed && ed.value) || "";
+    /** Zeigt eine Erfolgsmeldung nach dem Kopieren des Quelltexts. */
     const fertig = function () {
       if (typeof zeigeModal === "function")
         zeigeModal("Quelltext in die Zwischenablage kopiert.");
     };
+    /** Zeigt eine Fehlermeldung, wenn das Kopieren des Quelltexts fehlschlägt. */
     const fehler = function () {
       if (typeof zeigeModal === "function")
         zeigeModal(
@@ -1282,12 +1113,8 @@
     }
   }
 
-  /**
-   * Ermöglicht das Skalieren von Belegen (Bild/SVG) im Editor per Maus.
-   *
-   * @param {any} editor Jodit-Instanz.
-   * @returns {void}
-   */
+  // Größenänderung von Belegen im Editor
+  /** Installiert Größenänderungsgriffe für Bilder und SVGs im Editor. */
   function installBelegResize(editor) {
     if (!editor || !editor.editor || !editor.container) return;
     const root = editor.editor;
@@ -1324,6 +1151,7 @@
     let activeTarget = null;
     let dragging = false;
 
+    /** Sucht das Bild oder SVG-Element unter dem Mauszeiger als Größenänderungsziel. */
     function findTarget(node) {
       if (!node || !root.contains(node)) return null;
       const el = node.nodeType === 1 ? node : node.parentElement;
@@ -1346,12 +1174,14 @@
       return null;
     }
 
+    /** Prüft, ob das Ereignisziel ein Größenänderungsgriff ist. */
     function isHandleTarget(target) {
       return handles.some(function (handle) {
         return target === handle || handle.contains(target);
       });
     }
 
+    /** Positioniert die vier Größenänderungsgriffe an den Ecken des Zielelements. */
     function positionHandles(target) {
       if (!target || !target.isConnected) return;
       const rect = target.getBoundingClientRect();
@@ -1369,6 +1199,7 @@
       });
     }
 
+    /** Blendet die Größenänderungsgriffe aus, sofern gerade nicht gezogen wird. */
     function hideHandles() {
       if (dragging) return;
       handles.forEach(function (handle) {
@@ -1376,12 +1207,14 @@
       });
     }
 
+    /** Setzt das aktive Zielelement und zeigt die Griffe daran an. */
     function zeigeFuerZiel(target) {
       if (!target || !target.isConnected) return;
       activeTarget = target;
       positionHandles(target);
     }
 
+    /** Synchronisiert den Jodit-Editorwert und löst ein change-Ereignis aus. */
     function syncEditor() {
       try {
         if (typeof editor.synchronizeValues === "function") {
@@ -1395,6 +1228,7 @@
       } catch (err) {}
     }
 
+    /** Liest die horizontale Zeigerposition aus Maus- oder Touch-Ereignissen. */
     function clientXAus(ev) {
       if (ev.touches && ev.touches.length) return ev.touches[0].clientX;
       if (ev.changedTouches && ev.changedTouches.length) {
@@ -1403,6 +1237,7 @@
       return ev.clientX;
     }
 
+    /** Startet das Ziehen an einem Griff und passt die Breite des Ziels fortlaufend an. */
     function starteZiehen(handle, startEvent) {
       if (!activeTarget || !activeTarget.isConnected) return;
       if (startEvent.button !== undefined && startEvent.button !== 0) return;
@@ -1418,6 +1253,7 @@
           : 1;
       document.body.style.userSelect = "none";
       document.body.style.webkitUserSelect = "none";
+      /** Aktualisiert die Breite des Belegs während des Ziehens. */
       function onMove(ev) {
         ev.preventDefault();
         const dx = clientXAus(ev) - startX;
@@ -1429,6 +1265,7 @@
         target.style.height = "auto";
         positionHandles(target);
       }
+      /** Beendet das Ziehen, entfernt die Listener und synchronisiert den Editor. */
       function onUp() {
         dragging = false;
         document.body.style.userSelect = "";
@@ -1482,6 +1319,7 @@
       }
     });
 
+    /** Zeigt oder versteckt die Größenänderungsgriffe beim Bewegen des Zeigers. */
     function onDocMove(e) {
       if (dragging) return;
       if (e.pointerType === "touch") return;
@@ -1497,6 +1335,7 @@
       else hideHandles();
     }
 
+    /** Zeigt oder versteckt die Griffe beim Klick auf ein Beleg-Element. */
     function onDocDown(e) {
       if (dragging) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1507,6 +1346,7 @@
       else hideHandles();
     }
 
+    /** Zeigt oder versteckt die Griffe beim Berühren eines Beleg-Elements. */
     function onDocTouchStart(e) {
       if (dragging) return;
       if (e.target && isHandleTarget(e.target)) return;
@@ -1516,6 +1356,7 @@
       else hideHandles();
     }
 
+    /** Repositioniert die Griffe bei Scrollen oder Größenänderung des Fensters. */
     function onViewportChange() {
       if (dragging) return;
       if (
@@ -1543,11 +1384,9 @@
     window.addEventListener("resize", onViewportChange);
   }
 
+  // Editor-Initialisierung und automatische Bereinigung
   /**
-   * Implements initJodit.
-   *
-   * @param {any} el
-   * @returns {unknown}
+   * Initialisiert einen Jodit-Editor am Element inklusive Toolbar, Sonderbefehlen und Bereinigungslogik.
    */
   function initJodit(el) {
     if (!el) return null;
@@ -1777,6 +1616,9 @@
     try {
       let konvertiereLaeuft = false;
       let konvertTimer = null;
+      /**
+       * Prüft, ob Editorinhalt noch blob-URLs, SVGs oder externe Bilder enthält, die eingebettet werden müssen.
+       */
       const brauchtBereinigung = function (v) {
         // Bewusst eingefuegte Vektor-Belege nicht als "zu bereinigen" werten.
         v = String(v || "").replace(
@@ -1789,6 +1631,7 @@
           /<img[^>]+src=["'](?!data:)/i.test(v)
         );
       };
+      /** Startet die Base64-Bereinigung des Editorinhalts, falls nötig. */
       const versucheKonvertierung = function () {
         if (konvertiereLaeuft) return;
         const domWert = editor.editor ? editor.editor.innerHTML : "";
@@ -1804,6 +1647,7 @@
           },
         );
       };
+      /** Verzögert die Bereinigung nach Änderungen am Editor kurz. */
       const losBereinigen = function () {
         clearTimeout(konvertTimer);
         konvertTimer = setTimeout(versucheKonvertierung, 600);
@@ -1912,11 +1756,8 @@
     }, 300);
   });
 
-  /**
-   * Implements druckKopienAnlegen.
-   *
-   * @returns {unknown}
-   */
+  // Druck-Hilfskopien und Start
+  /** Erstellt für den Druck Hilfskopien der Editorinhalte ohne Seitenumbrüche. */
   function druckKopienAnlegen() {
     if (document.querySelector(".druck-bereich")) return;
     managed.forEach(function (el) {
@@ -1930,11 +1771,7 @@
     });
   }
 
-  /**
-   * Implements druckKopienEntfernen.
-   *
-   * @returns {unknown}
-   */
+  /** Entfernt die für den Druck angelegten Hilfskopien. */
   function druckKopienEntfernen() {
     document.querySelectorAll(".druck-bereich").forEach(function (d) {
       d.remove();
@@ -1963,9 +1800,7 @@
   }
 
   /**
-   * Implements initAll.
-   *
-   * @returns {unknown}
+   * Initialisiert alle passenden contenteditable-Elemente als Jodit-Editoren und beobachtet neue Elemente.
    */
   function initAll() {
     document

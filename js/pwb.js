@@ -1,37 +1,19 @@
 /**
  * @file Daten und Berechnungslogik f?r die Pauschalwertberichtigung (PWB).
  */
-/**
- * Implements pwbZufallsZahl.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Liefert eine ganzzahlige Zufallszahl zwischen min und max (jeweils inklusive). */
 function pwbZufallsZahl(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-/**
- * Implements pwbGlatterBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Wählt eine Zufallszahl im Bereich und rundet sie auf volle Hundert Euro (mindestens min). */
 function pwbGlatterBetrag(min, max) {
   const betrag = pwbZufallsZahl(min, max);
   const gerundet = Math.round(betrag / 100) * 100;
   return Math.max(gerundet, min);
 }
 
-// Formats numbers in the German locale.
-/**
- * Implements pwbFormatiereEuro.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Formatiert einen Betrag mit deutschem Dezimalformat und Euro-Zeichen. */
 function pwbFormatiereEuro(betrag) {
   return (
     betrag.toLocaleString("de-DE", {
@@ -41,25 +23,12 @@ function pwbFormatiereEuro(betrag) {
   );
 }
 
-// Formats percentages.
-
-// Computes VAT (USt).
-/**
- * Implements pwbBerechneUST.
- *
- * @param {any} nettobetrag
- * @returns {unknown}
- */
+/** Berechnet die Umsatzsteuer aus einem Nettobetrag auf zwei Nachkommastellen. */
 function pwbBerechneUST(nettobetrag) {
   return Math.round(((nettobetrag * UST_REGEL) / 100) * 100) / 100;
 }
 
-// Generates the overview table.
-/**
- * Implements pwbZeigeZufaelligeTabelle.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Forderungswerte und zeigt Aufgabe und Lösung der PWB-Berechnung an. */
 function pwbZeigeZufaelligeTabelle() {
   const pwbProzent = parseFloat(
     document.getElementById("pwbProzentsatz").value,
@@ -73,6 +42,7 @@ function pwbZeigeZufaelligeTabelle() {
   const pwbBetrag =
     Math.round(((forderungenNetto * pwbProzent) / 100) * 100) / 100;
 
+  // Aufgabentabelle mit leeren Lösungsspalten
   let htmlAufgabe = `
         <h2>Aufgabe</h2>
         <h3>Abrechnungsschema:</h3>
@@ -107,6 +77,7 @@ function pwbZeigeZufaelligeTabelle() {
         <br><br>
       `;
 
+  // Lösungstabelle mit Berechnung und Abschlussbuchung
   let htmlLoesung = `
         <h2 class="loesung">Lösung</h2>
         <table style="border-collapse: collapse; font-size: 14px; margin-top: 20px;">
@@ -152,10 +123,12 @@ function pwbZeigeZufaelligeTabelle() {
         </table>
       `;
 
+  // Aufgabe und Lösung in den Container schreiben
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
 
 
+// Tabelle beim Laden der Seite erzeugen
 document.addEventListener("DOMContentLoaded", function () {
   pwbZeigeZufaelligeTabelle();
 });

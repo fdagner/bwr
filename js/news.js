@@ -13,10 +13,12 @@
   const fullList = document.getElementById("newsList");
   if (!latestBox && !fullList) return;
 
+  /** Escaped HTML-Sonderzeichen für die Ausgabe. */
   const esc = (s) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   // Inline-Markdown: erst HTML escapen, dann **fett** und [Text](url)
+  /** Formatiert einfaches Inline-Markdown (fett, Links) nach HTML. */
   const inline = (s) =>
     esc(s)
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -113,6 +115,7 @@
       const news = parse(md);
       if (!news.length) throw new Error("keine Einträge");
       // `news.md` is ordered newest first.
+      // Neueste Meldung als Karte auf der Startseite anzeigen
       if (latestBox) {
         const neueste = news[0];
         const eine = { ...neueste, punkte: neueste.punkte.slice(0, 1) };
@@ -126,6 +129,7 @@
           });
         }
       }
+      // Auf news.html alle Meldungen auflisten und ggf. zum Anker scrollen
       if (fullList) {
         fullList.innerHTML = news.map((n) => renderArticle(n)).join("");
         if (location.hash) {

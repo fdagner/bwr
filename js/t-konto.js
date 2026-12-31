@@ -1,18 +1,13 @@
 /**
  * @file T-Konto-Generator (t-konto.html): interaktive Kontendarstellung und Buchungss?tze.
  */
-// Convert the YAML string into a JavaScript object
+// YAML-String in ein JavaScript-Objekt umwandeln
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
-// Select the container for the checkboxes
+// Container für die Konten-Checkboxen auswählen
 const kontoAuswahlContainer = document.getElementById("kontoAuswahlContainer");
 
-/**
- * Implements getKlassenName.
- *
- * @param {any} kontonummer
- * @returns {unknown}
- */
+/** Liefert die Bezeichnung der Kontenklasse anhand der ersten Ziffer der Kontonummer. */
 function getKlassenName(kontonummer) {
   const ersteZiffer = kontonummer.charAt(0);
   const klassen = {
@@ -46,7 +41,7 @@ const sortierteKlassen = Object.keys(gruppen).sort((a, b) => {
   return nrA - nrB;
 });
 
-// ... (der obere Teil mit Gruppierung bleibt gleich)
+// Konten-Auswahl nach Klassen gruppiert aufbauen
 
 sortierteKlassen.forEach((klasse) => {
   // Ganzer Block pro Klasse
@@ -87,11 +82,7 @@ sortierteKlassen.forEach((klasse) => {
   gruppenDiv.appendChild(flexRow);
   kontoAuswahlContainer.appendChild(gruppenDiv);
 });
-/**
- * Implements generiereTKonto.
- *
- * @returns {unknown}
- */
+/** Erzeugt für die ausgewählten Konten T-Konten mit zufälligen Anfangsbeständen und optionaler Summenzeile. */
 function generiereTKonto() {
   const anzahlZeilen = document.getElementById("anzahlZeilen").value;
   const summenzeileCheckbox = document.getElementById("summenzeileCheckbox");
@@ -109,6 +100,7 @@ function generiereTKonto() {
 
   let tkontoHTML =
     '<div style="width:100%;display:flex;flex-direction:row;flex-wrap:wrap;gap:12px">';
+  // T-Konto-Tabelle je ausgewähltem Konto erzeugen
   ausgewaehlteKonten.forEach((kontoAuswahl) => {
     // Extrahiere die erste Ziffer aus der Kontonummer
     const ersteZiffer = kontoAuswahl.charAt(0);
@@ -118,6 +110,7 @@ function generiereTKonto() {
     let abHabenWert;
     let randomZahlWertKonto;
     let randomZahlWertHaben;
+    // Anfangsbestände (AB) und Zufallsbeträge je Kontenart festlegen
     if (abKonten.checked) {
       abSollWert =
         ersteZiffer === "0" || ersteZiffer === "1" || ersteZiffer === "2"
@@ -139,12 +132,7 @@ function generiereTKonto() {
           ? Math.floor(Math.random() * (100000 - 10000 + 1)) + 1000
           : "";
 
-      /**
-       * Implements formatCurrencyKonto.
-       *
-       * @param {any} value
-       * @returns {unknown}
-       */
+      /** Formatiert einen Betrag als Euro-Währung im deutschen Format. */
       function formatCurrencyKonto(value) {
         return value.toLocaleString("de-DE", {
           style: "currency",
@@ -198,6 +186,6 @@ function generiereTKonto() {
   tkontoHTML += "<div>";
   Container.innerHTML = tkontoHTML;
 
-  // Display the buttons after generation
+  // Schaltflächen nach dem Erzeugen einblenden
   buttonContainer.style.display = "block";
 }

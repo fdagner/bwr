@@ -667,6 +667,7 @@ function lieferantenbewertungErstellen() {
  */
 function lieferantenbewertungZufallswerte() {
   lieferantenbewertungUnternehmenBefuellen();
+  /** Setzt den Wert eines Formularfelds, falls das Element existiert. */
   const setze = (id, wert) => {
     const el = document.getElementById(id);
     if (el) el.value = String(wert);
@@ -713,6 +714,7 @@ function lieferantenbewertungZufallswerte() {
   lieferantenbewertungErstellen();
 }
 
+// Initialisierung: Eingabefelder überwachen und Vorschau erzeugen
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.getElementById("lieferantenbewertungContainer")) return;
 
@@ -732,6 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
   lieferantenbewertungErstellen();
 });
 
+// Nach dem Laden der YAML-Daten Ansicht aktualisieren
 document.addEventListener("yamlDataLoaded", () => {
   if (document.getElementById("lieferantenbewertungContainer")) {
     lieferantenbewertungErstellen();

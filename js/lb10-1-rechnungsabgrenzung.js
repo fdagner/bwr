@@ -73,18 +73,22 @@ const RAP_INSTANDHALTUNG_OBJEKTE = [
 const MOODLE_RAP_PRAEFIX = "10.1-01#B";
 const MOODLE_RAP_TITELENDE = "meinBwR-Buchen";
 
+/** Rundet eine Zahl kaufmännisch auf zwei Dezimalstellen. */
 function rapRunde(n) {
   return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 }
 
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max. */
 function rapZufallInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+/** Wählt zufällig ein Element aus einer Liste aus. */
 function rapZufallAus(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }
 
+/** Gibt eine zufällig gemischte Kopie der Liste zurück. */
 function rapMische(liste) {
   const kopie = liste.slice();
   for (let i = kopie.length - 1; i > 0; i--) {
@@ -96,6 +100,7 @@ function rapMische(liste) {
   return kopie;
 }
 
+/** Maskiert Zeichen für die sichere Ausgabe als HTML-Text. */
 function rapEscapeHtml(wert) {
   return String(wert === null || wert === undefined ? "" : wert)
     .replace(/&/g, "&amp;")
@@ -105,6 +110,7 @@ function rapEscapeHtml(wert) {
     .replace(/'/g, "&#39;");
 }
 
+/** Formatiert einen Betrag im deutschen Zahlenformat mit Eurozeichen. */
 function rapBetragText(wert) {
   return (
     Number(wert).toLocaleString("de-DE", {
@@ -115,25 +121,32 @@ function rapBetragText(wert) {
   );
 }
 
+/** Liefert den ausgeschriebenen Monatsnamen zu einer absoluten Monatszahl. */
 function rapMonatName(absMonat) {
   const idx = (((Number(absMonat) - 1) % 12) + 12) % 12;
   return RAP_MONATE[idx];
 }
 
+/** Liefert den abgekürzten Monatsnamen zu einer absoluten Monatszahl. */
 function rapMonatKurz(absMonat) {
   const idx = (((Number(absMonat) - 1) % 12) + 12) % 12;
   return RAP_MONATE_KURZ[idx];
 }
 
+/** Formatiert einen Monatszeitraum als kurze Spanne wie „Jan–Mär“. */
 function rapMonatSpanneKurz(startAbs, endAbs) {
   if (startAbs === endAbs) return rapMonatKurz(startAbs);
   return rapMonatKurz(startAbs) + "–" + rapMonatKurz(endAbs);
 }
 
+/** Formatiert Tag und Monat als Datumstext wie „15. März“. */
 function rapDatumText(tag, monat) {
   return `${tag}. ${rapMonatName(monat)}`;
 }
 
+/**
+ * Erstellt eine Periodenbeschreibung mit Start-, Endmonat und Anzahl der abzugrenzenden Monate.
+ */
 function rapPeriode(startAbs, totalMonate) {
   const endAbs = startAbs + totalMonate - 1;
   return {
@@ -144,6 +157,7 @@ function rapPeriode(startAbs, totalMonate) {
   };
 }
 
+/** Liefert zufällig einen Aufgabensatz für die Abschlussbuchung am 31.12. */
 function rapSchlussSatz() {
   return rapZufallAus([
     "Bilde den Buchungssatz zur vorbereitenden Abschlussbuchung am 31.12.",
@@ -152,12 +166,16 @@ function rapSchlussSatz() {
   ]);
 }
 
+/** Liest den Namen des ausgewählten eigenen Unternehmens aus dem Formular. */
 function rapEigenesUnternehmen() {
   const select = document.getElementById("rapUnternehmen");
   const wert = select && select.value ? select.value.trim() : "";
   return wert || "Unser Unternehmen";
 }
 
+/**
+ * Wählt ein zufälliges Partnerunternehmen aus den YAML-Daten und liefert Name und Anzeigetext.
+ */
 function rapPartnerName(fallback) {
   const eigenes = rapEigenesUnternehmen();
   let kandidaten = [];
@@ -178,6 +196,7 @@ function rapPartnerName(fallback) {
   return { wert: u.name, anzeige: u.name + rechtsform };
 }
 
+/** Sucht ein Partnerunternehmen nach Namen und liefert Name und Anzeigetext mit Rechtsform. */
 function rapPartnerAusYaml(name, fallbackAnzeige) {
   let eintrag = null;
   if (typeof yamlData !== "undefined" && Array.isArray(yamlData)) {
@@ -193,6 +212,7 @@ function rapPartnerAusYaml(name, fallbackAnzeige) {
   return { wert: u.name, anzeige: u.name + rechtsform };
 }
 
+/** Wählt zufällig einen Partner aus den Rechtsberatungs-Firmen aus. */
 function rapPartnerRbk() {
   return rapZufallAus([
     rapPartnerAusYaml("Meininger und Partner", "Meininger und Partner"),
@@ -200,6 +220,9 @@ function rapPartnerRbk() {
   ]);
 }
 
+/**
+ * Erstellt aus einer Vorlagenkonfiguration ein vollständiges ARA-/PRA-Fallobjekt mit Buchung und Lösung.
+ */
 function rapErstelleFallObjekt(cfg) {
   const unternehmen = rapEigenesUnternehmen();
   const konto = kontoLabel(cfg.kontoNr);
@@ -265,6 +288,7 @@ function rapErstelleFallObjekt(cfg) {
   return fall;
 }
 
+/** Formatiert den Buchungssatz eines Falls als Text. */
 function rapBuchungText(fall) {
   const buchung = fall.buchung || {};
   const soll = (buchung.soll || [])
@@ -280,6 +304,7 @@ function rapBuchungText(fall) {
   return `${soll} an ${haben}`;
 }
 
+/** Ermittelt die Punktzahl eines Falls aus Berechnung und Buchungszeilen. */
 function rapFallPunkte(fall) {
   let punkte = fall && fall.berechnung ? 1 : 0;
   if (fall && fall.buchung) {
@@ -305,6 +330,7 @@ function rapPunkteTag(punkte) {
   );
 }
 
+/** Beschreibt die Punktvergabe eines Falls als Text. */
 function rapPunkteBeschreibung(fall) {
   const teile = [];
   if (fall.berechnung) {
@@ -321,6 +347,7 @@ function rapPunkteBeschreibung(fall) {
   return teile.join(" + ");
 }
 
+/** Baut eine HTML-Tabelle für den Rechenweg eines Rückstellungsfalls. */
 function rapRueckRechenwegHtml(zeilen) {
   const rows = zeilen
     .map(function (z) {
@@ -333,6 +360,9 @@ function rapRueckRechenwegHtml(zeilen) {
   return `<div class="rap-rueck-rechnung" style="margin:6px 0 10px;font-size:0.95rem;"><table style="border-collapse:collapse;"><tbody>${rows}</tbody></table></div>`;
 }
 
+/**
+ * Erstellt ein Fallobjekt für einen Rückstellungsfall inklusive Buchungssatz und Lösungstext.
+ */
 function rapErstelleRueckFall(cfg) {
   const fall = {
     id: cfg.id,
@@ -1117,6 +1147,7 @@ const RAP_TEMPLATES = [
 // Zeitstrahl, Nebenrechnung und Lösung
 // ============================================================================
 
+/** Erzeugt ein SVG-Zeitstrahl-Diagramm für einen ARA-/PRA-Fall. */
 function rapErstelleZeitstrahlSvg(fall) {
   const paymentAbs = fall.payment.month;
   const axisStart = Math.max(
@@ -1130,6 +1161,7 @@ function rapErstelleZeitstrahlSvg(fall) {
   const height = 142;
   const marginX = 36;
   const cellW = (width - 2 * marginX) / anzahlMonate;
+  /** Rechnet eine absolute Monatszahl in eine X-Koordinate im Zeitstrahl um. */
   const x = function (absMonat) {
     return marginX + (absMonat - axisStart) * cellW;
   };
@@ -1210,6 +1242,7 @@ function rapErstelleZeitstrahlSvg(fall) {
   );
 }
 
+/** Baut die HTML-Lösungsdarstellung mit Zeitstrahl, Nettobetrag und Abgrenzungsrechnung. */
 function rapErstelleLoesungHtml(fall) {
   const svg = rapErstelleZeitstrahlSvg(fall);
   const nettoZeile = fall.mitUst
@@ -1227,6 +1260,7 @@ function rapErstelleLoesungHtml(fall) {
   return `<div class="rap-zeitstrahl" style="margin:8px 0 10px;">${svg}</div>${nettoZeile}${rechnung}`;
 }
 
+/** Erstellt die textuelle Lösung eines ARA-/PRA-Falls. */
 function rapErstelleLoesungText(fall) {
   let text =
     `Art: ${fall.typ === "ARA" ? "Aktive Rechnungsabgrenzung (ARA)" : "Passive Rechnungsabgrenzung (PRA)"}\n` +
@@ -1239,6 +1273,7 @@ function rapErstelleLoesungText(fall) {
   return text;
 }
 
+/** Baut die HTML-Tabelle für den Buchungssatz eines Falls. */
 function rapBuchungHtml(fall) {
   const buchung = fall.buchung || {
     soll: [{ konto: fall.sollKonto, betrag: fall.abgrenzungsBetrag }],
@@ -1272,12 +1307,14 @@ function rapBuchungHtml(fall) {
 // Belege (E-Mail und Kontoauszug)
 // ============================================================================
 
+/** Kürzt einen Kontoauszugsvorgang auf höchstens 45 Zeichen. */
 function rapKontoauszugVorgang(text) {
   const wert = String(text || "").trim();
   if (wert.length <= 45) return wert;
   return wert.slice(0, 44).trimEnd() + "…";
 }
 
+/** Baut die URL für Kontoauszug oder E-Mail-Beleg aus den Falldaten. */
 function rapBelegUrl(fall, art) {
   const params = new URLSearchParams();
   if (art === "kontoauszug") {
@@ -1301,6 +1338,7 @@ function rapBelegUrl(fall, art) {
   return "belege.html?" + params.toString();
 }
 
+/** Baut die URL für einen Kostenvoranschlag zu einem Fall. */
 function rapKostenvoranschlagUrl(fall) {
   const params = new URLSearchParams();
   const netto =
@@ -1338,6 +1376,7 @@ function rapKostenvoranschlagUrl(fall) {
   return "belege.html?" + params.toString();
 }
 
+/** Baut die URL für eine Kostenschätzung einer Anwaltskanzlei zu einem Fall. */
 function rapKostenvoranschlagAnwaltUrl(fall) {
   const params = new URLSearchParams();
   const netto =
@@ -1379,6 +1418,7 @@ function rapKostenvoranschlagAnwaltUrl(fall) {
   return "belege.html?" + params.toString();
 }
 
+/** Baut die URL für eine Rechnung zu einem Fall. */
 function rapRechnungUrl(fall) {
   const params = new URLSearchParams();
   const netto =
@@ -1408,6 +1448,7 @@ function rapRechnungUrl(fall) {
   return "belege.html?" + params.toString();
 }
 
+/** Baut die URL für eine Anwaltsrechnung zu einem Fall. */
 function rapRechnungAnwaltUrl(fall) {
   const params = new URLSearchParams();
   const netto =
@@ -1442,6 +1483,7 @@ function rapRechnungAnwaltUrl(fall) {
   return "belege.html?" + params.toString();
 }
 
+/** Erzeugt den HTML-Button zum Öffnen eines Belegs zu einem Fall. */
 function rapBelegButtonHtml(nummer, fall, art) {
   const istEmail = art === "email";
   const istKostenvoranschlag = art === "kostenvoranschlag";
@@ -1493,6 +1535,7 @@ function rapBelegButtonHtml(nummer, fall, art) {
 // Aufgabenauswahl und Ausgabe
 // ============================================================================
 
+/** Wählt eine Liste von Aufgaben-Vorlagen nach Typen und Anzahl aus. */
 function rapWaehleVorlagen(anzahl, mitAra, mitPra, mitRueck) {
   const araPool = RAP_TEMPLATES.filter(function (t) {
     return t.typ === "ARA";
@@ -1520,6 +1563,7 @@ function rapWaehleVorlagen(anzahl, mitAra, mitPra, mitRueck) {
   const auswahl = [];
   const verwendet = {};
 
+  /** Nimmt eine Vorlage in die Auswahl auf, sofern sie noch nicht verwendet wurde. */
   function nimm(vorlage) {
     if (!vorlage || verwendet[vorlage.id]) return false;
     auswahl.push(vorlage);
@@ -1575,6 +1619,7 @@ function rapWaehleVorlagen(anzahl, mitAra, mitPra, mitRueck) {
   return rapMische(auswahl);
 }
 
+/** Wandelt einen Fall in das Datenformat für den SCORM-Export um. */
 function rapScormFall(fall) {
   const teile = [];
   if (fall.berechnung) {
@@ -1610,6 +1655,9 @@ function rapScormFall(fall) {
   return ergebnis;
 }
 
+/**
+ * Generiert zufällige ARA-, PRA- und Rückstellungsfälle und zeigt sie mit Lösungen und Belegbuttons an.
+ */
 function zeigeZufaelligeRechnungsabgrenzung() {
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
@@ -1688,6 +1736,7 @@ function zeigeZufaelligeRechnungsabgrenzung() {
 // SCORM-Export
 // ============================================================================
 
+/** Exportiert die zuletzt generierten Fälle als SCORM-Paket. */
 function exportiereScormRechnungsabgrenzung() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1716,11 +1765,13 @@ window.exportiereScormRechnungsabgrenzung = exportiereScormRechnungsabgrenzung;
 // KI-Freitext und KI-Feedback
 // ============================================================================
 
+/** Erzeugt einen zufälligen Namen für eine Moodle-Frage. */
 function rapMoodleFrageName() {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   return `${MOODLE_RAP_PRAEFIX}${basis}${MOODLE_RAP_TITELENDE}`;
 }
 
+/** Baut den HTML-Fragetext für den Moodle-KI-Export aus den generierten Fällen. */
 function rapErstelleFrageHtml() {
   if (!letzteGenerierteFaelleRap.length) return "";
   const unternehmen = letzteGenerierteFaelleRap[0].unternehmen;
@@ -1734,6 +1785,7 @@ function rapErstelleFrageHtml() {
   return html;
 }
 
+/** Baut die HTML-Lösung und Bepunktung für den Moodle-KI-Export. */
 function rapErstelleGraderHtml() {
   let html = '<h3 style="margin:0.8em 0 0.5em;line-height:1.35;">Lösung</h3>';
   letzteGenerierteFaelleRap.forEach(function (fall, index) {
@@ -1756,6 +1808,7 @@ function rapErstelleGraderHtml() {
   return html;
 }
 
+/** Erstellt den KI-Basis-Prompt für Rechnungsabgrenzung und Rückstellungen. */
 function rapErstelleKiPrompt() {
   const anzahl = Math.max(1, letzteGenerierteFaelleRap.length);
   return MoodleAiText.basisPrompt(anzahl, {
@@ -1767,6 +1820,7 @@ function rapErstelleKiPrompt() {
   });
 }
 
+/** Erstellt das Bepunktungsschema für den Moodle-KI-Export. */
 function rapErstelleMarkscheme(inhalt) {
   const anzahl = letzteGenerierteFaelleRap.length;
   if (!anzahl) return "";
@@ -1813,6 +1867,7 @@ function rapErstelleMarkscheme(inhalt) {
   return ms;
 }
 
+/** Liest den Editorinhalt mit Aufgabe und Lösung und prüft ihn für den Moodle-Export. */
 function rapLeseMoodleInhalt() {
   const inhalt = MoodleAiText.leseEditorInhalt("Container");
   if (!inhalt || !inhalt.loesungGefunden || !inhalt.loesungHtml.trim()) {
@@ -1831,6 +1886,7 @@ function rapLeseMoodleInhalt() {
   return inhalt;
 }
 
+/** Exportiert die aktuellen Aufgaben als Moodle-Fragetyp aitext mit KI-Feedback. */
 function exportiereMoodleKi() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1858,6 +1914,7 @@ function exportiereMoodleKi() {
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
 
+/** Kopiert KI-Prompt und Bepunktungsschema in die Zwischenablage. */
 async function kopiereMoodleKiPrompt() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1934,6 +1991,7 @@ Aufgabe mit Lösung:
 
 ###AUFGABEN und LOESUNGEN###`;
 
+/** Erstellt den KI-Assistenten-Prompt mit den zuletzt generierten Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen;
   if (!letzteGenerierteFaelleRap.length) {
@@ -1952,6 +2010,7 @@ function erstelleKiPromptText() {
   );
 }
 
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1976,6 +2035,7 @@ function kopiereKiPrompt() {
 }
 window.kopiereKiPrompt = kopiereKiPrompt;
 
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1996,6 +2056,7 @@ window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 // Unternehmen-Auswahl und Initialisierung
 // ============================================================================
 
+/** Füllt das Unternehmen-Auswahlfeld mit den sortierten Unternehmen aus den YAML-Daten. */
 function rapFuelleUnternehmen() {
   if (!yamlData || yamlData.length === 0) return;
   const select = document.getElementById("rapUnternehmen");
@@ -2031,6 +2092,9 @@ function rapFuelleUnternehmen() {
   });
 }
 
+/**
+ * Wählt das zuletzt gespeicherte eigene Unternehmen oder die erste Option im Auswahlfeld aus.
+ */
 function rapAutoSelectMyCompany() {
   const select = document.getElementById("rapUnternehmen");
   if (!select) return;
@@ -2050,6 +2114,7 @@ function rapAutoSelectMyCompany() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  /** Füllt die Unternehmensauswahl, wählt das eigene Unternehmen und zeigt neue Aufgaben an. */
   function starte() {
     rapFuelleUnternehmen();
     rapAutoSelectMyCompany();

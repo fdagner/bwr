@@ -6,12 +6,7 @@ let bestellChart = null;
 // Titel-Bausteine der Moodle-Exporte: <Kapitel>-<Nr>#T<id>meinBwR.de-<Thema>
 const MOODLE_TITEL_MARKE = "meinBwR.de";
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
+/** Erzeugt ein graues Punkte-Tag für die Lösungsanzeige. */
 function punkteTagBm(n) {
   return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
 }
@@ -93,27 +88,27 @@ function punkteTagBm(n) {
   let personen = null;
   let html = "";
 
+  /** Liefert das DOM-Element mit der angegebenen ID. */
   const $ = (id) => document.getElementById(id);
+  /** Wählt zufällig ein Element aus einem Array aus. */
   const zufall = (a) => a[Math.floor(Math.random() * a.length)];
+  /** Maskiert Zeichen für die sichere Ausgabe als HTML-Text. */
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  /** Formatiert einen Betrag als Euro-Währung im deutschen Format. */
   const eur = (n) =>
     new Intl.NumberFormat("de-DE", {
       style: "currency",
       currency: "EUR",
     }).format(n);
+  /** Formatiert eine Zahl mit geschütztem Leerzeichen als Tausendertrenner. */
   const zahl = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
 
-  /**
-   * Implements neuePerson.
-   *
-   * @param {any} ausschluss
-   * @returns {unknown}
-   */
+  /** Erzeugt einen zufälligen Namen, der noch nicht in der Ausschlussliste enthalten ist. */
   function neuePerson(ausschluss) {
     let p;
     do {
@@ -123,11 +118,7 @@ function punkteTagBm(n) {
   }
 
 
-  /**
-   * Implements getUserCompanies.
-   *
-   * @returns {unknown}
-   */
+  /** Liest die gespeicherten Benutzerunternehmen aus dem localStorage. */
   function getUserCompanies() {
     try {
       return JSON.parse(localStorage.getItem("userCompanies")) || [];
@@ -137,9 +128,7 @@ function punkteTagBm(n) {
   }
 
   /**
-   * Implements ladeUnternehmen.
-   *
-   * @returns {unknown}
+   * Lädt die Unternehmensdaten aus unternehmen.yml, lokalem Speicher oder hochgeladenen Daten.
    */
   async function ladeUnternehmen() {
     let coreData = null;
@@ -206,11 +195,7 @@ function punkteTagBm(n) {
     );
   }
 
-  /**
-   * Implements fuelleDropdown.
-   *
-   * @returns {unknown}
-   */
+  /** Füllt das Unternehmens-Auswahlfeld und wählt das eigene Unternehmen vor. */
   function fuelleDropdown() {
     const sel = $("bmUnternehmen");
     sel.innerHTML = yamlData
@@ -231,12 +216,9 @@ function punkteTagBm(n) {
   // Interview
 
   // Liest die Eingaben und leitet daraus die Zahlen des Interviews ab (gleiche Formeln wie die Tabelle)
-  /**
-   * Implements leseDaten.
-   *
-   * @returns {unknown}
-   */
+  /** Liest die Eingabewerte und leitet daraus Bedarf, Lagerkostensatz und Vergleichswerte ab. */
   function leseDaten() {
+    /** Liest den ganzzahligen Wert eines Eingabefelds anhand seiner ID. */
     const lies = (id) => parseInt($(id).value, 10);
     const menge = lies("optimaleBestellmenge"),
       haeuf = lies("optimaleBestellhaeufigkeit"),
@@ -254,6 +236,7 @@ function punkteTagBm(n) {
     const liste = [...freq].sort((x, y) => x - y),
       idx = liste.indexOf(haeuf);
 
+    /** Wählt eine benachbarte Bestellhäufigkeit, bevorzugt mit ganzzahliger Bestellmenge. */
     const waehle = (r) => {
       for (const k of [2, 3, 1, 4]) {
         const h = liste[idx + r * k];
@@ -279,9 +262,7 @@ function punkteTagBm(n) {
   }
 
   /**
-   * Implements baueAufgabe.
-   *
-   * @returns {unknown}
+   * Baut den Aufgabentext der aktuellen Variante aus den Eingabewerten und Unternehmensdaten.
    */
   function baueAufgabe() {
     const d = leseDaten();
@@ -325,6 +306,7 @@ function punkteTagBm(n) {
     }
     const { a, b } = personen;
 
+    /** Formatiert eine Sprechzeile einer Person im Aufgabentext. */
     const rede = (name, text) =>
       `<p style="${S.p}"><strong>${esc(name)}:</strong> „${text}“</p>`;
 
@@ -350,11 +332,7 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
       aktualisiere(false);
   });
 
-  /**
-   * Implements einfuegen.
-   *
-   * @returns {unknown}
-   */
+  /** Fügt den aktuellen Aufgaben-Container an der richtigen Stelle in die Seite ein. */
   function einfuegen() {
     beobachter.disconnect();
     const vorhanden = container.querySelector("#bmAufgabe");
@@ -364,12 +342,7 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
     beobachter.observe(container, { childList: true });
   }
 
-  /**
-   * Implements aktualisiere.
-   *
-   * @param {any} neuWuerfeln
-   * @returns {unknown}
-   */
+  /** Baut die Aufgabe neu auf und aktualisiert die Anzeige. */
   function aktualisiere(neuWuerfeln) {
     if (!yamlData.length) return;
     if (neuWuerfeln) personen = null;
@@ -377,11 +350,7 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
     if (html) einfuegen();
   }
 
-  /**
-   * Implements start.
-   *
-   * @returns {unknown}
-   */
+  /** Lädt die Unternehmensdaten, füllt die Auswahl und erstellt die erste Aufgabe. */
   async function start() {
     await ladeUnternehmen();
     if (!yamlData.length) {
@@ -401,12 +370,7 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
 // Auf 2 Dezimalstellen runden
 
 // Formatieren der Zahl mit Leerzeichen als Tausendertrennzeichen, ohne Dezimalkomma
-/**
- * Implements formatNumberWithSpace.
- *
- * @param {any} number
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit Leerzeichen als Tausendertrennzeichen. */
 function formatNumberWithSpace(number) {
   const formattedNumber = new Intl.NumberFormat("de-DE", {
     useGrouping: false,
@@ -414,12 +378,7 @@ function formatNumberWithSpace(number) {
   return formattedNumber.replace(/(\d)(?=(\d{3})+$)/g, "$1 ");
 }
 
-/**
- * Implements roundUpToNearest.
- *
- * @param {any} number
- * @returns {unknown}
- */
+/** Rundet eine Zahl auf den nächsten Zehner, Hunderter oder Tausender auf. */
 function roundUpToNearest(number) {
   const digits = Math.floor(Math.log10(number));
   const factor = Math.pow(10, digits);
@@ -437,22 +396,7 @@ let lagerkosten;
 let bedarf;
 let letzteBestellTabelleHtml = "";
 /**
- * Erzeugt Zufallswerte für eine gut lesbare Aufgabe: ganzzahlige Bestellmengen
- * in der Tabelle, runde Anschaffungs- und Bestellkosten und ein glatter
- * Lagerkostensatz.
- *
- * Gesucht werden Kombinationen aus Jahresbedarf, optimaler Bestellmenge,
- * Bestellhäufigkeit und Bestellkosten, bei denen
- * - alle Bestellmengen der Tabelle ganzzahlig sind (Jahresbedarf durch jede
- *   dargestellte Häufigkeit teilbar),
- * - die optimale Bestellmenge durch 50 teilbar ist und
- * - der Lagerkostensatz (2 · Bestellkosten · Häufigkeit ÷ Bestellmenge) ein
- *   glatter Wert wie 1,00 € oder 2,50 € ist.
- *
- * Zusätzlich wird die optimale Bestellmenge so gewählt, dass sie in der Mitte
- * der Tabelle steht – nicht in der ersten oder letzten Zeile.
- *
- * @returns {void}
+ * Erzeugt Zufallswerte für eine gut lesbare Aufgabe mit glatten Bestellmengen und Kostensätzen.
  */
 function zufallswerteBestellmenge() {
   const bereiche = [
@@ -535,6 +479,7 @@ function zufallswerteBestellmenge() {
   });
 
   const k = mittige[Math.floor(Math.random() * mittige.length)];
+  /** Schreibt einen Wert in ein Eingabefeld anhand seiner ID. */
   const setze = function (id, wert) {
     const el = document.getElementById(id);
     if (el) el.value = String(wert);
@@ -550,9 +495,7 @@ function zufallswerteBestellmenge() {
 }
 
 /**
- * Implements berechneOptimaleBestellmengeUndHaeufigkeit.
- *
- * @returns {unknown}
+ * Validiert die Eingaben, berechnet Lagerkosten und Bedarf und erstellt den Aufgaben-Container.
  */
 function berechneOptimaleBestellmengeUndHaeufigkeit() {
   const _fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
@@ -576,6 +519,7 @@ function berechneOptimaleBestellmengeUndHaeufigkeit() {
     10,
   );
 
+  /** Prüft die Zahlenwerte auf gültige Bereiche und zeigt bei Fehlern eine Meldung. */
   function validateInputs(
     optimaleBestellmenge,
     optimaleBestellhaeufigkeit,
@@ -672,9 +616,7 @@ function berechneOptimaleBestellmengeUndHaeufigkeit() {
 }
 
 /**
- * Implements generiereContainer.
- *
- * @returns {unknown}
+ * Erzeugt die Tabelle mit Bestell-, Lagerhaltungs- und Gesamtkosten und startet die Diagrammerstellung.
  */
 function generiereContainer() {
   // Tabelle leeren
@@ -838,12 +780,7 @@ function generiereContainer() {
   drawChart(werteArray);
 }
 
-/**
- * Implements drawChart.
- *
- * @param {any} werteArray
- * @returns {unknown}
- */
+/** Berechnet die Kostenkurven und zeichnet das Diagramm der optimalen Bestellmenge. */
 function drawChart(werteArray) {
   // Berechnungen
   const optimaleBestellmenge = parseInt(
@@ -1127,13 +1064,7 @@ function drawChart(werteArray) {
 
 // dataURI() bleiben die Annotation-Label-Texte (Bezeichnungen an den Linien)
 // garantiert erhalten, weil genau das gerenderte SVG als Vorlage dient.
-/**
- * Implements svgElementNachPng.
- *
- * @param {any} svgEl
- * @param {any} skalierung
- * @returns {unknown}
- */
+/** Rendert ein SVG-Element mit der angegebenen Skalierung in ein PNG-Datenbild. */
 function svgElementNachPng(svgEl, skalierung) {
   return new Promise((aufs, fehler) => {
     try {
@@ -1183,11 +1114,7 @@ function svgElementNachPng(svgEl, skalierung) {
   };
 })();
 
-/**
- * Implements aktualisiereDiagrammPng.
- *
- * @returns {unknown}
- */
+/** Fügt das Diagramm als PNG unter der Tabelle ein und aktualisiert die Lösung. */
 function aktualisiereDiagrammPng() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1238,11 +1165,7 @@ function aktualisiereDiagrammPng() {
     });
 }
 
-/**
- * Implements aktualisiereLoesung.
- *
- * @returns {unknown}
- */
+/** Berechnet die Lösungswerte und zeigt sie unter der Tabelle an. */
 function aktualisiereLoesung() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -1320,12 +1243,7 @@ function aktualisiereLoesung() {
 }
 
 /**
- * Implements exportiereMoodle.
- *
- * Exportiert die aktuelle Aufgabe als Moodle-Kurzantwort (`shortanswer`):
- * ein Punkt für die optimale Bestellmenge, mehrere zulässige Schreibweisen.
- *
- * @returns {unknown}
+ * Exportiert die aktuelle Aufgabe als Moodle-Kurzantwort mit den zulässigen Schreibweisen der optimalen Bestellmenge.
  */
 async function exportiereMoodle() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
@@ -1401,6 +1319,7 @@ async function exportiereMoodle() {
     `  </question>\n</quiz>\n`;
 
   const d = new Date();
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-bestellmenge-${dateiTeil}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1416,12 +1335,7 @@ async function exportiereMoodle() {
 }
 window.exportiereMoodle = exportiereMoodle;
 
-/**
- * Bepunktungsschema für den Moodle-Fragetyp `aitext` (KI-Feedback).
- *
- * @param {string} fallTyp Variante der Aufgabe ("1", "2", "3").
- * @returns {string} Klartext-Bepunktungsschema.
- */
+/** Erstellt das Bepunktungsschema für die Moodle-KI-Feedback-Frage. */
 function erstelleMarkschemeBestellmenge(fallTyp, inhalt) {
   let ms = "OPTIMALE BESTELLMENGE\n";
 
@@ -1556,12 +1470,7 @@ function erstelleMarkschemeBestellmenge(fallTyp, inhalt) {
   return ms;
 }
 
-/**
- * Exportiert die aktuelle Aufgabe als Moodle-Fragetyp `aitext`
- * (KI-Feedback) – für alle drei Varianten.
- *
- * @returns {void}
- */
+/** Exportiert die aktuelle Aufgabe als Moodle-Fragetyp aitext mit KI-Feedback. */
 function exportiereMoodleKi() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   const menge = parseInt(
@@ -1601,13 +1510,7 @@ function exportiereMoodleKi() {
 }
 window.exportiereMoodleKi = exportiereMoodleKi;
 
-/**
- * Kopiert den KI-Feedback-Prompt und das Bepunktungsschema als Text in die
- * Zwischenablage – zum Einfügen in die Moodle-Frage (Felder „Prompt" und
- * „Bepunktungsschema") oder in einen KI-Chat.
- *
- * @returns {Promise<void>}
- */
+/** Kopiert KI-Prompt und Bepunktungsschema in die Zwischenablage. */
 async function kopiereMoodleKiPrompt() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   const menge = parseInt(

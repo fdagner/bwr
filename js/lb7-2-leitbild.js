@@ -11,13 +11,13 @@
  */
 
 // ============================================================================
-// GLOBAL VARIABLES
+// GLOBALE VARIABLEN
 // ============================================================================
-// One entry per generated mission statement.
+// Ein Eintrag pro generiertem Leitbild.
 let letzteGenerierteAufgaben = [];
 
 // ============================================================================
-// INDUSTRIES WITH FICTIONAL COMPANY NAMES
+// BRANCHEN MIT FIKTIVEN UNTERNEHMENSNAMEN
 // ============================================================================
 const branchen = [
   {
@@ -561,7 +561,7 @@ const saetze_soz = [
 ];
 
 // ============================================================================
-// FILLER / INTRODUCTION SENTENCES (neutral)
+// FÜLLSÄTZE / EINLEITUNGSSÄTZE (neutral)
 // ============================================================================
 const saetze_fuell = [
   "Wir verstehen uns nicht nur als Wirtschaftsunternehmen, sondern als Teil unserer Region und Gesellschaft.",
@@ -572,7 +572,7 @@ const saetze_fuell = [
 ];
 
 // ============================================================================
-// CLOSING SENTENCES
+// SCHLUSSSÄTZE
 // ============================================================================
 const saetze_schluss = [
   "Dieses Leitbild gibt uns täglich Orientierung – und ist Versprechen an unsere Kunden, Mitarbeiter und die Region.",
@@ -581,58 +581,29 @@ const saetze_schluss = [
 ];
 
 // ============================================================================
-// HELPER FUNCTIONS
+// HILFSFUNKTIONEN
 // ============================================================================
 
-/**
- * Picks a random subset of an array.
- *
- * @param {Array<*>} arr Source array (not modified).
- * @param {number} n Number of entries to pick.
- * @returns {Array<*>} Up to `n` randomly chosen entries.
- */
+/** Wählt zufällig bis zu n Einträge aus einer Liste aus. */
 function pickN(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
-/**
- * Returns a random integer between `min` and `max` (both inclusive).
- *
- * @param {number} min Lower bound.
- * @param {number} max Upper bound.
- * @returns {number} Random integer.
- */
+/** Liefert eine Zufallszahl zwischen min und max (jeweils einschließlich). */
 function rand(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-/**
- * Returns all sentences that fit the given company type
- * (`typ='alle'` plus the matching `typ`).
- *
- * @param {Array<{typ: string}>} pool Sentence pool to filter.
- * @param {string} unternehmenstyp Company type, e.g. `"produktion"` or `"dienst"`.
- * @returns {Array<{typ: string}>} Matching sentences.
- */
+/** Filtert einen Satzpool nach dem Unternehmenstyp (alle plus passender Typ). */
 function filterPool(pool, unternehmenstyp) {
   return pool.filter((s) => s.typ === "alle" || s.typ === unternehmenstyp);
 }
 
 // ============================================================================
-// BUILD THE MISSION STATEMENT
+// LEITBILD AUFBAUEN
 // ============================================================================
 
-/**
- * Builds one mission statement from a randomly chosen company of the industry.
- *
- * @param {Object} branche Industry entry from `branchen`.
- * @param {Array<string>} branche.firmen Fictional company names.
- * @param {Array<string>} branche.intro Introduction templates with `{firma}`.
- * @param {string} branche.label Industry label.
- * @param {string} branche.unternehmenstyp `"produktion"` or `"dienst"`.
- * @returns {Object} Mission statement with `branche`, `firma`, `intro`,
- *   `fuell`, `sektionen`, `schluss` and `loesung` (keyword lists per category).
- */
+/** Erzeugt ein Leitbild mit Firmenname, Einleitung, Sätzen und Lösung. */
 function erstelleLeitbild(branche) {
   const firma = pick(branche.firmen);
   const introTpl = pick(branche.intro);
@@ -674,7 +645,7 @@ function erstelleLeitbild(branche) {
 }
 
 // ============================================================================
-// COLOURS FOR THE SOLUTION BADGES
+// FARBEN FÜR DIE LÖSUNGS-BADGES
 // ============================================================================
 const FARBEN = {
   okon: { bg: "#e65100", text: "#fff" },
@@ -682,36 +653,22 @@ const FARBEN = {
   soz: { bg: "#1565c0", text: "#fff" },
 };
 
-/**
- * Renders one keyword as a coloured badge.
- *
- * @param {string} kw Keyword to display.
- * @param {{bg: string, text: string}} farbe Background and text colour.
- * @returns {string} HTML of the badge span.
- */
+/** Rendert ein Stichwort als farbiges Badge für die Lösung. */
 function badge(kw, farbe) {
   return `<span style="background:${farbe.bg}; color:${farbe.text}; padding:2px 9px; border-radius:3px; font-size:0.82rem; font-weight:bold; display:inline-block; margin:2px 2px 2px 0;">${kw}</span>`;
 }
 
 // ============================================================================
-// HELPER: RENDER ONE MISSION STATEMENT AS AN HTML BLOCK
+// HILFSFUNKTION: EIN LEITBILD ALS HTML-BLOCK RENDERN
 // ============================================================================
 
-/**
- * Renders the task block (mission statement, fill-in table) and the solution
- * table for one generated mission statement.
- *
- * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
- * @param {number} nr 1-based number of the task.
- * @param {number} gesamt Total number of tasks (used for the headings).
- * @returns {string} HTML of the task and solution block.
- */
+/** Rendert Aufgaben- und Lösungsblock eines Leitbilds als HTML. */
 function renderLeitbildBlock(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
   let html = "";
 
-  // Heading
+  // Überschrift
   html += `<h2 style="margin-top:${nr > 1 ? "2.5em" : "0"};">${titel}</h2>`;
   html += `<p>
     Lies das folgende Unternehmens-Leitbild sorgfältig durch.
@@ -720,12 +677,12 @@ function renderLeitbildBlock(lb, nr, gesamt) {
     Ziele des Unternehmens ab.
   </p>`;
 
-  // Mission statement box
+  // Leitbild-Box
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
   html += `<h3 style="margin-bottom:4px; color:#1a237e;">${lb.firma}</h3>`;
   html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${lb.branche}</p>`;
   html += `<p style="margin-bottom:14px;">${lb.intro} ${lb.fuell}</p>`;
-  // Shuffle the sentences of all sections so the categories are not obvious.
+  // Sätze aller Abschnitte mischen, damit die Kategorien nicht offensichtlich sind.
   const alleSaetze = shuffle(
     lb.sektionen.flatMap((sek) => sek.saetze.map((s) => s.satz)),
   );
@@ -735,7 +692,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
   html += `<p style="margin-top:16px; font-style:italic; color:#546e7a;">${lb.schluss}</p>`;
   html += `</div>`;
 
-  // Fill-in table
+  // Tabelle zum Ausfüllen
   const tabellenTitel =
     gesamt > 1
       ? `Tabelle ${nr} – Ziele herausarbeiten`
@@ -756,7 +713,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Solution table
+  // Lösungstabelle
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
   html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
@@ -774,18 +731,10 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 }
 
 // ============================================================================
-// MAIN FUNCTION
+// HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Draws a random industry and renders the mission statement worksheet.
- *
- * Reads the industry filter `#typFilter`, stores the result in
- * `letzteGenerierteAufgaben` and refreshes the AI prompt preview when it is
- * visible.
- *
- * @returns {void}
- */
+/** Wählt ein zufälliges Leitbild, rendert es und aktualisiert die Prompt-Vorschau. */
 function zeigeZufaelligeLeitbilder() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -799,12 +748,12 @@ function zeigeZufaelligeLeitbilder() {
     poolBranchen = branchen.filter((b) => b.id === typFilter);
   if (poolBranchen.length === 0) poolBranchen = branchen;
 
-  // Draw the industries for all mission statements (with replacement so many
-  // statements are possible even with few industries).
+  // Branchen für alle Leitbilder ziehen (mit Zurücklegen, damit auch bei wenigen
+  // Branchen viele Leitbilder möglich sind).
   letzteGenerierteAufgaben = [];
   const genutzteBranchen = [];
   for (let i = 0; i < anzahl; i++) {
-    // Prefer industries not used yet to avoid repetitions.
+    // Noch nicht verwendete Branchen bevorzugen, um Wiederholungen zu vermeiden.
     const verfuegbar = poolBranchen.filter(
       (b) => !genutzteBranchen.includes(b.id),
     );
@@ -814,14 +763,14 @@ function zeigeZufaelligeLeitbilder() {
   }
 
   let html = "";
-  // Render one task block per generated mission statement.
+  // Je generiertes Leitbild einen Aufgabenblock rendern.
   letzteGenerierteAufgaben.forEach((lb, idx) => {
     html += renderLeitbildBlock(lb, idx + 1, anzahl);
   });
 
   container.innerHTML = html;
 
-  // Update the AI prompt if the preview is visible.
+  // KI-Prompt aktualisieren, falls die Vorschau sichtbar ist.
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {
     vorschau.textContent = erstelleKiPromptText();
@@ -831,7 +780,7 @@ function zeigeZufaelligeLeitbilder() {
 // ============================================================================
 // AI ASSISTANT PROMPT
 // ============================================================================
-// replaced by the current tasks in `erstelleKiPromptText()`.
+// wird in `erstelleKiPromptText()` durch die aktuellen Aufgaben ersetzt.
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Lernassistent für Schüler der bayerischen Realschule (BwR, Klasse 7). Du hilfst beim Verstehen von Unternehmens-Leitbildern und Unternehmenszielen.
 
@@ -877,18 +826,14 @@ Was du NICHT tust:
 Am Ende: „Möchtest du ein neues Leitbild üben?" --> wähle ein anderes, zufälliges Leitbild aus der Liste aus.
 `;
 
-/**
- * Builds the complete AI assistant prompt for the currently generated tasks.
- *
- * @returns {string} Prompt text with the tasks and sample solutions inserted.
- */
+/** Erstellt den KI-Assistenten-Prompt mit den generierten Leitbildern und Lösungen. */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteAufgaben.length === 0) {
     inhalt =
       "(Noch keine Aufgaben generiert. Bitte zuerst Leitbilder erstellen.)";
   } else {
-    // One task block with its sample solution per generated mission statement.
+    // Je Leitbild ein Aufgabenblock mit Musterlösung.
     inhalt = letzteGenerierteAufgaben
       .map((lb, idx) => {
         const nr = idx + 1;
@@ -907,19 +852,12 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Copies the current AI assistant prompt to the clipboard.
- *
- * Briefly switches the button `#kiPromptKopierenBtn` to a success state and
- * shows a modal when copying is not possible.
- *
- * @returns {void}
- */
+/** Kopiert den KI-Prompt und zeigt kurz Erfolgsfeedback. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
     .writeText(promptText)
-    // Success feedback: swap the button label and reset it after 2.5 s.
+    // Erfolgsfeedback: Button-Text tauschen und nach 2,5 s zurücksetzen.
     .then(() => {
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
@@ -937,13 +875,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Shows or hides the prompt preview `#kiPromptVorschau`.
- *
- * The preview is refilled with the current prompt when it becomes visible.
- *
- * @returns {void}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -960,9 +892,8 @@ function toggleKiPromptVorschau() {
 
 // ============================================================================
 // ============================================================================
-// One question per mission statement: the case study as the question text, the
-// empty "derive the goals" table as the HTML editor template and the solution
-// table as grader information (visible to graders only).
+// Je Leitbild eine Frage: Fallbeispiel als Fragetext, leere Tabelle als
+// Editor-Vorlage und Lösungstabelle als Bewerterinformation.
 
 const MOODLE_LEITBILD_PRAEFIX = "7.2-"; // Learning area 7.2
 const MOODLE_LEITBILD_TITELENDE = "meinBwR-Leitbild";
@@ -988,12 +919,7 @@ function mlPunkteTag(n) {
   return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
 }
 
-/**
- * Escapes a value for use in XML text nodes.
- *
- * @param {any} s Value to escape; `null` and `undefined` become an empty string.
- * @returns {string} Escaped string.
- */
+/** Maskiert Zeichen für die XML-Ausgabe. */
 function mlEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -1001,27 +927,14 @@ function mlEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section safe for Moodle XML.
- *
- * @param {any} s Value to wrap; `null` and `undefined` become an empty string.
- * @returns {string} CDATA block.
- */
+/** Verpackt Text sicher in einen CDATA-Block für Moodle-XML. */
 function mlCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Builds the case study HTML (question text) of one mission statement, without
- * tables.
- *
- * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
- * @param {number} nr 1-based number of the task.
- * @param {number} gesamt Total number of tasks (used for the heading).
- * @returns {string} HTML of the case study.
- */
+/** Baut das Fallbeispiel-HTML eines Leitbilds ohne Tabellen. */
 function mlFallbeispielHtml(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
@@ -1065,13 +978,7 @@ function mlFallbeispielOhneTabelle(lb, nr, gesamt, anweisung) {
   );
 }
 
-/**
- * Builds the empty "derive the goals" table that the students fill in.
- *
- * @param {number} nr 1-based number of the task.
- * @param {number} gesamt Total number of tasks (used for the heading).
- * @returns {string} HTML of the empty table.
- */
+/** Baut die leere Tabelle zum Eintragen der Ziele. */
 function mlLeereTabelleHtml(nr, gesamt) {
   const tabellenTitel =
     gesamt > 1
@@ -1095,14 +1002,7 @@ function mlLeereTabelleHtml(nr, gesamt) {
   return html;
 }
 
-/**
- * Builds the solution table shown as grader information.
- *
- * @param {Object} lb Mission statement as returned by `erstelleLeitbild()`.
- * @param {number} nr 1-based number of the task.
- * @param {number} gesamt Total number of tasks (used for the heading).
- * @returns {string} HTML of the solution table.
- */
+/** Baut die Lösungstabelle mit den farbigen Ziel-Badges. */
 function mlLoesungHtml(lb, nr, gesamt) {
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
   let html = `<h3>${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h3>`;
@@ -1119,18 +1019,12 @@ function mlLoesungHtml(lb, nr, gesamt) {
   return html;
 }
 
-/**
- * Builds the Moodle XML with one essay question per mission statement.
- *
- * @param {Array<Object>} aufgaben Mission statements as stored in
- *   `letzteGenerierteAufgaben`.
- * @returns {string} Complete quiz XML document.
- */
+/** Baut das Moodle-XML mit einer Freitextfrage pro Leitbild. */
 function mlBaueXml(aufgaben) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
 
-  // One essay question per task.
+  // Je Aufgabe eine Freitextfrage.
   aufgaben.forEach((lb, i) => {
     const nr = i + 1;
     const gesamt = aufgaben.length;
@@ -1167,13 +1061,7 @@ function mlBaueXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
-/**
- * Downloads the generated mission statements as a Moodle quiz XML file.
- *
- * Shows a modal when no tasks have been generated yet.
- *
- * @returns {void}
- */
+/** Baut das Moodle-XML (Freitextfrage) aus dem aktuellen Editorinhalt. */
 function mlBaueEditorXml(inhalt) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const id = `${basis}001`;
@@ -1201,6 +1089,7 @@ function mlBaueEditorXml(inhalt) {
   return xml;
 }
 
+/** Exportiert die Leitbild-Aufgabe aus dem Editor als Moodle-XML. */
 function exportiereMoodle() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1215,7 +1104,8 @@ function exportiereMoodle() {
   const xml = mlBaueEditorXml(inhalt);
 
   const d = new Date();
-  // Zero-pads a number to two digits for the file name.
+  // Zahl zweistellig für den Dateinamen auffüllen.
+  /** Formatiert Zahlen zweistellig für den Dateinamen. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-leitbild-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1227,14 +1117,14 @@ function exportiereMoodle() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  // Release the object URL once the download has started.
+  // Objekt-URL nach gestartetem Download freigeben.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ============================================================================
 // INITIALISATION
 // ============================================================================
-// Render the first mission statements shortly after page load.
+// Erstes Leitbild kurz nach dem Seitenladen rendern.
 document.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     zeigeZufaelligeLeitbilder();
@@ -1328,6 +1218,7 @@ function exportiereMoodleZuordnung() {
   const xml = mlBaueMatchingXml(letzteGenerierteAufgaben);
 
   const d = new Date();
+  /** Formatiert Zahlen zweistellig für den Dateinamen. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-leitbild-zuordnung-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

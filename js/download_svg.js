@@ -8,11 +8,7 @@
  * Used by: download_svg.html
  */
 
-/**
- * Copies the current SVG markup from `#svgContainer` to the clipboard.
- *
- * @returns {void}
- */
+/** Kopiert das SVG-Markup aus #svgContainer in die Zwischenablage. */
 function KopiereInZwischenablageSVG() {
   const CodeHTML = document.getElementById("svgContainer").innerHTML;
   navigator.clipboard
@@ -23,13 +19,10 @@ function KopiereInZwischenablageSVG() {
     );
 }
 
-/**
- * Renders `#svgContainer` to a PNG file and starts the download.
- *
- * @returns {void}
- */
+/** Rendert #svgContainer per html2canvas als PNG und startet den Download. */
 function HerunterladenAlsPNGSVG() {
   const Container = document.getElementById("svgContainer");
+  // Canvas in PNG umwandeln und Download auslösen.
   html2canvas(Container).then((canvas) => {
     const dataURL = canvas.toDataURL("image/png");
     const a = document.createElement("a");
@@ -41,18 +34,14 @@ function HerunterladenAlsPNGSVG() {
   });
 }
 
-/**
- * Downloads the first SVG inside `#svgContainer` as a standalone SVG file.
- *
- * @param {string} [filename="download.svg"] Name of the downloaded file.
- * @returns {void}
- */
+/** Lädt das erste SVG in #svgContainer als eigenständige SVG-Datei herunter. */
 function exportSVGSVG(filename = "download.svg") {
   const container = document.getElementById("svgContainer");
   if (!container) return;
   const svg = container.querySelector("svg");
   if (!svg) return zeigeModal("Kein SVG gefunden");
   const svgData = new XMLSerializer().serializeToString(svg);
+  // Serialisiertes SVG als Datei zum Download anbieten.
   const blob = new Blob([svgData], { type: "image/svg+xml" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

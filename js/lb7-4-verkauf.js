@@ -6,21 +6,13 @@
 
 let kundeVerkauf = "<i>[Modellunternehmen]</i>";
 let yamlDataVerkauf = [];
-/**
- * Implements getUserCompanies.
- *
- * @returns {unknown}
- */
+/** Liest die im Browser gespeicherten Benutzerunternehmen aus localStorage. */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-/**
- * Implements mergeUserCompaniesIntoYamlDataVerkauf.
- *
- * @returns {unknown}
- */
+/** Hängt Benutzerunternehmen an die Verkaufsdaten an und sortiert sie nach Branche. */
 function mergeUserCompaniesIntoYamlDataVerkauf() {
   const userCompanies = getUserCompanies();
 
@@ -45,12 +37,7 @@ function mergeUserCompaniesIntoYamlDataVerkauf() {
 
 const RABATT_SAETZE_V = [5, 10, 15, 20];
 
-/**
- * Implements genZielUndListenpreisV.
- *
- * @param {any} rabattProzent
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Listenverkaufspreis und den um Rabatt geminderten Nettozielpreis. */
 function genZielUndListenpreisV(rabattProzent) {
   const listSchritt = { 5: 2000, 10: 1000, 15: 2000, 20: 1000 };
   const s = listSchritt[rabattProzent] || 1000;
@@ -88,30 +75,15 @@ const alleGfVerkauf = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements formatCurrencyV.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Formatiert einen Betrag als Eurobetrag in deutscher Schreibweise. */
 function formatCurrencyV(value) {
   return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
-/**
- * Implements pickV.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Wählt ein zufälliges Element aus einem Array aus. */
 function pickV(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
-/**
- * Implements parseNumericValueV.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Wandelt eine deutsch formatierte Betragsangabe in einen Zahlenstring mit Punkt als Dezimaltrenner um. */
 function parseNumericValueV(value) {
   if (!value) return "0";
   return value
@@ -121,11 +93,7 @@ function parseNumericValueV(value) {
     .replace(",", ".");
 }
 
-/**
- * Implements generateNettoOhneRabattV.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Nettobetrag in Tausenderschritten ohne Rabatt. */
 function generateNettoOhneRabattV() {
   return (2 + Math.floor(Math.random() * 17)) * 1000;
 }
@@ -133,13 +101,7 @@ function generateNettoOhneRabattV() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements existiertInCoreVK.
- *
- * @param {any} unternehmen
- * @param {any} coreData
- * @returns {unknown}
- */
+/** Prüft, ob ein Unternehmen anhand von ID und/oder Name bereits in den Kerndaten enthalten ist. */
 function existiertInCoreVK(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -164,11 +126,7 @@ function existiertInCoreVK(unternehmen, coreData) {
   );
 }
 
-/**
- * Implements ladeYamlVerkauf.
- *
- * @returns {unknown}
- */
+/** Lädt die Unternehmensdaten aus der YAML-Datei und lokal gespeicherten Quellen und löst ein Ladeereignis aus. */
 function ladeYamlVerkauf() {
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
@@ -205,11 +163,7 @@ function ladeYamlVerkauf() {
   return false;
 }
 
-/**
- * Implements fillCompanyDropdownV.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Auswahlfeld mit den nach Branche und Name sortierten Unternehmen. */
 function fillCompanyDropdownV() {
   if (!yamlDataVerkauf?.length) return;
   const select = document.getElementById("verkaufKunde");
@@ -239,11 +193,7 @@ function fillCompanyDropdownV() {
   });
 }
 
-/**
- * Implements autoSelectMyCompanyV.
- *
- * @returns {unknown}
- */
+/** Wählt automatisch das zuvor gespeicherte eigene Unternehmen im Kunden-Auswahlfeld aus. */
 function autoSelectMyCompanyV() {
   const name = localStorage.getItem("myCompany");
   if (!name) return;
@@ -257,11 +207,7 @@ function autoSelectMyCompanyV() {
   }
 }
 
-/**
- * Implements getZufaelligenAbnehmer.
- *
- * @returns {unknown}
- */
+/** Liefert ein zufälliges anderes Unternehmen als Abnehmer inklusive Anschrift. */
 function getZufaelligenAbnehmer() {
   if (!yamlDataVerkauf?.length) return { name: "Musterhandel GmbH" };
   const myName = document.getElementById("verkaufKunde")?.value?.trim() || "";
@@ -282,32 +228,15 @@ function getZufaelligenAbnehmer() {
 // TABELLEN-HELPER
 // ============================================================================
 
-/**
- * Implements tdV.
- *
- * @param {any} content
- * @param {any} align
- * @param {any} minW
- * @returns {unknown}
- */
+/** Erzeugt eine Tabellenzelle mit ausrichtbarem, fester Mindestbreite versehenem Inhalt. */
 function tdV(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
 }
-/**
- * Implements tdCV.
- *
- * @param {any} content
- * @returns {unknown}
- */
+/** Erzeugt eine schmale, zentrierte Tabellenzelle für Buchungstexte wie „an“. */
 function tdCV(content) {
   return `<td style="text-align:center;width:100px;white-space:nowrap;min-width:40px" tabindex="1">${content}</td>`;
 }
-/**
- * Implements tableWrapV.
- *
- * @param {any} rowsHTML
- * @returns {unknown}
- */
+/** Umschließt übergebene Tabellenzeilen mit einem formatierten Tabellenrahmen. */
 function tableWrapV(rowsHTML) {
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;margin:0 0 0px"><tbody>${rowsHTML}</tbody></table>`;
 }
@@ -316,12 +245,7 @@ function tableWrapV(rowsHTML) {
 // BUCHUNGSSATZ + NEBENRECHNUNG
 // ============================================================================
 
-/**
- * Implements bsEinfachUstV.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erstellt Buchungssatz-Tabelle und Nebenrechnung für einen Verkauf mit einfacher Umsatzsteuer. */
 function bsEinfachUstV(gf) {
   const {
     sollKto,
@@ -342,40 +266,21 @@ function bsEinfachUstV(gf) {
       `<tr>${tdV("")}${tdV("", "right")}${tdCV("")}${tdV("UST")}${tdV(formatCurrencyV(Umsatzsteuer), "right")}</tr>`,
   );
 
-  /**
-   * Implements opRow.
-   *
-   * @param {any} label
-   * @param {any} op
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Rechenzeile der Nebenrechnung mit Bezeichnung und Operator. */
   function opRow(label, op, betrag) {
     return `<tr>
       <td style="border-width: 0;padding:1px 10px 1px 2px;color:#444;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;color:#444;" colspan="2">${op}&nbsp;${formatCurrencyV(betrag)}</td>
     </tr>`;
   }
-  /**
-   * Implements resRow.
-   *
-   * @param {any} label
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt eine fett abgesetzte Ergebniszeile der Nebenrechnung. */
   function resRow(label, betrag) {
     return `<tr style="border-top:1px solid #aaa;">
       <td style="border-width: 0;padding:2px 10px 2px 0;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;" colspan="2">${formatCurrencyV(betrag)}</td>
     </tr>`;
   }
-  /**
-   * Implements startRow.
-   *
-   * @param {any} label
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Ausgangszeile mit Bezeichnung und Betrag in der Nebenrechnung. */
   function startRow(label, betrag) {
     return `<tr>
       <td style="padding:2px 10px 2px 0;">${label}</td>
@@ -383,6 +288,7 @@ function bsEinfachUstV(gf) {
     </tr>`;
   }
 
+  // Nebenrechnung je nach Angabe (Rabatt, Brutto- oder Nettopreis) aufbauen
   let rows = "";
   if (rabatt) {
     rows =
@@ -419,11 +325,7 @@ function bsEinfachUstV(gf) {
 // DYNAMISCHE PRODUKTBEZEICHNUNG (ANALOG ZU LB8)
 // ============================================================================
 
-/**
- * Implements getProduktbezeichnung.
- *
- * @returns {unknown}
- */
+/** Liefert die Produktbezeichnung aus dem Eingabefeld oder wahlweise ein Zufallsprodukt des Unternehmens. */
 function getProduktbezeichnung() {
   const val = document.getElementById("produktBezeichnung")?.value?.trim();
   if (val) return val;
@@ -453,11 +355,7 @@ function getProduktbezeichnung() {
   return "Fertigerzeugnisse";
 }
 
-/**
- * Implements waehleProduktV.
- *
- * @returns {unknown}
- */
+/** Wählt ein zufälliges gültiges Fertigerzeugnis des aktuell gewählten Unternehmens aus. */
 function waehleProduktV() {
   const name = document.getElementById("verkaufKunde")?.value?.trim() || "";
   const firma = yamlDataVerkauf.find((c) => c.unternehmen?.name === name);
@@ -468,12 +366,7 @@ function waehleProduktV() {
   return gueltig.length ? pickV(gueltig) : null;
 }
 
-/**
- * Implements genMengePreisV.
- *
- * @param {any} produkt
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Menge und einen Stückpreis innerhalb der Preisgrenzen des Produkts. */
 function genMengePreisV(produkt) {
   const min = Number(produkt?.preis_min);
   const max = Number(produkt?.preis_max);
@@ -504,11 +397,7 @@ function genMengePreisV(produkt) {
 
 let letzteGenerierteGfListeV = [];
 
-/**
- * Implements erstelleZufallsGeschaeftsfallV.
- *
- * @returns {unknown}
- */
+/** Erstellt einen zufälligen Verkaufsgeschäftsfall mit Beträgen, Text und Buchungsdaten. */
 function erstelleZufallsGeschaeftsfallV() {
   const mitRabattOpt = document.getElementById("optMitRabattV").checked;
   const ustAngegeben =
@@ -618,6 +507,7 @@ function erstelleZufallsGeschaeftsfallV() {
     .replace("{kunde}", kundeVerkauf)
     .replace("{artikel}", artikelText);
 
+  // Formulierung und Einleitung des Aufgabentexts zusammenstellen
   const betragsEinleitungen = [
     "in Höhe von insgesamt",
     "zum Betrag von insgesamt",
@@ -659,12 +549,7 @@ function erstelleZufallsGeschaeftsfallV() {
 // BUCHUNGSSATZ DISPATCHER
 // ============================================================================
 
-/**
- * Implements erstelleBuchungssatzV.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erstellt den Buchungssatz für den übergebenen Geschäftsfall. */
 function erstelleBuchungssatzV(gf) {
   return bsEinfachUstV(gf);
 }
@@ -672,13 +557,9 @@ function erstelleBuchungssatzV(gf) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleLoesungsTextV.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erstellt den Lösungstext mit Buchungssatz und Nebenrechnung für einen Geschäftsfall. */
 function erstelleLoesungsTextV(gf) {
+  /** Formatiert einen Betrag mit zwei Nachkommastellen und Eurozeichen. */
   const fmtV = (v) =>
     v.toLocaleString("de-DE", {
       minimumFractionDigits: 2,
@@ -687,6 +568,7 @@ function erstelleLoesungsTextV(gf) {
 
   const bs = `${gf.sollKto} ${fmtV(gf.bruttoBetrag)} an ${gf.habenKto} ${fmtV(gf.nettoBetrag)} / UST ${fmtV(gf.Umsatzsteuer)}`;
 
+  /** Formatiert eine beschriftete Zeile der Nebenrechnung. */
   const fmtLine = (label, betrag, prefix = "") =>
     `  ${label}: ${prefix}${fmtV(betrag)}`;
 
@@ -719,11 +601,7 @@ function erstelleLoesungsTextV(gf) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt mit den zuletzt generierten Aufgaben und Musterlösungen zusammen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeV.length === 0) {
@@ -870,11 +748,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // KI-PROMPT AKTIONEN
 // ============================================================================
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -896,11 +770,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert deren Inhalt. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -919,12 +789,7 @@ function toggleKiPromptVorschau() {
 // BELEG-URL + BUTTON
 // ============================================================================
 
-/**
- * Implements erstelleBelegURL.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Baut die URL zur Belegerstellung mit den Angaben des Geschäftsfalls zusammen. */
 function erstelleBelegURL(gf) {
   const params = new URLSearchParams();
   const now = new Date();
@@ -968,13 +833,7 @@ function erstelleBelegURL(gf) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Implements erstelleBelegButtonV.
- *
- * @param {any} nummer
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt den HTML-Button zum Öffnen der Ausgangsrechnung für eine Aufgabe. */
 function erstelleBelegButtonV(nummer, gf) {
   const url = erstelleBelegURL(gf);
   return `<button class="geschaeftsfall-beleg-button"
@@ -988,11 +847,7 @@ function erstelleBelegButtonV(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelleV.
- *
- * @returns {unknown}
- */
+/** Erzeugt die gewünschte Anzahl Geschäftsfälle und zeigt Aufgaben, Lösungen und Beleg-Buttons an. */
 function zeigeZufaelligeGeschaeftsfaelleV() {
   const anzahl = parseInt(document.getElementById("anzahlDropdownV").value);
   const container = document.getElementById("Container");
@@ -1035,11 +890,7 @@ function zeigeZufaelligeGeschaeftsfaelleV() {
 // SCORM-EXPORT
 // ============================================================================
 
-/**
- * Exports the currently generated sales cases as SCORM package.
- *
- * @returns {void}
- */
+/** Exportiert die zuletzt generierten Verkaufsfälle als SCORM-Paket. */
 function exportiereScormV() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");

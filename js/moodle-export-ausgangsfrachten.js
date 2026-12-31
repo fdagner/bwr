@@ -8,13 +8,7 @@
 // ============================================================================
 // ============================================================================
 
-/**
- * Creates one Moodle question for an outgoing freight (AUSGANGSFRACHTEN)
- * booking.
- *
- * @param {Object} d Accounting case data.
- * @returns {void}
- */
+/** Erstellt aus einem Ausgangsfrachten-Fall eine Moodle-Buchungsfrage und hängt sie an moodleFragen an. */
 function moodleErfasseAusgangsfrachten(d) {
   const nr = String(d.nr).padStart(2, "0");
 
@@ -29,6 +23,7 @@ function moodleErfasseAusgangsfrachten(d) {
     { d: "2600 VORST", da: moodleBetrag(d.vorsteuer), c: "", ca: 0 },
   ];
 
+  // Frage zur gemeinsamen Moodle-Liste hinzufügen
   moodleFragen.push({
     name: `${String(d.typName).replace(/[\/\\]/g, "-")}_${nr}`,
     text: `<p>Bilde den Buchungssatz mit Kontennummern.</p><p>${d.satz}</p>`,

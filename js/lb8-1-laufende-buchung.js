@@ -10,6 +10,7 @@
 //                   js/beleg_url_parameter.js (URL_PARAM_CONFIG)
 // ============================================================================
 
+// Kapselt den Generator, damit nur die Exporte am window-Objekt landen.
 (function () {
   "use strict";
 
@@ -47,6 +48,7 @@
     AWB: kontoLabel("6030"),
   };
 
+  /** Liefert die Kontobezeichnung zu einer Kontonummer aus dem Kontenplan. */
   const k = (nr) => K[nr] || kontoLabel(nr);
 
   const ustRoh = window.UST_REGEL;
@@ -63,12 +65,7 @@
   let kunde = "[Modellunternehmen]";
   let letzteGeschaeftsfaelle = [];
 
-  /**
-   * Implements escapeHtml.
-   *
-   * @param {any} value
-   * @returns {unknown}
-   */
+  /** Escaped HTML-Sonderzeichen für die sichere Ausgabe. */
   function escapeHtml(value) {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
@@ -78,13 +75,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  /**
-   * Implements textOder.
-   *
-   * @param {any} wert
-   * @param {any} fallback
-   * @returns {unknown}
-   */
+  /** Liefert einen bereinigten Text oder den angegebenen Fallback. */
   function textOder(wert, fallback) {
     if (typeof wert === "string" && wert.trim()) return wert.trim();
     if (typeof wert === "number" && Number.isFinite(wert)) return String(wert);
@@ -635,7 +626,7 @@
   ];
 
   // ==========================================================================
-  // Companies (from unternehmen.yml / fallback)
+  // Unternehmen (aus unternehmen.yml oder Fallback)
   // ==========================================================================
 
   const schuldnerFallback = [
@@ -668,11 +659,7 @@
   let unternehmenCache = null;
   let unternehmenNachIdCache = null;
 
-  /**
-   * Implements alleUnternehmen.
-   *
-   * @returns {unknown}
-   */
+  /** Gibt die zwischengespeicherte Liste aller Unternehmen aus yamlData zurück. */
   function alleUnternehmen() {
     if (!unternehmenCache) {
       unternehmenCache = (window.yamlData || [])
@@ -682,54 +669,31 @@
     return unternehmenCache;
   }
 
-  /**
-   * Implements firmenName.
-   *
-   * @param {any} u
-   * @returns {unknown}
-   */
+  /** Baut den Firmennamen aus Name und Rechtsform zusammen. */
   function firmenName(u) {
     const name = textOder(u?.name, "");
     const rechtsform = textOder(u?.rechtsform, "");
     return rechtsform ? `${name} ${rechtsform}` : name;
   }
 
-  /**
-   * Implements alsUnternehmen.
-   *
-   * @param {any} u
-   * @returns {unknown}
-   */
+  /** Wandelt ein Unternehmen in ein Objekt mit Name und Anzeigenamen um. */
   function alsUnternehmen(u) {
     const name = textOder(u?.name, "");
     return { name, anzeige: name ? firmenName(u) : name };
   }
 
-  /**
-   * Implements alsFallback.
-   *
-   * @param {any} name
-   * @returns {unknown}
-   */
+  /** Erstellt ein Ersatz-Unternehmen mit Name und Anzeigename. */
   function alsFallback(name) {
     return { name, anzeige: name };
   }
 
-  /**
-   * Implements aktuellesUnternehmen.
-   *
-   * @returns {unknown}
-   */
+  /** Sucht das im Kunden-Dropdown gewählte Unternehmen in yamlData. */
   function aktuellesUnternehmen() {
     const name = document.getElementById("laufendKundeLB")?.value?.trim();
     return alleUnternehmen().find((u) => u.name === name) || null;
   }
 
-  /**
-   * Implements getZufallsGegenunternehmen.
-   *
-   * @returns {unknown}
-   */
+  /** Wählt zufällig ein anderes Unternehmen als das aktuelle aus. */
   function getZufallsGegenunternehmen() {
     const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
     const verfuegbar = alleUnternehmen().filter((u) => u.name !== aktuell);
@@ -737,12 +701,7 @@
     return alsFallback(pick(schuldnerFallback));
   }
 
-  /**
-   * Implements getZufallsLieferant.
-   *
-   * @param {any} branchenKat
-   * @returns {unknown}
-   */
+  /** Wählt zufällig einen passenden Lieferanten für die Branchenkategorie. */
   function getZufallsLieferant(branchenKat) {
     const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
     const erlaubt = branchenKatMap[branchenKat] || null;
@@ -756,24 +715,13 @@
     return alsFallback(lieferantFallback[branchenKat] || lieferantFallback.alle);
   }
 
-  // Artikel / Einheit aus dem Modellunternehmen (werkstoffe bzw.
-  /**
-   * Implements werkstoffListe.
-   *
-   * @param {any} t
-   * @param {any} firma
-   * @returns {unknown}
-   */
+  // Artikel und Einheit stammen aus dem Modellunternehmen (Werkstoffe bzw. Fertigerzeugnisse).
+  /** Liefert die Werkstoffliste eines Unternehmens zum Werkstofftyp des Falls. */
   function werkstoffListe(t, firma) {
     return firma?.werkstoffe?.[t.werkstoff]?.length ? firma.werkstoffe[t.werkstoff] : [];
   }
 
-  /**
-   * Implements fertigerzeugnisListe.
-   *
-   * @param {any} firma
-   * @returns {unknown}
-   */
+  /** Liest die Fertigerzeugnisse eines Unternehmens als normalisierte Liste aus. */
   function fertigerzeugnisListe(firma) {
     const fe = firma?.fertigerzeugnisse || firma?.ferigerzeugnisse;
     const listen = Array.isArray(fe)
@@ -788,12 +736,7 @@
       .filter((p) => p.name);
   }
 
-  /**
-   * Implements lieferantNachId.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Sucht ein Unternehmen anhand seiner ID in yamlData. */
   function lieferantNachId(id) {
     if (!id) return null;
     if (!unternehmenNachIdCache) {
@@ -809,13 +752,7 @@
     return eintrag ? alsUnternehmen(eintrag) : null;
   }
 
-  /**
-   * Implements mitTypBezeichnung.
-   *
-   * @param {any} artikel
-   * @param {any} regel
-   * @returns {unknown}
-   */
+  /** Ergänzt einen Artikel um eine zufällige Typbezeichnung. */
   function mitTypBezeichnung(artikel, regel) {
     if (!regel || !artikel) return artikel;
     const prefix = pick(regel.prefixe);
@@ -844,13 +781,7 @@
     return begleiter ? `${begleiter} ${wort}` : artikel;
   }
 
-  /**
-   * Implements artikelFuerTyp.
-   *
-   * @param {any} t
-   * @param {any} vorlagenIdx
-   * @returns {unknown}
-   */
+  /** Bestimmt Artikel, Einheit und Lieferanten-ID passend zum Geschäftsfalltyp. */
   function artikelFuerTyp(t, vorlagenIdx) {
     const firma = aktuellesUnternehmen();
     const fallbackArtikel =
@@ -900,35 +831,21 @@
   // ==========================================================================
   // ==========================================================================
 
+  /** Packt einen Wert in ein Array, falls er kein Array ist. */
   const alsArray = (v) => (Array.isArray(v) ? v : [v]);
 
-  /**
-   * Implements istZusammengesetzt.
-   *
-   * @param {any} t
-   * @returns {unknown}
-   */
+  /** Prüft, ob der Geschäftsfalltyp zusammengesetzt ist. */
   function istZusammengesetzt(t) {
     return t.typ === "zusammengesetzt";
   }
 
-  /**
-   * Implements istMitUst.
-   *
-   * @param {any} t
-   * @returns {unknown}
-   */
+  /** Prüft, ob der Geschäftsfalltyp Umsatzsteuer enthält. */
   function istMitUst(t) {
     return t.typ === "einfach_ust" || t.typ === "verkauf_ust" || istZusammengesetzt(t) && t.form !== "tilgung_teilzahlung";
   }
 
   const kontFilterCache = new WeakMap();
-  /**
-   * Implements kontFilterFuer.
-   *
-   * @param {any} t
-   * @returns {unknown}
-   */
+  /** Ermittelt und cacht die für einen Geschäftsfalltyp benötigten Kontonummern. */
   function kontFilterFuer(t) {
     let filter = kontFilterCache.get(t);
     if (filter) return filter;
@@ -939,12 +856,7 @@
     return filter;
   }
 
-  /**
-   * Implements generateRandomBetrag.
-   *
-   * @param {any} t
-   * @returns {unknown}
-   */
+  /** Erzeugt einen zufälligen Betrag im Betragsbereich des Geschäftsfalltyps. */
   function generateRandomBetrag(t) {
     const spanne = t.max - t.min;
     const schritt = spanne > 100000 ? 5000 : spanne > 20000 ? 1000 : spanne > 5000 ? 500 : spanne > 2000 ? 100 : 50;
@@ -953,13 +865,7 @@
     return minR + Math.floor(Math.random() * (steps + 1)) * schritt;
   }
 
-  /**
-   * Implements runde.
-   *
-   * @param {any} val
-   * @param {any} schritt
-   * @returns {unknown}
-   */
+  /** Rundet einen Wert auf das angegebene Vielfache. */
   function runde(val, schritt) {
     return Math.round(val / schritt) * schritt;
   }
@@ -969,11 +875,7 @@
   // ==========================================================================
 
   let alleKontenCache = null;
-  /**
-   * Implements alleVerwendetenKonten.
-   *
-   * @returns {unknown}
-   */
+  /** Sammelt alle in den Geschäftsfalltypen verwendeten Kontonummern. */
   function alleVerwendetenKonten() {
     if (!alleKontenCache) {
       const set = new Set();
@@ -983,11 +885,7 @@
     return alleKontenCache;
   }
 
-  /**
-   * Implements initializeKontoAuswahl.
-   *
-   * @returns {unknown}
-   */
+  /** Baut die Konten-Auswahl nach Kontoarten sortiert auf und markiert alle. */
   function initializeKontoAuswahl() {
     const grid = document.getElementById("kontoGridLB");
     if (!grid) return;
@@ -1000,6 +898,7 @@
       { art: "aufwand", label: "Aufwandskonten" },
       { art: "abschluss", label: "Abschlusskonten" },
     ];
+    // Konten nach Kontoart gruppieren.
     const nachArt = new Map();
     alleVerwendetenKonten().forEach((nr) => {
       const konto = getKonto(nr);
@@ -1059,11 +958,7 @@
     updateAuswahlInfo();
   }
 
-  /**
-   * Implements updateAuswahlInfo.
-   *
-   * @returns {unknown}
-   */
+  /** Aktualisiert den Auswahl-Hinweis zur aktuellen Kontenauswahl. */
   function updateAuswahlInfo() {
     const info = document.getElementById("auswahlInfoLB");
     if (!info) return;
@@ -1084,31 +979,19 @@
     }
   }
 
-  /**
-   * Implements alleKontenAuswaehlen.
-   *
-   * @returns {unknown}
-   */
+  /** Aktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
   function alleKontenAuswaehlen() {
     document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = true));
     updateAuswahlInfo();
   }
 
-  /**
-   * Implements alleKontenAbwaehlen.
-   *
-   * @returns {unknown}
-   */
+  /** Deaktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
   function alleKontenAbwaehlen() {
     document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = false));
     updateAuswahlInfo();
   }
 
-  /**
-   * Implements getAusgewaehlteKonten.
-   *
-   * @returns {unknown}
-   */
+  /** Liefert die Kontonummern aller aktivierten Konten. */
   function getAusgewaehlteKonten() {
     return Array.from(document.querySelectorAll('#kontoGridLB input[type="checkbox"]:checked')).map((cb) => cb.value);
   }
@@ -1116,16 +999,12 @@
   // ==========================================================================
   // ==========================================================================
 
-  /**
-   * Implements erstelleZufallsGeschaeftsfall.
-   *
-   * @param {any} ausgewaehlte
-   * @returns {unknown}
-   */
+  /** Erzeugt einen zufälligen Geschäftsfall passend zur Kontenauswahl. */
   function erstelleZufallsGeschaeftsfall(ausgewaehlte) {
     const ustSatzZeigen = true;
     const kontenAuswahl = new Set(ausgewaehlte || getAusgewaehlteKonten());
 
+    // Nur Geschäftsfälle verwenden, deren Konten vollständig ausgewählt sind.
     const verfuegbar = geschaeftsfallTypen.filter((t) => {
       if (!Array.isArray(t.vorlagen) || !t.vorlagen.length) return false;
       if (kontenAuswahl.size > 0) {
@@ -1151,6 +1030,7 @@
         alsFallback(lieferantFallback[t.branchenKat] || lieferantFallback.alle)
       : getZufallsLieferant(t.branchenKat || "alle");
 
+    // Betrag wählen und bei Umsatzsteuer auf sinnvolle Schritte runden.
     let nettoBetrag = generateRandomBetrag(t);
     if (istMitUst(t)) {
       const ustSchritt = nettoBetrag >= 10000 ? 1000 : 100;
@@ -1233,46 +1113,25 @@
   // ==========================================================================
   // ==========================================================================
 
-  /**
-   * Implements td.
-   *
-   * @param {any} content
-   * @param {any} align
-   * @param {any} minW
-   * @returns {unknown}
-   */
+  /** Erstellt eine Tabellenzelle mit fester Mindest- und Maximalbreite. */
   function td(content, align = "left", minW = 150) {
     return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
   }
 
-  /**
-   * Implements tdCenter.
-   *
-   * @param {any} content
-   * @returns {unknown}
-   */
+  /** Erstellt eine zentrierte Tabellenzelle für das Wörtchen „an“. */
   function tdCenter(content) {
     return `<td style="text-align:center;width:90px;white-space:nowrap;min-width:50px" tabindex="1">${content}</td>`;
   }
 
-  /**
-   * Implements tableWrap.
-   *
-   * @param {any} rows
-   * @returns {unknown}
-   */
+  /** Verpackt Tabellenzeilen in eine Buchungssatz-Tabelle. */
   function tableWrap(rows) {
     return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:620px;margin:0 0 6px"><tbody>${rows}</tbody></table><br>`;
   }
 
-  /**
-   * Implements buchungssatzHtml.
-   *
-   * @param {any} gf
-   * @returns {unknown}
-   */
+  /** Stellt einen Geschäftsfall als HTML-Buchungssatztabelle dar. */
   function buchungssatzHtml(gf) {
     const t = gf.typ;
+    /** Formatiert einen Betrag als Währung. */
     const g = (v) => formatCurrency(v);
 
     if (t.typ === "einfach") {
@@ -1323,14 +1182,10 @@
     );
   }
 
-  /**
-   * Implements buchungssatzText.
-   *
-   * @param {any} gf
-   * @returns {unknown}
-   */
+  /** Formatiert einen Geschäftsfall als mehrzeiligen Buchungssatz in Klartext. */
   function buchungssatzText(gf) {
     const t = gf.typ;
+    /** Formatiert einen Betrag als Währung. */
     const g = (v) => formatCurrency(v);
     if (t.typ === "einfach") return `${k(t.soll)} ${g(gf.betrag)} an ${k(t.haben)} ${g(gf.betrag)}`;
     if (t.typ === "einfach_ust") return `${k(t.soll)} ${g(gf.nettoBetrag)}\n${k("2600")} ${g(gf.ustBetrag)} an ${k(t.haben)} ${g(gf.bruttoBetrag)}`;
@@ -1344,11 +1199,7 @@
   // ==========================================================================
   // ==========================================================================
 
-  /**
-   * Implements datumsTeileHeute.
-   *
-   * @returns {unknown}
-   */
+  /** Liefert Tag, Monat und Jahr des heutigen Datums als Strings. */
   function datumsTeileHeute() {
     const jetzt = new Date();
     return {
@@ -1358,14 +1209,7 @@
     };
   }
 
-  /**
-   * Implements belegUrl.
-   *
-   * @param {any} gf
-   * @param {any} datums
-   * @param {any} eigenes
-   * @returns {unknown}
-   */
+  /** Baut die URL zum passenden Beleg für einen Geschäftsfall. */
   function belegUrl(gf, datums, eigenes) {
     const t = gf.typ;
     if (!t.belegtyp) return null;
@@ -1422,15 +1266,7 @@
     return `belege.html?${p.toString()}`;
   }
 
-  /**
-   * Implements belegButtonHtml.
-   *
-   * @param {any} nummer
-   * @param {any} gf
-   * @param {any} datums
-   * @param {any} eigenes
-   * @returns {unknown}
-   */
+  /** Erzeugt den HTML-Button zum Öffnen des Belegs. */
   function belegButtonHtml(nummer, gf, datums, eigenes) {
     const url = belegUrl(gf, datums, eigenes);
     if (!url) {
@@ -1444,12 +1280,7 @@
   // ==========================================================================
   // ==========================================================================
 
-  /**
-   * Implements setzeContainer.
-   *
-   * @param {any} html
-   * @returns {unknown}
-   */
+  /** Schreibt HTML in den Container, bevorzugt über den Jodit-Editor. */
   function setzeContainer(html) {
     const container = document.getElementById("ContainerLB");
     if (!container) return;
@@ -1464,11 +1295,7 @@
     container.innerHTML = html;
   }
 
-  /**
-   * Implements zeigeAufgaben.
-   *
-   * @returns {unknown}
-   */
+  /** Generiert die Geschäftsfälle und zeigt Aufgaben, Lösungen und Beleg-Buttons an. */
   function zeigeAufgaben() {
     // Nur ganze Zahlen im erlaubten Dropdown-Bereich akzeptieren.
     const roh = Number(document.getElementById("anzahlDropdownLB")?.value);
@@ -1501,9 +1328,11 @@
     const datums = datumsTeileHeute();
     const eigenes = document.getElementById("laufendKundeLB")?.value?.trim() || "";
 
+    // Aufgaben- und Lösungslisten aufbauen.
     const aufgaben = ["<h2>Laufende Buchungen mit Kontonummern</h2><p>Bilde zu den Geschäftsfällen die Buchungssätze!</p><ol>"];
     const loesungen = ['<h2 class="loesung">Lösung</h2>'];
 
+    // Aufgaben, Lösungen und Beleg-Buttons je Geschäftsfall ausgeben.
     letzteGeschaeftsfaelle.forEach((gf, idx) => {
       const nr = idx + 1;
       aufgaben.push(`<li>${escapeHtml(gf.text)}</li>`);
@@ -1528,11 +1357,7 @@
   // KI-ASSISTENT
   // ==========================================================================
 
-  /**
-   * Implements kontenListeFuerPrompt.
-   *
-   * @returns {unknown}
-   */
+  /** Erstellt die Kontenliste als Text für den KI-Prompt. */
   function kontenListeFuerPrompt() {
     return alleVerwendetenKonten()
       .map((nr) => {
@@ -1576,11 +1401,7 @@ Am Ende: Wenn der Schüler selbst auf die Lösung gekommen ist, bestätige sie u
 Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben?" – dann wähle einen neuen aus der Liste.
 `;
 
-  /**
-   * Implements erstelleKiPromptText.
-   *
-   * @returns {unknown}
-   */
+  /** Baut den KI-Prompt mit Kontenplan und aktuellen Aufgaben samt Musterlösungen. */
   function erstelleKiPromptText() {
     const aufgaben = letzteGeschaeftsfaelle.length
       ? letzteGeschaeftsfaelle
@@ -1590,12 +1411,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     return KI_PROMPT.replace("###KONTENPLAN###", kontenListeFuerPrompt()).replace("###AUFGABEN###", aufgaben);
   }
 
-  /**
-   * Implements kopiereMitTextarea.
-   *
-   * @param {any} text
-   * @returns {unknown}
-   */
+  /** Kopiert Text über ein temporäres Textfeld als Fallback in die Zwischenablage. */
   function kopiereMitTextarea(text) {
     try {
       const area = document.createElement("textarea");
@@ -1612,14 +1428,11 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     }
   }
 
-  /**
-   * Implements kopiereKiPrompt.
-   *
-   * @returns {unknown}
-   */
+  /** Kopiert den KI-Prompt per Clipboard-API oder Textarea-Fallback. */
   function kopiereKiPrompt() {
     const text = erstelleKiPromptText();
 
+    /** Zeigt kurz eine Kopierbestätigung am Button an. */
     const erfolg = () => {
       const btn = document.getElementById("kiPromptKopierenBtn");
       if (!btn) return;
@@ -1632,6 +1445,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       }, 2500);
     };
 
+    /** Zeigt einen Hinweis, wenn das Kopieren fehlgeschlagen ist. */
     const fehler = () => {
       if (typeof window.zeigeModal === "function") {
         window.zeigeModal("Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.");
@@ -1649,11 +1463,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     else erfolg();
   }
 
-  /**
-   * Implements toggleKiPromptVorschau.
-   *
-   * @returns {unknown}
-   */
+  /** Blendet die KI-Prompt-Vorschau ein oder aus. */
   function toggleKiPromptVorschau() {
     const vorschau = document.getElementById("kiPromptVorschau");
     const btn = document.getElementById("kiPromptToggleBtn");
@@ -1672,11 +1482,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
   // INITIALISIERUNG
   // ==========================================================================
 
-  /**
-   * Implements fillCompanyDropdowns.
-   *
-   * @returns {unknown}
-   */
+  /** Befüllt das Unternehmens-Dropdown mit den Firmen aus yamlData. */
   function fillCompanyDropdowns() {
     const select = document.getElementById("laufendKundeLB");
     if (!select || !alleUnternehmen().length) return;
@@ -1701,11 +1507,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
-  /**
-   * Implements autoSelectMyCompany.
-   *
-   * @returns {unknown}
-   */
+  /** Wählt das in localStorage gespeicherte eigene Unternehmen aus. */
   function autoSelectMyCompany() {
     let name = null;
     try {
@@ -1722,11 +1524,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
-  /**
-   * Implements initUstAnzeige.
-   *
-   * @returns {unknown}
-   */
+  /** Zeigt den aktuellen Umsatzsteuersatz in der Oberfläche an. */
   function initUstAnzeige() {
     const anzeige = document.getElementById("ustSatzAnzeigeLB");
     if (anzeige) anzeige.textContent = `${UST_SATZ} %`;
@@ -1736,14 +1534,10 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
   // SCORM-EXPORT
   // ==========================================================================
 
-  /**
-   * Converts a generated booking case into the SCORM player's solution shape.
-   *
-   * @param {Object} gf Generated business case.
-   * @returns {{soll: Array<{konto: string, betrag: number}>, haben: Array<{konto: string, betrag: number}>}}
-   */
+  /** Wandelt einen Geschäftsfall in die Soll-/Haben-Struktur für SCORM um. */
   function baueScormBuchungssatz(gf) {
     const t = gf.typ;
+    /** Gibt die Kontobezeichnung zur Kontonummer zurück. */
     const konto = (nr) => k(nr);
 
     if (t.typ === "einfach") {
@@ -1815,11 +1609,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     };
   }
 
-  /**
-   * Exports the currently generated booking cases as SCORM package.
-   *
-   * @returns {void}
-   */
+  /** Exportiert die aktuellen Geschäftsfälle als SCORM-Paket. */
   function exportiereScorm() {
     if (!window.SCORMExport) {
       zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1841,6 +1631,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       };
     });
 
+    /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
     const konten = (window.KONTENPLAN || []).map((konto) =>
       kontoLabel(konto.nr),
     );
@@ -1854,11 +1645,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
-  /**
-   * Implements init.
-   *
-   * @returns {unknown}
-   */
+  /** Initialisiert Kontoauswahl, USt-Anzeige, Kunden-Dropdown und die erste Aufgabe. */
   function init() {
     initializeKontoAuswahl();
     initUstAnzeige();
@@ -1871,6 +1658,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       });
     }
 
+    /** Startet die Seitendarstellung nach verfügbaren Unternehmensdaten. */
     const start = () => {
       // Falls das YAML-Event nach zwischenzeitlich gecachten Daten kam.
       unternehmenCache = null;
@@ -1883,6 +1671,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       if (vorschau) vorschau.textContent = erstelleKiPromptText();
     };
 
+    // Auf bereits geladene Unternehmensdaten warten oder auf das YAML-Event reagieren.
     if (window.yamlData && window.yamlData.length) {
       start();
     } else {
@@ -1890,6 +1679,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     }
   }
 
+  // Funktionen für die HTML-Buttons und Exporte global bereitstellen.
   window.lb8LaufendZeigeAufgaben = zeigeAufgaben;
   window.lb8LaufendAlleKontenAuswaehlen = alleKontenAuswaehlen;
   window.lb8LaufendAlleKontenAbwaehlen = alleKontenAbwaehlen;
@@ -1897,6 +1687,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
   window.lb8LaufendToggleKiPromptVorschau = toggleKiPromptVorschau;
   window.lb8LaufendExportiereScorm = exportiereScorm;
 
+  // Initialisierung nach dem DOM-Aufbau starten.
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {

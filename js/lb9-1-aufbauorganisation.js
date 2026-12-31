@@ -162,11 +162,7 @@ let letzteGenerierteMerkmale = [];
 // ============================================================================
 
 /**
- * Implements fill.
- *
- * @param {any} pool
- * @param {any} n
- * @returns {unknown}
+ * Füllt eine Liste durch Wiederholen der Quellwerte auf die gewünschte Länge auf.
  */
 function fill(pool, n) {
   let arr = [...pool];
@@ -178,9 +174,7 @@ function fill(pool, n) {
 // ============================================================================
 
 /**
- * Implements erstelleLoesungsText.
- *
- * @returns {unknown}
+ * Erstellt die Klartext-Musterlösung der zuletzt generierten Merkmale.
  */
 function erstelleLoesungsText() {
   return letzteGenerierteMerkmale
@@ -195,9 +189,7 @@ function erstelleLoesungsText() {
 // ============================================================================
 
 /**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
+ * Baut den KI-Assistenten-Prompt mit den aktuellen Merkmalen und der Musterlösung.
  */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
@@ -292,9 +284,7 @@ const IMG_MEHRLINIE =
 // ============================================================================
 
 /**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
+ * Erzeugt eine neue Zuordnungsaufgabe mit ausgewogenen Einlinien-/Mehrlinien-Merkmalen und Lösung.
  */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 7;
@@ -399,9 +389,7 @@ function generiereAufgaben() {
 // ============================================================================
 
 /**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
+ * Kopiert den KI-Prompt in die Zwischenablage und zeigt eine kurze Erfolgsmeldung.
  */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
@@ -425,9 +413,7 @@ function kopiereKiPrompt() {
 }
 
 /**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
+ * Blendet die Vorschau des KI-Prompts ein oder aus.
  */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -454,10 +440,7 @@ const MOODLE_AO_ANWEISUNG =
 const MOODLE_AO_PUNKTE_PRO_AUFGABE = 1;
 
 /**
- * Implements maEsc.
- *
- * @param {any} s
- * @returns {unknown}
+ * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
  */
 function maEsc(s) {
   return String(s ?? "")
@@ -466,10 +449,7 @@ function maEsc(s) {
     .replace(/>/g, "&gt;");
 }
 /**
- * Implements maCdata.
- *
- * @param {any} s
- * @returns {unknown}
+ * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
  */
 function maCdata(s) {
   return (
@@ -478,9 +458,7 @@ function maCdata(s) {
 }
 
 /**
- * Implements maIdBasis.
- *
- * @returns {unknown}
+ * Liefert eine eindeutige, zeitbasierte ID für den Moodle-Fragenamen.
  */
 function maIdBasis() {
   const SCHLUESSEL = "moodleAoLetzteIdSekunde";
@@ -493,14 +471,13 @@ function maIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 /**
- * Implements maLeseAufgaben.
- *
- * @returns {unknown}
+ * Liest Merkmale und zugehörige Systemzuordnung aus der Lösungstabelle im Editor.
  */
 function maLeseAufgaben() {
   const zeilen = document.querySelectorAll(
@@ -523,10 +500,7 @@ function maLeseAufgaben() {
 }
 
 /**
- * Implements maBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
+ * Baut das Moodle-XML für eine Zuordnungsfrage (matching) aus den Merkmalen.
  */
 function maBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_AO_PUNKTE_PRO_AUFGABE;
@@ -555,9 +529,7 @@ function maBaueMatchingXml(aufgaben) {
 }
 
 /**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
+ * Exportiert die aktuelle Aufgabe als Moodle-Zuordnungsfrage (XML-Download).
  */
 function exportiereMoodle() {
   const aufgaben = maLeseAufgaben();
@@ -574,6 +546,7 @@ function exportiereMoodle() {
   const xml = maBaueMatchingXml(aufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-aufbauorganisation-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

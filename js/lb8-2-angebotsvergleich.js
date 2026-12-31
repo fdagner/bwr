@@ -26,6 +26,7 @@ function avPunkteTag(punkte) {
 }
 
 // ============================================================================
+// STIL-DEFINITIONEN
 // ============================================================================
 const S = {
   kartenGrid:
@@ -90,17 +91,21 @@ const S = {
 };
 
 // ============================================================================
+// INITIALISIERUNG DER EINGABEELEMENTE
 // ============================================================================
 
+// Verdrahtet Käuferauswahl und Werkstoff-Bezeichnungsfelder nach dem Laden der Seite.
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufKaeufer");
   if (kaeuferSelect?.value) kunde = kaeuferSelect.value.trim();
+  // Käuferwechsel übernimmt den neuen Unternehmensnamen und dessen Werkstoffe.
   kaeuferSelect.addEventListener("change", () => {
     kunde = kaeuferSelect.value.trim() || "";
     if (kaeuferSelect.value.trim())
       fillBezeichnungsfelderEinkauf(kaeuferSelect.value.trim());
   });
 
+  // Schalter aktiviert/deaktiviert alle drei Bezeichnungsfelder einer Kategorie.
   document
     .querySelectorAll(".werkstoff-bezeichnung-toggle")
     .forEach((button) => {
@@ -119,6 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+  // Änderungen an Checkboxen oder Bezeichnungstexten aktualisieren die Anzeige.
   document
     .querySelectorAll('.werkstoff-bezeichnung-row input[type="checkbox"]')
     .forEach((checkbox) => {
@@ -136,10 +142,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // Material names
 // ============================================================================
 /**
- * Implements fillBezeichnungsfelderEinkauf.
- *
- * @param {any} unternehmensName
- * @returns {unknown}
+ * Füllt die Werkstoff-Bezeichnungsfelder (AWR, AWF, AWH, AWB) mit den
+ * hinterlegten Werkstoffen des ausgewählten Unternehmens.
  */
 function fillBezeichnungsfelderEinkauf(unternehmensName) {
   if (!unternehmensName || !yamlData?.length) return;
@@ -178,10 +182,8 @@ function istWerkstoffAktiv(kontoKuerzel, index) {
 }
 
 /**
- * Implements getBezeichnungFuerKonto.
- *
- * @param {any} kuerzel
- * @returns {unknown}
+ * Wählt zufällig eine aktive, nicht leere Werkstoff-Bezeichnung einer
+ * Kategorie aus; liefert null, wenn keine vorhanden ist.
  */
 function getBezeichnungFuerKonto(kuerzel) {
   const kandidaten = [0, 1, 2]
@@ -237,9 +239,8 @@ function avAktuellerWerkstoff() {
 }
 
 /**
- * Implements aktualisierAvWerkstoffName.
- *
- * @returns {unknown}
+ * Übernimmt den aktuell gewählten Werkstoff in die globale Auswahl und zeigt
+ * dessen Namen im Hinweisfeld an.
  */
 function aktualisierAvWerkstoffName() {
   const avWerkstoffName = document.getElementById("avWerkstoffName");
@@ -254,6 +255,7 @@ function aktualisierAvWerkstoffName() {
 // ============================================================================
 // DROPDOWN-STEUERUNG
 // ============================================================================
+// Initialisiert Dropdowns, Zufallswerte und Aufgabe, sobald die YAML-Daten vorliegen.
 document.addEventListener("DOMContentLoaded", function () {
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
@@ -263,6 +265,7 @@ document.addEventListener("DOMContentLoaded", function () {
     befuelleZufallswerte();
     zeigeZufaelligenSatz();
   } else {
+    // Wartet einmalig auf das nachgeladene YAML-Ereignis.
     document.addEventListener(
       "yamlDataLoaded",
       () => {
@@ -279,33 +282,24 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ============================================================================
+// ZUFALLS- UND FORMATIERUNGSHELFER
 // ============================================================================
 
 /**
- * Implements rndInt.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
+ * Liefert eine ganzzahlige Zufallszahl zwischen min und max (inklusive).
  */
 function rndInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 /**
- * Implements rndOf.
- *
- * @param {any} arr
- * @returns {unknown}
+ * Liefert ein zufälliges Element aus einem Array.
  */
 function rndOf(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
 /**
- * Implements bzk_anzeige.
- *
- * @param {any} bzk
- * @returns {unknown}
+ * Formatiert Bezugskosten als Währungsbetrag oder als "frei Haus".
  */
 function bzk_anzeige(bzk) {
   return bzk > 0 ? formatCurrency(bzk) : "frei Haus";
@@ -338,19 +332,15 @@ const AV_INPUT_RULES = {
 };
 
 /**
- * Implements enthaeltUnsicherenInhalt.
- *
- * @param {any} str
- * @returns {unknown}
+ * Prüft, ob eine Zeichenkette potenziell gefährliche Sonderzeichen enthält.
  */
 function enthaeltUnsicherenInhalt(str) {
   return /[<>"'`;&|{}()\[\]\\\/]/.test(str);
 }
 
 /**
- * Implements validiereAlleInputs.
- *
- * @returns {unknown}
+ * Validiert alle Eingabefelder anhand der Regeln in AV_INPUT_RULES und
+ * markiert fehlerhafte Felder. Liefert Gesamtergebnis und Fehlermeldungen.
  */
 function validiereAlleInputs() {
   const errors = [];
@@ -391,10 +381,8 @@ function validiereAlleInputs() {
 }
 
 /**
- * Implements zeigeValidierungsFehler.
- *
- * @param {any} errors
- * @returns {unknown}
+ * Zeigt Validierungsfehler als Banner vor dem Aufgaben-Button an bzw.
+ * entfernt ein altes Banner, wenn keine Fehler vorliegen.
  */
 function zeigeValidierungsFehler(errors) {
   document.getElementById("av-validierungs-banner")?.remove();
@@ -410,6 +398,7 @@ function zeigeValidierungsFehler(errors) {
   if (btn) btn.insertAdjacentElement("beforebegin", banner);
 }
 
+/** Fügt einmalig das CSS für fehlerhafte Eingabefelder in den Dokumentkopf ein. */
 (function injectValidierungsCSS() {
   if (document.getElementById("av-validierung-style")) return;
   const s = document.createElement("style");
@@ -419,11 +408,10 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
+// ZUFALLSDATEN FÜR ANGEBOTE
 // ============================================================================
 /**
- * Implements genAehnlicheEinzelpreise.
- *
- * @returns {unknown}
+ * Erzeugt zwei ähnliche, gerundete Einzelpreise aus einem festen Preis-Pool.
  */
 function genAehnlicheEinzelpreise() {
   const pool = [
@@ -455,6 +443,7 @@ function genAehnlicheEinzelpreiseInSpanne(min, max) {
     5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 75, 80, 90,
     100, 120, 150, 180, 200, 250, 300, 350, 400, 500,
   ];
+  /** Rundet eine Zahl auf zwei Nachkommastellen. */
   const runde = (n) => Math.round(n * 100) / 100;
   const von = Math.max(0.01, runde(Number(min)));
   const bis = Math.max(von, runde(Number(max)));
@@ -509,6 +498,7 @@ function avFindeWerkstoffInYaml(kuerzel, name) {
     !Array.isArray(yamlData)
   )
     return null;
+  /** Vereinheitlicht Werkstoffnamen für den Vergleich (ohne "von", klein geschrieben). */
   const normalisiere = (wert) =>
     String(wert || "")
       .replace(/^von\s+/i, "")
@@ -577,9 +567,8 @@ function avSetzeEinheitAusYaml(einheit) {
 // ZUFALLSWERTE IN FELDER SCHREIBEN
 // ============================================================================
 /**
- * Implements befuelleZufallswerte.
- *
- * @returns {unknown}
+ * Füllt die Aufgabenfelder mit zufälligen Werten für Werkstoff, Menge,
+ * Einzelpreise, Rabatte, Skonti und Bezugskosten und aktualisiert die Anzeige.
  */
 function befuelleZufallswerte() {
   const verfuegbar = avVerfuegbareWerkstoffe();
@@ -646,11 +635,7 @@ const kuerzelZuWerkstoff = {
 };
 
 /**
- * Implements formatKonto.
- *
- * @param {any} kontoStr
- * @param {any} ohneNummern
- * @returns {unknown}
+ * Entfernt bei Bedarf die führende Kontonummer aus einer Kontobezeichnung.
  */
 function formatKonto(kontoStr, ohneNummern) {
   return ohneNummern ? kontoStr.replace(/^\d+\s+/, "") : kontoStr;
@@ -660,19 +645,15 @@ function formatKonto(kontoStr, ohneNummern) {
 // DROPDOWNS
 // ============================================================================
 /**
- * Implements istWerkstoffBranche.
- *
- * @param {any} b
- * @returns {unknown}
+ * Prüft, ob eine Branchenbezeichnung auf die Werkstoffbranche hinweist.
  */
 function istWerkstoffBranche(b) {
   return (b || "").toLowerCase().includes("werkstoff");
 }
 
 /**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
+ * Füllt die Unternehmens-Dropdowns für Käufer und Lieferanten mit sortierten
+ * YAML-Unternehmen; bevorzugt Werkstoffunternehmen für die Lieferanten.
  */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
@@ -691,6 +672,7 @@ function fillCompanyDropdowns() {
   const liefASel = document.getElementById("einkaufLiefererA");
   const liefBSel = document.getElementById("einkaufLiefererB");
 
+  /** Leert ein Dropdown und setzt eine deaktivierte Platzhalteroption. */
   const clear = (sel) => {
     if (!sel) return;
     sel.innerHTML = "";
@@ -705,6 +687,7 @@ function fillCompanyDropdowns() {
   clear(liefASel);
   clear(liefBSel);
 
+  // Käuferauswahl erhält alle Unternehmen, Lieferantenauswahl die Werkstoffunternehmen.
   sorted.forEach((c) => {
     const u = c.unternehmen;
     if (!u?.name) return;
@@ -737,10 +720,7 @@ function fillCompanyDropdowns() {
 // ============================================================================
 
 /**
- * Implements erzeugeURLFuerAngebotsvergleich.
- *
- * @param {any} d
- * @returns {unknown}
+ * Baut die URL zur Belegerzeugung (Eingangsrechnung) mit allen Angebotsdaten.
  */
 function erzeugeURLFuerAngebotsvergleich(d) {
   const p = new URLSearchParams();
@@ -777,21 +757,14 @@ function erzeugeURLFuerAngebotsvergleich(d) {
 
 let avMailRegistrierung = [];
 /**
- * Implements avMailQuelleAnlegen.
- *
- * @param {any} buchstabe
- * @param {any} daten
- * @returns {unknown}
+ * Registriert die Daten eines Angebots für den Mail-Beleg und liefert den Index.
  */
 function avMailQuelleAnlegen(buchstabe, daten) {
   avMailRegistrierung.push({ buchstabe: buchstabe, daten: daten });
   return avMailRegistrierung.length - 1;
 }
 /**
- * Implements avMailUrlErzeugen.
- *
- * @param {any} quelleIdx
- * @returns {unknown}
+ * Erzeugt die Mail-Beleg-URL für einen zuvor registrierten Angebotsdatensatz.
  */
 function avMailUrlErzeugen(quelleIdx) {
   const eintrag = avMailRegistrierung[quelleIdx] || {};
@@ -803,11 +776,8 @@ function avMailUrlErzeugen(quelleIdx) {
 window.avMailUrlErzeugen = avMailUrlErzeugen;
 
 /**
- * Implements erzeugeMailURLAngebotsvergleich.
- *
- * @param {any} d
- * @param {any} buchstabe
- * @returns {unknown}
+ * Baut die URL für den Mail-Beleg eines Angebots (Absender, Empfänger,
+ * Betreff und Angebotstext).
  */
 function erzeugeMailURLAngebotsvergleich(d, buchstabe) {
   const p = new URLSearchParams();
@@ -826,10 +796,8 @@ function erzeugeMailURLAngebotsvergleich(d, buchstabe) {
 }
 
 /**
- * Implements erzeugeAngebotsvergleichMailText.
- *
- * @param {any} d
- * @returns {unknown}
+ * Erstellt den Angebotstext für die Mail mit Preis, Rabatt, Skonto und
+ * Bezugskosten.
  */
 function erzeugeAngebotsvergleichMailText(d) {
   const ep = formatCurrency(d.einzelpreis);
@@ -857,13 +825,8 @@ function erzeugeAngebotsvergleichMailText(d) {
 // KALKULATION
 // ============================================================================
 /**
- * Implements berechneKalkulation.
- *
- * @param {any} listenpreis
- * @param {any} rabatt
- * @param {any} skonto
- * @param {any} bezugskosten
- * @returns {unknown}
+ * Berechnet die Einkaufskalkulation von Listen- bis Einstandspreis inklusive
+ * Vorsteuer und Bruttobetrag.
  */
 function berechneKalkulation(listenpreis, rabatt, skonto, bezugskosten) {
   const lep = roundToTwoDecimals(listenpreis);
@@ -893,10 +856,7 @@ function berechneKalkulation(listenpreis, rabatt, skonto, bezugskosten) {
 // NM-FAKTOREN
 // ============================================================================
 /**
- * Implements sterne.
- *
- * @param {any} n
- * @returns {unknown}
+ * Rendert eine Sternebewertung als farbiges HTML mit gefüllten und leeren Sternen.
  */
 function sterne(n) {
   const f = Math.max(0, Math.min(5, n));
@@ -904,9 +864,8 @@ function sterne(n) {
 }
 
 /**
- * Implements nmRand.
- *
- * @returns {unknown}
+ * Erzeugt zufällige nichtmonetäre Angebotsfaktoren (Qualität, Lieferzeit,
+ * Zahlungsziel, Mindestmenge, Zuverlässigkeit und Service).
  */
 function nmRand() {
   const q = rndInt(2, 5);
@@ -931,13 +890,10 @@ function nmRand() {
 }
 
 /**
- * Implements renderNmParameterTabelle.
- *
- * @param {any} nm
- * @param {any} einheit
- * @returns {unknown}
+ * Rendert die Tabelle der nichtmonetären Angebotsfaktoren als HTML.
  */
 function renderNmParameterTabelle(nm, einheit) {
+  /** Baut ein einzelnes Label-Wert-Element für das Parameterraster. */
   const item = (l, w) =>
     `<div style="${S.nmItem}"><span style="${S.nmLabel}">${l}</span><span style="${S.nmWert}">${w}</span></div>`;
   return `
@@ -955,6 +911,10 @@ function renderNmParameterTabelle(nm, einheit) {
 // ============================================================================
 // BUCHUNGSSATZ-BLOCK
 // ============================================================================
+/**
+ * Erstellt die Buchungssatz-Tabelle mit Werkstoffkonto, optionalem
+ * Bezugskostenkonto, Vorsteuer und Verbindlichkeitenkonto.
+ */
 function renderBuchungssatzBlock(
   kalk,
   kontoHauptStr,
@@ -966,12 +926,14 @@ function renderBuchungssatzBlock(
   const kBzk = formatKonto(kontoBzkStr, ohneNummern);
   const k2 = formatKonto(konto2Str, ohneNummern);
   const kVst = ohneNummern ? VORST_ABK : VORST;
+  /** Formatiert einen Betrag als Währung. */
   const fmt = (v) => formatCurrency(v);
   const hasBzk = kalk.bezugskosten > 0;
   const nettoGes = roundToTwoDecimals(kalk.zep + kalk.bezugskosten);
   const vstGes = roundToTwoDecimals((nettoGes * UST_REGEL) / 100);
   const bruttoGes = roundToTwoDecimals(nettoGes + vstGes);
 
+  // Sollbuchungen: Werkstoff, bei Bedarf Bezugskosten und Vorsteuer.
   let rows = `
   <tr>
     <td style="${S.bsTd};min-width:120px;">${k1}</td>
@@ -1004,45 +966,25 @@ function renderBuchungssatzBlock(
 // KALKULATIONS-ZEILEN HELPER
 // ============================================================================
 /**
- * Implements kalkZeileNormal.
- *
- * @param {any} label
- * @param {any} wert
- * @returns {unknown}
+ * Baut eine normale Kalkulationszeile mit zwei Spalten (Label und Wert).
  */
 function kalkZeileNormal(label, wert) {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td></tr>`;
 }
 /**
- * Implements kalkZeileNormalPct.
- *
- * @param {any} label
- * @param {any} wert
- * @param {any} pct1
- * @param {any} pct2
- * @returns {unknown}
+ * Baut eine normale Kalkulationszeile mit zwei zusätzlichen Prozentspalten.
  */
 function kalkZeileNormalPct(label, wert, pct1 = "", pct2 = "") {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td><td style="${S.kalkPctTd}">${pct1}</td><td style="${S.kalkPctTd}">${pct2}</td></tr>`;
 }
 /**
- * Implements kalkZeileErgebnis.
- *
- * @param {any} label
- * @param {any} wert
- * @returns {unknown}
+ * Baut eine hervorgehobene Ergebniszeile mit zwei Spalten (Label und Wert).
  */
 function kalkZeileErgebnis(label, wert) {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td></tr>`;
 }
 /**
- * Implements kalkZeileErgebnisPct.
- *
- * @param {any} label
- * @param {any} wert
- * @param {any} pct1
- * @param {any} pct2
- * @returns {unknown}
+ * Baut eine hervorgehobene Ergebniszeile mit zwei zusätzlichen Prozentspalten.
  */
 function kalkZeileErgebnisPct(label, wert, pct1 = "", pct2 = "") {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td><td style="${S.kalkPctResultTd}">${pct1}</td><td style="${S.kalkPctResultTd}">${pct2}</td></tr>`;
@@ -1052,11 +994,11 @@ function kalkZeileErgebnisPct(label, wert, pct1 = "", pct2 = "") {
 // Main function: offer comparison
 // ============================================================================
 /**
- * Implements zeigeZufaelligenSatz.
- *
- * @returns {unknown}
+ * Generiert den vollständigen Angebotsvergleich: Aufgabe mit beiden Angeboten,
+ * Musterlösung, Buchungssätze, Beleg-Buttons und KI-Prompt-Eintrag.
  */
 function zeigeZufaelligenSatz() {
+  // Eingaben prüfen und bei Fehlern abbrechen.
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
   if (!validierung.valid) return;
@@ -1072,6 +1014,7 @@ function zeigeZufaelligenSatz() {
     return;
   }
 
+  // Ausgabecontainer und Beleg-Button-Spalte leeren.
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
   if (!container || !buttonColumn) return;
@@ -1079,6 +1022,7 @@ function zeigeZufaelligenSatz() {
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeEinkauf = [];
 
+  // Werkstoffkonto, Bezugskostenkonto und Anzeigenamen aus der Auswahl ableiten.
   const kuerzel = aktuellerWerkstoff?.kuerzel || "AWR";
   if (aktuellerWerkstoff) avZufallsWerkstoff = { ...aktuellerWerkstoff };
   const kontoHauptStr = kuerzelZuKonto[kuerzel] || kontoLabel("6000");
@@ -1101,11 +1045,7 @@ function zeigeZufaelligenSatz() {
   ).trim();
 
   /**
-   * Implements leseInput.
-   *
-   * @param {any} id
-   * @param {any} def
-   * @returns {unknown}
+   * Liest einen numerischen Wert aus einem Eingabefeld oder liefert den Standardwert.
    */
   function leseInput(id, def) {
     const el = document.getElementById(id);
@@ -1114,6 +1054,7 @@ function zeigeZufaelligenSatz() {
     return isNaN(v) ? def : v;
   }
 
+  // Eingabewerte beider Angebote lesen und Kalkulationen berechnen.
   const mengeA = leseInput("avMengeA", 100);
   const mengeB = leseInput("avMengeB", mengeA);
   const epA = leseInput("avEinzelpreisA", 50);
@@ -1131,6 +1072,7 @@ function zeigeZufaelligenSatz() {
   const bzkB = leseInput("avBzkB", 0);
   const kalkB = berechneKalkulation(lepB, rabattB, skontoB, bzkB);
 
+  // Zufällige nichtmonetäre Faktoren und günstigstes Angebot bestimmen.
   const nmA = nmRand();
   const nmB = nmRand();
 
@@ -1140,6 +1082,7 @@ function zeigeZufaelligenSatz() {
   const teuerEsp = istAGuenstig ? kalkB.esp : kalkA.esp;
   const diff = formatCurrency(Math.abs(kalkA.esp - kalkB.esp));
 
+  // Belegdaten und URLs für Mail-Angebote und Eingangsrechnung vorbereiten.
   const belegDatenA = {
     listeneinkaufspreis: formatCurrency(kalkA.lep),
     rabattSatz: String(kalkA.rabatt),
@@ -1167,6 +1110,7 @@ function zeigeZufaelligenSatz() {
   const mailQuelleA = avMailQuelleAnlegen("A", belegDatenA);
   const mailQuelleB = avMailQuelleAnlegen("B", belegDatenB);
 
+  // Hinweis zur Kaufentscheidung anhand der nichtmonetären Faktoren formulieren.
   const guenstigerNm = istAGuenstig ? nmA : nmB;
   const teurerNm = istAGuenstig ? nmB : nmA;
   const teuereName = istAGuenstig ? nameB : nameA;
@@ -1178,6 +1122,7 @@ function zeigeZufaelligenSatz() {
   else
     nmHinweis = `Bei ähnlichen nichtmonetären Faktoren spricht der günstigere Preis klar für ${guenstigerName}.`;
 
+  // Generierte Daten für spätere Exporte (SCORM/Moodle) zwischenspeichern.
   letzteAngebotsvergleichDaten = {
     kaeuferName,
     nameA,
@@ -1211,6 +1156,7 @@ function zeigeZufaelligenSatz() {
     diff,
   };
 
+  // Aufgabenkarten für Angebot A und B sowie Aufgabenstellung aufbauen.
   const karteA_aufgabe = `
 <div style="${S.aKarte}">
   <div style="${S.aKarteTitel}">Angebot A </div>
@@ -1249,6 +1195,7 @@ function zeigeZufaelligenSatz() {
   </ol>
 </div>`;
 
+  // Buttons für Mail-Angebote und Eingangsrechnung erzeugen.
   const belegHtml = `
   <div style="${S.belegZeile}; margin-top:20px;">
     <button class="geschaeftsfall-beleg-button" data-url="${avMailUrlErzeugen(mailQuelleA).replace(/&/g, "&amp;")}" data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]'
@@ -1265,6 +1212,7 @@ function zeigeZufaelligenSatz() {
     </button>
   </div>`;
 
+  // Musterlösung zur Einkaufskalkulation von Angebot B.
   const karteB_loesung = `
 <div style="${S.lKarte}">
   <div style="${S.lKarteTitel}">
@@ -1318,6 +1266,7 @@ function zeigeZufaelligenSatz() {
     ? kontoLabel("2600", true)
     : kontoLabel("2600");
 
+  // Buchungssatz-Blöcke für das gewählte und das nicht gewählte Angebot.
   const buchungssatzGewaehlt_html = `
 <div style="margin-top:4px;">
   <div style="${S.bsLabel}">Zugang ${werkstoffAnzeige} auf Ziel – Angebot&nbsp;${guenstigerBrief} (${guenstigerName})</div>
@@ -1367,9 +1316,8 @@ ${buchungssatzNichtGewaehlt_html}`;
 // Auto-select my company
 // ============================================================================
 /**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
+ * Wählt in jedem Unternehmens-Dropdown das im localStorage gespeicherte
+ * eigene Unternehmen aus und löst die abhängige Aktualisierung aus.
  */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
@@ -1390,9 +1338,7 @@ function autoSelectMyCompany() {
 // KI-PROMPT
 // ============================================================================
 /**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
+ * Setzt die zuletzt generierten Aufgaben und Lösungen in den KI-Prompt ein.
  */
 function erstelleKiPromptText() {
   const al =
@@ -1475,9 +1421,8 @@ Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Ze
 `;
 
 /**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
+ * Kopiert den erzeugten KI-Prompt in die Zwischenablage und zeigt kurz
+ * eine Erfolgsmeldung am Button an; bei Fehlern erscheint ein Modal.
  */
 function kopiereKiPrompt() {
   navigator.clipboard
@@ -1500,9 +1445,7 @@ function kopiereKiPrompt() {
 }
 
 /**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
+ * Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Buttontext.
  */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -1521,12 +1464,7 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // SCORM-EXPORT
 // ============================================================================
-/**
- * Escapet Text für HTML im SCORM-Beleg.
- *
- * @param {any} wert Wert.
- * @returns {string} Escapter Text.
- */
+/** Escapet Text für HTML im SCORM-Beleg (&, < und >). */
 function avScormEsc(wert) {
   return String(wert ?? "")
     .replace(/&/g, "&amp;")
@@ -1577,9 +1515,11 @@ function avScormBelegHtml(d) {
     "border:2px solid #d7e6f2;border-radius:8px;padding:10px 12px;background:#fff;";
   const karteTitel =
     "font-weight:700;color:#1a237e;margin-bottom:6px;font-size:0.95rem;";
+  /** Baut eine Tabellenzeile für einen nichtmonetären Faktor. */
   const nmZeile = (label, wert) =>
     `<tr><td style="padding:2px 4px;color:#555;font-size:0.84rem;">${label}</td>` +
     `<td style="padding:2px 4px;text-align:right;font-size:0.84rem;">${wert}</td></tr>`;
+  /** Rendert den kompletten Block "Weitere Angaben" eines Angebots. */
   const nmBlock = (nm) => `
     <div style="margin-top:9px;padding-top:6px;border-top:1px solid #e3edf5;font-weight:700;color:#1a237e;font-size:0.86rem;">Weitere Angaben</div>
     <table style="border-collapse:collapse;width:100%;">
@@ -1641,6 +1581,7 @@ function avBaueScormFall(d) {
   const zepProzent = roundToTwoDecimals(100 - kalkB.rabatt);
   const bepProzent = roundToTwoDecimals(100 - kalkB.skonto);
 
+  // Teilaufgabe 1: Lückentabelle zur Einkaufskalkulation von Angebot B.
   const tabelleB = {
     typ: "tabelle",
     titel: `Aufgabe 1 – Einkaufskalkulation für Angebot B (${d.nameB})`,
@@ -1725,6 +1666,7 @@ function avBaueScormFall(d) {
   const vergleichWort = bIstGuenstiger ? "günstiger" : "teurer";
   const keinPreisFaktor = "Qualität, Lieferzeit und Zahlungsziel";
 
+  // Teilaufgabe 2: Lückentext zu Preisvergleich und nichtmonetären Faktoren.
   const lueckentext = {
     typ: "lueckentext",
     titel: "Aufgabe 2 – Vergleich und Kaufentscheidung",
@@ -1766,6 +1708,7 @@ function avBaueScormFall(d) {
   sollPosten.push({ konto: VORST, betrag: vorsteuerGes });
   const habenPosten = [{ konto: d.konto2Str, betrag: bruttoGes }];
 
+  // Teilaufgabe 3: Buchungssatz für das gewählte Angebot.
   const buchung = {
     typ: "buchungssatz",
     titel: `Aufgabe 3 – Buchungssatz für den Entscheidungslieferer (${d.guenstigerName})`,
@@ -1842,6 +1785,7 @@ function avIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -2037,6 +1981,7 @@ function avErstelleEssayXml(inhalt, bep) {
     avBaueGraderHtml(inhalt, bep),
     "loesung",
   );
+  /** Serialisiert eingebettete Dateien als Moodle-XML-Einträge. */
   const dateienXml = (liste) =>
     liste
       .map(
@@ -2126,6 +2071,7 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 // ============================================================================
 // INIT
 // ============================================================================
+// Ergänzt bei Bedarf einen Button für neue Zufallswerte und füllt die Prompt-Vorschau.
 document.addEventListener("DOMContentLoaded", function () {
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',

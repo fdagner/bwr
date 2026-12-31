@@ -7,12 +7,8 @@
 // Der Generator ruft moodleErfasseGeschaeftsfall() und moodleErfasseRuecksendung()
 // ============================================================================
 
-/**
- * Builds the HTML table for the purchase price calculation.
- *
- * @param {Object} d Input data.
- * @returns {string} HTML snippet.
- */
+// HTML-Bausteine für die Rückmeldung
+/** Baut die HTML-Tabelle der Einkaufskalkulation für eine Aufgabe. */
 function moodleKalkulationHtml(d) {
   const rabatt = parseFloat(d.rabattSatz) || 0;
   return (
@@ -29,12 +25,7 @@ function moodleKalkulationHtml(d) {
   );
 }
 
-/**
- * Builds the HTML snippets for the skonto (cash discount) calculation.
- *
- * @param {Object} d Input data.
- * @returns {string} HTML snippet.
- */
+/** Baut die HTML-Tabellen zur Skonto- und Vorsteuerberichtigungsrechnung. */
 function moodleSkontoHtml(d) {
   return (
     "<p><b>Nebenrechnung</b></p>" +
@@ -54,18 +45,14 @@ function moodleSkontoHtml(d) {
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-/**
- * Creates one Moodle question for the selected purchase mode.
- *
- * @param {Object} d Input case data.
- * @returns {void}
- */
+/** Erzeugt je nach Modus eine Moodle-Frage für Einkauf, Skonto oder laufenden Aufwand. */
 function moodleErfasseGeschaeftsfall(d) {
   const nr = String(d.nr).padStart(2, "0");
   const hinweis = "<p>Bilde den Buchungssatz mit Kontennummern.</p>";
   const bk = d.mitBezugskosten ? moodleBetrag(d.bezugskosten) : 0;
 
   // Einkaufsbuchung: Aufwand (+ Bezugskosten) + Vorsteuer an Zahlungskonto
+  /** Erstellt die Buchungszeilen für den Einkauf inklusive optionaler Bezugskosten und Vorsteuer. */
   const einkaufZeilen = () => {
     const z = [
       {
@@ -97,6 +84,7 @@ function moodleErfasseGeschaeftsfall(d) {
       feedback: "",
       zeilen: einkaufZeilen(),
     });
+    // Teil b): Rechnungsausgleich mit Skonto
     const lis = [...String(d.skontoSatz).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(
       (m) => m[1].trim(),
     );
@@ -124,6 +112,7 @@ function moodleErfasseGeschaeftsfall(d) {
       ],
     });
   } else {
+    // Sonstiger Aufwandskauf
     moodleFragen.push({
       name: `Aufwand_${nr}`,
       text: hinweis + `<p>${d.satz}</p>`,
@@ -133,12 +122,7 @@ function moodleErfasseGeschaeftsfall(d) {
   }
 }
 
-/**
-  * Creates one Moodle question for a sales returns scenario.
-  *
-  * @param {Object} d Return/case data.
-  * @returns {void}
-  */
+/** Erzeugt eine Moodle-Frage für einen Rücksendungsfall mit Gutschrift. */
 function moodleErfasseRuecksendung(d) {
   const nr = String(d.nr).padStart(2, "0");
   const satz = String(d.text).replace(/\s+/g, " ").trim();

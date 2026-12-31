@@ -8,26 +8,18 @@
  * Dispatches the `yamlDataLoaded` event on `document` once data is ready.
  */
 // js/company-loader.js
-// Central, global loading logic for model companies and user-added companies.
-// Loaded once per page (after js-yaml.min.js, before the page script).
-// Provides globally: yamlData (array), getUserCompanies, saveUserCompanies,
+// Zentrale Ladelogik für Modellunternehmen und benutzerdefinierte Unternehmen.
+// Wird einmal pro Seite geladen (nach js-yaml.min.js, vor dem Seitenskript).
+// Stellt global bereit: yamlData (Array), getUserCompanies, saveUserCompanies,
 // mergeUserCompaniesIntoYamlData, getCompanyByName, refreshCompanies, companiesReady.
-// Dispatches the 'yamlDataLoaded' event on document once the data is ready.
+// Löst das Ereignis 'yamlDataLoaded' auf document aus, sobald die Daten bereit sind.
 
 var yamlData = [];
 
 (function () {
   "use strict";
 
-   /**
-    * Builds a stable key for deduplicating company entries.
-    *
-    * @param {Object} c Company-like object.
-    * @param {Object} [c.unternehmen] Company data.
-    * @param {string|number} [c.unternehmen.id] Company id.
-    * @param {string} [c.unternehmen.name] Company name.
-    * @returns {string} Deduplication key of the form `<id>|<lowercased-name>`.
-    */
+   /** Erstellt einen stabilen Schlüssel zum Deduplizieren von Unternehmen. */
    function unternehmenSchluessel(c) {
     return (
       String(c?.unternehmen?.id ?? "") +
@@ -37,13 +29,7 @@ var yamlData = [];
         .toLowerCase()
     );
   }
-  /**
-    * Checks whether a company already exists in the core YAML dataset.
-    *
-    * @param {Object} unternehmen Company-like object.
-    * @param {Array<Object>} coreData Core company list.
-    * @returns {boolean} `true` when the company is already present.
-    */
+   /** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten vorhanden ist. */
    function existiertInCore(unternehmen, coreData) {
     const s = unternehmenSchluessel(unternehmen);
     const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -57,12 +43,7 @@ var yamlData = [];
           .toLowerCase() === name,
     );
   }
-  /**
-    * Deduplicates an array of companies using the deduplication key.
-    *
-    * @param {Array<Object>} liste Companies to deduplicate.
-    * @returns {Array<Object>} Deduplicated list.
-    */
+   /** Entfernt doppelte Unternehmen anhand ihres Schlüssels. */
    function dedupliziere(liste) {
     const seen = new Set();
     const out = [];
@@ -75,11 +56,7 @@ var yamlData = [];
     return out;
   }
 
-  /**
-    * Returns the list of user-uploaded companies stored in `localStorage`.
-    *
-    * @returns {Array<Object>} Stored companies (empty array on errors).
-    */
+   /** Lädt die benutzerdefinierten Unternehmen aus dem Local Storage. */
    function getUserCompanies() {
     const stored = localStorage.getItem("userCompanies");
     if (!stored) return [];
@@ -89,21 +66,12 @@ var yamlData = [];
       return [];
     }
   }
-  /**
-    * Persists the given companies into `localStorage`.
-    *
-    * @param {Array<Object>} companies Companies to store.
-    * @returns {void}
-    */
+   /** Speichert die benutzerdefinierten Unternehmen im Local Storage. */
    function saveUserCompanies(companies) {
     localStorage.setItem("userCompanies", JSON.stringify(companies || []));
   }
 
-  /**
-    * Fetches the core YAML company dataset from the server.
-    *
-    * @returns {Promise<Array<Object>>} Core company list.
-    */
+   /** Lädt die Kern-Unternehmensdaten aus der YAML-Datei (mit Cache-Fallback). */
    async function fetchCore() {
     try {
       const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
@@ -133,15 +101,7 @@ var yamlData = [];
     }
   }
 
-  /**
-    * Loads and validates user-uploaded YAML companies from `localStorage`.
-    *
-    * Uploaded companies are deduplicated against `coreData` and rewritten
-    * with fresh ids when id collisions occur.
-    *
-    * @param {Array<Object>} coreData Core companies used for deduplication.
-    * @returns {Promise<Array<Object>>} Additional companies.
-    */
+   /** Lädt hochgeladene YAML-Unternehmen, bereinigt Duplikate und vergibt kollisionsfreie IDs. */
    async function loadUploaded(coreData) {
     const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
     if (!uploadedJSON) return [];
@@ -190,12 +150,7 @@ var yamlData = [];
     return zusaetzliche;
   }
 
-  /**
-    * Marks user-added companies as user entries and merges them into
-    * `window.yamlData`.
-    *
-    * @returns {void}
-    */
+   /** Markiert benutzerdefinierte Unternehmen und fügt sie in window.yamlData ein. */
    function mergeUserCompaniesIntoYamlData() {
     const userCompanies = getUserCompanies();
     if (userCompanies.length === 0) return;
@@ -210,18 +165,13 @@ var yamlData = [];
   let readyPromise = null;
   let loaded = false;
 
-  /**
-    * Initializes `yamlData` by combining core, uploaded, and user-added
-    * companies.
-    *
-    * @returns {Promise<Array<Object>>} Final company list.
-    */
+   /** Initialisiert die Unternehmensliste aus Kern-, Upload- und Benutzerdaten. */
    async function init() {
     const coreData = await fetchCore();
     const zusaetzliche = await loadUploaded(coreData);
     yamlData = dedupliziere([...coreData, ...zusaetzliche]);
     window.yamlData = yamlData;
-    // Append user companies.
+    // Benutzerdefinierte Unternehmen anhängen.
     const userCompanies = getUserCompanies();
     if (userCompanies.length > 0) {
       userCompanies.forEach((c) => {
@@ -232,7 +182,7 @@ var yamlData = [];
       window.yamlData = yamlData;
     }
     loaded = true;
-    // Diagnostic log: how many, which, user companies and saved model company.
+    // Diagnoseprotokoll: Anzahl und Namen der Unternehmen sowie gespeichertes Modellunternehmen.
     try {
       showCompanyInfo();
     } catch (e) {
@@ -244,12 +194,7 @@ var yamlData = [];
     return yamlData;
   }
 
-  /**
-    * Logs company information to the console and returns a small summary.
-    *
-    * @returns {{count:number, userCompanies:Array<string>, myCompany:string|null, list:Array<string>}}
-    *   Summary object.
-    */
+   /** Gibt Unternehmensinformationen in der Konsole aus und liefert eine Zusammenfassung. */
    function showCompanyInfo() {
     const userCompanies = getUserCompanies();
     const myCompany = (localStorage.getItem("myCompany") || "").trim();
@@ -281,70 +226,40 @@ var yamlData = [];
       list: liste,
     };
   }
-  /**
-    * Returns the currently loaded company dataset.
-    *
-    * @returns {Array<Object>} Current `yamlData` array.
-    */
+   /** Liefert die aktuell geladene Unternehmensliste. */
    function getCompanies() {
     return yamlData;
   }
-  /**
-    * Finds a company by its `unternehmen.name`.
-    *
-    * @param {string} name Exact company name.
-    * @returns {Object|undefined} Matching company object.
-    */
+   /** Sucht ein Unternehmen exakt nach seinem Namen. */
    function getCompanyByName(name) {
     return (yamlData || []).find((c) => c?.unternehmen?.name === name);
   }
-  /**
-    * Indicates whether the dataset has been initialized.
-    *
-    * @returns {boolean} `true` once initialization finished.
-    */
+   /** Gibt an, ob die Unternehmensdaten bereits initialisiert wurden. */
    function isLoaded() {
     return loaded;
   }
-  /**
-    * Returns a promise that resolves when initialization finished.
-    *
-    * @returns {Promise<Array<Object>>} Promise resolving to `yamlData`.
-    */
+   /** Liefert ein Promise, das nach Abschluss der Initialisierung aufgelöst wird. */
    function companiesReady() {
     if (!readyPromise) readyPromise = init();
     return readyPromise;
   }
-  /**
-    * Re-initializes companies (resets the ready promise and reloads core and uploads).
-    *
-    * @returns {Promise<void>}
-    */
+   /** Setzt die Initialisierung zurück und lädt die Unternehmen neu. */
    async function refreshCompanies() {
     readyPromise = null;
     await companiesReady();
   }
 
-  // Back-compat: no-op loaders for pages that still call them.
-  /**
-    * Backward-compatibility helper; the new loader no longer reads a separate YAML file
-    * directly in the page.
-    *
-    * @returns {boolean} Whether initialization completed.
-    */
+  // Kompatibilität: Leerfunktionen für Seiten, die sie noch aufrufen.
+   /** Kompatibilitätsfunktion: liefert nur den Ladezustand. */
    function loadYamlFromLocalStorage() {
     return loaded;
   }
-  /**
-    * Backward-compatibility helper; core YAML is loaded by the loader itself.
-    *
-    * @returns {void}
-    */
+   /** Kompatibilitätsfunktion ohne Funktion; die YAML-Daten lädt der Loader selbst. */
    function loadDefaultYaml() {
     /* handled by loader */
   }
 
-  // Expose globals.
+  // Globale Funktionen bereitstellen.
   window.BwRCompanies = {
     getCompanies,
     getCompanyByName,
@@ -366,6 +281,6 @@ var yamlData = [];
   window.loadYamlFromLocalStorage = loadYamlFromLocalStorage;
   window.loadDefaultYaml = loadDefaultYaml;
 
-  // Auto-start
+  // Automatischer Start
   readyPromise = init();
 })();

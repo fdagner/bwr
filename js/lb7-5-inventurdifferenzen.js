@@ -2,33 +2,17 @@
  * @file Aufgaben-Generator f?r Inventur- und Inventurdifferenzen (LB 7.5).
  */
 
-/**
- * Implements generateRandomNumber.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max (einschließlich). */
 function generateRandomNumber(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
-/**
- * Implements generateRandomPercentage.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt eine ganzzahlige Zufallszahl für Prozentwerte zwischen min und max (einschließlich). */
 function generateRandomPercentage(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
-/**
- * Implements updateTable.
- *
- * @returns {unknown}
- */
+/** Befüllt die Aufgaben- und Lösungstabelle mit zufälligen Inventurwerten, Buchwerten und Differenzen je Werkstoffart. */
 function updateTable() {
   let werkstoffe = [
     "Rohstoffe",
@@ -42,7 +26,7 @@ function updateTable() {
   let tableContentl = "";
   let averageValue = 0;
 
-  // Calculate average value for werkstoffe other than "Rohstoffe"
+  // Durchschnittswert der übrigen Werkstoffe ermitteln
   for (let i = 1; i < werkstoffe.length; i++) {
     averageValue += generateRandomNumber(5000, 100000);
   }
@@ -68,6 +52,7 @@ function updateTable() {
     let inventoryDifference = -1 * (inventoryValue - accountingValue);
     if (inventoryDifference === 0) inventoryDifference = 0;
 
+    // Tabellenzeilen für Aufgabe und Lösung aufbauen
     tableContent += "<tr>";
     tableContent +=
       "<td style='text-align: left;border: 1px solid #ccc;padding: 15px;'>" +

@@ -74,14 +74,10 @@ function darlehenPunkteTag(punkte) {
 }
 
 // ============================================================================
-  // YAML / companies
+  // YAML-Unternehmensdaten
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown mit den Unternehmen aus yamlData. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
   const sel = document.getElementById("marketingKunde");
@@ -110,11 +106,7 @@ function fillCompanyDropdowns() {
     sel.appendChild(o);
   });
 }
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte eigene Unternehmen in allen passenden Dropdowns aus. */
 function autoSelectMyCompany() {
   const my = localStorage.getItem("myCompany");
   if (!my) return;
@@ -130,30 +122,15 @@ function autoSelectMyCompany() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements r2.
- *
- * @param {any} x
- * @returns {unknown}
- */
+/** Rundet einen Wert auf zwei Nachkommastellen. */
 function r2(x) {
   return Math.round(x * 100) / 100;
 }
-/**
- * Implements formatEuro.
- *
- * @param {any} v
- * @returns {unknown}
- */
+/** Formatiert eine Zahl als Euro-Betrag nach deutscher Schreibweise. */
 function formatEuro(v) {
   return v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
-/**
- * Implements formatProzent.
- *
- * @param {any} p
- * @returns {unknown}
- */
+/** Formatiert eine Zahl als Prozentwert mit geschütztem Leerzeichen. */
 function formatProzent(p) {
   return p.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + "&nbsp;%";
 }
@@ -167,15 +144,7 @@ const ARTEN = {
 // ============================================================================
 // TILGUNGSPLAN BERECHNEN
 // ============================================================================
-/**
- * Implements berechnePlan.
- *
- * @param {any} art
- * @param {any} K
- * @param {any} n
- * @param {any} p
- * @returns {unknown}
- */
+/** Berechnet Tilgungsplan, Annuität, Gesamtzinsen und Gesamtzahlung für eine Darlehensart. */
 function berechnePlan(art, K, n, p) {
   const q = p / 100;
   if (art === "annuitaet") {
@@ -237,14 +206,7 @@ function berechnePlan(art, K, n, p) {
   return { rows, annuitaet, gesamtZins, gesamtZahlung: r2(K + gesamtZins) };
 }
 
-/**
- * Implements findeRundungsfreieKreditsumme.
- *
- * @param {any} K
- * @param {any} n
- * @param {any} p
- * @returns {unknown}
- */
+/** Sucht eine nahe Kreditsumme, bei der die Annuität über die Laufzeit exakt gleich bleibt. */
 function findeRundungsfreieKreditsumme(K, n, p) {
   for (let d = 0; d <= 500; d += 10) {
     for (const s of d === 0 ? [0] : [-1, 1]) {
@@ -260,13 +222,7 @@ function findeRundungsfreieKreditsumme(K, n, p) {
 // ============================================================================
 // BUCHUNGSSATZ-TABELLE
 // ============================================================================
-/**
- * Implements bsHtml.
- *
- * @param {any} soll
- * @param {any} haben
- * @returns {unknown}
- */
+/** Stellt einen Buchungssatz als HTML-Tabelle mit Soll- und Haben-Spalten dar. */
 function bsHtml(soll, haben) {
   const rows = Math.max(soll.length, haben.length + soll.length - 1);
   const off = soll.length - 1;
@@ -286,13 +242,7 @@ function bsHtml(soll, haben) {
   return h + "</table>";
 }
 
-/**
- * Implements planTabelle.
- *
- * @param {any} plan
- * @param {any} art
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle des Tilgungsplans mit Summenzeile. */
 function planTabelle(plan, art) {
   const th =
     'style="border:1px solid #ccc;padding:4px 8px;background:#f0f4f8;text-align:right;"';
@@ -309,21 +259,13 @@ function planTabelle(plan, art) {
 // ============================================================================
 // AUFGABEN
 // ============================================================================
-/**
- * Implements erstelleAufgaben.
- *
- * @param {any} art
- * @param {any} K
- * @param {any} n
- * @param {any} p
- * @param {any} plan
- * @returns {unknown}
- */
+/** Erstellt die Aufgaben und Lösungen für die gewählte Darlehensart. */
 function erstelleAufgaben(art, K, n, p, plan) {
   const r1 = plan.rows[0];
   const rl = plan.rows[n - 1];
   const f = formatEuro;
   const pz = formatProzent(p);
+  /** Hervorhebt einen Lösungswert mit der CSS-Klasse „val“. */
   const val = (s) => `<span class="val">${s}</span>`;
 
   const buchAufnahme = {
@@ -487,11 +429,7 @@ let letzteDarlehensAufgabe = null;
 let renderedCharts = [];
 let chartGeneration = 0;
 
-/**
- * Implements zufallswerteSetzen.
- *
- * @returns {unknown}
- */
+/** Setzt zufällige Werte für Kredit, Laufzeit und Zins und zeigt die Aufgabe. */
 function zufallswerteSetzen() {
   document.getElementById("kreditInput").value = pick([
     9000, 12000, 18000, 24000, 30000, 60000,
@@ -503,11 +441,7 @@ function zufallswerteSetzen() {
   zeigeDarlehensAufgabe();
 }
 
-/**
- * Implements zeigeDarlehensAufgabe.
- *
- * @returns {unknown}
- */
+/** Validiert Eingaben, berechnet den Plan, zeichnet Tabelle und Diagramm und rendert die Aufgabe. */
 function zeigeDarlehensAufgabe() {
   renderedCharts.forEach((c) => {
     try {
@@ -587,6 +521,7 @@ function zeigeDarlehensAufgabe() {
   chartDiv.id = chartId;
   inner.appendChild(chartDiv);
 
+  // Diagrammkonfiguration: Tilgung und Zinsen gestapelt je Jahr.
   const chartOptions = {
     chart: {
       type: "bar",
@@ -688,6 +623,7 @@ function zeigeDarlehensAufgabe() {
     },
   };
 
+  // Diagramm nach dem Rendern als PNG in den Container schreiben.
   setTimeout(async () => {
     const chart = new ApexCharts(
       document.getElementById(chartId),
@@ -737,6 +673,7 @@ function zeigeDarlehensAufgabe() {
   const aufgaben = erstelleAufgaben(art, K, n, p, plan);
   const zinsText = formatProzent(p);
 
+  // Aufgabenstellung, Tilgungsplan und Lösungsbereich zusammensetzen.
   const aufgabenHtml = `
     <div class="aufgaben-section">
       <h2>Aufgaben</h2>
@@ -801,11 +738,7 @@ function zeigeDarlehensAufgabe() {
 // ============================================================================
 // (belege.html, beleg=kontoauszug) zeigt. Die Wertstellungen (plus Gutschrift /
 
-/**
- * Implements renderBelegButtonsDarlehen.
- *
- * @returns {unknown}
- */
+/** Erstellt Kontoauszug-Buttons für alle Buchungssatz-Aufgaben. */
 function renderBelegButtonsDarlehen() {
   const col = document.getElementById("button-column");
   if (!col || !letzteDarlehensAufgabe) return;
@@ -813,6 +746,7 @@ function renderBelegButtonsDarlehen() {
 
   const jahr = new Date().getFullYear();
 
+  // Für jede Buchungssatz-Aufgabe einen Kontoauszug mit Zufallsdaten erzeugen.
   letzteDarlehensAufgabe.aufgaben.forEach((a) => {
     if (!a || !a.beleg) return; // nur Buchungssatz-Aufgaben bekommen einen Beleg
     const info = a.beleg;
@@ -887,12 +821,7 @@ Bei gelöster Aufgabe: bestätigen, auf Formfehler hinweisen (Tausenderpunkt, �
 ###AUFGABEN###
 `;
 
-/**
- * Implements klartext.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Wandelt HTML in bereinigten Klartext um. */
 function klartext(s) {
   return s
     .replace(/<[^>]+>/g, " ")
@@ -902,11 +831,7 @@ function klartext(s) {
     .trim();
 }
 
-/**
- * Implements erstelleKiPromptTextDarlehen.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt mit Darlehenskontext und Aufgaben samt Musterlösungen. */
 function erstelleKiPromptTextDarlehen() {
   if (!letzteDarlehensAufgabe)
     return KI_BASE_PROMPT.replace(
@@ -924,11 +849,7 @@ function erstelleKiPromptTextDarlehen() {
   return KI_BASE_PROMPT.replace("###AUFGABEN###", kontext + "\n\n" + txt);
 }
 
-/**
- * Implements kopiereKiPromptDarlehen.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPromptDarlehen() {
   navigator.clipboard
     .writeText(erstelleKiPromptTextDarlehen())
@@ -949,11 +870,7 @@ function kopiereKiPromptDarlehen() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschauDarlehen.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschauDarlehen() {
   const v = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -990,6 +907,7 @@ function darlehenIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -1359,6 +1277,7 @@ function darlehenScormFall(d) {
   const punkteListe = darlehenPunkteListe(d.art);
   let loesungHtml = "";
 
+  // Jede Aufgabe in eine SCORM-Teilaufgabe (Auswahl oder Buchungssatz) umwandeln.
   const teile = d.aufgaben.map((a, i) => {
     const istTheorie = i <= 3 || (i === 6 && d.art !== "fest");
     const punkte = punkteListe[i] || 1;
@@ -1443,6 +1362,7 @@ function exportiereScormDarlehen() {
     abzahlung: "Abzahlungsdarlehen",
     annuitaet: "Annuitätendarlehen",
   };
+  /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
   const konten = (window.KONTENPLAN || []).map((konto) =>
     kontoLabel(konto.nr),
   );
@@ -1459,13 +1379,16 @@ window.exportiereScormDarlehen = exportiereScormDarlehen;
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
+// Initialisierung: Kundenliste laden und erste Darlehensaufgabe anzeigen.
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("marketingKunde");
+  // Kundenwechsel übernimmt den gewählten Namen.
   if (kundeSelect) {
     kundeSelect.addEventListener("change", () => {
       kunde = kundeSelect.value.trim() || "<i>[Modellunternehmen]</i>";
     });
   }
+  // Auf YAML-Daten warten, falls sie noch nicht geladen sind.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

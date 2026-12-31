@@ -3,17 +3,12 @@
  */
 // Begin Marketing
 
-/**
- * Implements updateChartPoint.
- *
- * @param {any} pointIndex
- * @param {any} value
- * @returns {unknown}
- */
+/** Verschiebt einen Punkt der Produktlebenszyklus-Kurve im SVG-Pfad auf den neuen Wert. */
 function updateChartPoint(pointIndex, value) {
   const chartLine = document.getElementById("chartLine");
   let d = chartLine.getAttribute("d");
 
+  // Punkt-Koordinate im SVG-Pfad ersetzen
   d = d.replace(
     new RegExp(`(${pointIndex * 100 + 25},)([0-9]+)`),
     (_, prefix, oldValue) => `${prefix}${300 - value}`,
@@ -26,12 +21,7 @@ let labelsVisible = true;
 let colorlabelsVisible = true;
 let linieVisible = true;
 
-/**
- * Implements cycleToggleLabels.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Schaltet die Beschriftungen der Kurvenpunkte ein oder aus. */
 function cycleToggleLabels(input) {
   labelsVisible =
     input && typeof input.checked === "boolean"
@@ -43,12 +33,7 @@ function cycleToggleLabels(input) {
   );
 }
 
-/**
- * Implements cycleToggleColorlabels.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Schaltet die farbigen Phasenbeschriftungen ein oder aus. */
 function cycleToggleColorlabels(input) {
   colorlabelsVisible =
     input && typeof input.checked === "boolean"
@@ -61,12 +46,7 @@ function cycleToggleColorlabels(input) {
   );
 }
 
-/**
- * Implements cycleToggleLinie.
- *
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Blendet die Produktlebenszyklus-Kurve ein oder aus. */
 function cycleToggleLinie(input) {
   linieVisible =
     input && typeof input.checked === "boolean"
@@ -78,11 +58,7 @@ function cycleToggleLinie(input) {
   }
 }
 
-/**
- * Implements produktlebenszyklusHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt die Produktlebenszyklus-Grafik als SVG-Datei herunter. */
 function produktlebenszyklusHerunterladen() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -96,11 +72,7 @@ function produktlebenszyklusHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements produktlebenszyklusKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert das HTML der Produktlebenszyklus-Grafik in die Zwischenablage. */
 function produktlebenszyklusKopiereInZwischenablage() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -113,11 +85,7 @@ function produktlebenszyklusKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements produktlebenszyklusHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rendert die Grafik per html2canvas und lädt sie als PNG-Datei herunter. */
 function produktlebenszyklusHerunterladenAlsPNG() {
   const produktlebenszyklusContainer = document.getElementById(
     "produktlebenszyklusContainer",
@@ -125,6 +93,7 @@ function produktlebenszyklusHerunterladenAlsPNG() {
 
   html2canvas(produktlebenszyklusContainer, optionshtml2canvas).then(
     (canvas) => {
+      // Canvas-Ausgabe als PNG-Datei speichern
       const dataURL = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = dataURL;
@@ -149,11 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
   updateAddButtonState();
 });
 
-/**
- * Implements addMarkierung.
- *
- * @returns {unknown}
- */
+/** Fügt der Grafik eine neue Markierung mit Farbe, Position und Beschriftung hinzu. */
 function addMarkierung() {
   if (markierungen.length >= MAX_MARKIERUNGEN) {
     zeigeModal("Maximale Anzahl von Markierungen erreicht (5)");
@@ -174,6 +139,7 @@ function addMarkierung() {
 
   markierungen.push(markierung);
 
+  // Steuerelemente für die neue Markierung anlegen
   createMarkierungControl(markierung);
 
   // SVG-Elemente erstellen
@@ -182,12 +148,7 @@ function addMarkierung() {
   updateAddButtonState();
 }
 
-/**
- * Implements createMarkierungControl.
- *
- * @param {any} markierung
- * @returns {unknown}
- */
+/** Erstellt die Steuerelemente für Position, Text und Sichtbarkeit einer Markierung. */
 function createMarkierungControl(markierung) {
   const container = document.getElementById("markierungenContainer");
   container.classList.add("flex-row");
@@ -241,12 +202,7 @@ function createMarkierungControl(markierung) {
   container.appendChild(div);
 }
 
-/**
- * Implements createMarkierungSVG.
- *
- * @param {any} markierung
- * @returns {unknown}
- */
+/** Erzeugt das Kreuz samt Beschriftung für eine Markierung im SVG. */
 function createMarkierungSVG(markierung) {
   const svgContainer = document.getElementById("markierungenSVG");
 
@@ -291,13 +247,7 @@ function createMarkierungSVG(markierung) {
   updateMarkierungPosition(markierung.id, markierung.position);
 }
 
-/**
- * Implements updateMarkierungPosition.
- *
- * @param {any} id
- * @param {any} value
- * @returns {unknown}
- */
+/** Aktualisiert die Position einer Markierung entlang der Kurve und das Phasen-Label. */
 function updateMarkierungPosition(id, value) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -307,6 +257,7 @@ function updateMarkierungPosition(id, value) {
   const group = document.getElementById(`markierung-svg-${id}`);
   const path = document.getElementById("chartLine");
 
+  // Punkt auf der Kurve und Versatz aus der Steigung berechnen
   const length = path.getTotalLength();
   const point = path.getPointAtLength(((value - 50) / 625) * length);
 
@@ -331,13 +282,7 @@ function updateMarkierungPosition(id, value) {
   }
 }
 
-/**
- * Implements updateMarkierungText.
- *
- * @param {any} id
- * @param {any} text
- * @returns {unknown}
- */
+/** Übernimmt die gekürzte Beschriftung einer Markierung in Daten und SVG. */
 function updateMarkierungText(id, text) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -352,13 +297,7 @@ function updateMarkierungText(id, text) {
   }
 }
 
-/**
- * Implements toggleMarkierungText.
- *
- * @param {any} id
- * @param {HTMLInputElement} [input] Optional switch checkbox.
- * @returns {unknown}
- */
+/** Blendet die Beschriftung einer Markierung ein oder aus. */
 function toggleMarkierungText(id, input) {
   const markierung = markierungen.find((m) => m.id === id);
   if (!markierung) return;
@@ -374,12 +313,7 @@ function toggleMarkierungText(id, input) {
   }
 }
 
-/**
- * Implements removeMarkierung.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Entfernt eine Markierung aus Daten, Steuerelementen und SVG. */
 function removeMarkierung(id) {
   const index = markierungen.findIndex((m) => m.id === id);
   if (index === -1) return;
@@ -398,11 +332,7 @@ function removeMarkierung(id) {
   updateAddButtonState();
 }
 
-/**
- * Implements updateAddButtonState.
- *
- * @returns {unknown}
- */
+/** Aktualisiert den Hinzufügen-Button abhängig von der Anzahl der Markierungen. */
 function updateAddButtonState() {
   const btn = document.getElementById("addMarkierungBtn");
   if (btn) {
@@ -425,13 +355,7 @@ function updateAddButtonState() {
   }
 }
 
-/**
- * Implements getSlope.
- *
- * @param {any} path
- * @param {any} t
- * @returns {unknown}
- */
+/** Berechnet die Steigung der Kurve an der Stelle t für den Versatz der Markierung. */
 function getSlope(path, t) {
   const epsilon = 0.001;
   const p1 = path.getPointAtLength(t * path.getTotalLength());

@@ -428,6 +428,7 @@ function kzRenderChart() {
   }
   chartElement.innerHTML = "";
 
+  // Datenreihen und Farben aus den ausgewählten Kennzahlen aufbauen
   const series = [];
   const colors = [];
   auswahl.forEach((k) => {
@@ -504,10 +505,12 @@ function kzRenderChart() {
   }));
 
   const heute = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const pad2 = (n) => String(n).padStart(2, "0");
   const datum = `${heute.getFullYear()}-${pad2(heute.getMonth() + 1)}-${pad2(heute.getDate())}`;
   const exportName = `${datum}-kennzahlen-Zeitvergleich`;
 
+  // Chart-Optionen mit Achsen, Legende und Tooltips definieren
   const options = {
     chart: {
       type: "line",
@@ -591,6 +594,7 @@ function kzRenderChart() {
       },
     },
   };
+  // Diagramm rendern und Bild für die Aufgabe erzeugen
   const chart = new ApexCharts(chartElement, options);
   kzZeitChart = chart;
   Promise.resolve(chart.render()).then(async () => {
@@ -733,6 +737,7 @@ function kzRenderAufgabe() {
   const darstellung = darstellungSelect ? darstellungSelect.value : "beides";
   const mitDiagramm = darstellung !== "tabelle";
   const mitTabelle = darstellung !== "diagramm";
+  // Tabelle, Branchendurchschnitt und Analyse-HTML aufbauen
   const kopf =
     auswahl.map((k) => `<th>${kzEsc(k.label)}</th>`).join("");
   let tabelle =
@@ -861,9 +866,11 @@ function kzAutoSelectMyCompany() {
   }
 }
 
+/** Initialisiert die Kennzahlenansicht, Standardauswahl, Eingaben und Aktionen. */
 function kzInitialisiere() {
   kzFuelleUnternehmen();
   kzAutoSelectMyCompany();
+  // Standard-Kennzahlen vorauswählen und Startdaten erzeugen
   document.querySelectorAll(".kz-check").forEach(function (checkbox) {
     checkbox.checked =
       checkbox.dataset.kennzahl === "barLiq" ||
@@ -886,6 +893,7 @@ function kzInitialisiere() {
   document.querySelectorAll(".kz-check").forEach(function (checkbox) {
     checkbox.addEventListener("change", kzRenderAlles);
   });
+  // Eingabeänderungen in Tabelle und Diagramm übernehmen
   const tabelleWrap = document.getElementById("kzTabelleWrap");
   if (tabelleWrap) {
     tabelleWrap.addEventListener("input", function (event) {
@@ -919,6 +927,7 @@ function kzInitialisiere() {
       }
     });
   }
+  // Aufgabe aus den aktuellen Werten erzeugen und anzeigen
   const aufgabeBtn = document.getElementById("kzAufgabeBtn");
   if (aufgabeBtn) {
     aufgabeBtn.addEventListener("click", async function () {
@@ -1142,6 +1151,7 @@ function erstelleKiPromptText() {
   return KZ_KI_ASSISTENT_PROMPT;
 }
 
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1164,6 +1174,7 @@ function kopiereKiPrompt() {
 }
 window.kopiereKiPrompt = kopiereKiPrompt;
 
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

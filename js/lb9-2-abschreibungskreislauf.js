@@ -4,6 +4,7 @@
 // ============================================================================
 // ============================================================================
 
+// Aussagenkatalog mit Wahrheitswert, Bereich und Begründung
 const aussagenDatenbank = [
   {
     aussage:
@@ -160,6 +161,7 @@ const aussagenDatenbank = [
 // ============================================================================
 // ============================================================================
 
+// Ausgefüllte und leere SVG-Grafik des Abschreibungskreislaufs
 const svgAusgefuellt = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 680" style="width:100%;max-width:780px;display:block;margin-bottom:16px;font-family:Arial,sans-serif;">
 
@@ -276,11 +278,7 @@ const svgLeer = `
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeWahrFalsch.
- *
- * @returns {unknown}
- */
+/** Wählt zufällige Wahr/Falsch-Aussagen aus und zeigt Aufgaben, Lösungen, Begründungen und SVG-Grafiken an. */
 function zeigeZufaelligeWahrFalsch() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -334,11 +332,7 @@ function zeigeZufaelligeWahrFalsch() {
     vorschau.textContent = erstelleKiPromptTextAbschreibung();
   }
 }
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und passt den Button-Text an. */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -354,6 +348,7 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 let letzteGenerierteAussagen = [];
 
+// KI-Assistent: Prompt-Vorlage mit Platzhalter für Aufgaben und Lösungen
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschaftsassistent für Schüler der Realschule (BwR). Du hilfst beim Verständnis des Abschreibungskreislaufs und der Buchführung von Sachanlagen.
 
@@ -408,11 +403,7 @@ Am Ende einer guten Begründung durch den Schüler:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
-/**
- * Implements erstelleKiPromptTextAbschreibung.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den aktuellen Aussagen und Musterlösungen. */
 function erstelleKiPromptTextAbschreibung() {
   if (letzteGenerierteAussagen.length === 0) {
     return KI_ASSISTENT_PROMPT.replace(
@@ -434,11 +425,7 @@ function erstelleKiPromptTextAbschreibung() {
   );
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -459,11 +446,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und passt den Button-Text an. */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -487,6 +470,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // MOODLE-EXPORT: ZUORDNUNG, KI-FREITEXT UND KI-FEEDBACK
 // ============================================================================
 
+// Moodle-Export: Einstellungen für Quiz-XML und KI-Fragetyp
 const MOODLE_AK_PRAEFIX = "9.2-02"; // Kennung Ihrer Aufgabensammlung
 const MOODLE_AK_TITELENDE = "meinBwR-Abschreibungskreislauf";
 const MOODLE_AK_PUNKTE = 1; // 1 Punkt je Aussage
@@ -496,12 +480,7 @@ const MOODLE_AK_ANWEISUNG =
   "jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
   "Je Aussage gibt es 1 Punkt.";
 
-/**
- * Escapes a value for XML text nodes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapeter Text.
- */
+/** Maskiert Sonderzeichen für XML-Textknoten. */
 function akEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -509,12 +488,7 @@ function akEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Kapselt einen Text in einen CDATA-Abschnitt und maskiert „]]>“. */
 function akCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -581,6 +555,7 @@ function exportiereMoodle() {
   const xml = akBaueXml(letzteGenerierteAussagen);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-abschreibungskreislauf-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

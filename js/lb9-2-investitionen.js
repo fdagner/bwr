@@ -9,12 +9,14 @@
 
 const INV_AKTUELLES_JAHR = new Date().getFullYear();
 
+/** Ersetzt Jahres-Platzhalter wie `{Y+1}` durch das aktuelle Jahr plus Versatz. */
 function invErsetzteJahre(text) {
   return String(text).replace(/\{[YB]([+-]\d+)\}/g, (_, offset) => {
     return INV_AKTUELLES_JAHR + parseInt(offset, 10);
   });
 }
 
+/** Maskiert HTML-Sonderzeichen in einem Text für die Ausgabe als HTML. */
 function invEsc(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -23,6 +25,7 @@ function invEsc(text) {
     .replace(/"/g, "&quot;");
 }
 
+/** Zieht zufällig `n` Elemente aus `arr` (mit Zurücklegen, falls `n` größer ist). */
 function invRandomSample(arr, n) {
   const result = [];
   const pool = [...arr];
@@ -34,6 +37,7 @@ function invRandomSample(arr, n) {
   return result;
 }
 
+/** Mischt eine Kopie des Arrays zufällig (Fisher-Yates-Verfahren). */
 function invShuffle(array) {
   const a = [...array];
   for (let i = a.length - 1; i > 0; i--) {
@@ -225,6 +229,7 @@ const INVESTITIONS_ZIEL_SPALTEN = [
   },
 ];
 
+/** Verknüpft die enthaltenen Investitionsziele in fester Reihenfolge mit „und“. */
 function invZielName(ziele) {
   const reihenfolge = ["ökonomisch", "ökologisch", "sozial"];
   return reihenfolge.filter((z) => ziele.includes(z)).join(" und ");
@@ -236,6 +241,7 @@ let letzteInvestitionen = { art: "ziele", eintraege: [] };
 // UNTERNEHMEN / DROPDOWN
 // ============================================================================
 
+/** Ermittelt das gewählte Unternehmen aus Dropdown, localStorage oder Fallback. */
 function invAktuellerKunde() {
   const select = document.getElementById("investitionenKunde");
   return (
@@ -245,6 +251,7 @@ function invAktuellerKunde() {
   );
 }
 
+/** Befüllt das Unternehmens-Dropdown sortiert nach Branche und Name. */
 function invFillCompanyDropdowns() {
   if (!Array.isArray(window.yamlData) || window.yamlData.length === 0) return;
   const sortedCompanies = [...window.yamlData].sort((a, b) => {
@@ -280,6 +287,7 @@ function invFillCompanyDropdowns() {
   if (bisher) select.value = bisher;
 }
 
+/** Wählt automatisch das in localStorage gespeicherte Unternehmen aus. */
 function invAutoSelectMyCompany() {
   const select = document.getElementById("investitionenKunde");
   if (!select) return;
@@ -303,6 +311,7 @@ function invAutoSelectMyCompany() {
 // AUFGABENGENERATOR
 // ============================================================================
 
+/** Erzeugt eine neue Investitionsaufgabe und aktualisiert Aufgabentabellen, Lösungen und Exportknopf. */
 function updateInvestitionen() {
   const artSelect = document.getElementById("investitionenArt");
   const artWert = artSelect ? artSelect.value : "ziele";
@@ -334,6 +343,7 @@ function updateInvestitionen() {
       : investitionsZieleLabels;
   const keys = Object.keys(quellen);
 
+  // Auswahl gleichmäßig auf die vorhandenen Kategorien verteilen
   const auswahlKeys = [];
   for (let i = 0; i < anzahl; i++) {
     auswahlKeys.push(keys[i % keys.length]);
@@ -347,6 +357,7 @@ function updateInvestitionen() {
     gezogen[k] = invRandomSample(quellen[k], counts[k]);
   });
 
+  // Aufgabentexte mit Unternehmensname und Jahresangaben aufbereiten
   const eintraege = auswahlKeys.map((k) => {
     const roh = gezogen[k].shift();
     if (istKombi) {
@@ -367,6 +378,7 @@ function updateInvestitionen() {
   const gemischt = invShuffle(eintraege);
   letzteInvestitionen = { art, eintraege: gemischt };
 
+  // Anweisung, Spaltenköpfe und Exportknopf an die Aufgabenart anpassen
   const anweisung = document.getElementById("investitionenAnweisung");
   if (anweisung) {
     anweisung.textContent = istKombi
@@ -418,9 +430,11 @@ function updateInvestitionen() {
     moodleBtn.dataset.export = istKombi ? "lueckentext" : "zuordnung";
   }
 
+  // Aufgaben- und Lösungstabelle zeilenweise aufbauen
   const zielZellenAufgabe = INVESTITIONS_ZIEL_SPALTEN.map(
     () => `<td style="border:1px solid #ccc; padding:10px;"></td>`,
   ).join("");
+  /** Baut die Lösungszellen der drei Ziel-Spalten mit „X“ für zutreffende Ziele. */
   const zielZellenLoesung = (eintrag) =>
     INVESTITIONS_ZIEL_SPALTEN.map(
       ({ key }) =>
@@ -464,11 +478,14 @@ function updateInvestitionen() {
   if (tabelleLoesung) tabelleLoesung.style.display = istKombi ? "none" : "";
   if (kartenAufgabe) kartenAufgabe.style.display = istKombi ? "" : "none";
   if (kartenLoesung) kartenLoesung.style.display = istKombi ? "" : "none";
+  // Kombinierte Fälle als mehrzeilige Tabelle je Investitionssituation
   if (istKombi) {
     const zellStil =
       "border:1px solid #ccc; padding:9px 10px; vertical-align:middle;";
+    /** Baut die HTML-Tabelle für kombinierte Investitionsfälle (optional mit Lösung). */
     const kombinierteTabelle = (loesung) => {
       const antwortStil = `${zellStil} text-align:center; font-weight:bold;`;
+      /** Erzeugt das Zellenpaar Zielbezeichnung und Lösungsmarkierung. */
       const zielPaar = (eintrag, key) => {
         const hatZiel =
           Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
@@ -528,6 +545,7 @@ function updateInvestitionen() {
 const MOODLE_INV_PRAEFIX = "9.2-INV#T";
 const MOODLE_INV_TITELENDE = "meinBwR-Zuordnen";
 
+/** Maskiert &, < und > für die Verwendung in Moodle-XML. */
 function invMoodleEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -535,12 +553,14 @@ function invMoodleEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
+/** Packt einen String in einen CDATA-Block und escaped enthaltenes `]]>`. */
 function invMoodleCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
+/** Liefert einen fortlaufenden Zeitstempel `JJMMTTHHMMSS` für eindeutige Moodle-Fragenamen. */
 function invMoodleIdBasis() {
   const SCHLUESSEL = "moodleInvestitionenLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -552,10 +572,12 @@ function invMoodleIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/** Baut das Moodle-XML einer Zuordnungsfrage (`matching`) aus Titel, Anweisung und Aufgaben. */
 function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
   const punkte = aufgaben.length * 1;
   let xml = `  <question type="matching">\n`;
@@ -576,6 +598,7 @@ function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
+  // Zwei gestaffelte Feedback-Hinweise für falsche Antworten
   const hintStil =
     "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
   const hinweise = [
@@ -590,6 +613,7 @@ function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
   return xml;
 }
 
+/** Baut das vollständige Quiz-XML mit Zuordnungsfrage für Ziele oder Investitionsarten. */
 function invBaueMatchingXml(art, aufgaben) {
   const anweisung =
     art === "arten"
@@ -603,6 +627,7 @@ function invBaueMatchingXml(art, aufgaben) {
   );
 }
 
+/** Formatiert Antwortoptionen als Moodle-Cloze-Liste mit „=“ vor richtigen Optionen. */
 function invClozeOptionen(optionen, richtige) {
   const richtig = Array.isArray(richtige) ? richtige : [richtige];
   return optionen
@@ -610,6 +635,7 @@ function invClozeOptionen(optionen, richtige) {
     .join("~");
 }
 
+/** Baut das Moodle-Cloze-XML für kombinierte Investitionsfälle mit Art- und Zielauswahl. */
 function invBaueKombiClozeXml(eintraege) {
   const basis = invMoodleIdBasis();
   const titel = `${MOODLE_INV_PRAEFIX}${basis}Kombi${MOODLE_INV_TITELENDE}`;
@@ -655,6 +681,7 @@ function invBaueKombiClozeXml(eintraege) {
   return xml;
 }
 
+/** Exportiert die zuletzt erzeugte Aufgabe als Moodle-XML-Datei (Zuordnung oder Lückentext). */
 function exportiereMoodle() {
   if (!letzteInvestitionen.eintraege.length) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -680,6 +707,7 @@ function exportiereMoodle() {
   }
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `${dateiPraefix}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
@@ -697,6 +725,7 @@ function exportiereMoodle() {
 // MOODLE-EXPORT: FREITEXT (TABELLE IN DER ANTWORTVORLAGE)
 // ============================================================================
 
+/** Baut die Antworttabelle als HTML für den Freitext-Export, wahlweise mit Lösung. */
 function invMoodleAntwortTabelle(art, eintraege, loesung) {
   const kopfStil =
     "border:1px solid #555; padding:6px 8px; background-color:#d9d9d9; text-align:left;";
@@ -705,6 +734,7 @@ function invMoodleAntwortTabelle(art, eintraege, loesung) {
   const leer = `<td style="${zellStil}">&nbsp;</td>`;
 
   if (art === "kombination") {
+    /** Erzeugt das Zellenpaar Zielbezeichnung und Lösungsmarkierung. */
     const zielPaar = (eintrag, key) => {
       const hatZiel =
         Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
@@ -770,6 +800,7 @@ function invMoodleAntwortTabelle(art, eintraege, loesung) {
   </table>`;
 }
 
+/** Baut das Moodle-XML einer Freitextaufgabe mit Antwortvorlage und Lösungsinfo. */
 function invBaueFreitextXml(art, eintraege) {
   const basis = invMoodleIdBasis();
   const anweisung =
@@ -802,6 +833,7 @@ function invBaueFreitextXml(art, eintraege) {
   return xml;
 }
 
+/** Exportiert die zuletzt erzeugte Aufgabe als Moodle-Freitext-XML-Datei. */
 function exportiereMoodleFreitext() {
   if (!letzteInvestitionen.eintraege.length) {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
@@ -812,6 +844,7 @@ function exportiereMoodleFreitext() {
     letzteInvestitionen.eintraege,
   );
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `freitext-investitionen-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
@@ -830,6 +863,7 @@ window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 // SCORM-EXPORT
 // ============================================================================
 
+/** Exportiert die zuletzt erzeugte Aufgabe als SCORM-Paket über `SCORMExport`. */
 function exportiereScormInvestitionen() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -938,6 +972,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const anzahl = document.getElementById("anzahlInvestitionen");
   if (anzahl) anzahl.addEventListener("change", () => updateInvestitionen());
 
+  /** Füllt die Auswahl und zeigt die erste Aufgabe an. */
   const start = () => {
     invFillCompanyDropdowns();
     invAutoSelectMyCompany();

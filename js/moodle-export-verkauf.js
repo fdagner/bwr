@@ -60,6 +60,7 @@ function moodleVerkaufSkontoHtml(d) {
 function moodleErfasseVerkauf(d) {
   const nr = String(d.nr).padStart(2, "0");
 
+  /** Liefert die Soll-/Haben-Zeilen der Verkaufsbuchung (Forderung/Bank gegen Umsatz und USt). */
   const verkaufZeilen = () => [
     {
       d: d.konto2,
@@ -70,6 +71,7 @@ function moodleErfasseVerkauf(d) {
     { d: "", da: 0, c: "4800 UST", ca: moodleBetrag(d.ust) },
   ];
 
+  // Je nach Verkaufsmodus passende Moodle-Frage(n) anlegen
   if (d.modus === "verkaufDifferenzkalkulation") {
     return;
   } else if (d.modus === "verkaufskalkulation") {
@@ -88,6 +90,7 @@ function moodleErfasseVerkauf(d) {
       feedback: "",
       zeilen: verkaufZeilen(),
     });
+    // Teilaufgabe b aus dem zweiten Listeneintrag des Skonto-Satzes ableiten
     const lis = [...String(d.skontoSatz).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(
       (m) => m[1].trim(),
     );

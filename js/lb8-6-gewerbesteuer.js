@@ -8,21 +8,13 @@ let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
 let ortGewerbesteuer = "der Stadt";
 let yamlDataGewerbesteuer = [];
 
-/**
- * Implements getUserCompaniesGst.
- *
- * @returns {unknown}
- */
+/** Liest die benutzerdefinierten Unternehmen aus dem localStorage. */
 function getUserCompaniesGst() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-/**
- * Implements mergeUserCompaniesIntoYamlDataGst.
- *
- * @returns {unknown}
- */
+/** Ergänzt die YAML-Unternehmensliste um benutzerdefinierte Unternehmen und sortiert nach Branche. */
 function mergeUserCompaniesIntoYamlDataGst() {
   const userCompanies = getUserCompaniesGst();
   if (userCompanies.length === 0) return;
@@ -37,6 +29,7 @@ function mergeUserCompaniesIntoYamlDataGst() {
 // ============================================================================
 // ============================================================================
 
+// Standortfaktoren und Icons
 const harteStandortfaktorenPool = [
   "günstige Grundstückspreise und Mieten",
   "gute Verkehrsanbindung (Autobahn, Bahn)",
@@ -78,12 +71,7 @@ const standortfaktorIcons = {
   "familienfreundliche Einrichtungen (Kitas, Betreuung)": "👨‍👩‍👧",
 };
 
-/**
- * Implements getIcon.
- *
- * @param {any} text
- * @returns {unknown}
- */
+/** Liefert das passende Icon zu einem Standortfaktor. */
 function getIcon(text) {
   return standortfaktorIcons[text] || "•";
 }
@@ -91,12 +79,7 @@ function getIcon(text) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements formatCurrencyGst.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Formatiert eine Zahl als Währungsbetrag mit zwei Nachkommastellen (de-DE). */
 function formatCurrencyGst(value) {
   return (
     value.toLocaleString("de-DE", {
@@ -106,22 +89,12 @@ function formatCurrencyGst(value) {
   );
 }
 
-/**
- * Implements roundToTwoGst.
- *
- * @param {any} num
- * @returns {unknown}
- */
+/** Rundet eine Zahl auf zwei Nachkommastellen. */
 function roundToTwoGst(num) {
   return Math.round(num * 100) / 100;
 }
 
-/**
- * Implements shuffleArray.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Gibt eine zufällig gemischte Kopie eines Arrays zurück. */
 function shuffleArray(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -131,11 +104,7 @@ function shuffleArray(arr) {
   return a;
 }
 
-/**
- * Implements generateRandomGewerbeertrag.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Gewerbeertrag zwischen 100.000 und 800.900 Euro. */
 function generateRandomGewerbeertrag() {
   const min = 100,
     max = 800;
@@ -144,11 +113,7 @@ function generateRandomGewerbeertrag() {
   return val + rest;
 }
 
-/**
- * Implements generateRandomHebesatz.
- *
- * @returns {unknown}
- */
+/** Wählt einen zufälligen Hebesatz aus der Liste der gängigen Werte. */
 function generateRandomHebesatz() {
   const h = [
     300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440,
@@ -161,13 +126,7 @@ function generateRandomHebesatz() {
 // VALIDIERUNG
 // ============================================================================
 
-/**
- * Implements validatePositiveNumber.
- *
- * @param {any} val
- * @param {any} fieldName
- * @returns {unknown}
- */
+/** Prüft einen Eingabewert auf eine nicht-negative Zahl und liefert Wert bzw. Fehlermeldung. */
 function validatePositiveNumber(val, fieldName) {
   const n = parseFloat(val.toString().replace(",", "."));
   if (isNaN(n) || n < 0)
@@ -178,12 +137,7 @@ function validatePositiveNumber(val, fieldName) {
   return { valid: true, value: n };
 }
 
-/**
- * Implements showValidationError.
- *
- * @param {any} msg
- * @returns {unknown}
- */
+/** Zeigt eine Validierungsmeldung an oder blendet das Meldungsfeld aus. */
 function showValidationError(msg) {
   const el = document.getElementById("gstValidationError");
   if (!el) return;
@@ -191,11 +145,7 @@ function showValidationError(msg) {
   el.style.display = msg ? "block" : "none";
 }
 
-/**
- * Implements clearValidationError.
- *
- * @returns {unknown}
- */
+/** Löscht die angezeigte Validierungsmeldung. */
 function clearValidationError() {
   showValidationError("");
 }
@@ -204,11 +154,7 @@ function clearValidationError() {
 // INPUT-WERTE AUSLESEN
 // ============================================================================
 
-/**
- * Implements getGstInputValues.
- *
- * @returns {unknown}
- */
+/** Liest und validiert alle Eingabewerte zur Gewerbesteuer und liefert sie als Objekt. */
 function getGstInputValues() {
   const errors = [];
   const gewerbeertragRaw =
@@ -283,12 +229,7 @@ function getGstInputValues() {
   };
 }
 
-/**
- * Implements getCheckedStandortfaktoren.
- *
- * @param {any} pool
- * @returns {unknown}
- */
+/** Liefert die angekreuzten Standortfaktoren eines Pools. */
 function getCheckedStandortfaktoren(pool) {
   const result = [];
   document
@@ -303,6 +244,7 @@ function getCheckedStandortfaktoren(pool) {
 // BERECHNUNG
 // ============================================================================
 
+/** Berechnet steuerpflichtigen Gewerbeertrag, Steuermessbetrag und Gewerbesteuer. */
 function berechneGewerbesteuer(
   gewerbeertrag,
   freibetrag,
@@ -318,6 +260,7 @@ function berechneGewerbesteuer(
 // ============================================================================
 // ============================================================================
 
+/** Baut die HTML-Vorlage einer Stadt mit Steuersätzen und Standortfaktoren. */
 function erstelleStadtVorlageHTML(
   ort,
   hebesatz,
@@ -428,13 +371,7 @@ function erstelleStadtVorlageHTML(
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleAufgabenHTML.
- *
- * @param {any} values
- * @param {any} faktoren
- * @returns {unknown}
- */
+/** Baut die Aufgabenstellung zur Gewerbesteuer mit Stadtvorlage. */
 function erstelleAufgabenHTML(values, faktoren) {
   const {
     gewerbeertrag,
@@ -477,12 +414,7 @@ function erstelleAufgabenHTML(values, faktoren) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleLoesungHTML.
- *
- * @param {any} values
- * @returns {unknown}
- */
+/** Baut die Lösung mit Erklärung, Berechnungstabelle und Standortfaktoren. */
 function erstelleLoesungHTML(values) {
   const { gewerbeertrag, freibetrag, steuermesszahl, hebesatz } = values;
   const { steuerpflichtiger, messbetrag, gewerbesteuer } =
@@ -563,11 +495,7 @@ function erstelleLoesungHTML(values) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleCheckboxUI.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Checkbox-Auswahl für harte und weiche Standortfaktoren. */
 function erstelleCheckboxUI() {
   const colStyle = "display:flex; flex-direction:column; gap:0;";
   const headStyle =
@@ -611,11 +539,7 @@ function erstelleCheckboxUI() {
     </fieldset>`;
 }
 
-/**
- * Implements renderCheckboxUI.
- *
- * @returns {unknown}
- */
+/** Rendert die Standortfaktor-Checkboxen in den vorgesehenen Container. */
 function renderCheckboxUI() {
   const container = document.getElementById("standortCheckboxContainer");
   if (!container) return;
@@ -625,12 +549,9 @@ function renderCheckboxUI() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements ladeYamlGewerbesteuer.
- *
- * @returns {unknown}
- */
+/** Lädt die Unternehmensdaten aus localStorage oder der YAML-Datei und löst ein Ladeereignis aus. */
 function ladeYamlGewerbesteuer() {
+  // Zuerst gespeicherte Daten versuchen, sonst die YAML-Datei laden
   const saved =
     localStorage.getItem("uploadedYamlCompanyData") ||
     localStorage.getItem("standardYamlData");
@@ -657,11 +578,7 @@ function ladeYamlGewerbesteuer() {
   return false;
 }
 
-/**
- * Implements fillCompanyDropdownGst.
- *
- * @returns {unknown}
- */
+/** Füllt das Unternehmens-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdownGst() {
   if (!yamlDataGewerbesteuer?.length) return;
   const select = document.getElementById("gstKunde");
@@ -691,12 +608,7 @@ function fillCompanyDropdownGst() {
   });
 }
 
-/**
- * Implements getOrtFromYaml.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Liefert den Ort eines Unternehmens aus den geladenen YAML-Daten. */
 function getOrtFromYaml(name) {
   if (!yamlDataGewerbesteuer?.length || !name) return null;
   const eintrag = yamlDataGewerbesteuer.find(
@@ -705,11 +617,7 @@ function getOrtFromYaml(name) {
   return eintrag?.unternehmen?.adresse?.ort || null;
 }
 
-/**
- * Implements autoSelectMyCompanyGst.
- *
- * @returns {unknown}
- */
+/** Wählt das eigene Unternehmen aus localStorage im Dropdown und übernimmt es. */
 function autoSelectMyCompanyGst() {
   const name = localStorage.getItem("myCompany");
   if (!name) return;
@@ -720,12 +628,7 @@ function autoSelectMyCompanyGst() {
   setKundeGst(name);
 }
 
-/**
- * Implements setKundeGst.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Setzt das aktuelle Unternehmen samt Ort aus den YAML-Daten. */
 function setKundeGst(name) {
   kundeGewerbesteuer = name || "<i>[Modellunternehmen]</i>";
   const ort = getOrtFromYaml(name);
@@ -740,11 +643,7 @@ function setKundeGst(name) {
 // ZUFALLSWERTE
 // ============================================================================
 
-/**
- * Implements setzeZufallswerte.
- *
- * @returns {unknown}
- */
+/** Setzt zufällige Startwerte für Gewerbeertrag und Hebesatz in die Eingabefelder. */
 function setzeZufallswerte() {
   const gewerbeertrag = generateRandomGewerbeertrag();
   const freibetrag = 24500;
@@ -765,11 +664,7 @@ function setzeZufallswerte() {
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeGewerbesteuerAufgaben.
- *
- * @returns {unknown}
- */
+/** Prüft Eingaben, erzeugt Aufgabe und Lösung und zeigt sie auf der Seite an. */
 function zeigeGewerbesteuerAufgaben() {
   const values = getGstInputValues();
   if (!values) return;
@@ -809,6 +704,7 @@ function zeigeGewerbesteuerAufgaben() {
 // ============================================================================
 // ============================================================================
 
+// KI-Assistent
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschaftsassistent für Schüler der Realschule (BwR, Lernbereich 7/8 – Gewerbesteuer und Standortfaktoren).
 
@@ -862,11 +758,7 @@ Du wartest stets auf die Eingabe des Schülers.
 
 let letzteGstAufgabe = null; // { values, faktoren, ort, unternehmen }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt inklusive aktueller Aufgabe und Musterlösung. */
 function erstelleKiPromptText() {
   if (!letzteGstAufgabe) {
     return KI_ASSISTENT_PROMPT.replace(
@@ -890,6 +782,7 @@ function erstelleKiPromptText() {
   const harte = getCheckedStandortfaktoren("hart");
   const weiche = getCheckedStandortfaktoren("weich");
 
+  // Aktuelle Aufgabe und Musterlösung als Text aufbereiten
   const aufgabenText = `
 Aufgabe – Wirtschaftsstandort ${ort}:
 
@@ -929,11 +822,7 @@ Aufgabe 3:
   );
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -955,11 +844,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert ihren Inhalt. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1002,6 +887,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Nach dem Laden der Unternehmensdaten Auswahl und Startwerte setzen
   document.addEventListener(
     "yamlDataGewerbesteuerLoaded",
     () => {
@@ -1012,6 +898,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { once: true },
   );
 
+  // Unternehmensdaten laden und Aufgabe anzeigen
   ladeYamlGewerbesteuer();
 
   if (yamlDataGewerbesteuer?.length) {
@@ -1026,6 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
 (function () {
   const _origZeige = window.zeigeGewerbesteuerAufgaben;
   if (typeof _origZeige !== "function") return;
+  /** Zeigt den Aufgabencontainer nach dem ersten Befüllen an. */
   window.zeigeGewerbesteuerAufgaben = function () {
     _origZeige();
     const c = document.getElementById("gstContainer");

@@ -8,19 +8,14 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
+// UNTERNEHMENSAUSWAHL
 // ============================================================================
 
-// ============================================================================
-// ============================================================================
-
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt das Unternehmens-Dropdown mit den nach Branche und Name sortierten YAML-Unternehmen. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
+  // Unternehmen nach Branche und Name sortieren
   const sortedCompanies = [...yamlData].sort((a, b) => {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
@@ -31,6 +26,7 @@ function fillCompanyDropdowns() {
   const kundeSelect = document.getElementById("vertriebKunde");
   if (!kundeSelect) return;
 
+  // Platzhalter-Option voranstellen
   kundeSelect.innerHTML = "";
   const opt = document.createElement("option");
   opt.value = "";
@@ -39,6 +35,7 @@ function fillCompanyDropdowns() {
   opt.selected = true;
   kundeSelect.appendChild(opt);
 
+  // Auswahloptionen für alle Unternehmen erzeugen
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -171,10 +168,10 @@ const ICONS = {
   </svg>`,
 };
 
-// Pfeil zwischen Stationen
 // ============================================================================
 // VERTRIEBSWEG-DEFINITIONEN
-// Jeder Eintrag hat:
+// Jeder Eintrag enthält Bezeichnung, Stufenanzahl, Stationen, Aufgabentexte
+// (formulierungen) und Lösungstext (loesung).
 // ============================================================================
 
 const vertriebswege = {
@@ -323,6 +320,7 @@ const vertriebswege = {
 };
 
 // ============================================================================
+// NAMENSVARIANTEN FÜR DAS MODELLUNTERNEHMEN
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -415,22 +413,20 @@ const ICON_SVGS = {
 
 const iconBase64Cache = {};
 
-/**
- * Implements renderIconsToBase64.
- *
- * @returns {unknown}
- */
+/** Rendert alle SVG-Icons über ein Canvas in Base64-PNG-Daten und speichert sie im Cache. */
 function renderIconsToBase64() {
   return new Promise((resolve) => {
     const keys = Object.keys(ICON_SVGS);
     let done = 0;
 
+    // Jedes Icon als SVG-Blob laden und in ein Image-Objekt überführen
     keys.forEach((key) => {
       const svgStr = ICON_SVGS[key];
       const blob = new Blob([svgStr], { type: "image/svg+xml" });
       const url = URL.createObjectURL(blob);
       const img = new Image();
 
+      // Icon auf ein 64x64-Canvas zeichnen und als Base64-PNG zwischenspeichern
       img.onload = () => {
         const canvas = document.createElement("canvas");
         canvas.width = 64;
@@ -460,15 +456,11 @@ function renderIconsToBase64() {
 // Pfeil als HTML-Entity. Word akzeptiert <img src="data:image/png;base64,...">
 // ============================================================================
 
-/**
- * Implements erstelleKettenGrafik.
- *
- * @param {any} stationen
- * @returns {unknown}
- */
+/** Baut aus den Stationen eines Vertriebswegs eine HTML-Tabelle mit Icon und Bezeichnung, verbunden durch Pfeile. */
 function erstelleKettenGrafik(stationen) {
   let html = `<table style="border-collapse:collapse; margin:12px 0;"><tr>`;
 
+  // Jede Station als Tabellenzelle mit Icon und Namen aufbauen
   stationen.forEach((station, idx) => {
     const b64 = iconBase64Cache[station.iconKey] || "";
     const iconTag = b64
@@ -480,6 +472,7 @@ function erstelleKettenGrafik(stationen) {
     html += station.bezeichnung;
     html += `</td>`;
 
+    // Pfeil zwischen aufeinanderfolgenden Stationen einfügen
     if (idx < stationen.length - 1) {
       html += `<td style="border:none; padding:0 6px; text-align:center; vertical-align:middle; font-size:1.2rem; color:#666; font-weight:bold;">&rarr;</td>`;
     }
@@ -490,14 +483,12 @@ function erstelleKettenGrafik(stationen) {
 }
 
 // ============================================================================
+// AUFGABEN-ANZEIGE
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeVertriebswege.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgaben- und Lösungsübersicht für eine zufällige Auswahl von Vertriebswegen. */
 function zeigeZufaelligeVertriebswege() {
+  // Ausgewählte Anzahl und Zielcontainer ermitteln
   const anzahlSelect = document.getElementById("vertriebAnzahl");
   const anzahl = parseInt(anzahlSelect?.value || "4");
   const container = document.getElementById("Container");
@@ -513,6 +504,7 @@ function zeigeZufaelligeVertriebswege() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
+  // Zufällige Aufgabenliste auffüllen, bis die gewünschte Anzahl erreicht ist
   const alleKeys = Object.keys(vertriebswege);
   let aufgabenListe = [];
   while (aufgabenListe.length < anzahl) {
@@ -520,9 +512,11 @@ function zeigeZufaelligeVertriebswege() {
   }
   aufgabenListe = aufgabenListe.slice(0, anzahl);
 
+  // HTML-Gerüste für Aufgaben und Lösungen anlegen
   let aufgabenHTML = "<h2>Aufgaben Vertriebswege</h2><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
+  // Für jeden Vertriebsweg Aufgabe und zugehörige Lösung erzeugen
   aufgabenListe.forEach((key, idx) => {
     const strat = vertriebswege[key];
     const ausgabe = pick(unternehmensVarianten)(anzeigeName);
@@ -610,15 +604,12 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
     .then(() => {
+      // Erfolgsmeldung am Button anzeigen und nach kurzer Zeit zurücksetzen
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
       btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
@@ -629,6 +620,7 @@ function kopiereKiPrompt() {
       }, 2500);
     })
     .catch((err) => {
+      // Fehler beim Zugriff auf die Zwischenablage abfangen
       console.error("Fehler beim Kopieren:", err);
       zeigeModal(
         "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
@@ -636,11 +628,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus und passt die Button-Beschriftung an. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -658,6 +646,7 @@ function toggleKiPromptVorschau() {
 // INITIALISIERUNG
 // ============================================================================
 
+// Unternehmensauswahl initialisieren und bei Bedarf auf YAML-Daten warten
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("vertriebKunde");
 
@@ -685,21 +674,19 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  // Prompt-Text in der Vorschau anzeigen
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 });
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt in allen Dropdowns mit der Klasse „meinUnternehmen" das gespeicherte Unternehmen aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
 
+  // Passenden Eintrag suchen und Auswahl samt Change-Event setzen
   const dropdowns = document.querySelectorAll("select.meinUnternehmen");
   dropdowns.forEach((dropdown) => {
     const options = Array.from(dropdown.options);
@@ -715,11 +702,13 @@ function autoSelectMyCompany() {
 document.addEventListener("DOMContentLoaded", function () {
   // Erst Icons als Base64 rendern UND auf YAML-Daten warten, dann Aufgaben starten
   renderIconsToBase64().then(function () {
+    /** Startet die Darstellung der Aufgaben, sobald die Unternehmensdaten bereitstehen. */
     const startAufgaben = function () {
       autoSelectMyCompany();
       zeigeZufaelligeVertriebswege();
     };
 
+    // Falls die Daten schon geladen sind, direkt starten, sonst auf das Event warten
     if (yamlData && yamlData.length > 0) {
       startAufgaben();
     } else {

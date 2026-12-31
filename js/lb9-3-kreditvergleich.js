@@ -102,6 +102,7 @@ function kvBepunktungTag(aufgabe) {
 }
 
 // ============================================================================
+// STYLES
 // ============================================================================
 const S = {
   kartenGrid:
@@ -163,11 +164,7 @@ const BANKEN = [
   "Sparkasse Fränkische Schweiz",
 ];
 
-/**
- * Implements fillBankDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt die Bank-Auswahllisten für Angebot A und B und wählt Standardbanken aus. */
 function fillBankDropdowns() {
   ["kkBankA", "kkBankB"].forEach((id) => {
     const sel = document.getElementById(id);
@@ -187,12 +184,9 @@ function fillBankDropdowns() {
 }
 
 // ============================================================================
+// BANK AUS UNTERNEHMENSDATEN
 // ============================================================================
-/**
- * Implements bankDesUnternehmens.
- *
- * @returns {unknown}
- */
+/** Liefert die in den Unternehmensdaten hinterlegte Hausbank des ausgewählten Kreditnehmers. */
 function bankDesUnternehmens() {
   const sel = document.getElementById("kkKreditnehmer");
   const name = sel ? sel.value : "";
@@ -203,11 +197,7 @@ function bankDesUnternehmens() {
     : "";
 }
 
-/**
- * Implements setzeBankA.
- *
- * @returns {unknown}
- */
+/** Setzt die Bank von Angebot A auf die Hausbank des Kreditnehmers und ergänzt sie bei Bedarf. */
 function setzeBankA() {
   const selA = document.getElementById("kkBankA");
   const bank = bankDesUnternehmens();
@@ -224,21 +214,14 @@ function setzeBankA() {
 }
 
 // ============================================================================
+// HAUPTREFINANZIERUNGSSATZ
 // ============================================================================
-/**
- * Implements initialisiereHrsEinstellung.
- *
- * @returns {unknown}
- */
+/** Initialisiert die Anzeige und das Eingabefeld für den Hauptrefinanzierungssatz. */
 function initialisiereHrsEinstellung() {
   const input = document.getElementById("kkHrs");
   const eingabefeld = document.getElementById("kkHrsBannerWert");
 
-  /**
-   * Implements aktualisiere.
-   *
-   * @returns {unknown}
-   */
+  /** Schreibt den aktuellen Hauptrefinanzierungssatz in Anzeige und Eingabefeld. */
   function aktualisiere() {
     const satz = getHauptrefinanzierungssatz();
     const txt =
@@ -268,8 +251,10 @@ function initialisiereHrsEinstellung() {
 }
 
 // ============================================================================
+// INITIALISIERUNG
 // ============================================================================
 
+// Initialisiert Dropdowns, HRS-Einstellung und erste Zufallsaufgabe beim Seitenladen.
 document.addEventListener("DOMContentLoaded", () => {
   fillBankDropdowns();
   initialisiereHrsEinstellung();
@@ -284,6 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Aufgabe sofort rendern, sobald die Unternehmensdaten geladen sind.
   if (window.yamlData && window.yamlData.length > 0) {
     fillCompanyDropdown();
     autoSelectMyCompany();
@@ -304,57 +290,30 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
+// ZUFALLS- UND FORMATIERUNGSHELFER
 // ============================================================================
 
-/**
- * Implements rndInt.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max (jeweils inklusive). */
 function rndInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-/**
- * Implements rndOf.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Wählt ein zufälliges Element aus dem übergebenen Array. */
 function rndOf(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-/**
- * Implements fmtZahl.
- *
- * @param {any} v
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Formatiert eine Zahl deutsch mit der angegebenen Anzahl an Nachkommastellen. */
 function fmtZahl(v, min = 0, max = 2) {
   return v.toLocaleString("de-DE", {
     minimumFractionDigits: min,
     maximumFractionDigits: max,
   });
 }
-/**
- * Implements fmtProzent.
- *
- * @param {any} v
- * @returns {unknown}
- */
+/** Formatiert einen Prozentwert als deutsch formatierten Text mit Prozentzeichen. */
 function fmtProzent(v) {
   return `${fmtZahl(v, 0, 2)}&nbsp;%`;
 }
-/**
- * Implements fmtEffektiv.
- *
- * @param {any} v
- * @returns {unknown}
- */
+/** Formatiert einen effektiven Zinssatz immer mit zwei Nachkommastellen. */
 function fmtEffektiv(v) {
   return `${fmtZahl(v, 2, 2)}&nbsp;%`;
 }
@@ -371,21 +330,12 @@ const AV_INPUT_RULES = {
   kkDisagioB: { label: "Disagio B", min: 0, max: 10, integer: false },
 };
 
-/**
- * Implements enthaeltUnsicherenInhalt.
- *
- * @param {any} str
- * @returns {unknown}
- */
+/** Prüft, ob ein String Zeichen enthält, die für Eingaben unzulässig sind. */
 function enthaeltUnsicherenInhalt(str) {
   return /[<>"'`;&|{}()\[\]\\\/]/.test(str);
 }
 
-/**
- * Implements validiereAlleInputs.
- *
- * @returns {unknown}
- */
+/** Validiert alle Eingabefelder gemäß AV_INPUT_RULES und markiert fehlerhafte Felder. */
 function validiereAlleInputs() {
   const errors = [];
   for (const [id, rule] of Object.entries(AV_INPUT_RULES)) {
@@ -424,12 +374,7 @@ function validiereAlleInputs() {
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Implements zeigeValidierungsFehler.
- *
- * @param {any} errors
- * @returns {unknown}
- */
+/** Zeigt Validierungsfehler oberhalb des Aufgaben-Buttons an oder entfernt ein vorhandenes Banner. */
 function zeigeValidierungsFehler(errors) {
   document.getElementById("av-validierungs-banner")?.remove();
   if (errors.length === 0) return;
@@ -444,6 +389,7 @@ function zeigeValidierungsFehler(errors) {
   if (btn) btn.insertAdjacentElement("beforebegin", banner);
 }
 
+/** Fügt das CSS für fehlerhafte Eingabefelder einmalig in den Seitenkopf ein. */
 (function injectValidierungsCSS() {
   if (document.getElementById("av-validierung-style")) return;
   const s = document.createElement("style");
@@ -453,16 +399,9 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
+// KREDITBERECHNUNG
 // ============================================================================
-/**
- * Implements berechneKredit.
- *
- * @param {any} kredit
- * @param {any} zins
- * @param {any} disagio
- * @param {any} tage
- * @returns {unknown}
- */
+/** Berechnet Auszahlungsbetrag, Zinsen, Kreditkosten und effektiven Zinssatz nach der 360-Tage-Methode. */
 function berechneKredit(kredit, zins, disagio, tage) {
   const disagioBetrag = roundToTwoDecimals((kredit * disagio) / 100);
   const auszahlung = roundToTwoDecimals(kredit - disagioBetrag);
@@ -493,13 +432,7 @@ const KREDIT_LAUFZEITEN = [
   90, 100, 200, 250, 300, 360, 400, 450, 500, 600, 720, 750, 800, 900, 1000,
   1080, 1200, 1250, 1440, 1500, 1800, 2000, 2250, 2500, 2700, 3000, 3600,
 ];
-/**
- * Implements genKonditionen.
- *
- * @param {any} kredit
- * @param {any} tage
- * @returns {unknown}
- */
+/** Erzeugt zwei Zins-/Disagio-Kombinationen mit möglichst unterschiedlichem effektivem Zinssatz im Zinskorridor. */
 function genKonditionen(kredit, tage) {
   const bereich = zinsbereich("unternehmenskredit-gut");
 
@@ -533,11 +466,7 @@ function genKonditionen(kredit, tage) {
   return ergebnis || { zA: bereich.min, dA: 0.5, zB: bereich.max, dB: 1 };
 }
 
-/**
- * Implements befuelleZufallswerte.
- *
- * @returns {unknown}
- */
+/** Füllt die Eingabefelder mit zufälligen Kreditkonditionen und zwei unterschiedlichen Banken. */
 function befuelleZufallswerte() {
   const kredit = rndOf([
     10000, 15000, 20000, 25000, 30000, 40000, 45000, 50000, 60000, 75000, 80000,
@@ -572,11 +501,7 @@ function befuelleZufallswerte() {
 // ============================================================================
 // DROPDOWN KREDITNEHMER
 // ============================================================================
-/**
- * Implements fillCompanyDropdown.
- *
- * @returns {unknown}
- */
+/** Befüllt die Kreditnehmer-Auswahl mit den nach Branche und Name sortierten Unternehmen. */
 function fillCompanyDropdown() {
   if (!yamlData || yamlData.length === 0) return;
   const sorted = [...yamlData].sort((a, b) => {
@@ -611,57 +536,27 @@ function fillCompanyDropdown() {
 // ============================================================================
 // KALKULATIONS-ZEILEN HELPER
 // ============================================================================
-/**
- * Implements kalkZeileNormal.
- *
- * @param {any} label
- * @param {any} wert
- * @returns {unknown}
- */
+/** Erzeugt eine Kalkulationstabellenzeile mit Bezeichnung und Betrag. */
 function kalkZeileNormal(label, wert) {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td></tr>`;
 }
-/**
- * Implements kalkZeileNormalPct.
- *
- * @param {any} label
- * @param {any} wert
- * @param {any} pct
- * @returns {unknown}
- */
+/** Erzeugt eine Kalkulationstabellenzeile mit Bezeichnung, Betrag und Prozentangabe. */
 function kalkZeileNormalPct(label, wert, pct = "") {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td><td style="${S.kalkPctTd}">${pct}</td></tr>`;
 }
-/**
- * Implements kalkZeileErgebnis.
- *
- * @param {any} label
- * @param {any} wert
- * @returns {unknown}
- */
+/** Erzeugt eine hervorgehobene Ergebnistabellenzeile mit Bezeichnung und Betrag. */
 function kalkZeileErgebnis(label, wert) {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td></tr>`;
 }
-/**
- * Implements kalkZeileErgebnisPct.
- *
- * @param {any} label
- * @param {any} wert
- * @param {any} pct
- * @returns {unknown}
- */
+/** Erzeugt eine hervorgehobene Ergebnistabellenzeile mit Bezeichnung, Betrag und Prozentangabe. */
 function kalkZeileErgebnisPct(label, wert, pct = "") {
   return `<tr><td style="${S.kalkErgebnisTd}">${label}</td><td style="${S.kalkErgebnisTdR}">${wert}</td><td style="${S.kalkPctResultTd}">${pct}</td></tr>`;
 }
 
 // ============================================================================
-// Main function: credit comparison
+// HAUPTFUNKTION: KREDITVERGLEICH
 // ============================================================================
-/**
- * Implements zeigeZufaelligenSatz.
- *
- * @returns {unknown}
- */
+/** Prüft die Eingaben, berechnet beide Angebote und rendert Aufgabe sowie Musterlösung. */
 function zeigeZufaelligenSatz() {
   const validierung = validiereAlleInputs();
   zeigeValidierungsFehler(validierung.errors);
@@ -688,13 +583,7 @@ function zeigeZufaelligenSatz() {
     document.getElementById("kkKreditnehmer")?.value?.trim() ||
     String(kunde).replace(/<[^>]+>/g, "");
 
-  /**
-   * Implements leseInput.
-   *
-   * @param {any} id
-   * @param {any} def
-   * @returns {unknown}
-   */
+  /** Liest einen Zahlenwert aus einem Eingabefeld und liefert bei leerer oder ungültiger Eingabe den Standardwert. */
   function leseInput(id, def) {
     const el = document.getElementById(id);
     if (!el || el.value === "") return def;
@@ -748,6 +637,7 @@ function zeigeZufaelligenSatz() {
     diffPP,
   };
 
+  /** Baut die Aufgaben-Tabelle einer Angebotskarte. */
   const zeilenAufgabe = (kal, effText) => `
     ${kalkZeileNormal("Kreditbetrag", formatCurrency(kredit))}
     ${kalkZeileNormal("Zinssatz p.&nbsp;a.", fmtProzent(kal.zins))}
@@ -755,6 +645,7 @@ function zeigeZufaelligenSatz() {
     ${kalkZeileNormal("Laufzeit (Tage)", fmtZahl(tage, 0, 0))}
     ${kalkZeileErgebnis("Effektiver Zinssatz", effText)}`;
 
+  // Aufgabenkarten für Angebot A und (bei Vergleich) Angebot B aufbauen.
   const karteA_aufgabe = `
 <div style="${S.karte}">
   <div style="${S.karteTitel}">Angebot A</div>
@@ -772,6 +663,7 @@ function zeigeZufaelligenSatz() {
   <table style="${S.kalkTable}">${zeilenAufgabe(kalkB, "<strong>?</strong>")}</table>
 </div>`;
 
+  // Aufgabentext passend zur Variante (Einzel- oder Vergleichsaufgabe) erzeugen.
   const aufgabeHtml =
     variante === 1
       ? `
@@ -790,15 +682,7 @@ function zeigeZufaelligenSatz() {
   </ol>
 </div>`;
 
-  /**
-   * Implements loesungKarte.
-   *
-   * @param {any} brief
-   * @param {any} bank
-   * @param {any} kal
-   * @param {any} guenstig
-   * @returns {unknown}
-   */
+  /** Baut die Lösungskarte eines Angebots mit Auszahlungs-, Zins- und Effektivzinssatzrechnung. */
   function loesungKarte(brief, bank, kal, guenstig) {
     const proz = fmtZahl(100 - kal.disagio, 0, 2);
 
@@ -829,6 +713,7 @@ function zeigeZufaelligenSatz() {
   const karteA_loesung = loesungKarte("A", nameA, kalkA, istAGuenstig);
   const karteB_loesung = loesungKarte("B", nameB, kalkB, !istAGuenstig);
 
+  // Vergleichstext und Begründung je nach Zins- und Disagio-Konstellation formulieren.
   const niedrigerNominalIstA = kalkA.zins < kalkB.zins;
   const nominalGleich = kalkA.zins === kalkB.zins;
   const nominalNiedrigerName = niedrigerNominalIstA ? nameA : nameB;
@@ -861,6 +746,7 @@ function zeigeZufaelligenSatz() {
 </div>
 <div style="margin-top:8px;line-height:1.7;"><strong>Hinweis:</strong> ${hinweisText}</div>`;
 
+  // Bepunktung passend zur Variante auswählen und Lösungs-HTML zusammenstellen.
   const bepAktuell =
     variante === 1 ? KV_BEPUNKTUNG.einzel : KV_BEPUNKTUNG.vergleich;
   kvLetzteBepunktung = bepAktuell;
@@ -886,7 +772,7 @@ ${fazitHtml}`;
     `<div style="${S.kartenGrid}">${karteA_aufgabe}${karteB_aufgabe}</div>` +
     loesungHtml;
 
-  // KI-Prompt
+  // Daten für den KI-Prompt sammeln.
   letzteGenerierteGfListeEinkauf.push({
     aufgabe: `Kreditvergleich für ${nehmer}: Kreditbetrag ${formatCurrency(kredit)}, Laufzeit ${fmtZahl(tage, 0, 0)} Tage. Angebot A (${nameA}): Zinssatz ${fmtZahl(zinsA, 0, 2)} % p. a., Disagio ${fmtZahl(disagioA, 0, 2)} %, effektiver Zinssatz ${fmtZahl(kalkA.effektiv, 2, 2)} % (vorgegeben). Angebot B (${nameB}): Zinssatz ${fmtZahl(zinsB, 0, 2)} % p. a., Disagio ${fmtZahl(disagioB, 0, 2)} %, effektiver Zinssatz gesucht.`,
     loesung: [
@@ -905,13 +791,9 @@ ${fazitHtml}`;
 }
 
 // ============================================================================
-// Auto-select my company
+// AUTOMATISCHE UNTERNEHMENSAUSWAHL
 // ============================================================================
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt in allen Dropdowns mit Klasse meinUnternehmen das in localStorage gespeicherte Unternehmen aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -929,11 +811,7 @@ function autoSelectMyCompany() {
 // ============================================================================
 // KI-PROMPT
 // ============================================================================
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt-Text aus dem Basistext und den zuletzt generierten Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   const al =
     letzteGenerierteGfListeEinkauf.length === 0
@@ -1000,11 +878,7 @@ Gib die fertige Lösung erst, wenn der Schüler selbst darauf gekommen ist.
 Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Zeichen (z. B. 12.000,00 €).
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1025,11 +899,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Button-Text. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1072,6 +942,7 @@ function kvIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -1294,7 +1165,7 @@ async function kopiereMoodleKiPrompt() {
 /**
  * Escapet Text für HTML in der SCORM-Beleg-Tabelle.
  *
- * @param {any} s Wert.
+ * @param {*} s Wert, der als Text escaped wird.
  * @returns {string} Escapter Text.
  */
 function kvScormEsc(s) {
@@ -1314,6 +1185,7 @@ function kvScormBelegHtml(d) {
   const zwei = d.variante !== 1;
   const zelle = "border:1px solid #cfe0ee;padding:6px 8px;";
   const kopf = zelle + "background:#eaf4fb;text-align:left;";
+  /** Baut eine Tabellenzeile mit optionaler Spalte für Angebot B. */
   const row = (label, a, b) =>
     `<tr><td style="${zelle}">${label}</td><td style="${zelle}text-align:right;">${a}</td>${
       zwei
@@ -1528,6 +1400,7 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 const DICE_PATH =
   "M205.4 66.3C167 56 127.5 78.8 117.3 117.2L66.5 306.7C56.2 345.1 79 384.6 117.4 394.9L306.9 445.7C345.3 456 384.8 433.2 395.1 394.8L445.9 205.3C456.2 166.9 433.4 127.4 395 117.1L205.4 66.3zM228.4 272C222.3 262.1 222.1 249.6 227.8 239.5C233.5 229.4 244.3 223.2 256 223.3C267.6 223.4 278.2 229.8 283.8 240C289.9 249.9 290.1 262.4 284.4 272.5C278.7 282.6 267.9 288.8 256.2 288.7C244.6 288.6 234 282.2 228.4 272zM143.2 284.3C153.1 278.2 165.6 278 175.7 283.7C185.8 289.4 192 300.2 191.9 311.9C191.8 323.5 185.4 334.1 175.2 339.7C165.3 345.8 152.8 346 142.7 340.3C132.6 334.6 126.4 323.8 126.5 312.1C126.6 300.5 133 289.9 143.2 284.3zM328.2 380.7C318.3 386.8 305.8 387 295.7 381.3C285.6 375.6 279.4 364.8 279.5 353.1C279.6 341.5 286 330.9 296.2 325.3C306.1 319.2 318.6 319 328.7 324.7C338.8 330.4 345 341.2 344.9 352.9C344.8 364.5 338.4 375.1 328.2 380.7zM337.2 172.3C347.1 166.2 359.6 166 369.7 171.7C379.8 177.4 386 188.2 385.9 199.9C385.8 211.5 379.4 222.1 369.2 227.7C359.3 233.8 346.8 234 336.7 228.3C326.6 222.6 320.4 211.8 320.5 200.1C320.6 188.5 327 177.9 337.2 172.3zM216.2 186.7C206.3 192.8 193.8 193 183.7 187.3C173.6 181.6 167.4 170.8 167.5 159.1C167.6 147.5 174 136.9 184.2 131.3C194.1 125.2 206.6 125 216.7 130.7C226.8 136.4 233 147.2 232.9 158.9C232.8 170.5 226.4 181.1 216.2 186.7zM482 256L441.4 407.2C424.2 471.2 358.4 509.2 294.4 492.1L256.1 481.8L256.1 512C256.1 547.3 284.8 576 320.1 576L512.1 576C547.4 576 576.1 547.3 576.1 512L576.1 320C576.1 284.7 547.4 256 512.1 256L482 256z";
 
+// Ergänzt den Zufallswerte-Button und zeigt den anfänglichen KI-Prompt an.
 document.addEventListener("DOMContentLoaded", function () {
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',

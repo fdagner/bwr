@@ -7,12 +7,7 @@ window.kopiereKiPrompt = kopiereKiPrompt;
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
 
-/**
- * Implements unternehmenSchluesselFD.
- *
- * @param {any} c
- * @returns {unknown}
- */
+/** Bildet einen eindeutigen Schlüssel aus ID und kleingeschriebenem Namen des Unternehmens. */
 function unternehmenSchluesselFD(c) {
   return (
     String(c?.unternehmen?.id ?? "") +
@@ -22,13 +17,7 @@ function unternehmenSchluesselFD(c) {
       .toLowerCase()
   );
 }
-/**
- * Implements existiertInCoreFD.
- *
- * @param {any} unternehmen
- * @param {any} coreData
- * @returns {unknown}
- */
+/** Prüft, ob ein Unternehmen (über ID oder Namensgleichheit) bereits in den Kerndaten enthalten ist. */
 function existiertInCoreFD(unternehmen, coreData) {
   const s = unternehmenSchluesselFD(unternehmen);
   const name = String(unternehmen?.unternehmen?.name ?? "")
@@ -43,11 +32,7 @@ function existiertInCoreFD(unternehmen, coreData) {
   );
 }
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Unternehmens-Dropdown mit nach Branche und Name sortierten Unternehmen und wählt ggf. das eigene aus. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -82,11 +67,7 @@ function fillCompanyDropdowns() {
   autoSelectMyCompany();
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das im localStorage gespeicherte eigene Unternehmen im Dropdown aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -102,14 +83,7 @@ function autoSelectMyCompany() {
 }
 
 
-/**
- * Implements getRandomIntegerWithSteps.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl zwischen min und max im vorgegebenen Schritt-Raster. */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
@@ -220,42 +194,22 @@ function fdBepunktungTag(bep) {
   );
 }
 
-/**
- * Implements roundToNearest50.
- *
- * @param {any} number
- * @returns {unknown}
- */
+/** Rundet eine Zahl auf das nächste Vielfache von 50 auf. */
 function roundToNearest50(number) {
   return Math.ceil(number / 50) * 50;
 }
 
-/**
- * Implements formatiereMenge.
- *
- * @param {any} menge
- * @returns {unknown}
- */
+/** Formatiert eine Menge mit Leerzeichen als Tausendertrennzeichen. */
 function formatiereMenge(menge) {
   return menge.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
-/**
- * Implements rundeAufZehntausender.
- *
- * @param {any} zahl
- * @returns {unknown}
- */
+/** Rundet eine Zahl auf das nächste Vielfache von 10.000 auf. */
 function rundeAufZehntausender(zahl) {
   return Math.ceil(zahl / 10000) * 10000;
 }
 
-/**
- * Implements escFD.
- *
- * @param {any} text
- * @returns {unknown}
- */
+/** Escaped Sonderzeichen (&, <, >) für HTML-Ausgaben. */
 function escFD(text) {
   return String(text === null || text === undefined ? "" : text)
     .replace(/&/g, "&amp;")
@@ -263,12 +217,7 @@ function escFD(text) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Implements waehleFremdbauteil.
- *
- * @param {any} unternehmensName
- * @returns {unknown}
- */
+/** Wählt ein zufälliges Fremdbauteil (AWF-Werkstoff) des angegebenen Unternehmens; Fallback ist „Fremdbauteile“. */
 function waehleFremdbauteil(unternehmensName) {
   let teile = [];
   try {
@@ -295,11 +244,7 @@ function waehleFremdbauteil(unternehmensName) {
   return teile[Math.floor(Math.random() * teile.length)];
 }
 
-/**
- * Implements zeigeZufaelligeAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt Zufallswerte für eine Fremdbezug-/Eigenfertigungsaufgabe, trägt sie in die Eingabefelder ein und rendert die Aufgabe. */
 function zeigeZufaelligeAufgabe() {
   let listeneinkaufspreis = getRandomIntegerWithSteps(20, 100, 10);
   let rabatt = getRandomIntegerWithSteps(5, 25, 5);
@@ -327,11 +272,7 @@ function zeigeZufaelligeAufgabe() {
   generateProblem();
 }
 
-/**
- * Implements generateProblem.
- *
- * @returns {unknown}
- */
+/** Liest die Eingabewerte, zeichnet das Kostenvergleichsdiagramm und rendert Aufgabe samt Lösung in den Editor. */
 function generateProblem() {
   const problemType =
     parseInt(document.getElementById("problemType").value) || 1;
@@ -475,6 +416,7 @@ function generateProblem() {
         const nah =
           Math.abs(fremdEnd - eigenEnd) < random_Kosten_Max_chart * 0.1;
         const fremdOben = !nah || fremdEnd >= eigenEnd;
+        /** Liefert den einheitlichen Label-Stil für die Diagramm-Anmerkungen. */
         const stil = (farbe) => ({
           background: "#fff9c4",
           color: farbe,
@@ -592,6 +534,7 @@ function generateProblem() {
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
   loesungSatz += fdBepunktungTag(fdBepunktung(problemType));
 
+  // Aufgaben- und Lösungstext je Fall-Typ zusammenbauen.
   if (problemType === 1) {
     aufgabeSatz += `
             <p>${randomArray_Subjekt}. ${randomArray_Subjekt2}</p>
@@ -725,24 +668,14 @@ function generateProblem() {
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   }
 
-  /**
-   * Implements diagrammBildAlsHtml.
-   *
-   * @param {any} pngURI
-   * @returns {unknown}
-   */
+  /** Baut das HTML für die eingebettete Diagrammgrafik. */
   function diagrammBildAlsHtml(pngURI) {
     return `<p style="text-align:center;margin:10px 0 0;"><img src="${pngURI}" alt="Grafik Eigenfertigung vs. Fremdbezug" style="display:block;max-width:100%;height:auto;margin:0 auto;"></p>`;
   }
 
   const container = document.getElementById("Container");
 
-  /**
-   * Implements editorInhaltSetzen.
-   *
-   * @param {any} html
-   * @returns {unknown}
-   */
+  /** Schreibt HTML in den Editor-Container und initialisiert Jodit bei Bedarf. */
   function editorInhaltSetzen(html) {
     // damit Editor-Wert und Quelle synchron bleiben
     if (window.JoditEditor && container._jodit) {
@@ -762,8 +695,10 @@ function generateProblem() {
     }
   }
 
+  // Bei Fall-Typ 4 erst das Diagramm als Bild einbetten, sonst Text direkt setzen.
   if (problemType === 4) {
     // Erst das Diagramm fertig rendern, dann nur Bild + Aufgabe in den Editor
+    /** Wandelt das Diagramm in ein Bild um und schreibt Aufgabe samt Bild und Lösung in den Editor. */
     const bildEinfuegen = () => {      try {
         window.fremdbezugApexChart
           .dataURI({ scale: 1 })
@@ -818,6 +753,7 @@ function generateProblem() {
   return [aufgabeSatz, loesungSatz];
 }
 
+/** Baut die Lösungstabelle für die Gesamtkosten der Eigenfertigung. */
 function tabelleEigenfertigung(
   f_variableKosten,
   raw_menge,
@@ -846,6 +782,7 @@ function tabelleEigenfertigung(
     </table><br>`;
 }
 
+/** Baut die Lösungstabelle zur Ermittlung des Einstandspreises (Listeneinkaufspreis abzüglich Rabatt). */
 function tabelleEinstandspreis(
   listeneinkaufspreis,
   rabatt_wert,
@@ -879,11 +816,7 @@ const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschafts-Assistent für Schüler der Realschule (BwR), 10. Klasse. Du hilfst beim Verständnis der Kosten- und Entscheidungsrechnung im Bereich Fremdbezug und Eigenfertigung.
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -905,11 +838,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -946,6 +875,7 @@ function fd2IdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }

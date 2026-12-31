@@ -16,12 +16,7 @@ const LOHNSTEUERTABELLE_STEUERKLASSEN = ["I", "II", "III", "IV", "V", "VI"];
 const LOHNSTEUERTABELLE_SOLI_SATZ = 0.055;
 const LOHNSTEUERTABELLE_KIST_SATZ = 0.08;
 
-/**
- * Formats a number with German thousand separators and two decimals.
- *
- * @param {number} wert Numeric value.
- * @returns {string} Formatted number, e.g. `3.500,00`.
- */
+/** Formatiert eine Zahl im deutschen Format mit zwei Dezimalstellen. */
 function lohnsteuertabelleZahl(wert) {
   return Number(wert).toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -29,12 +24,7 @@ function lohnsteuertabelleZahl(wert) {
   });
 }
 
-/**
- * Escapes a value for use in SVG/XML text.
- *
- * @param {string} text Raw text.
- * @returns {string} XML-safe text.
- */
+/** Maskiert Text für die sichere Verwendung in SVG/XML. */
 function lohnsteuertabelleEsc(text) {
   return String(text ?? "")
     .replace(/&/g, "&amp;")
@@ -44,23 +34,12 @@ function lohnsteuertabelleEsc(text) {
     .replace(/'/g, "&apos;");
 }
 
-/**
- * Rounds a value to two decimals.
- *
- * @param {number} wert Numeric value.
- * @returns {number} Rounded value.
- */
+/** Rundet einen Wert auf zwei Dezimalstellen. */
 function lohnsteuertabelleRunde(wert) {
   return Math.round(wert * 100) / 100;
 }
 
-/**
- * Builds the list of Kinderfreibetrag columns from 0 up to the maximum value
- * in 0.5 steps.
- *
- * @param {number} maxWert Maximum Kinderfreibetrag value.
- * @returns {Array<{wert: string, label: string}>} Column definitions.
- */
+/** Erzeugt die Liste der Kinderfreibetragsspalten von 0 bis maxWert in 0,5-Schritten. */
 function lohnsteuertabelleFreibetraege(maxWert) {
   const schritte = Math.round(Math.max(0, maxWert) * 2);
   const liste = [];
@@ -74,15 +53,7 @@ function lohnsteuertabelleFreibetraege(maxWert) {
   return liste;
 }
 
-/**
- * Builds the SVG markup for the wage tax table.
- *
- * @param {number} brutto Monthly gross salary in euros.
- * @param {number} schritt Step width of the salary ranges in euros.
- * @param {number} zeilen Anzahl Zeilen vor und nach der gesuchten Zeile.
- * @param {number} [maxFreibetrag=2] Maximum Kinderfreibetrag (0.5 steps).
- * @returns {string} SVG markup.
- */
+/** Erzeugt das SVG-Markup der Lohnsteuertabelle mit Steuerklassen, Soli und Kirchensteuer. */
 function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
   const klassen = LOHNSTEUERTABELLE_STEUERKLASSEN;
   const freibetraege = lohnsteuertabelleFreibetraege(maxFreibetrag);
@@ -293,12 +264,7 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
   return teile.join("");
 }
 
-/**
- * Reads the form inputs and renders the wage tax table into the preview
- * container.
- *
- * @returns {void}
- */
+/** Liest die Formulareingaben und rendert die Lohnsteuertabelle in den Vorschaucontainer. */
 function lohnsteuertabelleErstellen() {
   const container = document.getElementById("lohnsteuertabelleContainer");
   if (!container) return;

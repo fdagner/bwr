@@ -244,6 +244,7 @@ function zeigeZufaelligeWahrFalsch() {
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
   letzteGenerierteFunktionsbereiche = ausgewaehlte;
 
+  // Organigramm der Funktionsbereiche als SVG aufbauen
   const svgHTML = `
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" style="width:100%;height: auto;max-width:980px;display:block;margin-bottom:16px;font-family:Arial,sans-serif;">
 
@@ -452,10 +453,10 @@ const MOODLE_FB_TITELENDE = "meinBwR-Funktionsbereiche";
 const MOODLE_FB_PUNKTE = 1; // 1 point per statement
 
 /**
- * Escapes a value for use in XML text nodes.
+ * Escaped einen Wert für die Verwendung in XML-Textknoten.
  *
- * @param {any} s Value to escape; `null` and `undefined` become an empty string.
- * @returns {string} Escaped string.
+ * @param {string} s Zu escapender Wert; `null` und `undefined` werden zu einem leeren String.
+ * @returns {string} Escapter String.
  */
 function fbEsc(s) {
   return String(s ?? "")
@@ -465,10 +466,10 @@ function fbEsc(s) {
 }
 
 /**
- * Wraps a value in a CDATA section safe for Moodle XML.
+ * Verpackt einen Wert in einen CDATA-Block für Moodle-XML.
  *
- * @param {any} s Value to wrap; `null` and `undefined` become an empty string.
- * @returns {string} CDATA block.
+ * @param {string} s Einzupackender Wert; `null` und `undefined` werden zu einem leeren String.
+ * @returns {string} CDATA-Block.
  */
 function fbCdata(s) {
   return (
@@ -547,6 +548,7 @@ function exportiereMoodle() {
 
   const d = new Date();
   // Zero-pads a number to two digits for the file name.
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-funktionsbereiche-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -872,6 +874,7 @@ function toggleKiPromptVorschau() {
 // INIT
 // ============================================================================
 // Fill the prompt preview and render the first worksheet on page load.
+// Prompt-Vorschau füllen und erstes Arbeitsblatt zeichnen
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("kiPromptVorschau").textContent = KI_ASSISTENT_PROMPT;
   zeigeZufaelligeWahrFalsch();

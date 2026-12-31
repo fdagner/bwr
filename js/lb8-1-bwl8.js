@@ -3,13 +3,7 @@
  */
 // Begin Marketing
 
-/**
- * Implements updateChartPoint.
- *
- * @param {any} pointIndex
- * @param {any} value
- * @returns {unknown}
- */
+/** Aktualisiert den y-Wert eines Datenpunkts im SVG-Pfad der Diagrammlinie. */
 function updateChartPoint(pointIndex, value) {
   const chartLine = document.getElementById("chartLine");
   let d = chartLine.getAttribute("d");
@@ -25,11 +19,7 @@ function updateChartPoint(pointIndex, value) {
 let labelsVisible = true;
 let colorlabelsVisible = true;
 
-/**
- * Implements cycleToggleLabels.
- *
- * @returns {unknown}
- */
+/** Blendet die Beschriftungen der Diagrammpunkte ein bzw. aus. */
 function cycleToggleLabels() {
   const labels = document.querySelectorAll(".label");
 
@@ -40,11 +30,7 @@ function cycleToggleLabels() {
   labelsVisible = !labelsVisible;
 }
 
-/**
- * Implements cycleToggleColorlabels.
- *
- * @returns {unknown}
- */
+/** Blendet die farbigen Beschriftungen der Diagrammpunkte ein bzw. aus. */
 function cycleToggleColorlabels() {
   const colorlabels = document.querySelectorAll(".colorlabel");
 
@@ -56,11 +42,8 @@ function cycleToggleColorlabels() {
   colorlabelsVisible = !colorlabelsVisible;
 }
 
-/**
- * Implements produktlebenszyklusHerunterladen.
- *
- * @returns {unknown}
- */
+// Produktlebenszyklus: Export und Zwischenablage
+/** Lädt die Produktlebenszyklus-Grafik als Datei herunter. */
 function produktlebenszyklusHerunterladen() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -74,11 +57,7 @@ function produktlebenszyklusHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements produktlebenszyklusKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert die Produktlebenszyklus-Grafik in die Zwischenablage und zeigt eine Bestätigung. */
 function produktlebenszyklusKopiereInZwischenablage() {
   const produktlebenszyklusHTML = document.getElementById(
     "produktlebenszyklusContainer",
@@ -91,11 +70,7 @@ function produktlebenszyklusKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements produktlebenszyklusHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rastert die Produktlebenszyklus-Grafik per html2canvas und lädt sie als PNG herunter. */
 function produktlebenszyklusHerunterladenAlsPNG() {
   const produktlebenszyklusContainer = document.getElementById(
     "produktlebenszyklusContainer",
@@ -114,11 +89,8 @@ function produktlebenszyklusHerunterladenAlsPNG() {
   );
 }
 
-/**
- * Implements randomizePortfolios.
- *
- * @returns {unknown}
- */
+// Portfolio-Diagramm: Zufallsanordnung und Sichtbarkeit
+/** Verteilt die Portfolio-Bezeichnungen zufällig im SVG und zeichnet Punkte samt Text. */
 function randomizePortfolios() {
   const portfolios = [
     document.getElementById("portfolioA").value,
@@ -127,17 +99,12 @@ function randomizePortfolios() {
     document.getElementById("portfolioD").value,
   ];
 
-  /**
-   * Implements getRandomNumber.
-   *
-   * @param {any} min
-   * @param {any} max
-   * @returns {unknown}
-   */
+  /** Liefert eine ganzzahlige Zufallszahl zwischen min und max (inklusive). */
   function getRandomNumber(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
+  // Zuerst vorhandene Punkte und Labels entfernen
   const svg = document.getElementById("portfolioSVG");
 
   const existingItems = svg.querySelectorAll(".item");
@@ -191,11 +158,7 @@ function randomizePortfolios() {
   });
 }
 
-/**
- * Implements getRandomColor.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Hex-Farbangabe. */
 function getRandomColor() {
   const letters = "0123456789ABCDEF";
   let color = "#";
@@ -208,11 +171,7 @@ function getRandomColor() {
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 
-/**
- * Implements portfolioToggleText.
- *
- * @returns {unknown}
- */
+/** Blendet die Textbeschriftungen im Portfolio-Diagramm ein bzw. aus. */
 function portfolioToggleText() {
   const textlabels = document.querySelectorAll(".text");
 
@@ -224,11 +183,7 @@ function portfolioToggleText() {
   textLabelsVisible = !textLabelsVisible;
 }
 
-/**
- * Implements portfolioToggleCircle.
- *
- * @returns {unknown}
- */
+/** Blendet die Kreise im Portfolio-Diagramm ein bzw. aus. */
 function portfolioToggleCircle() {
   const circlelabels = document.querySelectorAll(".circle");
 
@@ -240,11 +195,8 @@ function portfolioToggleCircle() {
   circleLabelsVisible = !circleLabelsVisible;
 }
 
-/**
- * Implements portfolioHerunterladen.
- *
- * @returns {unknown}
- */
+// Portfolio-Diagramm exportieren
+/** Lädt das Portfolio-Diagramm als Datei herunter. */
 function portfolioHerunterladen() {
   const portfolioHTML = document.getElementById("portfolioContainer").innerHTML;
   const blob = new Blob([portfolioHTML], { type: "text/html" });
@@ -256,11 +208,7 @@ function portfolioHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements portfolioKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert das Portfolio-Diagramm in die Zwischenablage und zeigt eine Bestätigung. */
 function portfolioKopiereInZwischenablage() {
   const portfolioHTML = document.getElementById("portfolioContainer").innerHTML;
   navigator.clipboard
@@ -271,11 +219,7 @@ function portfolioKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements portfolioHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rastert das Portfolio-Diagramm per html2canvas und lädt es als PNG herunter. */
 function portfolioHerunterladenAlsPNG() {
   const portfolioContainer = document.getElementById("portfolioContainer");
 

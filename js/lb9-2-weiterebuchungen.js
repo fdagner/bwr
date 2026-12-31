@@ -36,11 +36,7 @@ const kontenDefinitionen = {
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
-/**
- * Implements initializeKontoAuswahl.
- *
- * @returns {unknown}
- */
+/** Baut die Konten-Auswahl aus den definierten Konten auf und aktiviert alle. */
 function initializeKontoAuswahl() {
   const kontoGrid = document.getElementById("kontoGrid");
   if (!kontoGrid) return;
@@ -114,11 +110,7 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements updateAuswahlInfo.
- *
- * @returns {unknown}
- */
+/** Aktualisiert den Hinweistext zur aktuellen Kontenauswahl. */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -142,11 +134,7 @@ function updateAuswahlInfo() {
   }
 }
 
-/**
- * Implements alleKontenAuswaehlen.
- *
- * @returns {unknown}
- */
+/** Aktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -154,11 +142,7 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements alleKontenAbwaehlen.
- *
- * @returns {unknown}
- */
+/** Deaktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -166,11 +150,7 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements getAusgewaehlteKonten.
- *
- * @returns {unknown}
- */
+/** Liefert die Kontonummern aller aktivierten Konten. */
 function getAusgewaehlteKonten() {
   const checkboxes = document.querySelectorAll(
     '#kontoGrid input[type="checkbox"]:checked',
@@ -180,6 +160,7 @@ function getAusgewaehlteKonten() {
 
 // ============================================================================
 // ============================================================================
+// Geschäftsfalltypen mit Konten, Belegarten, Betragsbereichen und Textvorlagen.
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
   // (mit Vorsteuer, Zahlung per Rechnung oder Kasse)
@@ -479,13 +460,7 @@ const geschaeftsfallTypen = {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generateRandomBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen, auf 5 € gerundeten Betrag zwischen min und max. */
 function generateRandomBetrag(min = 100, max = 1000) {
   const steps = Math.floor((max - min) / 5);
   return min + Math.floor(Math.random() * steps) * 5;
@@ -495,12 +470,7 @@ const wertFormulierungen = [" in Höhe von ", " über ", ", "];
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements erstelleZufallsGeschaeftsfall.
- *
- * @param {any} verwendete
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Geschäftsfall passend zu Auswahl und noch nicht verwendeten Schlüsseln. */
 function erstelleZufallsGeschaeftsfall(verwendete = null) {
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
@@ -514,6 +484,7 @@ function erstelleZufallsGeschaeftsfall(verwendete = null) {
     verfuegbareTypen = Object.keys(geschaeftsfallTypen);
   }
 
+  // Zufälligen, noch nicht verwendeten Geschäftsfall auswählen.
   const maxVersuche = 50;
   for (let versuch = 0; versuch < maxVersuche; versuch++) {
     const zufallsTyp =
@@ -536,6 +507,7 @@ function erstelleZufallsGeschaeftsfall(verwendete = null) {
 
     let nettoBetrag, bruttoBetrag, vstBetrag;
 
+    // Betrag mit oder ohne Vorsteuer bestimmen.
     if (typ.mitVorsteuer && typ.vstSatz) {
       const fixNetto = geschaeftsfall.betragNetto;
       nettoBetrag =
@@ -560,6 +532,7 @@ function erstelleZufallsGeschaeftsfall(verwendete = null) {
     const wertPhrase =
       wertFormulierungen[Math.floor(Math.random() * wertFormulierungen.length)];
 
+    // Aufgabentext aus Vorlage, Betragsangabe und ggf. Vorsteuerhinweis bauen.
     let geschaeftsfallText = "";
     if (typ.belegtyp === "kontoauszug") {
       const bruttoLabel = typ.mitVorsteuer && typ.vstSatz ? " brutto." : ".";
@@ -596,12 +569,7 @@ function erstelleZufallsGeschaeftsfall(verwendete = null) {
 // ============================================================================
 // BUCHUNGSSATZ ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBuchungssatz.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Stellt einen Geschäftsfall als HTML-Buchungssatz mit oder ohne Vorsteuer dar. */
 function erstelleBuchungssatz(gf) {
   const typ = gf.typDaten;
 
@@ -640,12 +608,7 @@ function erstelleBuchungssatz(gf) {
     </table><br>`;
 }
 
-/**
- * Implements erstellePlainBuchungssatz.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Formatiert einen Geschäftsfall als einzeiligen Buchungssatz in Klartext. */
 function erstellePlainBuchungssatz(gf) {
   const typ = gf.typDaten;
 
@@ -659,12 +622,7 @@ function erstellePlainBuchungssatz(gf) {
 // ============================================================================
 // BELEG-URL ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBelegURL.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Baut die Beleg-URL (Kontoauszug, Rechnung oder Quittung) für einen Geschäftsfall. */
 function erstelleBelegURL(gf) {
   const typ = gf.typDaten;
   const belegArt = gf.belegArt || typ.belegtyp;
@@ -722,15 +680,12 @@ function erstelleBelegURL(gf) {
   return null;
 }
 
-/**
-  * Picks a random supplier from `yamlData` whose industry matches.
-  * Fallback: any random company when no industry match exists.
-  */
+/** Wählt zufällig einen Lieferanten passend zur Branche aus yamlData. */
 function findeLieferantFuerBranche(branche) {
   if (!yamlData || yamlData.length === 0) return null;
   if (!branche) return null;
 
-  // All companies with a matching industry
+  // Passende Unternehmen zur Branche filtern.
   const passende = yamlData.filter(
     (u) => u.unternehmen?.branche?.toLowerCase() === branche.toLowerCase(),
   );
@@ -743,13 +698,7 @@ function findeLieferantFuerBranche(branche) {
 // ============================================================================
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
-/**
- * Implements erstelleBelegButton.
- *
- * @param {any} nummer
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt den HTML-Button oder Platzhalter für den Beleg eines Geschäftsfalls. */
 function erstelleBelegButton(nummer, gf) {
   const url = erstelleBelegURL(gf);
 
@@ -788,11 +737,7 @@ function erstelleBelegButton(nummer, gf) {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelle.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Geschäftsfälle und rendert Aufgaben, Lösungen und Beleg-Buttons. */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -820,6 +765,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     return;
   }
 
+  // Aufgaben- und Lösungsliste aufbauen und SCORM-Daten mitschreiben.
   let aufgabenHTML = `<h2>Weitere Buchungen im Bereich Anlagegüter</h2><p>Bilde die Buchungssätze im Unternehmen ${kunde}.</p><ol>`;
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
@@ -861,6 +807,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleWeitere);
   }
 
+  // Aufgaben, Lösungen, Moodle-Daten und Beleg-Buttons je Fall ausgeben.
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
     if (typeof moodleErfasseWeitereBuchungen === "function") {
@@ -900,10 +847,12 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 // ============================================================================
 // ============================================================================
 
+/** Wandelt einen formatierten Betrag in eine Zahl für den SCORM-Export um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Wandelt HTML in bereinigten Klartext für den SCORM-Export um. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -912,6 +861,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Exportiert die zuletzt generierten Geschäftsfälle als SCORM-Paket. */
 function exportiereScormWeitereBuchungen() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -923,6 +873,7 @@ function exportiereScormWeitereBuchungen() {
     );
     return;
   }
+  /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
   const konten = (window.KONTENPLAN || []).map((konto) =>
     kontoLabel(konto.nr),
   );
@@ -936,11 +887,7 @@ function exportiereScormWeitereBuchungen() {
 }
 window.exportiereScormWeitereBuchungen = exportiereScormWeitereBuchungen;
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown mit den sortierten Unternehmen aus yamlData. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -1117,11 +1064,7 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Prompt mit den aktuellen Geschäftsfällen und Musterlösungen. */
 function erstelleKiPromptText() {
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
@@ -1140,11 +1083,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -1167,11 +1106,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1189,6 +1124,7 @@ function toggleKiPromptVorschau() {
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
+// Initialisierung: Kontoauswahl, Kundenliste und erste Geschäftsfälle aufbauen.
 document.addEventListener("DOMContentLoaded", () => {
   initializeKontoAuswahl();
 
@@ -1198,6 +1134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     kunde = kundeSelect.value.trim();
   }
 
+  // Kundenwechsel aktualisiert die Kundenbezeichnung.
   kundeSelect.addEventListener("change", () => {
     kunde = kundeSelect.value.trim() || "<i>[Modellunternehmen]</i>";
     console.log("Kunde geändert:", kunde);
@@ -1208,6 +1145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 
+  // Auf nachgeladene YAML-Daten warten, falls nötig.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1226,11 +1164,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das in localStorage gespeicherte eigene Unternehmen in Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 

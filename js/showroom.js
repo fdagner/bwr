@@ -8,6 +8,7 @@
 (function () {
   "use strict";
 
+  // Kategorien mit Anzeigenamen für Filter und Badges
   const CATEGORIES = [
     { id: "belege", label: "Beleg" },
     { id: "geschaeftsfaelle", label: "Geschäftsfall" },
@@ -22,6 +23,7 @@
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
   // abwechselnd erscheinen.
+  // Showroom-Beispiele mit Vorschaubild und Ziel-Link
   const ITEMS = [
     {
       id: "rechnung",
@@ -394,7 +396,7 @@
     },
   ];
 
-  // Version bump forciert frische Vorschaudateien bei geänderten Inhalten.
+  // Erhöht die Version, um geänderte Vorschaubilder neu zu laden.
   const PREVIEW_VERSION = "27";
   const RANDOM_COUNT = 4;
 
@@ -402,15 +404,18 @@
   let lastFocused = null;
   let dom = {};
 
+  /** Hängt die Preview-Versionsnummer an den Bildpfad an (Cache-Busting). */
   function previewUrl(path) {
     return path + (path.includes("?") ? "&" : "?") + "v=" + PREVIEW_VERSION;
   }
 
+  /** Liefert die Beschriftung einer Kategorie oder die ID als Fallback. */
   function getCategoryLabel(categoryId) {
     const category = CATEGORIES.find((c) => c.id === categoryId);
     return category ? category.label : categoryId;
   }
 
+  /** Erzeugt ein DOM-Element mit optionaler Klasse und Textinhalt. */
   function createElement(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -418,6 +423,7 @@
     return node;
   }
 
+  /** Erstellt die Filterbuttons aus den Kategorien und markiert den aktiven Filter. */
   function renderFilters() {
     dom.filters.innerHTML = "";
     const sortiert = CATEGORIES.slice().sort((a, b) =>
@@ -445,6 +451,7 @@
     });
   }
 
+  /** Baut die Vorschaukarte für einen Showroom-Eintrag mit Bild, Badge, Titel, Beschreibung und Link. */
   function createCard(item) {
     const card = createElement("article", "showroom-card");
     const label = getCategoryLabel(item.category);
@@ -490,6 +497,7 @@
     return card;
   }
 
+  /** Gibt eine zufällig gemischte Kopie der Liste zurück (Fisher-Yates). */
   function shuffle(list) {
     const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -499,6 +507,7 @@
     return copy;
   }
 
+  /** Wählt zufällige Einträge aus möglichst verschiedenen Kategorien aus. */
   function pickMixedItems(count) {
     // Vier zufällige Kategorien ziehen und aus jeder genau ein zufälliges
     // Beispiel wählen – so sind möglichst verschiedene Formate vertreten.
@@ -521,12 +530,14 @@
     return shuffle(picked);
   }
 
+  /** Ermittelt die anzuzeigenden Einträge für den aktiven Filter (gemischt bzw. zufällige Auswahl der Kategorie). */
   function getVisibleItems() {
     if (activeFilter === "alle") return pickMixedItems(RANDOM_COUNT);
     const pool = ITEMS.filter((item) => item.category === activeFilter);
     return shuffle(pool).slice(0, RANDOM_COUNT);
   }
 
+  /** Rendert die sichtbaren Einträge als Karten ins Grid. */
   function renderGrid() {
     const visibleItems = getVisibleItems();
     dom.grid.innerHTML = "";
@@ -535,6 +546,7 @@
     });
   }
 
+  /** Öffnet die Lightbox mit Bild und Details des Eintrags. */
   function openLightbox(item) {
     lastFocused = document.activeElement;
     dom.lightboxImage.src = previewUrl(item.image);
@@ -551,6 +563,7 @@
     dom.lightboxClose.focus();
   }
 
+  /** Schließt die Lightbox und stellt den Fokus wieder her. */
   function closeLightbox() {
     if (dom.lightbox.hidden) return;
     dom.lightbox.hidden = true;
@@ -561,6 +574,7 @@
     lastFocused = null;
   }
 
+  /** Erzeugt das Lightbox-DOM und gibt die referenzierten Elemente zurück. */
   function buildLightbox() {
     const lightbox = createElement("div", "showroom-lightbox");
     lightbox.id = "showroomLightbox";
@@ -622,6 +636,7 @@
     };
   }
 
+  /** Initialisiert Filter, Grid, Lightbox und Escape-Taste, sobald die nötigen Elemente vorhanden sind. */
   function init() {
     const section = document.getElementById("showroom");
     const filters = document.getElementById("showroomFilters");

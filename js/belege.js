@@ -298,6 +298,9 @@ function setRechnungsnummerOverride(nummer) {
 }
 window.setRechnungsnummerOverride = setRechnungsnummerOverride;
 
+/**
+ * Schreibt die aktuelle Rechnungsnummer (Override oder aus dem Datum berechnet) in das Anzeigeelement.
+ */
 function aktualisiereRechnungsnummerNachDatum() {
   const element = document.getElementById("rechnungsNummer");
   const nummer = rechnungsnummerOverride || rechnungsnummerNachDatum();
@@ -1190,6 +1193,7 @@ function loadSupplierLogo(logoUrl) {
   const height = rectElement.getAttribute("height");
   const standardImageURL = "media/pic/standard.svg";
 
+  /** Hängt das Logo als SVG-<image> ein, sofern die Anfrage noch aktuell ist. */
   const appendImage = (href) => {
     if (requestId !== supplierLogoRequestId) return; // outdated request
     removeSupplierLogos(); // safety net
@@ -1378,6 +1382,9 @@ function kopiereGrafikInZwischenablage(typ) {
   );
 }
 
+/**
+ * Exportiert einen Container als PNG (per html2canvas oder aus dem SVG) und lädt sie herunter bzw. kopiert sie.
+ */
 function exportPNG(
   containerId,
   filename = "download.png",
@@ -1392,6 +1399,7 @@ function exportPNG(
   const svg = forceRaster ? null : container.querySelector(":scope > svg");
   const scale = 2;
 
+  /** Wandelt die Canvas in ein PNG-Blob um und kopiert es oder startet den Download. */
   const download = (canvas) => {
     canvas.toBlob((blob) => {
       if (ziel === "clipboard") {
@@ -1991,6 +1999,7 @@ document.addEventListener(
     const params = new URLSearchParams(window.location.search);
     const id = params.get("openBeleg");
     if (!id || !window.Collection) return;
+    /** Lädt den angeforderten Beleg aus der Sammlung und stellt ihn wieder her. */
     const run = function () {
       Collection.getItem(id)
         .then(function (item) {
@@ -2192,6 +2201,7 @@ function initializeDropdownHandlers() {
 function debounce(func, wait) {
   let timeout;
   return function executedFunction(...args) {
+    /** Führt die Funktion nach Ablauf der Wartezeit mit den letzten Argumenten aus. */
     const later = () => {
       clearTimeout(timeout);
       func(...args);
@@ -2367,9 +2377,7 @@ function loadLohnjournalData() {
 }
 
 /**
- * Loads `bescheid` receipt data.
- *
- * @returns {void}
+ * Erhöht die letzte Hausnummer in einer Straßenangabe um eins.
  */
 function objektStrasseNaechsteHausnummer(strasse) {
   const text = String(strasse || "").trim();
@@ -2379,6 +2387,9 @@ function objektStrasseNaechsteHausnummer(strasse) {
   );
 }
 
+/**
+ * Lädt die Bescheid-Daten des gewählten Unternehmens und ergänzt Objektadresse und Hausnummer.
+ */
 function loadBescheidData() {
   loadBelegData("bescheid", "datenBescheid");
   const selectedName = document.getElementById("datenBescheid")?.value;
@@ -2386,6 +2397,7 @@ function loadBescheidData() {
     (item) => item?.unternehmen?.name === selectedName,
   )?.unternehmen;
   if (selectedData) {
+    /** Setzt ein Eingabefeld nur dann, wenn es leer oder noch automatisch befüllt ist. */
     const setAuto = (id, value) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -2605,12 +2617,9 @@ function loadAnlagenkarteData() {
   loadBelegData("anlagenkarte", "datenAnlagenkarte");
 }
 
- /**
-  * Loads the selected buyer company and the issuing notary for the
-  * Immobilien receipt templates.
-  *
-  * @returns {void}
-  */
+/**
+ * Wendet die Akzentfarbe auf die Immobilien-SVG an und wählt je nach Helligkeit die Textfarbe.
+ */
 function immobilienAkzentAnwenden(akzent) {
   const color = /^#[0-9a-f]{6}$/i.test(akzent || "") ? akzent : "#243746";
   const svg = document.querySelector("#immobilienContainer svg");
@@ -2631,6 +2640,9 @@ function immobilienAkzentAnwenden(akzent) {
     .forEach((element) => element.setAttribute("fill", textColor));
 }
 
+/**
+ * Blendet je nach Immobilien-Vorlage und Grundstücksart die passenden Formularfelder ein.
+ */
 function immobilienFelderAnpassen() {
   const vorlage =
     document.getElementById("svgDropdownImmobilien")?.value || "";
@@ -2638,6 +2650,7 @@ function immobilienFelderAnpassen() {
   const grundstueckArt =
     document.getElementById("immobilienGrundstueckArtInput")?.value ||
     "bebaut";
+  /** Zeigt ein Formularfeld an oder blendet es aus. */
   const zeige = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -2681,6 +2694,9 @@ function immobilienFelderAnpassen() {
 let immobilienFlurstueck = "";
 let immobilienGrundbuchblatt = "";
 
+/**
+ * Liefert einmalig ein zufälliges Flurstück (Flur/Stück) für den Immobilien-Kaufvertrag.
+ */
 function immobilienFlurstueckWert() {
   if (!immobilienFlurstueck) {
     const flur = Math.floor(Math.random() * 998) + 1;
@@ -2690,6 +2706,9 @@ function immobilienFlurstueckWert() {
   return immobilienFlurstueck;
 }
 
+/**
+ * Liefert einmalig eine zufällige vierstellige Grundbuchblattnummer.
+ */
 function immobilienGrundbuchblattWert() {
   if (!immobilienGrundbuchblatt) {
     immobilienGrundbuchblatt = String(Math.floor(Math.random() * 9000) + 1000);
@@ -2714,6 +2733,9 @@ let immobilienVerkaeufer = null;
 let immobilienVerkaeuferLetzterIndex = -1;
 let immobilienVerkaeuferLetzteStrasse = -1;
 
+/**
+ * Liefert einmalig einen zufälligen Verkäufernamen mit Anschrift (ohne direkte Wiederholung).
+ */
 function immobilienVerkaeuferWert() {
   if (!immobilienVerkaeufer) {
     let personIndex = Math.floor(
@@ -2759,6 +2781,9 @@ function immobilienVerkaeuferWert() {
   return immobilienVerkaeufer;
 }
 
+/**
+ * Lädt die Immobilien-Daten des gewählten Unternehmens und Notariats und befüllt Vertragsfelder.
+ */
 function loadImmobilienData() {
   loadBelegData("immobilien", "datenImmobilien");
   const selectedName = document.getElementById("datenImmobilien")?.value;
@@ -2766,6 +2791,7 @@ function loadImmobilienData() {
     (item) => item?.unternehmen?.name === selectedName,
   )?.unternehmen;
   if (selectedData) {
+    /** Setzt ein Eingabefeld nur dann, wenn es leer oder noch automatisch befüllt ist. */
     const setAuto = (id, value) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -2785,10 +2811,12 @@ function loadImmobilienData() {
     );
   }
 
+  /** Schreibt einen Text in ein Element, falls es existiert. */
   const setText = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.textContent = value || "";
   };
+  /** Befüllt Name, Anschrift und Vertretung einer Vertragspartei anhand des Feldpräfixes. */
   const setzeVertragspartei = (praefix, unternehmen) => {
     setText(
       `${praefix}Name`,
@@ -3621,6 +3649,7 @@ function insolvenzOptionenBefuellen() {
   });
   const verwalter = insolvenzVerwalterKandidaten();
 
+  /** Befüllt ein Auswahlfeld mit den übergebenen Unternehmen und erhält die aktuelle Auswahl. */
   const baue = (sel, liste) => {
     const aktuell = sel.value;
     sel.innerHTML = "";
@@ -3646,6 +3675,7 @@ function insolvenzOptionenBefuellen() {
   if (verwalterSel.options.length !== verwalter.length + 1)
     baue(verwalterSel, verwalter);
 
+  /** Wählt zufällig ein Unternehmen aus, wenn noch keine gültige Auswahl vorliegt. */
   const zufallsAuswahl = (sel, liste) => {
     if (sel.value && Array.from(sel.options).some((o) => o.value === sel.value))
       return;
@@ -3711,6 +3741,7 @@ function insolvenzDatumPlusTage(text, tage) {
     parseInt(m[1], 10),
   );
   d.setDate(d.getDate() + tage);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
@@ -3751,18 +3782,22 @@ function insolvenzDatenAnwenden() {
     (c) => c.unternehmen?.name === verwalterSel.value,
   );
 
+  /** Schreibt einen Text in ein SVG-Element, falls es existiert. */
   const svgText = (id, wert) => {
     const el = document.getElementById(id);
     if (el) el.textContent = wert == null ? "" : String(wert);
   };
+  /** Befüllt ein Eingabefeld mit einem Standardwert, wenn es noch leer ist. */
   const setzeDefault = (id, wert) => {
     const el = document.getElementById(id);
     if (el && !(el.value || "").trim()) el.value = wert;
   };
   const naechsterSchritt = [0, 15, 30, 45];
+  /** Liefert eine zufällige Vormittagsuhrzeit (volle Stunde plus Viertelstunde). */
   const zufallsUhrzeitVormittags = () => {
     const stunde = 8 + Math.floor(Math.random() * 4);
     const minute = naechsterSchritt[Math.floor(Math.random() * 4)];
+    /** Formatiert eine Zahl zweistellig mit führender Null. */
     const p = (n) => String(n).padStart(2, "0");
     return `${p(stunde)}.${p(minute)}`;
   };
@@ -3773,6 +3808,7 @@ function insolvenzDatenAnwenden() {
       "insolvenzOeffnungDateInput",
       (() => {
         const d = new Date();
+        /** Formatiert eine Zahl zweistellig mit führender Null. */
         const p = (n) => String(n).padStart(2, "0");
         return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
       })(),
@@ -3841,6 +3877,7 @@ function insolvenzDatenAnwenden() {
   if (forderungSektion) {
     forderungSektion.style.display = vorlageSchreibenAktiv ? "" : "none";
   }
+  /** Blendet ein Element ein oder aus. */
   const setzeSichtbar = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (el) el.style.display = sichtbar ? "" : "none";
@@ -3865,6 +3902,7 @@ function insolvenzDatenAnwenden() {
     const firma = `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
     const gerichtOrt = u.adresse?.ort || "###";
     const azBuchstaben = ["BT", "IN", "O", "IK"];
+    /** Liefert eine ganzzahlige Zufallszahl zwischen min und max (inklusive). */
     const zufallsInt = (min, max) =>
       min + Math.floor(Math.random() * (max - min + 1));
     const az = `${zufallsInt(50, 899)} ${
@@ -3873,6 +3911,7 @@ function insolvenzDatenAnwenden() {
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
+    /** Formatiert einen Betrag mit zwei Nachkommastellen in deutscher Schreibweise. */
     const formatBetrag = (n) =>
       n.toLocaleString("de-DE", {
         minimumFractionDigits: 2,
@@ -3909,11 +3948,13 @@ function insolvenzDatenAnwenden() {
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
+    /** Formatiert einen Betrag mit zwei Nachkommastellen in deutscher Schreibweise. */
     const formatBetrag = (n) =>
       n.toLocaleString("de-DE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
+    /** Liefert eine ganzzahlige Zufallszahl zwischen min und max (inklusive). */
     const zufallsInt = (min, max) =>
       min + Math.floor(Math.random() * (max - min + 1));
     const betragEingabe = insolvenzParseBetrag(betragInput?.value);
@@ -4601,6 +4642,7 @@ const EXPORT_CONFIG = {
   */
 function exportDatumString() {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
@@ -4905,7 +4947,9 @@ function xrechnungDatenSammeln() {
   const kunde = xrechnungUnternehmenHolen("datenKunde");
   if (!lieferer || !kunde) return null;
 
+  /** Liest einen numerischen Feldwert aus oder liefert 0. */
   const getZahl = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+  /** Liest einen Textfeldwert aus oder liefert einen leeren String. */
   const getWert = (id) => (document.getElementById(id)?.value || "").trim();
 
   const zeilen = [];
@@ -4966,6 +5010,7 @@ function xrechnungDatenSammeln() {
   if (zahlungszielRaw !== "") {
     const d = new Date(`${monat}/${tag}/${jahr}`);
     d.setDate(d.getDate() + zahlungszielTage);
+    /** Formatiert eine Zahl zweistellig mit führender Null. */
     const p = (n) => String(n).padStart(2, "0");
     faelligkeit = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   }
@@ -5903,16 +5948,20 @@ const BELEG_APPLY_CONFIG = {
     scriptFunction: "SVGonLoadImmobilien",
     dataFunction: () => {
       immobilienVerkaeufer = null;
+      /** Kurzform für getElementById. */
       const img = (id) => document.getElementById(id);
+      /** Liest einen getrimmten Eingabewert mit Fallback. */
       const value = (id, fallback = "") => {
         const el = img(id);
         return el ? String(el.value || fallback).trim() : fallback;
       };
+      /** Liest einen Zahlenwert in deutscher Schreibweise aus einem Eingabefeld. */
       const num = (id) => {
         const raw = value(id);
         if (!raw) return 0;
         return parseFloat(raw.replace(/\./g, "").replace(",", ".")) || 0;
       };
+      /** Setzt den Textinhalt eines Elements, falls es vorhanden ist. */
       const set = (id, text) => {
         const el = img(id);
         if (el) el.textContent = text;
@@ -5957,6 +6006,7 @@ const BELEG_APPLY_CONFIG = {
           }
         }
         const gesamtPreis = FormatHelper.roundToTwo(landPreis + gebPreis);
+        /** Formatiert einen Betrag in deutscher Schreibweise mit der Einheit Euro. */
         const euroText = (wert) =>
           `${(Number(wert) || 0).toLocaleString("de-DE", {
             minimumFractionDigits: 2,
@@ -6200,6 +6250,7 @@ const BELEG_APPLY_CONFIG = {
       // Grunderwerbsteuer
       const kaufpreisInput = document.getElementById("bescheidKaufpreisInput");
       if (kaufpreisInput) {
+        /** Parst einen Zahlenwert in deutscher Schreibweise aus einem Eingabefeld. */
         const parseZahl = (id) => {
           const raw = document.getElementById(id)?.value ?? "";
           const text = String(raw).trim().replace(/\s/g, "");
@@ -6447,14 +6498,17 @@ const BELEG_APPLY_CONFIG = {
         parseInt(document.getElementById("jahrMahnung")?.value, 10) ||
         new Date().getFullYear();
 
+      /** Formatiert eine Zahl zweistellig mit führender Null. */
       const p2 = (n) => String(n).padStart(2, "0");
-      // ISO-Datum ('yyyy-mm-dd') als LOKALES Datum parsen, damit die
+      // ISO-Datum ('yyyy-mm-dd') als lokales Datum parsen, nicht als UTC
+      /** Wandelt ein ISO-Datum in ein lokales Date-Objekt um. */
       const isoZuDatum = (iso) => {
         const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
         if (!m) return null;
         const d = new Date(+m[1], +m[2] - 1, +m[3]);
         return isNaN(d) ? null : d;
       };
+      /** Formatiert ein Date-Objekt als deutsches Datum (TT.MM.JJJJ). */
       const de = (d) =>
         d
           ? `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`
@@ -6539,6 +6593,7 @@ const BELEG_APPLY_CONFIG = {
           FormatHelper.roundToTwo(betrag + zinsen + pauschale),
         );
 
+      /** Blendet ein Element ein oder aus. */
       const zeige = (id, sichtbar) => {
         const el = document.getElementById(id);
         if (el) el.style.display = sichtbar ? "" : "none";
@@ -6548,6 +6603,7 @@ const BELEG_APPLY_CONFIG = {
       zeige("mahnungZeileZinsen", sichtbarZins);
       zeige("mahnungZeilePauschale", sichtbarPauschale);
       let yZeile = 470;
+      /** Verschiebt eine Mahnungszeile an die aktuelle y-Position und erhöht den Zeilenzähler. */
       const ruecke = (id, basisY) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -6615,6 +6671,7 @@ const BELEG_APPLY_CONFIG = {
         { name: "Mikhailova, Elena", freibetrag: "2,0", steuerklasse: "I" },
       ];
 
+      /** Zieht zufällig `anzahl` verschiedene Einträge aus einer Liste. */
       const chooseRandom = (liste, anzahl) => {
         const result = [];
         const copy = [...liste];
@@ -6625,9 +6682,11 @@ const BELEG_APPLY_CONFIG = {
         return result;
       };
 
+      /** Erzeugt ein zufälliges Bruttogehalt zwischen 2.000 und 6.000 Euro. */
       const genBruttogehalt = () =>
         (Math.round(Math.random() * 4000 + 2000) / 100) * 100;
 
+      /** Berechnet die Sozialversicherungsanteile (KV/PV und RV/ALV) für ein Bruttogehalt. */
       const berechneSozialversicherung = (brutto) => {
         // monatlichen Grenzen gelten aktuell laut BEITRAGSBEMESSUNGSGRENZEN
         // in js/utils.js. Pauschale Gesamtabgabe 38,9 %
@@ -7041,6 +7100,9 @@ const AUSBILDUNGSBERUFE = [
   "Koch/Köchin",
 ];
 
+/**
+ * Erzeugt zufällige Mitarbeiterdaten (Person, Adresse, Bank, Personalnummer) für die Lohnabrechnung.
+ */
 function generateMitarbeiterDaten(
   ausbildung = false,
   ausbildungsjahrSoll = null,
@@ -7268,6 +7330,7 @@ function berechneLohnsteuerDetails(brutto, steuerklasse, kinderfreibetrag = "0")
   }
 
   const zve = zre4 - (anp + sap + efa) - vsp;
+  /** Berechnet die Jahreslohnsteuer für die angegebene Steuerbasis. */
   const jahressteuer = (steuerbasis) => {
     if (steuerbasis < 1) {
       return 0;
@@ -7301,6 +7364,7 @@ function berechneLohnsteuerDetails(brutto, steuerklasse, kinderfreibetrag = "0")
       ? jahressteuer(zve - freibetragAnteile * kfbFaktor)
       : jahressteuer(zve);
   const lohnsteuerJahr = jahressteuer(zve);
+  /** Rechnet einen Jahresbetrag auf den monatlichen Anteil herunter. */
   const monatsanteil = (jahr) =>
     FormatHelper.roundToTwo(
       Math.floor((Math.max(0, jahr) * 100) / 12 + 1e-7) / 100,

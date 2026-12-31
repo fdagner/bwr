@@ -1,63 +1,37 @@
 /**
  * @file Inline-Berechnungsfunktionen f?r die Investitionsrechnung (Zufallsbetr?ge und Verfahrenslogik).
  */
-// Function to generate random amounts between min and max, rounded to full hundreds.
-/**
- * Implements getRandomAmount_100.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+// Zufallszahlen für die Investitionsrechnung
+/** Erzeugt eine Zufallszahl zwischen min und max, auf volle Hunderter gerundet. */
 function getRandomAmount_100(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue / 100) * 100; // Runden auf volle Hundert
 }
 
-/**
- * Implements getRandomAmount_1000.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt eine Zufallszahl zwischen min und max, auf volle Tausender gerundet. */
 function getRandomAmount_1000(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue / 1000) * 1000; // Runden auf volle Tausend
 }
 
-/**
- * Implements getRandomAmount_1.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max. */
 function getRandomAmount_1(min, max) {
   let randomValue = Math.floor(Math.random() * (max - min + 1)) + min;
   return Math.round(randomValue); // Runden auf voller einer
 }
 
-// Function to generate a random integer between min and max.
-/**
- * Implements getRandomYears.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+// Ganzzahlige Zufallswerte und Nutzungsdauer
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max (Nutzungsdauer in Jahren). */
 function getRandomYears(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Function to set the acquisition costs, ensuring both values stay close to each other.
+// Anschaffungskosten und Vergleichswerte für zwei Alternativen erzeugen
 /**
- * Implements setAnschaffungskosten.
- *
- * @returns {unknown}
+ * Erzeugt Zufallswerte für zwei Investitionsalternativen, berechnet Kosten und Amortisation und schreibt sie in die Tabelle.
  */
 function setAnschaffungskosten() {
-  // Generate the amount for asset I.
+  // Zufallswerte für Anlage I erzeugen
   let anlageI = getRandomAmount_1000(30000, 300000);
   let quantity =
     getRandomAmount_100((anlageI / 100) * 0.5, (anlageI / 100) * 1.25) * 100;
@@ -68,7 +42,7 @@ function setAnschaffungskosten() {
   let fixI = getRandomAmount_1000(anlageI * 0.05, anlageI * 0.1);
   let interest = getRandomAmount_1(2, 6);
 
-  // Generate the amount for asset II, which differs from asset I by at most.
+  // Anlage II weicht nur geringfügig von Anlage I ab
   let abweichung = getRandomAmount_100(-10000, 10000);
   let abweichung2 = getRandomAmount_1000(-10000, 10000);
   let anlageII = anlageI + abweichung;
@@ -78,49 +52,49 @@ function setAnschaffungskosten() {
   let variableII = variableI + abweichung2;
   let fixII = fixI + abweichung2;
 
-  // Ensure asset II stays within 30,000 to 300,000.
+  // Anlage II im Bereich 30.000 bis 300.000 halten
   if (anlageII < 30000) {
     anlageII = 30000;
   } else if (anlageII > 300000) {
     anlageII = 300000;
   }
 
-  // Ensure personal share II stays within 0.15 to 0.30.
+  // Personalkostenanteil II im Bereich 0,15 bis 0,30 halten
   if (personalII < 0.15) {
     personalII = 0.15;
   } else if (personalII > 0.3) {
     personalII = 0.3;
   }
 
-  // Ensure material share II stays within 0.15 to 0.30.
+  // Materialkostenanteil II im Bereich 0,10 bis 0,40 halten
   if (materialII < 0.1) {
     materialII = 0.1;
   } else if (materialII > 0.4) {
     materialII = 0.4;
   }
 
-  // Ensure energy share II stays within 0.05 to 0.15.
+  // Energieanteil II im Bereich 0,05 bis 0,15 halten
   if (energyII < 0.05) {
     energyII = 0.05;
   } else if (energyII > 0.15) {
     energyII = 0.15;
   }
 
-  // Ensure variable share II stays in range.
+  // Variablen Anteil II im gültigen Bereich halten
   if (variableII < Math.round(anlageI / 100 / 1000) * 1000) {
     variableII = variableI;
   } else if (variableII > Math.round(anlageI / 10 / 1000) * 1000) {
     variableII = variableI;
   }
 
-  // Ensure fixed share II stays within 1,000 to 10,000.
+  // Fixen Anteil II im gültigen Bereich halten
   if (fixII < Math.round(anlageI / 100 / 1000) * 1000) {
     fixII = fixI;
   } else if (fixII > Math.round(anlageI / 10 / 1000) * 1000) {
     fixII = fixI;
   }
 
-  // Generate a random useful life between 5 and 10 years.
+  // Zufällige Nutzungsdauer zwischen 5 und 10 Jahren
   let nutzungsdauer = getRandomYears(5, 10);
 
   let costI = parseFloat(
@@ -164,7 +138,7 @@ function setAnschaffungskosten() {
   VergleichGesamtkostenI = VergleichSummeVariableI + VergleichSummeFixI;
   VergleichGesamtkostenII = VergleichSummeVariableII + VergleichSummeFixII;
 
-  // Update the amounts in the table.
+  // Werte in die Tabelle schreiben
   document.getElementById("anlageI").innerText = anlageI.toLocaleString(
     "de-DE",
     { style: "currency", currency: "EUR" },
@@ -387,16 +361,12 @@ function setAnschaffungskosten() {
     });
 }
 
-// Once the page loads, set the values.
+// Beim Laden der Seite Werte erzeugen und Tabelle füllen
 window.onload = function () {
   setAnschaffungskosten();
 };
 
-/**
- * Implements investitionsrechnungHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt den HTML-Inhalt des Investitionsrechnungs-Containers als Datei herunter. */
 function investitionsrechnungHerunterladen() {
   const investitionsrechnungHTML = document.getElementById(
     "investitionsrechnungContainer",
@@ -410,11 +380,7 @@ function investitionsrechnungHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements investitionsrechnungKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert den HTML-Inhalt des Investitionsrechnungs-Containers in die Zwischenablage. */
 function investitionsrechnungKopiereInZwischenablage() {
   const investitionsrechnungHTML = document.getElementById(
     "investitionsrechnungContainer",
@@ -427,11 +393,7 @@ function investitionsrechnungKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements investitionsrechnungHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rendert den Investitionsrechnungs-Container als PNG und lädt das Bild herunter. */
 function investitionsrechnungHerunterladenAlsPNG() {
   const investitionsrechnungContainer = document.getElementById(
     "investitionsrechnungContainer",

@@ -2,6 +2,7 @@
  * @file Aufgaben-Generator Kontenplan (LB 8.1) mit Kontenklassen sowie Cloze- und Freitext-Export.
  */
 // ============================================================================
+// Kontenplan-Auswahl und Kontenklassen
 // ============================================================================
 
 const KONTENPLAN_AUSWAHL_NR = [
@@ -29,12 +30,7 @@ const KONTENPLAN_AUSWAHL_NR = [
   "5000",
 ];
 
-/**
- * Implements getKonto.
- *
- * @param {any} nr
- * @returns {unknown}
- */
+/** Sucht ein Konto anhand seiner Kontonummer im Kontenplan. */
 function getKonto(nr) {
   return (
     (typeof KONTENPLAN_NACH_NR !== "undefined" && KONTENPLAN_NACH_NR[nr]) ||
@@ -65,33 +61,18 @@ let letzteAufgabenTyp = "luecken";
 let letzteLueckenProZeile = 2;
 let letzteZeilen = [];
 
-/**
- * Liefert die Kontenklasse (erste Ziffer der Kontonummer) als String.
- *
- * @param {any} konto
- * @returns {string}
- */
+/** Liefert die Kontenklasse als erste Ziffer der Kontonummer. */
 function kontoKlasse(konto) {
   if (!konto) return "";
   return String(konto.klasse ?? String(konto.nr).charAt(0));
 }
 
-/**
- * Liefert die Bezeichnung der Kontenklasse, z. B. "Sachanlagen".
- *
- * @param {any} konto
- * @returns {string}
- */
+/** Liefert die Bezeichnung der Kontenklasse zu einem Konto. */
 function kontoKlasseName(konto) {
   return KONTENKLASSEN_BEZEICHNUNG[kontoKlasse(konto)] || "";
 }
 
-/**
- * Kontoart nach Aufgabenstellung 1.1.
- *
- * @param {any} konto
- * @returns {string} z. B. "Aktives Bestandskonto" oder "Aufwandskonto".
- */
+/** Liefert die Kontoart (Bestands-, Aufwands-, Ertrags- oder Abschlusskonto). */
 function kontoArtName(konto) {
   switch (konto && konto.art) {
     case "aktiv":
@@ -107,13 +88,7 @@ function kontoArtName(konto) {
   }
 }
 
-/**
- * Abschlusskonto nach Aufgabenstellung 1.2: Bestandskonten über 8010 SBK,
- * Erfolgskonten über 8020 GUV.
- *
- * @param {any} konto
- * @returns {string} "8010 SBK" oder "8020 GUV".
- */
+/** Liefert das Abschlusskonto (8010 SBK oder 8020 GUV) zu einem Konto. */
 function kontoAbschlussName(konto) {
   const art = konto && konto.art;
   return art === "aufwand" || art === "ertrag" ? "8020 GUV" : "8010 SBK";
@@ -123,12 +98,7 @@ function kontoAbschlussName(konto) {
 // selbst kein Abschlusskonto sind (also nicht SBK/GUV).
 const KONTEN_FUER_ART = KONTEN.filter((konto) => kontoKlasse(konto) !== "8");
 
-/**
- * Implements shuffle.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Mischt eine Kopie des Arrays zufällig. */
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -138,24 +108,12 @@ function shuffle(arr) {
   return a;
 }
 
-/**
- * Implements pickRandom.
- *
- * @param {any} arr
- * @param {any} n
- * @returns {unknown}
- */
+/** Wählt zufällig eine gewünschte Anzahl Elemente aus einem Array aus. */
 function pickRandom(arr, n) {
   return shuffle(arr).slice(0, n);
 }
 
-/**
- * Wählt Konten für die Kontenklassen-Zuordnung: zuerst möglichst viele
- * verschiedene Kontenklassen, danach zufällige weitere Konten.
- *
- * @param {number} anzahl
- * @returns {Array}
- */
+/** Wählt Konten für die Kontenklassen-Zuordnung möglichst aus verschiedenen Klassen. */
 function waehleKontenFuerKlassen(anzahl) {
   const proKlasse = new Map();
   KONTEN.forEach((konto) => {
@@ -178,13 +136,7 @@ function waehleKontenFuerKlassen(anzahl) {
   return shuffle(gewaehlt);
 }
 
-/**
- * Wählt Konten für "Kontoart und Abschlusskonto": reihum je eine Kontoart
- * (aktiv, passiv, Aufwand, Ertrag), damit alle Fälle vorkommen.
- *
- * @param {number} anzahl
- * @returns {Array}
- */
+/** Wählt Konten für die Kontoart-Aufgabe abwechselnd aus verschiedenen Kontoarten. */
 function waehleKontenFuerArten(anzahl) {
   const arten = ["aktiv", "passiv", "aufwand", "ertrag"];
   const proArt = arten.map((art) => KONTEN_FUER_ART.filter((k) => k.art === art));
@@ -202,11 +154,7 @@ function waehleKontenFuerArten(anzahl) {
   return shuffle(gewaehlt);
 }
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine neue Aufgabe passend zum gewählten Aufgabentyp und Zeilenumfang. */
 function generiereAufgabe() {
   const sel = document.getElementById("aufgabenTyp");
   const typ = sel ? sel.value : "2";
@@ -245,22 +193,12 @@ function generiereAufgabe() {
   aktualisiereMoodleButton();
 }
 
-/**
- * Implements istLuecke.
- *
- * @param {any} zeile
- * @param {any} col
- * @returns {unknown}
- */
+/** Prüft, ob eine Zelle in einer Aufgabe als Lücke markiert ist. */
 function istLuecke(zeile, col) {
   return Array.isArray(zeile.gaps) && zeile.gaps.includes(col);
 }
 
-/**
- * Baut den Aufgabentext für den KI-Assistenten (Kontenklassen-Zuordnung).
- *
- * @returns {string}
- */
+/** Baut den Aufgabentext mit Lösung für den KI-Assistenten beim Zuordnen von Kontenklassen. */
 function baueKlassenKiText() {
   let t = `Kontenplan – Kontenklassen zuordnen (${letzteZeilen.length} Konten).\n`;
   t += "Ordne jedem Konto die richtige Kontenklasse zu.\n\n";
@@ -277,11 +215,7 @@ function baueKlassenKiText() {
   return t;
 }
 
-/**
- * Baut den Aufgabentext für den KI-Assistenten (Kontoart und Abschlusskonto).
- *
- * @returns {string}
- */
+/** Baut den Aufgabentext mit Lösung für den KI-Assistenten zu Kontoart und Abschlusskonto. */
 function baueArtenKiText() {
   let t = `Kontenplan – Kontoart und Abschlusskonto (${letzteZeilen.length} Konten).\n`;
   t += "1.1 Bestimme für jedes Konto die Kontoart (aktives oder passives Bestandskonto, Aufwands- oder Ertragskonto).\n";
@@ -299,11 +233,7 @@ function baueArtenKiText() {
   return t;
 }
 
-/**
- * Implements baueAufgabeKiText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Aufgabentext passend zum aktuellen Aufgabentyp. */
 function baueAufgabeKiText() {
   if (letzteAufgabenTyp === "klasse") return baueKlassenKiText();
   if (letzteAufgabenTyp === "art") return baueArtenKiText();
@@ -329,11 +259,7 @@ function baueAufgabeKiText() {
 const ZELLE =
   "padding:8px; border:1px solid #999; min-height:4.6em; height:4.6em; vertical-align:middle;";
 
-/**
- * Implements renderAufgabe.
- *
- * @returns {unknown}
- */
+/** Rendert die aktuelle Kontenplan-Aufgabe samt Lösung in den Container. */
 function renderAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -388,11 +314,7 @@ function renderAufgabe() {
   `;
 }
 
-/**
- * Baut die Aufgabenstellung "Kontenklassen zuordnen".
- *
- * @returns {string}
- */
+/** Baut die HTML-Aufgabenstellung zum Zuordnen von Kontenklassen. */
 function baueKlassenAufgabeHtml() {
   const head = `
     <table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
@@ -426,11 +348,7 @@ function baueKlassenAufgabeHtml() {
   `;
 }
 
-/**
- * Baut die Lösungstabelle der Kontenklassen-Zuordnung.
- *
- * @returns {string}
- */
+/** Baut die Lösungstabelle zur Kontenklassen-Zuordnung. */
 function baueKlassenLoesungsTabelle() {
   let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
     <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
@@ -447,11 +365,7 @@ function baueKlassenLoesungsTabelle() {
   return html;
 }
 
-/**
- * Baut die Aufgabenstellung "Kontoart und Abschlusskonto" (1.1 und 1.2).
- *
- * @returns {string}
- */
+/** Baut die HTML-Aufgabenstellung zu Kontoart und Abschlusskonto. */
 function baueArtenAufgabeHtml() {
   const head = `
     <table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
@@ -487,11 +401,7 @@ function baueArtenAufgabeHtml() {
   `;
 }
 
-/**
- * Baut die Lösungstabelle zu "Kontoart und Abschlusskonto".
- *
- * @returns {string}
- */
+/** Baut die Lösungstabelle zu Kontoart und Abschlusskonto. */
 function baueArtenLoesungsTabelle() {
   let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
     <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
@@ -510,11 +420,7 @@ function baueArtenLoesungsTabelle() {
   return html;
 }
 
-/**
- * Implements baueLoesungsTabelle.
- *
- * @returns {unknown}
- */
+/** Baut die Lösungstabelle für die Lückentext-Aufgabe. */
 function baueLoesungsTabelle() {
   let html = `<table style="border-collapse:collapse; background-color:#fff; font-size:16px; width:100%; max-width:760px;">
     <thead><tr style="background:#6b7f99; color:#fff; height:2.6em;">
@@ -534,17 +440,13 @@ function baueLoesungsTabelle() {
 }
 
 // ============================================================================
+// Moodle-Cloze-Export
 // ============================================================================
 // Titel-Bausteine der Moodle-Fragen: <Kapitel>-<Nr>#B<id>meinBwR.de-<Thema>
 const MOODLE_KONTENPLAN_PRAEFIX = "8.1-01#B";
 const MOODLE_KONTENPLAN_TITELENDE = "meinBwR.de-Buchen";
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Zeichen für die sichere Ausgabe in Moodle-XML. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -552,22 +454,13 @@ function mxEsc(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Umhüllt einen Text als CDATA-Abschnitt für Moodle-XML. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine eindeutige Zeitstempel-Basis für Moodle-Fragenamen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleKontenplanLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -579,28 +472,17 @@ function mxIdBasis() {
     /* ohne localStorage */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Baut den Namen der Moodle-Frage: `8.1-01#B<id>meinBwR.de-Buchen`.
- *
- * @returns {string}
- */
+/** Baut den Namen der Moodle-Frage aus Präfix, Zeitstempel und Titelende. */
 function baueKontenplanTitel() {
   return `${MOODLE_KONTENPLAN_PRAEFIX}${mxIdBasis()}${MOODLE_KONTENPLAN_TITELENDE}`;
 }
 
-/**
- * Baut das Moodle-Cloze-XML (gemeinsamer Rahmen für beide Aufgabentypen).
- *
- * @param {string} titel
- * @param {string} fragetext
- * @param {string} feedbackHtml
- * @param {number} punkte
- * @returns {string}
- */
+/** Baut das Grundgerüst des Moodle-Cloze-XML mit Titel, Fragetext, Feedback und Punkten. */
 function baueClozeXml(titel, fragetext, feedbackHtml, punkte) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
@@ -613,12 +495,7 @@ function baueClozeXml(titel, fragetext, feedbackHtml, punkte) {
   return xml;
 }
 
-/**
- * Baut das Moodle-Cloze-XML für die Kontenklassen-Zuordnung
- * (je Konto eine Lücke für die Kontenklasse).
- *
- * @returns {string}
- */
+/** Baut das Moodle-Cloze-XML für die Kontenklassen-Zuordnung. */
 function baueKlassenClozeXml() {
   const zelle = "border:1px solid #555; padding:4px 10px;";
   const kopf =
@@ -649,12 +526,7 @@ function baueKlassenClozeXml() {
   );
 }
 
-/**
- * Baut eine Cloze-Antwort mit akzeptierten Schreibvarianten.
- *
- * @param {Array<string>} varianten Erste Variante ist die Musterlösung.
- * @returns {string} z. B. `{1:SHORTANSWER:=A~=B}`.
- */
+/** Baut eine Moodle-Cloze-Kurzantwort mit allen zulässigen Schreibvarianten. */
 function clozeAntwort(varianten) {
   const teile = (varianten || []).filter(Boolean).map((v) => `=${mxEsc(v)}`);
   return `{1:SHORTANSWER:${teile.join("~")}}`;
@@ -669,13 +541,7 @@ const KONTOART_OPTIONEN = [
 ];
 const ABSCHLUSS_OPTIONEN = ["8010 SBK", "8020 GUV"];
 
-/**
- * Baut eine Moodle-Cloze-Auswahl (Dropdown) mit genau einer richtigen Option.
- *
- * @param {Array<string>} optionen Auswahloptionen.
- * @param {string} richtig Richtige Option.
- * @returns {string} z. B. `{1:MULTICHOICE:=A~B}`.
- */
+/** Baut eine Moodle-Cloze-Auswahl mit genau einer richtigen Option. */
 function clozeAuswahl(optionen, richtig) {
   const teile = (optionen || []).map(
     (option) => `${option === richtig ? "=" : ""}${mxEsc(option)}`,
@@ -683,12 +549,7 @@ function clozeAuswahl(optionen, richtig) {
   return `{1:MULTICHOICE:${teile.join("~")}}`;
 }
 
-/**
- * Baut das Moodle-Cloze-XML für "Kontoart und Abschlusskonto"
- * (je Konto zwei Lücken: Kontoart und Abschlusskonto).
- *
- * @returns {string}
- */
+/** Baut das Moodle-Cloze-XML für Kontoart und Abschlusskonto. */
 function baueArtenClozeXml() {
   const zelle = "border:1px solid #555; padding:4px 10px;";
   const kopf =
@@ -726,11 +587,7 @@ function baueArtenClozeXml() {
   );
 }
 
-/**
- * Implements baueKontenplanClozeXml.
- *
- * @returns {unknown}
- */
+/** Baut das Moodle-Cloze-XML passend zum aktuellen Aufgabentyp. */
 function baueKontenplanClozeXml() {
   if (!letzteZeilen.length) return null;
   if (letzteAufgabenTyp === "klasse") return baueKlassenClozeXml();
@@ -768,11 +625,7 @@ function baueKontenplanClozeXml() {
   return baueClozeXml(titel, fragetext, baueLoesungsTabelle(), punkte);
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktuelle Kontenplan-Aufgabe als Moodle-XML-Datei. */
 function exportiereMoodle() {
   const xml = baueKontenplanClozeXml();
   if (!xml) {
@@ -780,6 +633,7 @@ function exportiereMoodle() {
     return;
   }
   const d = new Date();
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   const basis =
     letzteAufgabenTyp === "klasse"
@@ -803,22 +657,14 @@ function exportiereMoodle() {
 // SCORM-EXPORT
 // ============================================================================
 
-/**
- * Ermittelt die Gesamtpunktzahl der aktuellen Kontenplan-Aufgabe.
- *
- * @returns {number} Punktzahl.
- */
+/** Ermittelt die Gesamtpunktzahl der aktuellen Kontenplan-Aufgabe. */
 function kontenplanPunkte() {
   if (letzteAufgabenTyp === "klasse") return letzteZeilen.length;
   if (letzteAufgabenTyp === "art") return letzteZeilen.length * 2;
   return letzteZeilen.reduce((summe, z) => summe + z.gaps.length, 0);
 }
 
-/**
- * Baut die Antwortvorlage (Tabelle) fuer den Moodle-Fragetyp Freitext.
- *
- * @returns {string} HTML der Tabelle.
- */
+/** Baut die Antwortvorlage als HTML-Tabelle für den Moodle-Fragetyp Freitext. */
 function baueKontenplanAntwortVorlageHtml() {
   if (!letzteZeilen.length) return "";
   const zelle =
@@ -861,11 +707,7 @@ function baueKontenplanAntwortVorlageHtml() {
   return html;
 }
 
-/**
- * Baut die SCORM-Tabelle fuer die aktuelle Kontenplan-Aufgabe.
- *
- * @returns {Object|null} Tabellen-Teil oder null ohne Aufgabe.
- */
+/** Baut die SCORM-Tabelle für die aktuelle Kontenplan-Aufgabe. */
 function baueKontenplanScormTeil() {
   if (!letzteZeilen.length) return null;
   const zeilen = [];
@@ -963,11 +805,7 @@ function baueKontenplanScormTeil() {
   };
 }
 
-/**
- * Baut den SCORM-Fall fuer die aktuelle Kontenplan-Aufgabe.
- *
- * @returns {Object|null} SCORM-Fall oder null ohne Aufgabe.
- */
+/** Baut den SCORM-Fall für die aktuelle Kontenplan-Aufgabe. */
 function baueKontenplanScormFall() {
   const teil = baueKontenplanScormTeil();
   if (!teil) return null;
@@ -989,11 +827,7 @@ function baueKontenplanScormFall() {
   };
 }
 
-/**
- * Laedt das SCORM-Paket fuer die aktuelle Kontenplan-Aufgabe herunter.
- *
- * @returns {void}
- */
+/** Exportiert die aktuelle Kontenplan-Aufgabe als SCORM-Paket. */
 function exportiereScormKontenplan() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1023,12 +857,7 @@ window.exportiereScormKontenplan = exportiereScormKontenplan;
 // MOODLE-EXPORT: FREITEXT (TABELLE IN ANTWORTVORLAGE)
 // ============================================================================
 
-/**
- * Baut das Moodle-XML (Fragetyp Freitext/Essay) mit Tabellen-Antwortvorlage.
- *
- * @param {Object} inhalt Getrennter Editorinhalt (Aufgabe und Loesung).
- * @returns {string|null} Vollstaendiges Quiz-XML oder null.
- */
+/** Baut das Moodle-XML für den Fragetyp Freitext (Essay) mit Tabellen-Antwortvorlage. */
 function baueKontenplanFreitextXml(inhalt) {
   if (!inhalt) return null;
   const vorlage = baueKontenplanAntwortVorlageHtml();
@@ -1057,11 +886,7 @@ function baueKontenplanFreitextXml(inhalt) {
   return xml;
 }
 
-/**
- * Laedt die aktuelle Editor-Aufgabe als Moodle-Freitext (Essay) herunter.
- *
- * @returns {void}
- */
+/** Exportiert die aktuelle Editor-Aufgabe als Moodle-Freitext-Frage. */
 function exportiereMoodleFreitext() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -1134,11 +959,7 @@ Am Ende einer erfolgreich gelösten Übung:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
-/**
- * Liefert die aufgabentypabhängigen Anweisungen für den KI-Prompt.
- *
- * @returns {string}
- */
+/** Liefert die aufgabentypabhängige Beschreibung für den KI-Prompt. */
 function baueKiAufgabenartText() {
   if (letzteAufgabenTyp === "klasse") {
     return `- Frage pro Zeile nach der Kontenklasse des genannten Kontos und lass den Schüler antworten.
@@ -1155,11 +976,7 @@ function baueKiAufgabenartText() {
 - Es fehlen je Zeile ${letzteLueckenProZeile === 1 ? "ein Wert" : "zwei Werte"}.`;
 }
 
-/**
- * Liefert den Arbeitsauftrag passend zum Aufgabentyp.
- *
- * @returns {string}
- */
+/** Liefert den passenden Arbeitsauftrag für den KI-Prompt. */
 function baueKiArbeitsauftragText() {
   if (letzteAufgabenTyp === "klasse") {
     return `Arbeitsauftrag: „Ordne jedem Konto die richtige Kontenklasse zu."`;
@@ -1172,23 +989,14 @@ function baueKiArbeitsauftragText() {
 
 let letzteAufgabeKiText = null;
 
-/**
- * Implements setzeAufgabeKiText.
- *
- * @param {any} text
- * @returns {unknown}
- */
+/** Speichert den aktuellen KI-Aufgabetext und aktualisiert die Vorschau. */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = erstelleKiPromptText();
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Erstellt den vollständigen KI-Prompt mit Aufgabenart, Arbeitsauftrag und Lösung. */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABENART###",
@@ -1201,11 +1009,7 @@ function erstelleKiPromptText() {
     );
 }
 
-/**
- * Passt die Beschriftung des Moodle-Export-Buttons an den Aufgabentyp an.
- *
- * @returns {void}
- */
+/** Passt Beschriftung und Exporttyp des Moodle-Buttons an den Aufgabentyp an. */
 function aktualisiereMoodleButton() {
   const btn = document.getElementById("moodleExportBtn");
   if (!btn) return;
@@ -1223,11 +1027,7 @@ function aktualisiereMoodleButton() {
   btn.setAttribute("aria-label", label);
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1250,11 +1050,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

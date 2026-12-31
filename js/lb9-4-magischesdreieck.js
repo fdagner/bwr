@@ -246,11 +246,7 @@ const svgLeer = `
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeWahrFalsch.
- *
- * @returns {unknown}
- */
+/** Wählt zufällige Aussagen aus, zeigt Aufgaben und Lösungen an und füllt die SVG-Grafik. */
 function zeigeZufaelligeWahrFalsch() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -266,6 +262,7 @@ function zeigeZufaelligeWahrFalsch() {
   const svgContainerLeer = document.getElementById("svgContainerLeer");
   if (svgContainerLeer) svgContainerLeer.innerHTML = svgLeer;
 
+  // Aufgabenstellung aus den ausgewählten Aussagen aufbauen
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
     '<p>Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage wahr oder falsch ist. Begründe deine Entscheidung.</p>';
@@ -277,6 +274,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
+  // Lösungsblöcke mit Bewertung und Begründung aufbauen
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   loesungenHTML += mdBepunktungTag();
 
@@ -363,11 +361,7 @@ Was du NICHT tust:
 - Erkläre, dass das Ziel das eigene Nachdenken und kritische Urteilen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -388,11 +382,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const v = document.getElementById("kiPromptVorschau");
   const b = document.getElementById("kiPromptToggleBtn");
@@ -434,12 +424,7 @@ function mdBepunktungTag() {
   );
 }
 
-/**
- * Escapes a value for XML text nodes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapeter Text.
- */
+/** Maskiert einen Wert für XML-Textknoten. */
 function mdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -447,12 +432,7 @@ function mdEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Verpackt einen Wert in einen CDATA-Block für Moodle-XML. */
 function mdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -475,6 +455,7 @@ function mdIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -506,6 +487,7 @@ function mdLadeXml(xml, dateiname) {
  */
 function mdDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 }
@@ -541,6 +523,7 @@ function mdBaueXml(aufgaben) {
     xml += `    <hint format="html">\n      <text>${mdCdata(h)}</text>\n    </hint>\n`;
   });
 
+  // Teilfragen aus den Aussagen erzeugen
   aufgaben.forEach(({ aussage, korrekt }) => {
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${mdCdata(`<p>${mdEsc(aussage)}</p>`)}</text>\n`;

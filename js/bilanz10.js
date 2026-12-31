@@ -184,7 +184,7 @@ const BILANZ10_GRENZEN = {
 let letzteBilanz10Aufgabe = null;
 
 /**
- * Escaped Text für die Ausgabe in HTML.
+ * Maskiert Text für die Ausgabe in HTML.
  *
  * @param {string} text Text.
  * @returns {string} HTML-sicherer Text.
@@ -557,6 +557,7 @@ function bilanz10UnternehmenFuellen() {
   platzhalter.selected = true;
   select.appendChild(platzhalter);
 
+  // Unternehmen sortiert nach Branche und Name als Optionen eintragen.
   [...yamlData]
     .sort((a, b) => {
       const brancheA = a.unternehmen?.branche || "";
@@ -577,6 +578,7 @@ function bilanz10UnternehmenFuellen() {
       select.appendChild(option);
     });
 
+  // Zuletzt gewähltes Unternehmen vorauswählen, falls es vorhanden ist.
   const eigenes = localStorage.getItem("myCompany");
   if (eigenes && [...select.options].some((o) => o.value === eigenes)) {
     select.value = eigenes;
@@ -596,6 +598,7 @@ function b10SkaliereDaten(daten, faktor) {
     return daten;
   }
   const schritt = faktor >= 1 ? 5000 : 1000;
+  /** Rundet einen skalierten Betrag auf den Rundungsschritt und mindestens 1.000 €. */
   const runde = (wert) => Math.max(1000, b10Runde(wert * faktor, schritt));
   const av = runde(daten.av);
   const vorraete = runde(daten.vorraete);
@@ -650,6 +653,7 @@ function b10SkaliereDaten(daten, faktor) {
  *   mit den Zielwerten keine passende Bilanz erzeugt werden kann.
  */
 function b10ErzeugeDaten(ziele, faktor) {
+  // Erlaubte Bereiche je Kennzahl aus Zielwerten und Standardzielen bestimmen.
   const scale = Number.isFinite(faktor) && faktor > 0 ? faktor : 1;
   const baender = {};
   BILANZ10_KENNZAHLEN.forEach((k) => {
@@ -657,6 +661,7 @@ function b10ErzeugeDaten(ziele, faktor) {
     baender[k.id] = b10ZielBand(ziel, BILANZ10_GRENZEN[k.id]);
   });
 
+  // Zufällige Bilanzwerte erzeugen, bis alle Kennzahlen in ihren Bereichen liegen.
   for (let versuch = 0; versuch < 3000; versuch++) {
     const av = b10Runde(b10Zufall(1800000, 3200000), 10000);
     const kfk = b10Runde(b10Zufall(120000, 420000), 5000);
@@ -682,6 +687,7 @@ function b10ErzeugeDaten(ziele, faktor) {
     const lfk = bilanzsumme - ek - kfk;
     if (lfk < 50000) continue;
 
+    // Gewinn und Privatkonten so ableiten, dass die Eigenkapitalrentabilität passt.
     const rEk = b10ZufallImBand(baender.ekRent) / 100;
     const gewinnBasis = Math.max(
       1000,
@@ -709,6 +715,7 @@ function b10ErzeugeDaten(ziele, faktor) {
       continue;
     }
 
+    // Erzeugte Daten prüfen und bei Bedarf auf das Preisniveau skalieren.
     const daten = {
       av,
       vorraete,
@@ -744,6 +751,7 @@ function b10BilanzTabelle(d) {
     "border:none;padding:4px 6px;text-align:right;white-space:nowrap;";
   const passiv =
     "border:none;border-left:1px solid #aaaaaa;padding:4px 6px 4px 8px;text-align:left;";
+  /** Baut eine Bilanzzeile mit Aktiva- und Passivseite als HTML. */
   const zeile = (aLabel, aWert, pLabel, pWert) => `
         <tr>
           <td style="width:25%;${label}border-top:1px solid #aaaaaa;">${aLabel}</td>
@@ -1007,6 +1015,7 @@ function b10ErstelleKiMarkscheme(inhalt) {
     : [];
   const anzahl = eintraege.length;
   const punkte = b10GesamtPunkte(eintraege);
+  // Kopf und Bepunktung je Kennzahl aufbauen.
   let ms = "BILANZANALYSE MIT KENNZAHLEN\n";
   ms +=
     "Bepunktung je Kennzahl: Die Beurteilung zählt immer 2 Punkte, die konkrete Maßnahme 1 Punkt. Die Berechnung zählt bei Barliquidität und Anlagendeckung I je 1 Punkt, bei Einzugsliquidität und Anlagendeckung II je 2 Punkte und bei Eigenkapitalrentabilität 3 Punkte.\n";
@@ -1015,6 +1024,7 @@ function b10ErstelleKiMarkscheme(inhalt) {
     ms += `- ${e.label}: ${p.berechnung} P Berechnung + ${p.beurteilung} P Beurteilung + ${p.massnahme} P Maßnahme = ${p.gesamt} P\n`;
   });
   ms += "\n";
+  // Aufgabe, Musterlösung, Gesamtpunktzahl und Bewertungsregeln ergänzen.
   ms += "AUFGABENSTELLUNG\n";
   ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
   ms += "MUSTERLÖSUNG\n";
@@ -1117,6 +1127,7 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 function b10ErstelleEssayXml(inhalt, punkte) {
   const basis = Math.floor(Math.random() * 900000) + 100000;
   const titel = `Bilanzanalyse-Kennzahlen-Freitext-${basis}`;
+  // XML-Grundgerüst und Frageelement für den Fragetyp Freitext aufbauen.
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
   xml += `    <name>\n      <text>${MoodleAiText.xmlEsc(titel)}</text>\n    </name>\n`;
@@ -1511,10 +1522,12 @@ Vorgehen:
 4. Leite zu einer konkreten Maßnahme anhand der Formelgrößen an.
 5. Bestätige erst, wenn der Schüler selbst auf das richtige Ergebnis bzw. eine schlüssige Beurteilung gekommen ist.`;
 
+/** Liefert den System-Prompt des KI-Lernassistenten als Text. */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT;
 }
 
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und meldet kurz den Erfolg. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -1536,6 +1549,7 @@ function kopiereKiPrompt() {
     );
 }
 
+/** Blendet die Vorschau des KI-Assistenten-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1551,6 +1565,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
+// Beim Laden Vorschau füllen und Aufgabe erzeugen, sobald Firmendaten verfügbar sind.
 document.addEventListener("DOMContentLoaded", function () {
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = erstelleKiPromptText();

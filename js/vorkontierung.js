@@ -5,9 +5,7 @@
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
 /**
- * Implements generiereVorkontierung.
- *
- * @returns {unknown}
+ * Erzeugt eine leere Vorkontierungstabelle mit der gewählten Zeilenzahl und blendet die Buttons ein.
  */
 function generiereVorkontierung() {
   const anzahlZeilenVorkontierung = document.getElementById(
@@ -56,11 +54,7 @@ function generiereVorkontierung() {
   vorkontierungButtonContainer.style.display = "block";
 }
 
-/**
- * Implements vorkontierungHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt die erzeugte Vorkontierung als HTML-Datei herunter. */
 function vorkontierungHerunterladen() {
   const vorkontierungHTML = document.getElementById(
     "vorkontierungContainer",
@@ -74,11 +68,7 @@ function vorkontierungHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements vorkontierungKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert den HTML-Quelltext der Vorkontierung in die Zwischenablage. */
 function vorkontierungKopiereInZwischenablage() {
   const vorkontierungHTML = document.getElementById(
     "vorkontierungContainer",
@@ -91,11 +81,7 @@ function vorkontierungKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements vorkontierungHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rendert die Vorkontierung mit html2canvas und lädt sie als PNG-Datei herunter. */
 function vorkontierungHerunterladenAlsPNG() {
   const vorkontierungContainer = document.getElementById(
     "vorkontierungContainer",
@@ -112,6 +98,7 @@ function vorkontierungHerunterladenAlsPNG() {
   });
 }
 
+// ClipboardJS: Kopieren der Vorkontierung mit Erfolgs- und Fehlermeldung
 let clipboardVorkontierung = new ClipboardJS("#officeButtonVorkontierung");
 
 clipboardVorkontierung.on("success", function (e) {

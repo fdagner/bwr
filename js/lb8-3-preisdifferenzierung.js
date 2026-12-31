@@ -14,12 +14,7 @@ let letzteFallName = "";
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
-/**
- * Implements setzePreisfelderGesperrt.
- *
- * @param {any} gesperrt
- * @returns {unknown}
- */
+/** Sperrt oder entsperrt die Preisfelder und graut sie entsprechend aus. */
 function setzePreisfelderGesperrt(gesperrt) {
   ["preisMin", "preisMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -30,11 +25,7 @@ function setzePreisfelderGesperrt(gesperrt) {
   });
 }
 
-/**
- * Implements wendePreisrahmenAn.
- *
- * @returns {unknown}
- */
+/** Setzt den Preisrahmen aus den Produktdaten des gewählten Unternehmens. */
 function wendePreisrahmenAn() {
   const kundeSelect = document.getElementById("diffKunde");
   const name = kundeSelect?.value?.trim() || "";
@@ -81,11 +72,7 @@ function wendePreisrahmenAn() {
 // AUFGABENTYP-ADAPTER (Dropdown #aufgabenTyp)
 // ============================================================================
 
-/**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
- */
+/** Startet die Aufgabenart abhängig von der Auswahl im Dropdown. */
 function generiereAufgaben() {
   const typ = document.getElementById("aufgabenTyp")?.value || "text";
   if (typ === "fallbeispiel") {
@@ -132,11 +119,7 @@ function aktualisiereMoodleExportButton(typ) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown mit Unternehmen aus yamlData. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -181,11 +164,7 @@ function fillCompanyDropdowns() {
 // PREISDIFFERENZIERUNG-DEFINITIONEN
 // ============================================================================
 
-/**
- * Implements validierePreisEingabe.
- *
- * @returns {unknown}
- */
+/** Prüft und korrigiert Mindest- und Höchstpreis und zeigt Hinweise. */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -232,24 +211,14 @@ function validierePreisEingabe() {
   }
 }
 
-/**
- * Implements getPreisBereich.
- *
- * @returns {unknown}
- */
+/** Liest den gültigen Preisbereich aus den Eingabefeldern. */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin").value) || 100;
   const max = parseInt(document.getElementById("preisMax").value) || 1000;
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
-/**
- * Implements zufallsPreisInBereich.
- *
- * @param {any} von
- * @param {any} bis
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Preis in 5er-Schritten im Bereich. */
 function zufallsPreisInBereich(von, bis) {
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
@@ -257,11 +226,7 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
-/**
- * Implements zweiPreise.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällig ein Preispaar mit Rabatt für Textaufgaben. */
 function zweiPreise() {
   const { min, max } = getPreisBereich();
   const drittel = Math.round((max - min) / 3);
@@ -272,11 +237,7 @@ function zweiPreise() {
   return { hoch: p1, niedrig: p2 };
 }
 
-/**
- * Implements einPreis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Preis im aktuellen Preisbereich. */
 function einPreis() {
   const { min, max } = getPreisBereich();
   return zufallsPreisInBereich(min, max);
@@ -424,13 +385,7 @@ const FALL_CLOZE_OPTIONEN = {
   raum: "raumbezogen",
 };
 
-/**
- * Implements erzeugeFallPreise.
- *
- * @param {any} pmin
- * @param {any} pmax
- * @returns {unknown}
- */
+/** Erzeugt ein Preispaar für ein Modell aus dem vorgegebenen Preisrahmen. */
 function erzeugeFallPreise(pmin, pmax) {
   let min = Number.isFinite(pmin) ? pmin : 100;
   let max = Number.isFinite(pmax) ? pmax : 1000;
@@ -451,11 +406,7 @@ function erzeugeFallPreise(pmin, pmax) {
   return { hoch, niedrig };
 }
 
-/**
- * Implements zeigeFallbeispielTabelle.
- *
- * @returns {unknown}
- */
+/** Zeigt die Fallbeispieltabelle mit Aufgaben und Lösungen. */
 function zeigeFallbeispielTabelle() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -482,6 +433,7 @@ function zeigeFallbeispielTabelle() {
     )
     .filter((p, i, liste) => liste.findIndex((x) => x.name === p.name) === i);
 
+  // Modelle aus Produktdaten oder Platzhaltern erzeugen
   let modelle;
   if (produkte.length >= 2) {
     const anzahl = Math.min(produkte.length, 4);
@@ -507,6 +459,7 @@ function zeigeFallbeispielTabelle() {
   const zelleZ = "border:1px solid #555; padding:4px 10px; text-align:center;";
   const kopf =
     "border:1px solid #555; padding:4px 10px; background-color:#d9d9d9;";
+  /** Formatiert einen Preis mit zwei Nachkommastellen und Euro-Zeichen. */
   const preis = (v) =>
     v.toLocaleString("de-DE", {
       minimumFractionDigits: 2,
@@ -531,6 +484,7 @@ function zeigeFallbeispielTabelle() {
   letzteFallName = anzeigeName;
   letztePreisAufgaben = [];
 
+  // Tabellenzeilen, Aufgaben und Lösungen aufbauen
   modelle.forEach((modell, idx) => {
     const diffKey = diffKeys[idx];
     const diff = differenzierungen[diffKey];
@@ -597,11 +551,7 @@ function zeigeFallbeispielTabelle() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligePreisdifferenzierung.
- *
- * @returns {unknown}
- */
+/** Zeigt zufällige Beispiele zur Preisdifferenzierung mit Lösungen. */
 function zeigeZufaelligePreisdifferenzierung() {
   const container = document.getElementById("Container");
 
@@ -634,6 +584,7 @@ function zeigeZufaelligePreisdifferenzierung() {
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   letztePreisAufgaben = [];
 
+  // Textbeispiele und Lösungen je Differenzierungsart erzeugen
   alleDiffKeys.forEach((diffKey, idx) => {
     const diff = differenzierungen[diffKey];
     const { hoch, niedrig } = zweiPreise();
@@ -720,11 +671,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -746,11 +693,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -780,6 +723,7 @@ document.addEventListener("DOMContentLoaded", () => {
     wendePreisrahmenAn();
   });
 
+  /** Initialisiert Unternehmen, Preisrahmen und Aufgaben beim Start. */
   const starteGenerator = () => {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -814,35 +758,21 @@ const MOODLE_PREIS_ANWEISUNG =
   "<strong>raumbezogen</strong>.";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1;
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped XML-Sonderzeichen für Moodle-Exporte. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Verpackt Text in eine CDATA-Sektion mit sicherem Ende-Escaping. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Liefert einen eindeutigen Zeitstempel als Namensteil für Moodle-Fragen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -854,16 +784,12 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements mxBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-XML für eine Zuordnungsfrage aus den Aufgaben. */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PREIS_PUNKTE_PRO_AUFGABE;
   const titel = `${MOODLE_PREIS_PRAEFIX}T${mxIdBasis()}${MOODLE_PREIS_TITELENDE}`;
@@ -879,6 +805,7 @@ function mxBaueMatchingXml(aufgaben) {
   xml += `    <incorrectfeedback format="html">\n      <text>${mxCdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
   xml += `    <shownumcorrect/>\n`;
 
+  // Teilfragen aus den Aufgaben erzeugen
   aufgaben.forEach(({ text, label }) => {
     const kurz = String(label ?? "").replace(/\s*Preisdifferenzierung$/i, "");
     xml += `    <subquestion format="html">\n`;
@@ -896,22 +823,12 @@ function mxBaueMatchingXml(aufgaben) {
 
 // (FALL_CLOZE_OPTIONEN ist im Fallbeispiel-Abschnitt oben definiert)
 
-/**
- * Implements clozeEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped Cloze-Steuerzeichen für die Moodle-Lückentext-Frage. */
 function clozeEsc(s) {
   return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
 }
 
-/**
- * Implements fallClozeSelect.
- *
- * @param {any} diffKey
- * @returns {unknown}
- */
+/** Erzeugt eine Moodle-Cloze-Auswahl mit gemischten Optionen. */
 function fallClozeSelect(diffKey) {
   const richtig = FALL_CLOZE_OPTIONEN[diffKey];
   const optionen = shuffle(Object.keys(FALL_CLOZE_OPTIONEN)).map(
@@ -922,11 +839,7 @@ function fallClozeSelect(diffKey) {
   return "{1:MULTICHOICE:" + optionen.join("~") + "}";
 }
 
-/**
- * Implements baueFallClozeXml.
- *
- * @returns {unknown}
- */
+/** Baut das Moodle-Cloze-XML aus der Fallbeispieltabelle. */
 function baueFallClozeXml() {
   if (!letzteFallZeilen.length) return null;
 
@@ -978,12 +891,9 @@ function baueFallClozeXml() {
   return xml;
 }
 
-/**
- * Implements exportiereMoodleFallCloze.
- *
- * @returns {unknown}
- */
+/** Lädt das Moodle-Cloze-XML der Fallbeispiele als Datei herunter. */
 function exportiereMoodleFallCloze() {
+  // Cloze-XML erzeugen und herunterladen
   const xml = baueFallClozeXml();
   if (!xml) {
     zeigeModal("Bitte zuerst Fallbeispiel-Aufgaben erstellen.");
@@ -991,6 +901,7 @@ function exportiereMoodleFallCloze() {
   }
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `cloze-preisdifferenzierung-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1005,11 +916,7 @@ function exportiereMoodleFallCloze() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktuellen Aufgaben als Moodle-XML (Zuordnung oder Cloze). */
 function exportiereMoodle() {
   const typ = document.getElementById("aufgabenTyp")?.value || "text";
   if (typ === "fallbeispiel") {
@@ -1020,9 +927,11 @@ function exportiereMoodle() {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
     return;
   }
+  // Zuordnungs-XML erzeugen und herunterladen
   const xml = mxBaueMatchingXml(letztePreisAufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-preisdifferenzierung-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -1037,11 +946,7 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das eigene Unternehmen in allen Dropdowns mit Klasse meinUnternehmen. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

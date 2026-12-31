@@ -29,6 +29,7 @@ document.getElementById("generate").addEventListener("click", function () {
   // SVG Element erstellen
   let svg = `<svg width="${columns * cellSizeCm * 37.795275591}" height="${rows * cellSizeCm * 37.795275591}" xmlns="http://www.w3.org/2000/svg">`;
 
+  // Rasterlinien des SVGs zeichnen
   for (let i = 0; i <= rows; i++) {
     const y = i * cellSizeCm * 37.795275591;
     svg += `<line x1="0" y1="${y}" x2="${columns * cellSizeCm * 37.795275591}" y2="${y}" stroke="${borderColor}" stroke-width="1"/>`;
@@ -46,6 +47,7 @@ document.getElementById("generate").addEventListener("click", function () {
   // HTML-Tabelle erstellen
   let table =
     '<table style="border-collapse: collapse; margin-top: 20px; table-layout: fixed; width: auto;">';
+  // Zellen der HTML-Tabelle erzeugen
   for (let r = 0; r < rows; r++) {
     table += `<tr style="height: 0.5cm;">`;
     for (let c = 0; c < columns; c++) {
@@ -58,11 +60,7 @@ document.getElementById("generate").addEventListener("click", function () {
   document.getElementById("table-container").innerHTML = table;
 });
 
-/**
- * Implements svgcontainerHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt den erzeugten SVG-Inhalt der Karierung als Datei herunter. */
 function svgcontainerHerunterladen() {
   const svgcontainer = document.getElementById("svg-container").innerHTML;
   const blob = new Blob([svgcontainer], { type: "text/html" });
@@ -74,6 +72,7 @@ function svgcontainerHerunterladen() {
   document.body.removeChild(a);
 }
 
+// Statusmeldungen des ClipboardJS-Buttons
 let clipboardtablecontainer = new ClipboardJS("#officeButtontablecontainer");
 
 clipboardtablecontainer.on("success", function (e) {

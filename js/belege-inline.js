@@ -1,6 +1,7 @@
 /**
  * @file Erg?nzende Inline-Funktionen f?r den Belege-Generator (belege.html): Initialisierung und Berechnungen zu Steuers?tzen und Formularfeldern.
  */
+// Standard-Steuersätze in die Formularfelder eintragen
 document.addEventListener("DOMContentLoaded", () => {
   [
     "umsatzsteuerInput",
@@ -19,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+// Formularfelder aus URL-Parametern vorbelegen
 document.addEventListener("DOMContentLoaded", function () {
   const params = new URLSearchParams(window.location.search);
 
@@ -29,17 +31,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Automatically generate the receipt.
+  // Beleg automatisch erzeugen.
   if (typeof applyOrderData === "function") {
     setTimeout(() => applyOrderData(), 500);
   }
 });
 
-/**
- * Implements updateFields.
- *
- * @returns {unknown}
- */
+/** Blendet die Bescheid-Felder passend zur gewählten Vorlage ein oder aus. */
 function updateFields() {
   const sel = document.getElementById("svgDropdownBescheid").value;
   const grund = sel === "bescheid1.svg";
@@ -59,19 +57,13 @@ function updateFields() {
   }
 }
 
-  // Live display of the computed (annual) deadline inside the form.
-/**
- * Implements bescheidKfzFristAnzeige.
- *
- * @returns {unknown}
- */
+  // Berechnete (jährliche) Frist live im Formular anzeigen.
+/** Zeigt die berechnete Kfz-Steuer-Frist im Formular an (ggf. mit Folgejahr). */
 function bescheidKfzFristAnzeige() {
   const anzeige = document.getElementById("bescheidFristAnzeige");
   if (!anzeige) return;
-  // Deadline without year when no year is present in the receipt (year
-  // field is empty or admission is without year). "Use script" always
-  // prints a year; "20.." in the year field prints the placeholder
-  // "20.." instead of a real year.
+  // Frist ohne Jahr anzeigen, wenn das Jahrfeld leer oder die Zulassung ohne
+  // Jahr ist; „Skript verwenden“ druckt immer ein Jahr, „20..“ bleibt Platzhalter.
   const scriptJahr = document.getElementById("scriptJahrBescheid");
   const jahrFeld = document.getElementById("jahrBescheid");
   const scriptAktiv = !!(scriptJahr && scriptJahr.checked);
@@ -95,19 +87,18 @@ document
   .getElementById("svgDropdownBescheid")
   .addEventListener("change", () => {
     updateFields();
-    // Switch the template immediately to the selected type.
+    // Vorlage sofort auf den gewählten Typ umschalten.
     if (typeof bescheidApplySVGholen === "function") {
       bescheidApplySVGholen(true);
     }
   });
 
-// Purchase date: include live computation of the deadline display.
+// Zulassungsdatum: Fristanzeige live mitberechnen.
 document
   .getElementById("bescheidZulassungInput")
   .addEventListener("input", bescheidKfzFristAnzeige);
 
-// Year field: user edits (including clearing) take over; the automatic
-// year filling (letter date) no longer applies afterwards.
+// Jahresfeld: Benutzereingaben (auch Leeren) haben Vorrang vor der automatischen Jahresfüllung.
 const jahrBescheidFeld = document.getElementById("jahrBescheid");
 if (jahrBescheidFeld) {
   jahrBescheidFeld.addEventListener("input", () => {
@@ -126,6 +117,7 @@ if (jahrBescheidFeld) {
   );
   if (!vorlage) return;
 
+  /** Passt Felder und SVG-Vorschau der Immobilien-Vorlage an. */
   const aktualisiere = () => {
     if (typeof immobilienFelderAnpassen === "function") {
       immobilienFelderAnpassen();
@@ -142,14 +134,10 @@ if (jahrBescheidFeld) {
   }
 })();
 
-  // Cash receipt: items 2/3 only for Classic/eBon, not for Taxi.
+  // Kassenbon: Artikel 2 und 3 nur bei Classic/eBon, nicht bei Taxi.
 const kassenbonDropdown = document.getElementById("svgDropdownKassenbon");
-  // Fill the VAT dropdowns from the central rules in utils.js
-/**
- * Implements kassenbonUstDropdownsBefuellen.
- *
- * @returns {unknown}
- */
+  // Umsatzsteuer-Auswahlfelder aus den zentralen Sätzen in utils.js befüllen.
+/** Befüllt die Umsatzsteuer-Auswahlfelder des Kassenbons mit den zentralen Steuersätzen. */
 function kassenbonUstDropdownsBefuellen() {
   const saetze = [
     [window.UST_REGEL, "A – " + window.UST_REGEL + " % (regulär)"],
@@ -173,6 +161,7 @@ function kassenbonUstDropdownsBefuellen() {
 }
 
 if (kassenbonDropdown) {
+  /** Blendet Artikel 2 und 3 bei der Taxi-Vorlage aus. */
   const kassenbonArtikelSichtbar = () => {
     const taxi = kassenbonDropdown.value === "kassenbontaxi.svg";
     ["kassenbonArtikel2", "kassenbonArtikel3"].forEach((id) => {
@@ -188,7 +177,7 @@ if (kassenbonDropdown) {
   document.addEventListener("DOMContentLoaded", kassenbonUstDropdownsBefuellen);
 }
 
-  // "Use script": write the current year into the year field (the field is
+  // „Skript verwenden“: aktuelles Jahr in das Jahresfeld schreiben.
 const scriptJahrBescheidBox = document.getElementById("scriptJahrBescheid");
 if (scriptJahrBescheidBox) {
   scriptJahrBescheidBox.addEventListener("change", () => {
@@ -202,7 +191,7 @@ if (scriptJahrBescheidBox) {
   });
 }
 
-  // deadline is preserved).
+  // Insolvenzfrist automatisch aus dem Öffnungsdatum (+42 Tage) vorschlagen, solange leer.
 (function () {
   const insolvenzOeffnung = document.getElementById("insolvenzOeffnungDateInput");
   if (!insolvenzOeffnung) return;
@@ -218,19 +207,20 @@ if (scriptJahrBescheidBox) {
   });
 })();
 
-  // Replaces BOTH previous load handlers (addEventListener + window.onload).
+  // Vorlage aus URL, Standardwerte und Fristanzeige beim Laden initialisieren.
 window.addEventListener("load", function () {
-  // Set notice type from URL (if valid).
+  // Bescheidtyp aus der URL übernehmen, falls gültig.
   const art = new URLSearchParams(window.location.search).get("art");
   const dropdown = document.getElementById("svgDropdownBescheid");
   if (art && Array.from(dropdown.options).some((o) => o.value === art)) {
     dropdown.value = art;
   }
   updateFields();
-  // Admission: default = today (TT.MM.YYYY), only when still empty.
+  // Zulassungsdatum: heute als Standard (TT.MM.YYYY), nur wenn leer.
   const zulassungInput = document.getElementById("bescheidZulassungInput");
   if (zulassungInput && !zulassungInput.value.trim()) {
     const heute = new Date();
+    /** Formatiert eine Zahl zweistellig mit führender Null. */
     const p = (n) => String(n).padStart(2, "0");
     zulassungInput.value = `${p(heute.getDate())}.${p(
       heute.getMonth() + 1,
@@ -247,25 +237,22 @@ window.addEventListener("load", function () {
   bescheidKfzFristAnzeige();
 });
 
-  // Interest rate settings and info banner.
+  // Zinssatz-Einstellungen und Infobanner der Mahnung.
 (function () {
   const bannerWert = document.getElementById("mahnungBasiszinsBannerWert");
   const bannerSeit = document.getElementById("mahnungBasiszinsBannerSeit");
   const bannerB2b = document.getElementById("mahnungB2bBannerWert");
   const zinssatzInput = document.getElementById("mahnungZinssatzInput");
 
-  // Banner/loading formatting: German interest value "2.02".
+  // Zinssatz für Banner und Anzeige im deutschen Format (z. B. 2,02).
+  /** Formatiert einen Zinssatz mit zwei Dezimalstellen im deutschen Format. */
   const mahnungZinsText = (x) =>
     Number(x).toLocaleString("de-DE", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
 
-  /**
-   * Implements mahnungUpdateZinssatzAnzeige.
-   *
-   * @returns {unknown}
-   */
+  /** Aktualisiert die Anzeige von Basiszinssatz und Verzugszinssatz im Mahnungsformular. */
   function mahnungUpdateZinssatzAnzeige() {
     if (bannerWert && typeof getBasiszinssatz === "function") {
       bannerWert.textContent = mahnungZinsText(getBasiszinssatz()) + " %";
@@ -281,7 +268,7 @@ window.addEventListener("load", function () {
     }
   }
 
-  // Default button: set the interest-rate field back to base rate + 9 pp.
+  // Standardschaltfläche: Zinssatzfeld wieder auf Basiszinssatz + 9 Prozentpunkte setzen.
   document
     .getElementById("mahnungZinssatzStandard")
     .addEventListener("click", function () {
@@ -291,8 +278,7 @@ window.addEventListener("load", function () {
       if (typeof mahnungApplySVGholen === "function") mahnungApplySVGholen();
     });
 
-  // Template switch: build the reminder (Mahnung) immediately with the newly
-  // selected template.
+  // Vorlagenwechsel: Mahnung sofort mit der neu gewählten Vorlage aufbauen.
   document
     .getElementById("svgDropdownMahnung")
     ?.addEventListener("change", function () {
@@ -311,13 +297,15 @@ window.addEventListener("load", function () {
   });
 
   window.addEventListener("load", function () {
-    // Bring the interest-rate field to the valid value.
+    // Zinssatzfeld auf den gültigen Wert setzen.
     if (zinssatzInput && typeof verzugszinsSatz === "function") {
       zinssatzInput.value = verzugszinsSatz("unternehmen");
     }
-    // Date: prefill (letter) with today; maturity is 30 days earlier.
+    // Datumsfelder vorbelegen: Rechnungsdatum 45 Tage zurück, Fälligkeit 30 Tage zurück.
     const heute = new Date();
+    /** Formatiert ein Datum als ISO-String (JJJJ-MM-TT). */
     const iso = (d) => {
+      /** Formatiert eine Zahl zweistellig mit führender Null. */
       const p = (n) => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     };
@@ -334,7 +322,8 @@ window.addEventListener("load", function () {
       datumBrief.value = iso(rechnung);
     }
 
-    // Set the letter date picker to today.
+    // Briefdatum (Tag und Monat) auf heute setzen.
+    /** Formatiert Tag oder Monat zweistellig mit führender Null. */
     const p0 = (n) => String(n).padStart(2, "0");
     const tagSel = document.getElementById("tagMahnung");
     const monatSel = document.getElementById("monatMahnung");
@@ -351,11 +340,11 @@ window.addEventListener("load", function () {
       monatSel.value = p0(new Date().getMonth() + 1);
     }
 
-    // Prefill the letter year (current year) if empty.
+    // Briefjahr mit dem aktuellen Jahr vorbelegen, falls leer.
     const jahrInput = document.getElementById("jahrMahnung");
     if (jahrInput && !jahrInput.value) {
       jahrInput.value = String(new Date().getFullYear());
-      // If the receipt was already rendered without a year, rebuild it.
+      // Bereits ohne Jahr gerenderten Beleg neu aufbauen.
       const jahrElem = document.querySelector(
         "#mahnungContainer .aktuellesJahrMahnung",
       );
@@ -371,31 +360,27 @@ window.addEventListener("load", function () {
   });
 })();
 
-// Get the element with id="defaultOpen" and click on it
+// Standardmäßig geöffneten Reiter aktivieren.
 document.getElementById("defaultOpen").click();
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
   if (!myCompanyName) return;
 
-  // Find all dropdowns with class="meinUnternehmen".
+  // Alle Unternehmens-Dropdowns durchsuchen.
   const dropdowns = document.querySelectorAll("select.meinUnternehmen");
 
   dropdowns.forEach((dropdown) => {
-    // Find the matching option.
+    // Passende Option suchen.
     const options = Array.from(dropdown.options);
     const matchingOption = options.find((opt) => opt.value === myCompanyName);
 
     if (matchingOption) {
       dropdown.value = myCompanyName;
 
-      // Trigger change event in case other scripts react to it.
+      // Change-Event auslösen, damit andere Skripte reagieren.
       const event = new Event("change", { bubbles: true });
       dropdown.dispatchEvent(event);
 
@@ -404,17 +389,13 @@ function autoSelectMyCompany() {
   });
 }
 
-/**
- * Implements autoSelectMyCompanyOnlyIfNeeded.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen nur in leeren Dropdowns vor. */
 function autoSelectMyCompanyOnlyIfNeeded() {
   const company = localStorage.getItem("myCompany");
   if (!company) return;
 
   document.querySelectorAll("select.meinUnternehmen").forEach((select) => {
-  // Set only when empty or a placeholder.
+  // Nur setzen, wenn das Feld leer oder ein Platzhalter ist.
     if (
       !select.value ||
       select.value.trim() === "" ||
@@ -434,7 +415,7 @@ function autoSelectMyCompanyOnlyIfNeeded() {
 document.addEventListener("DOMContentLoaded", () => {
   initializeURLParameters(); // zuerst!
 
-  // Once the company data is loaded (belege.js fires 'yamlDataLoaded').
+  // Sobald die Unternehmensdaten geladen sind ('yamlDataLoaded'), Auswahl anwenden.
   if (
     typeof yamlData !== "undefined" &&
     yamlData?.length > 0 &&

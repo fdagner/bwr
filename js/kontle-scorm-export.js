@@ -7,6 +7,7 @@
 (function () {
   "use strict";
 
+  /** Lädt eine Datei als Text mit Cache-Busting-Parameter. */
   function ladeText(pfad) {
     return fetch(pfad + (pfad.indexOf("?") === -1 ? "?v=" + Date.now() : ""))
       .then(function (r) {
@@ -17,6 +18,7 @@
       });
   }
 
+  /** Startet den Download eines Blobs unter dem angegebenen Dateinamen. */
   function ladeHerunter(blob, dateiname) {
     let url = URL.createObjectURL(blob);
     let a = document.createElement("a");
@@ -30,6 +32,7 @@
     }, 2000);
   }
 
+  /** Erstellt aus der aktuellen Kontenliste ein SCORM-Paket und lädt es herunter. */
   function exportiereKontleScorm() {
     if (
       !window.SCORMExport ||
@@ -41,6 +44,7 @@
       return;
     }
 
+    // Kontonummern aus der Seitenliste sammeln und bereinigen
     let konten = [];
     try {
       if (typeof wordList !== "undefined" && Array.isArray(wordList)) {
@@ -65,12 +69,14 @@
       return;
     }
 
+    // Player-Dateien aus dem scorm-kontle-Ordner laden
     let basis = new URL("scorm-kontle/", document.baseURI).href;
     Promise.all([
       ladeText(basis + "index.html"),
       ladeText(basis + "styles.css"),
       ladeText(basis + "player.js"),
     ])
+      // Paket mit eingebetteten Kontendaten bauen und herunterladen
       .then(function (texte) {
         let daten = {
           wordList: konten,
@@ -105,6 +111,7 @@
           );
         }
       })
+      // Fehler beim Export melden
       .catch(function (err) {
         console.error("SCORM-Export fehlgeschlagen:", err);
         if (typeof zeigeModal === "function") {

@@ -39,11 +39,7 @@ const BILANZ_RANGEBEN = {
 };
 
 /**
- * Implements generateRandomBestand.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
+ * Erzeugt einen Zufallsbetrag zwischen min und max und rundet ihn auf volle 5.000 auf.
  */
 function generateRandomBestand(min, max) {
   // Wie bilanz7: auf glatte 5.000er runden
@@ -52,9 +48,7 @@ function generateRandomBestand(min, max) {
 }
 
 /**
- * Implements erstelleZufaelligeBilanz.
- *
- * @returns {unknown}
+ * Erstellt eine zufällige Eröffnungsbilanz, bei der das Eigenkapital als Restgröße passt.
  */
 function erstelleZufaelligeBilanz() {
   const salden = {};
@@ -78,9 +72,7 @@ function erstelleZufaelligeBilanz() {
 
 
 /**
- * Implements waehleZufallsKonten.
- *
- * @returns {unknown}
+ * Wählt zufällig ein Aktivkonto und ein Passivkonto für die AB-Aufgabe aus.
  */
 function waehleZufallsKonten() {
   const aktivNr = pick(AKTIV_KONTEN);
@@ -89,6 +81,7 @@ function waehleZufallsKonten() {
 }
 
 
+/** Formatiert einen Betrag in deutscher Schreibweise mit zwei Dezimalstellen. */
 const formatBetrag2 = (v) =>
   v.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -108,10 +101,7 @@ function punkteTag(n) {
 }
 
 /**
- * Implements tkKopf.
- *
- * @param {any} kontoLabelTitel
- * @returns {unknown}
+ * Liefert den Tabellenkopf (Soll/Konto/Haben) für ein T-Konto.
  */
 function tkKopf(kontoLabelTitel) {
   return `<table class="tkonto" style="border-collapse:collapse;width:100%;min-width:470px;background:#fff;font-size:1.0em;table-layout:fixed;">
@@ -123,17 +113,13 @@ function tkKopf(kontoLabelTitel) {
 }
 
 /**
- * Implements tkZeile.
- *
- * @param {any} sLabel
- * @param {any} sBetrag
- * @param {any} hLabel
- * @param {any} hBetrag
- * @returns {unknown}
+ * Baut eine T-Konto-Zeile mit Soll- und Haben-Beschriftung und -Beträgen.
  */
 function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
+  /** Formatiert einen Betrag oder setzt ein geschütztes Leerzeichen. */
   const fmt = (b) =>
     b === null || b === undefined || b === "" ? "&nbsp;" : formatBetrag2(b);
+  /** Liefert die Beschriftung oder ein geschütztes Leerzeichen. */
   const lbl = (l) => (!l ? "&nbsp;" : l);
   return `<tr style="border-top:2px solid #ccc;">
     <td style="width:25%;padding:3px 2px;white-space:nowrap;">${lbl(sLabel)}</td>
@@ -144,11 +130,7 @@ function tkZeile(sLabel, sBetrag, hLabel, hBetrag) {
 }
 
 /**
- * Implements tkSumme.
- *
- * @param {any} sSumme
- * @param {any} hSumme
- * @returns {unknown}
+ * Baut die Abschlusszeile eines T-Kontos mit Soll- und Haben-Summe.
  */
 function tkSumme(sSumme, hSumme) {
   return `<tr style="border-top:2px solid #888;border-bottom:4px double #888;">
@@ -160,10 +142,7 @@ function tkSumme(sSumme, hSumme) {
 }
 
 /**
- * Implements tkLeerzeilen.
- *
- * @param {any} anz
- * @returns {unknown}
+ * Erzeugt die angegebene Anzahl leerer T-Konto-Zeilen.
  */
 function tkLeerzeilen(anz) {
   let z = "";
@@ -175,10 +154,7 @@ function tkLeerzeilen(anz) {
 
 
 /**
- * Implements renderBilanzTabelle.
- *
- * @param {any} bilanz
- * @returns {unknown}
+ * Rendert die Eröffnungsbilanz als HTML-Tabelle mit Aktiva und Passiva.
  */
 function renderBilanzTabelle(bilanz) {
   const cellLabel = 'style="width:25%;"';
@@ -287,9 +263,7 @@ function renderBilanzTabelle(bilanz) {
 
 
 /**
- * Implements zeigeZufaelligenAnfangsbestand.
- *
- * @returns {unknown}
+ * Erzeugt eine neue Anfangsbestand-Aufgabe mit Bilanz, leeren T-Konten und Lösung.
  */
 function zeigeZufaelligenAnfangsbestand() {
   const container = document.getElementById("Container");
@@ -339,12 +313,10 @@ function zeigeZufaelligenAnfangsbestand() {
 let letzteAnfangsbestandAufgabe = null;
 
 /**
- * Implements plainBilanzText.
- *
- * @param {any} bilanz
- * @returns {unknown}
+ * Stellt die Bilanz als Klartext für den KI-Prompt dar.
  */
 function plainBilanzText(bilanz) {
+  /** Formatiert eine Bilanzzeile mit Bezeichnung und Betrag. */
   const zeile = (bez, betrag) =>
     `  ${bez.padEnd(45, " ")} ${formatBetrag2(betrag)} €`;
   const ausgabe = ["  Bilanz (Mittelverwendung ⇔ Kapitalherkunft)"];
@@ -397,9 +369,7 @@ Regeln für den AB im T-Konto (nur für dich, nicht verraten):
 `;
 
 /**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
+ * Baut den KI-Assistenten-Prompt mit der aktuellen Bilanz und den AB-Lösungen.
  */
 function erstelleKiPromptText() {
   if (!letzteAnfangsbestandAufgabe) {
@@ -419,9 +389,7 @@ Passivkonto für AB: ${kontoLabel(passivNr)} → AB ${formatBetrag2(bilanz.salde
 }
 
 /**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
+ * Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung am Button.
  */
 function kopiereKiPrompt() {
   navigator.clipboard
@@ -444,9 +412,7 @@ function kopiereKiPrompt() {
 }
 
 /**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
+ * Blendet die Vorschau des KI-Prompts ein oder aus.
  */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -473,10 +439,7 @@ const MOODLE_AB_TITELENDE = "meinBwR.de-Bestandskonten";
 const MOODLE_AB_PUNKTE = 2;
 
 /**
- * Escapes text for XML.
- *
- * @param {any} s
- * @returns {string}
+ * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
  */
 function abEsc(s) {
   return String(s ?? "")
@@ -487,10 +450,7 @@ function abEsc(s) {
 }
 
 /**
- * Wraps text in CDATA for Moodle XML.
- *
- * @param {any} s
- * @returns {string}
+ * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
  */
 function abCdata(s) {
   return (
@@ -514,6 +474,7 @@ function abIdBasis() {
     /* ohne localStorage */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -637,6 +598,7 @@ function exportiereMoodle() {
   }
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `freitext-bestandskonten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -722,9 +684,7 @@ window.exportiereScormAnfangsbestand = exportiereScormAnfangsbestand;
 
 
 /**
- * Implements addPrintCSS.
- *
- * @returns {unknown}
+ * Fügt das Druck- und Layout-CSS für die T-Konten in den Dokumentkopf ein.
  */
 function addPrintCSS() {
   const style = document.createElement("style");

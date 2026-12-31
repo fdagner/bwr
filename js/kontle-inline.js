@@ -85,21 +85,11 @@ let wordList = [
   secret = wordList[randomIndex],
   currentAttempt = "",
   history = [];
-/**
- * Implements handleKeyDown.
- *
- * @param {any} e
- * @returns {unknown}
- */
+/** Leitet Tastendrücke ohne Strg-/Meta-/Alt-Modifikator an die Eingabelogik weiter. */
 function handleKeyDown(e) {
   !e.ctrlKey && !e.metaKey && !e.altKey && handleKey(e.key);
 }
-/**
- * Implements handleKey.
- *
- * @param {any} e
- * @returns {unknown}
- */
+/** Verarbeitet Enter, Backspace und Zifferneingaben für den aktuellen Rateversuch. */
 function handleKey(e) {
   if (6 === history.length || isAnimating) return;
   let t = e.toLowerCase();
@@ -124,11 +114,7 @@ function handleKey(e) {
   updateGrid();
 }
 let isAnimating = !1;
-/**
- * Implements pauseInput.
- *
- * @returns {unknown}
- */
+/** Sperrt die Eingabe für zwei Sekunden, während die Auflösung animiert wird. */
 function pauseInput() {
   if (isAnimating) throw Error("should never happen");
   ((isAnimating = !0),
@@ -136,11 +122,7 @@ function pauseInput() {
       isAnimating = !1;
     }, 2e3));
 }
-/**
- * Implements buildGrid.
- *
- * @returns {unknown}
- */
+/** Erzeugt das Spielfeld mit sechs Zeilen und je vier Karten-Zellen. */
 function buildGrid() {
   for (let e = 0; e < 6; e++) {
     let t = document.createElement("div");
@@ -163,11 +145,7 @@ function buildGrid() {
     grid.appendChild(t);
   }
 }
-/**
- * Implements updateGrid.
- *
- * @returns {unknown}
- */
+/** Zeichnet alle sechs Zeilen mit abgeschlossenen Versuchen und dem aktuellen Versuch. */
 function updateGrid() {
   for (let e = 0; e < 6; e++) {
     let t = grid.children[e];
@@ -178,14 +156,7 @@ function updateGrid() {
         : drawAttempt(t, "", !1);
   }
 }
-/**
- * Implements drawAttempt.
- *
- * @param {any} e
- * @param {any} t
- * @param {any} n
- * @returns {unknown}
- */
+/** Beschreibt eine Versuchszeile mit Ziffern und farbiger Rückmeldung je Spalte. */
 function drawAttempt(e, t, n) {
   for (let r = 0; r < 4; r++) {
     let o = e.children[r],
@@ -211,13 +182,7 @@ let BLACK = "#ffffff",
   LIGHTGREY = "#d3d6da",
   GREEN = "#6aaa64",
   YELLOW = "#c9b458";
-/**
- * Implements getBgColor.
- *
- * @param {any} e
- * @param {any} t
- * @returns {unknown}
- */
+/** Ermittelt die Rückmeldungsfarbe (grau, gelb, grün) für eine Ziffer an Position `t`. */
 function getBgColor(e, t) {
   let n = secret[t],
     r = e[t];
@@ -227,24 +192,14 @@ function getBgColor(e, t) {
       ? GREEN
       : YELLOW;
 }
-/**
- * Implements buildKeyboard.
- *
- * @returns {unknown}
- */
+/** Baut die Bildschirmtastatur mit Ziffernreihen, Löschen und Enter. */
 function buildKeyboard() {
   (buildKeyboardRow("789", !1),
     buildKeyboardRow("456", !1),
     buildKeyboardRow("123", !1),
     buildKeyboardRow("0", !0));
 }
-/**
- * Implements buildKeyboardRow.
- *
- * @param {any} e
- * @param {any} t
- * @returns {unknown}
- */
+/** Erzeugt eine Tastaturreihe; bei `t` zusätzlich mit Löschen- und Enter-Taste. */
 function buildKeyboardRow(e, t) {
   let n = document.createElement("div");
   if (((n.className = "keys"), t)) {
@@ -280,13 +235,7 @@ function buildKeyboardRow(e, t) {
   }
   keyboard.appendChild(n);
 }
-/**
- * Implements getBetterColor.
- *
- * @param {any} e
- * @param {any} t
- * @returns {unknown}
- */
+/** Wählt aus zwei Farben die aussagekräftigere (grün vor gelb vor grau). */
 function getBetterColor(e, t) {
   return e === GREEN || t === GREEN
     ? GREEN
@@ -294,11 +243,7 @@ function getBetterColor(e, t) {
       ? YELLOW
       : GREY;
 }
-/**
- * Implements updateKeyboard.
- *
- * @returns {unknown}
- */
+/** Färbt die Tastaturtasten anhand der bisherigen Versuche ein. */
 function updateKeyboard() {
   let e = new Map();
   for (let t of history)
@@ -311,12 +256,7 @@ function updateKeyboard() {
   for (let [$, i] of keyboardButtons)
     ((i.style.backgroundColor = e.get($)), (i.style.borderColor = e.get($)));
 }
-/**
- * Implements animatePress.
- *
- * @param {any} e
- * @returns {unknown}
- */
+/** Startet die kurze Druckanimation für eine Zelle der aktuellen Zeile. */
 function animatePress(e) {
   let t = history.length,
     n = grid.children[t].children[e];
@@ -324,23 +264,14 @@ function animatePress(e) {
     (n.style.animationDuration = "100ms"),
     (n.style.animationTimingFunction = "ease-out"));
 }
-/**
- * Implements clearAnimation.
- *
- * @param {any} e
- * @returns {unknown}
- */
+/** Entfernt die Animationsangaben von einer Zelle. */
 function clearAnimation(e) {
   ((e.style.animationName = ""),
     (e.style.animationDuration = ""),
     (e.style.animationTimingFunction = ""));
 }
 // Eigene Konfetti-Animation ohne externe Bibliothek (canvas-confetti)
-/**
- * Implements showConfetti.
- *
- * @returns {unknown}
- */
+/** Zeigt eine Konfetti-Animation mit 120 fallenden Teilchen an. */
 function showConfetti() {
   const colors = [
     "#2c5f2d",
@@ -355,6 +286,7 @@ function showConfetti() {
   container.style.cssText =
     "position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:9999;";
   document.body.appendChild(container);
+  // Konfetti-Teilchen mit zufälligen Farben, Positionen und Animationszeiten erzeugen
   const count = 120;
   for (let i = 0; i < count; i++) {
     const piece = document.createElement("div");
@@ -382,6 +314,7 @@ function showConfetti() {
     ].join(";");
     container.appendChild(piece);
   }
+  // Keyframe-Style für die Fallanimation nur einmal einfügen
   if (!document.getElementById("kontle-confetti-style")) {
     const style = document.createElement("style");
     style.id = "kontle-confetti-style";
@@ -398,11 +331,7 @@ function showConfetti() {
   }, 4500);
 }
 
-/**
- * Implements exportHTML.
- *
- * @returns {unknown}
- */
+/** Exportiert das Spiel als eigenständige HTML-Datei mit eingebettetem CSS und JS. */
 async function exportHTML() {
   try {
     // CSS aus dem <style>-Block extrahieren
@@ -420,6 +349,7 @@ async function exportHTML() {
     // das eingebettete Script nicht vorzeitig beendet.
     const safeJs = jsCode.replace(/<\/script>/gi, "<\\/script>");
     const scriptClose = "<" + "/script>";
+    // Eigenständige HTML-Seite mit CSS und eingebettetem JS zusammensetzen
     const html = `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -463,13 +393,7 @@ ${safeJs}
 
 window.exportHTML = exportHTML;
 
-/**
- * Implements zeigeKontleHinweis.
- *
- * @param {any} text
- * @param {any} typ
- * @returns {unknown}
- */
+/** Zeigt einen kurzen Hinweis-Dialog (Warnung oder Info), der sich per OK oder automatisch schließt. */
 function zeigeKontleHinweis(text, typ) {
   const overlay = document.createElement("div");
   overlay.style.cssText =
@@ -502,12 +426,7 @@ function zeigeKontleHinweis(text, typ) {
   }, 4000);
 }
 
-/**
- * Implements zeigeAntwort.
- *
- * @param {any} secret
- * @returns {unknown}
- */
+/** Zeigt die gesuchte Kontonummer in einem Dialog an. */
 function zeigeAntwort(secret) {
   const overlay = document.createElement("div");
   overlay.style.cssText =
@@ -530,11 +449,7 @@ function zeigeAntwort(secret) {
   };
 }
 
-/**
- * Implements loadGame.
- *
- * @returns {unknown}
- */
+/** Lädt den gespeicherten Spielstand, falls das gesuchte Konto übereinstimmt. */
 function loadGame() {
   let e;
   try {

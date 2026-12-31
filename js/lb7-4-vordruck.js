@@ -7,21 +7,13 @@
 let yamlData = [];
 let vdUnternehmen = "";
 
-/**
- * Implements getUserCompanies.
- *
- * @returns {unknown}
- */
+/** Lädt die benutzerdefinierten Unternehmen aus dem Local Storage. */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-/**
- * Implements mergeUserCompaniesIntoYamlData.
- *
- * @returns {unknown}
- */
+/** Fügt benutzerdefinierte Unternehmen in die YAML-Daten ein und sortiert sie. */
 function mergeUserCompaniesIntoYamlData() {
   const userCompanies = getUserCompanies();
 
@@ -45,22 +37,12 @@ function mergeUserCompaniesIntoYamlData() {
 
 const RABATT_SAETZE_VD = [5, 10, 15, 20];
 
-/**
- * Implements pickVD.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Wählt zufällig ein Element aus einem Array. */
 function pickVD(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-/**
- * Implements fmtVD.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Formatiert einen Betrag deutsch mit zwei Dezimalstellen und Euro-Zeichen. */
 function fmtVD(value) {
   return (
     value.toLocaleString("de-DE", {
@@ -70,12 +52,7 @@ function fmtVD(value) {
   );
 }
 
-/**
- * Implements moodleZahl.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Formatiert einen Betrag deutsch mit zwei Dezimalstellen ohne Einheit. */
 function moodleZahl(betrag) {
   return betrag.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -83,24 +60,14 @@ function moodleZahl(betrag) {
   });
 }
 
-/**
- * Implements clozeInline.
- *
- * @param {any} betrag
- * @returns {unknown}
- */
+/** Erzeugt die Moodle-Cloze-Syntax für einen Betrag mit und ohne Euro-Zeichen. */
 function clozeInline(betrag) {
   const mitEuro = moodleZahl(betrag) + " €";
   const ohneEuro = moodleZahl(betrag);
   return `{1:SHORTANSWER:=${mitEuro}~=${ohneEuro}}`;
 }
 
-/**
- * Implements genZielUndListenpreisVD.
- *
- * @param {any} rabattProzent
- * @returns {unknown}
- */
+/** Erzeugt zufälligen Listennetto- und Zielpreis für einen Rabattsatz. */
 function genZielUndListenpreisVD(rabattProzent) {
   const listSchritt = { 5: 2000, 10: 1000, 15: 2000, 20: 1000 };
   const s = listSchritt[rabattProzent] || 1000;
@@ -111,11 +78,7 @@ function genZielUndListenpreisVD(rabattProzent) {
   return { listennetto: liste, nettoBetrag: netto };
 }
 
-/**
- * Implements genNettoOhneRabattVD.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Nettobetrag ohne Rabatt in Tausenderschritten. */
 function genNettoOhneRabattVD() {
   return (2 + Math.floor(Math.random() * 17)) * 1000;
 }
@@ -124,13 +87,7 @@ function genNettoOhneRabattVD() {
 // YAML
 // ============================================================================
 
-/**
- * Implements existiertInCoreVD.
- *
- * @param {any} unternehmen
- * @param {any} coreData
- * @returns {unknown}
- */
+/** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten enthalten ist. */
 function existiertInCoreVD(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -155,11 +112,7 @@ function existiertInCoreVD(unternehmen, coreData) {
   );
 }
 
-/**
- * Implements ladeYamlVD.
- *
- * @returns {unknown}
- */
+/** Lädt die YAML-Unternehmensdaten samt gespeicherter Zusatzunternehmen. */
 function ladeYamlVD() {
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
@@ -196,11 +149,7 @@ function ladeYamlVD() {
   return false;
 }
 
-/**
- * Implements fuellDropdownVD.
- *
- * @returns {unknown}
- */
+/** Befüllt die Kundenauswahl und wählt das gespeicherte Modellunternehmen. */
 function fuellDropdownVD() {
   const sel = document.getElementById("vdKunde");
   if (!sel || !yamlData.length) return;
@@ -238,11 +187,7 @@ function fuellDropdownVD() {
   fuellProduktAusYaml();
 }
 
-/**
- * Implements fuellProduktAusYaml.
- *
- * @returns {unknown}
- */
+/** Setzt ein zufälliges Fertigerzeugnis des gewählten Unternehmens als Produkt. */
 function fuellProduktAusYaml() {
   const sel = document.getElementById("vdKunde");
   const produktInput = document.getElementById("vdProdukt");
@@ -257,12 +202,7 @@ function fuellProduktAusYaml() {
   }
 }
 
-/**
- * Implements getUnternehmenInfoVD.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Liest Adress- und Kontaktdaten eines Unternehmens aus den YAML-Daten. */
 function getUnternehmenInfoVD(name) {
   if (!yamlData.length || !name) return null;
   const e = yamlData.find((e) => e.unternehmen?.name === name);
@@ -279,12 +219,7 @@ function getUnternehmenInfoVD(name) {
   };
 }
 
-/**
- * Implements getZufaelligenKaeuferVD.
- *
- * @param {any} verkaeufername
- * @returns {unknown}
- */
+/** Wählt zufällig einen Käufer aus den übrigen YAML-Unternehmen. */
 function getZufaelligenKaeuferVD(verkaeufername) {
   if (!yamlData.length)
     return { name: "Musterhandel GmbH", strasse: "", plz: "", ort: "" };
@@ -353,16 +288,7 @@ const VARIANTEN_MIT_RABATT = [
 // erstelleVordruck() komplett auf Tabellen-Layout umgestellt
 // ============================================================================
 
-/**
- * Implements erstelleVordruck.
- *
- * @param {any} verkName
- * @param {any} verkInfo
- * @param {any} produkt
- * @param {any} mitRabatt
- * @param {any} clozeAktiv
- * @returns {unknown}
- */
+/** Erstellt den HTML-Vordruck einer Ausgangsrechnung mit Lösung oder Cloze-Feldern. */
 function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = false) {
   const kaeufer = getZufaelligenKaeuferVD(verkName);
 
@@ -409,13 +335,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
   const leerFeld = `display:inline-block;width:130px;height:20px;border-bottom:1.5px solid #999;background:#fafaf7;vertical-align:bottom;`;
   const clozeSpan = `font-family:'Courier New',monospace;font-size:10.5px;color:#1a5276;background:#eaf4fb;border:1px dashed #5dade2;border-radius:3px;padding:1px 5px;`;
 
-  /**
-   * Implements zelle.
-   *
-   * @param {any} feldname
-   * @param {any} wert
-   * @returns {unknown}
-   */
+  /** Rendert eine Tabellenzelle als Wert, Leerfeld oder Cloze-Feld. */
   function zelle(feldname, wert) {
     if (!leerFelder.has(feldname)) {
       return `<span style="font-size:13px;${mono}">${fmtVD(wert)}</span>`;
@@ -432,14 +352,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
       : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="${leerFeld}"></span></td>`
     : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="font-size:13px;${mono}">${fmtVD(listennetto)}</span></td>`;
 
-  /**
-   * Implements sumZeile.
-   *
-   * @param {any} label
-   * @param {any} wertHTML
-   * @param {any} opts
-   * @returns {unknown}
-   */
+  /** Erzeugt eine formatierte Summenzeile für den Rechnungsvordruck. */
   function sumZeile(label, wertHTML, opts = {}) {
     const { fett = false, doppelLinie = false, letzte = false } = opts;
     const bTop = doppelLinie
@@ -630,11 +543,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
 </div>`;
 }
 
-/**
- * Implements aktualisiereClozeAnzeige.
- *
- * @returns {unknown}
- */
+/** Aktualisiert die Vordrucke nach Änderungen der Cloze-Anzeige. */
 function aktualisiereClozeAnzeige() {
   erstelleVordrucke();
 }
@@ -643,11 +552,7 @@ function aktualisiereClozeAnzeige() {
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements erstelleVordrucke.
- *
- * @returns {unknown}
- */
+/** Liest die Eingaben und zeigt den aktuellen Rechnungsvordruck an. */
 function erstelleVordrucke() {
   const verkName = document.getElementById("vdKunde")?.value?.trim() || "";
   const produkt =
@@ -664,35 +569,21 @@ function erstelleVordrucke() {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements vdEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Zeichen für die XML-Ausgabe. */
 function vdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements vdCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Verpackt Text sicher in einen CDATA-Block für Moodle-XML. */
 function vdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert den Vordruck als Moodle-Cloze-Frage (XML-Datei). */
 function exportiereMoodle() {
   const verkName = document.getElementById("vdKunde")?.value?.trim() || "";
   const produkt =
@@ -706,6 +597,7 @@ function exportiereMoodle() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n  <question type="cloze">\n    <name><text>Vordruck Ausgangsrechnung</text></name>\n    <questiontext format="html"><text>${vdCdata(clozeHtml)}</text></questiontext>\n    <generalfeedback format="html"><text></text></generalfeedback>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n  </question>\n</quiz>\n`;
 
   const d = new Date();
+  /** Formatiert Zahlen zweistellig für den Dateinamen. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-vordruck-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -772,11 +664,7 @@ Nenne den richtigen Betrag erst, wenn der Schüler selbst darauf gekommen ist.
 Am Ende fragst du, ob eine weitere Übung gewünscht ist.
 `;
 
-/**
- * Implements kopiereKiPromptVD.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage mit Erfolgsfeedback. */
 function kopiereKiPromptVD() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -793,11 +681,7 @@ function kopiereKiPromptVD() {
     .catch(() => zeigeModal("Kopieren nicht möglich."));
 }
 
-/**
- * Implements togglekiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function togglekiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

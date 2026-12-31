@@ -117,6 +117,7 @@ const FARBSCHEMEN = {
     stab: ["#374151", "#ffffff"],
   },
 };
+/** Liefert die Farben (Füllung, Text) für eine Ebene aus dem gewählten Farbschema. */
 const farbeEbene = (schema, key) =>
   (FARBSCHEMEN[schema] || FARBSCHEMEN.weiss)[key] || ["#ffffff", "#000000"];
 // Eigene Symbolfarben, wo die Textfarbe des Farbschemas für alle Ebenen gleich
@@ -130,6 +131,7 @@ const SYMBOLFARBEN = {
     stab: "#57534e",
   },
 };
+/** Bestimmt die Symbolfarbe für stilisierte Personensymbole, abhängig vom Farbschema. */
 const symbolFarbeFuer = (schema, key, f, t) =>
   (SYMBOLFARBEN[schema] && SYMBOLFARBEN[schema][key]) ||
   (t === "#ffffff" ? f : t);
@@ -188,8 +190,11 @@ function spitzeFuerRechtsform(rechtsform) {
 let yamlData = [];
 let modell = null;
 
+/** Kurzhelfer für document.getElementById. */
 const $ = (id) => document.getElementById(id);
+/** Wählt ein zufälliges Element aus einem Array aus. */
 const zufall = (a) => a[Math.floor(Math.random() * a.length)];
+/** Erstellt eine gemischte Kopie eines Arrays (Fisher-Yates). */
 const mischen = (a) => {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
@@ -198,6 +203,7 @@ const mischen = (a) => {
   }
   return b;
 };
+/** Escaped HTML-Sonderzeichen für die sichere Ausgabe in SVG/HTML. */
 const esc = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -205,8 +211,10 @@ const esc = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+/** Erzeugt einen Dateinamen für den exportierten Organigramm-Download. */
 window.exportDateiname = function (format) {
   const d = new Date();
+  /** Ergänzt eine Zahl auf zwei Stellen mit führender Null. */
   const pad = (n) => String(n).padStart(2, "0");
   const datum = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const firma = (modell && modell.firma ? modell.firma : "organigramm")
@@ -215,12 +223,7 @@ window.exportDateiname = function (format) {
   return `${datum}-organigramm-${firma || "organigramm"}.${format}`;
 };
 
-/**
- * Implements neuePerson.
- *
- * @param {any} used
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen, noch nicht verwendeten Vor- und Nachnamen. */
 function neuePerson(used) {
   let p;
   do {
@@ -231,11 +234,7 @@ function neuePerson(used) {
 }
 
 
-/**
- * Implements getUserCompanies.
- *
- * @returns {unknown}
- */
+/** Liest die gespeicherten Benutzerunternehmen aus localStorage. */
 function getUserCompanies() {
   try {
     return JSON.parse(localStorage.getItem("userCompanies")) || [];
@@ -244,11 +243,7 @@ function getUserCompanies() {
   }
 }
 
-/**
- * Implements ladeUnternehmen.
- *
- * @returns {unknown}
- */
+/** Lädt die Unternehmensdaten aus YAML, localStorage und Benutzerdaten und sortiert sie. */
 async function ladeUnternehmen() {
   let coreData = null;
   try {
@@ -315,11 +310,7 @@ async function ladeUnternehmen() {
   );
 }
 
-/**
- * Implements fuelleUnternehmenDropdown.
- *
- * @returns {unknown}
- */
+/** Füllt das Unternehmens-Auswahlfeld und wählt das eigene Unternehmen vor. */
 function fuelleUnternehmenDropdown() {
   const sel = $("unternehmen");
   sel.innerHTML = yamlData
@@ -336,14 +327,10 @@ function fuelleUnternehmenDropdown() {
   sel.value = idx >= 0 ? idx : 0;
 }
 
-/**
- * Implements findeInhaber.
- *
- * @param {any} datensatz
- * @returns {unknown}
- */
+/** Sucht im Unternehmensdatensatz nach dem Inhaber bzw. der Geschäftsführung. */
 function findeInhaber(datensatz) {
   const muster = /inhaber|gesch(ä|ae)ftsf(ü|ue)hr|^ceo$|^chef/i;
+  /** Wandelt verschiedene Personenangaben in einen Namenstext um. */
   const lies = (v) => {
     if (typeof v === "string") return v.trim();
     if (Array.isArray(v)) return lies(v[0]);
@@ -357,6 +344,7 @@ function findeInhaber(datensatz) {
     }
     return "";
   };
+  /** Durchsucht das Objekt rekursiv nach einem passenden Namenfeld. */
   const suche = (o, tiefe) => {
     if (!o || typeof o !== "object" || tiefe > 3) return "";
     for (const [k, v] of Object.entries(o))
@@ -384,11 +372,7 @@ const TIEFE_TEXTE = {
   matrix: ["2 Produktbereiche", "3 Produktbereiche", "4 Produktbereiche"],
 };
 
-/**
- * Implements passeTiefeAn.
- *
- * @returns {unknown}
- */
+/** Passt die Beschriftungen der Tiefen-Auswahl an den gewählten Organigrammtyp an. */
 function passeTiefeAn() {
   const matrix = $("typ").value === "matrix",
     t = TIEFE_TEXTE[matrix ? "matrix" : "normal"];
@@ -400,11 +384,7 @@ function passeTiefeAn() {
     : "Ebenen unter der Geschäftsleitung:";
 }
 
-/**
- * Implements erstelleModell.
- *
- * @returns {unknown}
- */
+/** Erstellt das Organigramm-Modell aus den Formulareinstellungen und zeichnet es neu. */
 function erstelleModell() {
   passeTiefeAn();
   const datensatz = yamlData[$("unternehmen").value] || yamlData[0];
@@ -420,6 +400,7 @@ function erstelleModell() {
     : "Im Datensatz wurde kein Inhaber gefunden. Für die Geschäftsleitung wurde ein Zufallsname eingesetzt, Sie können ihn unten ändern.";
   if (!inhaber) inhaber = neuePerson(used);
   used.add(inhaber);
+  /** Erzeugt k zufällige Personennamen unter eindeutiger Verwendung. */
   const personen = () => Array.from({ length: k }, () => neuePerson(used));
   const namenIdx = Array.from({ length: k }, (_, i) => i + 1);
   const abt = mischen(ABTEILUNGEN).slice(0, n);
@@ -486,15 +467,12 @@ function erstelleModell() {
 
 // Editor
 
-/**
- * Implements baueEditor.
- *
- * @returns {unknown}
- */
+/** Baut den Eingabe-Editor für alle Organigramm-Knoten auf. */
 function baueEditor() {
   const el = $("editor");
   let orgaFeldNummer = 0;
   el.innerHTML = "";
+  /** Erzeugt eine Editorzeile mit Titel und Eingabefeldern für die Zeilen eines Knotens. */
   const zeile = (titel, node) => {
     const d = document.createElement("div");
     d.className = "ao-zeile";
@@ -529,12 +507,7 @@ function baueEditor() {
 }
 
 
-/**
- * Implements baueKanten.
- *
- * @param {any} o
- * @returns {unknown}
- */
+/** Erzeugt die SVG-Verbindungslinien zwischen den Ebenen des Organigramms. */
 function baueKanten(o) {
   const {
     typ,
@@ -643,11 +616,7 @@ function personenReihe(centerX, centerY, maxW, maxH, anzahl, farbe) {
   }).join("");
 }
 
-/**
- * Implements baueSvg.
- *
- * @returns {unknown}
- */
+/** Erstellt das vollständige SVG-Markup für das aktuelle Organigramm. */
 function baueSvg() {
   const typ = modell.typ,
     mitStab = $("stab").checked,
@@ -673,8 +642,10 @@ function baueSvg() {
     ...produkte,
     ...(mitStab ? [modell.stab] : []),
   ];
+  /** Ermittelt die größte Zeilenlänge in einer Liste von Knoten. */
   const maxTextBreite = (nodes) =>
     Math.max(...nodes.flatMap((nd) => nd.lines.map((z) => z.length)));
+  /** Berechnet die benötigte Breite einer Spalte aus der Textlänge. */
   const textBreite = (len) => Math.max(160, Math.ceil(len * 7.6) + 24);
   let topW, colW;
   if (stilisiert) {
@@ -722,6 +693,7 @@ function baueSvg() {
     trunkX = M + 10;
   const x0 = matrix ? pX + colW + gx : M;
   const gridW = n * colW + (n - 1) * gx;
+  /** Liefert die x-Mittelposition der i-ten Abteilungsspalte. */
   const cx = (i) => x0 + i * (colW + gx) + colW / 2;
   const ceoX = Math.max(M, x0 + (gridW - topW) / 2),
     stabX = ceoX + topW + 50;
@@ -733,6 +705,7 @@ function baueSvg() {
 
   const ln = 'fill="none" stroke="#000" stroke-width="1.5"';
   const pf = 'marker-end="url(#pfeil)"';
+  /** Zeichnet eine rechteckige Box mit den beschrifteten Zeilen eines Knotens. */
   const box = (
     x,
     yy,
@@ -846,22 +819,14 @@ function baueSvg() {
   );
 }
 
-/**
- * Implements zeichne.
- *
- * @returns {unknown}
- */
+/** Zeichnet das aktuelle Organigramm in den Container. */
 function zeichne() {
   if (modell) $("Container").innerHTML = baueSvg();
 }
 
 // Start
 
-/**
- * Implements startOrganigramm.
- *
- * @returns {unknown}
- */
+/** Lädt die Unternehmen, registriert die Formularereignisse und erstellt das erste Organigramm. */
 async function startOrganigramm() {
   await ladeUnternehmen();
   fuelleUnternehmenDropdown();

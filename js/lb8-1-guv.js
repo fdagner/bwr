@@ -3,13 +3,7 @@
  */
 
 
-/**
- * Implements generateRandomSaldo.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen, auf 100 € gerundeten Saldo zwischen min und max. */
 function generateRandomSaldo(min, max) {
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
@@ -24,11 +18,7 @@ const EK = kontoLabel("3000"); // Eigenkapital
 
 let letzteGuvDaten = null;
 
-/**
- * Builds the empty GuV T-account table used as answer template.
- *
- * @returns {string} HTML markup.
- */
+/** Erstellt das leere GuV-T-Konto als Antwortvorlage in HTML. */
 function guvLeeresTkontoHtml() {
   let html = `<div style="width:100%">`;
   html += `<table style="margin: 0 auto !important;border-collapse: collapse;table-layout:fixed;width:650px !important;max-width:100% !important;background-color:#fff"><tbody>`;
@@ -45,12 +35,7 @@ function guvLeeresTkontoHtml() {
   return html;
 }
 
-/**
- * Builds the question text with the account balances and task instruction.
- *
- * @param {Object} daten Current GuV task data.
- * @returns {string} HTML markup.
- */
+/** Baut den Aufgabentext mit Salden und Arbeitsauftrag als HTML. */
 function guvBaueFrageHtml(daten) {
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Das Unternehmen weist zum Bilanzstichtag folgende Salden aus:</p>`;
@@ -63,12 +48,7 @@ function guvBaueFrageHtml(daten) {
   return html;
 }
 
-/**
- * Escapes XML special characters.
- *
- * @param {any} s Raw text.
- * @returns {string} Escaped text.
- */
+/** Escaped XML-Sonderzeichen für den Moodle-Export. */
 function guvXmlEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -76,24 +56,14 @@ function guvXmlEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps text in CDATA.
- *
- * @param {any} s Raw text.
- * @returns {string} CDATA block.
- */
+/** Verpackt Text in einen CDATA-Abschnitt für XML. */
 function guvXmlCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Builds the Moodle XML essay question (Freitext, without AI) for the
- * current GuV task. The empty GuV T-account is included as response template.
- *
- * @returns {string|null} Complete quiz XML or null without task data.
- */
+/** Baut das Moodle-XML für eine Freitextfrage (Essay) zur GuV-Aufgabe. */
 function baueGuvFreitextXml(inhalt) {
   if (!inhalt) return null;
 
@@ -124,11 +94,7 @@ function baueGuvFreitextXml(inhalt) {
   return xml;
 }
 
-/**
- * Downloads the current GuV task as a Moodle essay question (Freitext, XML).
- *
- * @returns {void}
- */
+/** Exportiert die aktuelle GuV-Aufgabe als Moodle-Freitextfrage (XML-Datei). */
 function exportiereGuvFreitext() {
   if (typeof MoodleAiText === "undefined") {
     zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
@@ -147,6 +113,7 @@ function exportiereGuvFreitext() {
   }
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `freitext-guv-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
   const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
@@ -162,11 +129,7 @@ function exportiereGuvFreitext() {
 
 window.exportiereGuvFreitext = exportiereGuvFreitext;
 
-/**
- * Implements erstelleZufaelligenAbschluss.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Salden und berechnet Aufwand, Ertrag, Erfolg und Erfolgsart. */
 function erstelleZufaelligenAbschluss() {
   const awr = generateRandomSaldo(50000, 400000);
   const awf = generateRandomSaldo(10000, 100000);
@@ -199,11 +162,7 @@ function erstelleZufaelligenAbschluss() {
   };
 }
 
-/**
- * Implements zeigeZufaelligenAbschluss.
- *
- * @returns {unknown}
- */
+/** Erstellt die GuV-Aufgabe mit Lösung, Buchungssätzen und T-Konto und speichert die Daten. */
 function zeigeZufaelligenAbschluss() {
   const container = document.getElementById("Container");
   if (!container) return;
@@ -213,6 +172,7 @@ function zeigeZufaelligenAbschluss() {
   const { salden, erfolg, erfolgArt, erfolgHoehe } =
     erstelleZufaelligenAbschluss();
 
+  // Aufgabenstellung und leeres T-Konto als Antwortvorlage ausgeben.
   let html = guvBaueFrageHtml({ salden });
 
   // Leeres T-Konto als Antwortvorlage
@@ -220,6 +180,7 @@ function zeigeZufaelligenAbschluss() {
 
   html += '<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>';
 
+  // Buchungssätze für Aufwands-, Ertrags- und Abschlussbuchung ausgeben.
   html += `<strong>Buchungssätze:</strong><br>`;
 
   html += `
@@ -271,6 +232,7 @@ function zeigeZufaelligenAbschluss() {
   </tbody>
 </table>`;
 
+  // Ausgefülltes T-Konto mit Salden und Ausgleichsposten aufbauen.
   html += `<strong style="margin-top:2em; display:block;">T-Konto ${GUV}:</strong><br>`;
   html += `<div style="width:100%">`;
   html += `<table style="margin: 0 auto !important;border-collapse: collapse;table-layout:fixed;width:650px !important;max-width:100% !important;background-color:#fff"><tbody>`;
@@ -368,6 +330,7 @@ function zeigeZufaelligenAbschluss() {
 
   container.innerHTML = html;
 
+  // Lösungs-HTML für den Moodle-Export aus dem Container auslesen.
   let loesungHtml = "";
   const loesungTitel = container.querySelector("h2.loesung");
   if (loesungTitel) {
@@ -391,6 +354,7 @@ function zeigeZufaelligenAbschluss() {
 // ============================================================================
 // ============================================================================
 
+// KI-Assistent-Prompt für den Abschluss über das GuV-Konto.
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis des Jahresabschlusses – speziell beim Abschluss über das Gewinn- und Verlustkonto (GuV).
 
@@ -534,11 +498,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfrage wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -560,11 +520,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -578,6 +534,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
+// Initialisierung: Aufgabe und Prompt-Vorschau beim Laden anzeigen.
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligenAbschluss();
   const vorschauEl = document.getElementById("kiPromptVorschau");

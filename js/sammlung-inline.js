@@ -6,32 +6,20 @@ let activeId = null;
 let items = [];
 let dragSrc = null;
 
-/**
- * Implements init.
- *
- * @returns {unknown}
- */
+/** Lädt beim Start die Standardsammlung, die Sammlungen und die Einträge. */
 async function init() {
   await Collection.ensureDefaultCollection();
   await loadCollections();
   await loadItems();
 }
 
-/**
- * Implements aktualisiereUeberschrift.
- *
- * @returns {unknown}
- */
+/** Zeigt den Namen der aktiven Sammlung als Überschrift an. */
 function aktualisiereUeberschrift() {
   const c = collections.find((x) => x.id === activeId);
   document.getElementById("collectionTitle").textContent = c ? c.name : "";
 }
 
-/**
- * Implements aktualisiereLoeschButtons.
- *
- * @returns {unknown}
- */
+/** Blendet die Lösch-Buttons für Sammlungen nur bei mehr als einer Sammlung ein. */
 function aktualisiereLoeschButtons() {
   const mehrere = collections.length > 1;
   document.getElementById("btnAlleLoeschen").style.display = mehrere
@@ -42,11 +30,7 @@ function aktualisiereLoeschButtons() {
     : "none";
 }
 
-/**
- * Implements loadCollections.
- *
- * @returns {unknown}
- */
+/** Lädt die Sammlungen, wählt die aktive Sammlung, befüllt das Auswahlfeld und aktualisiert die Anzeige. */
 async function loadCollections() {
   collections = await Collection.getCollections();
   activeId = Collection.getActiveCollectionId();
@@ -73,11 +57,7 @@ async function loadCollections() {
   aktualisiereLoeschButtons();
 }
 
-/**
- * Implements loadItems.
- *
- * @returns {unknown}
- */
+/** Lädt die Einträge der aktiven Sammlung, bereinigt Titelendungen und rendert das Grid. */
 async function loadItems() {
   if (!activeId) {
     items = [];
@@ -98,11 +78,7 @@ async function loadItems() {
   renderGrid();
 }
 
-/**
- * Implements renderGrid.
- *
- * @returns {unknown}
- */
+/** Zeigt die Einträge als Karten mit Vorschau und Aktionen an und rastet SVG-Vorschauen neu. */
 function renderGrid() {
   const grid = document.getElementById("grid");
   aktualisiereUeberschrift();
@@ -140,6 +116,7 @@ function renderGrid() {
     card.className = "sammlung-card";
     card.draggable = true;
     card.dataset.id = it.id;
+    // Verfügbare Aktionsbuttons je nach Belegtyp zusammenstellen
     const btnOpen =
       it.type === "beleg" || it.type === "beleg-png" || it.type === "beleg-svg"
         ? '<button type="button" class="card-btn" ' +
@@ -180,6 +157,7 @@ function renderGrid() {
         dataOn("click", "kopiereLink", it.id) +
         ' title="Link kopieren">Link</button>'
       : "";
+    // Karte mit Titel, Vorschau, Typ-Badge und Aktionen aufbauen
     card.innerHTML =
       '<textarea class="title-edit" rows="2" title="' +
       escapeHtml(it.title) +
@@ -250,12 +228,7 @@ function renderGrid() {
   });
 }
 
-/**
- * Implements escapeHtml.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert HTML-Sonderzeichen für die sichere Ausgabe in HTML. */
 function escapeHtml(s) {
   return String(s || "")
     .replace(/&/g, "&amp;")
@@ -263,14 +236,7 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-/**
- * Implements dataOn.
- *
- * @param {any} evt
- * @param {any} fn
- * @param {any} param3
- * @returns {unknown}
- */
+/** Erzeugt ein data-on-Attribut mit JSON-codiertem Funktionsaufruf. */
 function dataOn(evt, fn, ...args) {
   return (
     "data-on-" +
@@ -281,11 +247,7 @@ function dataOn(evt, fn, ...args) {
   );
 }
 
-/**
- * Implements neueSammlung.
- *
- * @returns {unknown}
- */
+/** Legt nach Namensabfrage eine neue Sammlung an und öffnet sie. */
 async function neueSammlung() {
   if (collections.length >= Collection.MAX_COLLECTIONS) {
     zeigeModal(
@@ -305,11 +267,7 @@ async function neueSammlung() {
   await loadItems();
 }
 
-/**
- * Implements sammlungUmbenennen.
- *
- * @returns {unknown}
- */
+/** Benennt die aktive Sammlung nach Eingabe eines neuen Namens um. */
 async function sammlungUmbenennen() {
   const c = collections.find((x) => x.id === activeId);
   if (!c) return;
@@ -319,22 +277,14 @@ async function sammlungUmbenennen() {
   await loadCollections();
 }
 
-/**
- * Implements sammlungLeeren.
- *
- * @returns {unknown}
- */
+/** Löscht nach Bestätigung alle Einträge der aktiven Sammlung. */
 async function sammlungLeeren() {
   if (!confirm("Alle Einträge dieser Sammlung löschen?")) return;
   await Collection.clearCollection(activeId);
   await loadItems();
 }
 
-/**
- * Implements sammlungLoeschen.
- *
- * @returns {unknown}
- */
+/** Löscht die aktive Sammlung und wechselt zur nächsten verfügbaren Sammlung. */
 async function sammlungLoeschen() {
   if (collections.length <= 1) {
     zeigeModal("Die letzte Sammlung kann nicht gelöscht werden.");
@@ -349,11 +299,7 @@ async function sammlungLoeschen() {
   await loadItems();
 }
 
-/**
- * Implements alleSammlungenLoeschen.
- *
- * @returns {unknown}
- */
+/** Löscht nach zwei Bestätigungen alle Sammlungen und legt wieder eine Standardsammlung an. */
 async function alleSammlungenLoeschen() {
   if (!confirm("WIRKLICH alle Sammlungen und Einträge löschen?")) return;
   if (
@@ -366,25 +312,14 @@ async function alleSammlungenLoeschen() {
   await loadItems();
 }
 
-/**
- * Implements deleteItem.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Löscht einen Eintrag nach Bestätigung und lädt die Ansicht neu. */
 async function deleteItem(id) {
   if (!confirm("Eintrag löschen?")) return;
   await Collection.deleteItem(id);
   await loadItems();
 }
 
-/**
- * Implements renameItem.
- *
- * @param {any} id
- * @param {any} title
- * @returns {unknown}
- */
+/** Speichert einen bereinigten neuen Titel für einen Eintrag. */
 async function renameItem(id, title) {
   const cleaned = String(title || "")
     .replace(/\.(png|svg|jpg|jpeg)$/i, "")
@@ -392,11 +327,7 @@ async function renameItem(id, title) {
   await Collection.updateItem(id, { title: cleaned });
 }
 
-/**
- * Implements exportJSON.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktive Sammlung samt Einträgen als JSON-Backup-Datei. */
 async function exportJSON() {
   const col = collections.find((x) => x.id === activeId);
   if (!col) {
@@ -416,14 +347,9 @@ async function exportJSON() {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Implements zeigeImportDuplikatModal.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Zeigt bei einer bereits vorhandenen Sammlung einen Dialog und liefert die Wahl „overwrite“, „new“ oder „cancel“. */
 async function zeigeImportDuplikatModal(name) {
-  // Returns 'overwrite', 'new', or 'cancel'
+  // Liefert „overwrite“, „new“ oder „cancel“
   return new Promise(function (resolve) {
     const overlay = document.createElement("div");
     overlay.style.cssText =
@@ -443,6 +369,7 @@ async function zeigeImportDuplikatModal(name) {
       "</div>";
     overlay.appendChild(box);
     document.body.appendChild(overlay);
+    // Dialog-Schaltflächen mit den Rückgabewerten verdrahten
     box.querySelector("#btnOverwrite").onclick = function () {
       overlay.remove();
       resolve("overwrite");
@@ -458,12 +385,7 @@ async function zeigeImportDuplikatModal(name) {
   });
 }
 
-/**
- * Implements validiereBackup.
- *
- * @param {any} data
- * @returns {unknown}
- */
+/** Prüft die Struktur eines Backup-Objekts und liefert eine Liste gefundener Probleme. */
 function validiereBackup(data) {
   const probleme = [];
   if (data === null || typeof data !== "object" || Array.isArray(data)) {
@@ -486,6 +408,7 @@ function validiereBackup(data) {
     probleme.push('"items" muss eine Liste sein.');
   if (probleme.length) return probleme;
 
+  // Sammlungen strukturell prüfen
   (cols || []).forEach(function (c, i) {
     if (c === null || typeof c !== "object") {
       probleme.push("Sammlung " + (i + 1) + " ist kein gültiges Objekt.");
@@ -494,6 +417,7 @@ function validiereBackup(data) {
     }
   });
 
+  // Einträge auf vorhandene Belegdaten prüfen
   let zaehlerOhneInhalt = 0;
   (its || []).forEach(function (it, i) {
     if (it === null || typeof it !== "object") {
@@ -533,12 +457,7 @@ function validiereBackup(data) {
   return probleme;
 }
 
-/**
- * Implements importJSON.
- *
- * @param {any} event
- * @returns {unknown}
- */
+/** Liest und validiert eine JSON-Backup-Datei und importiert Sammlungen und Einträge inklusive Duplikatabfrage. */
 async function importJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -609,6 +528,7 @@ async function importJSON(event) {
     }
   }
 
+  // Vorhandene Sammlungen ermitteln und Namensduplikate behandeln
   const existingCols = await Collection.getCollections();
   const neueCols = (data.collections || []).filter(
     (c) =>
@@ -676,6 +596,7 @@ async function importJSON(event) {
     idMap[c.id] = targetId;
     if (!firstImportedId) firstImportedId = targetId;
   }
+  // Einträge auf neue Sammlungs-IDs umschreiben
   const itemsToImport = (data.items || []).map((it) => ({
     collectionId:
       idMap[it.collectionId] ||
@@ -728,13 +649,7 @@ async function importJSON(event) {
   event.target.value = "";
 }
 
-/**
- * Implements downloadBeleg.
- *
- * @param {any} id
- * @param {any} format
- * @returns {unknown}
- */
+/** Lädt einen Beleg als PNG, SVG oder HTML herunter; PNG wird bei Bedarf aus dem SVG neu gerastert. */
 async function downloadBeleg(id, format) {
   const item = items.find((i) => i.id === id);
   if (!item) return;
@@ -828,22 +743,12 @@ async function downloadBeleg(id, format) {
   }
 }
 
-/**
- * Implements oeffneBeleg.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Öffnet den Beleg mit der Eintrags-ID im Belege-Generator. */
 function oeffneBeleg(id) {
   window.location.href = "belege.html?openBeleg=" + encodeURIComponent(id);
 }
 
-/**
- * Implements svgMarkupZuBild.
- *
- * @param {any} svgMarkup
- * @returns {unknown}
- */
+/** Rastert SVG-Markup mit korrektem Seitenverhältnis in ein PNG-Datenbild. */
 function svgMarkupZuBild(svgMarkup) {
   return new Promise(function (aufs, fehler) {
     const temp = document.createElement("div");
@@ -889,19 +794,10 @@ function svgMarkupZuBild(svgMarkup) {
   });
 }
 
-/**
- * Implements htmlBelegZuBild.
- *
- * @param {any} htmlMarkup
- * @returns {unknown}
- */
+/** Lädt html2canvas bei Bedarf und rendert HTML-Markup als PNG-Datenbild. */
 function htmlBelegZuBild(htmlMarkup) {
   return new Promise(function (aufs, fehler) {
-    /**
-     * Implements renderUndExportieren.
-     *
-     * @returns {unknown}
-     */
+    /** Rendert das HTML-Markup versteckt im DOM und exportiert es als PNG. */
     function renderUndExportieren() {
       const temp = document.createElement("div");
       temp.style.cssText =
@@ -932,12 +828,7 @@ function htmlBelegZuBild(htmlMarkup) {
   });
 }
 
-/**
- * Implements kopiereBelegGrafik.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Erzeugt eine PNG-Grafik des Eintrags und kopiert sie in die Zwischenablage. */
 async function kopiereBelegGrafik(id) {
   const it = items.find((i) => i.id === id);
   if (!it) return;
@@ -998,8 +889,8 @@ async function kopiereBelegGrafik(id) {
  * Einträge mit responsivem Inline-Style (width:100%) in der Vorschau nicht
  * auf minimale Breite zusammenfallen.
  *
- * @param {any} markup
- * @returns {string}
+ * @param {string} markup SVG- oder HTML-Markup des Belegs.
+ * @returns {string} Bereinigtes Markup für die Vorschau.
  */
 function svgFuerVorschau(markup) {
   const text = String(markup || "");
@@ -1020,12 +911,7 @@ function svgFuerVorschau(markup) {
   return halter.innerHTML;
 }
 
-/**
- * Implements oeffneVorschau.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Öffnet eine vergrößerte Vorschau des Eintrags mit Schließen per Klick oder Escape. */
 function oeffneVorschau(id) {
   const it = items.find((i) => i.id === id);
   if (!it) return;
@@ -1041,6 +927,7 @@ function oeffneVorschau(id) {
     ? svgFuerVorschau(svgVorschau)
     : it.thumbnail || it.content || "";
   if (!inhalt) return;
+  // Overlay mit Vorschauinhalt und Schaltflächen aufbauen
   const overlay = document.createElement("div");
   overlay.style.cssText =
     "position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:10000;cursor:zoom-out;";
@@ -1071,6 +958,7 @@ function oeffneVorschau(id) {
   closeBtn.setAttribute("aria-label", "Schließen");
   closeBtn.style.cssText =
     "position:absolute;top:6px;right:8px;border:none;background:transparent;font-size:22px;cursor:pointer;line-height:1;";
+  // Schließen per Schaltfläche, Hintergrundklick oder Escape
   closeBtn.onclick = function (e) {
     e.stopPropagation();
     overlay.remove();
@@ -1094,12 +982,7 @@ function oeffneVorschau(id) {
   document.body.appendChild(overlay);
 }
 
-/**
- * Implements kopiereLink.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Kopiert den Freigabe-Link eines Eintrags in die Zwischenablage (mit Fallback). */
 async function kopiereLink(id) {
   const item = items.find((i) => i.id === id);
   if (!item || !item.shareUrl) {

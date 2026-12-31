@@ -2,15 +2,12 @@
  * @file ?ltere Konflikt-/Sicherungskopie des Prozentdiagramm-Generators (nicht eingebunden).
  */
 // ============================================================================
+// Allgemeine Hilfsfunktionen
 // ============================================================================
 
 let FAMILIENNAME = "Müller";
 
-/**
- * Implements getFamilienname.
- *
- * @returns {unknown}
- */
+/** Liest den Familiennamen aus dem Eingabefeld und liefert einen bereinigten Fallback. */
 function getFamilienname() {
   const inp = document.getElementById("familiennameInput");
   const sauber = inp ? inp.value.replace(/[<>]/g, "").trim().slice(0, 30) : "";
@@ -19,12 +16,7 @@ function getFamilienname() {
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-/**
- * Implements genJahresreihe.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Erzeugt eine aufsteigende Reihe der letzten n Jahre bis zum aktuellen Jahr. */
 function genJahresreihe(n) {
   return Array.from({ length: n }, (_, i) => CURRENT_YEAR - (n - 1 - i));
 }
@@ -618,15 +610,12 @@ const aufgabenThemen = [
 ];
 
 // ============================================================================
+// Rendern, Editor-Anbindung und KI-Assistent
 // ============================================================================
 
 let renderedCharts = [];
 
-/**
- * Implements getSelectedGenerator.
- *
- * @returns {unknown}
- */
+/** Liefert den ausgewählten Aufgabentyp oder einen zufälligen, wenn keiner gewählt ist. */
 function getSelectedGenerator() {
   const sel = document.getElementById("themaSelect");
   const val = sel ? parseInt(sel.value) : -1;
@@ -638,13 +627,7 @@ function getSelectedGenerator() {
 
 
 // JoditEditor.setContent, damit Editor-Wert und Quelle synchron bleiben.
-/**
- * Implements schreibeContainerHtml.
- *
- * @param {any} container
- * @param {any} html
- * @returns {unknown}
- */
+/** Schreibt HTML in einen Container und nutzt dabei den Jodit-Editor, falls vorhanden. */
 function schreibeContainerHtml(container, html) {
   if (window.JoditEditor && container._jodit) {
     window.JoditEditor.setContent(container, html);
@@ -653,12 +636,7 @@ function schreibeContainerHtml(container, html) {
   }
 }
 
-/**
- * Implements aktiviereContainerEditor.
- *
- * @param {any} container
- * @returns {unknown}
- */
+/** Initialisiert bei Bedarf den Jodit-Editor am Container. */
 function aktiviereContainerEditor(container) {
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
@@ -674,9 +652,7 @@ let renderZaehler = 0;
 let letzteProzentDaten = null;
 
 /**
- * Implements zeigeZufaelligeProzentAufgaben.
- *
- * @returns {unknown}
+ * Erstellt eine zufällige Prozentdiagramm-Aufgabe, zeichnet das Diagramm und zeigt Aufgabe und Lösung an.
  */
 function zeigeZufaelligeProzentAufgaben() {
   renderedCharts.forEach((c) => {
@@ -829,11 +805,7 @@ Was du NICHT tust:
 - Vollständige Rechenwege vorgeben
 `;
 
-/**
- * Implements kopiereKiPromptProz.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt eine Rückmeldung. */
 function kopiereKiPromptProz() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT_PROZ)
@@ -852,11 +824,7 @@ function kopiereKiPromptProz() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschauProz.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschauProz() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -866,6 +834,7 @@ function toggleKiPromptVorschauProz() {
 }
 
 // ============================================================================
+// Moodle-Cloze-Export
 // ============================================================================
 
 const MOODLE_PD_PRAEFIX = "7.1-00#T";
@@ -883,35 +852,21 @@ const PD_GRUENDE = [
   "einen Anteil an einem Ganzen",
 ];
 
-/**
- * Implements pdEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Zeichen für die sichere Ausgabe in Moodle-XML. */
 function pdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements pdCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Umhüllt einen Text als CDATA-Abschnitt für Moodle-XML. */
 function pdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements pdIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine eindeutige Zeitstempel-Basis für Moodle-Fragenamen. */
 function pdIdBasis() {
   const SCHLUESSEL = "moodleProzentDiagrammLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -923,16 +878,12 @@ function pdIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements pdDiagrammart.
- *
- * @param {any} chartOptions
- * @returns {unknown}
- */
+/** Bestimmt Diagrammart und Grund ihrer Verwendung aus den Chart-Optionen. */
 function pdDiagrammart(chartOptions) {
   if (chartOptions.chart?.type === "line")
     return { art: "Liniendiagramm", grund: "einen Verlauf" };
@@ -941,13 +892,7 @@ function pdDiagrammart(chartOptions) {
   return { art: "Säulendiagramm", grund: "einen Vergleich" };
 }
 
-/**
- * Implements pdZahlVarianten.
- *
- * @param {any} wert
- * @param {any} zweiDezMuster
- * @returns {unknown}
- */
+/** Erstellt zulässige Schreibvarianten einer Zahl für Moodle-Kurzantworten. */
 function pdZahlVarianten(wert, zweiDezMuster) {
   const zwei = wert.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -961,13 +906,7 @@ function pdZahlVarianten(wert, zweiDezMuster) {
   return liste;
 }
 
-/**
- * Implements pdLueckeZahl.
- *
- * @param {any} wert
- * @param {any} einheit
- * @returns {unknown}
- */
+/** Baut eine Moodle-Cloze-Lücke für eine Zahl mit Einheit. */
 function pdLueckeZahl(wert, einheit) {
   const zweiDez = einheit === "€" || einheit === "%";
   const antworten = pdZahlVarianten(wert, zweiDez).map(
@@ -976,23 +915,12 @@ function pdLueckeZahl(wert, einheit) {
   return `{1:SHORTANSWER:${antworten.join("~")}}`;
 }
 
-/**
- * Implements pdLueckeAuswahl.
- *
- * @param {any} optionen
- * @param {any} richtig
- * @returns {unknown}
- */
+/** Baut eine Moodle-Cloze-Auswahllücke mit der richtigen Option. */
 function pdLueckeAuswahl(optionen, richtig) {
   return `{1:MULTICHOICE_S:${optionen.map((o) => (o === richtig ? "=" : "") + o).join("~")}}`;
 }
 
-/**
- * Implements pdBaueClozeXml.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Baut das Moodle-Cloze-XML mit eingebettetem Diagrammbild und Lösungen. */
 function pdBaueClozeXml(daten) {
   const { aufgabe, imgURI, breite } = daten;
   const a = aufgabe.aufgaben;
@@ -1034,11 +962,7 @@ function pdBaueClozeXml(daten) {
   return xml;
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die aktuelle Prozentdiagramm-Aufgabe als Moodle-XML-Datei. */
 function exportiereMoodle() {
   if (typeof letzteProzentDaten === "undefined" || !letzteProzentDaten) {
     zeigeModal(
@@ -1049,6 +973,7 @@ function exportiereMoodle() {
   const xml = pdBaueClozeXml(letzteProzentDaten);
 
   const d = new Date();
+  /** Formatiert eine Zahl als zweistellige Zeichenkette. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-prozentdiagramm-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 

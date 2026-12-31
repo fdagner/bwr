@@ -12,11 +12,7 @@ const EINKAUF_MODI = [
   "einkaufskalkulation",
   "skontobuchungssatz",
 ];
-/**
- * Implements getModus.
- *
- * @returns {unknown}
- */
+/** Liefert den aktuell gewählten Einkaufsmodus (Überschreibung oder Dropdown-Wert). */
 function getModus() {
   return (
     modusUeberschreibung ||
@@ -25,13 +21,14 @@ function getModus() {
 }
 
 // ============================================================================
-// User-defined companies - integration
+// Benutzerdefinierte Unternehmen einbinden
 // ============================================================================
 
-// Retrieves user-defined companies from `localStorage`
+// Auswahl des Einkäufers und Werkstoff-Schalter initialisieren
 
 
 
+// Anfangswerte aus der Unternehmensauswahl setzen und Schalter verdrahten
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufKaeufer");
 
@@ -67,12 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillBezeichnungsfelderEinkauf.
- *
- * @param {any} unternehmensName
- * @returns {unknown}
- */
+/** Befüllt die Werkstoff-Bezeichnungsfelder eines Unternehmens aus den YAML-Daten. */
 function fillBezeichnungsfelderEinkauf(unternehmensName) {
   if (!unternehmensName || !yamlData?.length) return;
   const eintrag = yamlData.find(
@@ -98,11 +90,7 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
   });
 }
 
-/**
- * Implements leereBezeichnungsfelder.
- *
- * @returns {unknown}
- */
+/** Leert alle Werkstoff-Bezeichnungsfelder. */
 function leereBezeichnungsfelder() {
   ["AWR", "AWF", "AWH", "AWB"].forEach((konto) => {
     [0, 1, 2].forEach((i) => {
@@ -148,12 +136,7 @@ function istMindestensEinWerkstoffAktiv() {
   );
 }
 
-/**
- * Implements getBezeichnungFuerKonto.
- *
- * @param {any} kontoKuerzel
- * @returns {unknown}
- */
+/** Wählt zufällig eine aktive, nicht leere Werkstoff-Bezeichnung für das Konto. */
 function getBezeichnungFuerKonto(kontoKuerzel) {
   const kandidaten = [0, 1, 2]
     .map((i) => {
@@ -170,12 +153,7 @@ function getBezeichnungFuerKonto(kontoKuerzel) {
   return null;
 }
 
-/**
- * Implements getWerkstoffAnzeigeName.
- *
- * @param {any} werkstoffTyp
- * @returns {unknown}
- */
+/** Liefert den Anzeigenamen eines Werkstoffs (benutzerdefiniert oder Standardtyp). */
 function getWerkstoffAnzeigeName(werkstoffTyp) {
   const kuerzelMap = {
     Rohstoffe: "AWR",
@@ -194,12 +172,7 @@ function getWerkstoffAnzeigeName(werkstoffTyp) {
   return benutzerdefiniert || werkstoffTyp;
 }
 
-/**
- * Implements getWerkstoffKuerzel.
- *
- * @param {any} werkstoffTyp
- * @returns {unknown}
- */
+/** Ordnet einem Werkstofftyp das Konto-/Werkstoffkürzel (AWR, AWF, …) zu. */
 function getWerkstoffKuerzel(werkstoffTyp) {
   const kuerzelMap = {
     Rohstoffe: "AWR",
@@ -218,6 +191,7 @@ function getWerkstoffKuerzel(werkstoffTyp) {
   );
 }
 
+// DOM-Elemente der Einkaufsoptionen
 const anzahlDropdown = document.getElementById("anzahlDropdown");
 const mitRabatt = document.getElementById("mitRabatt");
 const mitBezugskosten = document.getElementById("mitBezugskosten");
@@ -227,6 +201,7 @@ const mitEinkaufskalkulation = document.getElementById(
 );
 const Skontobuchungssatz = document.getElementById("mitSkontobuchungssatz");
 
+// Einkaufsoptionen und Unternehmensdaten beim Laden initialisieren
 document.addEventListener("DOMContentLoaded", function () {
   const mitBezugskosten = document.getElementById("mitBezugskosten");
   const mitRuecksendung = document.getElementById("mitRuecksendung");
@@ -234,11 +209,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "buchungsoptionDropdown",
   );
 
-  /**
-   * Implements updateMitBezugskostenState.
-   *
-   * @returns {unknown}
-   */
+  /** Passt die Verfügbarkeit der Einkaufsoptionen an den gewählten Modus an. */
   function updateMitBezugskostenState() {
     const istGemischt = getModus() === "gemischt";
     const optionenZeile = document.getElementById("einkaufOptionen");
@@ -284,6 +255,7 @@ document.addEventListener("DOMContentLoaded", function () {
   buchungsoptionDropdown.addEventListener("change", updateMitBezugskostenState);
 
   updateMitBezugskostenState();
+  // Daten sofort nutzen oder auf yamlDataLoaded warten
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -305,44 +277,25 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Auf 2 Dezimalstellen runden
+// Zufallswerte für Rabatt, Bezugskosten und Rücksendung erzeugen
 
-/**
- * Implements getRandomIntegerWithSteps.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl zwischen min und max in Schritten von step. */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
-/**
- * Implements getrandom_Rabatt.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Rabattsatz in 5-%-Schritten von 5 bis 25 %. */
 function getrandom_Rabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
-/**
- * Implements getRandomBezugskosten.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Bezugskosten zwischen 10 und 50 in 5er-Schritten. */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(10, 50, 5);
 }
 
-/**
- * Implements getRandomRuecksendung.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Rücksendungsanteil zwischen 10 und 75 in 5er-Schritten. */
 function getRandomRuecksendung() {
   return getRandomIntegerWithSteps(10, 75, 5);
 }
@@ -361,6 +314,7 @@ function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
     !werkstoffName
   )
     return null;
+  /** Normalisiert Werkstoffnamen für den Vergleich. */
   const normalisiere = (wert) =>
     String(wert || "")
       .replace(/^von\s+/i, "")
@@ -395,13 +349,7 @@ function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
   return null;
 }
 
-/**
- * Implements generateRandomNettoWert.
- *
- * @param {string} [werkstoffName] Anzeigename des Werkstoffs.
- * @param {string} [kuerzel] Konto-/Werkstoffkürzel.
- * @returns {number} Zufälliger Listenpreis in Euro.
- */
+/** Erzeugt einen zufälligen Listenpreis, bevorzugt innerhalb der YAML-Preisspanne. */
 function generateRandomNettoWert(werkstoffName, kuerzel) {
   const spanne = getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel);
   if (spanne) {
@@ -459,8 +407,6 @@ function generateRandomMengeEinkauf(einheit, einzelpreis, hatPreisspanne) {
 }
 
 
-// Auf 2 Dezimalstellen runden
-
 // Kontenplan
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const KA = kontoLabel("2880"); // Kasse
@@ -514,11 +460,7 @@ const kontenWerkstoffe_2 = {
 };
 
 let kontenZahlung;
-/**
- * Implements inputChangeCategory.
- *
- * @returns {unknown}
- */
+/** Legt die möglichen Zahlungsarten und zugehörigen Konten je Modus fest. */
 function inputChangeCategory() {
   if (
     getModus() === "einkaufskalkulation" ||
@@ -543,14 +485,11 @@ function inputChangeCategory() {
   }
 }
 
-/**
- * Implements erstelleZufallssatz.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Einkaufsgeschäftsfall samt Lösungswerten und Belegdaten. */
 function erstelleZufallssatz() {
   inputChangeCategory();
   let random_Rabatt = getrandom_Rabatt();
+  // Bausteine für die zufälligen Satztexte
   let random_Bezugskosten = getRandomBezugskosten();
   let randomSk = Math.random();
   let random_Skonto = randomSk < 0.5 ? 2 : 3;
@@ -583,6 +522,7 @@ function erstelleZufallssatz() {
     `Die Rechnung wird mit ${random_Skonto} % Skonto per Banküberweisung ausgeglichen`,
     `Der Rechnungsausgleich erfolgt mit ${random_Skonto} % Skonto per Bank`,
   ];
+  // Werkstoff und Belegdaten zufällig auswählen
   const array_Werkstoffe = Object.keys(kontenWerkstoffe);
   const array_Werkstoffe_2 = Object.keys(kontenWerkstoffe_2);
   const array_Supply_Wert = [
@@ -835,6 +775,7 @@ function erstelleZufallssatz() {
     zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
   }
 
+  // Rücksendungs- und Skonto-Aufgaben formulieren
   let ruecksendungSatz;
   const randomRuecksendung = Math.random();
   let USTWertRuecksendung;
@@ -905,6 +846,7 @@ function erstelleZufallssatz() {
   }
   skontoSatz += `</ol>`;
 
+  // Antwortwerte für die Auswertung zusammenstellen
   const listeneinkaufspreis = `${nettoWert}`;
   const antwort_rabattWert = `${rabattWert}`;
   const antwort_rabattSatz = `${random_Rabatt}`;
@@ -958,11 +900,7 @@ function erstelleZufallssatz() {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt eine Unternehmensauswahl nach Branche und Name sortiert. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -979,6 +917,7 @@ function fillCompanyDropdowns() {
 
   const kaueferSelect = document.getElementById("einkaufKaeufer");
 
+  /** Leert ein Auswahlfeld und fügt einen Platzhaltereintrag hinzu. */
   const clearAndAddPlaceholder = (select) => {
     if (!select) return;
     select.innerHTML = "";
@@ -1017,12 +956,7 @@ function fillCompanyDropdowns() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements getBelegtypAusKonto.
- *
- * @param {any} konto_2
- * @returns {unknown}
- */
+/** Leitet den Belegtyp (Quittung, Kontoauszug, Rechnung) aus dem Zahlungskonto ab. */
 function getBelegtypAusKonto(konto_2) {
   if (konto_2 === KA) return "quittung";
   if (konto_2 === BK) return "kontoauszug";
@@ -1046,6 +980,7 @@ function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
     !werkstoffName
   )
     return null;
+  /** Normalisiert Werkstoffnamen für den Vergleich. */
   const normalisiere = (wert) =>
     String(wert || "")
       .replace(/^von\s+/i, "")
@@ -1092,13 +1027,7 @@ function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
   return null;
 }
 
-/**
- * Implements erzeugeEinkaufAngebotText.
- *
- * @param {any} daten
- * @param {any} werkstoffOverride
- * @returns {unknown}
- */
+/** Erzeugt den Angebotstext des Lieferers mit Preis, Rabatt und Skonto. */
 function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   const werkstoff = (
     werkstoffOverride ||
@@ -1133,6 +1062,7 @@ function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   return text;
 }
 
+/** Baut die URL zur Belegerstellung für einen Einkaufsgeschäftsfall. */
 function erzeugeURLFuerGeschaeftsfall(
   geschaeftsfallDaten,
   typ = "rechnung",
@@ -1162,12 +1092,7 @@ function erzeugeURLFuerGeschaeftsfall(
   const tag = now.getDate().toString().padStart(2, "0");
   const monat = (now.getMonth() + 1).toString().padStart(2, "0");
 
-  /**
-   * Implements getUnternehmensNamePerId.
-   *
-   * @param {any} id
-   * @returns {unknown}
-   */
+  /** Sucht den Unternehmensnamen zur angegebenen Unternehmen-ID in den YAML-Daten. */
   function getUnternehmensNamePerId(id) {
     if (id === undefined || id === null || typeof yamlData === "undefined")
       return null;
@@ -1178,6 +1103,7 @@ function erzeugeURLFuerGeschaeftsfall(
     return eintrag?.unternehmen?.name || null;
   }
 
+  // Stammlieferanten des Werkstoffs über die YAML-Daten ermitteln
   let lieferantenId = null;
 
   if (
@@ -1323,6 +1249,7 @@ function erzeugeURLFuerGeschaeftsfall(
     }
   }
 
+  // Stammunternehmen als Lieferantenname auflösen
   const lieferantenName = getUnternehmensNamePerId(lieferantenId);
 
   // Mail-Fall (Einkaufskalkulation): Angebot des Lieferers per E-Mail
@@ -1458,14 +1385,7 @@ function erzeugeURLFuerGeschaeftsfall(
 
   return `belege.html?${params.toString()}`;
 }
-/**
- * Implements erstelleGeschaeftsfallButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} isGutschrift
- * @returns {unknown}
- */
+/** Erstellt den HTML-Button zum Öffnen des passenden Belegs. */
 function erstelleGeschaeftsfallButton(nummer, daten, isGutschrift = false) {
   const url = erzeugeURLFuerGeschaeftsfall(
     daten,
@@ -1491,14 +1411,7 @@ function erstelleGeschaeftsfallButton(nummer, daten, isGutschrift = false) {
   </button>`;
 }
 
-/**
- * Implements erstelleAngebotButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erstellt den HTML-Button zum Öffnen des Angebots. */
 function erstelleAngebotButton(nummer, daten, buchstabe = "a") {
   const url = erzeugeURLFuerGeschaeftsfall(daten, "angebot");
   return `
@@ -1514,23 +1427,12 @@ function erstelleAngebotButton(nummer, daten, buchstabe = "a") {
 }
 
 let einkaufMailRegistrierung = [];
-/**
- * Implements einkaufMailQuelleAnlegen.
- *
- * @param {any} typ
- * @param {any} daten
- * @returns {unknown}
- */
+/** Registriert eine Beleg-Datenquelle für eine E-Mail und liefert deren Index. */
 function einkaufMailQuelleAnlegen(typ, daten) {
   einkaufMailRegistrierung.push({ typ: typ, daten: daten });
   return einkaufMailRegistrierung.length - 1;
 }
-/**
- * Implements einkaufMailUrlErzeugen.
- *
- * @param {any} quelleIdx
- * @returns {unknown}
- */
+/** Erzeugt rückwirkend die E-Mail-URL zu einer registrierten Datenquelle. */
 function einkaufMailUrlErzeugen(quelleIdx) {
   const eintrag = einkaufMailRegistrierung[quelleIdx] || {};
   return erzeugeURLFuerGeschaeftsfall(
@@ -1542,13 +1444,7 @@ window.einkaufMailUrlErzeugen = einkaufMailUrlErzeugen;
 
 // Angebots-Mail (Einkaufskalkulation): der Lieferer (Stammunternehmen) versendet
 // das Angebot an das Modellunternehmen per E-Mail
-/**
- * Implements erstelleAngebotMailButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erstellt den HTML-Button für die Angebots-Mail des Lieferers. */
 function erstelleAngebotMailButton(nummer, daten) {
   const quelle = einkaufMailQuelleAnlegen("mail", daten);
   return `
@@ -1563,14 +1459,7 @@ function erstelleAngebotMailButton(nummer, daten) {
     `;
 }
 
-/**
- * Implements erstelleMailRuecksendungButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erstellt den HTML-Button für die Rücksendungs-Mail des Lieferers. */
 function erstelleMailRuecksendungButton(nummer, daten, buchstabe = "b") {
   const quelle = einkaufMailQuelleAnlegen("mailrueck", daten);
   return `
@@ -1585,12 +1474,7 @@ function erstelleMailRuecksendungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
-/**
- * Builds the bank statement URL for the invoice transfer including Skonto.
- *
- * @param {Object} daten Task data.
- * @returns {string} Bank statement URL.
- */
+/** Baut die Kontoauszug-URL für die Überweisung der Rechnung mit Skonto. */
 function erzeugeKontoauszugSkontoUrlEinkauf(daten) {
   const params = new URLSearchParams();
   const kaeuferSelect = document.getElementById("einkaufKaeufer");
@@ -1620,14 +1504,7 @@ function erzeugeKontoauszugSkontoUrlEinkauf(daten) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Creates the button for the bank statement of the transfer including Skonto.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erstellt den Button für den Kontoauszug der Überweisung mit Skonto. */
 function erstelleKontoauszugSkontoButtonEinkauf(
   nummer,
   daten,
@@ -1646,13 +1523,7 @@ function erstelleKontoauszugSkontoButtonEinkauf(
     `;
 }
 
-/**
- * Creates the button that opens the supplier rating for the task's supplier.
- *
- * @param {any} nummer Task number.
- * @param {any} daten Task data.
- * @returns {string} Button markup.
- */
+/** Erstellt den Button zum Öffnen der Lieferantenbewertung. */
 function erstelleLieferantenbewertungButton(nummer, daten) {
   const url = erzeugeURLFuerGeschaeftsfall(daten, "lieferantenbewertung");
   return `
@@ -1667,14 +1538,7 @@ function erstelleLieferantenbewertungButton(nummer, daten) {
     `;
 }
 
-/**
- * Implements erstelleRechnungButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erstellt den HTML-Button zum Öffnen der Eingangsrechnung. */
 function erstelleRechnungButton(nummer, daten, buchstabe = "b") {
   const url = erzeugeURLFuerGeschaeftsfall(daten, "rechnung");
   return `
@@ -1689,11 +1553,7 @@ function erstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
-/**
- * Implements zeigeZufaelligenSatz.
- *
- * @returns {unknown}
- */
+/** Generiert die Einkaufsaufgaben, Lösungen, Belegbuttons und SCORM-Fälle für die Seite. */
 function zeigeZufaelligenSatz() {
   if (typeof zeigeZufaelligenSatzMitUnternehmen === "function") {
     return zeigeZufaelligenSatzMitUnternehmen();
@@ -1726,6 +1586,7 @@ function zeigeZufaelligenSatz() {
   let satzOutput =
     '<h2>Aufgaben</h2><ol class="einkauf-aufgaben-liste" style="margin: 0; padding-left: 24px;">';
   let antwortOutput = '<h2 class="loesung">Lösung</h2>';
+  // Einstellungen sichern und Aufgabenlisten zurücksetzen
   const gemischt =
     document.getElementById("buchungsoptionDropdown").value === "gemischt";
   const origRabatt = mitRabatt.checked;
@@ -1807,6 +1668,7 @@ function zeigeZufaelligenSatz() {
     const mailTextRuecksendungLV = `Für die zurückgesendete Leihverpackung für die Lieferung von ${letzteWerkstoffArtEinkauf} schreiben wir Ihnen ${bruttoRuecksendungLV} brutto gut.`;
     const ruecksendungLVText = `${kunde} sendet die Leihverpackung an den Lieferer zurück`;
 
+    // Aufgabentext je Modus zusammenstellen
     const aufgabeText = (() => {
       switch (getModus()) {
         case "einkaufskalkulation":
@@ -1828,7 +1690,9 @@ function zeigeZufaelligenSatz() {
       }
     })();
 
+    // Lösungstext je Modus zusammenstellen
     const loesungText = (() => {
+      /** Formatiert Lösungswerte als Text. */
       const fmt = (v) => (typeof v === "string" ? v : String(v));
       switch (getModus()) {
         case "einkaufskalkulation":
@@ -2645,11 +2509,7 @@ function zeigeZufaelligenSatz() {
   }
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen automatisch in den Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -2676,13 +2536,16 @@ function autoSelectMyCompany() {
   });
 }
 
+// Zuletzt generierte Aufgaben für KI-Prompt und Exporte
 let letzteGenerierteGfListeEinkauf = [];
 let letzteGenerierteScormFaelleEinkauf = [];
 
+/** Wandelt einen formatierten Betrag in eine Zahl für den SCORM-Export um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Bereinigt HTML-Aufgabentext zu reinem Text für den SCORM-Export. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -2691,6 +2554,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Erstellt einen SCORM-Buchungsblock mit Soll- und Haben-Positionen. */
 function scormBuchungBlock(titel, text, soll, haben) {
   return {
     typ: "buchungssatz",
@@ -2701,6 +2565,7 @@ function scormBuchungBlock(titel, text, soll, haben) {
   };
 }
 
+/** Exportiert die zuletzt generierten Einkaufsfälle als SCORM-Paket. */
 function exportiereScormEinkauf() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -2791,6 +2656,7 @@ function exportiereMoodleFreitext() {
   }
 
   const d = new Date();
+  /** Formatiert Zahlen zweistellig für den Dateinamen. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-einkauf-freitext-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -2806,17 +2672,14 @@ function exportiereMoodleFreitext() {
 }
 window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den zuletzt generierten Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeEinkauf.length === 0) {
     aufgabenUndLoesungen =
       "(Noch keine Aufgaben generiert. Bitte zuerst neue Aufgaben erstellen.)";
   } else {
+    // Aufgaben und Lösungen für den Prompt aufbereiten
     aufgabenUndLoesungen = (() => {
       let gfNummer = 0;
       let imPaar = false;
@@ -3153,11 +3016,7 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt Erfolgsfeedback. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -3179,11 +3038,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Zeigt oder verblendet die Vorschau des KI-Prompts. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -3198,6 +3053,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
+// KI-Prompt-Vorschau initial befüllen
 document.addEventListener("DOMContentLoaded", function () {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {

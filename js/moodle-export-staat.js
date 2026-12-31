@@ -9,23 +9,11 @@
 // ============================================================================
 // ============================================================================
 
-/**
- * Creates one Moodle question for a tax/fee booking case.
- *
- * @param {Object} d Data object describing the booking case.
- * @param {string|number} d.nr Sequence number used for question naming.
- * @param {string} d.typName Question type label.
- * @param {string} d.satz The booking string displayed in the question.
- * @param {string} d.aufwandskonto Debit account number.
- * @param {string} d.zahlungskonto Credit/payment account number.
- * @param {number|string} d.betrag Amount.
- * @param {number|string} [d.messbetrag] Property tax assessment base.
- * @param {number|string} [d.hebesatz] Tax rate in percent.
- * @returns {void}
- */
+/** Erzeugt eine Moodle-Frage für einen Steuer- oder Gebührenbuchungsfall. */
 function moodleErfasseStaat(d) {
   const nr = String(d.nr).padStart(2, "0");
 
+  // Buchungszeilen mit Aufwands- und Zahlungskonto aufbauen
   const zeilen = [
     {
       d: d.aufwandskonto,
@@ -35,6 +23,7 @@ function moodleErfasseStaat(d) {
     },
   ];
 
+  // Feedback um einen Hinweis zur Grundsteuer ergänzen
   let feedback =
     "<p>Keine Vorsteuer: Steuern und Gebühren an Behörden enthalten keine Umsatzsteuer.</p>";
   if (d.messbetrag && d.hebesatz) {

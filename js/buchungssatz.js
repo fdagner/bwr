@@ -4,11 +4,7 @@
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);
 
-/**
- * Implements generiereBuchungssatz.
- *
- * @returns {unknown}
- */
+/** Erzeugt die tabellarische Buchungssatz-Vorlage mit der gewählten Zeilenzahl und blendet die Buttons ein. */
 function generiereBuchungssatz() {
   const anzahlZeilenBuchungssatz = document.getElementById(
     "anzahlZeilenBuchungssatz",
@@ -52,11 +48,7 @@ function generiereBuchungssatz() {
   buchungssatzButtonContainer.style.display = "block";
 }
 
-/**
- * Implements buchungssatzHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt den Buchungssatz als HTML-Datei herunter. */
 function buchungssatzHerunterladen() {
   const emailHTML = document
     .getElementById("buchungssatzContainer")
@@ -70,11 +62,7 @@ function buchungssatzHerunterladen() {
   document.body.removeChild(a);
 }
 
-/**
- * Implements buchungssatzKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert das HTML des Buchungssatzes in die Zwischenablage und zeigt eine Bestätigung. */
 function buchungssatzKopiereInZwischenablage() {
   const buchungssatzHTML = document.getElementById(
     "buchungssatzContainer",
@@ -87,11 +75,7 @@ function buchungssatzKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements buchungssatzHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rendert den Buchungssatz mit html2canvas und lädt ihn als PNG herunter. */
 function buchungssatzHerunterladenAlsPNG() {
   const buchungssatzContainer = document.getElementById(
     "buchungssatzContainer",

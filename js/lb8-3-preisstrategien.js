@@ -12,12 +12,7 @@ let letztePreisAufgaben = [];
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
-/**
- * Implements setzePreisfelderGesperrt.
- *
- * @param {any} gesperrt
- * @returns {unknown}
- */
+/** Sperrt oder entsperrt die Preisfelder und passt ihre Darstellung an. */
 function setzePreisfelderGesperrt(gesperrt) {
   ["preisMin", "preisMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -28,11 +23,7 @@ function setzePreisfelderGesperrt(gesperrt) {
   });
 }
 
-/**
- * Implements wendePreisrahmenAn.
- *
- * @returns {unknown}
- */
+/** Übernimmt den Preisrahmen aus den Produktdaten des gewählten Unternehmens. */
 function wendePreisrahmenAn() {
   const kundeSelect = document.getElementById("preisKunde");
   const name = kundeSelect?.value?.trim() || "";
@@ -81,11 +72,7 @@ function wendePreisrahmenAn() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt eine Unternehmensauswahl nach Branche und Name sortiert. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -130,11 +117,7 @@ function fillCompanyDropdowns() {
 // PREISSTRATEGIE-DEFINITIONEN
 // ============================================================================
 
-/**
- * Implements validierePreisEingabe.
- *
- * @returns {unknown}
- */
+/** Begrenzt und korrigiert die eingegebenen Mindest- und Höchstpreise. */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -181,11 +164,7 @@ function validierePreisEingabe() {
   }
 }
 // Dumping/Niedrigpreis im unteren Drittel des eingegebenen Bereichs.
-/**
- * Implements getPreisBereich.
- *
- * @returns {unknown}
- */
+/** Liest den gültigen Preisbereich aus den beiden Eingabefeldern. */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin").value) || 100;
   const max = parseInt(document.getElementById("preisMax").value) || 1000;
@@ -193,13 +172,7 @@ function getPreisBereich() {
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
-/**
- * Implements zufallsPreisInBereich.
- *
- * @param {any} von
- * @param {any} bis
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl im Bereich in 5-Euro-Schritten. */
 function zufallsPreisInBereich(von, bis) {
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
@@ -207,12 +180,7 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
-/**
- * Implements berechnePreis.
- *
- * @param {any} stratKey
- * @returns {unknown}
- */
+/** Berechnet einen strategieabhängigen Preis im unteren oder oberen Drittel. */
 function berechnePreis(stratKey) {
   const { min, max } = getPreisBereich();
   const spanne = max - min;
@@ -319,11 +287,7 @@ const unternehmensVarianten = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligePreisstrategien.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Preisstrategie-Aufgaben samt Lösungen. */
 function zeigeZufaelligePreisstrategien() {
   const anzahl = 4;
   const container = document.getElementById("Container");
@@ -385,12 +349,7 @@ function zeigeZufaelligePreisstrategien() {
   container.innerHTML = aufgabenHTML + loesungenHTML;
 }
 
-/**
- * Implements erstelleLoesungsTabelle.
- *
- * @param {any} strat
- * @returns {unknown}
- */
+/** Rendert die Lösung eines Preisstrategie-Fallbeispiels als HTML. */
 function erstelleLoesungsTabelle(strat) {
   return `
     <div style="border: 1px solid #ccc; background-color:#fff; font-family:courier; padding: 4px 8px; margin: 0 0 6px;">
@@ -466,11 +425,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt Erfolgsfeedback. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -492,11 +447,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Zeigt oder verblendet die Vorschau des KI-Prompts. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -514,6 +465,7 @@ function toggleKiPromptVorschau() {
 // INITIALISIERUNG
 // ============================================================================
 
+// Seite initialisieren und Generator starten
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("preisKunde");
 
@@ -526,6 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
     wendePreisrahmenAn();
   });
 
+  /** Startet den Generator mit Unternehmensliste und Preisrahmen. */
   const starteGenerator = () => {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -555,35 +508,21 @@ const MOODLE_PREIS_TITELENDE = "meinBwR-Zuordnen";
 const MOODLE_PREIS_ANWEISUNG = "Ordne die jeweilige Preisstrategie zu!";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1;
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Zeichen für die XML-Ausgabe. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Verpackt Text sicher in einen CDATA-Block für Moodle-XML. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen eindeutigen Zeitstempel für Moodle-Frage-IDs. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -595,16 +534,12 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert Zahlen zweistellig. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements mxBaueMatchingXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-XML für die Zuordnungsfrage der Preisstrategien. */
 function mxBaueMatchingXml(aufgaben) {
   const punkte = aufgaben.length * MOODLE_PREIS_PUNKTE_PRO_AUFGABE;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
@@ -631,11 +566,7 @@ function mxBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Exportiert die letzte Aufgabenrunde als Moodle-Zuordnungsfrage. */
 function exportiereMoodle() {
   if (!letztePreisAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -644,6 +575,7 @@ function exportiereMoodle() {
   const xml = mxBaueMatchingXml(letztePreisAufgaben);
 
   const d = new Date();
+  /** Formatiert Zahlen zweistellig. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-preisstrategien-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -660,11 +592,7 @@ function exportiereMoodle() {
 
 window.exportiereMoodle = exportiereMoodle;
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen automatisch in den Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

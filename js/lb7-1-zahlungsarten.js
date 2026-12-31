@@ -11,11 +11,7 @@ let letzteZahlungsAufgaben = [];
 // PREISVALIDIERUNG
 // ============================================================================
 
-/**
- * Implements validierePreisEingabe.
- *
- * @returns {unknown}
- */
+/** Prüft und korrigiert die eingegebenen Preisgrenzen und zeigt einen Hinweis an. */
 function validierePreisEingabe() {
   const minInput = document.getElementById("preisMin");
   const maxInput = document.getElementById("preisMax");
@@ -62,24 +58,14 @@ function validierePreisEingabe() {
   }
 }
 
-/**
- * Implements getPreisBereich.
- *
- * @returns {unknown}
- */
+/** Liest den gültigen Preisbereich aus den Eingabefeldern mit Standardwerten. */
 function getPreisBereich() {
   const min = parseInt(document.getElementById("preisMin")?.value) || 10;
   const max = parseInt(document.getElementById("preisMax")?.value) || 500;
   return { min: Math.min(min, max - 1), max: Math.max(min + 1, max) };
 }
 
-/**
- * Implements zufallsPreisInBereich.
- *
- * @param {any} von
- * @param {any} bis
- * @returns {unknown}
- */
+/** Liefert einen zufälligen Preis zwischen von und bis in Fünf-Euro-Schritten. */
 function zufallsPreisInBereich(von, bis) {
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
@@ -87,11 +73,7 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
-/**
- * Implements einPreis.
- *
- * @returns {unknown}
- */
+/** Wählt einen zufälligen Preis aus dem aktuell eingestellten Bereich. */
 function einPreis() {
   const { min, max } = getPreisBereich();
   return zufallsPreisInBereich(min, max);
@@ -100,6 +82,7 @@ function einPreis() {
 // ============================================================================
 // ============================================================================
 
+// Daten der Zahlungsarten
 const zahlungsarten = {
   barzahlung: {
     label: "Barzahlung",
@@ -501,11 +484,7 @@ const familienNamen = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeZahlungsaufgaben.
- *
- * @returns {unknown}
- */
+/** Generiert zufällige Fallbeispiele zu Zahlungsarten und stellt sie samt Lösung dar. */
 function zeigeZufaelligeZahlungsaufgaben() {
   const container = document.getElementById("Container");
   if (!container) {
@@ -535,6 +514,7 @@ function zeigeZufaelligeZahlungsaufgaben() {
   loesungenHTML +=
     "<p>Mehrere Zahlungsarten können richtig sein, wenn die Begründung zur Situation passt.</p>";
 
+  // Zufällige Fallbeispiele mit Namen und Preisen erzeugen
   ausgewaehlte.forEach((fall, idx) => {
     const name = pick(familienNamen);
     const vorname = pick(vornamen);
@@ -557,11 +537,7 @@ function zeigeZufaelligeZahlungsaufgaben() {
   container.innerHTML = aufgabenHTML + loesungenHTML;
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den aktuellen Zahlungsaufgaben und Lösungen. */
 function erstelleKiPromptText() {
   let aufgabenBlock;
 
@@ -650,11 +626,7 @@ Die Musterlösungen sind nur für dich. Verrate sie nie, bevor der Schüler selb
 
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -676,11 +648,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -703,35 +671,21 @@ const MOODLE_ZAHL_TITELENDE = "meinBwR-Auswaehlen";
 const MOODLE_ZAHL_ANWEISUNG =
   "Gib eine geeignete Zahlungsart an. Hinweis: Es können mehrere korrekt sein.";
 
-/**
- * Implements zxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Sonderzeichen für XML-Textinhalte. */
 function zxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements zxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function zxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements zxIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen sekundengenauen Zeitstempel als eindeutige Basis für Moodle-Fragenamen. */
 function zxIdBasis() {
   const SCHLUESSEL = "moodleZahlungLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -743,21 +697,18 @@ function zxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements zxBaueMultichoiceXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-Multichoice-XML für die Zahlungsarten-Aufgaben. */
 function zxBaueMultichoiceXml(aufgaben) {
   const basis = zxIdBasis();
   const alleArten = Object.keys(zahlungsarten);
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
 
+  // Für jede Aufgabe eine Multichoice-Frage mit Rückmeldung aufbauen
   aufgaben.forEach(({ text, loesung }, i) => {
     const id = `${basis}${String(i + 1).padStart(3, "0")}`;
     const titel = `${MOODLE_ZAHL_PRAEFIX}${id}${MOODLE_ZAHL_TITELENDE}`;
@@ -797,11 +748,7 @@ function zxBaueMultichoiceXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Lädt die aktuellen Aufgaben als Moodle-XML-Datei herunter. */
 function exportiereMoodle() {
   if (!letzteZahlungsAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -810,6 +757,7 @@ function exportiereMoodle() {
   const xml = zxBaueMultichoiceXml(letzteZahlungsAufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-zahlungsarten-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -824,11 +772,7 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/**
- * Implements startZahlungsaufgaben.
- *
- * @returns {unknown}
- */
+/** Startet die Anzeige einer neuen Zufallsaufgabe beim Laden der Seite. */
 function startZahlungsaufgaben() {
   zeigeZufaelligeZahlungsaufgaben();
 }

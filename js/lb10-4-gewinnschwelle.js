@@ -4,12 +4,7 @@
 // Auf 2 Dezimalstellen runden
 
 
-/**
- * Implements formatDecimal.
- *
- * @param {any} amount
- * @returns {unknown}
- */
+/** Formatiert eine Zahl deutsch mit genau zwei Dezimalstellen. */
 function formatDecimal(amount) {
   return new Intl.NumberFormat("de-DE", {
     style: "decimal",
@@ -19,12 +14,7 @@ function formatDecimal(amount) {
 }
 
 // Formatieren der Zahl mit Leerzeichen als Tausendertrennzeichen, ohne Dezimalkomma
-/**
- * Implements formatNumberWithSpace.
- *
- * @param {any} number
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit Leerzeichen als Tausendertrennzeichen und ohne Dezimalkomma. */
 function formatNumberWithSpace(number) {
   const formattedNumber = new Intl.NumberFormat("de-DE", {
     useGrouping: false,
@@ -35,6 +25,7 @@ function formatNumberWithSpace(number) {
 let gewinnschwelleChart = null;
 let gsChartGeneration = 0;
 
+/** Escaped einen Wert für die sichere Ausgabe als HTML-Text. */
 function gsEscHtml(wert) {
   return String(wert ?? "")
     .replace(/&/g, "&amp;")
@@ -43,6 +34,7 @@ function gsEscHtml(wert) {
     .replace(/"/g, "&quot;");
 }
 
+/** Füllt die Unternehmens-Auswahl sortiert nach Branche und Name und wählt das eigene Unternehmen vor. */
 function gsFillCompanyDropdowns() {
   const daten = Array.isArray(window.yamlData) ? window.yamlData : [];
   if (!daten.length) return;
@@ -72,6 +64,7 @@ function gsFillCompanyDropdowns() {
   gsAutoSelectMyCompany();
 }
 
+/** Markiert das in localStorage gespeicherte eigene Unternehmen in der Auswahl. */
 function gsAutoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -83,6 +76,7 @@ function gsAutoSelectMyCompany() {
   if (match) dropdown.value = match.value;
 }
 
+/** Liefert den Namen des gewählten Unternehmens oder einen Platzhalter. */
 function gsAktuellesUnternehmen() {
   const select = document.getElementById("marketingKunde");
   return select && select.value ? select.value : "[Modellunternehmen]";
@@ -205,11 +199,7 @@ function gsBepunktungTag(bep) {
   );
 }
 
-/**
- * Implements validateAndGenerateChart.
- *
- * @returns {unknown}
- */
+/** Prüft die eingegebenen Werte auf Gültigkeit und erzeugt danach das Diagramm. */
 function validateAndGenerateChart() {
   const fixkostenInput = document.getElementById("fixkosten");
   const variablestückkostenInput = document.getElementById(
@@ -245,6 +235,7 @@ function validateAndGenerateChart() {
   generateChart();
 }
 
+/** Berechnet Gewinnschwelle, Gewinnschwellenmenge sowie Kosten und Erlöse aus den Eingabewerten. */
 function calculateData(
   fixkosten,
   variablestückkosten,
@@ -273,13 +264,7 @@ function calculateData(
 // dataURI() bleiben die Direktbeschriftungen an den Linien (Annotation-Labels)
 // garantiert erhalten, weil genau das gerenderte SVG als Vorlage dient.
 // (Muster aus lb8-2-bestellmenge)
-/**
- * Implements svgElementNachPng.
- *
- * @param {any} svgEl
- * @param {any} skalierung
- * @returns {unknown}
- */
+/** Wandelt ein SVG-Element in ein PNG-Bild als Data-URL um (mit Inline-Styles und Skalierung). */
 function svgElementNachPng(svgEl, skalierung) {
   return new Promise((aufs, fehler) => {
     try {
@@ -353,11 +338,7 @@ function svgElementNachPng(svgEl, skalierung) {
   });
 }
 
-/**
- * Implements generateChart.
- *
- * @returns {unknown}
- */
+/** Erzeugt das Gewinnschwellendiagramm samt Aufgabentext, Lösung und Exportdaten. */
 async function generateChart() {
   let fixkosten = parseFloat(document.getElementById("fixkosten").value);
   let variablestückkosten = parseFloat(
@@ -436,6 +417,7 @@ async function generateChart() {
   const gewinnschwellenmengeValue = gewinnschwellenmenge;
 
   // Calculate optimal number of ticks and nice round step size
+  /** Ermittelt eine gut lesbare Achsenschrittweite und Tick-Positionen für den Maximalwert. */
   const calculateNiceAxisValues = (max) => {
     const magnitude = Math.pow(10, Math.floor(Math.log10(max)));
     const normalized = max / magnitude;
@@ -551,6 +533,7 @@ async function generateChart() {
         },
       },
       events: {
+        // Blendet beim Klick auf die Legende die Gewinnschwellen-Annotationen ein bzw. aus.
         legendClick: function (chartContext, seriesIndex, config) {
           // Check if the clicked series is "Gewinnschwelle" (index 4)
           if (seriesIndex === 4) {
@@ -734,6 +717,7 @@ async function generateChart() {
       forceNiceScale: false,
       decimalsInFloat: 0,
       labels: {
+        // X-Achsenwerte auf glatte Schritte runden und deutsch formatieren.
         formatter: function (val) {
           // Round to nearest step
           const rounded = Math.round(val / axisStep) * axisStep;
@@ -761,6 +745,7 @@ async function generateChart() {
       max: nettoverkaufserlöse * 1.1,
       tickAmount: 8,
       labels: {
+        // Y-Achsenwerte mit Euro-Zeichen und ohne Dezimalstellen anzeigen.
         formatter: function (val) {
           return (
             val.toLocaleString("de-DE", {
@@ -785,11 +770,13 @@ async function generateChart() {
       shared: true,
       intersect: false,
       x: {
+        // Tooltip-Beschriftung der X-Achse als Menge formatieren.
         formatter: function (val) {
           return "Menge: " + Math.round(val).toLocaleString("de-DE");
         },
       },
       y: {
+        // Tooltip-Beschriftung der Y-Achse als Währung formatieren.
         formatter: function (val) {
           return formatCurrency(val);
         },
@@ -886,6 +873,7 @@ async function generateChart() {
     gewinnschwelleChart.addYaxisAnnotation(yAchsenAnnotation);
   }
 
+  // Werte für Aufgaben- und Lösungstext formatieren
   const fixkostenRoh = fixkosten;
   const variablestückkostenRoh = variablestückkosten;
   const nettoverkaufserlösestückRoh = nettoverkaufserlösestück;
@@ -923,6 +911,7 @@ async function generateChart() {
   let aufgabeSatz;
   let randomAufgabeSatz;
 
+  // Aufgabentext je nach Variante zusammensetzen
   if (aufgabenVariante === "variante1") {
     randomAufgabeSatz = 0.3; // Will trigger variant 1 (< 0.5)
   } else if (aufgabenVariante === "variante2") {
@@ -952,6 +941,7 @@ async function generateChart() {
     }
   }
 
+  // Lösungstext je nach Variante zusammensetzen
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
   loesungSatz += gsBepunktungTag(gsBepunktung(aufgabenVariante));
   if (aufgabenVariante === "variante3") {
@@ -1060,11 +1050,7 @@ function gsAktualisiereExportButtons(variante) {
     zuordnung.style.display = variante === "variante4" ? "" : "none";
 }
 
-/**
- * Implements gsAufgabeHtml.
- *
- * @returns {unknown}
- */
+/** Liefert den aktuellen Aufgabentext aus dem Editor bzw. Container ohne Seitenumbrüche. */
 function gsAufgabeHtml() {
   const el = document.getElementById("gewinnschwelleAufgabeContainer");
   if (!el) return "";
@@ -1077,11 +1063,7 @@ function gsAufgabeHtml() {
     .replace(/<div class="seitenumbruch"[^>]*><\/div>/g, "");
 }
 
-/**
- * Implements gsAufgabeElement.
- *
- * @returns {unknown}
- */
+/** Liefert das sichtbare Element des Aufgaben-Containers (bei Jodit den Editorbereich). */
 function gsAufgabeElement() {
   const el = document.getElementById("gewinnschwelleAufgabeContainer");
   if (window.JoditEditor && el && el._jodit) {
@@ -1090,11 +1072,7 @@ function gsAufgabeElement() {
   return el;
 }
 
-/**
- * Implements gewinnschwelleHerunterladenAlsPNG.
- *
- * @returns {unknown}
- */
+/** Rendert die Aufgabe per html2canvas und lädt sie als PNG-Datei herunter. */
 function gewinnschwelleHerunterladenAlsPNG() {
   const wertetabelle = gsAufgabeElement();
 
@@ -1109,11 +1087,7 @@ function gewinnschwelleHerunterladenAlsPNG() {
   });
 }
 
-/**
- * Implements gewinnschwelleKopiereInZwischenablage.
- *
- * @returns {unknown}
- */
+/** Kopiert den Aufgabentext als HTML in die Zwischenablage. */
 function gewinnschwelleKopiereInZwischenablage() {
   const gewinnschwelleHTML = gsAufgabeHtml().replace(/&nbsp;/g, " ");
   navigator.clipboard
@@ -1124,11 +1098,7 @@ function gewinnschwelleKopiereInZwischenablage() {
     );
 }
 
-/**
- * Implements gewinnschwelleHerunterladen.
- *
- * @returns {unknown}
- */
+/** Lädt den Aufgabentext als HTML-Datei herunter. */
 function gewinnschwelleHerunterladen() {
   const emailHTML = gsAufgabeHtml().replace(/&nbsp;/g, " ");
   const blob = new Blob([emailHTML], { type: "html" });
@@ -1163,6 +1133,7 @@ function gsIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  // Helfer für zweistellige Zahlenangaben
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -1491,6 +1462,7 @@ function exportiereMoodleKurzantwort() {
   const punkte = gsBepunktung("variante3").punkte;
   const xml = gsBaueKurzantwortXml(inhalt, gewinnschwelle, punkte);
   const d = new Date();
+  // Helfer für zweistellige Zahlenangaben
   const p = (n) => String(n).padStart(2, "0");
   const stempel = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
   gsLadeXml(xml, `quiz-gewinnschwelle-kurzantwort-${stempel}.xml`);
@@ -1917,6 +1889,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (kundeSelect) {
     kundeSelect.addEventListener("change", validateAndGenerateChart);
   }
+  /** Füllt die Firmenauswahl und erzeugt das Diagramm beim Start. */
   const start = () => {
     gsFillCompanyDropdowns();
     validateAndGenerateChart();

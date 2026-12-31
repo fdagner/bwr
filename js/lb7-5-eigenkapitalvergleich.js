@@ -15,11 +15,7 @@ let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt die Unternehmensauswahl mit den vorhandenen Unternehmen sortiert nach Branche und Namen. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -64,14 +60,7 @@ function fillCompanyDropdowns() {
 // ============================================================================
 
 // Zufallszahl von min bis max in festen Schritten
-/**
- * Implements rnd.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine auf zwei Nachkommastellen gerundete Zufallszahl zwischen min und max in Schritten von step. */
 function rnd(min, max, step) {
   const n = Math.floor((max - min) / step);
   return (
@@ -80,12 +69,7 @@ function rnd(min, max, step) {
 }
 
 // Zahl mit zwei Dezimalstellen (deutsches Format, Minus als echtes Minuszeichen)
-/**
- * Implements fmt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit zwei Nachkommastellen im deutschen Format und Minuszeichen. */
 function fmt(n) {
   return n
     .toLocaleString("de-DE", {
@@ -95,12 +79,7 @@ function fmt(n) {
     .replace("-", "−");
 }
 
-/**
- * Implements eur.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl als Euro-Betrag mit deutschem Zahlenformat. */
 function eur(n) {
   return fmt(n) + "\u00a0€";
 }
@@ -148,6 +127,7 @@ function ekPreisGroessenordnung() {
   const u = eintrag ? eintrag.unternehmen : null;
 
   // Durchschnittlicher Stückpreis über alle Artikel einer Gruppe.
+  /** Berechnet den durchschnittlichen Stückpreis über alle Artikel einer Gruppe. */
   const durchschnittspreis = (gruppen) => {
     const werte = [];
     Object.values(gruppen || {}).forEach((liste) => {
@@ -276,14 +256,7 @@ const TD_STYLE =
   "border:1px solid #000; padding:3px 8px; min-width:95px; text-align:right; white-space:nowrap; background:#fff;";
 
 // zelleFn(jahrObjekt, spaltenKey) liefert den HTML-Inhalt der Zelle
-/**
- * Implements baueTabelle.
- *
- * @param {any} jahre
- * @param {any} zelleFn
- * @param {any} aktiveSpalten
- * @returns {unknown}
- */
+/** Baut die HTML-Jahresübersicht mit den aktiven Spalten und einer Zellenfunktion. */
 function baueTabelle(jahre, zelleFn, aktiveSpalten) {
   let h =
     '<table style="border-collapse:collapse; margin:8px 0; font-family:Arial,Helvetica,sans-serif; font-size:14px;">';
@@ -315,13 +288,9 @@ function ekPunkteTag(n) {
 }
 
 // Rechenweg als Liste von Textzeilen (reiner Text, ohne HTML)
-/**
- * Implements rechenwegZeilen.
- *
- * @param {any} j
- * @returns {unknown}
- */
+/** Erzeugt die Rechenweg-Texte für den fehlenden Wert eines Geschäftsjahres. */
 function rechenwegZeilen(j) {
+  /** Klammert negative Beträge für die Rechenweg-Darstellung ein. */
   const par = (n) => (n < 0 ? `(${eur(n)})` : eur(n));
   const art = j.gewinn >= 0 ? "Gewinn" : "Verlust";
 
@@ -353,11 +322,7 @@ function rechenwegZeilen(j) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeEkAufgaben.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Eigenkapitalvergleich-Aufgabe und stellt Tabelle und Lösung dar. */
 function zeigeZufaelligeEkAufgaben() {
   const container = document.getElementById("Container");
 
@@ -404,6 +369,7 @@ function zeigeZufaelligeEkAufgaben() {
   // Beträge an der Preis-Größenordnung des gewählten Unternehmens ausrichten.
   const kennzahlen = ekPreisGroessenordnung();
 
+  // Aufgabe mit Einleitung und Jahreswerten erzeugen
   const aufgaben = [];
   for (let i = 0; i < anzahl; i++) {
     const u = pick(unternehmensVarianten)(anzeigeName);
@@ -525,11 +491,7 @@ Was du NICHT tust:
 - Wenn der Schüler ein Ergebnis nennt, sage nur, ob es stimmt; bei falschen Ergebnissen hilf mit einer Frage, die auf den Fehler führt
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -551,11 +513,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -577,35 +535,21 @@ const MOODLE_EK_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_EK_HINWEIS = "";
 const MOODLE_EK_PUNKTE_PRO_LUECKE = 1;
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Sonderzeichen für XML-Textinhalte. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen sekundengenauen Zeitstempel als eindeutige Basis für Moodle-Fragenamen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodleEkLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -617,19 +561,16 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Implements mxBaueClozeXml.
- *
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut das Moodle-Cloze-XML mit Lücken und Lösungswegen für die Eigenkapital-Aufgaben. */
 function mxBaueClozeXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
 
+  // Für jede Aufgabe eine Cloze-Frage mit Lösungsweg aufbauen
   aufgaben.forEach((a) => {
     const titel = `${MOODLE_EK_PRAEFIX}${mxIdBasis()}${MOODLE_EK_TITELENDE}`;
     const punkte = a.jahre.length * MOODLE_EK_PUNKTE_PRO_LUECKE;
@@ -669,21 +610,12 @@ function mxBaueClozeXml(aufgaben) {
   return xml;
 }
 
-/**
- * Implements mxMoodleBetrag.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert einen Betrag als Euro-Text für den Moodle-Import. */
 function mxMoodleBetrag(n) {
   return fmt(n) + "\u00a0€";
 }
 
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Lädt die aktuellen Aufgaben als Moodle-Cloze-XML-Datei herunter. */
 function exportiereMoodle() {
   if (!letzteEkAufgaben.length) {
     zeigeModal("Bitte zuerst Aufgaben erstellen.");
@@ -692,6 +624,7 @@ function exportiereMoodle() {
   const xml = mxBaueClozeXml(letzteEkAufgaben);
 
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   const dateiname = `quiz-eigenkapitalvergleich-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 
@@ -918,6 +851,7 @@ function ekScormFall(aufgabe) {
     (j, k) => (j.fehlt === k ? "<strong>?</strong>" : eur(j[k])),
     letzteAktiveSpalten,
   );
+  // Pro fehlendem Jahreswert einen SCORM-Aufgabenteil anlegen
   const teile = aufgabe.jahre.map((j) => ({
     typ: "wert",
     titel: `${j.jahr}: ${FELD_LABEL[j.fehlt]}`,
@@ -969,11 +903,7 @@ window.exportiereScormEk = exportiereScormEk;
 // INITIALISIERUNG
 // ============================================================================
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte eigene Unternehmen automatisch in Dropdowns mit der Klasse „meinUnternehmen“ aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

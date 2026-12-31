@@ -6,21 +6,13 @@
 
 let kundeWerkstoffe = "<i>[Modellunternehmen]</i>";
 let yamlDataWerkstoffe = [];
-/**
- * Implements getUserCompanies.
- *
- * @returns {unknown}
- */
+/** Liest die benutzerdefinierten Unternehmen aus localStorage. */
 function getUserCompanies() {
   const stored = localStorage.getItem("userCompanies");
   return stored ? JSON.parse(stored) : [];
 }
 
-/**
- * Implements mergeUserCompaniesIntoYamlDataWerkstoffe.
- *
- * @returns {unknown}
- */
+/** Ergänzt yamlDataWerkstoffe um Benutzerunternehmen und sortiert nach Branche. */
 function mergeUserCompaniesIntoYamlDataWerkstoffe() {
   const userCompanies = getUserCompanies();
   if (userCompanies.length === 0) return;
@@ -150,12 +142,7 @@ function getBezeichnungFuerKonto(kontoKuerzel) {
   return null;
 }
 
-/**
- * Implements fillBezeichnungsfelder.
- *
- * @param {any} unternehmensName
- * @returns {unknown}
- */
+/** Füllt die Werkstoff-Bezeichnungsfelder aus dem gewählten Unternehmen. */
 function fillBezeichnungsfelder(unternehmensName) {
   if (!unternehmensName || !yamlDataWerkstoffe?.length) return;
 
@@ -219,12 +206,7 @@ function getAwbBezeichnung() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements getLieferantAusYaml.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Liest Lieferanten-Stammdaten für einen Unternehmensnamen aus yamlDataWerkstoffe. */
 function getLieferantAusYaml(name) {
   if (!yamlDataWerkstoffe?.length) return null;
   const eintrag = yamlDataWerkstoffe.find((e) => e.unternehmen?.name === name);
@@ -245,13 +227,7 @@ function getLieferantAusYaml(name) {
   };
 }
 
-/**
- * Implements getLieferantFuerGf.
- *
- * @param {any} konto
- * @param {any} awbArt
- * @returns {unknown}
- */
+/** Wählt den Standardlieferanten für Konto und AWB-Artikel. */
 function getLieferantFuerGf(konto, awbArt) {
   if (konto === "AWB") {
     if (awbArt === "Strom") return getLieferantAusYaml("EcoEnergie");
@@ -265,6 +241,7 @@ function getLieferantFuerGf(konto, awbArt) {
 // DYNAMISCHE LIEFERANTEN-ERMITTLUNG PER STAMMLIEFERANT (YAML)
 // ============================================================================
 
+/** Sucht über Werkstoff und Konto den zugehörigen Stammlieferanten. */
 function getLieferantenNameFuerWerkstoff(
   unternehmensName,
   werkstoffName,
@@ -343,13 +320,7 @@ function getLieferantenNameFuerWerkstoff(
 
 const RABATT_SAETZE = [5, 10, 15, 20];
 
-/**
- * Implements passeNettoFuerRabattAn.
- *
- * @param {any} netto
- * @param {any} rabattProzent
- * @returns {unknown}
- */
+/** Passt den Nettobetrag so an, dass er nach Rabatt auf volle 1000 € passt. */
 function passeNettoFuerRabattAn(netto, rabattProzent) {
   const faktor = 1 - rabattProzent / 100;
   const bezug = Math.round((netto * faktor) / 1000) * 1000;
@@ -435,39 +406,19 @@ const alleGfWerkstoffe = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements formatCurrencyW.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Formatiert einen Betrag als Euro in deutscher Schreibweise. */
 function formatCurrencyW(value) {
   return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
-/**
- * Implements roundToTwoDecimalsW.
- *
- * @param {any} num
- * @returns {unknown}
- */
+/** Rundet eine Zahl auf zwei Nachkommastellen. */
 function roundToTwoDecimalsW(num) {
   return Math.round(num * 100) / 100;
 }
-/**
- * Implements pickW.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Wählt ein zufälliges Element aus einem Array. */
 function pickW(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
-/**
- * Implements parseNumericValueW.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Wandelt einen deutschen Währungsstring in eine Zahl um. */
 function parseNumericValueW(value) {
   if (!value) return "0";
   return value
@@ -476,13 +427,7 @@ function parseNumericValueW(value) {
     .replace(/\./g, "")
     .replace(",", ".");
 }
-/**
- * Implements generateRandomBetragW.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Betrag zwischen min und max in 1000er-Schritten. */
 function generateRandomBetragW(min, max) {
   const s = 1000;
   const minR = Math.ceil(min / s) * s;
@@ -494,32 +439,15 @@ function generateRandomBetragW(min, max) {
 // TABELLEN-HELPER
 // ============================================================================
 
-/**
- * Implements tdW.
- *
- * @param {any} content
- * @param {any} align
- * @param {any} minW
- * @returns {unknown}
- */
+/** Erzeugt eine Tabellenzelle mit fester Breite und Ausrichtung. */
 function tdW(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
 }
-/**
- * Implements tdCW.
- *
- * @param {any} content
- * @returns {unknown}
- */
+/** Erzeugt eine schmale zentrierte Tabellenzelle. */
 function tdCW(content) {
   return `<td style="text-align:center;width:100px;white-space:nowrap;min-width:40px" tabindex="1">${content}</td>`;
 }
-/**
- * Implements tableWrapW.
- *
- * @param {any} rowsHTML
- * @returns {unknown}
- */
+/** Rahmt Tabellenzeilen in eine Buchungssatz-Tabelle ein. */
 function tableWrapW(rowsHTML) {
   return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:600px;margin:0 0 0px"><tbody>${rowsHTML}</tbody></table>`;
 }
@@ -528,14 +456,7 @@ function tableWrapW(rowsHTML) {
 // BUCHUNGSSATZ + NEBENRECHNUNG
 // ============================================================================
 
-/**
- * Implements bsEinfachW.
- *
- * @param {any} sollKto
- * @param {any} betrag
- * @param {any} habenKto
- * @returns {unknown}
- */
+/** Erzeugt einen einfachen Buchungssatz als HTML-Tabelle. */
 function bsEinfachW(sollKto, betrag, habenKto) {
   const b = formatCurrencyW(betrag);
   return (
@@ -545,12 +466,7 @@ function bsEinfachW(sollKto, betrag, habenKto) {
   );
 }
 
-/**
- * Implements bsEinfachUstW.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt einen Buchungssatz mit Vorsteuer und Nebenrechnung. */
 function bsEinfachUstW(gf) {
   const {
     sollKto,
@@ -571,40 +487,21 @@ function bsEinfachUstW(gf) {
       `<tr>${tdW("VORST")}${tdW(formatCurrencyW(Vorsteuer), "right")}${tdCW("an")}${tdW(habenKto)}${tdW(formatCurrencyW(bruttoBetrag), "right")}</tr>`,
   );
 
-  /**
-   * Implements opRow.
-   *
-   * @param {any} label
-   * @param {any} op
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Rechenzeile der Nebenrechnung. */
   function opRow(label, op, betrag) {
     return `<tr>
       <td style="border-width: 0;padding:1px 10px 1px 2px;color:#444;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;color:#444;" colspan="2">${op}&nbsp;${formatCurrencyW(betrag)}</td>
     </tr>`;
   }
-  /**
-   * Implements resRow.
-   *
-   * @param {any} label
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Ergebniszeile der Nebenrechnung. */
   function resRow(label, betrag) {
     return `<tr style="border-top:1px solid #aaa;">
       <td style="border-width: 0;padding:2px 10px 2px 0;">${label}</td>
       <td style="border-width: 0;padding:1px 0;text-align:right;font-family:courier;" colspan="2">${formatCurrencyW(betrag)}</td>
     </tr>`;
   }
-  /**
-   * Implements startRow.
-   *
-   * @param {any} label
-   * @param {any} betrag
-   * @returns {unknown}
-   */
+  /** Erzeugt die Startzeile der Nebenrechnung. */
   function startRow(label, betrag) {
     return `<tr>
       <td style="padding:2px 10px 2px 0;">${label}</td>
@@ -659,13 +556,7 @@ function bsEinfachUstW(gf) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements existiertInCoreWS.
- *
- * @param {any} unternehmen
- * @param {any} coreData
- * @returns {unknown}
- */
+/** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten vorhanden ist. */
 function existiertInCoreWS(unternehmen, coreData) {
   const key =
     String(unternehmen?.unternehmen?.id ?? "") +
@@ -690,12 +581,9 @@ function existiertInCoreWS(unternehmen, coreData) {
   );
 }
 
-/**
- * Implements ladeYamlWerkstoffe.
- *
- * @returns {unknown}
- */
+/** Lädt die Werkstoff-Unternehmen aus YAML und ergänzt lokale sowie Benutzerdaten. */
 function ladeYamlWerkstoffe() {
+  // Kern-YAML laden und lokale Zusatzdaten filtern
   fetch("js/unternehmen.yml?v=" + Date.now())
     .then((r) => (r.ok ? r.text() : Promise.reject()))
     .then((txt) => {
@@ -723,6 +611,7 @@ function ladeYamlWerkstoffe() {
           localStorage.removeItem("uploadedYamlCompanyData");
         }
       }
+      // Daten zusammenführen und Ladeereignis auslösen
       yamlDataWerkstoffe = [...coreData, ...zusaetzliche];
       mergeUserCompaniesIntoYamlDataWerkstoffe();
       document.dispatchEvent(new Event("yamlDataWerkstoffeLoaded"));
@@ -731,11 +620,7 @@ function ladeYamlWerkstoffe() {
   return false;
 }
 
-/**
- * Implements fillCompanyDropdownW.
- *
- * @returns {unknown}
- */
+/** Befüllt das Werkstoff-Unternehmen-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdownW() {
   if (!yamlDataWerkstoffe?.length) return;
   const select = document.getElementById("werkstoffeKunde");
@@ -765,11 +650,7 @@ function fillCompanyDropdownW() {
   });
 }
 
-/**
- * Implements autoSelectMyCompanyW.
- *
- * @returns {unknown}
- */
+/** Wählt das eigene Unternehmen vor und füllt die Bezeichnungsfelder. */
 function autoSelectMyCompanyW() {
   const name = localStorage.getItem("myCompany");
   if (!name) {
@@ -791,27 +672,20 @@ function autoSelectMyCompanyW() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements genReNrW.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine zufällige Rechnungsnummer. */
 function genReNrW() {
   return Math.floor(100 + Math.random() * 9900);
 }
 
 let letzteGenerierteGfListeW = [];
 
-/**
- * Implements erstelleZufallsGeschaeftsfallW.
- *
- * @returns {unknown}
- */
+/** Erstellt einen zufälligen Einkaufsfall mit Beträgen, Lieferant und Buchungsdaten. */
 function erstelleZufallsGeschaeftsfallW() {
   const mitRabattOpt = document.getElementById("optMitRabattW").checked;
   const vorstAngegeben =
     document.getElementById("optVorstAngegeben")?.checked ?? false;
 
+  // Verfügbare Falltypen anhand aktiver Werkstoffe bestimmen
   const verfuegbar = alleGfWerkstoffe.filter((t) =>
     istWerkstoffKategorieAktiv(t.konto),
   );
@@ -833,6 +707,7 @@ function erstelleZufallsGeschaeftsfallW() {
   const rabatt = mitRabattOpt && typ.typ === "einfach_ust";
   const rabattProzent = rabatt ? pickW(RABATT_SAETZE) : 0;
 
+  // Beträge, Rabatt und Vorsteuer berechnen
   let listennetto = generateRandomBetragW(artikel.minNetto, artikel.maxNetto);
   listennetto = Math.round(listennetto / 1000) * 1000;
   if (listennetto < 1000) listennetto = 1000;
@@ -845,6 +720,7 @@ function erstelleZufallsGeschaeftsfallW() {
   const Vorsteuer = roundToTwoDecimalsW((nettoBetrag * UST_REGEL) / 100);
   const bruttoBetrag = roundToTwoDecimalsW(nettoBetrag + Vorsteuer);
 
+  // Falltext und Belegdaten zusammenstellen
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx]
     .replace("{kunde}", kundeWerkstoffe)
@@ -909,12 +785,7 @@ function erstelleZufallsGeschaeftsfallW() {
 // BUCHUNGSSATZ DISPATCHER
 // ============================================================================
 
-/**
- * Implements erstelleBuchungssatzW.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Wählt die passende Buchungssatz-Darstellung für den Falltyp. */
 function erstelleBuchungssatzW(gf) {
   if (gf.typ.typ === "einfach_ust") return bsEinfachUstW(gf);
   return bsEinfachW(gf.typ.soll, gf.nettoBetrag, gf.typ.haben);
@@ -923,13 +794,9 @@ function erstelleBuchungssatzW(gf) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleLoesungsTextW.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt den Klartext-Buchungssatz samt Nebenrechnung. */
 function erstelleLoesungsTextW(gf) {
+  /** Formatiert einen Betrag mit zwei Nachkommastellen und Euro-Zeichen. */
   const fmtW = (v) =>
     v.toLocaleString("de-DE", {
       minimumFractionDigits: 2,
@@ -938,6 +805,7 @@ function erstelleLoesungsTextW(gf) {
 
   const bs = `${gf.sollKto} ${fmtW(gf.nettoBetrag)} / VORST ${fmtW(gf.Vorsteuer)} an ${gf.habenKto} ${fmtW(gf.bruttoBetrag)}`;
 
+  /** Formatiert eine beschriftete Betragszeile der Nebenrechnung. */
   const fmtLine = (label, betrag, prefix = "") =>
     `  ${label}: ${prefix}${fmtW(betrag)}`;
 
@@ -984,11 +852,7 @@ function erstelleLoesungsTextW(gf) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleKiPromptTextW.
- *
- * @returns {unknown}
- */
+/** Füllt die KI-Prompt-Vorlage mit Aufgaben und Musterlösungen. */
 function erstelleKiPromptTextW() {
   let aufgabenUndLoesungen = "";
   if (letzteGenerierteGfListeW.length === 0) {
@@ -1129,11 +993,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // KI-PROMPT AKTIONEN
 // ============================================================================
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptTextW();
   navigator.clipboard
@@ -1155,11 +1015,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Zeigt oder verbirgt die Vorschau des KI-Prompts. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1178,12 +1034,7 @@ function toggleKiPromptVorschau() {
 // BELEG-URL ERSTELLEN
 // ============================================================================
 
-/**
- * Implements erstelleBelegURLW.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erstellt die URL für Eingangsrechnung oder Kontoauszug des Einkaufsfalls. */
 function erstelleBelegURLW(gf) {
   if (!gf.typ.belegtyp) return null;
 
@@ -1207,6 +1058,7 @@ function erstelleBelegURLW(gf) {
   const lieferantenName =
     dynamischerLieferant || fallbLieferant || gf.lieferantObj?.name;
 
+  // URL-Parameter je Belegtyp zusammenstellen
   if (bt === "rechnung") {
     if (lieferantenName) {
       params.set("lieferer", lieferantenName);
@@ -1251,13 +1103,7 @@ function erstelleBelegURLW(gf) {
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
 
-/**
- * Implements erstelleBelegButtonW.
- *
- * @param {any} nummer
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt den Beleg-Button für einen Einkaufsfall. */
 function erstelleBelegButtonW(nummer, gf) {
   const url = erstelleBelegURLW(gf);
   if (!url) {
@@ -1278,11 +1124,7 @@ function erstelleBelegButtonW(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelleW.
- *
- * @returns {unknown}
- */
+/** Generiert und zeigt zufällige Einkaufsfälle mit Buchungssätzen und Belegen. */
 function zeigeZufaelligeGeschaeftsfaelleW() {
   if (!istMindestensEinWerkstoffAktiv()) {
     zeigeModal(
@@ -1307,6 +1149,7 @@ function zeigeZufaelligeGeschaeftsfaelleW() {
     return;
   }
 
+  // Fälle generieren und für den Export registrieren
   let aufgabenHTML = "<h2>Aufgaben</h2><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   const liste = [testGf];
@@ -1322,6 +1165,7 @@ function zeigeZufaelligeGeschaeftsfaelleW() {
     );
   }
 
+  // Aufgaben, Lösungen und Beleg-Buttons ausgeben
   liste.forEach((gf, idx) => {
     const i = idx + 1;
     aufgabenHTML += `<li>${gf.text}</li>`;
@@ -1390,6 +1234,7 @@ window.exportiereScormW = exportiereScormW;
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Werkstoff-Checkboxen gruppenweise umschalten
   document
     .querySelectorAll(".werkstoff-bezeichnung-toggle")
     .forEach((button) => {
@@ -1407,6 +1252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+  // Unternehmenswechsel: Bezeichnungsfelder neu befüllen
   const sel = document.getElementById("werkstoffeKunde");
   if (sel)
     sel.addEventListener("change", () => {
@@ -1423,9 +1269,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sel.value.trim()) fillBezeichnungsfelder(sel.value.trim());
     });
 
+  // KI-Prompt-Vorschau befüllen
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = erstelleKiPromptTextW();
 
+  // Oberfläche nach dem Laden der YAML-Daten initialisieren
   document.addEventListener(
     "yamlDataWerkstoffeLoaded",
     () => {
@@ -1436,6 +1284,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { once: true },
   );
 
+  // YAML-Daten laden
   ladeYamlWerkstoffe();
 
   // Fallback: falls YAML schon im localStorage war und Event bereits gefeuert

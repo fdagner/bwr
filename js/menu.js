@@ -81,6 +81,7 @@ function includeHTML() {
     if (file) {
       if (/[^a-zA-Z0-9_\-./]/.test(file)) continue;
       xhttp = new XMLHttpRequest();
+      // Datei laden und nach Erfolg einfügen bzw. Skripte ausführen
       xhttp.onreadystatechange = function () {
         if (this.readyState == 4) {
           if (this.status == 200) {
@@ -119,6 +120,7 @@ const optionshtml2canvas = {
 (function () {
   const mq = window.matchMedia("(max-width: 768px)");
 
+  // Klick auf Hamburger oder mobilen Dropdown verarbeiten
   document.addEventListener("click", (e) => {
     // Hamburger button.
     const toggle = e.target.closest(".nav-toggle");
@@ -156,6 +158,7 @@ const optionshtml2canvas = {
  * (elements marked with `w3-include-html`).
  */
 (function autoInclude() {
+  /** Führt das Nachladen der Includes aus. */
   const run = () => {
     try {
       includeHTML();
@@ -173,6 +176,7 @@ const optionshtml2canvas = {
  * and keeps it in sync with the active tab.
  */
 (function initTabDropdown() {
+  /** Befüllt das mobile Tab-Dropdown aus den Tab-Buttons. */
   const run = () => {
     const dd = document.getElementById("tabDropdown");
     const nav = document.querySelector("nav.tab");
@@ -215,6 +219,7 @@ const optionshtml2canvas = {
  * Clicks `#defaultOpen` on load so help pages start with their first tab open.
  */
 (function autoDefaultOpen() {
+  /** Klickt den Standard-Tab beim Laden. */
   const run = () => {
     const el = document.getElementById("defaultOpen");
     if (el && typeof el.click === "function") el.click();
@@ -231,6 +236,7 @@ const optionshtml2canvas = {
  * zusätzlich zum Element `#anleitung-<id>` gescrollt.
  */
 (function openTabFromUrl() {
+  /** Öffnet den Tab und optional die Anleitung aus der URL. */
   const run = () => {
     let params;
     try {

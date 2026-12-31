@@ -5,8 +5,10 @@ const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 const dropZoneText = document.getElementById("dropZoneText");
 
+// Klick auf die Drop-Zone öffnet die Dateiauswahl
 dropZone.addEventListener("click", () => fileInput.click());
 
+// Drag-and-Drop: Hervorheben, Zurücksetzen und Hochladen der Datei
 dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropZone.style.borderColor = "var(--accent-color)";
@@ -34,21 +36,12 @@ dropZone.addEventListener("drop", (e) => {
   }
 });
 
-/**
- * Implements updateLocalStorageStatus.
- *
- * @param {any} status
- * @returns {unknown}
- */
+/** Zeigt den übergebenen Statustext im Element `#localStorageStatus` an. */
 function updateLocalStorageStatus(status) {
   document.getElementById("localStorageStatus").textContent = status;
 }
 
-/**
- * Implements loadUploadedDataFromLocalStorage.
- *
- * @returns {unknown}
- */
+/** Prüft gespeicherte Unternehmensdaten im localStorage und aktualisiert die Statusanzeige. */
 function loadUploadedDataFromLocalStorage() {
   const uploadedDataJSON = localStorage.getItem("uploadedYamlCompanyData");
   const userCompaniesJSON = localStorage.getItem("userCompanies");

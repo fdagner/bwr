@@ -8,6 +8,8 @@
 (function () {
   "use strict";
 
+  // Hilfsfunktionen und Normalisierung der Aufgabendaten
+  /** Maskiert Sonderzeichen für XML-Attribute und -Texte. */
   function xmlEscape(value) {
     return String(value === null || value === undefined ? "" : value)
       .replace(/&/g, "&amp;")
@@ -17,10 +19,12 @@
       .replace(/'/g, "&apos;");
   }
 
+  /** Rundet eine Zahl auf zwei Nachkommastellen. */
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   }
 
+  /** Vereinheitlicht eine Liste von Buchungsposten (Konto, Betrag, Alternativen). */
   function normalisierePosten(liste) {
     if (!Array.isArray(liste)) return [];
     return liste
@@ -46,6 +50,8 @@
       });
   }
 
+  // Normalisierung von Aufgabenteilen und Belegen
+  /** Vereinheitlicht einen Aufgabenteil mit Typ, Lösung, Beleg und Rückmeldungen. */
   function normalisiereTeil(teil) {
     if (!teil) return null;
     if (teil.typ === "wert") {
@@ -354,6 +360,7 @@
     return ergebnis;
   }
 
+  /** Bereinigt HTML-Beleg-Markup um aktive oder eingebettete Elemente. */
   function bereinigeBelegMarkup(markup) {
     let text = String(markup || "")
       .replace(/^\s*<\?xml[\s\S]*?\?>/i, "")
@@ -384,6 +391,7 @@
     return (doc.body && doc.body.innerHTML ? doc.body.innerHTML : "").trim();
   }
 
+  /** Prüft und vereinheitlicht einen Beleg (SVG, PNG, HTML oder Text). */
   function normalisiereBeleg(beleg) {
     if (!beleg || typeof beleg !== "object") return null;
     let art =
@@ -413,6 +421,7 @@
     };
   }
 
+  // SVG-Belege für die Ausgabe als eigene Datei vorbereiten
   /**
    * Prepares a cloned SVG for file export like `prepareSvgForExport()`:
    * text is split into absolutely positioned `<text>` runs with fixed
@@ -601,6 +610,8 @@
     }
   }
 
+  // Normalisierung von Geschäftsvorfällen
+  /** Vereinheitlicht einen Geschäftsvorfall mit seinen Teilen und Belegen. */
   function normalisiereFall(fall) {
     let teile;
     if (fall && Array.isArray(fall.teile) && fall.teile.length) {
@@ -651,6 +662,7 @@
     hinweis: "",
   };
 
+  /** Ermittelt die Zuordnungsziele (Fälle bzw. Teilaufgaben) für die Beleg-Auswahl. */
   function ermittleBelegZiele(faelle) {
     let ziele = [];
     (Array.isArray(faelle) ? faelle : []).forEach(function (fall, index) {
@@ -702,6 +714,7 @@
     return ziele;
   }
 
+  /** Fügt die CSS-Styles für die Beleg-Zuordnungs-UI einmalig in den Dokumentkopf ein. */
   function scormBelegStyle() {
     if (document.getElementById("scorm-beleg-style")) return;
     let style = document.createElement("style");
@@ -752,6 +765,7 @@
     document.head.appendChild(style);
   }
 
+  /** Kürzt einen Text auf maximal 150 Zeichen für die Anzeige. */
   function scormFallTextKurz(text) {
     let s = String(text || "")
       .replace(/<[^>]*>/g, " ")
@@ -761,6 +775,7 @@
     return s;
   }
 
+  /** Sucht ein Sammlungselement anhand seiner ID. */
   function scormBelegItemFuerId(id) {
     let items = scormBelegState.sammlung.items || [];
     for (let i = 0; i < items.length; i++) {
@@ -769,6 +784,7 @@
     return null;
   }
 
+  /** Wandelt ein Element der Belegsammlung in ein SCORM-Belegobjekt um. */
   function scormBelegAusSammlungItem(item) {
     if (!item) return null;
     let content = item.content ? String(item.content) : "";
@@ -810,6 +826,8 @@
     });
   }
 
+  // Dialog zur Auswahl von Belegen aus der Sammlung
+  /** Schließt den offenen Beleg-Auswahldialog. */
   function scormBelegPickerSchliessen() {
     if (scormBelegState.picker) {
       scormBelegState.picker.remove();
@@ -817,6 +835,7 @@
     }
   }
 
+  /** Rendert die Liste der Belege im Auswahldialog. */
   function scormBelegPickerInhalt() {
     let picker = scormBelegState.picker;
     if (!picker) return;
@@ -895,6 +914,7 @@
     });
   }
 
+  /** Öffnet den Auswahldialog für ein Zuordnungsziel und lädt die Sammlung. */
   function scormBelegPickerOeffnen(targetKey) {
     let ziel = (scormBelegState.ziele || []).find(function (z) {
       return z.key === targetKey;
@@ -952,6 +972,7 @@
     }
   }
 
+  /** Stellt die Tabelle der Belegzuordnungen samt Status dar. */
   function scormBelegTabelleRendern() {
     let body = document.querySelector("[data-scorm-beleg-body]");
     if (!body) return;
@@ -1066,6 +1087,8 @@
     }
   }
 
+  // Laden und Aktualisieren der Belegsammlung
+  /** Lädt die Belegsammlung asynchron und aktualisiert die Zuordnungs-UI. */
   function ladeSammlung(force) {
     if (!window.Collection || typeof window.Collection.getAllItems !== "function") {
       scormBelegState.geladen = true;
@@ -1139,6 +1162,8 @@
     return scormBelegState.ladePromise;
   }
 
+  // Aufbau der Beleg-Zuordnungs-Oberfläche
+  /** Initialisiert die Beleg-Zuordnungs-UI mit Tabelle und Ereignisbehandlung. */
   function initialisiereBelegUI() {
     if (scormBelegState.uiInitialisiert) return;
     let box = document.querySelector(".export-aktivitaeten");
@@ -1192,6 +1217,7 @@
     if (scormBelegState.hatBuchungssatz) ladeSammlung(true);
   }
 
+  /** Übernimmt neue Geschäftsvorfälle in die Beleg-Zuordnungs-UI. */
   function setzeFaelle(faelle) {
     scormBelegPickerSchliessen();
     let liste = Array.isArray(faelle) ? faelle : [];
@@ -1236,6 +1262,8 @@
     }
   }
 
+  // Belegzuordnungen auf die Geschäftsvorfälle anwenden
+  /** Ersetzt zugeordnete Texte durch die jeweils gewählten Belege aus der Sammlung. */
   function wendeBelegZuordnungenAn(faelle) {
     let liste = Array.isArray(faelle) ? faelle : [];
     let keys = Object.keys(scormBelegState.zuordnungen);
@@ -1331,6 +1359,7 @@
     return table;
   })();
 
+  /** Berechnet die CRC32-Prüfsumme für eine Bytefolge. */
   function crc32(bytes) {
     let crc = 0xffffffff;
     for (let i = 0; i < bytes.length; i++) {
@@ -1339,10 +1368,12 @@
     return (crc ^ 0xffffffff) >>> 0;
   }
 
+  /** Schreibt eine 16-Bit-Zahl little-endian in ein Byte-Array. */
   function u16(arr, value) {
     arr.push(value & 0xff, (value >>> 8) & 0xff);
   }
 
+  /** Schreibt eine 32-Bit-Zahl little-endian in ein Byte-Array. */
   function u32(arr, value) {
     arr.push(
       value & 0xff,
@@ -1352,6 +1383,7 @@
     );
   }
 
+  /** Liefert DOS-Zeit- und -Datumsbits für den ZIP-Eintrag. */
   function dosZeit(date) {
     let d = date instanceof Date ? date : new Date();
     let time =
@@ -1365,6 +1397,7 @@
     return { time: time & 0xffff, date: day & 0xffff };
   }
 
+  /** Erstellt eine unkomprimierte ZIP-Datei aus Name-Inhalt-Paaren. */
   function erstelleZip(files) {
     let encoder = new TextEncoder();
     let now = dosZeit(new Date());
@@ -1372,6 +1405,7 @@
     let centralChunks = [];
     let offset = 0;
 
+    // Lokale Header und zentrale Verzeichniseinträge je Datei erzeugen
     files.forEach(function (file) {
       let nameBytes = encoder.encode(file.name);
       let dataBytes =
@@ -1418,6 +1452,7 @@
       offset += localHeader.length + nameBytes.length + dataBytes.length;
     });
 
+    // Zentrales Verzeichnis und End-of-Central-Directory schreiben
     let centralSize = centralChunks.reduce(function (s, c) {
       return s + c.length;
     }, 0);
@@ -1440,6 +1475,7 @@
   // -------------------------------------------------------------------------
   // Manifest und Paket
   // -------------------------------------------------------------------------
+  /** Baut das SCORM-1.2-Manifest (imsmanifest.xml) für die angegebenen Dateien. */
   function baueManifest(titel, id, dateien) {
     let t = xmlEscape(titel);
     let liste =
@@ -1489,6 +1525,7 @@
     );
   }
 
+  /** Lädt eine Textdatei per fetch mit Cache-Umgehung. */
   function ladeText(pfad) {
     return fetch(pfad + (pfad.indexOf("?") === -1 ? "?v=" + Date.now() : ""))
       .then(function (r) {
@@ -1497,8 +1534,10 @@
       });
   }
 
+  /** Erzeugt einen SCORM-ZIP-Dateinamen aus Präfix und Zeitstempel. */
   function erstelleDateiname(praefix) {
     let d = new Date();
+    /** Formatiert eine Zahl zweistellig mit führender Null. */
     let p = function (n) {
       return String(n).padStart(2, "0");
     };
@@ -1521,6 +1560,7 @@
     );
   }
 
+  /** Normalisiert Fälle und Belege und erstellt das SCORM-Paket als Blob. */
   function erstellePaketBlob(opts) {
     opts = opts || {};
     let rohFaelle = Array.isArray(opts.faelle) ? opts.faelle : [];
@@ -1535,6 +1575,7 @@
       let belegDateien = [];
       let belegSvgCache = new Map();
       let belegSvgNummer = 0;
+      /** Speichert einen SVG-Beleg als eigene Datei im SCORM-Paket und liefert seinen Dateinamen. */
       let registriereBelegSvg = function (beleg) {
         if (
           !beleg ||
@@ -1632,6 +1673,7 @@
     });
   }
 
+  /** Erstellt ein vollständiges SCORM-ZIP mit Manifest und Dateien als Blob. */
   function erstelleScormPaketBlob(opts) {
     opts = opts || {};
     let titel = String(opts.titel || "SCORM-Paket");
@@ -1679,6 +1721,7 @@
     };
   }
 
+  /** Startet den Download eines Blobs über einen temporären Link. */
   function ladeHerunter(blob, dateiname) {
     let url = URL.createObjectURL(blob);
     let a = document.createElement("a");
@@ -1692,6 +1735,7 @@
     }, 2000);
   }
 
+  /** Zeigt einen Hinweis per Modal oder Fallback-Alert an. */
   function zeigeHinweis(text, titel) {
     if (typeof window.zeigeModal === "function") {
       window.zeigeModal(text, titel);
@@ -1700,6 +1744,8 @@
     }
   }
 
+  // Öffentlicher Einstieg für den SCORM-Export
+  /** Erstellt das SCORM-Paket, lädt es herunter und zeigt eine Bestätigung. */
   function exportiereScormPaket(opts) {
     return erstellePaketBlob(opts)
       .then(function (ergebnis) {

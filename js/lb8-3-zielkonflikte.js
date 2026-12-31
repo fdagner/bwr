@@ -16,11 +16,7 @@ let letzteZielbeziehungen = [];
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Unternehmens-Dropdown mit sortierten Unternehmen und setzt eine Platzhalteroption. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -65,6 +61,7 @@ function fillCompanyDropdowns() {
 // MARKETINGZIELE
 // ============================================================================
 
+// Marketingziele mit Kurzbeschreibung und Erklärung für die Lösung.
 const marketingZiele = [
   {
     id: "gewinn",
@@ -167,17 +164,12 @@ const marketingZiele = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements paarKey.
- *
- * @param {any} id1
- * @param {any} id2
- * @returns {unknown}
- */
+/** Bildet einen sortierungsunabhängigen Schlüssel für ein Zielpaar. */
 function paarKey(id1, id2) {
   return [id1, id2].sort().join("__");
 }
 
+// Zielbeziehungen (Konflikt/Harmonie) je Zielpaar.
 const zielbeziehungen = {
   // Gewinnmaximierung
   [paarKey("gewinn", "marktanteil")]: {
@@ -600,17 +592,14 @@ const zielbeziehungen = {
 // ============================================================================
 // ============================================================================
 
+// Varianten für die Nennung des Unternehmens im Aufgabentext.
 const unternehmensVarianten = [
   (name) => name,
   (name) => `Firma ${name}`,
   (name) => `Unternehmen ${name}`,
 ];
 
-/**
- * Implements allePaare.
- *
- * @returns {unknown}
- */
+/** Liefert alle Zielpaare aus den Marketingzielen, für die eine Beziehung hinterlegt ist. */
 function allePaare() {
   const paare = [];
   for (let i = 0; i < marketingZiele.length; i++) {
@@ -629,12 +618,7 @@ function allePaare() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zielInfoBox.
- *
- * @param {any} z
- * @returns {unknown}
- */
+/** Baut die Info-Box mit der Erklärung eines Marketingziels. */
 function zielInfoBox(z) {
   return `<div style="margin: 4px 0 4px 0; padding: 5px 10px; background:#f5f7fa; border-left: 3px solid #aac; font-size:0.88em; color:#333;">
     <strong>${z.label}:</strong> ${z.erklaerung}
@@ -645,6 +629,7 @@ function zielInfoBox(z) {
 // SZENARIO-TEXTE (kontextualisierte Aufgabentexte, Du-Ansprache)
 // ============================================================================
 
+// Verschiedene Aufgabenformulierungen je Zielpaar.
 const szenarien = [
   (u, z1, z2) =>
     `${u} verfolgt gleichzeitig zwei Marketingziele:<br>${zielInfoBox(z1)}${zielInfoBox(z2)}Handelt es sich um einen <strong>Zielkonflikt</strong> oder eine <strong>Zielharmonie</strong>? Begründe deine Entscheidung.`,
@@ -661,11 +646,7 @@ const szenarien = [
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeZielbeziehungen.
- *
- * @returns {unknown}
- */
+/** Wählt zufällige Zielpaare, baut Aufgaben- und Lösungstext und rendert beides in den Container. */
 function zeigeZufaelligeZielbeziehungen() {
   const anzahlSelect = document.getElementById("zielAnzahl");
   const anzahl = parseInt(anzahlSelect?.value) || 4;
@@ -806,11 +787,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -832,11 +809,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -854,6 +827,7 @@ function toggleKiPromptVorschau() {
 // INITIALISIERUNG
 // ============================================================================
 
+// Initialisierung: Dropdown befüllen und erste Aufgaben rendern.
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("zielKunde");
 
@@ -887,11 +861,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das im localStorage gespeicherte eigene Unternehmen in allen Unternehmens-Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;
@@ -938,7 +908,7 @@ function zkTypLabel(typ) {
 /**
  * Escapes a value for use in XML text nodes and attributes.
  *
- * @param {any} s Value to escape.
+ * @param {*} s Value to escape.
  * @returns {string} Escaped string.
  */
 function zkEsc(s) {
@@ -952,7 +922,7 @@ function zkEsc(s) {
 /**
  * Wraps a value in a CDATA section safe for Moodle XML.
  *
- * @param {any} s Value to wrap.
+ * @param {*} s Value to wrap.
  * @returns {string} CDATA block.
  */
 function zkCdata(s) {
@@ -1055,6 +1025,7 @@ function zkLadeXml(xml, dateiname) {
  */
 function zkDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return (
     `quiz-${thema}-` +

@@ -4,31 +4,19 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// ============================================================================
-
-// ============================================================================
-// Depreciation of fixed assets according to the AfA table (only MA and FP)
+// LINEARE ABSCHREIBUNG NACH AFA-TABELLE (MASCHINEN UND FUHRPARK)
 // ============================================================================
 
 
-/**
- * Implements formatEuro.
- *
- * @param {any} val
- * @returns {unknown}
- */
+/** Formatiert einen Betrag als deutschen Euro-Betrag mit Währungssymbol. */
 function formatEuro(val) {
   return val.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
 
 // ============================================================================
+// UNTERNEHMENSAUSWAHL
 // ============================================================================
-
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt die Unternehmensauswahl mit sortierten Unternehmen und ihren Zusatzdaten. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -76,6 +64,7 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
+// KONTEN, AFA-TABELLE UND WERTSPANNEN
 // ============================================================================
 
 const MA = kontoLabel("0700"); // Maschinen & Anlagen
@@ -183,29 +172,17 @@ const akRanges = {
 };
 
 // ============================================================================
-//
+// HILFSFUNKTIONEN FÜR AFA UND ANSCHAFFUNGSKOSTEN
 // ============================================================================
 
-/**
- * Implements ggT.
- *
- * @param {any} a
- * @param {any} b
- * @returns {unknown}
- */
+/** Berechnet den größten gemeinsamen Teiler zweier ganzer Zahlen nach Euklid. */
 function ggT(a, b) {
   return b === 0 ? a : ggT(b, a % b);
 }
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements genAfAundAK.
- *
- * @param {any} nd
- * @param {any} range
- * @returns {unknown}
- */
+/** Ermittelt einen Abschreibungsbetrag und ganzzahlige Anschaffungskosten innerhalb der Wertspanne. */
 function genAfAundAK(nd, range) {
   const minAK = range.min;
   const maxAK = range.max;
@@ -241,15 +218,7 @@ function genAfAundAK(nd, range) {
 // AUFGABEN-SET
 // ============================================================================
 
-/**
- * Implements erstelleAufgabenSet.
- *
- * @param {any} anlage
- * @param {any} ak
- * @param {any} nd
- * @param {any} afaBetrag
- * @returns {unknown}
- */
+/** Erstellt die Aufgaben mit Musterlösungen für eine Anlage mit Anschaffungskosten, Nutzungsdauer und Jahres-AfA. */
 function erstelleAufgabenSet(anlage, ak, nd, afaBetrag) {
   const letzteAfa = afaBetrag - 1;
   const restVorLetztem = afaBetrag; // Rest vor dem letzten Jahr
@@ -362,11 +331,7 @@ let letzteAfaAufgabe = null;
 let renderedCharts = [];
 let chartGeneration = 0;
 
-/**
- * Implements getSelectedKategorie.
- *
- * @returns {unknown}
- */
+/** Liest die gewählte Anlagekategorie aus und wählt bei fehlender Auswahl zufällig eine Kategorie. */
 function getSelectedKategorie() {
   const sel = document.getElementById("anlageSelect");
   const val = sel ? parseInt(sel.value) : -1;
@@ -375,11 +340,7 @@ function getSelectedKategorie() {
   return pick(kategorieKeys);
 }
 
-/**
- * Implements zeigeAbschreibungMitManuellen.
- *
- * @returns {unknown}
- */
+/** Liest optionale manuelle Werte für Anschaffungskosten und Nutzungsdauer und startet die Aufgabenerzeugung. */
 function zeigeAbschreibungMitManuellen() {
   const akIn = document.getElementById("akInput").value.trim();
   const ndIn = document.getElementById("ndInput").value.trim();
@@ -388,6 +349,7 @@ function zeigeAbschreibungMitManuellen() {
   zeigeZufaelligeAbschreibungsAufgabe(manAK, manND);
 }
 
+/** Erzeugt eine zufällige Abschreibungsaufgabe, berechnet AfA und Restbuchwerte und rendert Diagramm, Aufgabe und Lösung. */
 function zeigeZufaelligeAbschreibungsAufgabe(
   manuelleAK = null,
   manuelleND = null,
@@ -446,6 +408,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   chartInner.appendChild(chartDiv);
 
   // Y-Achse: Werte in Tausend anzeigen
+  /** Formatiert Y-Achsenwerte in Euro bzw. Tausend Euro. */
   const yFormatter = (v) => {
     if (v === 0) return "0 €";
     if (v >= 1000)
@@ -611,6 +574,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     Genaue Werte: Tooltip beim Hovern über die Säulen.
   `;
 
+  // Diagramm verzögert rendern, als PNG exportieren und in den Editor übernehmen.
   setTimeout(async () => {
     const chart = new ApexCharts(
       document.getElementById(chartId),
@@ -780,12 +744,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements getZufaelligerLieferantFuerAnlage.
- *
- * @param {any} katKey
- * @returns {unknown}
- */
+/** Ermittelt einen zufälligen Lieferanten passend zur Anlagenkategorie aus den Unternehmensdaten. */
 function getZufaelligerLieferantFuerAnlage(katKey) {
   if (!yamlData || yamlData.length === 0) {
     return katKey === "fuhrpark" ? "AutoLux GmbH" : "Maschinenbau Schmidt AG";
@@ -808,17 +767,10 @@ function getZufaelligerLieferantFuerAnlage(katKey) {
 }
 
 // ============================================================================
+// BELEG-URLS
 // ============================================================================
 
-/**
- * Implements erstelleRechnungURL.
- *
- * @param {any} anlage
- * @param {any} ak
- * @param {any} nd
- * @param {any} lieferant
- * @returns {unknown}
- */
+/** Baut die URL für die Rechnungsvorlage zum Anlagenkauf. */
 function erstelleRechnungURL(anlage, ak, nd, lieferant) {
   const now = new Date();
   const tag = now.getDate().toString().padStart(2, "0");
@@ -849,14 +801,7 @@ function erstelleRechnungURL(anlage, ak, nd, lieferant) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Implements erstelleAnlagenkarteURL.
- *
- * @param {any} anlage
- * @param {any} ak
- * @param {any} nd
- * @returns {unknown}
- */
+/** Baut die URL für die Anlagenkarte der Anlage. */
 function erstelleAnlagenkarteURL(anlage, ak, nd) {
   const now = new Date();
   const tag = now.getDate().toString().padStart(2, "0");
@@ -954,16 +899,7 @@ Beträge, Buchungssätze oder Ergebnisse, bevor der Schüler sie selbst gefunden
 ###AUFGABEN###
 `;
 
-/**
- * Implements erstelleKiPromptTextAfa.
- *
- * @param {any} anlage
- * @param {any} ak
- * @param {any} nd
- * @param {any} afaBetrag
- * @param {any} aufgaben
- * @returns {unknown}
- */
+/** Baut den KI-Prompt-Text mit Anlagendaten, Aufgaben und Musterlösungen. */
 function erstelleKiPromptTextAfa(anlage, ak, nd, afaBetrag, aufgaben) {
   if (!anlage)
     return KI_BASE_PROMPT.replace(
@@ -1004,11 +940,7 @@ Buchungssatz AfA: ${ABSA} ${f(afaBetrag)} an ${anlage.kontoHaben} ${f(afaBetrag)
   );
 }
 
-/**
- * Implements kopiereKiPromptAfa.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt der zuletzt erzeugten Abschreibungsaufgabe in die Zwischenablage. */
 function kopiereKiPromptAfa() {
   let text;
   if (letzteAfaAufgabe) {
@@ -1037,11 +969,7 @@ function kopiereKiPromptAfa() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschauAfa.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Button-Text. */
 function toggleKiPromptVorschauAfa() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1066,11 +994,7 @@ function toggleKiPromptVorschauAfa() {
   }
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt in allen Unternehmens-Dropdowns das in localStorage gespeicherte Unternehmen aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -1101,6 +1025,7 @@ function autoSelectMyCompany() {
  * Baut das Klartext-Bepunktungsschema für den Moodle-Fragetyp `aitext`.
  *
  * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
+ * @param {Object} [inhalt] Editor-Inhalt mit Aufgabenstellung und Musterlösung.
  * @returns {string} Bepunktungsschema.
  */
 function erstelleMarkschemeAfa(d, inhalt) {
@@ -1171,6 +1096,7 @@ function erstelleMarkschemeAfa(d, inhalt) {
  * Baut das Moodle-XML (`aitext`) für die aktuelle Abschreibungsaufgabe.
  *
  * @param {Object} d Aufgabendaten (`letzteAfaAufgabe`).
+ * @param {Object} [inhalt] Editor-Inhalt mit Aufgabenstellung und Musterlösung.
  * @returns {string} Vollständiges Quiz-XML.
  */
 function erstelleMoodleAiXmlAfa(d, inhalt) {
@@ -1246,11 +1172,13 @@ document.addEventListener("DOMContentLoaded", () => {
     kunde = kundeSelect.value.trim();
   }
 
+  // Kundenname bei Auswahl aktualisieren.
   kundeSelect.addEventListener("change", () => {
     kunde = kundeSelect.value.trim() || "";
     console.log("Kunde geändert:", kunde);
   });
 
+  // Aufgabe starten, sobald die Unternehmensdaten geladen sind.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1267,6 +1195,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  // KI-Prompt-Vorschau initial mit Hinweis füllen.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl)
     vorschauEl.textContent = KI_BASE_PROMPT.replace(

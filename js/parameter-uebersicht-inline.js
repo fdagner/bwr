@@ -2,6 +2,7 @@
  * @file Inline-Logik der Parameter?bersicht: l?dt und formatiert aktuelle Zinss?tze und Steuerparameter.
  */
 (function () {
+  /** Formatiert eine Zahl mit zwei Nachkommastellen im deutschen Zahlenformat. */
   const fmt = (v) =>
     typeof v === "number"
       ? v.toLocaleString("de-DE", {
@@ -9,18 +10,13 @@
           maximumFractionDigits: 2,
         })
       : v;
+  /** Formatiert eine Zahl als Prozentwert mit deutschem Dezimalkomma. */
   const fmtPct = (v) =>
     typeof v === "number"
       ? v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %"
       : v;
 
-  /**
-   * Implements section.
-   *
-   * @param {any} titel
-   * @param {any} rows
-   * @returns {unknown}
-   */
+  /** Baut den HTML-Abschnitt mit Überschrift, Gültigkeitsdatum und Karten für die übergebenen Parameter. */
   function section(titel, rows) {
     const datumMatch = String(titel).match(
       /<span class="param-card-date">[\s\S]*?<\/span>/,
@@ -60,6 +56,7 @@
   let out = "";
 
   // Green tag showing the validity date (e.g. 2027 → Stand: 01.01.2027).
+  /** Erzeugt den Gültigkeitsvermerk „Stand: 01.01.<Jahr>“. */
   const gueltigAb = (jahr) =>
     `<span class="param-card-date">Stand: 01.01.${jahr}</span>`;
 

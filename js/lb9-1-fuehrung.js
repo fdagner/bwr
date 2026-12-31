@@ -38,12 +38,7 @@ const zufallsnamen = [
   { vorname: "Renate", nachname: "Melin", geschlecht: "w" },
 ];
 
-/**
- * Implements zufallsname.
- *
- * @param {any} ausschluss
- * @returns {unknown}
- */
+/** Wählt zufällig einen Namen, der nicht in der Ausschlussliste steht. */
 function zufallsname(ausschluss = []) {
   const verfuegbar = zufallsnamen.filter(
     (n) => !ausschluss.includes(n.nachname),
@@ -54,13 +49,7 @@ function zufallsname(ausschluss = []) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements ersetzeText.
- *
- * @param {any} text
- * @param {any} person
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter in einem Text durch die passenden Namen und Pronomen einer Person. */
 function ersetzeText(text, person) {
   const w = person.geschlecht === "w";
   return text
@@ -81,6 +70,7 @@ function ersetzeText(text, person) {
 // ============================================================================
 // ============================================================================
 
+// Fallbeispiele für die Führungstechniken
 const faelle = [
 
   {
@@ -534,12 +524,7 @@ let letzteGenerierteAufgaben = [];
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements technikLabel.
- *
- * @param {any} key
- * @returns {unknown}
- */
+/** Liefert die ausgeschriebene Bezeichnung einer Führungstechnik. */
 function technikLabel(key) {
   const map = {
     mbo: "Management by Objectives",
@@ -552,12 +537,7 @@ function technikLabel(key) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleLoesungsText.
- *
- * @param {any} aufgabe
- * @returns {unknown}
- */
+/** Formatiert Führungstechnik, Vorteile und Nachteile einer Aufgabe als Lösungstext. */
 function erstelleLoesungsText(aufgabe) {
   const { fall, person } = aufgabe;
   const sachverhalt = ersetzeText(fall.sachverhalt, person);
@@ -574,11 +554,7 @@ function erstelleLoesungsText(aufgabe) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den aktuellen Aufgaben und Musterlösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen = "";
 
@@ -681,11 +657,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Führungstechnik-Aufgaben und stellt sie samt Lösung dar. */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
   const filter = document.getElementById("filter").value;
@@ -707,6 +679,7 @@ function generiereAufgaben() {
     return { fall, person };
   });
 
+  // Aufgaben- und Lösungstabellen aufbauen
   let aufgabenHTML =
     "<h2>Aufgaben</h2>" +
     "<ol><li>Bestimme jeweils die Führungstechnik (Management by Objectives, by Delegation oder by Exception).</li>" +
@@ -762,11 +735,7 @@ function generiereAufgaben() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und gibt eine Rückmeldung. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
@@ -788,11 +757,7 @@ function kopiereKiPrompt() {
     );
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -837,12 +802,7 @@ const MOODLE_FD_ANWEISUNG =
 const MOODLE_FD_PUNKTE_ZUORDNUNG = 1;
 const MOODLE_FD_PUNKTE_KI = 5; // 1 P Technik + 2 P Vorteile + 2 P Nachteile
 
-/**
- * Escapes a value for XML text nodes.
- *
- * @param {any} s Wert.
- * @returns {string} Escapeter Text.
- */
+/** Maskiert einen Wert für XML-Textknoten. */
 function fdEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -850,12 +810,7 @@ function fdEsc(s) {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Wraps a value in a CDATA section.
- *
- * @param {any} s Wert.
- * @returns {string} CDATA-Block.
- */
+/** Schließt einen Wert in einen CDATA-Block ein. */
 function fdCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
@@ -878,6 +833,7 @@ function fdIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -923,6 +879,7 @@ function fdLadeXml(xml, dateiname) {
  */
 function fdDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 }
@@ -949,6 +906,7 @@ function fdBaueMatchingXml(aufgaben, ablenker) {
   xml += `    <incorrectfeedback format="html">\n      <text>${fdCdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
   xml += `    <shownumcorrect/>\n`;
 
+  // Zuordnungspaare als Teilfragen ergänzen
   aufgaben.forEach(({ text, label }) => {
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${fdCdata(`<p>${fdEsc(text)}</p><hr>`)}</text>\n`;
@@ -1021,6 +979,7 @@ function fdBaueKiFrageHtml(aufgaben) {
     "richtige Führungstechnik, 2 Punkte für zwei passende Vorteile und " +
     "2 Punkte für zwei passende Nachteile.</p>";
   html += "<ol>";
+  // Fallbeispiele als nummerierte Aufgabenliste ausgeben
   aufgaben.forEach((a, i) => {
     html += `<li style="margin-bottom:1em;"><strong>Aufgabe ${i + 1}:</strong> ${fdEsc(a.sachverhalt)}</li>`;
   });

@@ -2,11 +2,7 @@
  * @file Aufgaben-Generator Buchungslesen Werkstoffe (LB 7.4) mit Cloze-Aufgaben.
  */
 
-/**
- * Implements fillUnternehmenSelect.
- *
- * @returns {unknown}
- */
+/** Befüllt das Unternehmens-Dropdown mit sortierten Unternehmen und wählt ggf. das eigene Unternehmen. */
 function fillUnternehmenSelect() {
   const select = document.getElementById("unternehmenSelect");
   if (!select || !yamlData.length) return;
@@ -47,13 +43,7 @@ function fillUnternehmenSelect() {
 }
 
 // Liefert die Werkstoffnamen eines Kontos als Strings
-/**
- * Implements getWerkstoffNamenListe.
- *
- * @param {any} eintrag
- * @param {any} key
- * @returns {unknown}
- */
+/** Liefert die bereinigten Werkstoffnamen eines Kontos aus den YAML-Daten. */
 function getWerkstoffNamenListe(eintrag, key) {
   const liste = eintrag?.unternehmen?.werkstoffe?.[key];
   if (!Array.isArray(liste)) return [];
@@ -63,12 +53,7 @@ function getWerkstoffNamenListe(eintrag, key) {
     .filter((v) => v.length > 0);
 }
 
-/**
- * Implements getWerkstoffName.
- *
- * @param {any} key
- * @returns {unknown}
- */
+/** Gibt einen zufälligen Werkstoffnamen des gewählten Unternehmens zurück, sonst die allgemeine Bezeichnung. */
 function getWerkstoffName(key) {
   const name = document.getElementById("unternehmenSelect")?.value;
   const eintrag = name
@@ -80,26 +65,12 @@ function getWerkstoffName(key) {
   return KONTEN_CONFIG[key].label;
 }
 
-/**
- * Implements rnd.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine gerundete Zufallszahl zwischen min und max im Schritt-Raster. */
 function rnd(min, max, step) {
   return Math.round((Math.random() * (max - min) + min) / step) * step;
 }
 
-/**
- * Implements kontoCfg.
- *
- * @param {any} nr
- * @param {any} label
- * @param {any} rahmen
- * @returns {unknown}
- */
+/** Baut die Konfiguration eines Aufwandskontos mit Nummer, Kürzel, Bezeichnung und Betragsrahmen. */
 function kontoCfg(nr, label, rahmen) {
   const k = getKonto(nr);
   return { nr, name: k ? k.abk : nr, label, rahmen };
@@ -130,13 +101,7 @@ const KONTEN_CONFIG = {
 
 const POOL = ["VE", "VE", "VE", "BK", "BK", "KA"];
 
-/**
- * Implements geschaeftsfall.
- *
- * @param {any} key
- * @param {any} b
- * @returns {unknown}
- */
+/** Baut den Aufgabentext eines Geschäftsfalls (Werkstoff, Betrag, Zahlungsart) für das gewählte Unternehmen. */
 function geschaeftsfall(key, b) {
   const cfg = KONTEN_CONFIG[key];
   const wst = b.werkstoff || cfg.label;
@@ -153,13 +118,7 @@ function geschaeftsfall(key, b) {
   return texte[b.typ];
 }
 
-/**
- * Implements renderTKontoAufgabe.
- *
- * @param {any} titel
- * @param {any} buchungen
- * @returns {unknown}
- */
+/** Baut die HTML-Tabelle eines T-Kontos mit den übergebenen Buchungszeilen. */
 function renderTKontoAufgabe(titel, buchungen) {
   // Zeilenanzahl entspricht genau der Anzahl der Buchungen
   let rows = "";
@@ -195,12 +154,7 @@ function punkteTagWst(n) {
   return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
 }
 
-/**
- * Implements shuffleArray.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Mischt eine Kopie des Arrays zufällig (Fisher-Yates). */
 function shuffleArray(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -210,22 +164,12 @@ function shuffleArray(arr) {
   return a;
 }
 
-/**
- * Implements clozeEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped Sonderzeichen für Moodle-Cloze-Antworten. */
 function clozeEsc(s) {
   return String(s).replace(/([\\}#~\/])/g, "\\$1");
 }
 
-/**
- * Implements clozeSelect.
- *
- * @param {any} optionen
- * @returns {unknown}
- */
+/** Baut eine Moodle-Cloze-Auswahllücke aus den Optionen. */
 function clozeSelect(optionen) {
   return (
     "{" +
@@ -237,14 +181,7 @@ function clozeSelect(optionen) {
 }
 
 // Falsche Werkstoffe: Bezeichnungen der ANDEREN Konten (YAML, sonst allgemeine Form)
-/**
- * Implements getFalscheWerkstoffe.
- *
- * @param {any} key
- * @param {any} richtig
- * @param {any} n
- * @returns {unknown}
- */
+/** Liefert zufällige falsche Werkstoffbezeichnungen aus den übrigen Konten. */
 function getFalscheWerkstoffe(key, richtig, n = 3) {
   const name = document.getElementById("unternehmenSelect")?.value;
   const eintrag = name
@@ -268,35 +205,21 @@ const MOODLE_PREIS_PRAEFIX = "8.3-01#B";
 const MOODLE_PREIS_TITELENDE = "meinBwR-Buchungslesen";
 const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1; // Gewicht pro Dropdown
 
-/**
- * Implements mxEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Escaped Sonderzeichen (&, <, >) für XML-Ausgaben. */
 function mxEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mxCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Verpackt Text in einen CDATA-Abschnitt für Moodle-XML. */
 function mxCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mxIdBasis.
- *
- * @returns {unknown}
- */
+/** Liefert einen eindeutigen Zeitstempel (JJMMTTHHMMSS) für Moodle-Fragenamen. */
 function mxIdBasis() {
   const SCHLUESSEL = "moodlePreisLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -308,14 +231,11 @@ function mxIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
-/**
- * Implements exportiereMoodle.
- *
- * @returns {unknown}
- */
+/** Lädt die aktuelle Aufgabe als Moodle-Cloze-XML mit Dropdown-Lücken herunter. */
 function exportiereMoodle() {
   const snapshot = letzteBuchungslesenHtml;
   if (!snapshot) {
@@ -620,11 +540,7 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Buchungen in T-Konten und rendert Aufgabe samt Lösung in den Container. */
 function generiereAufgabe() {
   const container = document.getElementById("Container");
   if (!container) return;

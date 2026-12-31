@@ -758,6 +758,7 @@ window.validateInputs = validateInputs;
     // Event delegation: dynamically created inputs are captured automatically.
     // The capture phase is required because 'blur' does not bubble. 'change'
     // covers values set programmatically that do not fire 'input'.
+    // Delegierte Validierung bei Eingabe, Fokusverlust und Änderung
     document.addEventListener(
       "input",
       function (e) {
@@ -888,6 +889,7 @@ function dispatchDataOn(el, attr, e) {
  * @returns {void}
  */
 function setupDelegation() {
+  // Delegation für alle unterstützten Ereignisse registrieren
   const events = [
     "click",
     "change",
@@ -923,10 +925,12 @@ function setupDelegation() {
   }
   // SVG/image load handlers (onload="..."): bind to every element with
   // data-on-load after DOMContentLoaded.
+  /** Bindet die `data-on-load`-Aktionen an alle passenden Elemente. */
   const bindLoad = () => {
     document.querySelectorAll("[data-on-load]").forEach((el) => {
       if (el.__loadBound) return;
       el.__loadBound = true;
+      /** Führt die `data-on-load`-Aktion für ein Element aus. */
       const run = () => dispatchDataOn(el, "data-on-load", null);
       // Inline SVGs/images: run the action when the page loads (onload often
       // does not fire for inline SVGs), plus a load listener as a fallback.
@@ -1252,7 +1256,6 @@ KONTENPLAN.forEach((k) => {
 // Beschaffung und Absatz von Werkstoffen. Derived from KONTENPLAN so account
 // number, abbreviation and long name remain consistent with the chart of
 // accounts. Later grade levels can use KONTENPLAN directly.
-// Source-derived values; review when the underlying curriculum changes.
 // ============================================================================
 const KONTEN_KLASSE7_ABK = [
   // Bestandskonten (Bilanz, Inventar, Buchungssatz)

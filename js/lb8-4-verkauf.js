@@ -11,11 +11,7 @@ const VERKAUF_MODI = [
   "verkaufDifferenzkalkulation",
   "verkaufSkontobuchungssatz",
 ];
-/**
- * Implements verkaufGetModus.
- *
- * @returns {unknown}
- */
+/** Liest den aktuell gültigen Verkaufsmodus (Überschreibung oder Dropdown). */
 function verkaufGetModus() {
   return (
     verkaufModusUeberschreibung ||
@@ -31,6 +27,7 @@ function verkaufGetModus() {
 
 
 
+// Lieferer aus dem Dropdown übernehmen und bei Änderung aktualisieren
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufLieferer");
 
@@ -62,11 +59,7 @@ const verkaufMitRuecksendung = document.getElementById(
 // ============================================================================
 // - verkaufskalkulation / verkaufDifferenzkalkulation: beide Checkboxen aus
 // ============================================================================
-/**
- * Implements verkaufAktualisiereOptionenState.
- *
- * @returns {unknown}
- */
+/** Passt abhängig von Modus und Rücksendung die verfügbaren Optionen an. */
 function verkaufAktualisiereOptionenState() {
   const modus = verkaufGetModus();
   const rueckAktiv = !!verkaufMitRuecksendung?.checked;
@@ -133,33 +126,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Auf 2 Dezimalstellen runden
 
-/**
- * Implements getRandomIntegerWithSteps.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine zufällige Ganzzahl im Bereich min–max im Schrittabstand. */
 function getRandomIntegerWithSteps(min, max, step) {
   const range = (max - min) / step;
   return Math.floor(Math.random() * range) * step + min;
 }
 
-/**
- * Implements getRandomRabatt.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Rabatt von 5 bis 20 % in 5er-Schritten. */
 function getRandomRabatt() {
   return getRandomIntegerWithSteps(5, 25, 5);
 }
 
-/**
- * Implements getRandomGewinn.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Gewinnsatz zwischen 5 und 25 %. */
 function getRandomGewinn() {
   let randomNumber = Math.floor(Math.random() * 26);
   // Stelle sicher, dass die Zahl zwischen 6 und 25 liegt
@@ -169,29 +147,17 @@ function getRandomGewinn() {
   return randomNumber;
 }
 
-/**
- * Implements getRandomWunschGewinn.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Wunsch-Gewinnsatz zwischen -15 und 10 %. */
 function getRandomWunschGewinn() {
   return Math.floor(Math.random() * 26) - 15;
 }
 
-/**
- * Implements getRandomBezugskosten.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Bezugskosten zwischen 50 und 245 € in 5er-Schritten. */
 function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(50, 250, 5);
 }
 
-/**
- * Implements generateRandomNettoWert.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Nettobetrag zwischen 500 und 20.000 €, gerundet auf Hunderter. */
 function generateRandomNettoWert() {
   let randomNumber = Math.round(Math.random() * (20000 - 500)) + 500; // Zufallszahl zwischen 2500 und 50000
   randomNumber = Math.round(randomNumber / 100) * 100; // Auf Hundert gerundet
@@ -222,11 +188,7 @@ const kontenUmsatzerloese_2 = {
 };
 
 let verkaufKontenZahlung;
-/**
- * Implements inputSellChangeCategory.
- *
- * @returns {unknown}
- */
+/** Legt die möglichen Zahlungsarten und zugehörigen Konten je Modus fest. */
 function inputSellChangeCategory() {
   if (
     verkaufGetModus() === "verkaufskalkulation" ||
@@ -251,11 +213,7 @@ let verkaufAktuelleMenge = null;
 let verkaufAktuellerStueckpreis = null;
 let verkaufAktuelleEinheit = null;
 
-/**
- * Implements verkaufWaehleProdukt.
- *
- * @returns {unknown}
- */
+/** Wählt zufällig ein gültiges Fertigerzeugnis des aktuellen Unternehmens. */
 function verkaufWaehleProdukt() {
   const firma = yamlData.find((c) => c.unternehmen?.name === lieferer);
   const u = firma?.unternehmen;
@@ -266,12 +224,7 @@ function verkaufWaehleProdukt() {
   return gueltig[Math.floor(Math.random() * gueltig.length)];
 }
 
-/**
- * Implements verkaufGeneriereMengeUndPreis.
- *
- * @param {any} produkt
- * @returns {unknown}
- */
+/** Ermittelt zufällig Menge und Stückpreis für ein Produkt im Preisrahmen. */
 function verkaufGeneriereMengeUndPreis(produkt) {
   const min = Number(produkt?.preis_min);
   const max = Number(produkt?.preis_max);
@@ -306,11 +259,7 @@ function verkaufGeneriereMengeUndPreis(produkt) {
   return { menge, stueckpreis, gesamt: menge * stueckpreis };
 }
 
-/**
- * Implements verkaufErstelleZufallssatz.
- *
- * @returns {unknown}
- */
+/** Erstellt alle Zufallswerte, Aufgabentexte und Lösungsdaten eines Verkaufsfalls. */
 function verkaufErstelleZufallssatz() {
   inputSellChangeCategory();
   verkaufAktuellesProdukt = verkaufWaehleProdukt();
@@ -684,6 +633,7 @@ function verkaufErstelleZufallssatz() {
   let verkaufAntwortBruttowert = formatCurrency(verkaufBerechnung_bruttoWert);
   const verkaufAntwort_Selbstkostenpreis = `${verkaufSelbstkostenpreis}`;
 
+  // Rücksendung: Anteil und Netto-/Brutto-Beträge berechnen
   //    (netto, inkl. ggf. Bezugskosten). Weil der Saldo des SOLL-Aufwands-
   let verkaufGesendeteProzent =
     Math.random() < 0.33 ? 100 : 10 + Math.floor(Math.random() * 14) * 5;
@@ -731,6 +681,7 @@ function verkaufErstelleZufallssatz() {
   const verkaufAntwort_bezugskostenWert = `${verkaufBezugskostenWert}`;
   const verkaufBetrag_2 = `${verkaufAntwortBruttowert}`;
 
+  // Aufgabentexte für Angebot, Differenzkalkulation und Skonto zusammensetzen
   let verkaufAngebotSatz;
   const verkaufRandomAngebotSatz = Math.random();
   verkaufAngebotSatz = `<ol style="list-style-type: lower-latin;">`;
@@ -774,6 +725,7 @@ function verkaufErstelleZufallssatz() {
   }
   verkaufSkontoSatz += `</ol>`;
 
+  // Ergebniswerte in fester Reihenfolge zurückgeben
   return [
     verkaufZufaelligerSatz,
     verkaufAngebotSatz,
@@ -809,11 +761,7 @@ function verkaufErstelleZufallssatz() {
   ];
 }
 
-/**
- * Implements verkaufZeigeZufaelligenSatz.
- *
- * @returns {unknown}
- */
+/** Generiert die gewählte Anzahl Verkaufsaufgaben, zeigt Lösungen und Beleg-Buttons. */
 function verkaufZeigeZufaelligenSatz() {
   if (typeof verkaufAktualisiereOptionenState === "function")
     verkaufAktualisiereOptionenState();
@@ -842,6 +790,7 @@ function verkaufZeigeZufaelligenSatz() {
   const origBezug = verkaufMitBezugskosten.checked;
   verkaufModusUeberschreibung = null;
 
+  // Aufgaben in einer Schleife generieren und Lösungen sowie Belege aufbauen
   for (let i = 1; i <= verkaufAnzahl; i++) {
     if (gemischt) {
       verkaufModusUeberschreibung =
@@ -904,6 +853,7 @@ function verkaufZeigeZufaelligenSatz() {
     const verkaufFormattedDifferenz = verkaufDifferenzSatz
       .replace(/\s+/g, " ")
       .replace(/\s(?=[.,;:!])/g, "");
+    /** Entfernt HTML-Tags und normalisiert Leerzeichen im Aufgabentext. */
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -921,6 +871,7 @@ function verkaufZeigeZufaelligenSatz() {
       `= Listenverkaufspreis: ${verkaufListenverkaufspreis}`,
     ].join("\n");
 
+    // Aufgabe und Lösung je Modus als Text zusammensetzen
     let aufgabeText, loesungText;
     switch (verkaufGetModus()) {
       case "verkaufskalkulation":
@@ -987,6 +938,7 @@ function verkaufZeigeZufaelligenSatz() {
       i < verkaufAnzahl;
 
 
+    // SCORM-Fall passend zum Aufgabentyp vorbereiten
     const scormModus = verkaufGetModus();
     const scormAngebotTeile = Array.from(
       verkaufFormattedAngebot.matchAll(/<li>([\s\S]*?)<\/li>/g),
@@ -1579,6 +1531,7 @@ function verkaufZeigeZufaelligenSatz() {
     }
   }
 
+  // Einstellungen zurücksetzen, Ausgabe rendern und SCORM-Fälle setzen
   verkaufModusUeberschreibung = null;
   verkaufMitBezugskosten.checked = origBezug;
   verkaufSatzOutput += "</ol>";
@@ -1596,11 +1549,7 @@ function verkaufZeigeZufaelligenSatz() {
 
 // ============================================================================
 // ============================================================================
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt die Kunden- und Lieferanten-Dropdowns mit den Unternehmen aus yamlData. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) {
     console.warn("yamlData ist leer → keine Unternehmen zum Befüllen");
@@ -1618,6 +1567,7 @@ function fillCompanyDropdowns() {
   const kaueferSelect = document.getElementById("einkaufKaeufer");
   const liefererSelect = document.getElementById("einkaufLieferer");
 
+  /** Leert ein Dropdown und fügt einen deaktivierten Platzhalter hinzu. */
   const clearAndAddPlaceholder = (select) => {
     if (!select) return;
     select.innerHTML = "";
@@ -1658,12 +1608,7 @@ function fillCompanyDropdowns() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements verkaufParseNumericValue.
- *
- * @param {any} value
- * @returns {unknown}
- */
+/** Wandelt einen deutschen Währungsstring in eine Zahl um. */
 function verkaufParseNumericValue(value) {
   if (!value) return "0";
   return value
@@ -1674,12 +1619,7 @@ function verkaufParseNumericValue(value) {
 }
 
 // in der der Kunde Listenpreis, ggf. Rabatt und Skonto nennt.
-/**
- * Implements verkaufBaueKundenanfrageText.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Baut den Text der Kundenanfrage für die E-Mail-Vorlage. */
 function verkaufBaueKundenanfrageText(daten) {
   const menge = parseInt(daten.menge, 10);
   const mengeText = daten.produkt
@@ -1714,12 +1654,7 @@ function verkaufBaueKundenanfrageText(daten) {
 
 // Mailtext des Angebots (Verkaufskalkulation): der Lieferer versendet das
 // Angebot an den Kunden mit Listenpreis, ggf. Rabatt und Skonto.
-/**
- * Implements verkaufBaueAngebotText.
- *
- * @param {any} daten
- * @returns {unknown}
- */
+/** Baut den Text des Lieferantenangebots für die E-Mail-Vorlage. */
 function verkaufBaueAngebotText(daten) {
   const menge = parseInt(daten.menge, 10);
   const mengeText = daten.produkt
@@ -1752,24 +1687,13 @@ function verkaufBaueAngebotText(daten) {
   return text;
 }
 
-/**
- * Implements verkaufExtractProduktName.
- *
- * @param {any} kontoCode
- * @returns {unknown}
- */
+/** Leitet aus dem Erlöskonto einen Produktnamen ab. */
 function verkaufExtractProduktName(kontoCode) {
   if (kontoCode.includes("5000")) return "Fertigerzeugnisse";
   return "Erzeugnisse";
 }
 
-/**
- * Implements verkaufErzeugeURLFuerBeleg.
- *
- * @param {any} geschaeftsfallDaten
- * @param {any} typ
- * @returns {unknown}
- */
+/** Erstellt die URL für Rechnung, Angebot, E-Mail oder Rücksendebeleg. */
 function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   const params = new URLSearchParams();
 
@@ -1886,13 +1810,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Implements erstelleGeschaeftsfallButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erzeugt den Button zum Öffnen der Ausgangsrechnung. */
 function erstelleGeschaeftsfallButton(nummer, daten) {
   const url = verkaufErzeugeURLFuerBeleg(daten, "rechnung");
 
@@ -1911,14 +1829,7 @@ function erstelleGeschaeftsfallButton(nummer, daten) {
     `;
 }
 
-/**
- * Implements verkaufErstelleAngebotButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erzeugt den Button zum Öffnen des Angebots. */
 function verkaufErstelleAngebotButton(nummer, daten, buchstabe = "a") {
   const url = verkaufErzeugeURLFuerBeleg(daten, "angebot");
 
@@ -1933,23 +1844,12 @@ function verkaufErstelleAngebotButton(nummer, daten, buchstabe = "a") {
 }
 
 let verkaufMailRegistrierung = [];
-/**
- * Implements verkaufMailQuelleAnlegen.
- *
- * @param {any} typ
- * @param {any} daten
- * @returns {unknown}
- */
+/** Registriert Mail-Daten und liefert den Index für die spätere URL-Erzeugung. */
 function verkaufMailQuelleAnlegen(typ, daten) {
   verkaufMailRegistrierung.push({ typ: typ, daten: daten });
   return verkaufMailRegistrierung.length - 1;
 }
-/**
- * Implements verkaufMailUrlErzeugen.
- *
- * @param {any} quelleIdx
- * @returns {unknown}
- */
+/** Erzeugt die Mail-Beleg-URL aus der gespeicherten Registrierung. */
 function verkaufMailUrlErzeugen(quelleIdx) {
   const eintrag = verkaufMailRegistrierung[quelleIdx] || {};
   return verkaufErzeugeURLFuerBeleg(eintrag.daten || {}, eintrag.typ || "mail");
@@ -1958,13 +1858,7 @@ window.verkaufMailUrlErzeugen = verkaufMailUrlErzeugen;
 
 // Kundenanfrage als Mail-Beleg (Differenzkalkulation): Der Kunde fragt
 // Kennzeichnung: einfach "1" (kein a/b/c), wie der Rechnungs-Beleg daneben.
-/**
- * Implements verkaufErstelleMailButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erzeugt den Button für die Kundenanfrage per E-Mail. */
 function verkaufErstelleMailButton(nummer, daten) {
   const quelle = verkaufMailQuelleAnlegen("mail", daten);
   return `
@@ -1978,13 +1872,7 @@ function verkaufErstelleMailButton(nummer, daten) {
 }
 
 // Angebots-Mail (Verkaufskalkulation): der Lieferer versendet das Angebot an den Kunden
-/**
- * Implements verkaufErstelleAngebotMailButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @returns {unknown}
- */
+/** Erzeugt den Button für die Angebots-Mail an den Kunden. */
 function verkaufErstelleAngebotMailButton(nummer, daten) {
   const quelle = verkaufMailQuelleAnlegen("mailangebot", daten);
   return `
@@ -2032,15 +1920,7 @@ function verkaufErzeugeKontoauszugSkontoURL(daten) {
   return `belege.html?${params.toString()}`;
 }
 
-/**
- * Creates the button for the bank statement of the incoming payment including
- * Skonto.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erstellt den Button für den Kontoauszug mit Skonto-Zahlungseingang. */
 function verkaufErstelleKontoauszugSkontoButton(nummer, daten, buchstabe = "b") {
   const url = verkaufErzeugeKontoauszugSkontoURL(daten);
   return `
@@ -2053,14 +1933,7 @@ function verkaufErstelleKontoauszugSkontoButton(nummer, daten, buchstabe = "b") 
     `;
 }
 
-/**
- * Implements verkaufErstelleRechnungButton.
- *
- * @param {any} nummer
- * @param {any} daten
- * @param {any} buchstabe
- * @returns {unknown}
- */
+/** Erzeugt den Button zum Öffnen der Ausgangsrechnung mit Buchstaben. */
 function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
   const url = verkaufErzeugeURLFuerBeleg(daten, "rechnung");
   return `
@@ -2073,11 +1946,7 @@ function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte eigene Unternehmen in Dropdowns mit Klasse meinUnternehmen aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
@@ -2103,10 +1972,12 @@ function autoSelectMyCompany() {
   });
 }
 
+/** Wandelt einen Betrags-String in eine Zahl für SCORM-Fälle um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
+/** Bereinigt HTML-Text zu Klartext für SCORM. */
 function scormText(wert) {
   return String(wert || "")
     .replace(/<[^>]*>/g, " ")
@@ -2115,6 +1986,7 @@ function scormText(wert) {
     .trim();
 }
 
+/** Baut einen Buchungssatz-Block für den SCORM-Export. */
 function scormBuchungBlock(titel, text, soll, haben) {
   return {
     typ: "buchungssatz",
@@ -2125,6 +1997,7 @@ function scormBuchungBlock(titel, text, soll, haben) {
   };
 }
 
+/** Baut die SCORM-Tabelle für die Verkaufskalkulation. */
 function scormVerkaufskalkulationTabelle(d) {
   const gewinnSatz = scormZahl(d.gewinnSatz);
   const skontoSatz = scormZahl(d.skontoSatz);
@@ -2247,6 +2120,7 @@ function scormVerkaufskalkulationTabelle(d) {
   };
 }
 
+/** Exportiert die zuletzt generierten Verkaufsfälle als SCORM-Paket. */
 function exportiereScormVerkauf() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -2273,11 +2147,7 @@ window.exportiereScormVerkauf = exportiereScormVerkauf;
 
 let letzteGenerierteGfListeVerkauf = [];
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Füllt den KI-Assistenten-Prompt mit den generierten Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   let aufgabenUndLoesungen;
   if (letzteGenerierteGfListeVerkauf.length === 0) {
@@ -2530,11 +2400,7 @@ Bei Kalkulationen gibst du zusätzlich eine Tabelle im Schema Bezeichnung | Betr
 </table>
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
@@ -2556,11 +2422,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

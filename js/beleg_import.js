@@ -258,6 +258,7 @@ function baueSvgSignatur(doc) {
   const textElements = Array.from(doc.querySelectorAll("text"));
   const phrases = [];
   const textStyles = [];
+  /** Ermittelt Schriftfamilie, Größe und Gewicht eines SVG-Textes. */
   const ermittleStil = (el) => {
     const family = [];
     const size = [];
@@ -857,6 +858,7 @@ function detectBelegType(svgDoc) {
 function extractBelegData(svgDoc, belegType) {
   const data = {};
 
+  // Alle Elemente mit ID als Textwerte auslesen
   const textElements = svgDoc.querySelectorAll("[id]");
   textElements.forEach((element) => {
     const id = element.id;
@@ -937,6 +939,7 @@ function extractBelegData(svgDoc, belegType) {
     }
   });
 
+  // Zusätzliche Felder über ihre CSS-Klasse auslesen
   // Fields that are addressed by CSS class instead of ID.
   const classFields = [
     // Invoice / bank statement
@@ -1130,6 +1133,7 @@ function extractBelegData(svgDoc, belegType) {
     }
   }
 
+  // Struktursignatur für die spätere Vorlagenerkennung speichern
   const svgSignatur = baueSvgSignatur(svgDoc);
   if (svgSignatur) data._svgSignatur = svgSignatur;
 
@@ -1360,6 +1364,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   }
 
   // Set the date fields directly (they are addressed by class, not by ID)
+  // Datumsfelder anhand der Belegart übernehmen
   const datumMappings = {
     rechnung: {
       raw: "rechnungsDatum",
@@ -1463,6 +1468,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     }
   }
 
+  // Unternehmensnamen über die YAML-Zuordnung in Dropdowns setzen
   const FIRMEN_FELDER = {
     kassenbon: [{ key: "kassenbonName", elementId: "datenKassenbon" }],
     kontoauszug: [{ key: "kontoauszugName", elementId: "datenKontoauszug" }],
@@ -1510,6 +1516,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   // Explicit direct mapping for invoices
   // (fields that possibleKeys/fuzzy matching do not find reliably)
   if (belegType === "rechnung") {
+    // Direkte Feldzuordnung für Rechnungsartikel
     const direktMapping = {
       artikelInput: extractedData["artikel1"],
       artikelInput2: extractedData["artikel2"],
@@ -1537,6 +1544,7 @@ async function fillFormWithExtractedData(belegType, extractedData) {
   }
 
   // Iterate over all possible fields of this receipt type
+  // Konfigurierte Felder exakt und per Fuzzy-Zuordnung füllen
   for (const [paramName, paramConfig] of Object.entries(config)) {
     const possibleKeys = [
       paramConfig.elementId,

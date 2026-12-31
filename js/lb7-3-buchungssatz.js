@@ -2,6 +2,7 @@
  * @file Aufgaben-Generator Buchungss?tze Bestandskonten (LB 7.3) inklusive Kontenauswahl und Exporten.
  */
 // ============================================================================
+// GLOBALE ZUSTANDSVARIABLEN
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
@@ -33,9 +34,7 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-//
-//
-//
+// FALLBACK- UND BRANCHENDATEN
 // ============================================================================
 
 const lieferantFallbackMap = {
@@ -499,6 +498,7 @@ const gfZusammengesetzt = [
       "{kunde} schafft einen neuen Transporter an",
     ],
     artikelListe: ["Lieferwagen", "Kastenwagen", "Transporter"],
+    /** Erstellt den Buchungssatz für den Kauf eines Lieferwagens (FP an KA, VE) mit USt. */
     erstelleBuchungssatz(gf) {
       return erstelleZusammengesetztenBSUst(gf, "FP", "KA", "VE");
     },
@@ -523,6 +523,7 @@ const gfZusammengesetzt = [
       "{kunde} schafft einen neuen Kastenwagen an",
     ],
     artikelListe: ["Lieferwagen", "Transporter", "Kastenwagen"],
+    /** Erstellt den Buchungssatz für den Kauf eines Lieferwagens (FP an BK, VE) mit USt. */
     erstelleBuchungssatz(gf) {
       return erstelleZusammengesetztenBSUst(gf, "FP", "BK", "VE");
     },
@@ -547,6 +548,7 @@ const gfZusammengesetzt = [
       "{kunde} schafft eine neue CNC-Fräse an",
     ],
     artikelListe: ["Fertigungsmaschine", "Stanzmaschine", "CNC-Fräse"],
+    /** Erstellt den Buchungssatz für den Kauf einer Maschine (MA an BK, VE) mit USt. */
     erstelleBuchungssatz(gf) {
       return erstelleZusammengesetztenBSUst(gf, "MA", "BK", "VE");
     },
@@ -575,6 +577,7 @@ const gfZusammengesetzt = [
       "Bürotechnik (gebraucht)",
       "Drucker (gebraucht)",
     ],
+    /** Erstellt den Buchungssatz für den Verkauf von Büromaschinen (KA, BK an BM, USt). */
     erstelleBuchungssatz(gf) {
       return erstelleZusammengesetztenBSVerkaufUst(gf, "BM", "KA", "BK");
     },
@@ -596,6 +599,7 @@ const gfZusammengesetzt = [
       "{kunde} begleicht eine offene Rechnung bei {schuldner}",
       "{kunde} zahlt eine Liefererschuld an {schuldner}",
     ],
+    /** Erstellt den Buchungssatz für die Tilgung einer Lieferantenverbindlichkeit (VE an KA, BK). */
     erstelleBuchungssatz(gf) {
       return erstelleZusammengesetztenBSTilgung(gf, "VE", "KA", "BK");
     },
@@ -623,11 +627,7 @@ const schuldnerFallback = [
   "Schreinerei Huber GmbH",
 ];
 
-/**
- * Implements getZufallsGegenunternehmen.
- *
- * @returns {unknown}
- */
+/** Wählt zufällig ein Gegenunternehmen aus den geladenen YAML-Daten (nicht den aktuellen Kunden) oder einen Fallback-Namen. */
 function getZufallsGegenunternehmen() {
   const aktuellerKunde =
     document.getElementById("bestandskontenKunde")?.value?.trim() || "";
@@ -642,12 +642,7 @@ function getZufallsGegenunternehmen() {
   return pick(schuldnerFallback);
 }
 
-/**
- * Implements getZufallsLieferant.
- *
- * @param {any} branchenKat
- * @returns {unknown}
- */
+/** Wählt zufällig einen passenden Lieferanten zur Branchenkategorie, mit Fallback auf alle Unternehmen oder feste Namen. */
 function getZufallsLieferant(branchenKat) {
   const aktuellerKunde =
     document.getElementById("bestandskontenKunde")?.value?.trim() || "";
@@ -668,6 +663,7 @@ function getZufallsLieferant(branchenKat) {
     return `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
   }
 
+  // Fallback auf alle Unternehmen bzw. feste Namen
   const alle = yamlData
     .map((c) => c.unternehmen)
     .filter((u) => u?.name && u.name !== aktuellerKunde);
@@ -681,16 +677,14 @@ function getZufallsLieferant(branchenKat) {
 }
 
 // ============================================================================
+// UNTERNEHMENSAUSWAHL
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt das Kunden-Dropdown sortiert nach Branche und Name aus den geladenen YAML-Unternehmen. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
+  // Unternehmen nach Branche und Name sortieren
   const sortedCompanies = [...yamlData].sort((a, b) => {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
@@ -701,6 +695,7 @@ function fillCompanyDropdowns() {
   const kundeSelect = document.getElementById("bestandskontenKunde");
   if (!kundeSelect) return;
 
+  // Leere Platzhalter-Option voranstellen
   kundeSelect.innerHTML = "";
   const opt = document.createElement("option");
   opt.value = "";
@@ -709,6 +704,7 @@ function fillCompanyDropdowns() {
   opt.selected = true;
   kundeSelect.appendChild(opt);
 
+  // Optionen mit Branche und Name aufbauen
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -722,22 +718,20 @@ function fillCompanyDropdowns() {
   });
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das im localStorage gespeicherte eigene Unternehmen automatisch in allen passenden Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
 
   if (!myCompanyName) return;
 
+  // Gespeichertes Unternehmen in allen passenden Dropdowns vorbelegen
   const dropdowns = document.querySelectorAll("select.meinUnternehmen");
 
   dropdowns.forEach((dropdown) => {
     const options = Array.from(dropdown.options);
     const matchingOption = options.find((opt) => opt.value === myCompanyName);
 
+    // Bei Treffer auswählen und Change-Event auslösen
     if (matchingOption) {
       dropdown.value = myCompanyName;
 
@@ -753,21 +747,19 @@ function autoSelectMyCompany() {
 // KONTO-AUSWAHL
 // ============================================================================
 
-/**
- * Implements initializeKontoAuswahl.
- *
- * @returns {unknown}
- */
+/** Baut die Kontenauswahl mit Aktiv- und Passivkonten aus den verwendeten Konten der Geschäftsfalltypen auf. */
 function initializeKontoAuswahl() {
   const grid = document.getElementById("kontoGrid");
   if (!grid) return;
   grid.innerHTML = "";
 
+  // Verwendete Konten aus allen Geschäftsfalltypen sammeln
   const used = new Set();
   geschaeftsfallTypen.forEach((t) => {
     (t.kontFilter || []).forEach((k) => used.add(k));
   });
 
+  // Konten nach Aktiv- und Passivseite gruppieren
   const typen = [
     { art: "aktiv", label: "Aktivkonten" },
     { art: "passiv", label: "Passivkonten" },
@@ -780,6 +772,7 @@ function initializeKontoAuswahl() {
     nachArt.get(art).push([kto, info]);
   });
 
+  // Je Seite ein Auswahlfeld mit Kontrollkästchen aufbauen
   typen.forEach(({ art, label }) => {
     const eintraege = nachArt.get(art);
     if (!eintraege || !eintraege.length) return;
@@ -793,6 +786,7 @@ function initializeKontoAuswahl() {
     const liste = document.createElement("div");
     liste.className = "konto-liste";
 
+    // Kontrollkästchen und Beschriftung für ein Konto erzeugen
     eintraege.forEach(([kto, info]) => {
       const item = document.createElement("div");
       item.className = "konto-checkbox-item";
@@ -830,11 +824,7 @@ function initializeKontoAuswahl() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements updateAuswahlInfo.
- *
- * @returns {unknown}
- */
+/** Aktualisiert die Statusanzeige zur Anzahl der ausgewählten Konten. */
 function updateAuswahlInfo() {
   const auswahlInfo = document.getElementById("auswahlInfo");
   const checkboxes = document.querySelectorAll(
@@ -842,6 +832,7 @@ function updateAuswahlInfo() {
   );
   const checkedCount = Array.from(checkboxes).filter((cb) => cb.checked).length;
 
+  // Statusanzeige je nach Anzahl ausgewählter Konten setzen
   if (checkedCount === 0) {
     auswahlInfo.textContent =
       "⚠️ Keine Konten ausgewählt - es werden alle verwendet";
@@ -858,11 +849,7 @@ function updateAuswahlInfo() {
   }
 }
 
-/**
- * Implements alleKontenAuswaehlen.
- *
- * @returns {unknown}
- */
+/** Aktiviert alle Konten-Checkboxen und aktualisiert die Statusanzeige. */
 function alleKontenAuswaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -870,11 +857,7 @@ function alleKontenAuswaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements alleKontenAbwaehlen.
- *
- * @returns {unknown}
- */
+/** Deaktiviert alle Konten-Checkboxen und aktualisiert die Statusanzeige. */
 function alleKontenAbwaehlen() {
   document
     .querySelectorAll('#kontoGrid input[type="checkbox"]')
@@ -882,11 +865,7 @@ function alleKontenAbwaehlen() {
   updateAuswahlInfo();
 }
 
-/**
- * Implements getAusgewaehlteKonten.
- *
- * @returns {unknown}
- */
+/** Liefert die Bezeichnungen aller aktuell angehakten Konten. */
 function getAusgewaehlteKonten() {
   return Array.from(
     document.querySelectorAll('#kontoGrid input[type="checkbox"]:checked'),
@@ -894,16 +873,12 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
+// HILFSFUNKTIONEN FÜR BETRÄGE UND HTML
 // ============================================================================
 
-/**
- * Implements generateRandomBetrag.
- *
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Betrag zwischen min und max in passenden Rundungsschritten. */
 function generateRandomBetrag(min, max) {
+  // Rundungsschritt abhängig vom Höchstbetrag festlegen
   let schritt;
   if (max <= 1000) schritt = 50;
   else if (max <= 5000) schritt = 100;
@@ -915,44 +890,21 @@ function generateRandomBetrag(min, max) {
   return minRounded + Math.floor(Math.random() * (steps + 1)) * schritt;
 }
 
-/**
- * Implements roundTo.
- *
- * @param {any} val
- * @param {any} schritt
- * @returns {unknown}
- */
+/** Rundet einen Wert auf das nächste Vielfache des angegebenen Schritts. */
 function roundTo(val, schritt) {
   return Math.round(val / schritt) * schritt;
 }
 
-/**
- * Implements td.
- *
- * @param {any} content
- * @param {any} align
- * @param {any} minW
- * @returns {unknown}
- */
+/** Erzeugt eine Tabellenzelle mit fester Mindestbreite und angegebener Ausrichtung. */
 function td(content, align = "left", minW = 140) {
   return `<td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:${minW}px; min-width:${minW}px; text-align:${align}" tabindex="1">${content}</td>`;
 }
-/**
- * Implements tdCenter.
- *
- * @param {any} content
- * @returns {unknown}
- */
+/** Erzeugt eine schmale, zentrierte Tabellenzelle für Zwischenwörter wie "an". */
 function tdCenter(content) {
   return `<td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1">${content}</td>`;
 }
 
-/**
- * Implements tableWrap.
- *
- * @param {any} rowsHTML
- * @returns {unknown}
- */
+/** Umschließt übergebene Tabellenzeilen mit einem formatierten Tabellenrahmen. */
 function tableWrap(rowsHTML) {
   return `<table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;"><tbody>${rowsHTML}</tbody></table><br>`;
 }
@@ -961,14 +913,7 @@ function tableWrap(rowsHTML) {
 // BUCHUNGSSATZ-HELPER
 // ============================================================================
 
-/**
- * Implements bsEinfach.
- *
- * @param {any} sollKto
- * @param {any} betrag
- * @param {any} habenKto
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle für einen einfachen Buchungssatz ohne Umsatzsteuer. */
 function bsEinfach(sollKto, betrag, habenKto) {
   const b = formatCurrency(betrag);
   return tableWrap(
@@ -976,16 +921,7 @@ function bsEinfach(sollKto, betrag, habenKto) {
   );
 }
 
-/**
- * Implements bsEinfachUst.
- *
- * @param {any} sollKto
- * @param {any} netto
- * @param {any} habenKto
- * @param {any} brutto
- * @param {any} Vorsteuer
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle für einen Einkaufsbuchungssatz mit Vorsteuer. */
 function bsEinfachUst(sollKto, netto, habenKto, brutto, Vorsteuer) {
   return tableWrap(
     `<tr>${td(sollKto)}${td(formatCurrency(netto), "right")}${tdCenter("")}${td("", "left")}${td("", "right")}</tr>` +
@@ -993,16 +929,7 @@ function bsEinfachUst(sollKto, netto, habenKto, brutto, Vorsteuer) {
   );
 }
 
-/**
- * Implements bsVerkaufUst.
- *
- * @param {any} sollKto
- * @param {any} netto
- * @param {any} habenKto
- * @param {any} brutto
- * @param {any} ust
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle für einen Verkaufsbuchungssatz mit Umsatzsteuer. */
 function bsVerkaufUst(sollKto, netto, habenKto, brutto, ust) {
   return tableWrap(
     `<tr>${td(sollKto)}${td(formatCurrency(brutto), "right")}${tdCenter("an")}${td(habenKto, "left")}${td(formatCurrency(netto), "right")}</tr>` +
@@ -1010,15 +937,7 @@ function bsVerkaufUst(sollKto, netto, habenKto, brutto, ust) {
   );
 }
 
-/**
- * Implements erstelleZusammengesetztenBSUst.
- *
- * @param {any} gf
- * @param {any} sollKto
- * @param {any} habenKto1
- * @param {any} habenKto2
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle für einen zusammengesetzten Einkaufsbuchungssatz mit Vorsteuer und zwei Haben-Konten. */
 function erstelleZusammengesetztenBSUst(gf, sollKto, habenKto1, habenKto2) {
   const gesamt = gf.nettoBetrag;
   const VORST = gf.Vorsteuer;
@@ -1029,6 +948,7 @@ function erstelleZusammengesetztenBSUst(gf, sollKto, habenKto1, habenKto2) {
       `<tr>${td("VORST")}${td(formatCurrency(VORST), "right")}${tdCenter("")}${td(habenKto2, "left")}${td(formatCurrency(a2), "right")}</tr>`,
   );
 }
+/** Erstellt die HTML-Tabelle für einen zusammengesetzten Verkaufsbuchungssatz mit zwei Soll-Konten und Umsatzsteuer. */
 function erstelleZusammengesetztenBSVerkaufUst(
   gf,
   habenKto,
@@ -1046,15 +966,7 @@ function erstelleZusammengesetztenBSVerkaufUst(
   );
 }
 
-/**
- * Implements erstelleZusammengesetztenBSTilgung.
- *
- * @param {any} gf
- * @param {any} sollKto
- * @param {any} habenKto1
- * @param {any} habenKto2
- * @returns {unknown}
- */
+/** Erstellt die HTML-Tabelle für einen zusammengesetzten Buchungssatz zur Tilgung mit zwei Haben-Konten. */
 function erstelleZusammengesetztenBSTilgung(gf, sollKto, habenKto1, habenKto2) {
   const a1 = gf.anteil1;
   const a2 = gf.anteil2;
@@ -1066,19 +978,17 @@ function erstelleZusammengesetztenBSTilgung(gf, sollKto, habenKto1, habenKto2) {
 }
 
 // ============================================================================
+// GESCHÄFTSFALL GENERIEREN
 // ============================================================================
 
-/**
- * Implements erstelleZufallsGeschaeftsfall.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen zufälligen Geschäftsfall passend zu Optionen und Kontenauswahl inklusive Beträgen und Text. */
 function erstelleZufallsGeschaeftsfall() {
   const mitUstOption = document.getElementById("optMitUst").checked;
   const zusammengesetztOption =
     document.getElementById("optZusammengesetzt").checked;
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
+  // Passende Geschäftsfalltypen anhand von Optionen und Konten filtern
   let verfuegbareTypen = geschaeftsfallTypen.filter((t) => {
     if (t.mitUst && !mitUstOption) return false;
     if (t.typ === "zusammengesetzt" && !zusammengesetztOption) return false;
@@ -1090,10 +1000,12 @@ function erstelleZufallsGeschaeftsfall() {
 
   if (verfuegbareTypen.length === 0) return null;
 
+  // Zufälligen Typ sowie Gegenunternehmen und Lieferanten wählen
   const typ = pick(verfuegbareTypen);
   const schuldner = getZufallsGegenunternehmen();
   const lieferant = getZufallsLieferant(typ.branchenKat || "alle");
 
+  // Nettobetrag erzeugen und bei Umsatzsteuer auf glatte Beträge runden
   let nettoBetrag = generateRandomBetrag(typ.minBetrag, typ.maxBetrag);
   if (typ.mitUst) {
     const ustSchritt = nettoBetrag >= 10000 ? 10000 : 1000;
@@ -1102,6 +1014,7 @@ function erstelleZufallsGeschaeftsfall() {
   }
   const nettoFormatted = formatCurrency(nettoBetrag);
 
+  // Vorsteuer und Bruttobetrag bei Bedarf berechnen
   let Vorsteuer = 0,
     bruttoBetrag = nettoBetrag;
   let VorsteuerFormatted = formatCurrency(0),
@@ -1115,6 +1028,7 @@ function erstelleZufallsGeschaeftsfall() {
     bruttoFormatted = formatCurrency(bruttoBetrag);
   }
 
+  // Zahlungsanteile für zusammengesetzte Buchungssätze zufällig festlegen
   let anteil1 = 0,
     anteil2 = 0;
   if (typ.typ === "zusammengesetzt") {
@@ -1129,6 +1043,7 @@ function erstelleZufallsGeschaeftsfall() {
     anteil2 = roundToTwoDecimals(basis - anteil1);
   }
 
+  // Betragsangabe (netto/brutto) für den Aufgabentext wählen
   let betragText,
     betragHinweis = "";
   if (!typ.mitUst) {
@@ -1143,6 +1058,7 @@ function erstelleZufallsGeschaeftsfall() {
     }
   }
 
+  // Zufällige Textvorlage und zugehörigen Artikel auswählen
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx];
   const artikel = typ.artikelListe?.[vorlagenIdx] ?? (typ.artikel || "Artikel");
@@ -1151,6 +1067,7 @@ function erstelleZufallsGeschaeftsfall() {
     .replace("{kunde}", kunde)
     .replace("{schuldner}", schuldner);
 
+  // Geschäftstext abhängig vom Geschäftsfalltyp zusammensetzen
   let geschaeftsfallText;
   if (typ.typ === "zusammengesetzt") {
     const zA = typ.zahlungA || "bar";
@@ -1174,6 +1091,7 @@ function erstelleZufallsGeschaeftsfall() {
     geschaeftsfallText = `${textVorlage} in Höhe von ${betragText}${betragHinweis}.`;
   }
 
+  // Alle berechneten Werte als Ergebnisobjekt zurückgeben
   return {
     text: geschaeftsfallText,
     typ,
@@ -1196,15 +1114,11 @@ function erstelleZufallsGeschaeftsfall() {
 // BUCHUNGSSATZ ERSTELLEN (Dispatcher)
 // ============================================================================
 
-/**
- * Implements erstelleBuchungssatz.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erstellt den Buchungssatz als HTML-Tabelle anhand des Typs des Geschäftsfalls. */
 function erstelleBuchungssatz(gf) {
   const t = gf.typ;
 
+  // Buchungssatz abhängig vom Geschäftsfalltyp erstellen
   switch (t.typ) {
     case "einfach":
       return bsEinfach(t.soll, gf.nettoBetrag, t.haben);
@@ -1239,12 +1153,7 @@ function erstelleBuchungssatz(gf) {
 // BELEG-URL ERSTELLEN
 // ============================================================================
 
-/**
- * Implements erstelleBelegURL.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Baut die Beleg-URL mit Parametern für den Belegtyp des Geschäftsfalls; gibt null zurück, wenn kein Beleg vorgesehen ist. */
 function erstelleBelegURL(gf) {
   if (!gf.typ.belegtyp) return null;
 
@@ -1260,6 +1169,7 @@ function erstelleBelegURL(gf) {
 
   params.set("beleg", bt);
 
+  // Belegtyp-spezifische Parameter ergänzen
   if (bt === "rechnung") {
     const istVerkauf = gf.typ.soll === "FO";
     if (istVerkauf) {
@@ -1344,13 +1254,7 @@ function erstelleBelegURL(gf) {
 // BELEG-BUTTON ERSTELLEN
 // ============================================================================
 
-/**
- * Implements erstelleBelegButton.
- *
- * @param {any} nummer
- * @param {any} gf
- * @returns {unknown}
- */
+/** Erzeugt den HTML-Button zum Öffnen des Belegs bzw. einen deaktivierten Platzhalter, falls kein Beleg verfügbar ist. */
 function erstelleBelegButton(nummer, gf) {
   const url = erstelleBelegURL(gf);
 
@@ -1366,6 +1270,7 @@ function erstelleBelegButton(nummer, gf) {
     `;
   }
 
+  // Anzeigenamen des Belegs anhand des Belegtyps bestimmen
   const namen = {
     kassenbon: "Kassenbon",
     rechnung: "Rechnung",
@@ -1390,11 +1295,7 @@ function erstelleBelegButton(nummer, gf) {
 // HAUPTFUNKTION
 // ============================================================================
 
-/**
- * Implements zeigeZufaelligeGeschaeftsfaelle.
- *
- * @returns {unknown}
- */
+/** Generiert die gewählte Anzahl zufälliger Geschäftsfälle und zeigt Aufgaben, Lösungen und Beleg-Buttons an. */
 function zeigeZufaelligeGeschaeftsfaelle() {
   const anzahl = parseInt(document.getElementById("anzahlDropdown").value);
   const container = document.getElementById("Container");
@@ -1402,6 +1303,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 
   if (!container || !buttonColumn) return;
 
+  // Ausgabebereiche leeren
   if (window.JoditEditor) {
     window.JoditEditor.setContent(container, "");
   } else {
@@ -1409,6 +1311,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   }
   buttonColumn.innerHTML = "";
 
+  // Prüfen, ob überhaupt passende Geschäftsfälle verfügbar sind
   const testGf = erstelleZufallsGeschaeftsfall();
   if (!testGf) {
     const _noTaskHtml = `
@@ -1425,10 +1328,12 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     return;
   }
 
+  // Aufgaben- und Lösungslisten aufbauen
   let aufgabenHTML =
     "<h2>Buchungssätze zu Bestandskonten</h2><p>Bilde zu den vorliegenden Geschäftsfällen die Buchungssätze!</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
+  // Geschäftsfälle erzeugen und für den SCORM-Export bereitstellen
   letzteGenerierteGeschaeftsfaelle = [testGf];
   for (let i = 1; i < anzahl; i++) {
     const gf = erstelleZufallsGeschaeftsfall();
@@ -1441,6 +1346,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
     );
   }
 
+  // Aufgaben, Lösungen und Beleg-Buttons je Geschäftsfall erzeugen
   geschaeftsfaelle.forEach((gf, idx) => {
     const i = idx + 1;
     aufgabenHTML += `<li>${gf.text}</li>`;
@@ -1454,6 +1360,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   });
 
   aufgabenHTML += "</ol>";
+  // Gesamtes HTML in den Aufgabencontainer schreiben
   const _html =
     '<div style="font-size: 15px; line-height: 1.5;">' +
     aufgabenHTML +
@@ -1464,6 +1371,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   } else {
     container.innerHTML = _html;
   }
+  // KI-Prompt-Vorschau aktualisieren, falls sie sichtbar ist
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau && vorschau.style.display !== "none") {
     vorschau.textContent = erstelleKiPromptText();
@@ -1565,12 +1473,9 @@ Am Ende einer erfolgreich gelösten Übung:
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel ist es, dass der Schüler die Buchung selbst findet und versteht.
 `;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Erstellt den KI-Prompt mit den zuletzt generierten Aufgaben und ihren Musterlösungen. */
 function erstelleKiPromptText() {
+  // Aufgaben und Musterlösungen als Text zusammenstellen
   let inhalt = "";
   if (letzteGenerierteGeschaeftsfaelle.length === 0) {
     inhalt =
@@ -1587,14 +1492,10 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/**
- * Implements erstelleBuchungssatzText.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Formatiert den Buchungssatz eines Geschäftsfalls als Klartext. */
 function erstelleBuchungssatzText(gf) {
   const t = gf.typ;
+  /** Formatiert einen Zahlenwert als Euro-Betrag in deutscher Schreibweise. */
   const f = (v) =>
     v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 
@@ -1616,14 +1517,10 @@ function erstelleBuchungssatzText(gf) {
   }
 }
 
-/**
- * Implements erstelleZusammengesetztenBSText.
- *
- * @param {any} gf
- * @returns {unknown}
- */
+/** Formatiert die Lösungen zusammengesetzter Buchungssätze abhängig vom Geschäftsfall als Klartext. */
 function erstelleZusammengesetztenBSText(gf) {
   const t = gf.typ;
+  /** Formatiert einen Zahlenwert als Euro-Betrag in deutscher Schreibweise. */
   const f = (v) =>
     v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 
@@ -1644,16 +1541,13 @@ function erstelleZusammengesetztenBSText(gf) {
   }
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den aktuellen KI-Prompt in die Zwischenablage und gibt eine Rückmeldung am Button. */
 function kopiereKiPrompt() {
   const promptText = erstelleKiPromptText();
   navigator.clipboard
     .writeText(promptText)
     .then(() => {
+      // Erfolgsmeldung kurz am Button anzeigen
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
       btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
@@ -1664,6 +1558,7 @@ function kopiereKiPrompt() {
       }, 2500);
     })
     .catch((err) => {
+      // Fehler melden und Hinweis auf manuelles Kopieren zeigen
       console.error("Fehler beim Kopieren:", err);
       zeigeModal(
         "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
@@ -1671,11 +1566,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus und hält den Button-Text aktuell. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -1694,12 +1585,7 @@ function toggleKiPromptVorschau() {
 // SCORM-EXPORT
 // ============================================================================
 
-/**
- * Converts a generated booking case into the SCORM player's solution shape.
- *
- * @param {Object} gf Generated business case.
- * @returns {{soll: Array<{konto: string, betrag: number}>, haben: Array<{konto: string, betrag: number}>}}
- */
+/** Wandelt einen Geschäftsfall in die Soll-/Haben-Struktur für den SCORM-Export um. */
 function baueScormBuchungssatz(gf) {
   const t = gf.typ;
 
@@ -1797,11 +1683,7 @@ function baueScormBuchungssatz(gf) {
   };
 }
 
-/**
- * Exports the currently generated booking cases as SCORM package.
- *
- * @returns {void}
- */
+/** Exportiert die zuletzt generierten Geschäftsfälle als SCORM-Paket, sofern verfügbar. */
 function exportiereScorm() {
   if (!window.SCORMExport) {
     zeigeModal("SCORM-Export ist nicht geladen.");
@@ -1838,8 +1720,10 @@ window.exportiereScorm = exportiereScorm;
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Kontenauswahl aufbauen
   initializeKontoAuswahl();
 
+  // Kundenauswahl überwachen und Modellunternehmen setzen
   const kundeSelect = document.getElementById("bestandskontenKunde");
   if (kundeSelect) {
     if (kundeSelect.value) kunde = kundeSelect.value.trim();
@@ -1848,6 +1732,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Unternehmensliste laden und Startaufgaben anzeigen (ggf. nach YAML-Laden)
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1864,21 +1749,19 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  // Prompt-Vorschau initial befüllen
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = KI_ASSISTENT_PROMPT;
 });
 
-/**
- * Implements aufgabenZurSammlung.
- *
- * @returns {unknown}
- */
+/** Speichert die aktuell angezeigte Aufgabe samt Lösung in einer Sammlung. */
 async function aufgabenZurSammlung() {
   const container = document.getElementById("Container");
   if (!container) {
     zeigeModal("Keine Aufgaben vorhanden.");
     return;
   }
+  // Aufgabe und Lösung anhand der Lösungsüberschrift auftrennen
   const html = container.innerHTML;
   let aufgabeHtml = html;
   let loesungHtml = "";
@@ -1889,6 +1772,7 @@ async function aufgabenZurSammlung() {
     aufgabeHtml = html.substring(0, idx);
     loesungHtml = html.substring(idx);
   }
+  // Sammlungsdialog anzeigen und Ergebnis speichern
   const res = await Collection.showCollectDialog({
     defaultTitle: "Buchungssatz-Aufgabe",
     hasSolution: !!loesungHtml,

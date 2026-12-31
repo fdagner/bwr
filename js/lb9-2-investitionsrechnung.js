@@ -67,12 +67,7 @@ const MASCHINEN_MODELLE = [
   "Precision 1200",
 ];
 
-/**
- * Implements liefererInfos.
- *
- * @param {any} lieferer
- * @returns {unknown}
- */
+/** Liefert die Liefererinformationen (Name, Sitz und zufällige Zusatzinfos) als Liste. */
 function liefererInfos(lieferer) {
   const pool = [
     "Kostenloser Wartungsservice",
@@ -95,38 +90,19 @@ function liefererInfos(lieferer) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements randInt.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Liefert eine ganzzahlige Zufallszahl zwischen min und max mit optionalem Schritt. */
 function randInt(min, max, step = 1) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
 // Zufallszahl zwischen min und max, gerundet auf Vielfache von `auf`
-/**
- * Implements randTo.
- *
- * @param {any} auf
- * @param {any} min
- * @param {any} max
- * @returns {unknown}
- */
+/** Liefert eine Zufallszahl zwischen min und max, gerundet auf ein Vielfaches von auf. */
 function randTo(auf, min, max) {
   return Math.round(randInt(min, max) / auf) * auf;
 }
 
-/**
- * Implements euro.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl als Eurobetrag mit zwei Nachkommastellen (de-DE). */
 function euro(n) {
   return (
     Number(n).toLocaleString("de-DE", {
@@ -136,23 +112,13 @@ function euro(n) {
   );
 }
 
-/**
- * Implements menge.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Menge mit Leerzeichen als Tausendertrenner. */
 function menge(n) {
   // Produktionsmengen werden mit Leerzeichen als Tausendertrenner geschrieben
   return Number(n).toLocaleString("de-DE").replace(/\./g, " ");
 }
 
-/**
- * Implements zahl.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit zwei Nachkommastellen (de-DE). */
 function zahl(n) {
   return Number(n).toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -160,13 +126,7 @@ function zahl(n) {
   });
 }
 
-/**
- * Implements bruch.
- *
- * @param {any} zaehler
- * @param {any} nenner
- * @returns {unknown}
- */
+/** Stellt Zähler und Nenner als HTML-Bruch dar. */
 function bruch(zaehler, nenner) {
   return `<span style="display:inline-block; text-align:center; vertical-align:middle;">
     <span style="display:block; border-bottom:1px solid #000; padding:0 8px;">${zaehler}</span>
@@ -174,23 +134,13 @@ function bruch(zaehler, nenner) {
   </span>`;
 }
 
-/**
- * Implements betragOhneEuro.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert einen Betrag wie euro(), jedoch ohne Eurozeichen. */
 function betragOhneEuro(n) {
   return euro(n).replace(/\s*€\s*$/, "");
 }
 
 // Load company by name from the YAML
-/**
- * Implements getUnternehmen.
- *
- * @param {any} name
- * @returns {unknown}
- */
+/** Sucht ein Unternehmen nach Namen in der YAML und liefert dessen Unternehmensdaten. */
 function getUnternehmen(name) {
   const found =
     typeof getCompanyByName === "function"
@@ -200,11 +150,7 @@ function getUnternehmen(name) {
 }
 
 // Alle Lieferer der Branche "Maschinen" aus der YAML
-/**
- * Implements getMaschinenLieferer.
- *
- * @returns {unknown}
- */
+/** Liefert alle YAML-Unternehmen der Branche Maschinen. */
 function getMaschinenLieferer() {
   return (yamlData || []).filter(
     (c) =>
@@ -216,11 +162,7 @@ function getMaschinenLieferer() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Füllt das Kunden-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -258,11 +200,7 @@ function fillCompanyDropdowns() {
   });
 }
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das eigene oder das erste Modellunternehmen im Kunden-Dropdown aus. */
 function autoSelectMyCompany() {
   const kundeSelect = document.getElementById("irKunde");
   if (!kundeSelect) return;
@@ -291,6 +229,7 @@ function autoSelectMyCompany() {
 // ============================================================================
 // ============================================================================
 
+/** Baut den Exportdateinamen für die Investitionsrechnung mit der gewünschten Endung. */
 window.exportDateiname = function (format) {
   return "investitionsrechnung." + format;
 };
@@ -299,11 +238,7 @@ window.exportDateiname = function (format) {
 // AUFGABENTYP 1: ERSATZ EINER MASCHINE (AMORTISATIONSZEIT)
 // ============================================================================
 
-/**
- * Implements generiereErsatzmaschine.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine Amortisationsaufgabe mit zwei Maschinenangeboten und zeigt sie an. */
 function generiereErsatzmaschine() {
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
@@ -368,44 +303,28 @@ function generiereErsatzmaschine() {
     `der Sachanlage in voller Höhe möglich. Die Daten von zwei unterschiedlichen Anbietern ` +
     `für ${art.plural} wurden bereits vorgelegt.`;
 
-  /**
-   * Implements zeile.
-   *
-   * @param {any} label
-   * @param {any} wert
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und Wert. */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
       <td style="padding:4px 8px; text-align:right; white-space:nowrap;">${wert}</td>
     </tr>`;
   }
-  /**
-   * Implements infoZeile.
-   *
-   * @param {any} infos
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile für die Liefererinformationen. */
   function infoZeile(infos) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px; width:55%;">Weitere Informationen zum Lieferer</td>
       <td style="padding:4px 8px; white-space:nowrap;">- ${infos.join(";<br>- ")}</td>
     </tr>`;
   }
-  /**
-   * Implements angebotTitel.
-   *
-   * @param {any} nummer
-   * @param {any} modell
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Angebotskopfzeile mit Nummer und Maschinenmodell. */
   function angebotTitel(nummer, modell) {
     return `<tr style="background-color:#6b7f99; color:#fff; font-weight:bold;">
       <td colspan="2" style="padding:6px 8px; text-align:center;">Angebot ${nummer}: ${art.n} ${modell}</td>
     </tr>`;
   }
 
+  // Datenblatt und Lösung als HTML aufbauen
   const datenblatt = `<table style="border:1px solid #999; font-size:16px; width:640px; max-width:100%; border-collapse:collapse;">
       ${angebotTitel(1, modell1)}
       ${zeile("Anschaffungskosten", euro(ak1))}
@@ -448,6 +367,7 @@ function generiereErsatzmaschine() {
     </div>
   `;
 
+  // Aufgabe für Moodle-Export und KI-Assistent hinterlegen
   setzeMoodleDaten({
     titel: "Amortisationszeit (einfach)",
     daten:
@@ -528,11 +448,7 @@ function generiereErsatzmaschine() {
 // Wie Aufgabentyp "umfassend", jedoch ist der Gewinn pro Jahr NICHT gegeben:
 // ============================================================================
 
-/**
- * Implements generiereProduktionsmaschineErweitert.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine erweiterte Amortisationsaufgabe, bei der der Gewinn je Stück gegeben ist. */
 function generiereProduktionsmaschineErweitert() {
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
@@ -595,13 +511,7 @@ function generiereProduktionsmaschineErweitert() {
     `Produktionsmaschine. In der engeren Auswahl ist das Modell ` +
     `<strong>&bdquo;${modell}&ldquo;</strong>:`;
 
-  /**
-   * Implements zeile.
-   *
-   * @param {any} label
-   * @param {any} wert
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und Wert. */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -642,6 +552,7 @@ function generiereProduktionsmaschineErweitert() {
     </div>
   `;
 
+  // Aufgabe für Moodle-Export und KI-Assistent hinterlegen
   setzeMoodleDaten({
     titel: "Amortisationszeit (erweitert)",
     daten:
@@ -704,11 +615,7 @@ function generiereProduktionsmaschineErweitert() {
 // ============================================================================
 // AUFGABENTYP: KOSTENVERGLEICHSRECHNUNG (EINZELNE MASCHINE)
 // ============================================================================
-/**
- * Implements generiereKostenvergleichsrechnung.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine Kostenvergleichsrechnung für eine Maschine und prüft die Kostengrenze. */
 function generiereKostenvergleichsrechnung() {
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
@@ -788,13 +695,7 @@ function generiereKostenvergleichsrechnung() {
     `Gesamtkosten pro Jahr nicht höher als <strong>${euro(obergrenze)}</strong> sind. ` +
     `Weise dies rechnerisch nach.`;
 
-  /**
-   * Implements zeile.
-   *
-   * @param {any} label
-   * @param {any} wert
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und Wert. */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -854,6 +755,7 @@ function generiereKostenvergleichsrechnung() {
     </div>
   `;
 
+  // Aufgabe für Moodle-Export und KI-Assistent hinterlegen
   setzeMoodleDaten({
     titel: "Kostenvergleichsrechnung",
     daten:
@@ -937,11 +839,7 @@ function generiereKostenvergleichsrechnung() {
 // Zwei Angebote im Tabellenvergleich (Aufgabenstil 4.4.x):
 // ============================================================================
 
-/**
- * Implements generiereAngebotsvergleich.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen Angebotsvergleich mit Kostenrechnung, Zusatzkriterien und Buchungssatz. */
 function generiereAngebotsvergleich() {
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
@@ -1010,6 +908,7 @@ function generiereAngebotsvergleich() {
     "Kürzere Garantiezeit",
     "Kostenpflichtiger Wartungsservice",
   ];
+  /** Wandelt den ersten Buchstaben einer Zeichenkette in einen Kleinbuchstaben um. */
   const klein = (s) => s.charAt(0).toLowerCase() + s.slice(1); // kleingeschrieben
 
   const zweitesKriteriumIstFlaeche = mitFlaeche && flKleinerBei1;
@@ -1060,6 +959,7 @@ function generiereAngebotsvergleich() {
   } else {
     zeilen1.push(klein(negativAuswahl));
   }
+  /** Formatiert einen Text als Aufzählungspunkt mit Gedankenstrich. */
   const strich = (s) => "– " + s;
   const zeilen1Html = zeilen1.map(strich).join("<br>");
   const zeilen2Html = zeilen2.length
@@ -1138,14 +1038,7 @@ function generiereAngebotsvergleich() {
     `${art.g === "f" ? "einer neuen" : "eines neuen"} ${art.n}. Zwei Anbieter ` +
     `für ${art.plural} haben ihre Angebote vorgelegt (Kostenvergleichsrechnung):`;
 
-  /**
-   * Implements zelle.
-   *
-   * @param {any} label
-   * @param {any} v1
-   * @param {any} v2
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und zwei Angebotswerten. */
   function zelle(label, v1, v2) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -1169,6 +1062,7 @@ function generiereAngebotsvergleich() {
       ${zelle("Weitere Informationen", info1, info2)}
     </table>`;
 
+  /** Erzeugt eine Tabellenzeile für eine nummerierte Teilaufgabe. */
   const aufgabeZeile = (nr, text) =>
     `<tr>
       <td style="vertical-align:top; padding:4px 16px 4px 0; font-weight:bold; white-space:nowrap; width:40px;">${nr}</td>
@@ -1229,6 +1123,7 @@ function generiereAngebotsvergleich() {
     </div>
   `;
 
+  // Aufgabe für Moodle-Export und KI-Assistent hinterlegen
   setzeMoodleDaten({
     titel: "Kostenvergleichsrechnung mit Buchungssatz",
     daten:
@@ -1317,11 +1212,7 @@ function generiereAngebotsvergleich() {
 // BELEG-BUTTONS (Eingangsrechnungen je Angebot)
 // ============================================================================
 
-/**
- * Implements renderBelegButtons.
- *
- * @returns {unknown}
- */
+/** Erzeugt je Anbieter einen Button zur Eingangsrechnung mit Belegparametern. */
 function renderBelegButtons() {
   const col = document.getElementById("button-column");
   if (!col || !letzteAufgabe) return;
@@ -1331,6 +1222,7 @@ function renderBelegButtons() {
   const monatStr = String(randInt(1, 12)).padStart(2, "0");
   const jahr = new Date().getFullYear().toString();
 
+  // Je Anbieter eine Rechnung mit Belegparametern erzeugen
   letzteAufgabe.anbieter.forEach((a) => {
     // Artikel 1: Maschinentyp (Bezeichnung) mit Menge, Einheit und Einzelpreis
     // Artikel 2: nur Bezeichnung = Modellname (Rest leer)
@@ -1371,11 +1263,7 @@ function renderBelegButtons() {
 // AUFGABENTYP 2: DATENBLATT (KOSTENVERGLEICHS- UND AMORTISATIONSRECHNUNG)
 // ============================================================================
 
-/**
- * Implements generiereDatenblatt.
- *
- * @returns {unknown}
- */
+/** Erzeugt ein zufälliges Datenblatt mit Kostenvergleichs- und Amortisationslösung. */
 function generiereDatenblatt() {
   // Das Datenblatt enthält keine Aufgabe: kein Punkte-Tag, kein Moodle-Export.
   setzeMoodleDaten(null);
@@ -1450,47 +1338,21 @@ function generiereDatenblatt() {
   let gesamtI = summeVariableI + summeFixI;
   let gesamtII = summeVariableII + summeFixII;
 
-  /**
-   * Implements zelle.
-   *
-   * @param {any} v
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzelle mit rechtsbündigem Wert. */
   function zelle(v) {
     return `<td style="text-align:right; padding:4px 8px;">${v}</td>`;
   }
-  /**
-   * Implements td.
-   *
-   * @param {any} label
-   * @param {any} v1
-   * @param {any} v2
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und zwei Werten. */
   function td(label, v1, v2) {
     return `<tr style="border:1px solid #ccc;">
       <td style="padding:4px 8px;">${label}</td>${zelle(v1)}${zelle(v2)}</tr>`;
   }
-  /**
-   * Implements gruppe.
-   *
-   * @param {any} titel
-   * @param {any} farbe
-   * @returns {unknown}
-   */
+  /** Erzeugt eine farbige Gruppen-Tabellenzeile über alle drei Spalten. */
   function gruppe(titel, farbe) {
     return `<tr style="border:1px solid #ccc; text-align:center; background-color:${farbe}; font-weight:bold;">
       <td colspan="3">${titel}</td></tr>`;
   }
-  /**
-   * Implements tdRight.
-   *
-   * @param {any} label
-   * @param {any} v1
-   * @param {any} v2
-   * @param {any} farbe
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und zwei Werten samt Rahmenfarbe. */
   function tdRight(label, v1, v2, farbe) {
     return `<tr style="border:1px solid ${farbe || "#ccc"};">
       <td style="padding:4px 8px;">${label}</td>${zelle(v1)}${zelle(v2)}</tr>`;
@@ -1610,11 +1472,7 @@ function generiereDatenblatt() {
 // AUFGABENTYP 1b: ANSCHAFFUNG EINER PRODUKTIONSMASCHINE (AMORTISATIONSZEIT)
 // ============================================================================
 
-/**
- * Implements generiereProduktionsmaschine.
- *
- * @returns {unknown}
- */
+/** Erzeugt eine Amortisationsaufgabe für eine Produktionsmaschine mit vorgegebenem Gewinn. */
 function generiereProduktionsmaschine() {
   const kundeSelect = document.getElementById("irKunde");
   const kundenName =
@@ -1667,13 +1525,7 @@ function generiereProduktionsmaschine() {
     `Produktionsmaschine. In der engeren Auswahl ist das Modell ` +
     `<strong>&bdquo;${modell}&ldquo;</strong>:`;
 
-  /**
-   * Implements zeile.
-   *
-   * @param {any} label
-   * @param {any} wert
-   * @returns {unknown}
-   */
+  /** Erzeugt eine Tabellenzeile mit Beschriftung und Wert. */
   function zeile(label, wert) {
     return `<tr style="border:1px solid #999;">
       <td style="padding:4px 8px;">${label}</td>
@@ -1712,6 +1564,7 @@ function generiereProduktionsmaschine() {
     </div>
   `;
 
+  // Aufgabe für Moodle-Export und KI-Assistent hinterlegen
   setzeMoodleDaten({
     titel: "Amortisationszeit (umfassend)",
     daten:
@@ -1768,16 +1621,13 @@ function generiereProduktionsmaschine() {
 // AUFGABEN-DISPATCH
 // ============================================================================
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Liest den gewählten Aufgabentyp und ruft den passenden Generator auf. */
 function generiereAufgabe() {
   const sel = document.getElementById("irAufgabe");
   const art = sel ? sel.value : "ersatzmaschine";
   letzteArt = art;
   letzteInvestScormDaten = null;
+  // Passenden Generator für den gewählten Aufgabentyp aufrufen
   if (art === "datenblatt") {
     generiereDatenblatt();
   } else if (art === "produktionsmaschine") {
@@ -1848,12 +1698,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
 let letzteAufgabeKiText = null;
 
-/**
- * Implements setzeAufgabeKiText.
- *
- * @param {any} text
- * @returns {unknown}
- */
+/** Speichert den KI-Aufgabetext und aktualisiert die Prompt-Vorschau. */
 function setzeAufgabeKiText(text) {
   letzteAufgabeKiText = text;
   const vorschauEl = document.getElementById("kiPromptVorschau");
@@ -1862,11 +1707,7 @@ function setzeAufgabeKiText(text) {
   }
 }
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit dem zuletzt erzeugten Aufgabetext. */
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace(
     "###AUFGABEN und LOESUNGEN###",
@@ -1874,15 +1715,12 @@ function erstelleKiPromptText() {
   );
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(erstelleKiPromptText())
     .then(() => {
+      // Button kurz den Erfolg anzeigen lassen
       const btn = document.getElementById("kiPromptKopierenBtn");
       const originalHTML = btn.innerHTML;
       btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
@@ -1900,11 +1738,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");

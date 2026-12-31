@@ -32,24 +32,13 @@ const zufallsnamen = [
   { vorname: "Erwin", nachname: "Ziegler", geschlecht: "m" },
 ];
 
-/**
- * Implements zufallsname.
- *
- * @param {any} ausschluss
- * @returns {unknown}
- */
+/** Wählt zufällig einen Namen, der nicht in der Ausschlussliste steht. */
 function zufallsname(ausschluss = []) {
   const v = zufallsnamen.filter((n) => !ausschluss.includes(n.nachname));
   return v[Math.floor(Math.random() * v.length)];
 }
 
-/**
- * Implements ersetzeText.
- *
- * @param {any} text
- * @param {any} person
- * @returns {unknown}
- */
+/** Ersetzt Platzhalter in einem Text durch die passenden Namen und Pronomen einer Person. */
 function ersetzeText(text, person) {
   const w = person.geschlecht === "w";
   return text
@@ -68,6 +57,7 @@ function ersetzeText(text, person) {
     .replace(/\{Vorgesetzte_r\}/g, w ? "Vorgesetzte" : "Vorgesetzter");
 }
 
+// Beispielsachverhalte für beide Führungsstile
 const faelle = [
   {
     stil: "autoritativ",
@@ -390,17 +380,14 @@ Am Ende einer erfolgreich gelösten Übung:
 
 Du wartest stets auf die Eingabe des Schülers und gibst nichts vor.`;
 
-/**
- * Implements erstelleKiPromptText.
- *
- * @returns {unknown}
- */
+/** Baut den KI-Assistenten-Prompt mit den aktuellen Führungsstil-Aufgaben und Lösungen. */
 function erstelleKiPromptText() {
   if (letzteGenerierteAufgaben.length === 0)
     return KI_PROMPT.replace(
       "###AUFGABEN und LOESUNGEN###",
       "(Noch keine Aufgaben generiert.)",
     );
+  // Aufgaben und Musterlösungen in den Prompt einsetzen
   const aufgabenText = letzteGenerierteAufgaben
     .map(({ fall, person, sachverhalt, begruendung }, idx) => {
       return `Aufgabe ${idx + 1}:\n${sachverhalt}\n\nMusterlösung ${idx + 1}:\nFühungsstil: ${stilLabel(fall.stil)}\nBegründung: ${begruendung}`;
@@ -409,23 +396,14 @@ function erstelleKiPromptText() {
   return KI_PROMPT.replace("###AUFGABEN und LOESUNGEN###", aufgabenText);
 }
 
-/**
- * Implements stilLabel.
- *
- * @param {any} k
- * @returns {unknown}
- */
+/** Liefert die ausgeschriebene Bezeichnung des Führungsstils. */
 function stilLabel(k) {
   return k === "autoritativ"
     ? "Autoritativer Führungsstil"
     : "Kooperativer Führungsstil";
 }
 
-/**
- * Implements generiereAufgaben.
- *
- * @returns {unknown}
- */
+/** Erzeugt zufällige Führungsstil-Aufgaben und stellt sie samt Musterlösung dar. */
 function generiereAufgaben() {
   const anzahl = parseInt(document.getElementById("anzahl").value) || 4;
   const filter = document.getElementById("filter").value;
@@ -439,6 +417,7 @@ function generiereAufgaben() {
   const ausgewaehlt = shuffle(gefuellt).slice(0, anzahl);
 
   const verwendeteNachname = [];
+  // Aufgaben mit zufälligen Personen und eingesetzten Texten erzeugen
   letzteGenerierteAufgaben = ausgewaehlt.map((fall) => {
     const person = zufallsname(verwendeteNachname);
     verwendeteNachname.push(person.nachname);
@@ -482,11 +461,7 @@ function generiereAufgaben() {
   }
 }
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Prompt in die Zwischenablage und gibt eine Rückmeldung. */
 function kopiereKiPrompt() {
   const text = erstelleKiPromptText();
   navigator.clipboard
@@ -503,11 +478,7 @@ function kopiereKiPrompt() {
     .catch(() => zeigeModal("Kopieren nicht möglich."));
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -534,35 +505,21 @@ const MOODLE_FS_ANWEISUNG =
 const MOODLE_FS_PUNKTE_PRO_AUFGABE = 1;
 const MOODLE_FS_ABLENKER = [];
 
-/**
- * Implements mfEsc.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Maskiert Sonderzeichen für XML-Textinhalte. */
 function mfEsc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/**
- * Implements mfCdata.
- *
- * @param {any} s
- * @returns {unknown}
- */
+/** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function mfCdata(s) {
   return (
     "<![CDATA[" + String(s ?? "").replace(/\]\]>/g, "]]]]><![CDATA[>") + "]]>"
   );
 }
 
-/**
- * Implements mfIdBasis.
- *
- * @returns {unknown}
- */
+/** Erzeugt einen sekundengenauen Zeitstempel als eindeutige Basis für Moodle-Fragenamen. */
 function mfIdBasis() {
   const SCHLUESSEL = "moodleFsLetzteIdSekunde";
   let sek = Math.floor(Date.now() / 1000);
@@ -574,6 +531,7 @@ function mfIdBasis() {
     /* ohne localStorage: nur Zeitstempel */
   }
   const d = new Date(sek * 1000);
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
@@ -621,6 +579,7 @@ function fsLadeXml(xml, dateiname) {
  */
 function fsDateiname(thema) {
   const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
   const p = (n) => String(n).padStart(2, "0");
   return `quiz-${thema}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
 }
@@ -646,6 +605,7 @@ function mfBaueMatchingXml(aufgaben) {
   xml += `    <incorrectfeedback format="html">\n      <text>${mfCdata("<p>Die Antwort ist falsch.</p>")}</text>\n    </incorrectfeedback>\n`;
   xml += `    <shownumcorrect/>\n`;
 
+  // Zuordnungspaare und Ablenker als Teilfragen ergänzen
   aufgaben.forEach(({ text, label }) => {
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${mfCdata(`<p>${mfEsc(text)}</p><hr>`)}</text>\n`;

@@ -492,6 +492,7 @@ function buildOverviewFragment(company, logoSrc) {
       )}" width="150" height="97" style="flex: 0 0 auto; width: 140px; max-width: 38%; height: auto;">`
     : "";
 
+  /** Erzeugt eine HTML-Zeile mit Label und Wert für den Unternehmensüberblick. */
   const factRow = (label, value) =>
     `<div style="display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 0; border-top: 1px solid #e2eefb;">
       <strong style="flex: 0 0 9.5rem; box-sizing: border-box; color: #1c3d5a;">${label}</strong>
@@ -899,6 +900,7 @@ function handleFileUpload() {
   if (uploadedFile) {
     const reader = new FileReader();
 
+    // Hochgeladene Datei einlesen und Unternehmen übernehmen
     reader.onload = async function (e) {
       try {
         const uploadedYamlCompanyData = jsyaml.load(e.target.result);
@@ -1038,6 +1040,7 @@ function handleLogoUpload(event) {
     return;
   }
 
+  // Nur SVG-Dateien als Logo akzeptieren
   const validTypes = ["image/svg+xml"];
   if (!validTypes.includes(file.type)) {
     zeigeModal("Bitte nur SVG-Dateien hochladen.");

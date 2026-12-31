@@ -12,21 +12,13 @@ let letzteTeilkostenDaten = null;
 // EINPRODUKT-MODUS HELPER
 // ============================================================================
 
-/**
- * Implements isEinProdukt.
- *
- * @returns {unknown}
- */
+/** Prüft, ob der Einprodukt-Modus (Produktanzahl 1) gewählt ist. */
 function isEinProdukt() {
   return (document.getElementById("tkProduktAnzahl")?.value || "2") === "1";
 }
 
 // UI-Reaktion auf Produktanzahl-Wechsel
-/**
- * Implements onProduktAnzahlChange.
- *
- * @returns {unknown}
- */
+/** Reagiert auf den Wechsel der Produktanzahl: sperrt bzw. entsperrt das zweite Produktfeld und aktualisiert den YAML-Modus. */
 function onProduktAnzahlChange() {
   const fieldset = document.getElementById("prod2-fieldset");
   if (!fieldset) return;
@@ -47,11 +39,7 @@ function onProduktAnzahlChange() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements fillCompanyDropdowns.
- *
- * @returns {unknown}
- */
+/** Befüllt das Kunden-Dropdown mit den nach Branche und Name sortierten Unternehmen aus der YAML. */
 function fillCompanyDropdowns() {
   if (!yamlData || yamlData.length === 0) return;
 
@@ -92,25 +80,13 @@ function fillCompanyDropdowns() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements randInt.
- *
- * @param {any} min
- * @param {any} max
- * @param {any} step
- * @returns {unknown}
- */
+/** Erzeugt eine ganzzahlige Zufallszahl zwischen min und max im Raster von step. */
 function randInt(min, max, step = 1) {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
 }
 
-/**
- * Implements fmt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Zahl mit zwei Dezimalstellen im deutschen Zahlenformat. */
 function fmt(n) {
   return n.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -118,54 +94,27 @@ function fmt(n) {
   });
 }
 
-/**
- * Implements fmtInt.
- *
- * @param {any} n
- * @returns {unknown}
- */
+/** Formatiert eine Ganzzahl mit Leerzeichen als Tausendertrennzeichen. */
 function fmtInt(n) {
   return n.toLocaleString("de-DE").replace(/\./g, " ");
 }
 
-/**
- * Implements getVal.
- *
- * @param {any} id
- * @returns {unknown}
- */
+/** Liest den getrimmten Wert eines Eingabefelds oder liefert einen leeren String. */
 function getVal(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
-/**
- * Implements getNum.
- *
- * @param {any} id
- * @param {any} fallback
- * @returns {unknown}
- */
+/** Liest einen Zahlenwert aus einem Eingabefeld und nutzt den Fallback bei ungültigem Wert. */
 function getNum(id, fallback = 0) {
   return parseFloat(document.getElementById(id)?.value) || fallback;
 }
 
-/**
- * Implements rundeAuf.
- *
- * @param {any} wert
- * @param {any} step
- * @returns {unknown}
- */
+/** Rundet einen Wert auf das nächste Vielfache von step. */
 function rundeAuf(wert, step) {
   return Math.round(wert / step) * step;
 }
 
-/**
- * Implements mischen.
- *
- * @param {any} arr
- * @returns {unknown}
- */
+/** Gibt eine zufällig gemischte Kopie des Arrays zurück (Fisher-Yates). */
 function mischen(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -182,11 +131,7 @@ function mischen(arr) {
 
 const EINHEIT_STANDARD = "Stück";
 
-/**
- * Implements getAktuelleFirma.
- *
- * @returns {unknown}
- */
+/** Ermittelt das aktuell im Dropdown gewählte Unternehmen anhand der ID oder des Namens. */
 function getAktuelleFirma() {
   const sel = document.getElementById("tkKunde");
   const opt = sel?.selectedOptions?.[0];
@@ -199,12 +144,7 @@ function getAktuelleFirma() {
   );
 }
 
-/**
- * Implements getFertigerzeugnisse.
- *
- * @param {any} unternehmensName
- * @returns {unknown}
- */
+/** Liefert die gültigen Fertigerzeugnisse mit Preisspanne für das aktuell gewählte Unternehmen. */
 function getFertigerzeugnisse(unternehmensName) {
   const u = getAktuelleFirma()?.unternehmen;
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
@@ -223,25 +163,14 @@ function getFertigerzeugnisse(unternehmensName) {
   });
 }
 
-/**
- * Implements preisSchritt.
- *
- * @param {any} max
- * @returns {unknown}
- */
+/** Bestimmt die Rundungsschrittweite für Preise anhand der Preisobergrenze. */
 function preisSchritt(max) {
   return max >= 5000 ? 100 : max >= 1000 ? 50 : max >= 100 ? 5 : 1;
 }
 
 // Profil eines Produkts aus der YAML.
 // manuellen Zahlenbereichs-Feldern (e), damit alles dort Eingestellte wirksam bleibt.
-/**
- * Implements profilAusProdukt.
- *
- * @param {any} p
- * @param {any} e
- * @returns {unknown}
- */
+/** Erstellt ein Produktprofil aus einem YAML-Fertigerzeugnis und den manuellen Zahlenbereichen. */
 function profilAusProdukt(p, e) {
   const min = Number(p.preis_min);
   const max = Number(p.preis_max);
@@ -261,13 +190,7 @@ function profilAusProdukt(p, e) {
 }
 
 // Profil aus den manuellen Eingabefeldern (bisheriges Verhalten)
-/**
- * Implements profilManuell.
- *
- * @param {any} e
- * @param {any} name
- * @returns {unknown}
- */
+/** Erstellt ein Produktprofil aus den manuell eingegebenen Zahlenbereichen. */
 function profilManuell(e, name) {
   return {
     name,
@@ -283,12 +206,7 @@ function profilManuell(e, name) {
   };
 }
 
-/**
- * Implements zufallsNvp.
- *
- * @param {any} pr
- * @returns {unknown}
- */
+/** Zieht einen zufälligen Nettoverkaufspreis innerhalb der Profilspanne (im YAML-Modus im Preisschritt). */
 function zufallsNvp(pr) {
   if (pr.quelle === "manuell") return randInt(pr.nvpMin, pr.nvpMax);
   const lo = Math.ceil(pr.nvpMin / pr.nvpStep);
@@ -302,13 +220,7 @@ function zufallsNvp(pr) {
 
 // Variable Kosten je Einheit.
 // Manueller Modus: aus dem Zahlenbereich der Felder, stets unter dem gezogenen
-/**
- * Implements zufallsVk.
- *
- * @param {any} pr
- * @param {any} nvpRef
- * @returns {unknown}
- */
+/** Zieht variable Kosten je Einheit unterhalb des NVP (im YAML-Modus 40–70 % des NVP). */
 function zufallsVk(pr, nvpRef) {
   if (pr.quelle === "yaml") {
     const anteil = randInt(40, 70);
@@ -320,46 +232,25 @@ function zufallsVk(pr, nvpRef) {
   return randInt(lo, hi);
 }
 
-/**
- * Implements erzeugePreisPaar.
- *
- * @param {any} pr
- * @returns {unknown}
- */
+/** Zieht ein passendes Paar aus Nettoverkaufspreis und variablen Kosten für ein Produkt. */
 function erzeugePreisPaar(pr) {
   const nvp = zufallsNvp(pr);
   const vk = zufallsVk(pr, nvp);
   return { nvp, vk };
 }
 
-/**
- * Implements zufallsMenge.
- *
- * @param {any} pr
- * @returns {unknown}
- */
+/** Zieht eine zufällige Menge innerhalb des eingestellten Mengenbereichs und -schritts. */
 function zufallsMenge(pr) {
   return randInt(pr.mengeMin, pr.mengeMax, pr.mengeStep);
 }
 
 // Fixkosten: in beiden Modi aus dem manuellen Bereich (Werte > 0)
-/**
- * Implements zufallsFix.
- *
- * @param {any} e
- * @returns {unknown}
- */
+/** Zieht Fixkosten innerhalb des eingestellten Fixkostenbereichs und -schritts. */
 function zufallsFix(e) {
   return randInt(e.fixMin, e.fixMax, e.fixStep);
 }
 
-/**
- * Implements fixkostenAusDb.
- *
- * @param {any} e
- * @param {any} gesamtDb
- * @returns {unknown}
- */
+/** Ermittelt Fixkosten passend zum Gesamtdeckungsbeitrag (im YAML-Modus 45–150 %, sonst Zufallswert). */
 function fixkostenAusDb(e, gesamtDb) {
   if (!e.yamlAktiv) return zufallsFix(e);
   const anteil = randInt(45, 150) / 100;
@@ -369,30 +260,14 @@ function fixkostenAusDb(e, gesamtDb) {
   );
 }
 
-/**
- * Implements fixFuerZielNvp.
- *
- * @param {any} e
- * @param {any} pr
- * @param {any} dbSockel
- * @param {any} vk
- * @param {any} menge
- * @returns {unknown}
- */
+/** Legt Fixkosten so fest, dass sich mit dem Ziel-NVP ein bestimmter Deckungsbeitrag ergibt. */
 function fixFuerZielNvp(e, pr, dbSockel, vk, menge) {
   const nvpZiel = Math.max(zufallsNvp(pr), vk + 1);
   const summe = dbSockel + (nvpZiel - vk) * menge;
   return Math.max(e.fixStep, rundeAuf(summe, e.fixStep));
 }
 
-/**
- * Implements zufallsZusatzmenge.
- *
- * @param {any} e
- * @param {any} pr
- * @param {any} mengeNormal
- * @returns {unknown}
- */
+/** Zieht eine Zusatzauftragsmenge passend zur normalen Menge und zum Produktprofil. */
 function zufallsZusatzmenge(e, pr, mengeNormal) {
   if (!e.yamlAktiv) {
     return Math.max(
@@ -411,24 +286,12 @@ function zufallsZusatzmenge(e, pr, mengeNormal) {
 }
 
 
-/**
- * Implements istStueck.
- *
- * @param {any} pr
- * @returns {unknown}
- */
+/** Prüft, ob die Produkteinheit „Stück“ ist. */
 function istStueck(pr) {
   return pr.einheit === EINHEIT_STANDARD;
 }
 
-/**
- * Implements mengeText.
- *
- * @param {any} menge
- * @param {any} pr
- * @param {any} kurz
- * @returns {unknown}
- */
+/** Formatiert eine Menge mit Einheit, optional in der Kurzform „Stk.“. */
 function mengeText(menge, pr, kurz = false) {
   if (istStueck(pr)) return `${fmtInt(menge)} ${kurz ? "Stk." : "Stück"}`;
   const zahl = fmtInt(menge);
@@ -437,46 +300,24 @@ function mengeText(menge, pr, kurz = false) {
     : `${zahl} ${pr.einheit}`;
 }
 
-/**
- * Implements mengeZusatzText.
- *
- * @param {any} menge
- * @param {any} pr
- * @returns {unknown}
- */
+/** Formatiert eine Zusatzmenge (bei Stück als „Einheiten“, sonst wie Menge mit Einheit). */
 function mengeZusatzText(menge, pr) {
   return istStueck(pr) ? `${fmtInt(menge)} Einheiten` : mengeText(menge, pr);
 }
 
-/**
- * Implements preisText.
- *
- * @param {any} wert
- * @param {any} pr
- * @returns {unknown}
- */
+/** Formatiert einen Preis mit Euro-Zeichen und ggf. Einheitenbezug. */
 function preisText(wert, pr) {
   return istStueck(pr) ? `${fmt(wert)} €` : `${fmt(wert)} € je ${pr.einheit}`;
 }
 
-/**
- * Implements labelNvp.
- *
- * @param {any} param1
- * @returns {unknown}
- */
+/** Liefert die Beschriftung für den Nettoverkaufspreis (pro Stück oder pro Einheit). */
 function labelNvp(...prs) {
   return prs.every(istStueck)
     ? "Nettoverkaufspreis pro Stück"
     : "Nettoverkaufspreis pro Einheit";
 }
 
-/**
- * Implements labelVk.
- *
- * @param {any} param1
- * @returns {unknown}
- */
+/** Liefert die Beschriftung für die variablen Kosten (pro Stück oder pro Einheit). */
 function labelVk(...prs) {
   return prs.every(istStueck)
     ? "Variable Kosten pro Stück"
@@ -485,12 +326,7 @@ function labelVk(...prs) {
 
 
 // "A", "A und B", "A, B und C"
-/**
- * Implements produktListeText.
- *
- * @param {any} namen
- * @returns {unknown}
- */
+/** Verbindet Produktnamen zu einer Aufzählung wie „A, B und C“. */
 function produktListeText(namen) {
   if (namen.length <= 1) return namen[0] || "";
   return namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
@@ -503,13 +339,7 @@ let nvpBereichManuell = false;
 // (false = YAML darf die Felder mit den Generator-Spannen vorbelegen)
 let vkFixBereichManuell = false;
 
-/**
- * Implements setzeErzeugnisFeld.
- *
- * @param {any} aktiv
- * @param {any} text
- * @returns {unknown}
- */
+/** Sperrt oder entsperrt das Feld „Art der Fertigerzeugnisse“ und setzt bei Bedarf den Text. */
 function setzeErzeugnisFeld(aktiv, text) {
   const input = document.getElementById("erzeugnisArt");
   if (!input) return;
@@ -525,11 +355,7 @@ function setzeErzeugnisFeld(aktiv, text) {
   }
 }
 
-/**
- * Implements aktualisiereYamlModus.
- *
- * @returns {unknown}
- */
+/** Gleicht die YAML-Produktauswahl mit Feldern, Hinweisen und automatischen Zahlenbereichen ab. */
 function aktualisiereYamlModus() {
   const cb = document.getElementById("nutzeYamlProdukte");
   const info = document.getElementById("yamlProduktInfo");
@@ -614,11 +440,7 @@ function aktualisiereYamlModus() {
 }
 
 // Gemeinsame Eingaben lesen
-/**
- * Implements leseEingaben.
- *
- * @returns {unknown}
- */
+/** Liest alle Formulareingaben und wählt im YAML-Modus zufällige Fertigerzeugnisse aus. */
 function leseEingaben() {
   const unternehmensName = getVal("tkKunde");
   const e = {
@@ -670,6 +492,7 @@ function leseEingaben() {
 // ============================================================================
 // ============================================================================
 
+// Zentrale CSS-Stile für die HTML-Ausgaben
 const S = {
   table:
     "border-collapse:collapse; width:auto; font-size:0.93rem; margin:12px 0; background:#fff;",
@@ -728,6 +551,7 @@ function tkKurzTabelleHtml(daten, mitZusatz = false) {
     ? null
     : Math.round((daten.nvp2 - daten.vk2) * 100) / 100;
   const dbGesamt = daten.einProdukt ? daten.db1 : daten.gesamtDB;
+  /** Rendert eine Betragszelle mit Euro-Format. */
   const zelle = (wert, r2 = false) =>
     `<td style="${r2 ? S.tdR2 : S.tdR}">${fmt(wert)} €</td>`;
 
@@ -772,13 +596,10 @@ function tkKurzTabelleHtml(daten, mitZusatz = false) {
 // DISPATCHER
 // ============================================================================
 
-/**
- * Implements generiereAufgabe.
- *
- * @returns {unknown}
- */
+/** Startet je nach gewählter Variante und Produktanzahl den passenden Aufgabengenerator. */
 function generiereAufgabe() {
   const variante = getVal("tkVariante") || "betriebsergebnis";
+  // Generator passend zu Variante und Produktanzahl aufrufen
   switch (variante) {
     case "preisuntergrenze":
       isEinProdukt()
@@ -809,16 +630,7 @@ function generiereAufgabe() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements datentabelle1P.
- *
- * @param {any} pr1
- * @param {any} nvp1
- * @param {any} vk1
- * @param {any} menge1
- * @param {any} fixKosten
- * @returns {unknown}
- */
+/** Baut die Datentabelle für ein Produkt mit NVP, variablen Kosten, Menge und Fixkosten. */
 function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
   return (
     `<table style="${S.tableNarrow}">` +
@@ -847,6 +659,7 @@ function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
   );
 }
 
+/** Baut das Lösungsschema als HTML-Tabelle für ein Produkt (NVP, VK, DB, Fixkosten, Betriebsergebnis). */
 function loesungsSchema1P(
   pr1,
   menge1,
@@ -897,11 +710,7 @@ function loesungsSchema1P(
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereBetriebsergebnis.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Betriebsergebnis“ für zwei Produkte inklusive Lösung und Rechenweg. */
 function generiereBetriebsergebnis() {
   const e = leseEingaben();
 
@@ -1022,11 +831,7 @@ function generiereBetriebsergebnis() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereBetriebsergebnis1P.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Betriebsergebnis“ für ein Produkt inklusive Lösung und Rechenweg. */
 function generiereBetriebsergebnis1P() {
   const e = leseEingaben();
 
@@ -1108,11 +913,7 @@ function generiereBetriebsergebnis1P() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generierePreisuntergrenze.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „langfristige Preisuntergrenze“ für zwei Produkte inklusive Lösung und Rechenweg. */
 function generierePreisuntergrenze() {
   const e = leseEingaben();
 
@@ -1339,11 +1140,7 @@ function generierePreisuntergrenze() {
 // NVE = VKg + Fixkosten; NVP = NVE / Menge
 // ============================================================================
 
-/**
- * Implements generierePreisuntergrenze1P.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „langfristige Preisuntergrenze“ für ein Produkt inklusive Lösung und Rechenweg. */
 function generierePreisuntergrenze1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -1484,11 +1281,7 @@ function generierePreisuntergrenze1P() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereNettoverkaufserloes.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Nettoverkaufserlöse“ für zwei Produkte inklusive Lösung und Rechenweg. */
 function generiereNettoverkaufserloes() {
   const e = leseEingaben();
 
@@ -1740,11 +1533,7 @@ function generiereNettoverkaufserloes() {
 // NVE = VKg + DB; DB = Gewinn + Fixkosten; NVP = NVE / Menge
 // ============================================================================
 
-/**
- * Implements generiereNettoverkaufserloes1P.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Nettoverkaufserlöse“ für ein Produkt inklusive Lösung und Rechenweg. */
 function generiereNettoverkaufserloes1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -1910,11 +1699,7 @@ function generiereNettoverkaufserloes1P() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereFixkosten.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Fixkosten“ für zwei Produkte inklusive Lösung und Rechenweg. */
 function generiereFixkosten() {
   const e = leseEingaben();
 
@@ -2089,11 +1874,7 @@ function generiereFixkosten() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereFixkosten1P.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Fixkosten“ für ein Produkt inklusive Lösung und Rechenweg. */
 function generiereFixkosten1P() {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -2231,11 +2012,7 @@ function generiereFixkosten1P() {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereZusatzauftrag.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Zusatzauftrag“ (optional Kurzform) für zwei Produkte inklusive Kapazitätsprüfung und Entscheidung. */
 function generiereZusatzauftrag(kurz = false) {
   const e = leseEingaben();
 
@@ -2271,6 +2048,7 @@ function generiereZusatzauftrag(kurz = false) {
   const mengeZ_normal = zusatzIstP1 ? menge1 : menge2;
   const mengeZ = zufallsZusatzmenge(e, prZ, mengeZ_normal);
 
+  // Rabatt so wählen, dass der Zusatzauftrag angenommen oder abgelehnt werden muss
   const sollAblehnenDB = Math.random() < 0.25;
   let rabattPct, nvpZrabatt, dbZStk;
 
@@ -2294,6 +2072,7 @@ function generiereZusatzauftrag(kurz = false) {
   const dbZgesamt = Math.round(dbZStk * mengeZ * 100) / 100;
   const annehmenDB = dbZStk > 0;
 
+  // Kapazität zufällig knapp oder ausreichend ansetzen
   const knappeKapazitaet = !kurz && Math.random() < 0.3;
 
   let kapazitaet1, kapazitaet2, kapazitaetFreiZ, kapazitaetReicht;
@@ -2597,11 +2376,7 @@ function generiereZusatzauftrag(kurz = false) {
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements generiereZusatzauftrag1P.
- *
- * @returns {unknown}
- */
+/** Erzeugt die Aufgabe „Zusatzauftrag“ (optional Kurzform) für ein Produkt inklusive Kapazitätsprüfung und Entscheidung. */
 function generiereZusatzauftrag1P(kurz = false) {
   const e = leseEingaben();
   const pr1 = e.pr1;
@@ -2625,6 +2400,7 @@ function generiereZusatzauftrag1P(kurz = false) {
 
   const mengeZ = zufallsZusatzmenge(e, pr1, menge1);
 
+  // Rabatt so wählen, dass der Zusatzauftrag angenommen oder abgelehnt werden muss
   const sollAblehnenDB = Math.random() < 0.25;
   let rabattPct, nvpZrabatt, dbZStk;
 
@@ -2649,6 +2425,7 @@ function generiereZusatzauftrag1P(kurz = false) {
   const annehmenDB = dbZStk > 0;
 
   const stepZ = pr1.mengeStep;
+  // Kapazität zufällig knapp oder ausreichend ansetzen
   const knappeKapazitaet = !kurz && Math.random() < 0.3;
   let kapazitaet1, kapazitaetFreiZ, kapazitaetReicht;
 
@@ -2899,6 +2676,7 @@ function generiereZusatzauftrag1P(kurz = false) {
 }
 
 
+/** Baut die HTML-Box zur Kapazitätsprüfung mit vorhandener, freier und benötigter Kapazität. */
 function _kapazitaetBox(
   pZ,
   kapGesamt,
@@ -2921,6 +2699,7 @@ function _kapazitaetBox(
   );
 }
 
+/** Baut die HTML-Box mit Deckungsbeitragsanalyse und Annahme- bzw. Ablehnungsentscheidung zum Zusatzauftrag. */
 function _entscheidungsBox(
   pZ,
   kapFrei,
@@ -2985,16 +2764,13 @@ function _entscheidungsBox(
 // ============================================================================
 // ============================================================================
 
-/**
- * Implements zufallsQuartal.
- *
- * @returns {unknown}
- */
+/** Wählt zufällig eines der vier Quartale aus. */
 function zufallsQuartal() {
   const quartale = ["1. Quartal", "2. Quartal", "3. Quartal", "4. Quartal"];
   return quartale[Math.floor(Math.random() * 4)];
 }
 
+/** Baut die Datentabelle mit Preisen, Mengen und Fixkosten für zwei Produkte. */
 function datentabelle(
   pr1,
   pr2,
@@ -3037,6 +2813,7 @@ function datentabelle(
   );
 }
 
+/** Baut das Lösungsschema als HTML-Tabelle für zwei Produkte inklusive Gesamtdeckungsbeitrag und Betriebsergebnis. */
 function loesungsSchema(
   pr1,
   pr2,
@@ -3211,11 +2988,7 @@ VERBOTEN
 - Keine langen Erklärungen am Stück – immer mit Rückfrage enden.
 `;
 
-/**
- * Implements kopiereKiPrompt.
- *
- * @returns {unknown}
- */
+/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPrompt() {
   navigator.clipboard
     .writeText(KI_ASSISTENT_PROMPT)
@@ -3237,11 +3010,7 @@ function kopiereKiPrompt() {
     });
 }
 
-/**
- * Implements toggleKiPromptVorschau.
- *
- * @returns {unknown}
- */
+/** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschau() {
   const vorschau = document.getElementById("kiPromptVorschau");
   const btn = document.getElementById("kiPromptToggleBtn");
@@ -3302,6 +3071,7 @@ function teilkostenPunkteInfo(daten) {
   }
   let titel = "Betriebsergebnis";
   let regeln = [];
+  /** Liefert die Punkteliste für die Variante „Betriebsergebnis“ (ein bzw. zwei Produkte). */
   const beRegeln = () =>
     einProdukt
       ? [
@@ -5084,11 +4854,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/**
- * Implements autoSelectMyCompany.
- *
- * @returns {unknown}
- */
+/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
 function autoSelectMyCompany() {
   const myCompanyName = localStorage.getItem("myCompany");
   if (!myCompanyName) return;

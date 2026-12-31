@@ -5,24 +5,24 @@
  * The surrounding page logic populates checkboxes/radio buttons based on the
  * parsed YAML chart of accounts.
  */
-// Select the container for the Kontenplan
+// Container für den Kontenplan auswählen
 const dragContainer = document.getElementById("dragContainer");
 
-// Select the container for radio options
+// Container für die Radiooptionen auswählen
 const radioOptionsContainer = document.getElementById("radioOptionsContainer");
 
-// Fill the container with checkboxes for the accounts from the YAML file
+// Container mit Checkboxen für die Konten aus der YAML-Datei füllen
 parsedData.konten.forEach((konto) => {
-  // Checkbox
+  // Checkbox anlegen
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.value = konto.value_number + " " + konto.value_account;
-  checkbox.id = "konto_" + konto.value_number; // Assign a unique ID for each checkbox
+  checkbox.id = "konto_" + konto.value_number; // Eindeutige ID je Checkbox vergeben
   const label = document.createElement("label");
   label.htmlFor = "konto_" + konto.value_number;
   label.appendChild(document.createTextNode(konto.label));
 
-  // Create radio options for the chart of accounts
+  // Radiooptionen für den Kontenplan anlegen
   const radioOptionContainer = document.createElement("div");
   radioOptionContainer.classList.add("radioKonto");
   const radioOption = document.createElement("input");
@@ -30,14 +30,14 @@ parsedData.konten.forEach((konto) => {
   radioOption.name = "kontenplanOption";
   radioOption.value = konto.value_number + " " + konto.value_account;
 
-  // Add event listener to add or remove %100% if selected or not selected
+  // Bei Auswahl %100% ergänzen oder entfernen
   radioOption.addEventListener("change", function () {
     const selectedKonto = konto.value_number;
     const existingText = dragContainer.innerText;
 
-    // Check whether the radio button is selected
+    // Prüfen, ob die Radiooption ausgewählt ist
     if (this.checked) {
-      // Change the fill property of the SVG
+      // SVG-Füllfarbe ändern
       svgKonto.setAttribute("fill", "green");
     } else {
     }
@@ -47,50 +47,41 @@ parsedData.konten.forEach((konto) => {
       return;
     }
 
-    // Remove all existing %100%
+    // Vorhandene %100%-Markierungen entfernen
     const newTextWithout100 = existingText.replace(/%100%/g, "");
 
     if (this.checked) {
-      // Add %100% in front of the selected account
+      // %100% vor das ausgewählte Konto setzen
       const newText = newTextWithout100.replace(
         new RegExp(selectedKonto, "g"),
         `%100%${selectedKonto}`,
       );
       dragContainer.innerText = newText;
     } else {
-      // Remove %100% from the selected account
+      // %100% vom ausgewählten Konto entfernen
       dragContainer.innerText = newTextWithout100;
     }
   });
 
-  // Add radio option to the container
+  // Radiooption zum Container hinzufügen
   radioOptionContainer.appendChild(radioOption);
 
-  // Add account label to the container
+  // Kontobezeichnung zum Container hinzufügen
   const kontoLabel = document.createElement("label");
   kontoLabel.innerText = konto.label;
 
-  // Add radio option container and account label to the main container
+  // Radiooption und Bezeichnung in den Hauptcontainer einfügen
   radioOptionContainer.appendChild(kontoLabel);
   radioOptionsContainer.appendChild(radioOptionContainer);
 });
 
-/**
- * Initializes the drag payload for the Kontenplan widget.
- *
- * @param {DragEvent} event Drag start event.
- * @returns {void}
- */
+/** Setzt beim Drag-Start den aktuellen Kontenplan-Text als Drag-Daten. */
 function handleDragStart(event) {
   const dragContainer = document.getElementById("dragContainer");
   event.dataTransfer.setData("text/plain", dragContainer.innerText);
 }
 
-/**
- * Copies the selected Kontenplan text into the clipboard.
- *
- * @returns {void}
- */
+/** Kopiert den aktuellen Kontenplan-Text in die Zwischenablage. */
 function handleCopyClick() {
   const kontoClipboard = document.getElementById("dragContainer").innerText;
   navigator.clipboard
@@ -101,29 +92,29 @@ function handleCopyClick() {
     );
 }
 
-// Select the drop-down menu for UST
+// SVG für den USt-Kontenplan auswählen
 const svgKontoUST = document.getElementById("svgKontoUST");
 
-// Select the container for the Kontenplan UST
+// Container für den USt-Kontenplan auswählen
 const dragContainerUST = document.getElementById("dragContainerUST");
 
-// Select the container for radio options UST
+// Container für die USt-Radiooptionen auswählen
 const radioOptionsContainerUST = document.getElementById(
   "radioOptionsContainerUST",
 );
 
-// Loop through UST radio options
+// Durch die USt-Radiooptionen iterieren
 document.querySelectorAll('input[name="USTOption"]').forEach((ustOption) => {
   ustOption.addEventListener("change", function () {
     const selectedUSTOption = this.value;
     const existingTextUST = dragContainerUST.innerText;
 
-    // Check whether the radio button is selected
+    // Prüfen, ob die Radiooption ausgewählt ist
     if (this.checked) {
-      // Change the fill property of the SVG for UST
+      // SVG-Füllfarbe für USt ändern
       svgKontoUST.setAttribute("fill", "green");
     } else {
-      // Handle case when the radio button is unchecked (if needed)
+      // Fall der abgewählten Radiooption (ggf. später behandeln)
     }
 
     if (!existingTextUST.includes(selectedUSTOption)) {
@@ -131,39 +122,30 @@ document.querySelectorAll('input[name="USTOption"]').forEach((ustOption) => {
       return;
     }
 
-    // Remove all existing %100%
+    // Vorhandene %100%-Markierungen entfernen
     const newTextWithout100UST = existingTextUST.replace(/%100%/g, "");
 
     if (this.checked) {
-      // Add %100% in front of the selected UST option
+      // %100% vor die ausgewählte USt-Option setzen
       const newTextUST = newTextWithout100UST.replace(
         new RegExp(selectedUSTOption, "g"),
         `%100%${selectedUSTOption}`,
       );
       dragContainerUST.innerText = newTextUST;
     } else {
-      // Remove %100% from the selected UST option
+      // %100% von der ausgewählten USt-Option entfernen
       dragContainerUST.innerText = newTextWithout100UST;
     }
   });
 });
 
-/**
- * Initializes the drag payload for the UST (VAT) Kontenplan widget.
- *
- * @param {DragEvent} event Drag start event.
- * @returns {void}
- */
+/** Setzt beim Drag-Start den aktuellen USt-Kontenplan-Text als Drag-Daten. */
 function handleDragStartUST(event) {
   const dragContainerUST = document.getElementById("dragContainerUST");
   event.dataTransfer.setData("text/plain", dragContainerUST.innerText);
 }
 
-/**
- * Copies the selected UST Kontenplan text into the clipboard.
- *
- * @returns {void}
- */
+/** Kopiert den aktuellen USt-Kontenplan-Text in die Zwischenablage. */
 function handleUSTCopyClick() {
   const USTClipboard = document.getElementById("dragContainerUST").innerText;
   navigator.clipboard
