@@ -1,17 +1,15 @@
-<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 700" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #ccc">
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 664" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #4b5563">
   <defs id="customDefsImmobilien"/>
-  <rect x="2" y="2" width="716" height="696" fill="#fff"/>
-  <path d="M2 698 L2 2 L718 2 L718 698" fill="none" stroke="#243746" stroke-width="1"/>
-  <rect class="colorSVG" x="3" y="3" width="714" height="62" fill="#243746"/>
-  <rect x="3" y="65" width="714" height="3" fill="#c9a227"/>
+  <rect x="2" y="2" width="716" height="660" fill="#fff"/>
+  <path d="M2 662 L2 2 L718 2 L718 662" fill="none" stroke="#4b5563" stroke-width="1"/>
 
   <!-- Kopf -->
-  <text class="immobilienHeaderText" x="24" y="31" font-family="Calibri" font-size="26" font-weight="bold" fill="#fff">Kaufvertrag</text>
-  <text class="immobilienHeaderText" id="kaufvertragArtikel" x="24" y="51" font-family="Arial" font-size="13" fill="#e8eef3">Grundstückskaufvertrag</text>
-  <text class="immobilienHeaderText" id="kaufvertragDatum" x="690" y="31" font-family="Arial" font-size="15" text-anchor="end" fill="#fff">05.01.2026</text>
+  <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#374151">Kaufvertrag (Auszug)</text>
+  <text id="kaufvertragDatum" x="360" y="52" font-family="Arial" font-size="13" text-anchor="middle" fill="#5a6672">05.01.2026</text>
+  <line x1="24" y1="66" x2="690" y2="66" stroke="#4b5563" stroke-width="1"/>
 
   <!-- § 1 Vertragsparteien -->
-  <text x="24" y="94" font-family="Calibri" font-size="17" font-weight="bold" fill="#243746">§ 1 Vertragsparteien</text>
+  <text x="24" y="94" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 1 Vertragsparteien</text>
   <text x="24" y="114" font-family="Arial" font-size="13" fill="#1f2933">Zwischen</text>
   <text x="24" y="134" font-family="Arial" font-size="13" font-weight="bold" fill="#1f2933">...</text>
   <text x="24" y="152" font-family="Arial" font-size="13" font-style="italic" fill="#5a6672">– nachfolgend Verkäufer genannt –</text>
@@ -23,7 +21,7 @@
   <text x="24" y="270" font-family="Arial" font-size="13" fill="#1f2933">wird folgender Vertrag geschlossen.</text>
 
   <!-- § 2 Kaufgegenstand -->
-  <text x="24" y="304" font-family="Calibri" font-size="17" font-weight="bold" fill="#243746">§ 2 Kaufgegenstand</text>
+  <text x="24" y="304" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 2 Kaufgegenstand</text>
   <text x="24" y="326" font-family="Arial" font-size="13" fill="#1f2933">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
   <text x="24" y="342" font-family="Arial" font-size="13" fill="#1f2933">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
   <text x="24" y="364" font-family="Arial" font-size="13" fill="#1f2933">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
@@ -34,15 +32,12 @@
   <text id="kaufvertragObjektBeschreibung2" x="24" y="454" font-family="Arial" font-size="13" fill="#1f2933">einschließlich Büro- und Lagerflächen bebaut.</text>
 
   <!-- § 3 Kaufpreis -->
-  <text x="24" y="490" font-family="Calibri" font-size="17" font-weight="bold" fill="#243746">§ 3 Kaufpreis</text>
+  <text x="24" y="490" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 3 Kaufpreis</text>
   <text id="kaufvertragKaufpreisZeile1" x="24" y="512" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
   <text id="kaufvertragKaufpreisZeile2" x="24" y="528" font-family="Arial" font-size="13" fill="#1f2933">Gebäude beträgt insgesamt:</text>
-  <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#243746">850.000 Euro</text>
+  <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#374151">850.000 Euro</text>
   <text id="kaufvertragKaufpreisAufteilung1" x="24" y="584" font-family="Arial" font-size="13" fill="#5a6672">Davon entfallen auf das Grundstück 350.000 Euro</text>
   <text id="kaufvertragKaufpreisAufteilung2" x="24" y="600" font-family="Arial" font-size="13" fill="#5a6672">und auf das Gebäude 500.000 Euro.</text>
   <text x="24" y="626" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis ist nach Vorliegen der vertraglich vereinbarten</text>
   <text x="24" y="642" font-family="Arial" font-size="13" fill="#1f2933">Fälligkeitsvoraussetzungen auf das vom Verkäufer benannte Konto zu überweisen.</text>
-
-  <line x1="24" y1="662" x2="690" y2="662" stroke="#d4dde5" stroke-width="1"/>
-  <text x="24" y="680" font-family="Arial" font-size="11" fill="#8a96a3">Grundstückskaufvertrag</text>
 </svg>
