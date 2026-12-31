@@ -2839,6 +2839,10 @@ function loadImmobilienData() {
     );
   };
   setzeVertragspartei("kaufvertragKaeufer", selectedData);
+  setText(
+    "kaufvertragAmtsgericht",
+    selectedData?.adresse?.ort || "Musterstadt",
+  );
 
   const notarSelect = document.getElementById("datenImmobilienNotar");
   let notarName = notarSelect?.value?.trim() || "";
