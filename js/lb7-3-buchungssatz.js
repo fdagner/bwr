@@ -1449,7 +1449,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   }
 
   let aufgabenHTML =
-    "<h2>Buchungssätze zu Bestandskonten</h2><h3>Bilde zu den vorliegenden Geschäftsfällen die Buchungssätze!</h3><ol>";
+    "<h2>Buchungssätze zu Bestandskonten</h2><p>Bilde zu den vorliegenden Geschäftsfällen die Buchungssätze!</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
   letzteGenerierteGeschaeftsfaelle = [testGf];

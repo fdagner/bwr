@@ -677,7 +677,7 @@ function generiereAufgabe() {
   letzteAufgabe = alleKonten;
   // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe zum Buchungslesen</h2>";
-  html += `<h3>Formuliere für die Eintragungen in den T-Konten jeweils einen Geschäftsfall.</h3>`;
+  html += `<p>Formuliere für die Eintragungen in den T-Konten jeweils einen Geschäftsfall.</p>`;
 
   html += `<div style="display:flex;flex-wrap:wrap;gap:18px;margin:1.5em 0 2em;">`;
   alleKonten.forEach(({ key, buchungen }) => {
