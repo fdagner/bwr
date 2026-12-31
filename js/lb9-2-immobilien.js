@@ -851,7 +851,7 @@ function immoFallNotarkosten(kunde) {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Notarkosten",
-    text: `${kunde} erhält für die Beurkundung eines Grundstückskaufs die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). Bilde den Buchungssatz.`,
+    text: `${kunde} erhält für die Beurkundung des Kaufs eines unbebauten Grundstücks die Kostenrechnung des Notars über ${immoFormatEuro(notarNetto)} netto zzgl. ${UST_REGEL} % Umsatzsteuer (${immoFormatEuro(ust)}). Bilde den Buchungssatz.`,
     soll: [
       { konto: IMMO_GR, betrag: notarNetto },
       { konto: IMMO_VORST, betrag: ust },
