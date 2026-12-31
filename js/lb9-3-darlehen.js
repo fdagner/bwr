@@ -732,7 +732,7 @@ function zeigeDarlehensAufgabe() {
           cont._jodit.editor.isConnected
         ) {
           try {
-            cont._jodit.value = cont.innerHTML;
+            window.JoditEditor.setContent(cont, cont.innerHTML);
             cont._joditSrc = cont.innerHTML;
           } catch (e) {
             console.warn("Editor-Sync nach Diagramm-Export fehlgeschlagen", e);

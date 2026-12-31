@@ -1358,7 +1358,7 @@ function aktualisiereLoesung() {
     // Source-derived values; review when the underlying legal basis changes.
     // Source-derived values; review when the underlying legal basis changes.
     try {
-      container._jodit.value = container.innerHTML;
+      window.JoditEditor.setContent(container, container.innerHTML);
       container._joditSrc = container.innerHTML;
     } catch (e) {
       console.warn("Editor-Sync fehlgeschlagen", e);

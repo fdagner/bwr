@@ -74,6 +74,32 @@
     });
   }
 
+  // JODIT-CUSTOM: Erste Aufgabenüberschrift entfernen (nicht entfernen bei Updates)
+  /**
+   * Entfernt die erste Aufgabenüberschrift (h2) aus dem Editorinhalt, sofern
+   * eine Lösungsüberschrift vorhanden ist. Lösungsüberschriften sowie
+   * Sonderdokumente ohne Lösung (z. B. Lebenslauf) bleiben unangetastet.
+   *
+   * @param {any} html
+   * @returns {string}
+   */
+  function entferneErsteAufgabenUeberschrift(html) {
+    if (!html) return html || "";
+    const text = String(html);
+    const loesungTreffer =
+      /<h2\b[^>]*\bclass\s*=\s*["'][^"']*\bloesung\b[^"']*["'][^>]*>/i.exec(text);
+    if (!loesungTreffer) return text;
+    const ersteH2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/i.exec(text);
+    if (!ersteH2) return text;
+    if (ersteH2.index > loesungTreffer.index) return text;
+    if (/\bclass\s*=\s*["'][^"']*\bloesung\b/i.test(ersteH2[1] || "")) {
+      return text;
+    }
+    const ueberschriftText = ersteH2[2].replace(/<[^>]*>/g, "").trim();
+    if (/^(muster)?l(ö|oe)sung/i.test(ueberschriftText)) return text;
+    return text.slice(0, ersteH2.index) + text.slice(ersteH2.index + ersteH2[0].length);
+  }
+
   /**
    * Implements mitSeitenumbruch.
    *
@@ -83,6 +109,7 @@
   // JODIT-CUSTOM: Kleinere h2-Schrift im Editor (nicht entfernen bei Updates)
   function mitSeitenumbruch(html) {
     if (!html) return html;
+    html = entferneErsteAufgabenUeberschrift(html);
     if (html.indexOf('class="seitenumbruch"') === -1) {
       html = html.replace(
         /<h2\b([^>]*\bclass="[^"]*\bloesung\b[^"]*"[^>]*)>/gi,
