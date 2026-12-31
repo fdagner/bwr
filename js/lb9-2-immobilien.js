@@ -820,11 +820,14 @@ function immoFallKaufUnbebaut(kunde) {
 function immoFallGrundbuchgebuehren(kunde) {
   const grundbuch = immoPick([350, 400, 450, 500, 550, 600, 750, 900, 1200]);
   const zahlung = immoFallZahlung();
+  const zahlungText = zahlung.ziel
+    ? `Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} auf Ziel an.`
+    : `Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text}`;
   return {
     typ: "nebenkosten",
     typLabel: "Nebenkosten",
     titel: "Grundbuchgebühren",
-    text: `${kunde} lässt ein unbebautes Grundstück im Grundbuch eintragen. Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text} Bilde den Buchungssatz.`,
+    text: `${kunde} lässt ein unbebautes Grundstück im Grundbuch eintragen. ${zahlungText} Bilde den Buchungssatz.`,
     soll: [{ konto: IMMO_GR, betrag: grundbuch }],
     haben: [{ konto: zahlung.konto, betrag: grundbuch }],
     hinweis:
