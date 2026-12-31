@@ -905,10 +905,10 @@ function immoFallGrunderwerbsteuer(kunde, variante) {
     variante === "bank" ||
     (variante !== "bescheid" && Math.random() < 0.5);
   const aufgabe = perBank
-    ? "Bilde den Buchungssatz für die Überweisung der Grunderwerbsteuer."
+    ? "Bilde den Buchungssatz für die Abbuchung der Grunderwerbsteuer."
     : "Bilde den Buchungssatz zum Bescheid.";
   const text = perBank
-    ? `${kunde} hat ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(kaufpreis)} erworben. Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(satz)} des Kaufpreises fest. Die Grunderwerbsteuer wird per Bank überwiesen. ${aufgabe}`
+    ? `${kunde} hat ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(kaufpreis)} erworben. Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(satz)} des Kaufpreises fest. Die Grunderwerbsteuer wird per Bank eingezogen. ${aufgabe}`
     : `${kunde} hat ein unbebautes Grundstück zum Kaufpreis von ${immoFormatEuro(kaufpreis)} erworben. Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(satz)} des Kaufpreises fest. Der Bescheid geht ein. ${aufgabe}`;
   return {
     typ: "grunderwerbsteuer",
