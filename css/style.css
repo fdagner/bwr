@@ -1800,6 +1800,22 @@ fieldset.field-card .konto-hinweis {
   margin-bottom: 8px;
 }
 
+.inline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  background-color: var(--surface);
+  border: 2px solid var(--accent-color);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
 fieldset.field-card .checkbox-list label,
 fieldset.field-card .radio-list label {
   display: flex;
