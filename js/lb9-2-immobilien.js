@@ -473,7 +473,7 @@ function immoGeschaeftsfallHtml(d) {
       : "";
 
   return `
-    <p style="margin:0 0 6px;">${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.${grundbuchSatz}</p>
+    <p style="margin:0 0 6px;"><strong>Geschäftsfall:</strong> ${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.${grundbuchSatz}</p>
     ${notarBlock}`;
 }
 
@@ -665,11 +665,7 @@ function renderAufgaben() {
     <div class="aufgaben-section">
       <h2>Kauf von Immobilien</h2>
 
-      <div style="background:#fff; border:1px solid #dde3ea; border-radius:8px;
-                  padding:12px 18px; margin-bottom:16px;max-width: 1000px">
-        <strong>Geschäftsfall:</strong>
-        ${geschaeftsfallHtml}
-      </div>
+      ${geschaeftsfallHtml}
 
       <ol>${aufgaben.map((a) => `<li>${immoEsc(a)}</li>`).join("")}</ol>
     </div>
