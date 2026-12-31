@@ -207,7 +207,7 @@ function generiereAufgabe() {
 
   let aufgabenHTML = `
     <h2>Aufgabe: Eine Bilanz erstellen</h2>
-    <h3>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</h3>
+    <p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>
     <table style="border-collapse: collapse;font-family:calibri;background-color:#fff;min-width:500px;max-width:700px;line-height:1.4;">
       <tbody>
         <tr style="background-color:#ccc;">
@@ -437,7 +437,7 @@ function mbLeereBilanzHtml() {
  */
 function mbAufgabeHtml() {
   if (!letztePosten || !letztePosten.length) return "";
-  let html = `<h3>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</h3>`;
+  let html = `<p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>`;
   html += `<table style="border-collapse: collapse; font-family:calibri; background-color:#fff; min-width:400px; max-width:600px; line-height:1.4;">`;
   html += `<tbody><tr style="background-color:#ccc;"><th style="text-align:left;padding:4px 6px;">Bilanzposten</th><th style="text-align:right;padding:4px 6px;">Betrag</th></tr>`;
   letztePosten.forEach((p) => {

@@ -726,12 +726,12 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 
   // Heading
   html += `<h2 style="margin-top:${nr > 1 ? "2.5em" : "0"};">${titel}</h2>`;
-  html += `<h3>
+  html += `<p>
     Lies das folgende Unternehmens-Leitbild sorgfältig durch.
     Leite daraus in Stichworten alle
     <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong>
     Ziele des Unternehmens ab.
-  </h3>`;
+  </p>`;
 
   // Mission statement box
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
@@ -1041,7 +1041,7 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
   const titel =
     gesamt > 1 ? `Fallbeispiel: Leitbild ${nr}` : "Fallbeispiel: Leitbild";
   let html = `<h2>${titel}</h2>`;
-  html += `<h3>Lies das folgende Unternehmens-Leitbild sorgfältig durch. Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.</h3>`;
+  html += `<p>Lies das folgende Unternehmens-Leitbild sorgfältig durch. Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.</p>`;
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
   html += `<h3 style="margin-bottom:4px; color:#1a237e;">${mlEsc(lb.firma)}</h3>`;
   html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${mlEsc(lb.branche)}</p>`;

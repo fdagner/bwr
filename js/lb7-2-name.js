@@ -833,7 +833,7 @@ function generiereAufgaben() {
   });
 
   let aufgabenHTML =
-    "<h2>Aufgabe</h2><h3>Entscheide jeweils, ob der Firmenname den rechtlichen Vorgaben entspricht. Nenne den betroffenen Grundsatz und begründe deine Entscheidung.</h3><ol>";
+    "<h2>Aufgabe</h2><p>Entscheide jeweils, ob der Firmenname den rechtlichen Vorgaben entspricht. Nenne den betroffenen Grundsatz und begründe deine Entscheidung.</p><ol>";
   let loesungenHTML = '<h2 class="loesung">Lösungen</h2>';
 
   letzteGenerierteAufgaben.forEach(

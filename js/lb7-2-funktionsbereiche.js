@@ -418,7 +418,7 @@ function zeigeZufaelligeWahrFalsch() {
 
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    '<p style="font-style: italic; color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist, und begründe deine Entscheidung.</p>';
+    '<p style="color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist, und begründe deine Entscheidung.</p>';
   aufgabenHTML += "<ol>";
 
   // One numbered list item per drawn statement.

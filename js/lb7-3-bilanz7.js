@@ -295,9 +295,6 @@ function zeigeBilanz7() {
     auftrag.hidden = !berechnung;
     auftrag.textContent = "";
     if (berechnung) {
-      const marke = document.createElement("strong");
-      marke.textContent = "Aufgabe: ";
-      auftrag.appendChild(marke);
       auftrag.appendChild(
         document.createTextNode(bilanz7AuftragText(bilanz7FirmenName())),
       );
@@ -506,7 +503,7 @@ function bilanz7ClozeFeld(wert) {
  * @returns {string} HTML des Fragetexts.
  */
 function bilanz7ClozeFrageHtml(stand) {
-  let html = `<p><strong>Aufgabe:</strong> ${bilanz7Esc(
+  let html = `<p>${bilanz7Esc(
     bilanz7AuftragText(bilanz7FirmenName()),
   )}</p>`;
   html += bilanz7TabelleHtml();
@@ -597,7 +594,7 @@ function bilanz7ErstelleKiPrompt() {
  */
 function bilanz7FrageHtml(stand) {
   return (
-    `<p><strong>Aufgabe:</strong> ${bilanz7Esc(
+    `<p>${bilanz7Esc(
       bilanz7AuftragText(bilanz7FirmenName()),
     )}</p>` + bilanz7TabelleHtml()
   );
