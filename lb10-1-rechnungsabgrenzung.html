@@ -154,6 +154,63 @@
         white-space: nowrap;
       }
     </style>
+    <style>
+      .collapsible-section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: none;
+      }
+      .collapsible-section > summary::-webkit-details-marker {
+        display: none;
+      }
+      .collapsible-section > summary::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        border-left: 5px solid #6b7280;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
+      }
+      .collapsible-section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .collapsible-section > summary:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--accent-color);
+      }
+      .collapsible-section > summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .collapsible-section:not([open]) {
+        margin-bottom: 16px;
+      }
+      .collapsible-section:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .form-actions {
+        margin-top: 6px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+      }
+    </style>
   </head>
   <body>
     <main>
@@ -168,8 +225,8 @@
             Belege erstellen.
           </p>
 
-          <section class="form-section">
-  <h3>Aufgabe</h3>
+          <details class="form-section collapsible-section" open>
+          <summary>Aufgabe</summary>
   <div class="form-grid form-grid--3">
     <fieldset class="field-card field-card--primary">
               <legend>Aufgabentyp</legend>
@@ -202,10 +259,10 @@
                 </div>
               </fieldset>
   </div>
-</section>
+</details>
 
-<section class="form-section">
-  <h3>Einstellungen</h3>
+<details class="form-section collapsible-section">
+          <summary>Einstellungen</summary>
   <div class="form-grid form-grid--3">
     <fieldset class="field-card">
                 <legend>Anzahl</legend>
@@ -226,9 +283,9 @@
                 </div>
               </fieldset>
   </div>
-</section>
+</details>
 
-          <br />
+          <div class="form-actions">
           <button
             type="button"
             class="btn-zufall"
@@ -248,18 +305,19 @@
             </svg>
             Neue Aufgabe
           </button>
+          </div>
+        </div>
 
-          <div class="output-wrapper">
-            <!-- Exportierbarer Inhalt -->
-            <div
-              id="Container"
-              class="container-680"
-              contenteditable="true"
-            ></div>
-            <!-- Buttons daneben – nicht exportiert -->
-            <div id="button-column" class="beleg-button-col">
-              <!-- Beleg-Buttons werden hier eingefügt -->
-            </div>
+        <div class="output-wrapper">
+          <!-- Exportierbarer Inhalt -->
+          <div
+            id="Container"
+            class="container-680"
+            contenteditable="true"
+          ></div>
+          <!-- Buttons daneben – nicht exportiert -->
+          <div id="button-column" class="beleg-button-col">
+            <!-- Beleg-Buttons werden hier eingefügt -->
           </div>
         </div>
       </div>
