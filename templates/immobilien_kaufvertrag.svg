@@ -1,7 +1,7 @@
-<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 664" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #4b5563">
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 630" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #4b5563">
   <defs id="customDefsImmobilien"/>
-  <rect x="2" y="2" width="716" height="660" fill="#fff"/>
-  <path d="M2 662 L2 2 L718 2 L718 662" fill="none" stroke="#4b5563" stroke-width="1"/>
+  <rect x="2" y="2" width="716" height="628" fill="#fff"/>
+  <path d="M2 620 L2 2 L718 2 L718 620" fill="none" stroke="#4b5563" stroke-width="1"/>
 
   <!-- Kopf -->
   <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#374151">Kaufvertrag (Auszug)</text>
@@ -38,6 +38,41 @@
   <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#374151">850.000 Euro</text>
   <text id="kaufvertragKaufpreisAufteilung1" x="24" y="584" font-family="Arial" font-size="13" fill="#5a6672">Davon entfallen auf das Grundstück 350.000 Euro</text>
   <text id="kaufvertragKaufpreisAufteilung2" x="24" y="600" font-family="Arial" font-size="13" fill="#5a6672">und auf das Gebäude 500.000 Euro.</text>
-  <text x="24" y="626" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis ist nach Vorliegen der vertraglich vereinbarten</text>
-  <text x="24" y="642" font-family="Arial" font-size="13" fill="#1f2933">Fälligkeitsvoraussetzungen auf das vom Verkäufer benannte Konto zu überweisen.</text>
+
+  <circle cx="10" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="30" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="50" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="70" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="90" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="110" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="130" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="150" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="170" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="190" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="210" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="230" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="250" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="270" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="290" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="310" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="330" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="350" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="370" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="390" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="410" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="430" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="450" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="470" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="490" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="510" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="530" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="550" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="570" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="590" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="610" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="630" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="650" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="670" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="690" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="710" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
 </svg>
