@@ -468,33 +468,46 @@ function updateInvestitionen() {
     const zellStil =
       "border:1px solid #ccc; padding:9px 10px; vertical-align:middle;";
     const kombinierteTabelle = (loesung) => {
+      const antwortStil = `${zellStil} text-align:center; font-weight:bold;`;
+      const zielPaar = (eintrag, key) => {
+        const hatZiel =
+          Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
+        const inhalt = loesung && hatZiel ? "X" : "&nbsp;";
+        return `<td style="${zellStil}"><strong>${key}:</strong></td><td style="${antwortStil}">${inhalt}</td>`;
+      };
       const zeilen = gemischt
         .map((eintrag, i) => {
           const antwort = loesung ? invEsc(eintrag.artName) : "";
-          const ziel = (key) => {
-            const hatZiel =
-              Array.isArray(eintrag.ziele) && eintrag.ziele.includes(key);
-            return `<strong>${key}:</strong>${loesung && hatZiel ? " X" : ""}`;
-          };
           return `
             <tr>
-              <td rowspan="2" style="${zellStil} text-align:center;">${i + 1}</td>
-              <td colspan="4" style="${zellStil}">${invEsc(eintrag.text)}</td>
+              <td rowspan="3" style="${zellStil} text-align:center;">${i + 1}</td>
+              <td colspan="6" style="${zellStil}">${invEsc(eintrag.text)}</td>
             </tr>
             <tr>
-              <td style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
-              <td style="${zellStil}">${ziel("ökonomisch")}</td>
-              <td style="${zellStil}">${ziel("ökologisch")}</td>
-              <td style="${zellStil}">${ziel("sozial")}</td>
+              <td colspan="6" style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
+            </tr>
+            <tr>
+              ${zielPaar(eintrag, "ökonomisch")}
+              ${zielPaar(eintrag, "ökologisch")}
+              ${zielPaar(eintrag, "sozial")}
             </tr>`;
         })
         .join("");
       return `
         <table style="width:100%; min-width:750px; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif; font-size:16px; overflow-wrap:break-word; hyphens:auto;">
+          <colgroup>
+            <col style="width: 6%;" />
+            <col style="width: 18%;" />
+            <col style="width: 13%;" />
+            <col style="width: 18%;" />
+            <col style="width: 13%;" />
+            <col style="width: 18%;" />
+            <col style="width: 14%;" />
+          </colgroup>
           <thead>
             <tr style="background-color:#ededed; font-weight:bold; text-align:center;">
               <th style="${zellStil} width:45px;">Nr.</th>
-              <th colspan="4" style="${zellStil}">Investitionssituation</th>
+              <th colspan="6" style="${zellStil}">Investitionssituation</th>
             </tr>
           </thead>
           <tbody>${zeilen}</tbody>
