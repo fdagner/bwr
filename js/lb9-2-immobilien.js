@@ -838,6 +838,42 @@ function immoFallGrundbuchgebuehren(kunde) {
   };
 }
 
+function immoFallGrundbuchgebuehrenBebaut(kunde) {
+  const grundbuch = immoPick([400, 500, 600, 750, 900, 1200, 1500]);
+  const anteile = immoPick([
+    [30, 70],
+    [40, 60],
+    [50, 50],
+    [60, 40],
+    [70, 30],
+  ]);
+  const landAnteil = immoRound2((grundbuch * anteile[0]) / 100);
+  const gebAnteil = immoRound2(grundbuch - landAnteil);
+  const zahlung = immoFallZahlung();
+  const zahlungText = zahlung.ziel
+    ? `Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} auf Ziel an.`
+    : `Dafür fallen Grundbuchgebühren von ${immoFormatEuro(grundbuch)} an. ${zahlung.text}`;
+  return {
+    typ: "nebenkosten",
+    typLabel: "Nebenkosten",
+    titel: "Grundbuchgebühren (bebautes Grundstück)",
+    text: `${kunde} lässt ein bebautes Grundstück im Grundbuch eintragen. ${zahlungText} Der Kaufpreis entfällt zu ${anteile[0]} % auf das Grundstück und zu ${anteile[1]} % auf das Gebäude. Bilde den Buchungssatz.`,
+    soll: [
+      { konto: IMMO_GR, betrag: landAnteil },
+      { konto: IMMO_BVG, betrag: gebAnteil },
+    ],
+    haben: [{ konto: zahlung.konto, betrag: grundbuch }],
+    hinweis: `Grundbuchgebühren sind Anschaffungsnebenkosten und werden anteilig nach den Kaufpreisanteilen auf 0500 GR (${anteile[0]} %) und 0530 BVG (${anteile[1]} %) verteilt.`,
+    nebenrechnung: [
+      ["Grundbuchgebühren", immoFormatEuro(grundbuch)],
+      [`davon Grundstück (${anteile[0]} %)`, immoFormatEuro(landAnteil)],
+      [`davon Gebäude (${anteile[1]} %)`, immoFormatEuro(gebAnteil)],
+      ["= Gesamtbetrag", immoFormatEuro(grundbuch)],
+    ],
+    nebenrechnungPunkte: 1,
+  };
+}
+
 function immoFallNotarkosten(kunde) {
   const notarNetto = immoPick([1200, 1400, 1600, 1800, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
@@ -1015,6 +1051,61 @@ function immoFallGrunderwerbsteuer(kunde, variante) {
   };
 }
 
+function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
+  const kaufpreis = immoPick([
+    300000, 350000, 400000, 450000, 500000, 550000, 600000, 700000,
+  ]);
+  const satz = IMMO_GRENZE;
+  const steuer = immoRound2((kaufpreis * satz) / 100);
+  const anteile = immoPick([
+    [30, 70],
+    [40, 60],
+    [50, 50],
+    [60, 40],
+    [70, 30],
+  ]);
+  const steuerLand = immoRound2((steuer * anteile[0]) / 100);
+  const steuerGeb = immoRound2(steuer - steuerLand);
+  const perBank =
+    variante === "bank" ||
+    (variante !== "bescheid" && Math.random() < 0.5);
+  const aufgabe = perBank
+    ? "Bilde den Buchungssatz für die Abbuchung der Grunderwerbsteuer."
+    : "Bilde den Buchungssatz zum Bescheid.";
+  const text = perBank
+    ? `${kunde} hat ein bebautes Grundstück zum Gesamtkaufpreis von ${immoFormatEuro(kaufpreis)} erworben. Der Kaufpreis entfällt zu ${anteile[0]} % auf das Grundstück und zu ${anteile[1]} % auf das Gebäude. Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(satz)} des Gesamtkaufpreises fest. Die Grunderwerbsteuer wird per Bank eingezogen. ${aufgabe}`
+    : `${kunde} hat ein bebautes Grundstück zum Gesamtkaufpreis von ${immoFormatEuro(kaufpreis)} erworben. Der Kaufpreis entfällt zu ${anteile[0]} % auf das Grundstück und zu ${anteile[1]} % auf das Gebäude. Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(satz)} des Gesamtkaufpreises fest. Der Bescheid geht ein. ${aufgabe}`;
+  return {
+    typ: "grunderwerbsteuer",
+    typLabel: "Grunderwerbsteuer",
+    titel: "Grunderwerbsteuer (bebautes Grundstück)",
+    text,
+    soll: [
+      { konto: IMMO_GR, betrag: steuerLand },
+      { konto: IMMO_BVG, betrag: steuerGeb },
+    ],
+    haben: perBank
+      ? [{ konto: IMMO_BK, betrag: steuer }]
+      : [{ konto: IMMO_VFA, betrag: steuer, alternativ: [IMMO_VE] }],
+    hinweis: `Grunderwerbsteuer: ${immoFormatProzent(satz)} von ${immoFormatEuro(kaufpreis)} = ${immoFormatEuro(steuer)}. Sie zählt zu den Anschaffungsnebenkosten und wird anteilig nach den Kaufpreisanteilen auf 0500 GR (${anteile[0]} %) und 0530 BVG (${anteile[1]} %) verteilt. ${
+      perBank
+        ? "Gegenkonto bei Bankzahlung: 2800 BK."
+        : "Gegenkonto bei Bescheid: 4830 VFA (alternativ 4400 VE)."
+    }`,
+    nebenrechnung: [
+      ["Gesamtkaufpreis", immoFormatEuro(kaufpreis)],
+      [
+        `× ${immoFormatProzent(satz)} = Grunderwerbsteuer`,
+        immoFormatEuro(steuer),
+      ],
+      [`davon Grundstück (${anteile[0]} %)`, immoFormatEuro(steuerLand)],
+      [`davon Gebäude (${anteile[1]} %)`, immoFormatEuro(steuerGeb)],
+    ],
+    nebenrechnungPunkte: 2,
+    grunderwerbsteuerBeleg: { kaufpreis, steuerSatz: satz },
+  };
+}
+
 function immoFallGrundsteuer(kunde, variante) {
   const messbetrag = immoPick([100, 150, 200, 250, 300, 350, 400, 500]);
   const hebesatz = immoPick([300, 350, 400, 450, 500, 550, 600]);
@@ -1090,11 +1181,13 @@ function immoGfPool(kunde, kategorie) {
     case "nebenkosten":
       return [
         () => immoFallGrunderwerbsteuer(kunde),
+        () => immoFallGrunderwerbsteuerBebaut(kunde),
         () => immoFallNotarkosten(kunde),
         () => immoFallNotarkostenBebaut(kunde),
         () => immoFallMaklergebuehren(kunde),
         () => immoFallMaklergebuehrenBebaut(kunde),
         () => immoFallGrundbuchgebuehren(kunde),
+        () => immoFallGrundbuchgebuehrenBebaut(kunde),
       ];
     case "grundsteuer":
       return [() => immoFallGrundsteuer(kunde)];
