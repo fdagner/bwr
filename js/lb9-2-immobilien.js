@@ -777,6 +777,24 @@ function immoFallZahlung() {
   };
 }
 
+function immoGfBebauteAnteile() {
+  return immoPick([
+    [20, 80],
+    [25, 75],
+    [30, 70],
+    [35, 65],
+    [40, 60],
+    [45, 55],
+    [50, 50],
+    [55, 45],
+    [60, 40],
+    [65, 35],
+    [70, 30],
+    [75, 25],
+    [80, 20],
+  ]);
+}
+
 function immoFallKaufBebaut(kunde) {
   const landPreis = immoPick([
     150000, 180000, 200000, 220000, 240000, 260000,
@@ -840,13 +858,7 @@ function immoFallGrundbuchgebuehren(kunde) {
 
 function immoFallGrundbuchgebuehrenBebaut(kunde) {
   const grundbuch = immoPick([400, 500, 600, 750, 900, 1200, 1500]);
-  const anteile = immoPick([
-    [30, 70],
-    [40, 60],
-    [50, 50],
-    [60, 40],
-    [70, 30],
-  ]);
+  const anteile = immoGfBebauteAnteile();
   const landAnteil = immoRound2((grundbuch * anteile[0]) / 100);
   const gebAnteil = immoRound2(grundbuch - landAnteil);
   const zahlung = immoFallZahlung();
@@ -934,13 +946,7 @@ function immoFallNotarkostenBebaut(kunde) {
   const notarNetto = immoPick([1200, 1600, 2000, 2400]);
   const ust = immoRound2((notarNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(notarNetto + ust);
-  const anteile = immoPick([
-    [30, 70],
-    [40, 60],
-    [50, 50],
-    [60, 40],
-    [70, 30],
-  ]);
+  const anteile = immoGfBebauteAnteile();
   const landAnteil = immoRound2((notarNetto * anteile[0]) / 100);
   const gebAnteil = immoRound2(notarNetto - landAnteil);
   const notarBeurkundung = immoRound2(notarNetto * 0.55);
@@ -978,13 +984,7 @@ function immoFallMaklergebuehrenBebaut(kunde) {
   ]);
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(maklerNetto + ust);
-  const anteile = immoPick([
-    [30, 70],
-    [40, 60],
-    [50, 50],
-    [60, 40],
-    [70, 30],
-  ]);
+  const anteile = immoGfBebauteAnteile();
   const landAnteil = immoRound2((maklerNetto * anteile[0]) / 100);
   const gebAnteil = immoRound2(maklerNetto - landAnteil);
   return {
@@ -1057,13 +1057,7 @@ function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
   ]);
   const satz = IMMO_GRENZE;
   const steuer = immoRound2((kaufpreis * satz) / 100);
-  const anteile = immoPick([
-    [30, 70],
-    [40, 60],
-    [50, 50],
-    [60, 40],
-    [70, 30],
-  ]);
+  const anteile = immoGfBebauteAnteile();
   const steuerLand = immoRound2((steuer * anteile[0]) / 100);
   const steuerGeb = immoRound2(steuer - steuerLand);
   const perBank =
