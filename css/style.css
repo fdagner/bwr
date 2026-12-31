@@ -4078,3 +4078,41 @@ button.logo-modal-close {
     font-size: 1rem;
   }
 }
+
+body.bwr-task #ig-output-area {
+  margin-top: 0;
+}
+
+/* ============================================
+   EINHEITLICHER ABSTAND BOX -> EDITOR
+   ============================================ */
+
+body.bwr-task main > .box {
+  margin-bottom: 0;
+}
+
+body.bwr-task #generator-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+body.bwr-task #generator-container > .box {
+  margin-bottom: 0;
+}
+
+body.bwr-task .output-wrapper {
+  margin-top: 0;
+}
+
+body.bwr-task main .jodit-container {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+body.bwr-task #generator-container > [contenteditable],
+body.bwr-task #generator-container > div > [contenteditable],
+body.bwr-task main > [contenteditable] {
+  margin-top: 0;
+  margin-bottom: 0;
+}

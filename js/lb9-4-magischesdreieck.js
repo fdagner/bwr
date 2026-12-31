@@ -279,7 +279,7 @@ function zeigeZufaelligeWahrFalsch() {
   // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
-    '<p style="color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
+    '<p>Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage wahr oder falsch ist. Begründe deine Entscheidung.</p>';
   aufgabenHTML += "<ol>";
 
   ausgewaehlte.forEach((item) => {
@@ -609,8 +609,8 @@ function mdErstelleKiPrompt(anzahl) {
 function mdBaueKiFrageHtml(aufgaben) {
   let html =
     "<p>Lies die folgenden Aussagen. " +
-    "Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder " +
-    "<strong>falsch</strong> ist, und <strong>begründe</strong> deine " +
+    "Entscheide jeweils, ob die Aussage wahr oder " +
+    "falsch ist, und begründe deine " +
     "Entscheidung kurz.</p>";
   html +=
     `<p>Je Aussage gibt es ${MOODLE_MD_PUNKTE_KI} Punkte: 1 Punkt für die ` +

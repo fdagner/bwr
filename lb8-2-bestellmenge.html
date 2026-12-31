@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=56" />
+    <link rel="stylesheet" href="css/style.css?v=58" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/menu.js?v=15"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
@@ -165,7 +165,7 @@
     </style>
   </head>
 
-  <body>
+  <body class="bwr-task">
     <main>
       <div w3-include-html="navigation.html"></div>
       <h2>Optimale Bestellmenge</h2>
@@ -307,6 +307,14 @@
             mit exportiert)
           </label>
         </p>
+
+          <div style="overflow-x: auto">
+          <div id="chart" style="width: 100%; min-width: 750px"></div>
+        </div>
+        <p style="text-align: center">
+          Über das Diagramm-Menü lässt sich die Grafik als CSV, SVG oder PNG
+          exportieren.
+        </p>
         </details>
 
 
@@ -354,14 +362,6 @@
         </div>
 
       </div>
-
-              <div style="overflow-x: auto">
-          <div id="chart" style="width: 100%; min-width: 750px"></div>
-        </div>
-        <p style="text-align: center">
-          Über das Diagramm-Menü lässt sich die Grafik als CSV, SVG oder PNG
-          exportieren.
-        </p>
 
   <div id="Container" style="min-width: 700px" contenteditable="true"></div>
 
