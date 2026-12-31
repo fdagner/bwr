@@ -969,7 +969,6 @@ function generiereBetriebsergebnis() {
   if (!container) return;
 
   container.innerHTML =
-    `<h2>Aufgabe – Betriebsergebnis</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:10px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1088,7 +1087,6 @@ function generiereBetriebsergebnis1P() {
   if (!container) return;
 
   container.innerHTML =
-    `<h2>Aufgabe – Betriebsergebnis</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:10px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1328,7 +1326,6 @@ function generierePreisuntergrenze() {
     `NVP „${pGes}“: ${fmt(vkG)} + ${fmt(dbStkG)} = <strong>${preisText(nvpG_exakt, prG)}</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1491,7 +1488,6 @@ function generierePreisuntergrenze1P() {
     `NVP: ${fmt(vk1)} + ${fmt(dbStk1)} = <strong>${preisText(nvp1_exakt, pr1)}</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Langfristige Preisuntergrenze</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1736,7 +1732,6 @@ function generiereNettoverkaufserloes() {
     `NVP „${pGes}“: ${fmt(vkG)} + ${fmt(dbStkG)} = <strong>${preisText(nvpG, prG)}</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -1927,7 +1922,6 @@ function generiereNettoverkaufserloes1P() {
     `NVP: ${fmt(vk1)} + ${fmt(dbStk1)} = <strong>${preisText(nvp1, pr1)}</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Nettoverkaufserlöse</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2100,7 +2094,6 @@ function generiereFixkosten() {
     `Fixe Kosten: ${fmt(gesamtDB)} ${istGewinn ? "−" : "+"} ${fmt(Math.abs(be))} = <strong>${fmt(fixKosten)} €</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Fixkosten</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2253,7 +2246,6 @@ function generiereFixkosten1P() {
     `Fixe Kosten: ${fmt(db1)} ${istGewinn ? "−" : "+"} ${fmt(Math.abs(be))} = <strong>${fmt(fixKosten)} €</strong>`;
 
   container.innerHTML =
-    `<h2>Aufgabe – Fixkosten</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2572,7 +2564,6 @@ function generiereZusatzauftrag(kurz = false) {
         : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2>Aufgabe – Zusatzauftrag${kurz ? " (kurz)" : ""}</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +
@@ -2892,7 +2883,6 @@ function generiereZusatzauftrag1P(kurz = false) {
         : `→ <strong>ablehnen (keine Kapazität)</strong>`);
 
   container.innerHTML =
-    `<h2>Aufgabe – Zusatzauftrag${kurz ? " (kurz)" : ""}</h2>` +
     `<div style="${S.aufgabenBox}">` +
     `<p style="margin-bottom:8px;">Das Unternehmen <strong>„${e.unternehmen}"</strong> stellt ${e.erzArt} her. ` +
     `Für das <strong>${quartal}</strong> liegen Ihnen folgende Zahlen vor:</p>` +

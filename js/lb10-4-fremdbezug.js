@@ -606,7 +606,7 @@ function generateProblem() {
   const randomArray_Subjekt2 =
     array_Subjekt2[Math.floor(Math.random() * array_Subjekt2.length)];
 
-  let aufgabeSatz = `<h2>Eigenfertigung oder Fremdbezug</h2>`;
+  let aufgabeSatz = "";
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
   loesungSatz += fdBepunktungTag(fdBepunktung(problemType));
 

@@ -956,7 +956,7 @@ async function generateChart() {
     randomAufgabeSatz = 0.3; // Source-derived values; review when the underlying legal basis changes.
   }
 
-  aufgabeSatz = `<h2>Gewinnschwelle</h2>`;
+  aufgabeSatz = "";
   if (aufgabenVariante === "variante3") {
     // Variante 3: Nur das Grafikdiagramm ist gegeben (ohne Beschriftung der
     // Source-derived values; review when the underlying legal basis changes.
