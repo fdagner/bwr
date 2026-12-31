@@ -36,7 +36,7 @@
   <text id="kaufvertragKaufpreisZeile1" x="24" y="512" font-family="Arial" font-size="13" fill="#000000">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
   <text id="kaufvertragKaufpreisZeile2" x="24" y="528" font-family="Arial" font-size="13" fill="#000000">Gebäude beträgt insgesamt:</text>
   <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#000000">850.000,00 Euro</text>
-  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="588" font-family="Arial" font-size="15" font-weight="bold" fill="#000000">Davon entfallen auf das Grundstück 350.000,00 Euro und auf das Gebäude 500.000,00 Euro.</text>
+  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="588" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Davon entfallen auf das Grundstück 350.000,00 Euro und auf das Gebäude 500.000,00 Euro.</text>
 
   <circle cx="10" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
   <circle cx="30" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
