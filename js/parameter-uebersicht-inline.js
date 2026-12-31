@@ -235,7 +235,7 @@
       name: "HAUPTREFINANZIERUNGSSATZ",
       fachbegriff: "Hauptrefinanzierungssatz",
       wert: fmtPct(HAUPTREFINANZIERUNGSSATZ),
-      beschreibung: "Standard-Ankerwert in % p. a.",
+      beschreibung: "EZB-Hauptrefinanzierungssatz, g\u00fcltig seit " + HAUPTREFINANZIERUNGSSATZ_SEIT,
       verwendung: [
         { label: "lb9-3-kreditvergleich", url: "lb9-3-kreditvergleich.html" },
       ],

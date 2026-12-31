@@ -6504,7 +6504,7 @@ const BELEG_APPLY_CONFIG = {
       const satz = isNaN(zinsEingabe)
         ? typeof verzugszinsSatz === "function"
           ? verzugszinsSatz("unternehmen")
-          : 10.52
+          : 11.02
         : zinsEingabe;
       const satzElem = document.getElementById("mahnungZinssatzText");
       if (satzElem) {

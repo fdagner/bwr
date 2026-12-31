@@ -237,7 +237,7 @@ window.addEventListener("load", function () {
   const bannerB2b = document.getElementById("mahnungB2bBannerWert");
   const zinssatzInput = document.getElementById("mahnungZinssatzInput");
 
-  // Banner/loading formatting: German interest value "1.52".
+  // Banner/loading formatting: German interest value "2.02".
   const mahnungZinsText = (x) =>
     Number(x).toLocaleString("de-DE", {
       minimumFractionDigits: 2,
@@ -253,7 +253,7 @@ window.addEventListener("load", function () {
     if (bannerWert && typeof getBasiszinssatz === "function") {
       bannerWert.textContent = mahnungZinsText(getBasiszinssatz()) + " %";
     } else if (bannerWert) {
-      bannerWert.textContent = mahnungZinsText(1.52) + " %";
+      bannerWert.textContent = mahnungZinsText(2.02) + " %";
     }
     if (bannerSeit && typeof BASISZINSSATZ_SEIT !== "undefined") {
       bannerSeit.textContent = BASISZINSSATZ_SEIT;

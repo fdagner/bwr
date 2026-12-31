@@ -22,7 +22,7 @@
 // Central anchor value for all interest calculations on the website (ECB
 // main refinancing rate, in % p. a.). Simply adjust it HERE:
 //
-//   HAUPTREFINANZIERUNGSSATZ = 2.4   <-- change the default value
+//   HAUPTREFINANZIERUNGSSATZ = 2.9   <-- change the default value
 //
 // User override: a value changed on one page applies ONLY to the current
 // session (memory, no localStorage) and is reset to the default
@@ -30,13 +30,14 @@
 //
 // Source-derived values; review when the underlying legal basis changes.
 //   Corporate loans, good credit rating:  factor 1.5 to 2.5
-//   (with HRS = 2.4 % this yields 3.6 % to 6.0 %)
+//   (with HRS = 2.9 % this yields about 4.4 % to 7.3 %)
 // Minimum nominal interest rate (MINDEST_NOMINALZINS): banks calculate a
 // Source-derived values; review when the underlying legal basis changes.
 // therefore never ends below this value. With HRS = 0 the following applies:
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const HAUPTREFINANZIERUNGSSATZ = 2.4; // Default anchor value in % p. a.
+const HAUPTREFINANZIERUNGSSATZ = 2.9; // Default anchor value in % p. a. (valid since 23.12.2026)
+const HAUPTREFINANZIERUNGSSATZ_SEIT = "23.12.2026"; // Start of validity of the default value
 const MINDEST_NOMINALZINS = 0.5; // Source-derived values; review when the underlying legal basis changes.
 let hrsNutzerWert = null; // Session override (not persistent)
 const HRS_STANDARDS = {
@@ -412,8 +413,8 @@ window.LOHNSTEUER_PARAMETER = LOHNSTEUER_PARAMETER;
 // Interest method: commercial interest calculation (360-day interest year):
 // Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const BASISZINSSATZ = 1.52; // Default anchor value in % p. a. (since 01.07.2026)
-const BASISZINSSATZ_SEIT = "01.07.2026"; // Start of validity of the default value
+const BASISZINSSATZ = 2.02; // Default anchor value in % p. a. (since 01.01.2027)
+const BASISZINSSATZ_SEIT = "01.01.2027"; // Start of validity of the default value
 const VERZUGSZAUSCHLAG_VERBRAUCHER = 5; // Source-derived values; review when the underlying legal basis changes.
 const VERZUGSZAUSCHLAG_B2B = 9; // Source-derived values; review when the underlying legal basis changes.
 let basiszinsNutzerWert = null; // Session override (not persistent)
@@ -509,6 +510,7 @@ function verzugszinsen(betrag, satz, tage) {
 const MAHNPAUSCHALE = 40; // Source-derived values; review when the underlying legal basis changes.
 window.MAHNPAUSCHALE = MAHNPAUSCHALE;
 
+window.HAUPTREFINANZIERUNGSSATZ_SEIT = HAUPTREFINANZIERUNGSSATZ_SEIT;
 window.BASISZINSSATZ = BASISZINSSATZ;
 window.BASISZINSSATZ_SEIT = BASISZINSSATZ_SEIT;
 window.MAHNPAUSCHALE = MAHNPAUSCHALE;
