@@ -620,7 +620,7 @@ function invBaueKombiClozeXml(eintraege) {
   ];
   const zielOptionen = ["ökonomisch", "ökologisch", "sozial"];
   const intro =
-    '<p style="margin:0 0 14px;padding:10px 14px;background:#f4f9fd;border-left:4px solid #2f6f96;border-radius:0 6px 6px 0;font-size:15px;line-height:1.55;color:#222;">Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen.</p>';
+    "<p>Ordne den folgenden Investitionssituationen jeweils die Investitionsart zu und kreuze die verfolgten Investitionsziele an. Eine Investition kann mehrere Ziele gleichzeitig verfolgen.</p>";
   const faelleHtml = eintraege
     .map((e, index) => {
       const artFeld = `{1:MULTICHOICE:${invClozeOptionen(artenOptionen, [e.artName])}}`;
