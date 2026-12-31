@@ -1641,7 +1641,7 @@ function zeigeZufaelligeRechnungsabgrenzung() {
   const unternehmen = rapEigenesUnternehmen();
 
   let aufgabenHTML =
-    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Arbeitsauftrag: Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h2>` +
+    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h2>` +
     `<ol style="margin:0.5em 0 1.2em;padding-left:1.8em;line-height:1.8;">`;
   let loesungenHTML = "";
   let gesamtPunkte = 0;
@@ -1725,7 +1725,7 @@ function rapErstelleFrageHtml() {
   if (!letzteGenerierteFaelleRap.length) return "";
   const unternehmen = letzteGenerierteFaelleRap[0].unternehmen;
   let html =
-    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Arbeitsauftrag: Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h2>` +
+    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Bilde die Buchungssätze für folgende Geschäftsfälle bei ${rapEscapeHtml(unternehmen)}:</h2>` +
     `<ol style="margin:0.5em 0 1.2em;padding-left:1.8em;line-height:1.8;">`;
   letzteGenerierteFaelleRap.forEach(function (fall) {
     html += `<li style="margin:0 0 12px 0;line-height:1.7;">${rapEscapeHtml(fall.text)}</li>`;
