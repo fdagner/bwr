@@ -533,13 +533,13 @@ function zeigeZufaelligeZahlungsaufgaben() {
 
   let aufgabenHTML = "<h2>Fallbeispiele: Zahlungsarten</h2>";
   aufgabenHTML +=
-    "<h3>Lies die Fallbeispiele. Entscheide dich für eine geeignete Zahlungsart.</h3>";
+    "<p>Lies die Fallbeispiele. Entscheide dich für eine geeignete Zahlungsart.</p>";
   aufgabenHTML += "<ol>";
 
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   letzteZahlungsAufgaben = [];
   loesungenHTML +=
-    "<h3>Mehrere Zahlungsarten können richtig sein, wenn die Begründung zur Situation passt.</h3>";
+    "<p>Mehrere Zahlungsarten können richtig sein, wenn die Begründung zur Situation passt.</p>";
 
   ausgewaehlte.forEach((fall, idx) => {
     const name = pick(familienNamen);
