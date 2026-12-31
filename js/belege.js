@@ -2786,6 +2786,7 @@ function immobilienFelderAnpassen() {
 }
 
 let immobilienFlurstueck = "";
+let immobilienGrundbuchblatt = "";
 
 function immobilienFlurstueckWert() {
   if (!immobilienFlurstueck) {
@@ -2794,6 +2795,13 @@ function immobilienFlurstueckWert() {
     immobilienFlurstueck = `${flur}/${stueck}`;
   }
   return immobilienFlurstueck;
+}
+
+function immobilienGrundbuchblattWert() {
+  if (!immobilienGrundbuchblatt) {
+    immobilienGrundbuchblatt = String(Math.floor(Math.random() * 9000) + 1000);
+  }
+  return immobilienGrundbuchblatt;
 }
 
 const IMMOBILIEN_VERKAEUFER = [
@@ -2930,6 +2938,7 @@ function loadImmobilienData() {
     selectedData?.adresse?.ort || "Musterstadt",
   );
   setText("kaufvertragFlurstueck", immobilienFlurstueckWert());
+  setText("kaufvertragGrundbuchblatt", immobilienGrundbuchblattWert());
 
   const notarSelect = document.getElementById("datenImmobilienNotar");
   let notarName = notarSelect?.value?.trim() || "";

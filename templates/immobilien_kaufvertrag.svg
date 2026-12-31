@@ -24,8 +24,8 @@
 
   <!-- § 2 Kaufgegenstand -->
   <text x="24" y="322" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 2 Kaufgegenstand</text>
-  <text x="24" y="344" font-family="Arial" font-size="13" fill="#000000">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
-  <text x="24" y="360" font-family="Arial" font-size="13" fill="#000000">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
+  <text x="24" y="344" font-family="Arial" font-size="13" fill="#000000">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>,</text>
+  <text x="24" y="360" font-family="Arial" font-size="13" fill="#000000">Blatt <tspan id="kaufvertragGrundbuchblatt">1234</tspan>, eingetragenen Grundstücks.</text>
   <text x="24" y="382" font-family="Arial" font-size="13" fill="#000000">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
   <text x="24" y="398" font-family="Arial" font-size="13" fill="#000000">– Flurstück: <tspan id="kaufvertragFlurstueck">123/4</tspan></text>
   <text x="24" y="414" font-family="Arial" font-size="13" fill="#000000">– Grundstücksgröße: 2.500 m²</text>
