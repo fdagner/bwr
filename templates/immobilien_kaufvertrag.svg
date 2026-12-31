@@ -4,40 +4,40 @@
   <path d="M2 620 L2 2 L718 2 L718 620" fill="none" stroke="#4b5563" stroke-width="1"/>
 
   <!-- Kopf -->
-  <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#374151">Kaufvertrag (Auszug)</text>
-  <text id="kaufvertragDatum" x="360" y="52" font-family="Arial" font-size="13" text-anchor="middle" fill="#5a6672">05.01.2026</text>
+  <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#000000">Kaufvertrag (Auszug)</text>
+  <text id="kaufvertragDatum" x="360" y="52" font-family="Arial" font-size="13" text-anchor="middle" fill="#000000">05.01.2026</text>
   <line x1="24" y1="66" x2="690" y2="66" stroke="#4b5563" stroke-width="1"/>
 
   <!-- § 1 Vertragsparteien -->
-  <text x="24" y="94" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 1 Vertragsparteien</text>
-  <text x="24" y="114" font-family="Arial" font-size="13" fill="#1f2933">Zwischen</text>
-  <text x="24" y="134" font-family="Arial" font-size="13" font-weight="bold" fill="#1f2933">...</text>
-  <text x="24" y="152" font-family="Arial" font-size="13" font-style="italic" fill="#5a6672">– nachfolgend Verkäufer genannt –</text>
-  <text x="24" y="174" font-family="Arial" font-size="13" fill="#1f2933">und</text>
-  <text id="kaufvertragKaeuferName" x="24" y="194" font-family="Arial" font-size="13" font-weight="bold" fill="#1f2933">Firma Beispiel GmbH,</text>
-  <text id="kaufvertragKaeuferStrasseOrt" x="24" y="212" font-family="Arial" font-size="13" fill="#1f2933">Beispielstraße 5, 90500 Schwabach,</text>
-  <text id="kaufvertragKaeuferVertreter" x="24" y="230" font-family="Arial" font-size="13" fill="#1f2933">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
-  <text x="24" y="248" font-family="Arial" font-size="13" font-style="italic" fill="#5a6672">– nachfolgend Käufer genannt –</text>
-  <text x="24" y="270" font-family="Arial" font-size="13" fill="#1f2933">wird folgender Vertrag geschlossen.</text>
+  <text x="24" y="94" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 1 Vertragsparteien</text>
+  <text x="24" y="114" font-family="Arial" font-size="13" fill="#000000">Zwischen</text>
+  <text x="24" y="134" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">...</text>
+  <text x="24" y="152" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Verkäufer genannt –</text>
+  <text x="24" y="174" font-family="Arial" font-size="13" fill="#000000">und</text>
+  <text id="kaufvertragKaeuferName" x="24" y="194" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Firma Beispiel GmbH,</text>
+  <text id="kaufvertragKaeuferStrasseOrt" x="24" y="212" font-family="Arial" font-size="13" fill="#000000">Beispielstraße 5, 90500 Schwabach,</text>
+  <text id="kaufvertragKaeuferVertreter" x="24" y="230" font-family="Arial" font-size="13" fill="#000000">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
+  <text x="24" y="248" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Käufer genannt –</text>
+  <text x="24" y="270" font-family="Arial" font-size="13" fill="#000000">wird folgender Vertrag geschlossen.</text>
 
   <!-- § 2 Kaufgegenstand -->
-  <text x="24" y="304" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 2 Kaufgegenstand</text>
-  <text x="24" y="326" font-family="Arial" font-size="13" fill="#1f2933">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
-  <text x="24" y="342" font-family="Arial" font-size="13" fill="#1f2933">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
-  <text x="24" y="364" font-family="Arial" font-size="13" fill="#1f2933">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
-  <text x="24" y="380" font-family="Arial" font-size="13" fill="#1f2933">– Flurstück: <tspan id="kaufvertragFlurstueck">123/4</tspan></text>
-  <text x="24" y="396" font-family="Arial" font-size="13" fill="#1f2933">– Grundstücksgröße: 2.500 m²</text>
-  <text x="24" y="412" font-family="Arial" font-size="13" fill="#1f2933">– Anschrift: <tspan id="kaufvertragObjektAdresse">Musterstraße 1, 90400 Nürnberg</tspan></text>
-  <text id="kaufvertragObjektBeschreibung1" x="24" y="438" font-family="Arial" font-size="13" fill="#1f2933">Das Grundstück ist mit einer gewerblich genutzten Produktionshalle</text>
-  <text id="kaufvertragObjektBeschreibung2" x="24" y="454" font-family="Arial" font-size="13" fill="#1f2933">einschließlich Büro- und Lagerflächen bebaut.</text>
+  <text x="24" y="304" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 2 Kaufgegenstand</text>
+  <text x="24" y="326" font-family="Arial" font-size="13" fill="#000000">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
+  <text x="24" y="342" font-family="Arial" font-size="13" fill="#000000">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
+  <text x="24" y="364" font-family="Arial" font-size="13" fill="#000000">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
+  <text x="24" y="380" font-family="Arial" font-size="13" fill="#000000">– Flurstück: <tspan id="kaufvertragFlurstueck">123/4</tspan></text>
+  <text x="24" y="396" font-family="Arial" font-size="13" fill="#000000">– Grundstücksgröße: 2.500 m²</text>
+  <text x="24" y="412" font-family="Arial" font-size="13" fill="#000000">– Anschrift: <tspan id="kaufvertragObjektAdresse">Musterstraße 1, 90400 Nürnberg</tspan></text>
+  <text id="kaufvertragObjektBeschreibung1" x="24" y="438" font-family="Arial" font-size="13" fill="#000000">Das Grundstück ist mit einer gewerblich genutzten Produktionshalle</text>
+  <text id="kaufvertragObjektBeschreibung2" x="24" y="454" font-family="Arial" font-size="13" fill="#000000">einschließlich Büro- und Lagerflächen bebaut.</text>
 
   <!-- § 3 Kaufpreis -->
-  <text x="24" y="490" font-family="Calibri" font-size="17" font-weight="bold" fill="#374151">§ 3 Kaufpreis</text>
-  <text id="kaufvertragKaufpreisZeile1" x="24" y="512" font-family="Arial" font-size="13" fill="#1f2933">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
-  <text id="kaufvertragKaufpreisZeile2" x="24" y="528" font-family="Arial" font-size="13" fill="#1f2933">Gebäude beträgt insgesamt:</text>
-  <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#374151">850.000 Euro</text>
-  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="584" font-family="Arial" font-size="13" fill="#5a6672">Davon entfallen auf das Grundstück 350.000 Euro</text>
-  <text id="kaufvertragKaufpreisAufteilung2" x="24" y="600" font-family="Arial" font-size="13" fill="#5a6672">und auf das Gebäude 500.000 Euro.</text>
+  <text x="24" y="490" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 3 Kaufpreis</text>
+  <text id="kaufvertragKaufpreisZeile1" x="24" y="512" font-family="Arial" font-size="13" fill="#000000">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
+  <text id="kaufvertragKaufpreisZeile2" x="24" y="528" font-family="Arial" font-size="13" fill="#000000">Gebäude beträgt insgesamt:</text>
+  <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#000000">850.000 Euro</text>
+  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="584" font-family="Arial" font-size="13" fill="#000000">Davon entfallen auf das Grundstück 350.000 Euro</text>
+  <text id="kaufvertragKaufpreisAufteilung2" x="24" y="600" font-family="Arial" font-size="13" fill="#000000">und auf das Gebäude 500.000 Euro.</text>
 
   <circle cx="10" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
   <circle cx="30" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
