@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Buchungslesen Werkstoffe (LB 7.4) mit Cloze-Aufgaben.
  */
 // Source-derived values; review when the underlying legal basis changes.
 

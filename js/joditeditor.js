@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Initialisiert und synchronisiert den Jodit-HTML-Editor f?r Aufgaben- und L?sungscontainer auf den BwR-Seiten.
  */
 // js/joditeditor.js
 // Source-derived values; review when the underlying legal basis changes.

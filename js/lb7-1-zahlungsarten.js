@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Zahlungsarten (LB 7.1): Zuordnung und Aufgaben zu Zahlungsarten.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

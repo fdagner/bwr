@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Bilanz erstellen (LB 7.3) mit Bilanzposten und Berechnungen.
  */
 // ============================================================================
 // BILANZPOSTEN-DEFINITIONEN

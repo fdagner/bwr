@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file ?ltere Konflikt-/Sicherungskopie des Prozentdiagramm-Generators (nicht eingebunden).
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

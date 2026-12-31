@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Einkauf (LB 8.1): Einkaufsf?lle, Belege sowie SCORM-, Moodle- und KI-Exporte.
  */
 // Source-derived values; review when the underlying legal basis changes.
 let kunde = "<i>[Modellunternehmen]</i>";

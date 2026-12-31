@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file ?ltere Einkaufs-Generator-Logik f?r Werkstoffe und Sachanlagen; dient als historischer Stand bzw. Referenz.
  */
 const inputWerkstoffe = document.getElementById("inputWerkstoffe");
 const inputSachanlagen = document.getElementById("inputSachanlagen");

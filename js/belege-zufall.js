@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Zufallsgeneratoren f?r Rechnungen in belege.html; erzeugt realistische Beispielrechnungen aus dem geladenen Unternehmensdatensatz.
  */
 // js/belege-zufall.js
 // Random invoices (buttons in belege.html -> invoice)

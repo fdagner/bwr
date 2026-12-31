@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Logik des Stash-Pack-Generators (giftforstash.html): erzeugt Zufallscodes und zeigt Geschenk-/Code-Nachrichten an.
  */
 function randnum(length) {
   return Math.floor(Math.random() * length);

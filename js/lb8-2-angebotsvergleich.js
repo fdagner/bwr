@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Angebotsvergleich (LB 8.2) mit Bezugskosten, Buchungssatz und Exporten.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

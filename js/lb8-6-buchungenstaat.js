@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Buchungen Staat und Geb?hren (LB 8.6) mit Bescheiden und SCORM-Export.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

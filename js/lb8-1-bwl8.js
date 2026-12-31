@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Diagramm- und Berechnungslogik f?r die BwR-8-?bersichtsseite (Aktualisierung der Diagrammpunkte).
  */
 // Begin Marketing
 

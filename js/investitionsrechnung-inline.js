@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Berechnungsfunktionen f?r die Investitionsrechnung (Zufallsbetr?ge und Verfahrenslogik).
  */
 // Function to generate random amounts between min and max, rounded to full hundreds.
 /**

@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Logik f?r den Buchungssatz-Generator (buchungssatz.html): erzeugt und pr?ft Buchungss?tze anhand des Kontenplans.
  */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);

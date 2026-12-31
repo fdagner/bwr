@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Buchungen Kapitalanlage (LB 9.4) mit Belegen und Exporten.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

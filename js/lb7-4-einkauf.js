@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Einkauf (LB 7.4): Beschaffungsbuchungen, Belege sowie SCORM- und Moodle-Exporte.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

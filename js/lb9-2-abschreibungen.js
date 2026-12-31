@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Abschreibung mit Diagramm (LB 9.2).
  */
 let kunde = "<i>[Modellunternehmen]</i>";
 

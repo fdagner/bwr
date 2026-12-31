@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Darlehensarten (LB 9.3) mit Zuordnung und Buchungss?tzen.
  */
 let kunde = "<i>[Modellunternehmen]</i>";
 

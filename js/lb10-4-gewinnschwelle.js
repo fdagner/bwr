@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Gewinnschwelle/Break-even (LB 10.4): Zufallsaufgaben, L?sungen und KI-Prompt.
  */
 // Auf 2 Dezimalstellen runden
 

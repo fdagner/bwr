@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Bestand (LB 8.1): Bestandsver?nderungen und Buchungss?tze.
  */
 // js/bestand.js
 

@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-?bungslogik f?r kontle.html: pr?ft und verarbeitet eingegebene Kontonummern.
  */
 "use strict";
 let wordList = [

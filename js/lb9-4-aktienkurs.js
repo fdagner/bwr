@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Aktienkurs (LB 9.4) mit Diagramm, Buchungss?tzen und Exporten.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

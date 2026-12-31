@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Logik der Vollkostenrechnung (vollkostenrechnung.html): Zuschlagss?tze und Berechnung.
  */
 // Initiale Werte
 let fertigungsmaterial = 500000;

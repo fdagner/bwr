@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file T-Konto-Generator (t-konto.html): interaktive Kontendarstellung und Buchungss?tze.
  */
 // Convert the YAML string into a JavaScript object
 const parsedData = jsyaml.load(kontoAuswahlYAML);

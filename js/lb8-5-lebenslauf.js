@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator zum Lebenslauf (LB 8.5) inklusive Foto- und PDF-Verarbeitung.
  */
 // js/lebenslauf_improved.js
 

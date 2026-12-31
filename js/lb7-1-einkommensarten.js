@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Einkommensarten (LB 7.1): ordnet Einkommen den verschiedenen Einkommensarten zu.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

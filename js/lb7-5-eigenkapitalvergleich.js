@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Eigenkapitalvergleich (LB 7.5) inklusive Kennzahlen und Exporten.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

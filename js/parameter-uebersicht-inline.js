@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Logik der Parameter?bersicht: l?dt und formatiert aktuelle Zinss?tze und Steuerparameter.
  */
 (function () {
   const fmt = (v) =>

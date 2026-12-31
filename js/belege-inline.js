@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Erg?nzende Inline-Funktionen f?r den Belege-Generator (belege.html): Initialisierung und Berechnungen zu Steuers?tzen und Formularfeldern.
  */
 document.addEventListener("DOMContentLoaded", () => {
   [

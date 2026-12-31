@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Portfolioanalyse (LB 8.3) mit Cloze-Export.
  */
 // Source-derived values; review when the underlying legal basis changes.
 

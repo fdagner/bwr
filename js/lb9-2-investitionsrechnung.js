@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Investitionsrechnung (LB 9.2): Verfahren, Belege und Exporte.
  */
 // ============================================================================
 // LB9-2 INVESTITIONSRECHNUNG

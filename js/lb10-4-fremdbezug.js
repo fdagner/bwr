@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Fremdbezug (LB 10.4): Zufallsaufgaben, L?sungen, KI-Prompt und Exporte.
  */
 // Source-derived values; review when the underlying legal basis changes.
 window.generateProblem = generateProblem;

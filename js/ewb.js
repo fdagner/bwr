@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Daten und Berechnungslogik f?r die Einzelwertberichtigung (EWB) mit Kundenliste und Forderungen.
  */
 // Customer list for individual valuation adjustment.
 const ewbKunden = [

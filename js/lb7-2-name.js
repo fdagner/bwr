@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Name eines Unternehmens (LB 7.2) mit Firmennamen und Rechtsformen.
  */
 // ============================================================================
 // NAMEN-POOL

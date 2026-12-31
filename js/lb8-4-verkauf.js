@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Verkauf (LB 8.4) mit Buchungss?tzen, Belegen und Exporten.
  */
 // Source-derived values; review when the underlying legal basis changes.
 let lieferer = "<i>[Modellunternehmen]</i>";

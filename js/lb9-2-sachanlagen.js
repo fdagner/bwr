@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Kauf hochwertiger Sachanlagen (LB 9.2) mit Anschaffungskosten, Abschreibung und Belegen.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

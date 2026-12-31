@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Kreditvergleich (LB 9.3).
  */
 // ============================================================================
 // GLOBALE VARIABLEN

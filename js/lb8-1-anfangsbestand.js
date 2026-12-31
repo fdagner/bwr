@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Anfangsbestand (LB 8.1) mit Bestandskonten und Exporten.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

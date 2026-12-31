@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Erzeugt den Vordruck f?r Ausgangsrechnungen (LB 7.4) mit optionaler Cloze-Ansicht.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

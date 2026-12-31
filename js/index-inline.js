@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Datei-Import- und Drag-and-Drop-Logik der Startseite (index.html) f?r Unternehmensdaten.
  */
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");

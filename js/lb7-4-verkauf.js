@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Verkauf (LB 7.4): Absatzbuchungen, Belege und Exporte.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

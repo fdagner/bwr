@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Konsumgewohnheiten (LB 7.1) mit Haushaltsdaten und Auswertungen.
  */
 // ============================================================================
 // lb7-1-konsumgewohnheiten.js

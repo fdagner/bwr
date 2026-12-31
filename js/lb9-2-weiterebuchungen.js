@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Weitere Buchungen im Anlageg?terbereich (LB 9.2).
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

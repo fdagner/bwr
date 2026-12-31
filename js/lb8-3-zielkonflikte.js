@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Zielkonflikte (LB 8.3) mit Zuordnung und Export.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Logik der Belegsammlung (sammlung.html): Collections, Drag-and-Drop und Speicherung.
  */
 let collections = [];
 let activeId = null;

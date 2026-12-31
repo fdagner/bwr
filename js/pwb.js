@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Daten und Berechnungslogik f?r die Pauschalwertberichtigung (PWB).
  */
 // Source-derived values; review when the underlying legal basis changes.
 /**

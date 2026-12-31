@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Buchungen im Kreditbereich (LB 9.3) mit Kontoausz?gen.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Erzeugt ein kariertes Raster f?r kariert.html anhand der eingegebenen Zeilen- und Spaltenanzahl.
  */
 document.getElementById("generate").addEventListener("click", function () {
   const rowsInput = document.getElementById("rows");

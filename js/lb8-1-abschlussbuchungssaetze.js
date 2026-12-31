@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Abschlussbuchungss?tze (LB 8.1) mit Buchungssatz-Exporten.
  */
 // ============================================================================
 // Source-derived values; review when the underlying legal basis changes.

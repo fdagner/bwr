@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Inventar (LB 7.3) mit Bestandsverzeichnis und Bewertung.
  */
 function generateRandomInventar() {
   const valueRanges = {

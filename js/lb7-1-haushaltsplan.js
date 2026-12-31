@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Haushaltsplan (LB 7.1) mit Einnahmen, Ausgaben und Saldo.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

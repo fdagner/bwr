@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Preisdifferenzierung (LB 8.3) mit Zuordnung, Cloze und Buchungss?tzen.
  */
 // ============================================================================
 // GLOBALE VARIABLEN

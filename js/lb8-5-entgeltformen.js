@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Entgeltformen (LB 8.5).
  */
 // ============================================================================
 // GLOBALE VARIABLEN

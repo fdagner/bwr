@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Inline-Logik des Kontenplan-Tools (kontenplan.html): Kontenliste, Auswahl und Zuordnung.
  */
 const myList = [
   "0500 GR (Grundstücke)",

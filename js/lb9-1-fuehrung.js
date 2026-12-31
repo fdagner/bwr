@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator F?hrungstechniken (LB 9.1).
  */
 // ============================================================================
 // NAMEN-POOL

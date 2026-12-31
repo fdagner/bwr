@@ -1,7 +1,5 @@
 /**
- * @file File-level description.
- *
- * Provides named functions used by the associated HTML page(s).
+ * @file Aufgaben-Generator Personalzusatzkosten (LB 8.5).
  */
 const zufallsnamen = [
   { vorname: "Anna", nachname: "Bauer", geschlecht: "w" },
