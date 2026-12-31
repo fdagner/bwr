@@ -6,8 +6,16 @@
     <atom:link href="https://www.meinbwr.de/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst.</description>
     <language>de</language>
-    <lastBuildDate>Wed, 30 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 GMT</lastBuildDate>
     <generator>meinbwr.de</generator>
+    <item>
+      <title>Zinsparameter 2027</title>
+      <link>https://www.meinbwr.de/news.html#news-2026-12-31</link>
+      <guid isPermaLink="true">https://www.meinbwr.de/news.html#news-2026-12-31</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate>
+      <description>[Update] Zinsparameter 2027 - In der Parameterübersicht sind die neuen Zinssätze ergänzt: EZB-Hauptrefinanzierungssatz 2,9 % (gültig seit 23.12.2026) und Basiszinssatz 2,02 % (gültig seit 01.01.2027). Daraus ergeben sich Verzugszinsen von 7,02 % für Verbraucher und 11,02 % für Unternehmen. Die neuen Werte werden auch im Kreditvergleich und in den Belegen verwendet.</description>
+      <content:encoded><![CDATA[<ul><li><strong>[Update]</strong> <strong>Zinsparameter 2027</strong> - In der <a href="https://www.meinbwr.de/parameter-uebersicht.html">Parameterübersicht</a> sind die neuen Zinssätze ergänzt: EZB-Hauptrefinanzierungssatz 2,9 % (gültig seit 23.12.2026) und Basiszinssatz 2,02 % (gültig seit 01.01.2027). Daraus ergeben sich Verzugszinsen von 7,02 % für Verbraucher und 11,02 % für Unternehmen. Die neuen Werte werden auch im <a href="https://www.meinbwr.de/lb9-3-kreditvergleich.html">Kreditvergleich</a> und in den Belegen verwendet.</li></ul>]]></content:encoded>
+    </item>
     <item>
       <title>Aufgabe Geringwertige Wirtschaftsgüter (GWG) u. a.</title>
       <link>https://www.meinbwr.de/news.html#news-2026-12-30</link>
