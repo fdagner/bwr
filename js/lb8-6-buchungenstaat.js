@@ -319,12 +319,12 @@ const geschaeftsfallTypen = {
   },
 
   gebuehren_sonstige: {
-    name: "Sonstige Gebühren (Gewerbeamt, Genehmigungen)",
+    name: "Sonstige Gebühren (Gewerbeamt, Verwaltung)",
     konto: GEB,
     behoerden: [
       "Gewerbeamt",
       "Landratsamt",
-      "Bauordnungsamt",
+      "Ordnungsamt",
       "Gemeindeverwaltung",
     ],
     belegtyp: "bescheid",
@@ -335,10 +335,10 @@ const geschaeftsfallTypen = {
     ],
     mitVorsteuer: false,
     geschaeftsfaelle: [
-      { beschreibung: " Ein Gebührenbescheid für eine Baugenehmigung " },
+      { beschreibung: " Ein Gebührenbescheid für eine Gewerbeanmeldung " },
       {
         beschreibung:
-          " Ein Bescheid für Verwaltungsgebühren für eine behördliche Genehmigung ",
+          " Ein Bescheid für Verwaltungsgebühren für eine Sondernutzungserlaubnis ",
       },
     ],
     betragsbereich: { min: 50, max: 500 },
@@ -943,7 +943,7 @@ Aufwandskonten (immer im SOLL):
 - 7020 GRST – Grundsteuer (Steuer auf betrieblich genutzten Grundbesitz)
 - 7000 GWST – Gewerbesteuer (Steuer auf den Gewerbeertrag)
 - 7030 KFZST – KFZ-Steuer (Steuer für betriebliche Kraftfahrzeuge)
-- 6730 GEB – Gebühren (Abfall, Abwasser, Verwaltungsgebühren, Genehmigungen)
+- 6730 GEB – Gebühren (Abfall, Abwasser, Verwaltungsgebühren)
 
 Gegenkonten (immer im HABEN):
 - 4400 VE – Verbindlichkeiten (bei Bescheid: Grundsteuer, Gewerbesteuer, Gebühren)
