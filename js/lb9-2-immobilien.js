@@ -976,11 +976,10 @@ function immoGeschaeftsfaelleLoesungenHtml(d) {
           <span style="display:inline-block; padding:2px 10px; border-radius:12px;
                        background:#eceff3; color:#5a6672; font-size:12px; font-weight:600;
                        line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">
-            ${immoEsc(fall.typLabel)} · ${immoPunkteText(immoFallPunkte(fall))}
+            ${immoPunkteText(immoFallPunkte(fall))}
           </span>
         </div>
         ${immoBuchungHtml({ soll: fall.soll, haben: fall.haben })}
-        <p style="margin:2px 0 0; font-size:14px; color:#374151;"><strong>Erklärung:</strong> ${immoEsc(fall.hinweis)}</p>
       </div>`,
     )
     .join("");
@@ -1743,8 +1742,7 @@ function exportiereScormImmobilien() {
         })),
         loesungHtml:
           `<p><b>${immoEsc(fall.titel)}</b></p>` +
-          immoBuchungHtml({ soll: fall.soll, haben: fall.haben }) +
-          `<p>${immoEsc(fall.hinweis)}</p>`,
+          immoBuchungHtml({ soll: fall.soll, haben: fall.haben }),
       }))
     : [immoScormFall(d)];
   window.SCORMExport.exportiereScormPaket({
