@@ -6223,10 +6223,7 @@ const BELEG_APPLY_CONFIG = {
             "Der Kaufpreis für das Grundstück beträgt insgesamt:",
           );
           set("kaufvertragKaufpreisZeile2", "");
-          set(
-            "kaufvertragKaufpreisAufteilung1",
-            `Davon entfallen auf das Grundstück ${euroText(landPreis)}.`,
-          );
+          set("kaufvertragKaufpreisAufteilung1", "");
         }
         loadImmobilienData();
         return;
