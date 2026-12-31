@@ -427,7 +427,6 @@ function generateBegriffeAbgrenzen() {
   const punkteTag = baPunkteTag(punkte);
 
   const aufgabe =
-    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Begriffe abgrenzen</h2>` +
     `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Tragen Sie ein X ein, wenn eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und tragen Sie auch dort ein X ein.</p>` +
     `<h3 style="margin:0.8em 0 0.4em;line-height:1.35;">Aufgabe ${punkteTag}</h3>` +
     baTabelleHtml(faelle, false);
