@@ -1,7 +1,7 @@
-<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 630" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #4b5563">
+<svg id="immobilienSVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 648" preserveAspectRatio="xMidYMid meet" style="height: auto;background-color:#fff;padding:0px;width:100%;max-width:720px;border:1px solid #4b5563">
   <defs id="customDefsImmobilien"/>
-  <rect x="2" y="2" width="716" height="628" fill="#fff"/>
-  <path d="M2 620 L2 2 L718 2 L718 620" fill="none" stroke="#4b5563" stroke-width="1"/>
+  <rect x="2" y="2" width="716" height="646" fill="#fff"/>
+  <path d="M2 638 L2 2 L718 2 L718 638" fill="none" stroke="#4b5563" stroke-width="1"/>
 
   <!-- Kopf -->
   <text x="360" y="32" font-family="Calibri" font-size="26" font-weight="bold" text-anchor="middle" fill="#000000">Kaufvertrag (Auszug)</text>
@@ -11,67 +11,68 @@
   <!-- § 1 Vertragsparteien -->
   <text x="24" y="94" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 1 Vertragsparteien</text>
   <text x="24" y="114" font-family="Arial" font-size="13" fill="#000000">Zwischen</text>
-  <text x="24" y="134" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">...</text>
-  <text x="24" y="152" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Verkäufer genannt –</text>
-  <text x="24" y="174" font-family="Arial" font-size="13" fill="#000000">und</text>
-  <text id="kaufvertragKaeuferName" x="24" y="194" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Firma Beispiel GmbH,</text>
-  <text id="kaufvertragKaeuferStrasseOrt" x="24" y="212" font-family="Arial" font-size="13" fill="#000000">Beispielstraße 5, 90500 Schwabach,</text>
-  <text id="kaufvertragKaeuferVertreter" x="24" y="230" font-family="Arial" font-size="13" fill="#000000">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
-  <text x="24" y="248" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Käufer genannt –</text>
-  <text x="24" y="270" font-family="Arial" font-size="13" fill="#000000">wird folgender Vertrag geschlossen.</text>
+  <text id="kaufvertragVerkaeuferName" x="24" y="134" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Andreas Hofmann</text>
+  <text id="kaufvertragVerkaeuferAdresse" x="24" y="152" font-family="Arial" font-size="13" fill="#000000">Lindenstraße 17, 85406 Zolling</text>
+  <text x="24" y="170" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Verkäufer genannt –</text>
+  <text x="24" y="192" font-family="Arial" font-size="13" fill="#000000">und</text>
+  <text id="kaufvertragKaeuferName" x="24" y="212" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Firma Beispiel GmbH,</text>
+  <text id="kaufvertragKaeuferStrasseOrt" x="24" y="230" font-family="Arial" font-size="13" fill="#000000">Beispielstraße 5, 90500 Schwabach,</text>
+  <text id="kaufvertragKaeuferVertreter" x="24" y="248" font-family="Arial" font-size="13" fill="#000000">vertreten durch die Geschäftsführerin Erika Beispiel,</text>
+  <text x="24" y="266" font-family="Arial" font-size="13" font-style="italic" fill="#000000">– nachfolgend Käufer genannt –</text>
+  <text x="24" y="288" font-family="Arial" font-size="13" fill="#000000">wird folgender Vertrag geschlossen.</text>
 
   <!-- § 2 Kaufgegenstand -->
-  <text x="24" y="304" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 2 Kaufgegenstand</text>
-  <text x="24" y="326" font-family="Arial" font-size="13" fill="#000000">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
-  <text x="24" y="342" font-family="Arial" font-size="13" fill="#000000">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
-  <text x="24" y="364" font-family="Arial" font-size="13" fill="#000000">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
-  <text x="24" y="380" font-family="Arial" font-size="13" fill="#000000">– Flurstück: <tspan id="kaufvertragFlurstueck">123/4</tspan></text>
-  <text x="24" y="396" font-family="Arial" font-size="13" fill="#000000">– Grundstücksgröße: 2.500 m²</text>
-  <text x="24" y="412" font-family="Arial" font-size="13" fill="#000000">– Anschrift: <tspan id="kaufvertragObjektAdresse">Musterstraße 1, 90400 Nürnberg</tspan></text>
-  <text id="kaufvertragObjektBeschreibung1" x="24" y="438" font-family="Arial" font-size="13" fill="#000000">Das Grundstück ist mit einer gewerblich genutzten Produktionshalle</text>
-  <text id="kaufvertragObjektBeschreibung2" x="24" y="454" font-family="Arial" font-size="13" fill="#000000">einschließlich Büro- und Lagerflächen bebaut.</text>
+  <text x="24" y="322" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 2 Kaufgegenstand</text>
+  <text x="24" y="344" font-family="Arial" font-size="13" fill="#000000">Der Verkäufer ist Eigentümer des im Grundbuch des Amtsgerichts <tspan id="kaufvertragAmtsgericht">Nürnberg</tspan>, Grundbuch von</text>
+  <text x="24" y="360" font-family="Arial" font-size="13" fill="#000000">Musterstadt, Blatt 1234, eingetragenen Grundstücks.</text>
+  <text x="24" y="382" font-family="Arial" font-size="13" fill="#000000">– Gemarkung: <tspan id="kaufvertragGemarkung">Musterstadt</tspan></text>
+  <text x="24" y="398" font-family="Arial" font-size="13" fill="#000000">– Flurstück: <tspan id="kaufvertragFlurstueck">123/4</tspan></text>
+  <text x="24" y="414" font-family="Arial" font-size="13" fill="#000000">– Grundstücksgröße: 2.500 m²</text>
+  <text x="24" y="430" font-family="Arial" font-size="13" fill="#000000">– Anschrift: <tspan id="kaufvertragObjektAdresse">Musterstraße 1, 90400 Nürnberg</tspan></text>
+  <text id="kaufvertragObjektBeschreibung1" x="24" y="456" font-family="Arial" font-size="13" fill="#000000">Das Grundstück ist mit einer gewerblich genutzten Produktionshalle</text>
+  <text id="kaufvertragObjektBeschreibung2" x="24" y="472" font-family="Arial" font-size="13" fill="#000000">einschließlich Büro- und Lagerflächen bebaut.</text>
 
   <!-- § 3 Kaufpreis -->
-  <text x="24" y="490" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 3 Kaufpreis</text>
-  <text id="kaufvertragKaufpreisZeile1" x="24" y="512" font-family="Arial" font-size="13" fill="#000000">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
-  <text id="kaufvertragKaufpreisZeile2" x="24" y="528" font-family="Arial" font-size="13" fill="#000000">Gebäude beträgt insgesamt:</text>
-  <text id="kaufvertragKaufpreis" x="24" y="560" font-family="Calibri" font-size="24" font-weight="bold" fill="#000000">850.000,00 Euro</text>
-  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="588" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Davon entfallen auf das Grundstück 350.000,00 Euro und auf das Gebäude 500.000,00 Euro.</text>
+  <text x="24" y="508" font-family="Calibri" font-size="17" font-weight="bold" fill="#000000">§ 3 Kaufpreis</text>
+  <text id="kaufvertragKaufpreisZeile1" x="24" y="530" font-family="Arial" font-size="13" fill="#000000">Der Kaufpreis für das Grundstück einschließlich der vorhandenen</text>
+  <text id="kaufvertragKaufpreisZeile2" x="24" y="546" font-family="Arial" font-size="13" fill="#000000">Gebäude beträgt insgesamt:</text>
+  <text id="kaufvertragKaufpreis" x="24" y="578" font-family="Calibri" font-size="24" font-weight="bold" fill="#000000">850.000,00 Euro</text>
+  <text id="kaufvertragKaufpreisAufteilung1" x="24" y="606" font-family="Arial" font-size="13" font-weight="bold" fill="#000000">Davon entfallen auf das Grundstück 350.000,00 Euro und auf das Gebäude 500.000,00 Euro.</text>
 
-  <circle cx="10" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="30" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="50" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="70" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="90" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="110" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="130" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="150" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="170" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="190" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="210" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="230" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="250" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="270" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="290" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="310" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="330" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="350" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="370" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="390" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="410" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="430" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="450" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="470" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="490" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="510" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="530" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="550" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="570" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="590" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="610" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="630" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="650" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="670" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="690" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
-  <circle cx="710" cy="630" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="10" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="30" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="50" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="70" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="90" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="110" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="130" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="150" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="170" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="190" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="210" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="230" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="250" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="270" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="290" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="310" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="330" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="350" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="370" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="390" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="410" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="430" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="450" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="470" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="490" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="510" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="530" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="550" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="570" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="590" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="610" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="630" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="650" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="670" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="690" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
+  <circle cx="710" cy="648" r="10" stroke-width="1" stroke="#4b5563" fill="#fff" />
 </svg>

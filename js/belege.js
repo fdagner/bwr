@@ -2796,6 +2796,40 @@ function immobilienFlurstueckWert() {
   return immobilienFlurstueck;
 }
 
+const IMMOBILIEN_VERKAEUFER = [
+  { vorname: "Andreas", nachname: "Hofmann" },
+  { vorname: "Sabine", nachname: "Wagner" },
+  { vorname: "Thomas", nachname: "Schneider" },
+  { vorname: "Julia", nachname: "Becker" },
+];
+const IMMOBILIEN_VERKAEUFER_STRASSEN = [
+  "Lindenstraße",
+  "Bahnhofstraße",
+  "Gartenstraße",
+  "Hauptstraße",
+  "Schulstraße",
+];
+let immobilienVerkaeufer = null;
+
+function immobilienVerkaeuferWert() {
+  if (!immobilienVerkaeufer) {
+    const person =
+      IMMOBILIEN_VERKAEUFER[
+        Math.floor(Math.random() * IMMOBILIEN_VERKAEUFER.length)
+      ];
+    const strasse =
+      IMMOBILIEN_VERKAEUFER_STRASSEN[
+        Math.floor(Math.random() * IMMOBILIEN_VERKAEUFER_STRASSEN.length)
+      ];
+    const hausnummer = Math.floor(Math.random() * 99) + 1;
+    immobilienVerkaeufer = {
+      name: `${person.vorname} ${person.nachname}`,
+      strasse: `${strasse} ${hausnummer}`,
+    };
+  }
+  return immobilienVerkaeufer;
+}
+
 function loadImmobilienData() {
   loadBelegData("immobilien", "datenImmobilien");
   const selectedName = document.getElementById("datenImmobilien")?.value;
@@ -2850,6 +2884,15 @@ function loadImmobilienData() {
     );
   };
   setzeVertragspartei("kaufvertragKaeufer", selectedData);
+  const verkaeufer = immobilienVerkaeuferWert();
+  setText("kaufvertragVerkaeuferName", verkaeufer.name);
+  setText(
+    "kaufvertragVerkaeuferAdresse",
+    [
+      verkaeufer.strasse,
+      `${selectedData?.adresse?.plz || ""} ${selectedData?.adresse?.ort || "Musterstadt"}`.trim(),
+    ].join(", "),
+  );
   setText(
     "kaufvertragAmtsgericht",
     selectedData?.adresse?.ort || "Musterstadt",
