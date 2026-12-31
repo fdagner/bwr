@@ -1119,7 +1119,7 @@ function immoFallGrundsteuer(kunde, variante) {
     typLabel: "Grundsteuer",
     titel: "Grundsteuer",
     text: perBank
-      ? `Für das Betriebsgrundstück von ${kunde} wird die Grundsteuer von ${immoFormatEuro(betrag)} per Bank abgebucht. ${aufgabe}`
+      ? `Für das Betriebsgrundstück von ${kunde} wird die Grundsteuer von ${immoFormatEuro(betrag)} direkt per Bank abgebucht. ${aufgabe}`
       : `Der Bescheid über die Grundsteuer für das Betriebsgrundstück von ${kunde} liegt vor. Die Grundsteuer beträgt ${immoFormatEuro(betrag)}. ${aufgabe}`,
     soll: [{ konto: IMMO_GRST, betrag }],
     haben: [{ konto: perBank ? IMMO_BK : IMMO_VE, betrag }],
