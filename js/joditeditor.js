@@ -2,9 +2,7 @@
  * @file Initialisiert und synchronisiert den Jodit-HTML-Editor f?r Aufgaben- und L?sungscontainer auf den BwR-Seiten.
  */
 // js/joditeditor.js
-// Source-derived values; review when the underlying legal basis changes.
 // SVG-Container (Beleg-Vorschauen) werden uebersprungen.
-// Source-derived values; review when the underlying legal basis changes.
 
 (function () {
   "use strict";
@@ -556,11 +554,7 @@
           try {
             editor.focus();
           } catch (e) {}
-          // Source-derived values; review when the underlying legal basis changes.
           // 1) zuletzt getrackte Auswahl im Editor,
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
           let gesetzt = false;
           if (editor._letzteAuswahl) {
             try {
@@ -618,8 +612,6 @@
           } else if (content.trim().startsWith("<svg")) {
             //_feat Beleg bleibt portabel: Inline-SVG vorab zu einer base64-Daten-URL
             // (PNG) wandeln, damit kopierter Quelltext (z. B. Moodle-Textfeld)
-            // Source-derived values; review when the underlying legal basis changes.
-            // Source-derived values; review when the underlying legal basis changes.
             try {
               const root = new DOMParser().parseFromString(
                 content,
@@ -676,9 +668,6 @@
             editor.value = (editor.value || "") + html;
           }
 
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
           editorZuBase64(editor).catch(function (e) {
             console.warn("Base64-Bereinigung nach Einfügen fehlgeschlagen", e);
           });
@@ -690,7 +679,6 @@
 
     zeichEintraefe(items);
 
-    // Source-derived values; review when the underlying legal basis changes.
     box
       .querySelector("#pickCollection")
       .addEventListener("change", async function () {
@@ -993,11 +981,7 @@
     return wrap.innerHTML;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // "value" sonst NICHT aktualisiert und ein veralteter Quelltext stehen bleibt).
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements editorZuBase64.
    *
@@ -1091,7 +1075,6 @@
   function kopiereFormatierung(ed) {
     const msg = function (text) {
       try {
-        // Source-derived values; review when the underlying legal basis changes.
         let toast = document.getElementById("jodit-toast");
         if (!toast) {
           toast = document.createElement("div");
@@ -1569,9 +1552,7 @@
   function initJodit(el) {
     if (!el) return null;
     //~Jodit Guard: img/svg-Kindelemente = generierte Belege -> nicht als Editor
-    // Source-derived values; review when the underlying legal basis changes.
     // z. B. lb8-2-bestellmenge, wo der Container die gerenderte Aufgabe
-    // Source-derived values; review when the underlying legal basis changes.
     // JODIT-CUSTOM: Belege-Guard (nicht entfernen bei Updates)
     const hatBelege =
       el.querySelector && (el.querySelector("svg") || el.querySelector("img"));
@@ -1607,16 +1588,14 @@
     try {
       editor = Jodit.make(el, {
         height: "auto",
-        minHeight: 120, // Source-derived values; review when the underlying legal basis changes.
+        minHeight: 120,
         toolbar: true,
         toolbarAdaptive: false,
         // JODIT-CUSTOM: Schriftfarbe als erster Tab im Farb-Popup (statt Hintergrund)
         colorPickerDefaultTab: "color",
         // Kein externes CDN (cdnjs.cloudflare.com) - Ace und Beautify werden
-        // Source-derived values; review when the underlying legal basis changes.
         // theme-idle_fingers, worker-html, ext-searchbox) an dieselbe Basis-URL an.
         // JODIT-CUSTOM: Cloudflare/CDN-Vermeidung (nicht entfernen bei Updates)
-        // Source-derived values; review when the underlying legal basis changes.
         // von cdnjs.cloudflare.com (Datenabfluss!).
         sourceEditorCDNUrlsJS: ["js/libraries/ace.js"],
         beautifyHTMLCDNUrlsJS: [
@@ -1688,7 +1667,6 @@
             tooltip: "Inhalt als HTML-Datei herunterladen",
             exec: function (ed) {
               try {
-                // Source-derived values; review when the underlying legal basis changes.
                 bereiteHtmlZumKopieren(ed).then(function (html) {
                   const blob = new Blob([html], {
                     type: "text/html;charset=utf-8",
@@ -1767,9 +1745,7 @@
       } catch (e) {
         console.warn("Farbbefehle konnten nicht ersetzt werden", e);
       }
-      // Source-derived values; review when the underlying legal basis changes.
       // braucht sie, weil der Auswahl-Dialog den Fokus wegnimmt und Jodits
-      // Source-derived values; review when the underlying legal basis changes.
       try {
         editor._letzteAuswahl = null;
         editor.e.on("selectionchange", function () {
@@ -1796,12 +1772,7 @@
       }
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     // Trigger: Jodit 'change' UND MutationObserver am Editor-DOM (programmatische
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     // weiteres Event, findet aber nichts mehr zu bereinigen.
     try {
       let konvertiereLaeuft = false;
@@ -1848,7 +1819,6 @@
         if (window.__joditBase64Observer) window.__joditBase64Observer.push(mo);
         else window.__joditBase64Observer = [mo];
       }
-      // Source-derived values; review when the underlying legal basis changes.
       setTimeout(versucheKonvertierung, 400);
     } catch (e) {
       console.warn("Auto-Base64-Konvertierung nicht registriert", e);
@@ -1924,14 +1894,11 @@
         .forEach(function (el) {
           if (managed.has(el)) return;
           if (el.closest(".jodit-container, .jodit-wysiwyg")) return;
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
           if (
             el.hasAttribute("data-jodit-skip") ||
             el.closest('[data-jodit-skip="1"]')
           )
             return;
-          // Source-derived values; review when the underlying legal basis changes.
           // Bilder (PNG-Daten-URLs) sind erzeugte Belege, keine Editier-Umgebung
           if (
             el.querySelector &&
@@ -1939,7 +1906,6 @@
           )
             return;
           //_doc Auch auf Diagramm-/Aufgabenblatt-Seiten (ApexCharts) kein Jodit:
-          // Source-derived values; review when the underlying legal basis changes.
           if (window.ApexCharts) return;
           initJodit(el);
         });
@@ -1996,7 +1962,6 @@
     /* window.print nicht überschreibbar – beforeprint/afterprint übernehmen das */
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements initAll.
    *
@@ -2012,7 +1977,6 @@
         )
           return;
         //_doc Auf Diagramm-/Aufgabenblatt-Seiten (ApexCharts) ist der contenteditable
-        // Source-derived values; review when the underlying legal basis changes.
         // Text-Editor. Jodit dort zu initialiseren fress.mit den Generator-Flows,
         // weil die Seite direkt innerHTML schreibt und Jodit zwischenspeichert.
         if (window.ApexCharts) return;

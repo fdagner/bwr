@@ -46,7 +46,6 @@ function openCity(evt, cityName) {
   var dd = document.getElementById("tabDropdown");
   if (dd) dd.value = cityName;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let moodleDropdown = document.getElementById("moodleDropdown");
 
   if (moodleDropdown) {

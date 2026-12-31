@@ -2,7 +2,6 @@
  * @file Verwaltet die lokale Belegsammlung (Collections) inklusive Speicherung und Zuordnung von Belegen.
  */
 // js/collection.js
-// Source-derived values; review when the underlying legal basis changes.
 
 (function () {
   "use strict";
@@ -51,7 +50,6 @@
       req.onerror = function (e) {
         reject(e.target.error);
       };
-      // Source-derived values; review when the underlying legal basis changes.
       req.onblocked = function () {
         console.error(
           "[bwR-Sammlung] IndexedDB blockiert. Alle Tabs der Website schließen und neu öffnen.",
@@ -807,7 +805,6 @@
     return added;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Setzt bei gespeicherten SVG-Belegen feste Maße aus der `viewBox` und
    * entfernt den responsiven Inline-Style
@@ -846,7 +843,6 @@
    * @returns {unknown}
    */
   function buildExportHTML(items, collection, includeSolutions) {
-    // Source-derived values; review when the underlying legal basis changes.
     const base = items.filter(function (it) {
       return it.type !== "loesung";
     });
@@ -952,7 +948,6 @@
       .replace(/>/g, "&gt;");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   /**
    * Implements downloadHTML.

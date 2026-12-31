@@ -7,7 +7,6 @@
  * Depends on: `moodleFragen` and helpers like `moodleBetrag()`.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -27,7 +26,6 @@
 function moodleErfasseStaat(d) {
   const nr = String(d.nr).padStart(2, "0");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = [
     {
       d: d.aufwandskonto,

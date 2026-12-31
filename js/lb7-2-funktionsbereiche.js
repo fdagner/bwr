@@ -10,7 +10,6 @@
  * Used by: see including page
  */
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteFunktionsbereiche = [];
 
 // ============================================================================
@@ -20,7 +19,6 @@ let letzteGenerierteFunktionsbereiche = [];
 // `bereich` (functional area) and `begruendung` (reasoning for the solution).
 
 const aussagenDatenbank = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Unternehmensleitung ist für die strategische Planung und Führung des gesamten Unternehmens zuständig.",
@@ -62,7 +60,6 @@ const aussagenDatenbank = [
       "Rechnungswesen und Verwaltung sind Teil der kaufmännischen Leitung. Die technische Leitung ist für Produktion und technische Prozesse zuständig – nicht für kaufmännische Aufgaben.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Beschaffung (Einkauf) ist dafür verantwortlich, dass die notwendigen Werkstoffe für die Produktion rechtzeitig und kostengünstig eingekauft werden.",
@@ -96,7 +93,6 @@ const aussagenDatenbank = [
       "Die Preisgestaltung gegenüber Kunden ist Aufgabe des Absatzbereichs (Verkauf). Der Beschaffungsbereich verhandelt nur die Einkaufspreise für Werkstoffe bei Lieferanten.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Im Werkstofflager werden die eingekauften Werkstoffe aufbewahrt, bis sie von der Fertigung benötigt werden.",
@@ -114,7 +110,6 @@ const aussagenDatenbank = [
       "Es gibt zwei getrennte Lager: Das Werkstofflager kommt vor der Fertigung und enthält Materialien zur Verarbeitung. Das Lager für Fertigerzeugnisse kommt nach der Fertigung und enthält fertige Produkte, die an Kunden verkauft werden.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "In der Fertigung werden Werkstoffe (z. B. Rohstoffe und Fremdbauteile) zu verkaufsfertigen Fertigerzeugnissen verarbeitet.",
@@ -148,7 +143,6 @@ const aussagenDatenbank = [
       "Was und wie viel produziert wird, richtet sich nach den Bestellungen und Absatzplänen des Verkaufs. Ohne diese Abstimmung würden entweder zu viele oder zu wenige Produkte hergestellt.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die in der Fertigung hergestellten Fertigerzeugnisse werden zunächst ins Lager gebracht und von dort vom Absatz an Kunden geliefert.",
@@ -158,7 +152,6 @@ const aussagenDatenbank = [
       "Nach der Produktion wandern die fertigen Produkte ins Lager für Fertigerzeugnisse. Erst wenn ein Kunde bestellt, entnimmt der Absatz die Ware aus diesem Lager und veranlasst die Lieferung.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Der Absatzbereich (Verkauf) ist dafür zuständig, die Fertigerzeugnisse an Kunden zu verkaufen.",
@@ -183,7 +176,6 @@ const aussagenDatenbank = [
       "Der Einkauf von Werkstoffen ist Aufgabe der Beschaffung, nicht des Absatzes. Der Absatz kümmert sich ausschließlich um den Verkauf der fertigen Erzeugnisse an Kunden.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "In einem Fertigungsunternehmen läuft der Ablauf so: Lieferant → Beschaffung → Werkstofflager → Fertigung → Lager Fertigerzeugnisse → Absatz → Kunde.",
@@ -252,7 +244,6 @@ function zeigeZufaelligeWahrFalsch() {
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
   letzteGenerierteFunktionsbereiche = ausgewaehlte;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const svgHTML = `
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" style="width:100%;height: auto;max-width:980px;display:block;margin-bottom:16px;font-family:Arial,sans-serif;">
 
@@ -409,7 +400,6 @@ function zeigeZufaelligeWahrFalsch() {
 
   </svg>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgHTML;
 
@@ -428,7 +418,6 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
 
   // One solution box per statement with area, verdict and reasoning.
@@ -455,11 +444,8 @@ function zeigeZufaelligeWahrFalsch() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // "wahr"/"falsch". Solution plus hints for multiple attempts, as in
-// Source-derived values; review when the underlying legal basis changes.
 
 const MOODLE_FB_PRAEFIX = "7.2-"; // Learning area 7.2
 const MOODLE_FB_TITELENDE = "meinBwR-Funktionsbereiche";

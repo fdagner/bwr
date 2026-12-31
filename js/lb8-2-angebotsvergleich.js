@@ -26,7 +26,6 @@ function avPunkteTag(punkte) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const S = {
   kartenGrid:
@@ -91,7 +90,6 @@ const S = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -157,7 +155,6 @@ function fillBezeichnungsfelderEinkauf(unternehmensName) {
       const el = document.getElementById(`bezeichnung${konto}_${i}`);
       if (!el) return;
       const eintragW = liste[i];
-      // Source-derived values; review when the underlying legal basis changes.
       el.value =
         typeof eintragW === "object" && eintragW !== null
           ? (eintragW.name ?? "")
@@ -282,7 +279,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -423,7 +419,6 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements genAehnlicheEinzelpreise.
@@ -627,10 +622,9 @@ function befuelleZufallswerte() {
 // ============================================================================
 // KONTENPLAN
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const VORST = kontoLabel("2600"); // Vorsteuer
-const VORST_ABK = kontoLabel("2600", true); // Source-derived values; review when the underlying legal basis changes.
+const VORST_ABK = kontoLabel("2600", true);
 
 const kuerzelZuKonto = {
   AWR: kontoLabel("6000"),
@@ -752,14 +746,10 @@ function erzeugeURLFuerAngebotsvergleich(d) {
   const p = new URLSearchParams();
   const now = new Date();
   p.set("beleg", "rechnung");
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const menge =
     d.menge !== undefined && !isNaN(d.menge) ? String(d.menge) : "1";
   const einheit = (d.einheit || "Stk.").trim();
   if (d.einzelpreis) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     p.set("einzelpreis1", String(d.einzelpreis));
   } else if (d.listeneinkaufspreis) {
     p.set("einzelpreis1", parseNumericValue(d.listeneinkaufspreis));
@@ -785,7 +775,6 @@ function erzeugeURLFuerAngebotsvergleich(d) {
   return `belege.html?${p.toString()}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let avMailRegistrierung = [];
 /**
  * Implements avMailQuelleAnlegen.
@@ -813,7 +802,6 @@ function avMailUrlErzeugen(quelleIdx) {
 }
 window.avMailUrlErzeugen = avMailUrlErzeugen;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements erzeugeMailURLAngebotsvergleich.
  *
@@ -837,7 +825,6 @@ function erzeugeMailURLAngebotsvergleich(d, buchstabe) {
   return `belege.html?${p.toString()}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements erzeugeAngebotsvergleichMailText.
  *
@@ -1026,7 +1013,6 @@ function renderBuchungssatzBlock(
 function kalkZeileNormal(label, wert) {
   return `<tr><td style="${S.kalkNormalTd}">${label}</td><td style="${S.kalkNormalTdR}">${wert}</td></tr>`;
 }
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements kalkZeileNormalPct.
  *
@@ -1178,7 +1164,6 @@ function zeigeZufaelligenSatz() {
   };
   const belegDaten = istAGuenstig ? belegDatenA : belegDatenB;
   const belegUrl = erzeugeURLFuerAngebotsvergleich(belegDaten);
-  // Source-derived values; review when the underlying legal basis changes.
   const mailQuelleA = avMailQuelleAnlegen("A", belegDatenA);
   const mailQuelleB = avMailQuelleAnlegen("B", belegDatenB);
 
@@ -1226,7 +1211,6 @@ function zeigeZufaelligenSatz() {
     diff,
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
   const karteA_aufgabe = `
 <div style="${S.aKarte}">
   <div style="${S.aKarteTitel}">Angebot A </div>
@@ -1281,7 +1265,6 @@ function zeigeZufaelligenSatz() {
     </button>
   </div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const karteB_loesung = `
 <div style="${S.lKarte}">
   <div style="${S.lKarteTitel}">
@@ -2144,7 +2127,6 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',
   );

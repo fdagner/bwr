@@ -382,7 +382,6 @@ function showConfetti() {
     ].join(";");
     container.appendChild(piece);
   }
-  // Source-derived values; review when the underlying legal basis changes.
   if (!document.getElementById("kontle-confetti-style")) {
     const style = document.createElement("style");
     style.id = "kontle-confetti-style";
@@ -394,13 +393,11 @@ function showConfetti() {
     ].join("\n");
     document.head.appendChild(style);
   }
-  // Source-derived values; review when the underlying legal basis changes.
   setTimeout(() => {
     container.remove();
   }, 4500);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements exportHTML.
  *
@@ -412,7 +409,6 @@ async function exportHTML() {
     const styleEl = document.querySelector("style");
     const css = styleEl ? styleEl.textContent : "";
 
-    // Source-derived values; review when the underlying legal basis changes.
     let jsCode = "";
     try {
       const resp = await fetch("js/kontle-inline.js");
@@ -421,8 +417,6 @@ async function exportHTML() {
       jsCode = "/* JS konnte nicht geladen werden */";
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     // das eingebettete Script nicht vorzeitig beendet.
     const safeJs = jsCode.replace(/<\/script>/gi, "<\\/script>");
     const scriptClose = "<" + "/script>";
@@ -467,10 +461,8 @@ ${safeJs}
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 window.exportHTML = exportHTML;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zeigeKontleHinweis.
  *
@@ -510,7 +502,6 @@ function zeigeKontleHinweis(text, typ) {
   }, 4000);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zeigeAntwort.
  *

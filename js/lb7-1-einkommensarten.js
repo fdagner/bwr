@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Einkommensarten (LB 7.1): ordnet Einkommen den verschiedenen Einkommensarten zu.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const familienNamen = [
@@ -70,7 +69,6 @@ const weiblVornamen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const FARBEN = {
@@ -85,7 +83,6 @@ const FARBEN = {
 // ============================================================================
 
 const fallbeispiele = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "arbeit_n",
     beschreibung: (n) =>
@@ -143,7 +140,6 @@ const fallbeispiele = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "arbeit_s",
     beschreibung: (n) =>
@@ -201,7 +197,6 @@ const fallbeispiele = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "vermoegen",
     beschreibung: (n) =>
@@ -259,7 +254,6 @@ const fallbeispiele = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "transfer",
     beschreibung: (n) =>
@@ -317,11 +311,9 @@ const fallbeispiele = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -344,7 +336,6 @@ function quelleFarbe(quelle) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -379,18 +370,16 @@ function zeigeZufaelligeEinkommensaufgaben() {
     text: fall.beschreibung(namen[idx]),
   }));
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = `<h2>Einkommensarten</h2>`;
   html += `<p>Lies die folgenden Fallbeispiele. Trage für jedes Fallbeispiel genau einen Akteur, eine Einkommensart und eine Einkommensquelle in die Tabelle unten ein.</p>`;
   html += `<ol>`;
 
   letzteGenerierteAufgaben.forEach(({ text }, idx) => {
-    html += `<li>${text}</li>`; // Source-derived values; review when the underlying legal basis changes.
+    html += `<li>${text}</li>`;
   });
 
   html += `</ol>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3>Tabelle</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:650px;">`;
   html += `<thead><tr style="background:#eee;">
@@ -411,7 +400,6 @@ function zeigeZufaelligeEinkommensaufgaben() {
 
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;" class="loesung">Lösung</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:650px;">`;
   html += `<thead><tr style="background:#eee;">
@@ -594,7 +582,7 @@ function toggleKiPromptVorschau() {
   const isHidden = getComputedStyle(vorschau).display === "none";
   if (isHidden) {
     vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText(); // Source-derived values; review when the underlying legal basis changes.
+    vorschau.textContent = erstelleKiPromptText();
     btn.textContent = "Vorschau ausblenden ▲";
   } else {
     vorschau.style.display = "none";

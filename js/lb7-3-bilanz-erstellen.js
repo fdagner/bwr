@@ -64,7 +64,6 @@ const bilanzPostenDefinitionen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -80,11 +79,10 @@ function getRandomValueInRange(min, max) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let letztePosten = [];
-let letzteBilanzLoesung = null; // Source-derived values; review when the underlying legal basis changes.
+let letzteBilanzLoesung = null;
 
 // ============================================================================
 // KI-ASSISTENT PROMPT
@@ -158,7 +156,6 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -186,10 +183,8 @@ function generiereAufgabe() {
   const bilanzsumme = avSumme + uvSumme;
   const ek = bilanzsumme - fkSumme;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const shuffled = shuffle(posten);
 
-  // Source-derived values; review when the underlying legal basis changes.
   letzteBilanzLoesung = {
     av,
     uv,
@@ -225,7 +220,6 @@ function generiereAufgabe() {
       </tbody>
     </table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungHTML = `<h2 class="loesung">Lösung</h2>
     <table style="border-collapse: collapse;font-family:calibri;background-color:#fff;min-width:700px;max-width:1400px;line-height:1;margin:0 auto;" class="bilanz-tabelle">
       <tbody>
@@ -241,9 +235,6 @@ function generiereAufgabe() {
           <td style="width:25%;text-align:right;padding-right:4px;">${formatCurrency(ek)}</td>
         </tr>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const aktivaZeilen = [
     ...av.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
     { label: "II. Umlaufvermögen", value: "", bold: true },
@@ -338,11 +329,9 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Aufgabe: unsortierte Bilanzposten-Liste + Aufforderung, die Bilanz zu
 // erstellen. Vorlage (HTML-Editor): leere Bilanz (Aktiva/Passiva) zum
-// Source-derived values; review when the underlying legal basis changes.
 
 const MOODLE_BILANZ_PUNKTE = 3; // 3 Punkte je Frage
 
@@ -445,7 +434,6 @@ function mbAufgabeHtml() {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mbLoesungHtml.
  *

@@ -17,7 +17,6 @@
 let yamlData = []; // Initialize yamlData as an empty array
 let nummerKunde = 0;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Builds a stable deduplication key for receipt (Belege) company objects.
  *
@@ -81,7 +80,6 @@ function dedupliziereUnternehmenBelege(liste) {
   return out;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Initializes the shared `yamlData` array.
  *
@@ -97,7 +95,6 @@ function dedupliziereUnternehmenBelege(liste) {
  * @returns {Promise<void>} Resolves after dropdowns were updated.
  */
 async function initializeYamlData() {
-  // Source-derived values; review when the underlying legal basis changes.
   //    js/unternehmen.yml sofort sichtbar werden. Cache nur als Fallback.
   let coreData = [];
   try {
@@ -120,8 +117,6 @@ async function initializeYamlData() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let zusaetzliche = [];
   const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedJSON) {
@@ -129,7 +124,7 @@ async function initializeYamlData() {
       const uploaded = JSON.parse(uploadedJSON);
       const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
       for (const u of uploaded) {
-        if (existiertInCoreBelege(u, coreData)) continue; // Source-derived values; review when the underlying legal basis changes.
+        if (existiertInCoreBelege(u, coreData)) continue;
         if (verwendeteIds.has(u?.unternehmen?.id)) {
           const maxId = Math.max(
             0,
@@ -165,10 +160,8 @@ async function initializeYamlData() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   yamlData = dedupliziereUnternehmenBelege([...coreData, ...zusaetzliche]);
 
-  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
 
   // Dropdowns aktualisieren
@@ -231,7 +224,6 @@ function safelyParseSVG(svgText) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const DROPDOWN_CONFIG = {
   datenKunde: { onChange: loadCompanyData, autoUpdate: true },
@@ -270,7 +262,6 @@ const DROPDOWN_CONFIG = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Creates an invoice number with an exact day-of-year prefix and random
  * suffix. This guarantees chronological ordering while allowing up to 100
@@ -407,9 +398,6 @@ const BELEG_FIELD_MAPPING = {
       const aktenzeichen = document.getElementById("bescheidAktenzeichen1");
       if (aktenzeichen) aktenzeichen.textContent = "K" + randomNum;
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const kfzNummer = document.getElementById("bescheidKfzNummer");
       if (kfzNummer) {
         const buchstaben = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -462,7 +450,6 @@ const BELEG_FIELD_MAPPING = {
         "logo-placeholderMahnung",
       );
       // Trennlinie im Briefkopf in der Akzentfarbe des Modells
-      // Source-derived values; review when the underlying legal basis changes.
       SafeDOM.setAttr(
         "mahnungAkzentlinie",
         "fill",
@@ -523,7 +510,6 @@ const BELEG_FIELD_MAPPING = {
 
       window.nummerKunde = data.unternehmen.id;
 
-      // Source-derived values; review when the underlying legal basis changes.
       if (data.unternehmen?.branche?.trim() === "Familie") {
         SafeDOM.setAttr("nameKunde", "transform", "translate(0, 20)");
       }
@@ -554,7 +540,6 @@ const BELEG_FIELD_MAPPING = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const FormatHelper = {
   // Auf 2 Dezimalstellen runden
@@ -569,7 +554,6 @@ const FormatHelper = {
     return formatted.replace(/\./g, " ");
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   currency: (amount) => {
     return new Intl.NumberFormat("de-DE", {
       style: "currency",
@@ -577,7 +561,6 @@ const FormatHelper = {
     }).format(amount);
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   currencyWithSign: (amount) => {
     const formatted = new Intl.NumberFormat("de-DE", {
       style: "currency",
@@ -588,7 +571,6 @@ const FormatHelper = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Reads a numeric value from an input element.
  *
@@ -599,18 +581,15 @@ const FormatHelper = {
  */
 function getNumericValue(inputId) {
   const inputValue = document.getElementById(inputId).value;
-  return parseFloat(inputValue) || 0; // Source-derived values; review when the underlying legal basis changes.
+  return parseFloat(inputValue) || 0;
 }
 
 // Zufallsgeneratoren
 const RandomHelper = {
-  // Source-derived values; review when the underlying legal basis changes.
   number: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
 
-  // Source-derived values; review when the underlying legal basis changes.
   sevenDigit: () => Math.floor(Math.random() * 9000000) + 1000000,
 
-  // Source-derived values; review when the underlying legal basis changes.
   time: () => {
     const hour = Math.floor(Math.random() * 7) + 10;
     const minute = Math.floor(Math.random() * 60);
@@ -619,11 +598,8 @@ const RandomHelper = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const SafeDOM = {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   alleMitId: (id) => Array.from(document.querySelectorAll(`[id="${id}"]`)),
   setText: (id, text) => {
     document.querySelectorAll(`[id="${id}"]`).forEach((el) => {
@@ -658,7 +634,6 @@ const SafeDOM = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Loads company data selected in a dropdown and writes it into the receipt
@@ -686,7 +661,6 @@ function loadBelegData(belegType, dropdownId) {
   const config = BELEG_FIELD_MAPPING[belegType];
   if (!config) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (config.fields) {
     Object.entries(config.fields).forEach(([elementId, path]) => {
       const elements = document.querySelectorAll(`[id="${elementId}"]`);
@@ -705,7 +679,6 @@ function loadBelegData(belegType, dropdownId) {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (config.classFields) {
     Object.entries(config.classFields).forEach(([className, path]) => {
       const elements = document.getElementsByClassName(className);
@@ -723,13 +696,11 @@ function loadBelegData(belegType, dropdownId) {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (config.customLogic) {
     config.customLogic(selectedData);
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Inserts a company logo into a target SVG container.
  *
@@ -801,13 +772,8 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
     probe.src = url;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // Eingebettete SVG-Dokumente (<image href=".svg">) clippen auf ihren EIGENEN
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Die Kindknoten werden "hygienisiert": metadata/script raus, alle IDs mit
-  // Source-derived values; review when the underlying legal basis changes.
   // und exakt per getBBox() in die Platzhalterbox eingepasst.
   const LOGO_PRÄFIX = "meinbwr-logo-";
 
@@ -835,7 +801,6 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
         ) {
           return bildeImageFallback(url);
         }
-        // Source-derived values; review when the underlying legal basis changes.
         let vw = 0,
           vh = 0,
           vx = 0,
@@ -881,7 +846,6 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
               if (alt && !idMap.hasOwnProperty(alt))
                 idMap[alt] = LOGO_PRÄFIX + alt;
             });
-          // Source-derived values; review when the underlying legal basis changes.
           [wurzel]
             .concat(Array.from(wurzel.querySelectorAll("[id]")))
             .forEach(function (el) {
@@ -967,7 +931,6 @@ function loadLogoToSVG(logoUrl, svgContainerId, placeholderId) {
   versucheInline(imageUrl);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Returns the appropriate registry prefix (HRA vs. HRB) for a legal form.
  *
@@ -1042,7 +1005,6 @@ function applySupplierSpecificData(data) {
 
   adjustTextColor();
 
-  // Source-derived values; review when the underlying legal basis changes.
   loadSupplierLogo(data.unternehmen.logo);
 }
 
@@ -1061,7 +1023,6 @@ function removeSupplierLogos() {
     .forEach((el) => el.remove());
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Measures the rendered bounding box of an SVG graphics element in the
   * current SVG coordinate system.
@@ -1099,7 +1060,7 @@ function measureRenderedBBox(g) {
 
     const elCtm = el.getCTM();
     if (!elCtm) return;
-    const m = inv.multiply(elCtm); // Source-derived values; review when the underlying legal basis changes.
+    const m = inv.multiply(elCtm);
     [
       [b.x, b.y],
       [b.x + b.width, b.y],
@@ -1120,10 +1081,8 @@ function measureRenderedBBox(g) {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // die nach dem HTML-Parsing nicht mehr an einen Namespace gebunden sind
 const SVG_ELEMENTS = new Set([
-  // Source-derived values; review when the underlying legal basis changes.
   "svg",
   "g",
   "defs",
@@ -1150,7 +1109,6 @@ const SVG_ELEMENTS = new Set([
   // Beschreibung
   "title",
   "desc",
-  // Source-derived values; review when the underlying legal basis changes.
   "lineargradient",
   "radialgradient",
   "stop",
@@ -1223,7 +1181,7 @@ function loadSupplierLogo(logoUrl) {
   if (!svgContainer || !rectElement) return;
 
   const requestId =
-    ++supplierLogoRequestId; // Source-derived values; review when the underlying legal basis changes.
+    ++supplierLogoRequestId;
   removeSupplierLogos();
 
   const x = rectElement.getAttribute("x");
@@ -1279,7 +1237,6 @@ function loadSupplierLogo(logoUrl) {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.classList.add("logo-svg");
 
-    // Source-derived values; review when the underlying legal basis changes.
     ["fill", "stroke", "stroke-width", "style"].forEach((a) => {
       if (svgElement.getAttribute?.(a))
         g.setAttribute(a, svgElement.getAttribute(a));
@@ -1288,10 +1245,8 @@ function loadSupplierLogo(logoUrl) {
     while (svgElement.firstChild) g.appendChild(svgElement.firstChild);
     stripForeignNamespaces(g);
 
-    // Source-derived values; review when the underlying legal basis changes.
     svgContainer.appendChild(g);
 
-    // Source-derived values; review when the underlying legal basis changes.
     let ref = null; // {x, y, w, h}
     const vbAttr =
       svgElement.getAttribute?.("viewBox") ||
@@ -1333,7 +1288,7 @@ function loadSupplierLogo(logoUrl) {
         const tol = 0.05; // 5% tolerance
         const inside =
           bb.width === 0 ||
-          bb.height === 0 || // Source-derived values; review when the underlying legal basis changes.
+          bb.height === 0 ||
           (bb.x >= vx - vw * tol &&
             bb.y >= vy - vh * tol &&
             bb.x + bb.width <= vx + vw * (1 + tol) &&
@@ -1342,7 +1297,6 @@ function loadSupplierLogo(logoUrl) {
       }
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (!ref && bb.width > 0 && bb.height > 0) {
       ref = { x: bb.x, y: bb.y, w: bb.width, h: bb.height };
     }
@@ -1374,7 +1328,6 @@ function loadSupplierLogo(logoUrl) {
   xhr.send();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Writes a PNG blob to the clipboard.
   *
@@ -1425,7 +1378,6 @@ function kopiereGrafikInZwischenablage(typ) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 function exportPNG(
   containerId,
   filename = "download.png",
@@ -1436,8 +1388,6 @@ function exportPNG(
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // sonst nur dieses eine SVG-Icon rendern statt den ganzen Beleg.
   const svg = forceRaster ? null : container.querySelector(":scope > svg");
   const scale = 2;
@@ -1458,10 +1408,7 @@ function exportPNG(
 
   // HTML-Typen (E-Mail, Zeitung, ...): wie bisher
   if (!svg) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     // html2canvas den umgebenden Leerraum (Padding, gestreckter Container)
-    // Source-derived values; review when the underlying legal basis changes.
     const zielBreite =
       exportWidth ||
       (container.firstElementChild &&
@@ -1526,7 +1473,6 @@ function exportPNG(
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Prepares an SVG clone for export by normalising its text nodes and
  * removing unsupported or problematic attributes.
@@ -1660,7 +1606,6 @@ function prepareSvgForExport(live, clone) {
   clone.querySelectorAll('[style*="filter"]').forEach((el) => el.remove());
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Exports the first direct SVG inside `containerId` as a standalone `.svg`.
   *
@@ -1774,7 +1719,7 @@ function copyHTMLToClipboard(containerId) {
 // User-defined companies - localStorage management
 // ============================================================================
 
-let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
+let uploadedLogoBase64 = null;
 
 // Retrieves user-defined companies from `localStorage`
 /**
@@ -1787,7 +1732,6 @@ function getUserCompanies() {
   return stored ? JSON.parse(stored) : [];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Merges user-defined companies (from local storage) into `yamlData`.
  *
@@ -1818,7 +1762,6 @@ function mergeUserCompaniesIntoYamlData() {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads the standard YAML data file and stores the parsed result in
  * local storage.
@@ -1832,14 +1775,13 @@ function loadStandardYamlData() {
       const standardData = jsyaml.load(data);
       localStorage.setItem("standardYamlData", JSON.stringify(standardData));
       console.log("Standard-YAML gespeichert");
-      initializeYamlData(); // Source-derived values; review when the underlying legal basis changes.
+      initializeYamlData();
     })
     .catch((error) => {
       console.error("Fehler beim Laden der Standard-YAML:", error);
     });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads uploaded YAML data from local storage (delegates to
  * `initializeYamlData()`).
@@ -1880,9 +1822,7 @@ function mergeUserCompaniesIntoYamlData() {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   initializeYamlData();
 
   ["tag", "monat", "jahr"].forEach((feldId) => {
@@ -1895,7 +1835,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   initializeDropdownHandlers(); // deine Event-Listener
 
-  // Source-derived values; review when the underlying legal basis changes.
   lohnabrechnungsBerufFeldUmschalten();
   const selLohnabrechnung = document.getElementById(
     "svgDropdownLohnabrechnung",
@@ -1906,11 +1845,8 @@ document.addEventListener("DOMContentLoaded", function () {
       lohnabrechnungsBerufFeldUmschalten,
     );
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Restores a previously opened receipt snapshot into the UI.
  *
@@ -1953,7 +1889,6 @@ function restoreOpenedBeleg(item) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (item.formState && item.formState.fields) {
     const belegType = item.belegType || item.formState.belegType || "rechnung";
     const tabName = tabMap[belegType] || belegType;
@@ -1965,8 +1900,6 @@ function restoreOpenedBeleg(item) {
         setFieldValue(elId, info.value, info.type);
       }
       // Selekt-Umschaltung "nachziehen": change-Event feuern, damit die
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       if (
         el &&
         el.tagName === "SELECT" &&
@@ -2012,7 +1945,6 @@ function restoreOpenedBeleg(item) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (rawMarkup && typeof detectBelegType === "function") {
     try {
       const doc =
@@ -2062,8 +1994,6 @@ document.addEventListener(
     const run = function () {
       Collection.getItem(id)
         .then(function (item) {
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
           // statt addItem). Reine Parameter-Links (shareUrl ohne openBeleg)
           // bleiben NEUTRAL und erzeugen einen neuen Eintrag.
           if (item && item.collectionId) {
@@ -2094,7 +2024,6 @@ const fileInput = document.getElementById("belegImportInput");
 // Klick auf das Input selbst darf nicht zur Dropzone hochbubbeln
 fileInput.addEventListener("click", (e) => e.stopPropagation());
 
-// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("click", () => fileInput.click());
 
 // Drag & Drop Styling
@@ -2114,11 +2043,10 @@ dropZone.addEventListener("drop", (e) => {
   if (file) handleBelegImport(file);
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
   if (file) handleBelegImport(file);
-  fileInput.value = ""; // Source-derived values; review when the underlying legal basis changes.
+  fileInput.value = "";
 });
 
 // Normale Dateiauswahl
@@ -2153,16 +2081,13 @@ function deleteAndLoadDefaultData() {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   localStorage.removeItem("uploadedYamlCompanyData");
   localStorage.removeItem("userCompanies");
   localStorage.removeItem("standardYamlData");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const fileInput = document.getElementById("fileInput");
   if (fileInput) fileInput.value = "";
 
-  // Source-derived values; review when the underlying legal basis changes.
   loadStandardYamlData();
 
   // Aktualisiere Anzeige
@@ -2194,22 +2119,19 @@ function updateAllDropdowns() {
     return brancheA.localeCompare(brancheB);
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   Object.keys(DROPDOWN_CONFIG).forEach((dropdownId) => {
     const dropdown = document.getElementById(dropdownId);
     if (!dropdown) return;
 
-    dropdown.innerHTML = ""; // Source-derived values; review when the underlying legal basis changes.
+    dropdown.innerHTML = "";
 
-    // Source-derived values; review when the underlying legal basis changes.
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.text = "— Bitte Unternehmen auswählen —";
-    placeholder.disabled = true; // Source-derived values; review when the underlying legal basis changes.
-    placeholder.selected = true; // Source-derived values; review when the underlying legal basis changes.
+    placeholder.disabled = true;
+    placeholder.selected = true;
     dropdown.appendChild(placeholder);
 
-    // Source-derived values; review when the underlying legal basis changes.
     sortedData.forEach((company) => {
       const option = document.createElement("option");
       option.value = company.unternehmen.name;
@@ -2218,12 +2140,8 @@ function updateAllDropdowns() {
       dropdown.appendChild(option);
     });
 
-    // Source-derived values; review when the underlying legal basis changes.
     dropdown.value = "";
 
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const myCompany = (localStorage.getItem("myCompany") || "").trim();
     if (myCompany && dropdown.classList.contains("meinUnternehmen")) {
       const opt = Array.from(dropdown.options).find(
@@ -2237,10 +2155,8 @@ function updateAllDropdowns() {
   });
 
   // Signal an andere Scripts (z. B. beleg_url_parameter.js), dass die
-  // Source-derived values; review when the underlying legal basis changes.
   document.dispatchEvent(new Event("yamlDataLoaded"));
 
-  // Source-derived values; review when the underlying legal basis changes.
   alleBelegeAutomatischErstellen();
 }
 
@@ -2259,7 +2175,6 @@ function initializeDropdownHandlers() {
 
     dropdown.addEventListener("change", () => {
       config.onChange();
-      // Source-derived values; review when the underlying legal basis changes.
       if (config.autoUpdate) {
         applyOrderData();
       }
@@ -2267,7 +2182,6 @@ function initializeDropdownHandlers() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Debounces a function call.
  *
@@ -2297,10 +2211,8 @@ function reloadDropdownOptions() {
   updateAllDropdowns();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Loads the account statement data for the `kontoauszug` tab.
@@ -2320,7 +2232,6 @@ function loadEmailData() {
   loadBelegData("email", "datenEmail");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Hides/removes the email logo from the email SVG preview.
  *
@@ -2334,7 +2245,6 @@ function emailLogoEntfernen() {
     .forEach((el) => el.remove());
   const ph = document.getElementById("logo-placeholderEmail");
   if (ph) ph.setAttribute("opacity", "0");
-  // Source-derived values; review when the underlying legal basis changes.
   if (svg.parentElement) svg.parentElement.style.display = "none";
 }
 
@@ -2364,7 +2274,6 @@ function emailLogoUmschalten() {
 }
 window.emailLogoUmschalten = emailLogoUmschalten;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Applies the selected email HTML template.
  *
@@ -2390,7 +2299,6 @@ async function emailVorlageAnwenden(preserveText = true) {
   const vorlage =
     document.getElementById("svgDropdownEmail")?.value || "mail1.html";
   await applyHTMLTemplate(vorlage, "emailContainer");
-  // Source-derived values; review when the underlying legal basis changes.
   loadEmailData();
   loadCompanyDataforEmail();
 
@@ -2405,7 +2313,6 @@ async function emailVorlageAnwenden(preserveText = true) {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Resets the email template back to default values.
  *
@@ -2415,7 +2322,6 @@ async function emailZuruecksetzen() {
   await emailVorlageAnwenden(false);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Writes company data (from `yamlData`) into the email preview fields.
  *
@@ -2430,7 +2336,6 @@ function loadCompanyDataforEmail() {
   );
   if (!selectedData) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
   document
     .querySelectorAll('[id="emailNameKunde"], .emailNameKunde')
     .forEach((el) => {
@@ -2502,12 +2407,9 @@ function loadBescheidData() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Erkennt "TT.MM.JJJJ", "TT.MM.JJ", "JJJJ-MM-TT" und (ohne Jahr) "TT.MM.".
-// Source-derived values; review when the underlying legal basis changes.
 // Die Frist beginnt einen Monat nach der (Erst-)Zulassung und wiederholt sich
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Parses the first vehicle registration/due date from a license/approval
   * string.
@@ -2537,10 +2439,9 @@ function bescheidKfzDatum(zulassungText) {
     monat = parseInt(treffer[2], 10);
     tag = parseInt(treffer[3], 10);
   } else if ((treffer = text.match(/^(\d{1,2})\.\s*(\d{1,2})\.?$/))) {
-    // Source-derived values; review when the underlying legal basis changes.
     tag = parseInt(treffer[1], 10);
     monat = parseInt(treffer[2], 10);
-    jahr = new Date().getFullYear(); // Source-derived values; review when the underlying legal basis changes.
+    jahr = new Date().getFullYear();
     mitJahr = false;
   }
   if (!tag || !monat) return null;
@@ -2558,7 +2459,6 @@ function bescheidKfzDatum(zulassungText) {
 }
 
 // Helfer: Datum als "TT.MM." oder "TT.MM.JJJJ" formatieren;
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Formats a date as a German deadline string ("TT.MM." or "TT.MM.JJJJ").
   *
@@ -2573,7 +2473,6 @@ function bescheidKfzDatumText(x, mitJahr, jahrAnzeige) {
   ).padStart(2, "0")}${mitJahr ? "." + (jahrAnzeige || x.getFullYear()) : "."}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Computes the first deadline date and formats it.
   *
@@ -2587,7 +2486,6 @@ function bescheidKfzErsteFrist(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   if (!info) return null;
   const mitJahr = ohneJahrErzwungen === true ? false : info.mitJahr;
   const z = info.datum;
-  // Source-derived values; review when the underlying legal basis changes.
   const termin = new Date(
     z.getFullYear(),
     z.getMonth() + 1,
@@ -2615,8 +2513,6 @@ function bescheidKfzFristen(zulassungText, ohneJahrErzwungen, jahrAnzeige) {
   // wenn im Beleg kein Jahr gedruckt werden soll (Jahr-Feld leer)
   const mitJahr = ohneJahrErzwungen === true ? false : info.mitJahr;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const termin = new Date(
     zulassung.getFullYear(),
     zulassung.getMonth() + 1,
@@ -2636,7 +2532,6 @@ window.bescheidKfzFristen = bescheidKfzFristen;
 window.bescheidKfzDatum = bescheidKfzDatum;
 window.bescheidKfzErsteFrist = bescheidKfzErsteFrist;
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Loads `mahnung` receipt data.
   *
@@ -2646,7 +2541,6 @@ function loadMahnungData() {
   loadBelegData("mahnung", "datenMahnung");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Loads the selected `mahnung` debtor/recipient fields.
   *
@@ -2671,7 +2565,6 @@ function loadKassenbonData() {
   loadBelegData("kassenbon", "datenKassenbon");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Loads customer company fields for the `kassenbon` preview.
   *
@@ -2982,7 +2875,6 @@ function loadWertpapiereData() {
   loadBelegData("wertpapiere", "datenWertpapiere");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Loads customer/supplier data for the current form.
   *
@@ -2990,7 +2882,7 @@ function loadWertpapiereData() {
   */
 function loadCompanyData() {
   loadBelegData("kunde", "datenKunde");
-  loadSupplierData(); // Source-derived values; review when the underlying legal basis changes.
+  loadSupplierData();
 }
 
  /**
@@ -3019,7 +2911,7 @@ function loadSupplierData() {
   );
   if (!selectedData) return;
 
-  const u = selectedData.unternehmen; // Source-derived values; review when the underlying legal basis changes.
+  const u = selectedData.unternehmen;
 
   // Basis-Textfelder
   const ohneBankbezeichnungen =
@@ -3061,7 +2953,6 @@ function loadSupplierData() {
   adjustTextColor();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Handles uploaded logo files and inserts them into the receipt SVG.
   *
@@ -3070,7 +2961,6 @@ function loadSupplierData() {
   */
 function loadLogo(event) {
   const svgContainer = document.getElementById("rechnungSVG");
-  // Source-derived values; review when the underlying legal basis changes.
   if (!(svgContainer instanceof SVGElement)) {
     zeigeModal("In diesem Beleg kann kein Logo hochgeladen werden.");
     return;
@@ -3090,7 +2980,6 @@ function loadLogo(event) {
       const existingImage = document.getElementById("uploaded-image");
       const rectElement = document.getElementById("logo-placeholder");
 
-      // Source-derived values; review when the underlying legal basis changes.
       const image = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image",
@@ -3124,13 +3013,11 @@ function loadLogo(event) {
   */
 function applyOrderData(validationUeberspringen = false) {
   if (!validationUeberspringen && !validateInputs()) {
-    // Source-derived values; review when the underlying legal basis changes.
     return;
   }
 
   aktualisiereRechnungsnummerNachDatum();
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   const selectedTag = document.getElementById("tag").value;
   const selectedMonat = document.getElementById("monat").value;
@@ -3155,7 +3042,6 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("rechnungDatum-7", formattedSevenDaysAgoRechnung);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const zahlungszielRaw = document
     .getElementById("zahlungszielInput")
     ?.value?.trim();
@@ -3196,7 +3082,6 @@ function applyOrderData(validationUeberspringen = false) {
   const elementsWithClassKontoauszug7 =
     document.getElementsByClassName("kontoauszugDatum-7");
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (const element of elementsWithClassKontoauszug7) {
     element.textContent = formattedSevenDaysAgoKontoauszug;
   }
@@ -3236,7 +3121,6 @@ function applyOrderData(validationUeberspringen = false) {
     "angebotLieferzeitInput",
   ).value;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const rabattInput = getNumericValue("rabattInput");
   const bezugskostenInput = getNumericValue("bezugskostenInput");
   const umsatzsteuerInput = getNumericValue("umsatzsteuerInput");
@@ -3248,13 +3132,12 @@ function applyOrderData(validationUeberspringen = false) {
     "bezugskostenArtInput",
   ).value;
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   const hatEinheitSpalte1 = !!document.getElementById("einheit1");
 
   if (menge && einzelpreis) {
     gesamtpreis1 = menge * einzelpreis;
-    SafeDOM.setText("pos1", "1"); // Source-derived values; review when the underlying legal basis changes.
+    SafeDOM.setText("pos1", "1");
     SafeDOM.setText("artikel1", artikel);
     if (hatEinheitSpalte1) {
       SafeDOM.setText("menge1", FormatHelper.numberSpace(menge));
@@ -3274,7 +3157,6 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("gesamtpreis1", "");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   const hatEinheitSpalte2 = !!document.getElementById("einheit2");
 
@@ -3303,7 +3185,6 @@ function applyOrderData(validationUeberspringen = false) {
     SafeDOM.setText("gesamtpreis2", "");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const artikel2Zeile = document.getElementById("artikel2Zeile");
   if (artikel2Zeile) {
     artikel2Zeile.style.display = menge2 && einzelpreis2 ? "" : "none";
@@ -3311,7 +3192,6 @@ function applyOrderData(validationUeberspringen = false) {
 
   let angebotLieferzeitSVG = document.getElementById("angebotLieferzeit");
   if (angebotLieferzeitSVG) {
-    // Source-derived values; review when the underlying legal basis changes.
     angebotLieferzeitSVG.textContent = angebotLieferzeit;
   }
 
@@ -3327,10 +3207,8 @@ function applyOrderData(validationUeberspringen = false) {
   const elemZahlungsziel = document.getElementById("zahlungsziel");
   if (elemZahlungsziel) {
     if (zahlungszielRaw === "") {
-      // Source-derived values; review when the underlying legal basis changes.
       SafeDOM.remove("zahlungszielSatz");
     } else if (zahlungszielInput === 0) {
-      // Source-derived values; review when the underlying legal basis changes.
       const satz = document.getElementById("zahlungszielSatz");
       if (satz)
         satz.querySelector("text").textContent = "Zahlung fällig sofort";
@@ -3342,7 +3220,6 @@ function applyOrderData(validationUeberspringen = false) {
   const elemSkonto = document.getElementById("skonto");
   if (elemSkonto) {
     document.getElementById("skonto").textContent = skontoInput;
-    // Source-derived values; review when the underlying legal basis changes.
     if (skontoInput === "" || parseFloat(skontoInput) === 0) {
       // Falls 0 oder leer, das Element mit der ID "skontotext" entfernen
       const skontotextElement = document.getElementById("skontotext");
@@ -3350,22 +3227,18 @@ function applyOrderData(validationUeberspringen = false) {
         skontotextElement.remove();
       }
     } else {
-      // Source-derived values; review when the underlying legal basis changes.
       document.getElementById("skonto").textContent = skontoInput;
       document.getElementById("skontofrist").textContent = skontofristInput;
     }
   } else {
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const zwischensumme = gesamtpreis1 + gesamtpreis2;
   const rabattsumme = (zwischensumme * rabattInput) / 100;
   let nettowert;
   let umsatzsteuersumme;
   let gesamtRechnungsbetrag;
 
-  // Source-derived values; review when the underlying legal basis changes.
   SafeDOM.setText("zwischensumme", FormatHelper.currency(zwischensumme));
   const hatWarenwertBlock = !!document.getElementById(
     "warenwertUstRechnungsbetrag",
@@ -3377,7 +3250,6 @@ function applyOrderData(validationUeberspringen = false) {
       FormatHelper.currency(bezugskostenInput),
     );
   } else if (!hatWarenwertBlock) {
-    // Source-derived values; review when the underlying legal basis changes.
     if (document.getElementById("lieferbedingungInput")?.checked) {
       SafeDOM.setText("bezugskosten", "frei Haus");
     } else {
@@ -3419,7 +3291,6 @@ function applyOrderData(validationUeberspringen = false) {
     gesamtRechnungsbetrag = nettowert;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   SafeDOM.setText(
     "rechnungsbetrag",
     FormatHelper.currency(gesamtRechnungsbetrag),
@@ -3436,7 +3307,6 @@ function applyOrderData(validationUeberspringen = false) {
 
   if (warenwertUstRechnungsbetrag) {
     if (bezugskostenInput > 0) {
-      // Source-derived values; review when the underlying legal basis changes.
     } else {
       SafeDOM.setAttr(
         "warenwertUstRechnungsbetrag",
@@ -3447,7 +3317,6 @@ function applyOrderData(validationUeberspringen = false) {
     }
 
     if (rabattInput > 0) {
-      // Source-derived values; review when the underlying legal basis changes.
     } else {
       SafeDOM.setAttr(
         "warenwertUstRechnungsbetrag",
@@ -3455,7 +3324,6 @@ function applyOrderData(validationUeberspringen = false) {
         "translate(0, -30)",
       );
       if (gBezugskosten) {
-        // Source-derived values; review when the underlying legal basis changes.
         gBezugskosten.setAttribute("transform", "translate(0, -30)");
       }
     }
@@ -3465,7 +3333,6 @@ function applyOrderData(validationUeberspringen = false) {
   const elemZwischensumme = document.getElementById("zwischensumme");
   if (elemWarenwert && warenwertUstRechnungsbetrag) {
     if (bezugskostenInput > 0 || rabattInput > 0) {
-      // Source-derived values; review when the underlying legal basis changes.
     } else {
       elemWarenwert.remove();
       elemZwischensumme.remove();
@@ -3478,13 +3345,11 @@ function applyOrderData(validationUeberspringen = false) {
 
   if (warenwertUstRechnungsbetrag_quer) {
     if (bezugskostenInput > 0) {
-      // Source-derived values; review when the underlying legal basis changes.
       warenwertUstRechnungsbetrag_quer.setAttribute(
         "transform",
         "translate(0, 0)",
       );
     } else {
-      // Source-derived values; review when the underlying legal basis changes.
       warenwertUstRechnungsbetrag_quer.setAttribute(
         "transform",
         "translate(200, 0)",
@@ -3521,14 +3386,12 @@ function applyOrderData(validationUeberspringen = false) {
   const eigentumsvorbehalt = document.getElementById("Eigentumsvorbehalt");
   if (eigentumsvorbehalt) {
     if (inputEigentumsvorbehalt && inputEigentumsvorbehalt.checked) {
-      // Source-derived values; review when the underlying legal basis changes.
       // Eigentumsvorbehalt bleibt sichtbar
     } else {
       eigentumsvorbehalt.remove();
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   const kontoauszugNummer = document.getElementById(
     "kontoauszugNummerInput",
@@ -3590,14 +3453,12 @@ function applyOrderData(validationUeberspringen = false) {
     kontostandAlt !== 0 ? FormatHelper.currencyWithSign(kontostandAlt) : "",
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kontostandNeu = kontostandAlt + wert1 + wert2 + wert3;
   SafeDOM.setText(
     "kontoauszugKontostand_neu",
     FormatHelper.currencyWithSign(kontostandNeu),
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
     * Removes an element by ID if it exists.
     *
@@ -3611,24 +3472,18 @@ function applyOrderData(validationUeberspringen = false) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (wert1 === 0 && kontoauszugVorgang1.trim() === "") {
     removeIfExists("kontoauszugDatum1");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (wert2 === 0 && kontoauszugVorgang2.trim() === "") {
     removeIfExists("kontoauszugDatum2");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (wert3 === 0 && kontoauszugVorgang3.trim() === "") {
     removeIfExists("kontoauszugDatum3");
   }
-  // Source-derived values; review when the underlying legal basis changes.
   // The text/subject inputs no longer exist: the placeholder text is embedded directly
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const emailTextInput = document.getElementById("emailInputText");
   if (emailTextInput) SafeDOM.setText("emailTextMessage", emailTextInput.value);
 
@@ -3636,11 +3491,11 @@ function applyOrderData(validationUeberspringen = false) {
   if (emailSubjectInput)
     SafeDOM.setText("emailSubject", emailSubjectInput.value);
 
-  loadCompanyData(); // Source-derived values; review when the underlying legal basis changes.
-  loadSupplierData(); // Source-derived values; review when the underlying legal basis changes.
-  loadKontoauszugData(); // Source-derived values; review when the underlying legal basis changes.
-  loadEmailData(); // Source-derived values; review when the underlying legal basis changes.
-  loadCompanyDataforEmail(); // Source-derived values; review when the underlying legal basis changes.
+  loadCompanyData();
+  loadSupplierData();
+  loadKontoauszugData();
+  loadEmailData();
+  loadCompanyDataforEmail();
 }
 
  /**
@@ -3714,7 +3569,6 @@ async function bescheidApplySVGholen(validationUeberspringen = false) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const INSOLVENZ_VERWALTER_BRANCHE = "Insolvenzverwaltung";
 
@@ -3732,7 +3586,6 @@ function insolvenzVerwalterKandidaten() {
 }
 
  // Debtor: all companies from the YAML, including the model company
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Returns debtor candidate companies (including all YAML companies except
   * the current user company).
@@ -3746,7 +3599,6 @@ function insolvenzSchuldnerKandidaten() {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Populates insolvency dropdowns and selects default/random values.
   *
@@ -3794,8 +3646,6 @@ function insolvenzOptionenBefuellen() {
   if (verwalterSel.options.length !== verwalter.length + 1)
     baue(verwalterSel, verwalter);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const zufallsAuswahl = (sel, liste) => {
     if (sel.value && Array.from(sel.options).some((o) => o.value === sel.value))
       return;
@@ -3809,8 +3659,6 @@ function insolvenzOptionenBefuellen() {
   zufallsAuswahl(schuldnerSel, schuldner);
   zufallsAuswahl(verwalterSel, verwalter);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // gespeicherte Modellunternehmen (myCompany).
   const modellSel = document.getElementById("datenInsolvenzModellunternehmen");
   if (modellSel) {
@@ -3827,7 +3675,6 @@ function insolvenzOptionenBefuellen() {
         : (a.unternehmen?.name || "").localeCompare(b.unternehmen?.name || "");
     });
     if (modellSel.options.length !== modell.length + 1) baue(modellSel, modell);
-    // Source-derived values; review when the underlying legal basis changes.
     if (
       !modellSel.value ||
       !Array.from(modellSel.options).some((o) => o.value === modellSel.value)
@@ -3868,7 +3715,6 @@ function insolvenzDatumPlusTage(text, tage) {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Parses a monetary amount from German notation.
   *
@@ -3884,7 +3730,6 @@ function insolvenzParseBetrag(text) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // existieren nur in der jeweiligen SVG; fehlende Elemente werden von
 // svgText ignoriert.
  /**
@@ -3910,12 +3755,10 @@ function insolvenzDatenAnwenden() {
     const el = document.getElementById(id);
     if (el) el.textContent = wert == null ? "" : String(wert);
   };
-  // Source-derived values; review when the underlying legal basis changes.
   const setzeDefault = (id, wert) => {
     const el = document.getElementById(id);
     if (el && !(el.value || "").trim()) el.value = wert;
   };
-  // Source-derived values; review when the underlying legal basis changes.
   const naechsterSchritt = [0, 15, 30, 45];
   const zufallsUhrzeitVormittags = () => {
     const stunde = 8 + Math.floor(Math.random() * 4);
@@ -3987,9 +3830,6 @@ function insolvenzDatenAnwenden() {
     svgText("insolvenzVerwalterEmail", v.kontakt?.email || "");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // IDs existieren nur in den jeweiligen Vorlagen (svgText ignoriert
   // fehlende Elemente).
   const gewaehlteVorlage =
@@ -4001,8 +3841,6 @@ function insolvenzDatenAnwenden() {
   if (forderungSektion) {
     forderungSektion.style.display = vorlageSchreibenAktiv ? "" : "none";
   }
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const setzeSichtbar = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (el) el.style.display = sichtbar ? "" : "none";
@@ -4015,7 +3853,6 @@ function insolvenzDatenAnwenden() {
       ? "Insolvenzverwalter"
       : "Eröffnungsbeschluss";
   setzeSichtbar("insolvenzVerwalterLabel", !vorlageSchreibenAktiv);
-  // Source-derived values; review when the underlying legal basis changes.
   setzeSichtbar("insolvenzQuoteGruppe", !vorlage3Aktiv);
   const forderungTitel = document.getElementById("insolvenzForderungTitel");
   if (forderungTitel)
@@ -4027,15 +3864,12 @@ function insolvenzDatenAnwenden() {
     const u = schuldner.unternehmen;
     const firma = `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
     const gerichtOrt = u.adresse?.ort || "###";
-    // Source-derived values; review when the underlying legal basis changes.
     const azBuchstaben = ["BT", "IN", "O", "IK"];
     const zufallsInt = (min, max) =>
       min + Math.floor(Math.random() * (max - min + 1));
     const az = `${zufallsInt(50, 899)} ${
       azBuchstaben[zufallsInt(0, azBuchstaben.length - 1)]
     } ${zufallsInt(100, 499)}/${zufallsInt(1, 29)}`;
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
@@ -4048,8 +3882,6 @@ function insolvenzDatenAnwenden() {
     const betrag = betragEingabe
       ? formatBetrag(Math.min(betragEingabe, 999999))
       : `${zufallsInt(5000, 35000).toLocaleString("de-DE")},${String(zufallsInt(0, 99)).padStart(2, "0")}`;
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const quoteInput = document.getElementById("insolvenzQuoteInput");
     let quote = parseFloat((quoteInput?.value || "").replace(",", "."));
     if (!Number.isFinite(quote) || quote <= 0) quote = 20;
@@ -4071,12 +3903,9 @@ function insolvenzDatenAnwenden() {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (schuldner && vorlage3Aktiv) {
     const u = schuldner.unternehmen;
     const firma = `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const betragInput = document.getElementById(
       "insolvenzForderungBetragInput",
     );
@@ -4097,14 +3926,12 @@ function insolvenzDatenAnwenden() {
     svgText("insolvenzAbweisungForderung", `${firma} beträgt ${betrag} €.`);
   }
   if (verwalter) {
-    // Source-derived values; review when the underlying legal basis changes.
     // Zusatz in einer eigenen Zeile unter dem Namen zeigt.
     const name2 = (verwalter.unternehmen?.name || "").replace(
       /^Rechtsanwalt\s+/i,
       "",
     );
     svgText("insolvenzVerwalterName2", name2);
-    // Source-derived values; review when the underlying legal basis changes.
     const initialien = name2
       .split(/\s+/)
       .filter(Boolean)
@@ -4122,9 +3949,7 @@ function insolvenzDatenAnwenden() {
   * @returns {Promise<void>}
   */
 async function insolvenzApplySVGholen(validationUeberspringen = false) {
-  // Source-derived values; review when the underlying legal basis changes.
   // damit Sammlung/URL-Parameter die Werte wie bei den anderen Belegen
-  // Source-derived values; review when the underlying legal basis changes.
   insolvenzOptionenBefuellen();
   await applyBelegWithSVG("insolvenz", validationUeberspringen);
 }
@@ -4137,8 +3962,6 @@ window.insolvenzApplySVGholen = insolvenzApplySVGholen;
   * @returns {Promise<void>}
   */
 async function mahnungApplySVGholen(validationUeberspringen = false) {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const absender = document.getElementById("datenMahnung");
   if (absender && !absender.value) {
     const meine = (localStorage.getItem("myCompany") || "").trim();
@@ -4150,8 +3973,6 @@ async function mahnungApplySVGholen(validationUeberspringen = false) {
       yamlData.find((item) => item.unternehmen.name);
     if (kandidat) absender.value = kandidat.unternehmen.name;
   }
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const empfaenger = document.getElementById("datenMahnungEmpfaenger");
   if (empfaenger && !empfaenger.value) {
     const absenderName = document.getElementById("datenMahnung")?.value;
@@ -4164,7 +3985,6 @@ async function mahnungApplySVGholen(validationUeberspringen = false) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 let belegStartErstellungLaeuft = false;
 
@@ -4176,7 +3996,7 @@ let belegStartErstellungLaeuft = false;
 async function alleBelegeAutomatischErstellen() {
   if (belegStartErstellungLaeuft) return;
   belegStartErstellungLaeuft = true;
-  const still = true; // Source-derived values; review when the underlying legal basis changes.
+  const still = true;
 
   try {
     await applySVGholen(still);
@@ -4184,7 +4004,6 @@ async function alleBelegeAutomatischErstellen() {
     console.warn("Startaufbau Rechnung/Kontoauszug/Mail fehlgeschlagen:", err);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // darf die restlichen nicht mehr abbrechen.
   const jobs = [
     ["Quittung", () => quittungApplySVGholen(still)],
@@ -4209,7 +4028,6 @@ async function alleBelegeAutomatischErstellen() {
   try {
     document.dispatchEvent(new Event("belegeInitialisiert"));
   } catch (e) {}
-  // Source-derived values; review when the underlying legal basis changes.
 }
 
 // ============================================================================
@@ -4346,7 +4164,6 @@ function updateColors() {
   adjustTextColor();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   let colorPicker = document.getElementById("colorPicker");
   colorPicker.addEventListener("input", updateColors);
@@ -4369,7 +4186,6 @@ function applySVGholen(validationUeberspringen = false) {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Randomly selects an outgoing invoice-like template and applies it.
   *
@@ -4393,7 +4209,6 @@ function zufaelligeAusgangsrechnungErstellen() {
   applySVGholen();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Randomly selects an incoming invoice-like template and applies it.
   *
@@ -4476,7 +4291,6 @@ function adjustTextColor() {
   let rgbBackground;
 
   if (liefererInformationen !== null) {
-    // Source-derived values; review when the underlying legal basis changes.
     if (colorSVGElements.length > 0) {
       // Nehme den Hex-Wert des ersten Rechtecks mit der Klasse "colorSVG"
       if (colorSVGElements[0] instanceof SVGElement) {
@@ -4494,7 +4308,6 @@ function adjustTextColor() {
           1000;
         const newTextColor = brightness > 150 ? "#000" : "#fff";
 
-        // Source-derived values; review when the underlying legal basis changes.
         if (liefererInformationen instanceof SVGElement) {
           liefererInformationen.setAttribute("fill", newTextColor);
           if (footerText) footerText.setAttribute("fill", newTextColor);
@@ -4599,7 +4412,6 @@ async function applySVG() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 const vorlagenCacheBuster = Date.now();
 
  /**
@@ -4645,7 +4457,6 @@ async function applyHTMLTemplate(templateName, containerId) {
 }
 
 // (Kein zweiter DOMContentLoaded-Handler mit setTimeout mehr: Die zentrale Pipeline
-// Source-derived values; review when the underlying legal basis changes.
 
  /**
   * Enables/disables an input based on a checkbox state.
@@ -4661,9 +4472,7 @@ function toggleInput(inputId, checkboxId) {
   inputElement.disabled = checkboxElement.checked;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 const EXPORT_CONFIG = {
   kontoauszug: {
     id: "kontoauszugContainer",
@@ -4785,7 +4594,6 @@ const EXPORT_CONFIG = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Builds an ISO-like date string (`YYYY-MM-DD`).
   *
@@ -4797,7 +4605,6 @@ function exportDatumString() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Returns the display label for an export target.
   *
@@ -4834,7 +4641,6 @@ function sanitizeFilenamePart(text) {
     .replace(/[\\/:*?"<>|()]/g, "");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Builds the company name used in export file titles.
   *
@@ -4850,7 +4656,6 @@ function getExportFirmenName(selectId) {
   return `${name} ${rechtsform}`.trim();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Builds the human-readable export title.
   *
@@ -4859,12 +4664,11 @@ function getExportFirmenName(selectId) {
   */
 function buildExportTitel(typ) {
   const config = EXPORT_CONFIG[typ];
-  const label = getExportLabel(config); // Source-derived values; review when the underlying legal basis changes.
+  const label = getExportLabel(config);
   const firma = getExportFirmenName(config.firmaSelect);
   return firma ? `${label} ${config.praep || "von"} ${firma}` : label;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Builds the download file name for an export.
   *
@@ -4877,7 +4681,6 @@ function buildExportFilename(typ, extension) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
  /**
   * Exports the selected document/container in the requested format.
@@ -4932,15 +4735,12 @@ function exportDokument(typ, format) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Erzeugt aus dem aktuell erzeugten Beleg im Rechnungs-Tab eine elektronische
 // Rechnung nach XRechnung 3.0 (UBL, EN 16931) als XML-Download. Die Datei kann
 // z. B. im ELSTER-e-Rechnungsportal (www.elster.de/eportal/e-rechnung)
-// Source-derived values; review when the underlying legal basis changes.
 
 // XRechnung-3.0-CIUS-Kennung (BT-24): exakt wie in den offiziellen
-// Source-derived values; review when the underlying legal basis changes.
 // das deutsche XRechnung-3.0-Regelwerk (BR-DE-Regeln).
 const XRECHNUNG_CUSTOMIZATION_ID =
   "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
@@ -4983,7 +4783,6 @@ function xmlEscape(text) {
     .replace(/'/g, "&apos;");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Formats a number as a fixed two-decimal string.
   *
@@ -4996,7 +4795,6 @@ function xmlBetrag(n) {
 }
 
 // Freie Text-Einheit aus dem Formular auf UN/ECE Rec 20 (unitCode) abbilden.
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Maps a free unit label to a UN/ECE Rec 20 unit code.
   *
@@ -5097,7 +4895,6 @@ function xrechnungBuyerReference() {
   return nummer ? `K${nummer}` : "keine Angabe";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Collects the values needed for the XRechnung UBL export.
   *
@@ -5111,7 +4908,6 @@ function xrechnungDatenSammeln() {
   const getZahl = (id) => parseFloat(document.getElementById(id)?.value) || 0;
   const getWert = (id) => (document.getElementById(id)?.value || "").trim();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = [];
   const positionen = [
     {
@@ -5166,7 +4962,6 @@ function xrechnungDatenSammeln() {
   const skontoProzent = getZahl("skontoInput");
   const skontofristTage = getZahl("skontofristInput");
 
-  // Source-derived values; review when the underlying legal basis changes.
   let faelligkeit = null;
   if (zahlungszielRaw !== "") {
     const d = new Date(`${monat}/${tag}/${jahr}`);
@@ -5197,7 +4992,6 @@ function xrechnungDatenSammeln() {
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Builds the `<cac:Party>` XML for a company/person.
   *
@@ -5236,7 +5030,6 @@ ${ust ? `        <cac:PartyTaxScheme>\n          <cbc:CompanyID>${xmlEscape(ust)
       </cac:Party>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Builds the XRechnung header XML snippet.
   *
@@ -5335,7 +5128,6 @@ function xrechnungAllowanceChargeXML(daten, ustProzent) {
   return teile.length ? teile.join("\n") + "\n" : "";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Builds payment XML (IBAN/BIC and payment terms).
   *
@@ -5366,7 +5158,6 @@ function xrechnungZahlungXML(daten) {
 ${skontoText}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Builds tax totals and legal monetary totals XML.
   *
@@ -5400,7 +5191,6 @@ ${daten.rabattsumme > 0 ? `      <cbc:AllowanceTotalAmount currencyID="EUR">${xm
 }
 
 // Komplettes UBL-Dokument bauen ("invoice" | "creditnote")
-// Source-derived values; review when the underlying legal basis changes.
 // ob eine E-Rechnung vorliegt.
 /**
   * Builds the complete UBL XML document for XRechnung.
@@ -5437,7 +5227,6 @@ ${xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent)}
 </ubl:${wurzel}>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Triggers the XRechnung XML download.
   *
@@ -5612,7 +5401,6 @@ function validateInputs(still = false) {
   }
 
   // Spezielle Validierung: Kraftfahrzeugsteuer-Zulassungsdatum
-  // Source-derived values; review when the underlying legal basis changes.
   const zulassungInput = document.getElementById("bescheidZulassungInput");
   if (
     zulassungInput &&
@@ -5651,9 +5439,6 @@ function validateInputs(still = false) {
     return false;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const insolvenzBetragInput = document.getElementById(
     "insolvenzForderungBetragInput",
   );
@@ -5672,11 +5457,9 @@ function validateInputs(still = false) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const VALIDATION_RULES = {
-  // Source-derived values; review when the underlying legal basis changes.
   text: {
     artikelInput: { max: 28, label: "Artikelbezeichnung Pos. 1" },
     artikelInput2: { max: 28, label: "Artikelbezeichnung Pos. 2" },
@@ -5791,7 +5574,6 @@ const VALIDATION_RULES = {
 // VALIDIERUNG
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Checks whether a text field is valid.
   *
@@ -5800,14 +5582,11 @@ const VALIDATION_RULES = {
   * @returns {boolean} `true` if valid.
   */
 function isValidText(value, maxLength) {
-  // Source-derived values; review when the underlying legal basis changes.
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (value.trim() === "") return true;
 
-  // Source-derived values; review when the underlying legal basis changes.
   return value.trim().length <= maxLength;
 }
 
@@ -5820,11 +5599,9 @@ function isValidText(value, maxLength) {
   * @returns {boolean} `true` if valid.
   */
 function isValidNumber(value, minValue, maxValue) {
-  // Source-derived values; review when the underlying legal basis changes.
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (value.trim() === "") return true;
 
   // Zahlencheck
@@ -5844,13 +5621,11 @@ function isValidPercentage(value) {
   return isValidNumber(value, 0, 100);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 window.isValidText = isValidText;
 window.isValidNumber = isValidNumber;
 window.isValidPercentage = isValidPercentage;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const BELEG_APPLY_CONFIG = {
@@ -5931,7 +5706,6 @@ const BELEG_APPLY_CONFIG = {
         const ustText = ustEl ? ustEl.value.trim() : "19";
         const nettoWert = parseFloat(nettoText.replace(",", ".")) || 0;
         const ustWert = parseFloat(ustText.replace(",", ".")) || 0;
-        // Source-derived values; review when the underlying legal basis changes.
         artikel.push({
           zweck,
           netto: nettoText === "" ? null : nettoWert,
@@ -5942,7 +5716,6 @@ const BELEG_APPLY_CONFIG = {
               : FormatHelper.roundToTwo(
                   nettoWert + (nettoWert * ustWert) / 100,
                 ),
-          // Source-derived values; review when the underlying legal basis changes.
           mitBetrag: nettoText !== "",
         });
       }
@@ -5953,8 +5726,6 @@ const BELEG_APPLY_CONFIG = {
         if (zeile) zeile.style.display = artikel.length >= n ? "" : "none";
       }
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       artikel.forEach((artikelObj, idx) => {
         const n = idx + 1;
         const zweckId = "kassenbonZweck" + (n === 1 ? "" : n);
@@ -5965,8 +5736,6 @@ const BELEG_APPLY_CONFIG = {
           zweckElem.textContent =
             zweck.length > 20 ? zweck.slice(0, 19).trimEnd() + "…" : zweck;
         }
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
         const code =
           artikelObj.mitBetrag && typeof window.UST_KENNZEICHEN === "function"
             ? window.UST_KENNZEICHEN(artikelObj.ust)
@@ -5995,7 +5764,6 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("kassenbonTransaktionsnummer").textContent =
         RandomHelper.sevenDigit();
 
-      // Source-derived values; review when the underlying legal basis changes.
       const mitBetragListe = artikel.filter((a) => a.mitBetrag);
       const summeNetto = mitBetragListe.reduce((s, a) => s + a.netto, 0);
       const summeUSTBetrag = mitBetragListe.reduce(
@@ -6013,7 +5781,6 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("kassenbonUST").textContent =
         saetze.length === 1 ? saetze[0] : "";
 
-      // Source-derived values; review when the underlying legal basis changes.
       const ustA = document.getElementById("kassenbonUstA");
       if (ustA && window.UST_REGEL !== undefined)
         ustA.textContent = String(window.UST_REGEL);
@@ -6364,10 +6131,7 @@ const BELEG_APPLY_CONFIG = {
     scriptFunction: "SVGonLoadBescheid",
     dataFunction: () => {
       loadBescheidData();
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       // SVG-Datum konsistent bleiben). Ohne Jahr in der Zulassung bleibt
-      // Source-derived values; review when the underlying legal basis changes.
       const artDropdown = document.getElementById("svgDropdownBescheid");
       if (artDropdown && artDropdown.value === "bescheid4.svg") {
         const briefInfo = bescheidKfzDatum(
@@ -6389,15 +6153,12 @@ const BELEG_APPLY_CONFIG = {
           const jahrFeld = document.getElementById("jahrBescheid");
           if (jahrFeld && !(scriptJahrCheckbox && scriptJahrCheckbox.checked)) {
             if (!briefInfo.mitJahr) {
-              // Source-derived values; review when the underlying legal basis changes.
               jahrFeld.value = "";
             } else if (
               jahrFeld.dataset.kfzUser !== "1" &&
               (jahrFeld.dataset.kfzAuto === "1" || jahrFeld.value.trim() === "")
             ) {
               // Auto-Jahr nur solange der Nutzer das Feld nicht selbst
-              // Source-derived values; review when the underlying legal basis changes.
-              // Source-derived values; review when the underlying legal basis changes.
               jahrFeld.value = String(brief.getFullYear());
               jahrFeld.dataset.kfzAuto = "1";
             }
@@ -6530,7 +6291,6 @@ const BELEG_APPLY_CONFIG = {
       if (zulassungInput) {
         const zulassungElem = document.getElementById("bescheidZulassung");
         if (zulassungElem) {
-          // Source-derived values; review when the underlying legal basis changes.
           let zuText = zulassungInput.value || "–";
           const jahrFeldZul = document.getElementById("jahrBescheid");
           if (jahrFeldZul && jahrFeldZul.value.trim() === "20..") {
@@ -6539,10 +6299,6 @@ const BELEG_APPLY_CONFIG = {
           zulassungElem.textContent = zuText;
         }
 
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
         const scriptJahrFrist = document.getElementById("scriptJahrBescheid");
         const jahrFeldFrist = document.getElementById("jahrBescheid");
         const scriptAktivFrist = !!(scriptJahrFrist && scriptJahrFrist.checked);
@@ -6556,8 +6312,6 @@ const BELEG_APPLY_CONFIG = {
           jahrAnzeige,
         );
         const fristText = fristen.length ? fristen.join(" und ") : "–";
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
         const fristElem = document.getElementById("bescheidFrist");
         if (fristElem) {
           fristElem.textContent = fristen[0] || "–";
@@ -6565,8 +6319,6 @@ const BELEG_APPLY_CONFIG = {
         const fristJahr1 = document.getElementById("bescheidFristJahr1");
         const fristJahr2 = document.getElementById("bescheidFristJahr2");
         if (fristJahr1 || fristJahr2) {
-          // Source-derived values; review when the underlying legal basis changes.
-          // Source-derived values; review when the underlying legal basis changes.
           const jahrJetzt = new Date().getFullYear();
           const spalten = [
             {
@@ -6638,7 +6390,6 @@ const BELEG_APPLY_CONFIG = {
     scriptId: "customJsMahnung",
     scriptFunction: "SVGonLoadMahnung",
     dataFunction: () => {
-      // Source-derived values; review when the underlying legal basis changes.
       const STUFEN = {
         1: {
           titel: "Zahlungserinnerung",
@@ -6662,8 +6413,6 @@ const BELEG_APPLY_CONFIG = {
       const hinweisElem = document.getElementById("mahnungHinweis");
       if (hinweisElem) hinweisElem.textContent = stufe.hinweis;
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const ohneZusatz = stufeNr === 1;
       const zinsFeld = document.getElementById("mahnungZinssatzInput");
       const standardBtn = document.getElementById("mahnungZinssatzStandard");
@@ -6672,7 +6421,6 @@ const BELEG_APPLY_CONFIG = {
       if (standardBtn) standardBtn.disabled = ohneZusatz;
       if (pauschaleFeld) pauschaleFeld.disabled = ohneZusatz;
 
-      // Source-derived values; review when the underlying legal basis changes.
       const einleitungElem = document.getElementById("mahnungEinleitungEnde");
       if (einleitungElem) {
         einleitungElem.textContent = ohneZusatz
@@ -6689,7 +6437,6 @@ const BELEG_APPLY_CONFIG = {
       if (zahlText2) zahlText2.textContent = " auf";
 
       // Briefdatum: Tag/Monat aus den Auswahllisten, Jahr aus dem Eingabefeld
-      // Source-derived values; review when the underlying legal basis changes.
       const tag = document.getElementById("tagMahnung").value;
       const monat = document.getElementById("monatMahnung").value;
       const tagElem = document.getElementById("mahnungTag");
@@ -6700,10 +6447,8 @@ const BELEG_APPLY_CONFIG = {
         parseInt(document.getElementById("jahrMahnung")?.value, 10) ||
         new Date().getFullYear();
 
-      // Source-derived values; review when the underlying legal basis changes.
       const p2 = (n) => String(n).padStart(2, "0");
       // ISO-Datum ('yyyy-mm-dd') als LOKALES Datum parsen, damit die
-      // Source-derived values; review when the underlying legal basis changes.
       const isoZuDatum = (iso) => {
         const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
         if (!m) return null;
@@ -6715,8 +6460,6 @@ const BELEG_APPLY_CONFIG = {
           ? `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`
           : "";
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const nrInput = document.getElementById("mahnungRechnungsNrInput");
       if (nrInput && nrInput.value.trim() === "") {
         nrInput.value = `${Math.floor(Math.random() * 9000) + 1000}/${String(jahrBrief).slice(-2)}`;
@@ -6731,8 +6474,6 @@ const BELEG_APPLY_CONFIG = {
       const rdElem = document.getElementById("mahnungRechnungsdatum");
       if (rdElem) rdElem.textContent = de(rechnungsdatum) || "—";
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const briefDatum = new Date(
         jahrBrief,
         parseInt(monat, 10) - 1,
@@ -6751,8 +6492,6 @@ const BELEG_APPLY_CONFIG = {
       const tageElem = document.getElementById("mahnungTage");
       if (tageElem) tageElem.textContent = tage;
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const zinsEingabe = parseFloat(
         document.getElementById("mahnungZinssatzInput")?.value,
       );
@@ -6800,8 +6539,6 @@ const BELEG_APPLY_CONFIG = {
           FormatHelper.roundToTwo(betrag + zinsen + pauschale),
         );
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const zeige = (id, sichtbar) => {
         const el = document.getElementById(id);
         if (el) el.style.display = sichtbar ? "" : "none";
@@ -6839,12 +6576,10 @@ const BELEG_APPLY_CONFIG = {
       const fristElem = document.getElementById("mahnungFrist");
       if (fristElem) fristElem.textContent = de(fristDatum);
 
-      // Source-derived values; review when the underlying legal basis changes.
       loadMahnungData();
       loadMahnungEmpfaengerData();
     },
   },
-  // Source-derived values; review when the underlying legal basis changes.
   lohnjournal: {
     svgDropdown: "svgDropdownLohnjournal",
     container: "lohnjournalContainer",
@@ -6880,7 +6615,6 @@ const BELEG_APPLY_CONFIG = {
         { name: "Mikhailova, Elena", freibetrag: "2,0", steuerklasse: "I" },
       ];
 
-      // Source-derived values; review when the underlying legal basis changes.
       const chooseRandom = (liste, anzahl) => {
         const result = [];
         const copy = [...liste];
@@ -6895,11 +6629,9 @@ const BELEG_APPLY_CONFIG = {
         (Math.round(Math.random() * 4000 + 2000) / 100) * 100;
 
       const berechneSozialversicherung = (brutto) => {
-        // Source-derived values; review when the underlying legal basis changes.
         // monatlichen Grenzen gelten aktuell laut BEITRAGSBEMESSUNGSGRENZEN
         // in js/utils.js. Pauschale Gesamtabgabe 38,9 %
         // (AN+AG), aufgeteilt KV+PV (18,2 von 39,4 Punkte) bzw. RV+ALV (21,2 von 39,4),
-        // Source-derived values; review when the underlying legal basis changes.
         const anteilKvPv = 18.2 / 39.4;
         const anteilRvAlv = 21.2 / 39.4;
         const basisKvPv = bbgBasisKVPV(brutto);
@@ -6909,7 +6641,6 @@ const BELEG_APPLY_CONFIG = {
         );
       };
 
-      // Source-derived values; review when the underlying legal basis changes.
       const ausgewählt = chooseRandom(mitarbeiter, 3);
 
       for (let i = 0; i < 3; i++) {
@@ -6952,7 +6683,6 @@ const BELEG_APPLY_CONFIG = {
           setNetto.textContent = FormatHelper.currency(netto.toFixed(2));
       }
 
-      // Source-derived values; review when the underlying legal basis changes.
       const anzahlMitarbeiter = Math.floor(Math.random() * 31) + 15; // 15-45
       let summeBrutto = 0;
       let summeSteuern = 0;
@@ -7002,7 +6732,6 @@ const BELEG_APPLY_CONFIG = {
           summeNetto.toFixed(2),
         );
 
-      // Source-derived values; review when the underlying legal basis changes.
       const monate = [
         "Januar",
         "Februar",
@@ -7097,7 +6826,6 @@ async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const selectedTemplate = document.getElementById(config.svgDropdown)?.value;
   const container = document.getElementById(config.container);
 
@@ -7112,7 +6840,6 @@ async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (config.dataFunction) {
     config.dataFunction();
   }
@@ -7175,7 +6902,6 @@ function handleYearScript(config) {
         config.jahrClass +
         '");' +
         "elements.forEach(function(el) { el.textContent = new Date().getFullYear(); });" +
-        // Source-derived values; review when the underlying legal basis changes.
         // View-Jahr + Offset (data-jahroffset), damit inline SVG immer das
         // richtige Jahr zeigt
         'var fj = document.querySelectorAll(".bescheidFristJahr");' +
@@ -7300,7 +7026,6 @@ const MITARBEITER_DATEN = {
   ],
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const AUSBILDUNGSBERUFE = [
   "Kaufmann/-frau für Büromanagement",
   "Industriekaufmann/-frau",
@@ -7345,11 +7070,6 @@ function generateMitarbeiterDaten(
     "-" +
     String(Math.floor(Math.random() * 90) + 10);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let alter,
     dienstjahre,
     ausbildungsberuf = null,
@@ -7361,8 +7081,8 @@ function generateMitarbeiterDaten(
         ? soll
         : Math.floor(Math.random() * 3) + 1;
     ausbildungsberuf = pick(AUSBILDUNGSBERUFE);
-    alter = 16 + ausbildungsjahr + Math.floor(Math.random() * 3); // Source-derived values; review when the underlying legal basis changes.
-    dienstjahre = ausbildungsjahr - 1; // Source-derived values; review when the underlying legal basis changes.
+    alter = 16 + ausbildungsjahr + Math.floor(Math.random() * 3);
+    dienstjahre = ausbildungsjahr - 1;
   } else {
     alter = Math.floor(Math.random() * 36) + 25;
     dienstjahre = Math.floor(Math.random() * 15) + 1;
@@ -7623,7 +7343,6 @@ function berechneLohnsteuerZuschlagsbasis(
     .zuschlagsbasis;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Loads `lohnabrechnungFirma` receipt data.
   *
@@ -7634,7 +7353,6 @@ function loadLohnabrechnungFirma() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
   * Toggles the Beruf/Jahr fields for apprenticeship wage templates.
@@ -7652,9 +7370,7 @@ function lohnabrechnungsBerufFeldUmschalten() {
   if (feldJahr) feldJahr.style.display = sichtbar ? "" : "none";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Die vier Vorlagen haben die Soli-Zeile immer vor der Kirchensteuer-Zeile;
-// Source-derived values; review when the underlying legal basis changes.
 /**
   * Removes the empty “Soli” row when the given soli value is 0.
   *
@@ -7684,7 +7400,7 @@ function entferneLeereSoliZeile(soliWert) {
     if (!isNaN(ty) && Math.abs(ty - y) < 0.5) t.remove();
   });
 
-  if (naechsteY === null) return; // Source-derived values; review when the underlying legal basis changes.
+  if (naechsteY === null) return;
   const delta = naechsteY - y;
 
   // 3) Alles darunter um delta nach oben schieben (text/rect: y; line: y1/y2)
@@ -7711,7 +7427,6 @@ function entferneLeereSoliZeile(soliWert) {
 async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   if (!validationUeberspringen && !validateInputs()) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let selectedQuittung = document.getElementById(
     "svgDropdownLohnabrechnung",
   ).value;
@@ -7725,12 +7440,9 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   loadLohnabrechnungFirma();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const istAusbildung = selectedQuittung === "ausbildungsverguetung.svg";
-  // Source-derived values; review when the underlying legal basis changes.
   let azubiJahrSoll = null;
   if (istAusbildung) {
     const jahrInput = document.getElementById(
@@ -7756,8 +7468,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungBank").textContent = mitarbeiter.bank;
   document.getElementById("lohnabrechnungIBAN").textContent = mitarbeiter.iban;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Fallback: Zufallsberuf aus der Liste
   const elBeruf = document.getElementById("lohnabrechnungAusbildungsberuf");
   if (elBeruf) {
@@ -7805,10 +7515,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungBrutto").textContent =
     FormatHelper.currency(brutto);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const minHinweis = document.getElementById(
     "lohnabrechnungMindestlohnHinweis",
   );
@@ -7834,7 +7540,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const lohnsteuerGesperrt = document.getElementById(
     "lohnabrechnungLohnsteuerSperreInput",
   ).checked;
@@ -7858,7 +7563,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungLohnsteuer").textContent =
     FormatHelper.currency(lohnsteuer);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const soliAktiv = document.getElementById("lohnabrechnungSoliInput").checked;
   const soli = soliAktiv ? FormatHelper.roundToTwo(lohnsteuer * 0.055) : 0;
   document.getElementById("lohnabrechnungSoli").textContent = soliAktiv
@@ -7875,21 +7579,15 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungKirchensteuer").textContent =
     kirchensteuerAktiv ? FormatHelper.currency(kirchensteuer) : "0,00 €";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const steuerGesamt = lohnsteuer + soli + kirchensteuer;
   document.getElementById("lohnabrechnungSteuerGesamt").textContent =
     FormatHelper.currency(steuerGesamt);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   entferneLeereSoliZeile(soli);
 
   // Sozialversicherung AN-Anteile
-  // Source-derived values; review when the underlying legal basis changes.
   // monatlichen Grenzwerte gelten jeweils aktuell laut
   // BEITRAGSBEMESSUNGSGRENZEN in js/utils.js
-  // Source-derived values; review when the underlying legal basis changes.
   const kvSatz =
     parseFloat(document.getElementById("lohnabrechnungKVSatzInput").value) /
     100;
@@ -7907,7 +7605,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   const basisKvPv = bbgBasisKVPV(brutto);
   const basisRvAlv = bbgBasisRVALV(brutto);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kvAN = FormatHelper.roundToTwo(basisKvPv * kvSatz);
   const pvAN = FormatHelper.roundToTwo(basisKvPv * pvSatz);
   const rvAN = FormatHelper.roundToTwo(basisRvAlv * rvSatz);
@@ -7927,7 +7624,6 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungSVGesamt").textContent =
     FormatHelper.currency(svGesamt);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const abzuegeGesamt = steuerGesamt + svGesamt;
   document.getElementById("lohnabrechnungAbzuegeGesamt").textContent =
     FormatHelper.currency(abzuegeGesamt);

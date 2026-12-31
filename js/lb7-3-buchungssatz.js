@@ -2,17 +2,14 @@
  * @file Aufgaben-Generator Buchungss?tze Bestandskonten (LB 7.3) inklusive Kontenauswahl und Exporten.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 
 // YAML-Daten
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -36,13 +33,9 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const lieferantFallbackMap = {
@@ -59,7 +52,6 @@ const branchenKatMap = {
   FP: ["Fuhrpark"],
   alle: null,
 };
-// Source-derived values; review when the underlying legal basis changes.
 
 const gfEinfach = [
   {
@@ -79,7 +71,6 @@ const gfEinfach = [
       "{kunde} überweist den ausstehenden Rechnungsbetrag an {schuldner}",
       "{kunde} zahlt eine offene Liefererschuld an {schuldner} durch Banküberweisung",
     ],
-    // Source-derived values; review when the underlying legal basis changes.
   },
   {
     id: "tilgung_ve_kasse",
@@ -98,7 +89,6 @@ const gfEinfach = [
       "{kunde} begleicht eine offene Rechnung bei {schuldner} in bar",
       "{kunde} zahlt eine Liefererschuld an {schuldner} in bar",
     ],
-    // Source-derived values; review when the underlying legal basis changes.
   },
   {
     id: "eingang_fo_bank",
@@ -258,7 +248,6 @@ const gfEinfach = [
   },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const gfEinfachUst = [
   {
@@ -412,7 +401,6 @@ const gfEinfachUst = [
   },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const gfVerkaufUst = [
   {
@@ -489,7 +477,6 @@ const gfVerkaufUst = [
   },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const gfZusammengesetzt = [
   {
@@ -623,7 +610,6 @@ const geschaeftsfallTypen = [
   ...gfZusammengesetzt,
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 const schuldnerFallback = [
   "Sport-Haus AG",
   "Bäckerei Schreiber",
@@ -673,7 +659,7 @@ function getZufallsLieferant(branchenKat) {
     .map((c) => c.unternehmen)
     .filter((u) => {
       if (!u?.name || u.name === aktuellerKunde) return false;
-      if (!erlaubteBranchen) return true; // Source-derived values; review when the underlying legal basis changes.
+      if (!erlaubteBranchen) return true;
       return erlaubteBranchen.includes(u.branche); // exakter Branchen-Match
     });
 
@@ -682,7 +668,6 @@ function getZufallsLieferant(branchenKat) {
     return `${u.name}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const alle = yamlData
     .map((c) => c.unternehmen)
     .filter((u) => u?.name && u.name !== aktuellerKunde);
@@ -696,7 +681,6 @@ function getZufallsLieferant(branchenKat) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -910,7 +894,6 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1083,7 +1066,6 @@ function erstelleZusammengesetztenBSTilgung(gf, sollKto, habenKto1, habenKto2) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1161,7 +1143,6 @@ function erstelleZufallsGeschaeftsfall() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx];
   const artikel = typ.artikelListe?.[vorlagenIdx] ?? (typ.artikel || "Artikel");
@@ -1198,7 +1179,7 @@ function erstelleZufallsGeschaeftsfall() {
     typ,
     schuldner,
     lieferant,
-    artikel, // Source-derived values; review when the underlying legal basis changes.
+    artikel,
     nettoBetrag,
     nettoFormatted,
     Vorsteuer,
@@ -1288,7 +1269,7 @@ function erstelleBelegURL(gf) {
       params.set("lieferer", gf.lieferant);
       if (kundeValue) params.set("kunde", kundeValue);
     }
-    params.set("artikel1", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
+    params.set("artikel1", gf.artikel);
     params.set("menge1", "1");
     params.set("einheit1", gf.typ.einheit || "Stück");
     params.set("einzelpreis1", parseNumericValue(gf.nettoFormatted));
@@ -1305,16 +1286,14 @@ function erstelleBelegURL(gf) {
     const wirEmpfangen = gf.typ.soll === "KA";
 
     if (wirEmpfangen) {
-      // Source-derived values; review when the underlying legal basis changes.
       if (kundeValue) params.set("empfaenger", kundeValue);
       params.set("kunde", gf.schuldner);
     } else {
-      // Source-derived values; review when the underlying legal basis changes.
       params.set("empfaenger", gf.lieferant);
       if (kundeValue) params.set("kunde", kundeValue);
     }
 
-    params.set("bezeichnung", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
+    params.set("bezeichnung", gf.artikel);
     params.set("netto", parseNumericValue(gf.nettoFormatted));
     params.set("ust", gf.typ.mitUst ? String(gf.ustProzent) : "0");
     params.set("zahlungsart", "Barzahlung");
@@ -1350,7 +1329,7 @@ function erstelleBelegURL(gf) {
   } else if (bt === "quittung") {
     params.set("empfaenger", gf.schuldner || gf.lieferant);
     if (kundeValue) params.set("kunde", kundeValue);
-    params.set("zweck", gf.artikel); // Source-derived values; review when the underlying legal basis changes.
+    params.set("zweck", gf.artikel);
     params.set("netto", parseNumericValue(gf.nettoFormatted));
     params.set("ust", "0");
     params.set("tag", tag);
@@ -1869,8 +1848,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

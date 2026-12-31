@@ -35,7 +35,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements updateFields.
  *
@@ -146,7 +145,6 @@ if (jahrBescheidFeld) {
   // Cash receipt: items 2/3 only for Classic/eBon, not for Taxi.
 const kassenbonDropdown = document.getElementById("svgDropdownKassenbon");
   // Fill the VAT dropdowns from the central rules in utils.js
-  // Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements kassenbonUstDropdownsBefuellen.
  *
@@ -191,7 +189,6 @@ if (kassenbonDropdown) {
 }
 
   // "Use script": write the current year into the year field (the field is
-  // Source-derived values; review when the underlying legal basis changes.
 const scriptJahrBescheidBox = document.getElementById("scriptJahrBescheid");
 if (scriptJahrBescheidBox) {
   scriptJahrBescheidBox.addEventListener("change", () => {
@@ -205,8 +202,6 @@ if (scriptJahrBescheidBox) {
   });
 }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // deadline is preserved).
 (function () {
   const insolvenzOeffnung = document.getElementById("insolvenzOeffnungDateInput");
@@ -241,7 +236,6 @@ window.addEventListener("load", function () {
       heute.getMonth() + 1,
     )}.${heute.getFullYear()}`;
   }
-  // Source-derived values; review when the underlying legal basis changes.
   const betragInput = document.getElementById("bescheidBetragInput");
   if (betragInput && !betragInput.value.trim()) {
     const cents = Math.round((500 + Math.random() * 1000) * 100);

@@ -29,13 +29,11 @@ document.getElementById("generate").addEventListener("click", function () {
   // SVG Element erstellen
   let svg = `<svg width="${columns * cellSizeCm * 37.795275591}" height="${rows * cellSizeCm * 37.795275591}" xmlns="http://www.w3.org/2000/svg">`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (let i = 0; i <= rows; i++) {
     const y = i * cellSizeCm * 37.795275591;
     svg += `<line x1="0" y1="${y}" x2="${columns * cellSizeCm * 37.795275591}" y2="${y}" stroke="${borderColor}" stroke-width="1"/>`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (let i = 0; i <= columns; i++) {
     const x = i * cellSizeCm * 37.795275591;
     svg += `<line x1="${x}" y1="0" x2="${x}" y2="${rows * cellSizeCm * 37.795275591}" stroke="${borderColor}" stroke-width="1"/>`;
@@ -43,7 +41,6 @@ document.getElementById("generate").addEventListener("click", function () {
 
   svg += "</svg>";
 
-  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("svg-container").innerHTML = svg;
 
   // HTML-Tabelle erstellen
@@ -58,7 +55,6 @@ document.getElementById("generate").addEventListener("click", function () {
   }
   table += "</table>";
 
-  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("table-container").innerHTML = table;
 });
 

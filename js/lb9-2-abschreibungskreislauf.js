@@ -2,11 +2,9 @@
  * @file Aufgaben-Generator Abschreibungskreislauf (LB 9.2) mit Moodle- und SCORM-Unterst?tzung.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const aussagenDatenbank = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Sachanlagen wie Maschinen, Fahrzeuge oder Gebäude unterliegen im Laufe der Zeit einer Wertminderung.",
@@ -40,7 +38,6 @@ const aussagenDatenbank = [
       "Wertminderung entsteht nicht nur durch mechanischen Verschleiß, sondern auch durch wirtschaftliche Überalterung (technischer Fortschritt macht Anlagen veraltet) sowie durch Zeitablauf und Witterungseinflüsse.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Die Abschreibung wird in den Verkaufspreis der Produkte eingerechnet, sodass das Unternehmen den Werteverzehr über den Umsatz zurückerhält.",
@@ -90,7 +87,6 @@ const aussagenDatenbank = [
       "Abschreibungen sind für alle buchführungspflichtigen Unternehmen – unabhängig von der Rechtsform – verpflichtend. Auch Einzelunternehmen und kleine GmbHs müssen Sachanlagen planmäßig abschreiben.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Durch den Abschreibungskreislauf kann ein Unternehmen langfristig seine Produktionskapazität erhalten, ohne neues Fremdkapital aufnehmen zu müssen.",
@@ -108,7 +104,6 @@ const aussagenDatenbank = [
       "Genau das Gegenteil ist das Ziel des Abschreibungskreislaufs: Die über den Preis zurückgeflossenen Abschreibungsbeträge stehen als Eigenkapital für die Ersatzbeschaffung bereit. Ein Kredit ist daher nicht zwingend notwendig.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Abschreibungen ermöglichen eine verdeckte Selbstfinanzierung, weil sie zwar den Gewinn mindern, aber keinen Geldabfluss verursachen.",
@@ -133,7 +128,6 @@ const aussagenDatenbank = [
     begruendung:
       "Bei Inflation liegen die Wiederbeschaffungskosten höher als die historischen Anschaffungskosten. Die auf Basis der alten Kosten berechneten Abschreibungen reichen dann nicht aus – es entstehen Scheingewinne und eine Substanzgefährdung.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Abschreibungen führen zu einer Steuerersparnis, weil sie den steuerpflichtigen Gewinn mindern.",
@@ -161,11 +155,9 @@ const aussagenDatenbank = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgAusgefuellt = `
@@ -231,7 +223,6 @@ const svgAusgefuellt = `
 </svg>`;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgLeer = `
@@ -296,18 +287,15 @@ function zeigeZufaelligeWahrFalsch() {
 
   const anzahl = parseInt(document.getElementById("anzahlAussagen").value) || 6;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
-  letzteGenerierteAussagen = ausgewaehlte; // Source-derived values; review when the underlying legal basis changes.
+  letzteGenerierteAussagen = ausgewaehlte;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgAusgefuellt;
 
   const svgContainerLeer = document.getElementById("svgContainerLeer");
   if (svgContainerLeer) svgContainerLeer.innerHTML = svgLeer;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
     '<p style="color: #555; font-size: 0.95rem;">Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist. Begründe deine Entscheidung.</p>';
@@ -319,7 +307,6 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösungen</h2>';
 
   ausgewaehlte.forEach((item, idx) => {
@@ -489,7 +476,6 @@ function toggleKiPromptVorschau() {
 // INIT
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  // Source-derived values; review when the underlying legal basis changes.
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = erstelleKiPromptTextAbschreibung();
 

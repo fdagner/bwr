@@ -7,11 +7,10 @@
 
 let kunde = "<i>[Modellunternehmen]</i>";
 let letztePreisAufgaben = [];
-let letzteFallZeilen = []; // Source-derived values; review when the underlying legal basis changes.
-let letzteFallName = ""; // Source-derived values; review when the underlying legal basis changes.
+let letzteFallZeilen = [];
+let letzteFallName = "";
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
@@ -128,11 +127,9 @@ function aktualisiereMoodleExportButton(typ) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -216,9 +213,7 @@ function validierePreisEingabe() {
     maxInput.value = 99999;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (minVal >= maxVal) {
-    // Source-derived values; review when the underlying legal basis changes.
     minVal = maxVal - 1;
     minInput.value = minVal;
     fehler.push(
@@ -226,7 +221,6 @@ function validierePreisEingabe() {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (fehler.length > 0) {
     hinweis.textContent = "⚠️ " + fehler.join(" ");
     hinweis.style.display = "block";
@@ -263,7 +257,6 @@ function zufallsPreisInBereich(von, bis) {
   return von + Math.floor(Math.random() * (schritte + 1)) * step;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zweiPreise.
  *
@@ -271,13 +264,10 @@ function zufallsPreisInBereich(von, bis) {
  */
 function zweiPreise() {
   const { min, max } = getPreisBereich();
-  // Source-derived values; review when the underlying legal basis changes.
   const drittel = Math.round((max - min) / 3);
   const p1 = zufallsPreisInBereich(min + drittel, max);
-  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = 0.01 + Math.random() * 0.04;
   let p2 = Math.round((p1 * (1 - rabatt)) / 5) * 5;
-  // Source-derived values; review when the underlying legal basis changes.
   p2 = Math.max(min, Math.min(p2, p1 - 5));
   return { hoch: p1, niedrig: p2 };
 }
@@ -381,7 +371,6 @@ const differenzierungen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -391,13 +380,11 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Tabelle im Stil von Arbeitsblatt-Aufgaben (Modell | Nettopreis 1/2 |
 // Preisdifferenzierung), letzte Spalte als Schreiblinie zum Eintragen.
 // ============================================================================
 
 // Beschriftungspaare je Differenzierungsart:
-// Source-derived values; review when the underlying legal basis changes.
 const preisLabelVarianten = {
   person: [
     { hoch: "Normalpreis", niedrig: "Bestandskunden-Preis" },
@@ -429,9 +416,7 @@ const preisLabelVarianten = {
   ],
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 const FALL_CLOZE_OPTIONEN = {
   person: "personenbezogen",
   menge: "mengenbezogen",
@@ -451,15 +436,13 @@ function erzeugeFallPreise(pmin, pmax) {
   let max = Number.isFinite(pmax) ? pmax : 1000;
   if (min < 1) min = 1;
   if (max <= min) max = min + 5;
-  // Source-derived values; review when the underlying legal basis changes.
   const drittel = Math.round((max - min) / 3);
   const start = Math.min(min + drittel, max);
   let hoch = zufallsPreisInBereich(start, max);
-  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = 0.05 + Math.random() * 0.1;
   let niedrig = Math.round((hoch * (1 - rabatt)) / 5) * 5;
   niedrig = Math.max(min, Math.min(niedrig, hoch - 5));
-  if (niedrig >= hoch) niedrig = hoch - 5; // Source-derived values; review when the underlying legal basis changes.
+  if (niedrig >= hoch) niedrig = hoch - 5;
   if (niedrig < min) {
     // sehr kleinen Bereich anheben
     niedrig = min;
@@ -486,7 +469,6 @@ function zeigeFallbeispielTabelle() {
   const name = kundeSelect?.value?.trim() || "";
   const anzeigeName = name || "[Modellunternehmen]";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const company = name
     ? (yamlData || []).find((c) => c?.unternehmen?.name === name)
     : null;
@@ -502,7 +484,7 @@ function zeigeFallbeispielTabelle() {
 
   let modelle;
   if (produkte.length >= 2) {
-    const anzahl = Math.min(produkte.length, 4); // Source-derived values; review when the underlying legal basis changes.
+    const anzahl = Math.min(produkte.length, 4);
     modelle = shuffle([...produkte]).slice(0, anzahl);
   } else {
     // Platzhalter-Modelle auf Basis des (evtl. manuellen) Preisrahmens
@@ -544,7 +526,7 @@ function zeigeFallbeispielTabelle() {
       </thead>
       <tbody>`;
 
-  const zeilen = letzteFallZeilen; // Source-derived values; review when the underlying legal basis changes.
+  const zeilen = letzteFallZeilen;
   zeilen.length = 0;
   letzteFallName = anzeigeName;
   letztePreisAufgaben = [];
@@ -576,7 +558,6 @@ function zeigeFallbeispielTabelle() {
           <td style="${zelleZ} min-width:140px;">&nbsp;</td>
         </tr>`;
 
-    // Source-derived values; review when the underlying legal basis changes.
     letztePreisAufgaben.push({
       text: `Preisliste &bdquo;${modell.name}&ldquo;: ${vari.hoch} → ${hochText} / ${vari.niedrig} → ${niedrigText}`,
       label: diff.label,
@@ -586,7 +567,6 @@ function zeigeFallbeispielTabelle() {
   aufgabenHTML += "</tbody></table>";
 
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
-  // Source-derived values; review when the underlying legal basis changes.
   loesungenHTML += `
     <table style="border-collapse: collapse; font-family: inherit; min-width: 560px;">
       <thead>
@@ -615,7 +595,6 @@ function zeigeFallbeispielTabelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -643,7 +622,6 @@ function zeigeZufaelligePreisdifferenzierung() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const alleDiffKeys = shuffle(["person", "menge", "zeit", "raum"]);
 
   let aufgabenHTML = "<h2>Aufgaben</h2>";
@@ -809,8 +787,6 @@ document.addEventListener("DOMContentLoaded", () => {
     generiereAufgaben();
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     starteGenerator();
   } else {
@@ -826,7 +802,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PREIS_PRAEFIX = "8.3-03";
@@ -863,7 +838,6 @@ function mxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxIdBasis.
  *
@@ -918,13 +892,10 @@ function mxBaueMatchingXml(aufgaben) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 // (FALL_CLOZE_OPTIONEN ist im Fallbeispiel-Abschnitt oben definiert)
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements clozeEsc.
  *
@@ -935,7 +906,6 @@ function clozeEsc(s) {
   return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fallClozeSelect.
  *
@@ -1041,7 +1011,6 @@ function exportiereMoodleFallCloze() {
  * @returns {unknown}
  */
 function exportiereMoodle() {
-  // Source-derived values; review when the underlying legal basis changes.
   const typ = document.getElementById("aufgabenTyp")?.value || "text";
   if (typ === "fallbeispiel") {
     exportiereMoodleFallCloze();
@@ -1089,4 +1058,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

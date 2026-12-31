@@ -2,14 +2,12 @@
  * @file Aufgaben-Generator Marketing Buchungen (LB 8.3).
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteScormFaelleMarketing = [];
 
-// Source-derived values; review when the underlying legal basis changes.
 const KOM = kontoLabel("6820"); // Kommunikationsaufwendungen
 const RBK = kontoLabel("6770"); // Rechts- und Beratungskosten
 const WER = kontoLabel("6870"); // Werbeaufwendungen
@@ -36,7 +34,6 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -188,7 +185,6 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const geschaeftsfallTypen = {
@@ -468,7 +464,6 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -486,7 +481,6 @@ function generateRandomBetrag(min = 20, max = 500) {
 const wertFormulierungen = [" in Höhe von ", " mit einem Betrag von "];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -495,10 +489,8 @@ const wertFormulierungen = [" in Höhe von ", " mit einem Betrag von "];
  * @returns {unknown}
  */
 function erstelleZufallsGeschaeftsfall() {
-  // Source-derived values; review when the underlying legal basis changes.
   const ausgewaehlteKonten = getAusgewaehlteKonten();
 
-  // Source-derived values; review when the underlying legal basis changes.
   let verfuegbareTypen = Object.keys(geschaeftsfallTypen);
 
   if (ausgewaehlteKonten.length > 0) {
@@ -508,12 +500,10 @@ function erstelleZufallsGeschaeftsfall() {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (verfuegbareTypen.length === 0) {
     verfuegbareTypen = Object.keys(geschaeftsfallTypen);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const zufallsTyp =
     verfuegbareTypen[Math.floor(Math.random() * verfuegbareTypen.length)];
   const typ = geschaeftsfallTypen[zufallsTyp];
@@ -813,7 +803,6 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -842,7 +831,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 
   for (let i = 1; i <= anzahl; i++) {
     const geschaeftsfall = erstelleZufallsGeschaeftsfall();
-    // Source-derived values; review when the underlying legal basis changes.
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -923,7 +911,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -977,7 +964,6 @@ function fillCompanyDropdowns() {
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeMarketing = [];
 
 function scormZahl(wert) {
@@ -1229,8 +1215,6 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Kunde geändert:", kunde);
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1247,7 +1231,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = erstelleKiPromptText();
@@ -1281,4 +1264,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

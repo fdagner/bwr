@@ -9,11 +9,9 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteEntgeltAufgaben = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -62,7 +60,6 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Zufallszahl von min bis max in festen Schritten
@@ -113,9 +110,7 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Jede Formulierung erzeugt ihre Zufallszahlen selbst und liefert den Text.
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const entgeltformen = {
@@ -295,7 +290,6 @@ const entgeltformen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -319,7 +313,6 @@ function zeigeZufaelligeEntgeltformen() {
   const proArt = Math.max(1, Math.floor(anzahl / 3));
   const zeigeArt = document.getElementById("zeigeArt")?.checked;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let faelle = [];
   Object.keys(entgeltformen).forEach((key) => {
     const diff = entgeltformen[key];
@@ -464,7 +457,6 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ENTGELT_PRAEFIX = "8.5-03#T";
@@ -499,7 +491,6 @@ function mxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxIdBasis.
  *
@@ -617,8 +608,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

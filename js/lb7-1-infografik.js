@@ -14,7 +14,6 @@
 
 /** Available color schemes for chart series and segments. */
 const COLOR_SCHEMES = {
-  // Source-derived values; review when the underlying legal basis changes.
   vivid: {
     name: "Bunt",
     colors: ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#e9c46a", "#6d2b8f"],
@@ -31,7 +30,6 @@ const COLOR_SCHEMES = {
     name: "Frisch",
     colors: ["#52b788", "#f4a261", "#4895ef", "#f72585", "#fee440", "#3a0ca3"],
   },
-  // Source-derived values; review when the underlying legal basis changes.
   pastel: {
     name: "Pastell",
     colors: ["#a8dadc", "#ffd6a5", "#caffbf", "#fdffb6", "#ffafcc", "#bde0fe"],
@@ -40,7 +38,6 @@ const COLOR_SCHEMES = {
     name: "Weich",
     colors: ["#cdb4db", "#ffc8dd", "#ffafcc", "#bde0fe", "#a2d2ff", "#b5e48c"],
   },
-  // Source-derived values; review when the underlying legal basis changes.
   classic: {
     name: "Blau",
     colors: ["#03045e", "#0077b6", "#00b4d8", "#48cae4", "#90e0ef", "#caf0f8"],
@@ -57,7 +54,6 @@ const COLOR_SCHEMES = {
     name: "Gold",
     colors: ["#7f4f24", "#b5621c", "#c8a96e", "#e8c98e", "#f5e2bc", "#fdf6e3"],
   },
-  // Source-derived values; review when the underlying legal basis changes.
   press: {
     name: "Presse",
     colors: ["#111111", "#444444", "#777777", "#aaaaaa", "#cccccc", "#eeeeee"],
@@ -646,7 +642,6 @@ function importCsv() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -670,7 +665,6 @@ function exportPng() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -832,7 +826,6 @@ function exportSvg() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1225,7 +1218,6 @@ const TEMPLATES = {
       ["Sonstiges", 95],
     ],
   },
-  // Source-derived values; review when the underlying legal basis changes.
   einkommen_netto: {
     title: "Nettoeinkommen nach Berufsgruppe",
     subtitle: `Durchschnittliches monatliches Nettoeinkommen in Euro, Deutschland ${PY}`,
@@ -1293,7 +1285,6 @@ const TEMPLATES = {
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   ausgaben_kategorien: {
     title: "Ausgabenkategorien im Überblick",
     subtitle: "Monatliche Ausgaben nach Kategorie, Beispielhaushalt 2 Personen",
@@ -1388,7 +1379,6 @@ const TEMPLATES = {
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   haushaltsplan_monat: {
     title: "Monatlicher Haushaltsplan",
     subtitle: "Gegenüberstellung Einnahmen und Ausgaben, Beispielhaushalt",
@@ -1435,7 +1425,6 @@ const TEMPLATES = {
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   sparanteil_einkommen: {
     title: "Sparquote nach Einkommensklasse",
     subtitle: `Anteil des Einkommens der gespart wird, in Prozent, Deutschland ${PY}`,
@@ -1501,7 +1490,6 @@ const TEMPLATES = {
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   verschuldung_tilgung: {
     title: "Tilgungsplan Konsumkredit",
     subtitle: "Restschuld bei 5.000 € Kredit, 5 % Zinsen, 24 Monate Laufzeit",
@@ -2086,7 +2074,6 @@ function generate() {
   };
   let opts;
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (isPie) {
     opts = {
       chart: {
@@ -2119,7 +2106,6 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "bar") {
     const showXAxis = xAxisShowSel === "yes";
 
@@ -2175,7 +2161,6 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "column") {
     const apexColPos =
       labelPos === "top" ? "top" : labelPos === "center" ? "center" : "bottom";
@@ -2223,7 +2208,6 @@ function generate() {
       tooltip: { y: { formatter: fmtVal } },
     };
 
-    // Source-derived values; review when the underlying legal basis changes.
   } else if (chartType === "line") {
     const { niceMax: lineMax, tickAmount: lineTicks } = niceScale(
       Math.max(...values),

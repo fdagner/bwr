@@ -3,11 +3,9 @@
  */
 // ============================================================================
 // lb7-1-konsumgewohnheiten.js
-// Source-derived values; review when the underlying legal basis changes.
 // meinbwr.de
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteKonsumaufgaben = [];
 
 // ============================================================================
@@ -346,7 +344,6 @@ const kaufSzenarienPool = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const nebenjobPool = [
   "Babysitting",
@@ -367,7 +364,6 @@ const freundePool = [
   "Jan",
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements elternPool.
  *
@@ -407,7 +403,6 @@ const kriterienLabel = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -475,7 +470,6 @@ function genEinnahmen(person) {
   const posten = [];
 
   if (!istStudent && !istAzubi) {
-    // Source-derived values; review when the underlying legal basis changes.
     const tg = rnd(40, 120, 5);
     posten.push({ label: "Taschengeld (monatlich)", betrag: tg });
     if (Math.random() < 0.65) {
@@ -514,7 +508,6 @@ function genEinnahmen(person) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements genAusgaben.
@@ -529,7 +522,6 @@ function genAusgaben(person) {
   const posten = [];
 
   if (!istStudent && !istAzubi) {
-    // Source-derived values; review when the underlying legal basis changes.
     posten.push({ label: "Handykosten (Prepaid)", betrag: rnd(10, 25, 5) });
     posten.push({ label: "Freizeit & Unternehmungen", betrag: rnd(10, 30, 5) });
     posten.push({ label: "Kleidung & Schulmaterial", betrag: rnd(10, 25, 5) });
@@ -652,13 +644,11 @@ function erstelleKonsumaufgabe(personaTyp) {
   const gesamtAus = ausPosten.reduce((s, e) => s + e.betrag, 0);
   const freiVerfuegbar = gesamtEin - gesamtAus;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const einnahmenTextSatz = `${person.name} ${buildEinnahmenSatz(lfdEin, einmEin, vars)}`;
   const ausgabenTextSatz = buildAusgabenSatz(ausPosten, vars);
   const ersparnisHinweis =
     ersparnisse > 0 ? `${fmt(ersparnisse)} Euro` : "kaum Ersparnisse";
 
-  // Source-derived values; review when the underlying legal basis changes.
   let szPool = kaufSzenarienPool.filter(
     (s) => !person.minderjaehrig || s.minderjaehrigOk !== false,
   );
@@ -754,10 +744,8 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 
   // Sparplan: einfache Rechnung, keine Tabelle mehr
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = nr > 1 ? `<h2 style="margin-top:2.5em;">Aufgabe ${nr}</h2>` : "";
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:${nr > 1 ? "1em" : "0"};">${aL} – Einnahmen und Ausgaben</h2>`;
   html += `<p style="font-style:italic; color:#555; font-size:0.95rem; max-width:680px;">
     Lies das folgende Fallbeispiel sorgfältig durch.
@@ -794,7 +782,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1em;">Ausgaben</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
     <thead><tr style="background:#fce4ec;">
@@ -814,7 +801,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   </tr>`;
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${bL} – Kaufentscheidung analysieren und bewerten</h2>`;
 
   const wBg = bewLabel === "kritisch" ? "#fff8e1" : "#f1f8e9";
@@ -850,7 +836,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${cL} – Sparplan</h2>`;
   html += `<p>${person.name} entscheidet sich, den Kauf erst dann zu tätigen, wenn ${vars.vNom} genug Geld angespart hat. Dafür legt ${vars.vNom} jeden Monat einen festen Betrag zur Seite.</p>`;
 
@@ -861,7 +846,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
 
   html += `<p style="font-size:0.9rem; max-width:680px; margin-top:4px;">Rechenweg: _______ Euro ÷ _______ Euro/Monat = _______ Monate</p>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2em;">${dL} – Eigene Konsumgewohnheiten reflektieren</h2>`;
   html += `<ol>
     <li>Nenne ein Produkt, das du im letzten Monat gekauft hast, und fülle die folgende Bewertungstabelle aus.</li>
@@ -889,10 +873,8 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   }
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 style="margin-top:2.5em;" class="loesung">${lL}</h2>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:0;">Lösung ${gesamt > 1 ? nr : ""}A – Einnahmen und Ausgaben</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
@@ -932,7 +914,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
   </tr>`;
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}B – Kaufentscheidung</h3>`;
 
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">
@@ -964,7 +945,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
     <strong>Werbung und soziales Umfeld:</strong> Werbung erzeugt über Bilder von Zugehörigkeit, Status und Anerkennung künstliche Bedürfnisse. Das soziale Umfeld (Freundeskreis, Social Media) verstärkt diesen Druck – wer nicht mitzieht, fürchtet Ausgrenzung. Eine bewusste Kaufentscheidung hinterfragt, ob ein Wunsch wirklich aus eigenem Bedürfnis entsteht oder durch äußeren Druck.
   </div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}C – Sparplan</h3>`;
   html += `<div style="background:#f0f5f0; border:1px solid #b8d0b8; border-radius:4px; padding:10px 16px; max-width:680px; font-size:0.88rem; line-height:1.9;">
     <strong>Rechenweg:</strong> ${fmt(sparZiel)} Euro ÷ ${fmt(sparrate)} Euro/Monat = <strong>${monate} Monat${monate !== 1 ? "e" : ""}</strong><br><br>
@@ -972,7 +952,6 @@ function renderKonsumaufgabeBlock(data, nr, gesamt) {
     <strong>Konsequenz des Kaufs ohne Sparen:</strong> ${konsequenz}
   </div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h3 style="margin-top:1.6em;">Lösung ${gesamt > 1 ? nr : ""}D – Reflexion (Musterschema)</h3>`;
   html += `<div style="background:#f0f5f0; border:1px solid #b8d0b8; border-radius:4px; padding:10px 16px; max-width:680px; font-size:0.88rem; line-height:1.9;">
     <strong>Verantwortungsvoller Konsum</strong> bedeutet, Kaufentscheidungen bewusst, informiert und abwägend zu treffen. Dabei werden Notwendigkeit, finanzielle Möglichkeiten, Qualität und ökologische Auswirkungen berücksichtigt. Ziel ist ein Umgang mit dem eigenen Einkommen, der kurzfristige Impulse hinterfragt, Schulden vermeidet und langfristige Ziele nicht gefährdet.<br><br>

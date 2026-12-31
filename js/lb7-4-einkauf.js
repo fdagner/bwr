@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Einkauf (LB 7.4): Beschaffungsbuchungen, Belege sowie SCORM- und Moodle-Exporte.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeWerkstoffe = "<i>[Modellunternehmen]</i>";
@@ -51,7 +50,6 @@ const kontenWerkstoffe = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const werkstoffArtikelDefaults = {
@@ -81,7 +79,6 @@ const werkstoffArtikelDefaults = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const awbBezeichnungenDefault = [
   "Heizöl",
   "Erdgas",
@@ -167,7 +164,6 @@ function fillBezeichnungsfelder(unternehmensName) {
   );
   if (!eintrag) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffe = eintrag.unternehmen?.werkstoffe ?? eintrag.werkstoffe;
   if (!werkstoffe) return;
 
@@ -189,7 +185,6 @@ function getWerkstoffArtikel(konto) {
   const defaults =
     werkstoffArtikelDefaults[konto] || werkstoffArtikelDefaults["AWR"];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const selectedName = document
     .getElementById("werkstoffeKunde")
     ?.value?.trim();
@@ -201,7 +196,6 @@ function getWerkstoffArtikel(konto) {
       eintrag?.werkstoffe)?.[konto];
     if (Array.isArray(yamlListe) && yamlListe.length > 0) {
       // Inputfelder damit vorbelegen (einmalig, nur wenn noch leer)
-      // Source-derived values; review when the underlying legal basis changes.
     }
   }
 
@@ -223,7 +217,6 @@ function getAwbBezeichnung() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -280,7 +273,6 @@ function getLieferantenNameFuerWerkstoff(
   if (!yamlDataWerkstoffe?.length) return null;
   let lieferantenId = null;
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (unternehmensName) {
     const eintrag = yamlDataWerkstoffe.find(
       (e) => e.unternehmen?.name === unternehmensName,
@@ -365,7 +357,6 @@ function passeNettoFuerRabattAn(netto, rabattProzent) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const alleGfWerkstoffe = [
@@ -377,7 +368,6 @@ const alleGfWerkstoffe = [
     haben: "VE",
     kontFilter: ["AWR", "VE"],
     belegtyp: "rechnung",
-    // Source-derived values; review when the underlying legal basis changes.
     vorlagen: [
       "{kunde} kauft {werkstoff}, es geht eine Eingangsrechnung ein",
       "Von {kunde} werden {werkstoff} beschafft, eine Rechnung liegt vor",
@@ -443,7 +433,6 @@ const alleGfWerkstoffe = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -668,7 +657,6 @@ function bsEinfachUstW(gf) {
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -801,7 +789,6 @@ function autoSelectMyCompanyW() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -813,7 +800,6 @@ function genReNrW() {
   return Math.floor(100 + Math.random() * 9900);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeW = [];
 
 /**
@@ -835,22 +821,18 @@ function erstelleZufallsGeschaeftsfallW() {
   const typ = pickW(verfuegbar);
   const konto = typ.konto;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const artikel = getWerkstoffArtikel(konto);
   const awbArt =
     konto === "AWB" ? getAwbBezeichnung() : pickW(awbBezeichnungenDefault);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffBezeichnung = konto === "AWB" ? awbArt : artikel.belegName;
 
   // Fester Lieferant
   const lieferantObj = getLieferantFuerGf(konto, awbArt);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const rabatt = mitRabattOpt && typ.typ === "einfach_ust";
   const rabattProzent = rabatt ? pickW(RABATT_SAETZE) : 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let listennetto = generateRandomBetragW(artikel.minNetto, artikel.maxNetto);
   listennetto = Math.round(listennetto / 1000) * 1000;
   if (listennetto < 1000) listennetto = 1000;
@@ -863,7 +845,6 @@ function erstelleZufallsGeschaeftsfallW() {
   const Vorsteuer = roundToTwoDecimalsW((nettoBetrag * UST_REGEL) / 100);
   const bruttoBetrag = roundToTwoDecimalsW(nettoBetrag + Vorsteuer);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vorlagenIdx = Math.floor(Math.random() * typ.vorlagen.length);
   let textVorlage = typ.vorlagen[vorlagenIdx]
     .replace("{kunde}", kundeWerkstoffe)
@@ -891,7 +872,6 @@ function erstelleZufallsGeschaeftsfallW() {
 
   const listenbrutto = roundToTwoDecimalsW(listennetto * (1 + UST_REGEL / 100));
 
-  // Source-derived values; review when the underlying legal basis changes.
   let artikelBelegName;
   if (konto === "AWB" && typ.haben === "BK") {
     artikelBelegName = `${awbArt} Re.Nr. ${genReNrW()}`;
@@ -941,7 +921,6 @@ function erstelleBuchungssatzW(gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1003,7 +982,6 @@ function erstelleLoesungsTextW(gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1219,7 +1197,6 @@ function erstelleBelegURLW(gf) {
 
   params.set("beleg", bt);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const werkstoffName = gf.werkstoffBezeichnung || gf.artikelBelegName;
   const dynamischerLieferant = getLieferantenNameFuerWerkstoff(
     kv,
@@ -1443,7 +1420,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
 
-      // Source-derived values; review when the underlying legal basis changes.
       if (sel.value.trim()) fillBezeichnungsfelder(sel.value.trim());
     });
 

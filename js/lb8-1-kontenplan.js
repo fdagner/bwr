@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Kontenplan (LB 8.1) mit Kontenklassen sowie Cloze- und Freitext-Export.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KONTENPLAN_AUSWAHL_NR = [
@@ -365,7 +364,6 @@ function renderAufgabe() {
     const zellen = [z.konto.nr, z.konto.abk, z.konto.name]
       .map((val, ci) => {
         if (istLuecke(z, ci)) {
-          // Source-derived values; review when the underlying legal basis changes.
           return `<td style="${ZELLE}">&nbsp;</td>`;
         }
         return `<td style="${ZELLE}">${val}</td>`;
@@ -536,7 +534,6 @@ function baueLoesungsTabelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Titel-Bausteine der Moodle-Fragen: <Kapitel>-<Nr>#B<id>meinBwR.de-<Thema>
 const MOODLE_KONTENPLAN_PRAEFIX = "8.1-01#B";
@@ -1095,7 +1092,6 @@ window.exportiereMoodleFreitext = exportiereMoodleFreitext;
 // ============================================================================
 // KI-ASSISTENT
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 const KI_ASSISTENT_PROMPT = `Du bist ein freundlicher Lernassistent für Schülerinnen und Schüler der Realschule (BwR). Du hilfst beim Verständnis des Kontenplans (Kontennummer, Abkürzung, Bezeichnung) und der Kontenklassen.
 
 Sprich die Schülerinnen und Schüler immer mit „du" an.

@@ -5,7 +5,6 @@ function randnum(length) {
   return Math.floor(Math.random() * length);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 var codes = [];
 
 // angezeigte Optionen in der Frage
@@ -20,7 +19,6 @@ var anzahl;
 // Anzahl der Antwortoptionen pro Frage
 var optionen;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements addInput.
  *
@@ -62,27 +60,24 @@ function generateQuestions() {
     weights.push(parseInt(weightInputs[i].value));
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (var i = 0; i < codes.length; i++) {
     for (var j = 0; j < weights[i]; j++) {
       codes.push(codes[i]);
     }
   }
   console.log(codes);
-  // Source-derived values; review when the underlying legal basis changes.
   codes.splice(0, codeInputs.length);
 
   // Anzahl der Antwortoptionen aktualisieren
   optionen = document.getElementById("optionen-auswahl").value;
   // Anzahl der Fragen aktualisieren
   anzahl = document.getElementById("anzahl-auswahl").value;
-  // Source-derived values; review when the underlying legal basis changes.
   var keineDoppeltenObjekte = document.getElementById(
     "keine-doppelten-objekte",
   ).checked;
   // Fragen generieren
   var fragenContainer = document.getElementById("fragen-container");
-  fragenContainer.innerHTML = ""; // Source-derived values; review when the underlying legal basis changes.
+  fragenContainer.innerHTML = "";
   for (var i = 1; i <= anzahl; i++) {
     var frage = document.createElement("p");
     frage.innerHTML = "::Frage" + i + "::<br>Wähle eine Option aus.{<br>";
@@ -115,7 +110,6 @@ function generateQuestions() {
       antwort.innerHTML += "<br>";
       frage.appendChild(antwort);
       if (keineDoppeltenObjekte) {
-        // Source-derived values; review when the underlying legal basis changes.
         codes = codes.concat(selectedCodes);
       }
     }
@@ -130,7 +124,6 @@ function generateQuestions() {
   saveAs(myFile);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements removeRandomCode.
  *
@@ -139,7 +132,7 @@ function generateQuestions() {
  */
 function removeRandomCode(codesArray) {
   if (codesArray.length === 0) {
-    return ""; // Source-derived values; review when the underlying legal basis changes.
+    return "";
   }
   var index = randnum(codesArray.length);
   var removedCode = codesArray.splice(index, 1)[0];
@@ -207,7 +200,6 @@ function handleFileUpload() {
         weights.push(weight);
         secrets.push(secret);
         if (i >= 2) {
-          // Source-derived values; review when the underlying legal basis changes.
           var newInput = document.createElement("input");
           newInput.type = "text";
           newInput.name = "code[]";
@@ -222,7 +214,6 @@ function handleFileUpload() {
           inputContainer.appendChild(lineBreak);
         }
       }
-      // Source-derived values; review when the underlying legal basis changes.
       var existingInputs = document.querySelectorAll(
         "#input-container input.existing-input",
       );
@@ -261,7 +252,6 @@ function handleFileUpload() {
         }
         weights.push(weight);
         if (i >= 2) {
-          // Source-derived values; review when the underlying legal basis changes.
           var newInput = document.createElement("input");
           newInput.type = "text";
           newInput.name = "code[]";
@@ -276,7 +266,6 @@ function handleFileUpload() {
           inputContainer.appendChild(lineBreak);
         }
       }
-      // Source-derived values; review when the underlying legal basis changes.
       var existingInputs = document.querySelectorAll(
         "#input-container input.existing-input",
       );

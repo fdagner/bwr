@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Gewerbesteuer (LB 8.6) mit Berechnung und Bescheid.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
@@ -36,7 +35,6 @@ function mergeUserCompaniesIntoYamlDataGst() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const harteStandortfaktorenPool = [
@@ -91,7 +89,6 @@ function getIcon(text) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -319,7 +316,6 @@ function berechneGewerbesteuer(
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 function erstelleStadtVorlageHTML(
@@ -430,7 +426,6 @@ function erstelleStadtVorlageHTML(
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -480,7 +475,6 @@ function erstelleAufgabenHTML(values, faktoren) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -567,7 +561,6 @@ function erstelleLoesungHTML(values) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -583,7 +576,6 @@ function erstelleCheckboxUI() {
     "display:grid; grid-template-columns:18px 1fr; align-items:flex-start; gap:6px; margin:3px 0; font-size:0.91em; cursor:pointer; line-height:1.35;";
   const cbStyle = "margin-top:3px; justify-self:start;";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const harteChecks = harteStandortfaktorenPool
     .map(
       (f, i) => `
@@ -631,7 +623,6 @@ function renderCheckboxUI() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -798,7 +789,6 @@ function zeigeGewerbesteuerAufgaben() {
   const container = document.getElementById("Container");
   if (!container) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
   letzteGstAufgabe = {
     values,
     faktoren: alleFaktoren,
@@ -817,7 +807,6 @@ function zeigeGewerbesteuerAufgaben() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -1001,7 +990,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const elM = document.getElementById("inputSteuermesszahl");
   if (elM && !elM.value) elM.value = "3,5";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const elGA = document.getElementById("inputGrundsteuerA");
   const elGB = document.getElementById("inputGrundsteuerB");
   if (elGA && !elGA.value) elGA.value = "340";

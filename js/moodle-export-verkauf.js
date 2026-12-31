@@ -5,7 +5,6 @@
  * `moodleErfasseVerkauf(d)`.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -61,7 +60,6 @@ function moodleVerkaufSkontoHtml(d) {
 function moodleErfasseVerkauf(d) {
   const nr = String(d.nr).padStart(2, "0");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const verkaufZeilen = () => [
     {
       d: d.konto2,
@@ -73,7 +71,7 @@ function moodleErfasseVerkauf(d) {
   ];
 
   if (d.modus === "verkaufDifferenzkalkulation") {
-    return; // Source-derived values; review when the underlying legal basis changes.
+    return;
   } else if (d.modus === "verkaufskalkulation") {
     moodleFragen.push({
       name: `Kalkulation_${nr}`,

@@ -24,16 +24,15 @@ function summe(arr) {
   return arr.reduce((s, b) => s + b.betrag, 0);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // der zentrale Kontenplan (js/utils.js, kontoLabel()). Die Konstanten unten
 // sind die abgeleiteten Bezeichner (z. B. BK = '2800 BK').
 
-const GR = kontoLabel("0500"); // Source-derived values; review when the underlying legal basis changes.
-const BVG = kontoLabel("0530"); // Source-derived values; review when the underlying legal basis changes.
+const GR = kontoLabel("0500");
+const BVG = kontoLabel("0530");
 const MA = kontoLabel("0700"); // Maschinen und Anlagen
 const FP = kontoLabel("0840"); // Fuhrpark
-const BM = kontoLabel("0860"); // Source-derived values; review when the underlying legal basis changes.
-const BGA = kontoLabel("0870"); // Source-derived values; review when the underlying legal basis changes.
+const BM = kontoLabel("0860");
+const BGA = kontoLabel("0870");
 const FO = kontoLabel("2400"); // Forderungen aus LL
 const BK = kontoLabel("2800"); // Bank
 const KA = kontoLabel("2880"); // Kasse
@@ -42,7 +41,7 @@ const LBKV = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const VORST = kontoLabel("2600"); // Vorsteuer
 const UST = kontoLabel("4800"); // Umsatzsteuer
-const UEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
+const UEFE = kontoLabel("5000");
 const EK = kontoLabel("3000"); // Eigenkapital
 const GUV = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const SBK = kontoLabel("8010"); // Schlussbilanzkonto
@@ -61,10 +60,8 @@ const ANLAGEN = {
   [BGA]: { ab: [20000, 90000, 1000], kauf: [1000, 20000, 1000] },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const VE_AUFWAND_KONTEN = [kontoLabel("6000"), kontoLabel("6020")];
 
-// Source-derived values; review when the underlying legal basis changes.
 const UST_SATZ = 19;
 /**
  * Implements mitUst.
@@ -111,7 +108,6 @@ function getAusgewaehlteKonten() {
   return { aktiv, passiv };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements verteileBetrag.
@@ -172,8 +168,8 @@ function versucheAufgabe(aktivNr, passivNr) {
   if (!aktivNr.includes(FO) || !aktivNr.includes(BK)) return null;
   const k = {};
 
-  const veAufwand = []; // Source-derived values; review when the underlying legal basis changes.
-  const veHaben = []; // Source-derived values; review when the underlying legal basis changes.
+  const veAufwand = [];
+  const veHaben = [];
   const veSoll = []; // Soll in VE: Zahlungen per BK
   const bkSoll = []; // Soll in BK: Zahlungen von Kunden
   let vorsteuer = 0;
@@ -189,7 +185,6 @@ function versucheAufgabe(aktivNr, passivNr) {
     ? generateRandomSaldo(500, 2000, 500)
     : 0; // Barabhebung
 
-  // Source-derived values; review when the underlying legal basis changes.
   aktivNr
     .filter((nr) => ANLAGEN[nr])
     .forEach((nr) => {
@@ -208,7 +203,6 @@ function versucheAufgabe(aktivNr, passivNr) {
       k[nr] = konto;
     });
 
-  // Source-derived values; review when the underlying legal basis changes.
   VE_AUFWAND_KONTEN.forEach((nr) => {
     const netto = generateRandomSaldo(1000, 4000, 1000);
     veAufwand.push({ label: `${nr}, ${VORST}`, betrag: mitUst(netto) });
@@ -216,7 +210,6 @@ function versucheAufgabe(aktivNr, passivNr) {
     aufwandNetto += netto;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     const konto = neuesKonto(true);
     let netto = [];
@@ -224,7 +217,6 @@ function versucheAufgabe(aktivNr, passivNr) {
     for (let i = 0; i < nU; i++)
       netto.push(generateRandomSaldo(5000, 15000, 1000));
     const summeNetto = () => netto.reduce((s, b) => s + b, 0);
-    // Source-derived values; review when the underlying legal basis changes.
     const nettoMin = Math.max(
       aufwandNetto + 2000,
       Math.ceil((vorsteuer + 1000) / UST_SATZ) * 100,
@@ -258,7 +250,6 @@ function versucheAufgabe(aktivNr, passivNr) {
     k[FO] = konto;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     const n = anzahl12();
     for (let i = 0; i < n; i++)
@@ -268,7 +259,6 @@ function versucheAufgabe(aktivNr, passivNr) {
       });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     const konto = neuesKonto(true);
     const sollBuch = [...bkSoll];
@@ -292,7 +282,6 @@ function versucheAufgabe(aktivNr, passivNr) {
     k[KA] = konto;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const veKonto = neuesKonto(false);
   const habenOhneAB = [...veAufwand, ...veHaben];
   const veAB =
@@ -323,7 +312,6 @@ function versucheAufgabe(aktivNr, passivNr) {
   }
   const summeBank = Object.values(bank).reduce((s, v) => s + v, 0);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const gewinn = uefeNetto - aufwandNetto;
   const ekSaldo = Math.round((aktivSumme - veSaldo - summeBank) * 100) / 100;
   const ekAB = Math.round((ekSaldo - gewinn) * 100) / 100;
@@ -379,7 +367,6 @@ function erstelleBestandsabschluss(aktivNr, passivNr) {
   return null;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements berechneSaldo.
@@ -393,7 +380,6 @@ function berechneSaldo(k) {
   return { saldo: Math.abs(s - h), summe: Math.max(s, h) };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements tkKopf.
@@ -403,7 +389,6 @@ function berechneSaldo(k) {
  * @returns {unknown}
  */
 function tkKopf(titel, klein) {
-  // Source-derived values; review when the underlying legal basis changes.
   const w = klein ? [26, 24, 26, 24] : [25, 25, 25, 25];
   return `<table class="tkonto${klein ? " tkonto-klein" : ""}" style="border-collapse:collapse;table-layout:fixed;width:100%;background:#fff;font-size:1.0em;">
     <colgroup><col style="width:${w[0]}%"><col style="width:${w[1]}%"><col style="width:${w[2]}%"><col style="width:${w[3]}%"></colgroup>
@@ -457,7 +442,6 @@ function tkSumme(sSumme, hSumme) {
   </tr></tbody></table>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKonto.
  *
@@ -467,7 +451,7 @@ function tkSumme(sSumme, hSumme) {
  * @returns {unknown}
  */
 function renderTKonto(kontoNr, k, loesung) {
-  const zeilen = Math.max(k.soll.length, k.haben.length) + (loesung ? 1 : 2); // Source-derived values; review when the underlying legal basis changes.
+  const zeilen = Math.max(k.soll.length, k.haben.length) + (loesung ? 1 : 2);
   const soll = [...k.soll];
   const haben = [...k.haben];
   const { saldo, summe: sum } = berechneSaldo(k);
@@ -475,7 +459,7 @@ function renderTKonto(kontoNr, k, loesung) {
     if (k.istAktiv) haben.push({ label: SBK, betrag: saldo });
     else soll.push({ label: SBK, betrag: saldo });
   }
-  const klein = [...k.soll, ...k.haben].some((b) => b.label.length > 12); // Source-derived values; review when the underlying legal basis changes.
+  const klein = [...k.soll, ...k.haben].some((b) => b.label.length > 12);
   let html = tkKopf(kontoNr, klein);
   for (let i = 0; i < zeilen; i++) {
     const s = soll[i],
@@ -485,7 +469,6 @@ function renderTKonto(kontoNr, k, loesung) {
   return loesung ? html + tkSumme(sum, sum) : html + "</tbody></table>";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoSBKAufgabe.
  *
@@ -498,7 +481,6 @@ function renderTKontoSBKAufgabe(zeilen) {
   return html + "</tbody></table>";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoSBKLoesung.
  *
@@ -523,7 +505,6 @@ function renderTKontoSBKLoesung(aktivSalden, passivSalden, sum) {
   return html + tkSumme(sum, sum);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements zeigeZufaelligenBestandsabschluss.
@@ -562,7 +543,6 @@ function zeigeZufaelligenBestandsabschluss() {
   const anzahlSBK =
     Math.max(Object.keys(aktiv).length, Object.keys(passiv).length) + 1; // eine Zeile extra
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Die folgenden Bestandskonten weisen zum Jahresende die aufgeführten Buchungen auf.<br>Ermittle die Salden und schließe alle Konten ab. Bilde die Buchungssätze.</p>`;
 
@@ -577,7 +557,6 @@ function zeigeZufaelligenBestandsabschluss() {
 
   html += `<div class="tkonto-fullwidth">${renderTKontoSBKAufgabe(anzahlSBK)}</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const aktivSalden = {};
   Object.entries(aktiv).forEach(([nr, k]) => {
     aktivSalden[nr] = berechneSaldo(k).saldo;
@@ -631,7 +610,6 @@ function zeigeZufaelligenBestandsabschluss() {
   container.innerHTML = html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis des Jahresabschlusses – speziell beim Abschluss der Bestandskonten (Aktiv- und Passivkonten) über das Schlussbilanzkonto (8010 SBK).
@@ -771,7 +749,6 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements addPrintCSS.
@@ -850,7 +827,6 @@ function addPrintCSS() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll(".kontoCheckboxBez[data-konto]").forEach((el) => {
     el.textContent = kontoLabel(el.dataset.konto);
   });

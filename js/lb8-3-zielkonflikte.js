@@ -11,11 +11,9 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letzteZielbeziehungen = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -167,7 +165,6 @@ const marketingZiele = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -510,7 +507,6 @@ const zielbeziehungen = {
       "Umweltfreundliche Prozesse sind oft aufwendiger und teurer als konventionelle Methoden.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   [paarKey("liquiditaet", "qualitaet")]: {
     typ: "konflikt",
     erklaerung:
@@ -522,7 +518,6 @@ const zielbeziehungen = {
       "Wer Kosten spart, schont das Kapital und verbessert die Liquidität.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   [paarKey("qualitaet", "kosteneffizienz")]: {
     typ: "konflikt",
     erklaerung:
@@ -603,7 +598,6 @@ const zielbeziehungen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -612,7 +606,6 @@ const unternehmensVarianten = [
   (name) => `Unternehmen ${name}`,
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements allePaare.
  *
@@ -634,7 +627,6 @@ function allePaare() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -667,7 +659,6 @@ const szenarien = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -691,10 +682,8 @@ function zeigeZufaelligeZielbeziehungen() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Source-derived values; review when the underlying legal basis changes.
   let paare = shuffle(allePaare());
 
-  // Source-derived values; review when the underlying legal basis changes.
   while (paare.length < anzahl) {
     paare = [...paare, ...shuffle(allePaare())];
   }
@@ -876,8 +865,6 @@ document.addEventListener("DOMContentLoaded", () => {
     kunde = kundeSelect.value.trim() || "";
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1286,4 +1273,3 @@ window.exportiereMoodle = exportiereMoodle;
 window.exportiereMoodleKi = exportiereMoodleKi;
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
-// Source-derived values; review when the underlying legal basis changes.

@@ -118,7 +118,6 @@ const URL_PARAM_CONFIG = {
     monat: { elementId: "monatKontoauszug", type: "select" },
     jahr: { elementId: "jahrKontoauszug", type: "input" },
 
-    // Source-derived values; review when the underlying legal basis changes.
     vorlage: { elementId: "svgDropdownKontoauszug", type: "select" },
 
     // Company
@@ -317,7 +316,6 @@ const URL_PARAM_CONFIG = {
     unternehmen: { elementId: "datenBescheid", type: "select" },
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   insolvenz: {
     verfahren: { elementId: "svgDropdownInsolvenz", type: "select" },
     schuldner: { elementId: "datenInsolvenzSchuldner", type: "select" },
@@ -595,7 +593,6 @@ function loadURLParametersForBeleg(belegType, params) {
         setCount++;
         console.log(`  ✓ ${paramName} = ${value}`);
         // Kassenbon-Vorlage: change feuern, damit die Artikel-2/3-Sichtbarkeit
-        // Source-derived values; review when the underlying legal basis changes.
         if (paramConfig.elementId === "svgDropdownKassenbon") {
           document
             .getElementById("svgDropdownKassenbon")
@@ -620,8 +617,6 @@ function loadURLParametersForBeleg(belegType, params) {
     immobilienFelderAnpassen();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (belegType === "email") {
     window._pendingEmailParams = {
       subject: params.has("betreff") ? params.get("betreff") : null,
@@ -663,7 +658,6 @@ function openTabFromURL(tabName) {
   const tabId = TAB_MAPPING[tabName] || tabName;
   if (!tabId) return false;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const tabcontents = document.getElementsByClassName("tabcontent");
   for (let i = 0; i < tabcontents.length; i++)
     tabcontents[i].style.display = "none";
@@ -829,13 +823,11 @@ function processDatumParameter(params, belegType) {
 function initializeURLParameters() {
   const params = new URLSearchParams(window.location.search);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (params.toString() === "") return;
 
   // 1. Bestimme den Beleg-Typ
   let belegType = null;
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (const paramName of ["beleg", "tab", "type"]) {
     if (params.has(paramName)) {
       const value = params.get(paramName).toLowerCase().trim();
@@ -846,7 +838,6 @@ function initializeURLParameters() {
 
   // Wenn kein Beleg-Typ angegeben, versuche zu erraten
   if (!belegType) {
-    // Source-derived values; review when the underlying legal basis changes.
     if (params.has("artikel1") || params.has("menge1")) {
       belegType = "rechnung";
     } else if (params.has("vorgang1") || params.has("kontostand_alt")) {
@@ -854,7 +845,6 @@ function initializeURLParameters() {
     } else if (params.has("zweck") && params.has("netto")) {
       belegType = "quittung";
     }
-    // Source-derived values; review when the underlying legal basis changes.
   }
 
   if (!belegType) {
@@ -869,7 +859,6 @@ function initializeURLParameters() {
     params.set("vorlage", "kontoauszug3.svg");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const tabOpened = openTabFromURL(belegType);
   if (!tabOpened) {
     console.error(`✗ Tab für ${belegType} konnte nicht geöffnet werden`);
@@ -879,7 +868,6 @@ function initializeURLParameters() {
   console.log(`✓ Tab geöffnet: ${belegType}`);
 
   // E-Mail-Inhalte (Betreff/Text) sofort vormerken, damit sie nach dem
-  // Source-derived values; review when the underlying legal basis changes.
   if (belegType === "email") {
     const p = new URLSearchParams(window.location.search);
     window._pendingEmailParams = {
@@ -888,7 +876,6 @@ function initializeURLParameters() {
     };
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   setTimeout(() => {
     // 4. Load parameters for this receipt.
     const parametersSet = loadURLParametersForBeleg(belegType, params);
@@ -910,9 +897,7 @@ function initializeURLParameters() {
       }
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     setTimeout(() => {
-      // Source-derived values; review when the underlying legal basis changes.
       const needsSVGLoad = [
         "rechnung",
         "kontoauszug",
@@ -934,7 +919,6 @@ function initializeURLParameters() {
           console.log("⏳ Lade SVG-Template...");
           window.applySVGholen();
 
-          // Source-derived values; review when the underlying legal basis changes.
           setTimeout(() => {
             executeApplyFunction(belegType);
           }, 1000);
@@ -943,7 +927,6 @@ function initializeURLParameters() {
           executeApplyFunction(belegType);
         }
       } else {
-        // Source-derived values; review when the underlying legal basis changes.
         if (parametersSet) {
           executeApplyFunction(belegType);
         }
@@ -963,7 +946,6 @@ function autoSelectMyCompanyOnlyIfNeeded() {
   if (!company) return;
 
   document.querySelectorAll("select.meinUnternehmen").forEach((select) => {
-    // Source-derived values; review when the underlying legal basis changes.
     if (
       !select.value ||
       select.value.trim() === "" ||
@@ -982,7 +964,6 @@ function autoSelectMyCompanyOnlyIfNeeded() {
 
 document.addEventListener("DOMContentLoaded", () => {
   // URL-Parameter (insbesondere Selects wie lieferer/kunde) erst anwenden, nachdem
-  // Source-derived values; review when the underlying legal basis changes.
   // options are still empty and URL select parameters would be lost.
   function runInit() {
     initializeURLParameters(); // zuerst!
@@ -1006,12 +987,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener(
   "belegeInitialisiert",
   function () {
     const p = window._pendingEmailParams;
-    // Source-derived values; review when the underlying legal basis changes.
     try {
       if (typeof loadEmailData === "function") loadEmailData();
     } catch (e) {}

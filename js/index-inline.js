@@ -5,10 +5,8 @@ const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 const dropZoneText = document.getElementById("dropZoneText");
 
-// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("click", () => fileInput.click());
 
-// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropZone.style.borderColor = "var(--accent-color)";
@@ -16,14 +14,12 @@ dropZone.addEventListener("dragover", (e) => {
   dropZoneText.textContent = "Loslassen zum Hochladen";
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("dragleave", () => {
   dropZone.style.borderColor = "#ccc";
   dropZone.style.background = "white";
   dropZoneText.textContent = "Datei hierher ziehen oder klicken";
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropZone.style.borderColor = "#ccc";
@@ -71,5 +67,4 @@ function loadUploadedDataFromLocalStorage() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 loadUploadedDataFromLocalStorage();

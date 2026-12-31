@@ -4,9 +4,7 @@
  * Converts one business case into Moodle quiz entries.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Der Generator ruft moodleErfasseGeschaeftsfall() und moodleErfasseRuecksendung()
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -55,7 +53,6 @@ function moodleSkontoHtml(d) {
 }
 
 // ---------------------------------------------------------------------------
-// Source-derived values; review when the underlying legal basis changes.
 // ---------------------------------------------------------------------------
 /**
  * Creates one Moodle question for the selected purchase mode.
@@ -100,7 +97,6 @@ function moodleErfasseGeschaeftsfall(d) {
       feedback: "",
       zeilen: einkaufZeilen(),
     });
-    // Source-derived values; review when the underlying legal basis changes.
     const lis = [...String(d.skontoSatz).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(
       (m) => m[1].trim(),
     );

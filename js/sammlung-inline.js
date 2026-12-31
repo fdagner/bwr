@@ -50,8 +50,6 @@ function aktualisiereLoeschButtons() {
 async function loadCollections() {
   collections = await Collection.getCollections();
   activeId = Collection.getActiveCollectionId();
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (collections.length && !collections.some((c) => c.id === activeId)) {
     activeId = collections[0].id;
   }
@@ -87,7 +85,6 @@ async function loadItems() {
     return;
   }
   items = await Collection.getItems(activeId);
-  // Source-derived values; review when the underlying legal basis changes.
   for (const it of items) {
     const cleaned = String(it.title || "")
       .trim()
@@ -344,7 +341,6 @@ async function sammlungLoeschen() {
     return;
   }
   if (!confirm("Sammlung und alle Einträge löschen?")) return;
-  // Source-derived values; review when the underlying legal basis changes.
   const idx = collections.findIndex((c) => c.id === activeId);
   const nachfolger = collections[(idx + 1) % collections.length];
   await Collection.deleteCollection(activeId);
@@ -462,7 +458,6 @@ async function zeigeImportDuplikatModal(name) {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements validiereBackup.
  *
@@ -574,7 +569,6 @@ async function importJSON(event) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const probleme = validiereBackup(data);
   if (probleme.length > 0) {
     zeigeModal(
@@ -585,7 +579,6 @@ async function importJSON(event) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const importItems = Array.isArray(data.items) ? data.items : [];
   const ohneSammlung = importItems.filter(
     (it) =>
@@ -617,7 +610,6 @@ async function importJSON(event) {
   }
 
   const existingCols = await Collection.getCollections();
-  // Source-derived values; review when the underlying legal basis changes.
   const neueCols = (data.collections || []).filter(
     (c) =>
       !existingCols.some(
@@ -846,7 +838,6 @@ function oeffneBeleg(id) {
   window.location.href = "belege.html?openBeleg=" + encodeURIComponent(id);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements svgMarkupZuBild.
  *
@@ -1002,7 +993,6 @@ async function kopiereBelegGrafik(id) {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Gibt SVG-Markup mit festen Maßen aus der viewBox zurück, damit ältere
  * Einträge mit responsivem Inline-Style (width:100%) in der Vorschau nicht

@@ -3,7 +3,6 @@
  */
 // js/bestand.js
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteBestandsdaten = [];
 
 const werkstoffe = [
@@ -12,7 +11,7 @@ const werkstoffe = [
     aufwand: kontoLabel("6000"),
     bestand: kontoLabel("2000"),
     faktor: 2,
-  }, // Source-derived values; review when the underlying legal basis changes.
+  },
   {
     name: "Fremdbauteile",
     aufwand: kontoLabel("6010"),
@@ -30,7 +29,6 @@ const werkstoffe = [
   },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements generateRandomBestand.
  *
@@ -38,14 +36,11 @@ const werkstoffe = [
  * @returns {unknown}
  */
 function generateRandomBestand(faktor = 1) {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const min = 1000 * faktor;
   const max = 50000 * faktor;
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements erstelleZufaelligeBestandsveraenderungen.
@@ -92,7 +87,6 @@ function zeigeZufaelligeBestandsveraenderungen() {
     window.SCORMExport.setzeFaelle(erstelleScormFaelleBestand());
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
   html += `<p>Berechne die Bestandsveränderungen für die Werkstoffe:</p>`;
   html += `<table style="border-collapse: collapse; width: 100%; max-width: 900px; margin-bottom: 2em; font-family: courier;">`;
@@ -111,10 +105,8 @@ function zeigeZufaelligeBestandsveraenderungen() {
 
   html += `<p>Bilde die Buchungssätze zu den ermittelten Bestandsveränderungen.</p>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += '<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>';
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<table style="border-collapse: collapse; width: 100%; max-width: 900px; margin-bottom: 2em; font-family: courier;">`;
   html += `<thead><tr style="background:#f0f0f0;"><th style="padding:8px; text-align:left;">Werkstoff</th><th style="padding:8px; text-align:right;">Anfangsbestand</th><th style="padding:8px; text-align:right;">Schlussbestand</th><th style="padding:8px; text-align:right;">Bestandsveränderung</th><th style="padding:8px; text-align:left;min-width: 200px">Art</th></tr></thead>`;
   html += `<tbody>`;
@@ -129,7 +121,6 @@ function zeigeZufaelligeBestandsveraenderungen() {
   });
   html += `</tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Buchungssätze:</strong>`;
   html += `
   <table style="white-space:nowrap; background-color:#fff; font-family:courier; min-width:700px; border-collapse:collapse; margin:1em 0 1.8em 0;">
@@ -158,7 +149,6 @@ function zeigeZufaelligeBestandsveraenderungen() {
   container.innerHTML = html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis von Bestandsveränderungen bei Werkstoffen – speziell beim Berechnen von Mehrungen und Minderungen sowie beim Ableiten der richtigen Buchungssätze.

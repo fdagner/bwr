@@ -2,15 +2,13 @@
  * @file Aufgaben-Generator Ausgangsfrachten (LB 8.4) mit Buchungss?tzen und Belegen.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteScormFaelleFrachten = [];
 
-// Source-derived values; review when the underlying legal basis changes.
-const AWVM = kontoLabel("6040"); // Source-derived values; review when the underlying legal basis changes.
+const AWVM = kontoLabel("6040");
 const AFR = kontoLabel("6140"); // Ausgangsfrachten
 const VORST = kontoLabel("2600"); // Vorsteuer
 const KA = kontoLabel("2880"); // Kasse
@@ -28,7 +26,6 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -181,7 +178,6 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const geschaeftsfallTypen = {
@@ -292,7 +288,6 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -310,7 +305,6 @@ function generateRandomBetrag(min = 20, max = 500) {
 const wertFormulierungen = [" in Höhe von ", " mit einem Betrag von "];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -407,7 +401,6 @@ function erstelleZufallsGeschaeftsfall() {
   const wertPhrase =
     wertFormulierungen[Math.floor(Math.random() * wertFormulierungen.length)];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const lieferantPrefix =
     zufallsTyp === "ausgangsfrachten"
       ? `Die Spedition ${lieferant} stellt `
@@ -415,7 +408,6 @@ function erstelleZufallsGeschaeftsfall() {
 
   let geschaeftsfallText;
   if (zufallsTyp === "ausgangsfrachten") {
-    // Source-derived values; review when the underlying legal basis changes.
     const zahlText = zahlungsart.text.trim();
     const verbindungZ =
       zahlText.startsWith(",") || zahlText.startsWith(".") ? "" : " ";
@@ -582,7 +574,6 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -613,7 +604,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   for (let i = 1; i <= anzahl; i++) {
     const geschaeftsfall = erstelleZufallsGeschaeftsfall();
 
-    // Source-derived values; review when the underlying legal basis changes.
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -689,7 +679,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -742,7 +731,6 @@ function fillCompanyDropdowns() {
   console.log(`Dropdown befüllt mit ${sortedCompanies.length} Unternehmen`);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeFrachten = [];
 
 function scormZahl(wert) {
@@ -806,7 +794,6 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -980,8 +967,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -998,7 +983,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = erstelleKiPromptText();
@@ -1031,4 +1015,3 @@ function autoSelectMyCompany() {
     }
   });
 }
-// Source-derived values; review when the underlying legal basis changes.

@@ -1,11 +1,8 @@
 /**
  * @file Aufgaben-Generator Gewinn- und Verlustrechnung (LB 8.1).
  */
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements generateRandomSaldo.
  *
@@ -17,12 +14,11 @@ function generateRandomSaldo(min, max) {
   return Math.round((Math.random() * (max - min) + min) / 100) * 100;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
-const AWR = kontoLabel("6000"); // Source-derived values; review when the underlying legal basis changes.
-const AWF = kontoLabel("6010"); // Source-derived values; review when the underlying legal basis changes.
-const AWH = kontoLabel("6020"); // Source-derived values; review when the underlying legal basis changes.
-const AWB = kontoLabel("6030"); // Source-derived values; review when the underlying legal basis changes.
-const UEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
+const AWR = kontoLabel("6000");
+const AWF = kontoLabel("6010");
+const AWH = kontoLabel("6020");
+const AWB = kontoLabel("6030");
+const UEFE = kontoLabel("5000");
 const GUV = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const EK = kontoLabel("3000"); // Eigenkapital
 
@@ -209,7 +205,7 @@ function erstelleZufaelligenAbschluss() {
  * @returns {unknown}
  */
 function zeigeZufaelligenAbschluss() {
-  const container = document.getElementById("Container"); // Source-derived values; review when the underlying legal basis changes.
+  const container = document.getElementById("Container");
   if (!container) return;
 
   container.innerHTML = "";
@@ -217,23 +213,19 @@ function zeigeZufaelligenAbschluss() {
   const { salden, erfolg, erfolgArt, erfolgHoehe } =
     erstelleZufaelligenAbschluss();
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = guvBaueFrageHtml({ salden });
 
   // Leeres T-Konto als Antwortvorlage
   html += guvLeeresTkontoHtml();
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += '<h2 style="margin-top:2.5em" class="loesung">Lösung</h2>';
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Buchungssätze:</strong><br>`;
 
   html += `
 <table style="white-space:nowrap; background-color:#fff; font-family:courier; min-width:700px; border-collapse:collapse; margin:1em 0 1.8em 0;">
   <tbody>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   [AWR, AWF, AWH, AWB].forEach((konto) => {
     html += `
   <tr>
@@ -245,7 +237,6 @@ function zeigeZufaelligenAbschluss() {
   </tr>`;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `
   <tr>
     <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${UEFE}</td>
@@ -280,7 +271,6 @@ function zeigeZufaelligenAbschluss() {
   </tbody>
 </table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong style="margin-top:2em; display:block;">T-Konto ${GUV}:</strong><br>`;
   html += `<div style="width:100%">`;
   html += `<table style="margin: 0 auto !important;border-collapse: collapse;table-layout:fixed;width:650px !important;max-width:100% !important;background-color:#fff"><tbody>`;
@@ -337,7 +327,6 @@ function zeigeZufaelligenAbschluss() {
   </tr>`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const leerZeilenAnzahl = erfolg >= 0 ? 1 : 2;
   for (let i = 0; i < leerZeilenAnzahl; i++) {
     html += `
@@ -349,7 +338,6 @@ function zeigeZufaelligenAbschluss() {
   </tr>`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   let sollSumme = salden[AWR] + salden[AWF] + salden[AWH] + salden[AWB];
   let habenSumme = salden[UEFE];
 
@@ -359,7 +347,6 @@ function zeigeZufaelligenAbschluss() {
     habenSumme += erfolgHoehe; // EK im Haben bei Verlust
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `
 <tr style="border-bottom: 6px double #AAAAAA; border-top: 3px solid #AAAAAA;">
   <td style="border-width:0;border-top: 2px solid #AAAAAA;width:25%; height: 2em; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; max-width: 160px"></td>
@@ -402,7 +389,6 @@ function zeigeZufaelligenAbschluss() {
   };
 }
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -592,10 +578,8 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligenAbschluss();
-  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;

@@ -320,7 +320,6 @@
     ],
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   const mav = MINDESTAUSBILDUNGSVERGUETUNG;
   const mavRows = [
     {

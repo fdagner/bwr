@@ -2,13 +2,10 @@
  * @file Aufgaben-Generator Prozentrechnen (LB 7.1): Zufallsaufgaben und L?sungswege.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 let letzteGenerierteAufgaben = [];
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fmtE.
  *
@@ -21,7 +18,6 @@ function fmtE(n) {
     maximumFractionDigits: 2,
   });
 }
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fmt.
  *
@@ -32,7 +28,6 @@ function fmt(n) {
   return n.toLocaleString("de-DE").replace(/\./g, "\u202F");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fmtU.
  *
@@ -46,11 +41,9 @@ function fmtU(n, einheit) {
 
 // ============================================================================
 // AUFGABEN-DATENBANK
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const AUFGABEN_DB = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Winterjacke",
     einheit: "€",
@@ -211,8 +204,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Eine Spielekonsole kostet am Black Friday (${d.p} % Rabatt) nur ${fmtE(d.Gv)} €. Berechne den Originalpreis.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Laptop",
     einheit: "€",
@@ -271,7 +262,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Nach einem Preisnachlass von ${d.p} % beträgt eine Rechnung noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Rechnungsbetrag.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Lebensmitteleinkauf",
     einheit: "€",
@@ -301,7 +291,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Nach einem Rabatt von ${d.p} % kostet ein Lebensmitteleinkauf nur noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Preis.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Monatliches Taschengeld",
     einheit: "€",
@@ -428,7 +417,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Ein Schulranzen kostet nach dem Schulanfangsrabatt (${d.p} %) nur noch ${fmtE(d.Gv)} €. Berechne den Originalpreis.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Wocheneinkauf",
     einheit: "€",
@@ -525,7 +513,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Eine Kaffeemaschine kostet im Angebot (${d.p} % Rabatt) nur noch ${fmtE(d.Gv)} €. Berechne den ursprünglichen Preis.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Schüler einer Klasse",
     einheit: "Schüler",
@@ -718,7 +705,6 @@ const AUFGABEN_DB = [
     textGv_r: (d) =>
       `Die Wahlbeteiligung sank um ${d.p} %. Es wählten nur noch ${fmt(d.Gv)} Personen. Berechne die Anzahl der Wähler bei der letzten Wahl.`,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     sache: "Smartphone-Akku",
     einheit: "mAh",
@@ -838,10 +824,8 @@ const AUFGABEN_TYPEN_DEF = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungW.
  *
@@ -863,7 +847,6 @@ function buildLoesungW(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungG.
  *
@@ -885,7 +868,6 @@ function buildLoesungG(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungp.
  *
@@ -907,7 +889,6 @@ function buildLoesungp(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungGv.
  *
@@ -930,7 +911,6 @@ function buildLoesungGv(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungGe.
  *
@@ -953,7 +933,6 @@ function buildLoesungGe(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungGe_r.
  *
@@ -976,7 +955,6 @@ function buildLoesungGe_r(eintrag, d) {
   `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements buildLoesungGv_r.
  *
@@ -1000,7 +978,6 @@ function buildLoesungGv_r(eintrag, d) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1066,7 +1043,6 @@ function generiereAufgaben() {
   // Aufgaben global speichern
   letzteGenerierteAufgaben = aufgabenListe;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHtml = `<h2>Aufgaben zur Prozentrechnung</h2><ol style="padding-left: 1.6rem; line-height: 1.8;">`;
   aufgabenListe.forEach(({ typ, eintrag, d }) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
@@ -1075,7 +1051,6 @@ function generiereAufgaben() {
   });
   aufgabenHtml += `</ol>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHtml = `<h2 style="margin-top: 1.5rem;" class="loesung">Lösung</h2>`;
   aufgabenListe.forEach(({ typ, eintrag, d }, i) => {
     const def = AUFGABEN_TYPEN_DEF[typ];
@@ -1256,19 +1231,15 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Nutzt die globalen Variablen letzteGenerierteAufgaben und AUFGABEN_TYPEN_DEF
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 const MOODLE_PROZENT_PRAEFIX_STANDARD = "7.1-07"; // Prozentwert, Grundwert, Prozentsatz
 const MOODLE_PROZENT_PRAEFIX_VERMEHRT = "7.1-08"; // vermehrter / verminderter Grundwert
-const MOODLE_PROZENT_TRENNER = "#R"; // Source-derived values; review when the underlying legal basis changes.
+const MOODLE_PROZENT_TRENNER = "#R";
 const MOODLE_PROZENT_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_PROZENT_GRUPPE_08 = ["Gv", "Gv_r", "Ge", "Ge_r"];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpEsc.
  *
@@ -1295,7 +1266,6 @@ function mpCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpIdBasis.
  *
@@ -1316,7 +1286,6 @@ function mpIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpEffektiverTyp.
  *
@@ -1380,7 +1349,6 @@ function mpZahlVarianten(wert) {
   return [...new Set([...basis, ...ohneTausender])];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpAntworten.
  *
@@ -1398,7 +1366,6 @@ function mpAntworten(typ, eintrag, d) {
   } else if (eintrag.einheit === "€") {
     mpZahlVarianten(wert).forEach((z) => liste.push(`${z} €`));
   } else {
-    // Source-derived values; review when the underlying legal basis changes.
     const roh = String(wert);
     const punkt = wert.toLocaleString("de-DE");
     const leer = punkt.replace(/\./g, " ");
@@ -1409,7 +1376,6 @@ function mpAntworten(typ, eintrag, d) {
   return [...new Set(liste)];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpBaueXml.
  *
@@ -1438,9 +1404,7 @@ function mpBaueXml(aufgaben) {
     const rechenweg = `<p><strong>Rechenweg</strong></p>${effDef.buildLoesung(eintrag, d)}`;
     const antworten = mpAntworten(eff, eintrag, d);
 
-    // Source-derived values; review when the underlying legal basis changes.
     // richtigen Antworten derselben Frage bekommen dasselbe Bild im
-    // Source-derived values; review when the underlying legal basis changes.
     // Moodle-Seite sich keine Gradient-/Clip-IDs teilen).
     const lobGrafik = mpSvgEindeutig(
       MP_LOB_GRAPHIKEN[Math.floor(Math.random() * MP_LOB_GRAPHIKEN.length)],
@@ -1455,9 +1419,6 @@ function mpBaueXml(aufgaben) {
     antworten.forEach((a) => {
       xml += `    <answer fraction="100" format="moodle_auto_format">\n      <text>${mpEsc(a)}</text>\n      <feedback format="html">\n        <text>${mpCdata(`<div style="margin:8px 0;">${lobGrafik}</div>`)}</text>\n      </feedback>\n    </answer>\n`;
     });
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const hintStil =
       "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
     const hinweise = [
@@ -1473,7 +1434,6 @@ function mpBaueXml(aufgaben) {
   return xml + "</quiz>\n";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements exportiereMoodle.
  *
@@ -1504,7 +1464,6 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   setTimeout(() => {
@@ -1610,7 +1569,6 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
-// Source-derived values; review when the underlying legal basis changes.
 // Antworten derselben Frage erhalten dasselbe SVG.
 const MP_LOB_GRAPHIKEN = [
   `<svg style="width: 250px; max-width: 100%; height: auto;" viewBox="30 205 724 770">
@@ -1858,7 +1816,6 @@ const MP_LOB_GRAPHIKEN = [
 ];
 
 // Erzeugt eine Variante des SVG mit frage-eindeutigen IDs (Moodle rendert
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mpSvgEindeutig.
  *

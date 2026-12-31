@@ -2,17 +2,15 @@
  * @file Aufgaben-Generator Aktienkurs (LB 9.4) mit Diagramm, Buchungss?tzen und Exporten.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kunde = "<i>[Modellunternehmen]</i>";
 
-// Source-derived values; review when the underlying legal basis changes.
-const WP = kontoLabel("1500"); // Source-derived values; review when the underlying legal basis changes.
+const WP = kontoLabel("1500");
 const BK = kontoLabel("2800"); // Bank
-const EAWP = kontoLabel("5650"); // Source-derived values; review when the underlying legal basis changes.
+const EAWP = kontoLabel("5650");
 const VAWP = kontoLabel("7460"); // Verluste aus Abgang von WP
-const DDE = kontoLabel("5780"); // Source-derived values; review when the underlying legal basis changes.
+const DDE = kontoLabel("5780");
 
 // ============================================================================
 // BEPUNKTUNG (Anzeige und Moodle-Export)
@@ -217,9 +215,7 @@ function aktienErfolgsrechnungHtml(
 
 // Retrieves user-defined companies from `localStorage`
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements loadYAML.
@@ -227,8 +223,6 @@ function aktienErfolgsrechnungHtml(
  * @returns {unknown}
  */
 async function loadYAML() {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (Array.isArray(yamlData) && yamlData.length > 0) {
     return yamlData.map((item) => item.unternehmen).filter(Boolean);
   }
@@ -264,7 +258,6 @@ async function filterAGUnternehmen() {
   return agUnternehmen;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fillKaeuferDropdown.
  *
@@ -312,7 +305,6 @@ function fillKaeuferDropdown() {
     kaeuferSelect.appendChild(option);
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (sortedCompanies.length > 0) {
     kaeuferSelect.selectedIndex = 1; // Index 1, da 0 der Platzhalter ist
   }
@@ -457,8 +449,6 @@ let chart;
  * @returns {unknown}
  */
 async function updateChartAndText() {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   aktienLetzteDaten = null;
   if (wertpapiereArtInput.value === "dividende") {
     updateDividendeUI();
@@ -663,7 +653,6 @@ function renderChart(data, company, timeframe) {
   return chart.render();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements onArtChange.
  *
@@ -674,7 +663,6 @@ function onArtChange() {
   updateChartAndText();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements onNeueAufgabe.
  *
@@ -694,7 +682,6 @@ document
   .querySelector("#generate-chart")
   .addEventListener("click", onNeueAufgabe);
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("aktienKaeufer");
   if (kaeuferSelect) {
@@ -735,7 +722,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements generateRandomStep.
@@ -749,10 +735,8 @@ function generateRandomStep() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements updateDividendeUI.
  *
@@ -777,7 +761,6 @@ function updateDividendeUI() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -801,7 +784,6 @@ function aktienParseNumericValue(value) {
  * @returns {unknown}
  */
 function generiereISIN() {
-  // Source-derived values; review when the underlying legal basis changes.
   const ziffern = Array.from({ length: 10 }, () =>
     Math.floor(Math.random() * 10),
   ).join("");
@@ -836,7 +818,6 @@ function aktienErzeugeURLFuerBeleg(geschaeftsfallDaten) {
     params.set("isin", geschaeftsfallDaten.isin);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (geschaeftsfallDaten.stueckkurs) {
     params.set(
       "stueckkurs",
@@ -857,7 +838,6 @@ function aktienErzeugeURLFuerBeleg(geschaeftsfallDaten) {
     params.set("jahr", d.getFullYear().toString());
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kaeuferSelect = document.getElementById("aktienKaeufer");
   if (kaeuferSelect?.value) {
     params.set("unternehmen", kaeuferSelect.value.trim());
@@ -888,10 +868,8 @@ function aktienErstelleBelegButton(daten) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements dividendenErzeugeURLFuerBeleg.
  *
@@ -909,7 +887,6 @@ function dividendenErzeugeURLFuerBeleg(daten) {
   params.set("monat", (d.getMonth() + 1).toString().padStart(2, "0"));
   params.set("jahr", d.getFullYear().toString());
 
-  // Source-derived values; review when the underlying legal basis changes.
   let vorgangText = `Dividende ${daten.bezeichnung} (${daten.anzahl} Stk.)`;
   if (vorgangText.length > 45) {
     vorgangText = `Dividende ${daten.bezeichnung}`;
@@ -918,7 +895,6 @@ function dividendenErzeugeURLFuerBeleg(daten) {
     vorgangText = "Gewinnausschüttung";
   }
   params.set("vorgang1", vorgangText);
-  // Source-derived values; review when the underlying legal basis changes.
   params.set("wertstellung1", daten.betrag.toString());
 
   // Account holder = own company (account data from the YAML)
@@ -957,7 +933,6 @@ function dividendenErstelleBelegButton(daten) {
  * @returns {unknown}
  */
 function insertDividendenText(date, company, formattedDate, kaeuferName) {
-  // Source-derived values; review when the underlying legal basis changes.
   const anzahl = Math.floor(Math.random() * ((1000 - 100) / 10 + 1)) * 10 + 100;
   const stueck =
     Math.round(((Math.floor(Math.random() * 991) + 10) / 100) * 100) / 100;
@@ -965,10 +940,8 @@ function insertDividendenText(date, company, formattedDate, kaeuferName) {
 
   const agName = `${company.name} ${company.rechtsform}`.trim();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const variante = Math.random() < 0.5 ? 1 : 2;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const belegDaten = {
     bezeichnung: agName,
     anzahl: anzahl,
@@ -1017,7 +990,6 @@ ${aktienArbeitsauftragHtml(
   text += `<h2 class="loesung">Lösung</h2>`;
   text += aktienBepunktungTag(bepDividende);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (variante === 1) {
     text += `
         <h4>Nebenrechnung</h4>
@@ -1048,7 +1020,6 @@ ${aktienArbeitsauftragHtml(
             <td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 140px;text-align: right" tabindex="1">${formatCurrency(gesamt)}</td>
             </tr></tbody></table>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const dynamicTextElement = document.getElementById("Container");
   if (window.JoditEditor && dynamicTextElement._jodit) {
     window.JoditEditor.setContent(dynamicTextElement, text);
@@ -1062,7 +1033,6 @@ ${aktienArbeitsauftragHtml(
     buttonColumn.innerHTML = dividendenErstelleBelegButton(belegDaten);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (window.JoditEditor && !dynamicTextElement._jodit) {
     dynamicTextElement.setAttribute("data-jodit-init", "1");
     try {
@@ -1321,11 +1291,9 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
   date.setDate(date.getDate() - 1);
   let formattedDate = date.toLocaleDateString("de-DE");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kaeuferSelect = document.getElementById("aktienKaeufer");
   const kaeuferName = kaeuferSelect?.value || "[Unternehmen]";
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (wertpapiereArtInput.value === "dividende") {
     insertDividendenText(date, company, formattedDate, kaeuferName);
     return;
@@ -1361,7 +1329,6 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
   // ISIN generieren
   const isin = generiereISIN();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const belegDaten = {
     art: wertpapiereArtInput.value,
     bezeichnung: `${company.name} ${company.rechtsform}`,
@@ -1389,7 +1356,6 @@ function insertDynamicText(date, company, lastPrice, chartData, imgURI) {
     differenzBetrag: aktienAnzeigeWert(differenzKurswert_betrag),
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
   banklastschriftAlt = formatCurrency(banklastschriftAlt);
   kurswert = formatCurrency(kurswert);
   spesen = formatCurrency(spesen);
@@ -1497,8 +1463,6 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // ersten Adopt nur noch die ausgeblendete Alt-Kopie).
   const dynamicTextElement = document.getElementById("Container");
   if (window.JoditEditor && dynamicTextElement._jodit) {
@@ -1515,8 +1479,6 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
     console.warn("aktien-button-column nicht gefunden");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // (entspricht dem Muster aus lb8-2-bestellmenge).
   if (window.JoditEditor && !dynamicTextElement._jodit) {
     dynamicTextElement.setAttribute("data-jodit-init", "1");
@@ -1528,7 +1490,6 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let clipboardaktien = new ClipboardJS("#aktienOfficeButton");
 
 clipboardaktien.on("success", function (e) {
@@ -1541,15 +1502,12 @@ clipboardaktien.on("error", function (e) {
   zeigeModal("Fehler beim Kopieren der Tabelle.");
 });
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
-  // Source-derived values; review when the underlying legal basis changes.
   const yearInput = document.getElementById("year");
   if (yearInput) {
     yearInput.value = new Date().getFullYear();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillKaeuferDropdown();
     autoSelectMyCompany();
@@ -1564,7 +1522,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     populateDropdown();
   } else {
@@ -1609,7 +1566,6 @@ function autoSelectMyCompany() {
 }
 
 // (Auto-Select und Chart-Update erfolgen jetzt event-basiert: autoSelectMyCompany()
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Liest den aktuellen Container-Inhalt und trennt Aufgabe und Lösung am

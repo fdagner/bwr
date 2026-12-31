@@ -2,11 +2,9 @@
  * @file Aufgaben-Generator Magisches Dreieck (LB 9.4).
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const aussagenDatenbank = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Das magische Dreieck der Geldanlage besteht aus den drei Zielen Rentabilität, Sicherheit und Liquidität.",
@@ -56,7 +54,6 @@ const aussagenDatenbank = [
       "Sicherheit meint, wie hoch die Wahrscheinlichkeit ist, das investierte Kapital zu behalten. Eine sichere Anlage hat ein geringes Verlustrisiko. Bundesanleihen gelten z. B. als sehr sicher, Aktien als deutlich riskanter.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Eine Geldanlage, die eine sehr hohe Rendite verspricht, ist in der Regel auch sehr sicher.",
@@ -106,7 +103,6 @@ const aussagenDatenbank = [
       "Staatsanleihen sicherer Länder wie Deutschland haben ein sehr geringes Ausfallrisiko (hohe Sicherheit). Im Gegenzug sind die Zinsen (Rentabilität) niedrig – typischer Zielkonflikt. Außerdem ist die Liquidität je nach Laufzeit eingeschränkt.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Nachhaltige Geldanlage bedeutet, bei der Anlageentscheidung neben wirtschaftlichen auch ökologische, soziale und ethische Kriterien zu berücksichtigen.",
@@ -172,7 +168,6 @@ const aussagenDatenbank = [
       "Nachhaltige Geldanlage ist für jeden Anleger zugänglich – auch für Kleinanleger. Nachhaltige ETFs, Sparkonten bei nachhaltigen Banken oder Spareinlagen bei Genossenschaftsbanken mit Nachhaltigkeitsfokus ermöglichen auch mit kleinen Beträgen nachhaltig zu investieren.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     aussage:
       "Ein Sparvertrag bei einer ethisch-nachhaltigen Bank bietet automatisch die höchste Rendite aller Anlageformen.",
@@ -187,7 +182,6 @@ const aussagenDatenbank = [
 let letzteAusgewaehlteAussagen = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgAusgefuellt = `
@@ -221,7 +215,6 @@ const svgAusgefuellt = `
 </svg>`;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const svgLeer = `
@@ -267,14 +260,12 @@ function zeigeZufaelligeWahrFalsch() {
   const ausgewaehlte = shuffle(aussagenDatenbank).slice(0, anzahl);
   letzteAusgewaehlteAussagen = ausgewaehlte;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const svgContainer = document.getElementById("svgContainer");
   if (svgContainer) svgContainer.innerHTML = svgAusgefuellt;
 
   const svgContainerLeer = document.getElementById("svgContainerLeer");
   if (svgContainerLeer) svgContainerLeer.innerHTML = svgLeer;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let aufgabenHTML = "<h2>Aufgaben</h2>";
   aufgabenHTML +=
     '<p>Lies die folgenden Aussagen. Entscheide jeweils, ob die Aussage wahr oder falsch ist. Begründe deine Entscheidung.</p>';
@@ -286,7 +277,6 @@ function zeigeZufaelligeWahrFalsch() {
 
   aufgabenHTML += "</ol>";
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = '<h2 class="loesung">Lösung</h2>';
   loesungenHTML += mdBepunktungTag();
 

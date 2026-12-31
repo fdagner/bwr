@@ -68,7 +68,6 @@ const zufallsnamen = [
   { vorname: "Erwin", nachname: "Ziegler", geschlecht: "m" },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zufallsname.
  *
@@ -98,12 +97,9 @@ function rechtsformFuer(person, urspruenglicheRechtsform) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Platzhalter:
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements ersetzeText.
@@ -136,11 +132,9 @@ function ersetzeText(text, fall, person) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const faelle = [
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     grundsatz: "wahrheit",
@@ -275,7 +269,6 @@ const faelle = [
       'Der Zusatz „Bio" täuscht über die fehlende offizielle Zertifizierung. Da der Hof nicht als Bio-Betrieb anerkannt ist, ist die Bezeichnung irreführend. Außerdem ist die Rechtsform AG für einen kleinen Familienbetrieb dieser Größe unzutreffend.',
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     grundsatz: "klarheit",
@@ -377,7 +370,6 @@ const faelle = [
       "Der Name enthält die Berufsbezeichnung (Friseurmeister/-in) und den Familiennamen ({nachname}), der als individualisierendes Element für ausreichende Unterscheidungskraft sorgt.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     grundsatz: "ausschliesslichkeit",
@@ -479,13 +471,10 @@ const faelle = [
       'Das prägende Element „Mehlstube" taucht in beiden Namen auf. Da beide Unternehmen Bäckereien im gleichen Ort sind, ist die Verwechslungsgefahr erheblich. Der Grundsatz der Firmenausschließlichkeit ist verletzt.',
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "e. K.",
-    // Source-derived values; review when the underlying legal basis changes.
     firmenname: "Nagelstudio {nachname} {rechtsform}",
     sachverhalt:
       '{vorname} {nachname} heiratet und heißt nun anders. {Er_Sie} will {seine_ihre} Firma <em>„Nagelstudio {nachname} {rechtsform}"</em> weiterhin unter dem alten Namen führen.',
@@ -494,11 +483,9 @@ const faelle = [
     begruendung:
       "Die Firmenbeständigkeit erlaubt es, einen einmal eingetragenen Namen auch nach Änderungen beim Inhaber (z. B. Namensänderung durch Heirat) beizubehalten. Das Unternehmen hat sich unter diesem Namen einen Ruf erarbeitet, den es fortführen darf.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "e. K.",
-    // Source-derived values; review when the underlying legal basis changes.
     firmenname: "Schreinerei Mayer e. K.",
     sachverhalt:
       '{neuer_vorname} {neuer_nachname} kauft die <em>„Schreinerei Mayer e. K."</em> und möchte den bekannten Namen weiterführen. Statt einer Schreinerei will {er_sie} unter demselben Namen einen Lebensmittelhandel eröffnen.',
@@ -507,7 +494,6 @@ const faelle = [
     begruendung:
       'Die Firmenbeständigkeit erlaubt das Weiterführen des Namens nach einem Inhaberwechsel. Der Name „Schreinerei Mayer" beschreibt aber eindeutig einen holzverarbeitenden Betrieb. Wird darunter ein Lebensmittelhandel betrieben, täuscht der Name über den tatsächlichen Unternehmensgegenstand – das verstößt gegen die Firmenwahrheit.',
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "e. K.",
@@ -519,7 +505,6 @@ const faelle = [
     begruendung:
       "Die Firmenbeständigkeit erlaubt das Weiterführen des Namens auch nach einem Eigentümerwechsel, sofern der Erwerber einwilligt. Der gute Ruf des Namens bleibt erhalten – das ist der Zweck dieses Grundsatzes.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "GbR",
@@ -531,7 +516,6 @@ const faelle = [
     begruendung:
       "Durch die Firmenbeständigkeit darf die neue Inhaberin den Namen fortführen, auch wenn Herr Grünwald nicht mehr im Unternehmen tätig ist. Der Firmenname verkörpert den Ruf der Kanzlei – diesen Wert darf {er_sie} nutzen.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "OHG",
@@ -543,7 +527,6 @@ const faelle = [
     begruendung:
       "Die Rechtsform OHG ist nicht mehr korrekt, wenn nur noch ein Inhaber vorhanden ist. Name und Rechtsform müssen angepasst werden.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "e. K.",
@@ -567,7 +550,6 @@ const faelle = [
     begruendung:
       "Die Firmenbeständigkeit schützt genau diesen Fall: Persönliche Veränderungen des Inhabers (Namensänderung durch Heirat) berechtigen nicht zum Zwang, den Namen zu ändern. Der Goodwill des Namens bleibt erhalten.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "e. K.",
@@ -591,7 +573,6 @@ const faelle = [
     begruendung:
       "Da {vorname} {nachname} aus dem Unternehmen ausgeschieden ist, ist {sein_ihr} Name im Firmennamen irreführend. Außerdem ist die Rechtsform OHG bei Alleinführung nicht mehr korrekt. Name und Rechtsform müssen aktualisiert werden.",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     grundsatz: "bestaendigkeit",
     _originalRechtsform: "KG",
@@ -606,13 +587,11 @@ const faelle = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let letzteGenerierteAufgaben = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -632,7 +611,6 @@ function erstelleLoesungsText(fall, person) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -740,7 +718,6 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 `;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -760,7 +737,6 @@ function grundsatzLabel(key) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -794,7 +770,6 @@ function ersetzeText(text, fall, person) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -817,7 +792,6 @@ function generiereAufgaben() {
 
   const verwendeteNachname = [];
 
-  // Source-derived values; review when the underlying legal basis changes.
   letzteGenerierteAufgaben = ausgewaehlt.map((fall) => {
     const person = zufallsname(verwendeteNachname);
     verwendeteNachname.push(person.nachname);
@@ -909,7 +883,7 @@ function toggleKiPromptVorschau() {
   const isHidden = getComputedStyle(vorschau).display === "none";
   if (isHidden) {
     vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText(); // Source-derived values; review when the underlying legal basis changes.
+    vorschau.textContent = erstelleKiPromptText();
     btn.textContent = "Vorschau ausblenden ▲";
   } else {
     vorschau.style.display = "none";

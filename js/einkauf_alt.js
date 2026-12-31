@@ -544,7 +544,6 @@ function zeigeZufaelligenSatz() {
     satzOutput + antwortOutput;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let clipboardeinkauf = new ClipboardJS("#officeButtoneinkauf");
 
 clipboardeinkauf.on("success", function (e) {

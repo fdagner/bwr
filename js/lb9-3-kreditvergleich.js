@@ -5,7 +5,7 @@
 // GLOBALE VARIABLEN
 // ============================================================================
 let kunde = "<i>[Modellunternehmen]</i>";
-let letzteGenerierteGfListeEinkauf = []; // Source-derived values; review when the underlying legal basis changes.
+let letzteGenerierteGfListeEinkauf = [];
 
 // ============================================================================
 // BEPUNKTUNG (Anzeige und Moodle-Export)
@@ -102,7 +102,6 @@ function kvBepunktungTag(aufgabe) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const S = {
   kartenGrid:
@@ -188,7 +187,6 @@ function fillBankDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements bankDesUnternehmens.
@@ -219,14 +217,13 @@ function setzeBankA() {
     opt = document.createElement("option");
     opt.value = bank;
     opt.textContent = bank;
-    selA.insertBefore(opt, selA.options[0] || null); // Source-derived values; review when the underlying legal basis changes.
+    selA.insertBefore(opt, selA.options[0] || null);
   }
   selA.value = bank;
   return true;
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements initialisiereHrsEinstellung.
@@ -258,7 +255,6 @@ function initialisiereHrsEinstellung() {
       const v = parseFloat(String(input.value).trim().replace(",", "."));
       if (!isNaN(v) && v >= 0 && v <= 20) {
         setHauptrefinanzierungssatz(v);
-        // Source-derived values; review when the underlying legal basis changes.
         befuelleZufallswerte();
         if (typeof zeigeZufaelligenSatz === "function") zeigeZufaelligenSatz();
       } else {
@@ -272,7 +268,6 @@ function initialisiereHrsEinstellung() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -284,20 +279,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nehmerSelect.value) kunde = nehmerSelect.value.trim();
     nehmerSelect.addEventListener("change", () => {
       kunde = nehmerSelect.value.trim() || "";
-      // Source-derived values; review when the underlying legal basis changes.
       // (ohne Auswahl bleibt das Zufallsverhalten)
       setzeBankA();
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (window.yamlData && window.yamlData.length > 0) {
     fillCompanyDropdown();
     autoSelectMyCompany();
-    befuelleZufallswerte(); // Source-derived values; review when the underlying legal basis changes.
+    befuelleZufallswerte();
     zeigeZufaelligenSatz(); // Aufgabe sofort rendern
   } else {
     document.addEventListener(
@@ -314,7 +304,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -464,7 +453,6 @@ function zeigeValidierungsFehler(errors) {
 })();
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements berechneKredit.
@@ -498,11 +486,8 @@ function berechneKredit(kredit, zins, disagio, tage) {
 
 // ============================================================================
 // ZUFALLSKONDITIONEN
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // beliebiger Zufallszahlen. Ausrichtung an der 360-Tage-Methode: 360 = 1 Jahr,
-// Source-derived values; review when the underlying legal basis changes.
 // glatte Jahreszinsergebnisse.
 const KREDIT_LAUFZEITEN = [
   90, 100, 200, 250, 300, 360, 400, 450, 500, 600, 720, 750, 800, 900, 1000,
@@ -516,15 +501,9 @@ const KREDIT_LAUFZEITEN = [
  * @returns {unknown}
  */
 function genKonditionen(kredit, tage) {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const bereich = zinsbereich("unternehmenskredit-gut");
 
   // SONDERFALL Ankerwert 0 (oder sehr klein): Der Faktor-Korridor kollabiert auf
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const korridorSchmal = bereich.max - bereich.min < 0.2;
   if (korridorSchmal) {
     const z = bereich.min;
@@ -573,8 +552,6 @@ function befuelleZufallswerte() {
   document.getElementById("kkZinsB").value = k.zB;
   document.getElementById("kkDisagioB").value = k.dB;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const selA = document.getElementById("kkBankA");
   const selB = document.getElementById("kkBankB");
   if (selA && selB) {
@@ -691,7 +668,6 @@ function zeigeZufaelligenSatz() {
   if (!validierung.valid) return;
 
   const variante = parseInt(document.getElementById("kkVariante")?.value) || 2;
-  // Source-derived values; review when the underlying legal basis changes.
   const feldB = document.getElementById("kkFeldB");
   if (feldB) feldB.style.display = variante === 1 ? "none" : "";
 
@@ -772,7 +748,6 @@ function zeigeZufaelligenSatz() {
     diffPP,
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
   const zeilenAufgabe = (kal, effText) => `
     ${kalkZeileNormal("Kreditbetrag", formatCurrency(kredit))}
     ${kalkZeileNormal("Zinssatz p.&nbsp;a.", fmtProzent(kal.zins))}
@@ -815,7 +790,6 @@ function zeigeZufaelligenSatz() {
   </ol>
 </div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements loesungKarte.
    *
@@ -855,7 +829,6 @@ function zeigeZufaelligenSatz() {
   const karteA_loesung = loesungKarte("A", nameA, kalkA, istAGuenstig);
   const karteB_loesung = loesungKarte("B", nameB, kalkB, !istAGuenstig);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const niedrigerNominalIstA = kalkA.zins < kalkB.zins;
   const nominalGleich = kalkA.zins === kalkB.zins;
   const nominalNiedrigerName = niedrigerNominalIstA ? nameA : nameB;
@@ -1552,12 +1525,10 @@ window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 // ============================================================================
 // INIT
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 const DICE_PATH =
   "M205.4 66.3C167 56 127.5 78.8 117.3 117.2L66.5 306.7C56.2 345.1 79 384.6 117.4 394.9L306.9 445.7C345.3 456 384.8 433.2 395.1 394.8L445.9 205.3C456.2 166.9 433.4 127.4 395 117.1L205.4 66.3zM228.4 272C222.3 262.1 222.1 249.6 227.8 239.5C233.5 229.4 244.3 223.2 256 223.3C267.6 223.4 278.2 229.8 283.8 240C289.9 249.9 290.1 262.4 284.4 272.5C278.7 282.6 267.9 288.8 256.2 288.7C244.6 288.6 234 282.2 228.4 272zM143.2 284.3C153.1 278.2 165.6 278 175.7 283.7C185.8 289.4 192 300.2 191.9 311.9C191.8 323.5 185.4 334.1 175.2 339.7C165.3 345.8 152.8 346 142.7 340.3C132.6 334.6 126.4 323.8 126.5 312.1C126.6 300.5 133 289.9 143.2 284.3zM328.2 380.7C318.3 386.8 305.8 387 295.7 381.3C285.6 375.6 279.4 364.8 279.5 353.1C279.6 341.5 286 330.9 296.2 325.3C306.1 319.2 318.6 319 328.7 324.7C338.8 330.4 345 341.2 344.9 352.9C344.8 364.5 338.4 375.1 328.2 380.7zM337.2 172.3C347.1 166.2 359.6 166 369.7 171.7C379.8 177.4 386 188.2 385.9 199.9C385.8 211.5 379.4 222.1 369.2 227.7C359.3 233.8 346.8 234 336.7 228.3C326.6 222.6 320.4 211.8 320.5 200.1C320.6 188.5 327 177.9 337.2 172.3zM216.2 186.7C206.3 192.8 193.8 193 183.7 187.3C173.6 181.6 167.4 170.8 167.5 159.1C167.6 147.5 174 136.9 184.2 131.3C194.1 125.2 206.6 125 216.7 130.7C226.8 136.4 233 147.2 232.9 158.9C232.8 170.5 226.4 181.1 216.2 186.7zM482 256L441.4 407.2C424.2 471.2 358.4 509.2 294.4 492.1L256.1 481.8L256.1 512C256.1 547.3 284.8 576 320.1 576L512.1 576C547.4 576 576.1 547.3 576.1 512L576.1 320C576.1 284.7 547.4 256 512.1 256L482 256z";
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   const aufgabeBtn = document.querySelector(
     'button[data-on-click*="zeigeZufaelligenSatz"]',
   );

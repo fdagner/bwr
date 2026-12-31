@@ -122,8 +122,6 @@ function punkteTagBm(n) {
     return p;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
 
   /**
    * Implements getUserCompanies.
@@ -162,7 +160,6 @@ function punkteTagBm(n) {
     }
     if (!Array.isArray(coreData)) coreData = [];
 
-    // Source-derived values; review when the underlying legal basis changes.
     let zusaetzliche = [];
     const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
     if (uploadedJSON) {
@@ -231,7 +228,6 @@ function punkteTagBm(n) {
     sel.value = idx >= 0 ? idx : 0;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // Interview
 
   // Liest die Eingaben und leitet daraus die Zahlen des Interviews ab (gleiche Formeln wie die Tabelle)
@@ -253,13 +249,11 @@ function punkteTagBm(n) {
     const bedarf = menge * haeuf;
     const lager = Math.round(((2 * bedarf * bk) / (menge * menge)) * 100) / 100;
 
-    // Source-derived values; review when the underlying legal basis changes.
     const freq = new Set([haeuf]);
     for (let h = Math.ceil(von / s) * s; h <= bis; h += s) freq.add(h);
     const liste = [...freq].sort((x, y) => x - y),
       idx = liste.indexOf(haeuf);
 
-    // Source-derived values; review when the underlying legal basis changes.
     const waehle = (r) => {
       for (const k of [2, 3, 1, 4]) {
         const h = liste[idx + r * k];
@@ -305,7 +299,6 @@ function punkteTagBm(n) {
     const firma = `${u.name} ${u.rechtsform || ""}`.trim();
     const ort = u.adresse && u.adresse.ort ? ` in ${u.adresse.ort}` : "";
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (variante === "2") {
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Diagramm)</h2>
@@ -314,7 +307,6 @@ function punkteTagBm(n) {
 </div>`;
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (variante === "3") {
       return `<div id="bmAufgabe" style="${S.box}">
 <h2 style="${S.h2}">Aufgabe – Optimale Bestellmenge (Tabelle)</h2>
@@ -323,7 +315,6 @@ function punkteTagBm(n) {
 </div>`;
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     const inhaber =
       (typeof u.inhaber === "string" && u.inhaber.trim()) || neuePerson([]);
     if (!personen || personen.inhaber !== inhaber)
@@ -352,8 +343,6 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
 </div>`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
 
   const container = $("Container");
   const beobachter = new MutationObserver(() => {
@@ -384,7 +373,7 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
   function aktualisiere(neuWuerfeln) {
     if (!yamlData.length) return;
     if (neuWuerfeln) personen = null;
-    html = baueAufgabe() || html; // Source-derived values; review when the underlying legal basis changes.
+    html = baueAufgabe() || html;
     if (html) einfuegen();
   }
 
@@ -408,7 +397,6 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
   start();
 })();
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // Auf 2 Dezimalstellen runden
 
@@ -567,7 +555,6 @@ function zufallswerteBestellmenge() {
  * @returns {unknown}
  */
 function berechneOptimaleBestellmengeUndHaeufigkeit() {
-  // Source-derived values; review when the underlying legal basis changes.
   const _fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   // Kurzantwort-Export gibt es nur für „Nur Diagramm" und „Nur Tabelle".
   const _kurzBtn = document.getElementById("moodleKurzantwortBtn");
@@ -703,8 +690,6 @@ function generiereContainer() {
   letzteBestellTabelleHtml = "";
   ContainerElement.innerHTML = fallTyp === "2" ? "" : "<h3>Tabelle</h3>";
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (fallTyp === "2") {
     drawChart([]);
     return;
@@ -726,7 +711,6 @@ function generiereContainer() {
 
   const werteArray = [];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const durchschnittlicherBestand = roundToTwoDecimals(
     bedarf / (2 * optimaleBestellhaeufigkeit),
   );
@@ -778,7 +762,6 @@ function generiereContainer() {
       parseFloat(bestellkostenGesamt) + parseFloat(lagerhaltungskosten),
     );
 
-    // Source-derived values; review when the underlying legal basis changes.
     werteArray.push({
       bestellmenge: Math.round(bedarf / haeufigkeit),
       haeufigkeit: haeufigkeit,
@@ -849,14 +832,10 @@ function generiereContainer() {
     });
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   letzteBestellTabelleHtml = table.outerHTML;
   ContainerElement.appendChild(table);
 
   drawChart(werteArray);
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
 }
 
 /**
@@ -890,7 +869,6 @@ function drawChart(werteArray) {
 
   let schrittebestellmenge = roundUpToNearest(optimaleBestellmenge / 100);
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (
     let i = schrittebestellmenge;
     i <= optimaleBestellmenge * 2;
@@ -913,9 +891,8 @@ function drawChart(werteArray) {
     gesamtkostenData.push(parseFloat(gesamtkosten));
   }
 
-  const lastIdx = Math.max(0, labels.length - 1); // Source-derived values; review when the underlying legal basis changes.
+  const lastIdx = Math.max(0, labels.length - 1);
 
-  // Source-derived values; review when the underlying legal basis changes.
   let ychartmax = roundUpToNearest(
     (optimaleBestellhaeufigkeit * bestellkosten +
       (optimaleBestellmenge / 2) * lagerkosten) *
@@ -934,11 +911,11 @@ function drawChart(werteArray) {
       type: "line",
       height: 500,
       toolbar: {
-        show: true, // Source-derived values; review when the underlying legal basis changes.
+        show: true,
         offsetX: 0,
         offsetY: 0,
         tools: {
-          download: true, // Source-derived values; review when the underlying legal basis changes.
+          download: true,
           selection: false,
           zoom: false,
           zoomin: false,
@@ -1027,7 +1004,7 @@ function drawChart(werteArray) {
     grid: {
       show: true, // Das Grid anzeigen
       borderColor: "#ccc", // Farbe der Gittergrenzen
-      strokeDashArray: 0, // Source-derived values; review when the underlying legal basis changes.
+      strokeDashArray: 0,
       xaxis: {
         lines: {
           show: true, // X-Achse Linien anzeigen
@@ -1057,9 +1034,6 @@ function drawChart(werteArray) {
     legend: {
       show: false, // Bezeichnungen stehen direkt an den Linien (siehe annotations)
     },
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     annotations: {
       points: [
         {
@@ -1140,20 +1114,17 @@ function drawChart(werteArray) {
   bestellChart = new ApexCharts(chartContainer, options);
   bestellChart
     .render()
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     .then(() => new Promise((warten) => setTimeout(warten, 1200)))
     .then(aktualisiereDiagrammPng)
     .catch((err) => {
       console.error("Diagramm-Fehler:", err);
-      aktualisiereDiagrammPng(); // Source-derived values; review when the underlying legal basis changes.
+      aktualisiereDiagrammPng();
     });
 
   //~Ansichtsoptionen aus: Legende nur informativ (kein Ein-/Ausblende-Klick)
   chartContainer.style.position = "relative";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // dataURI() bleiben die Annotation-Label-Texte (Bezeichnungen an den Linien)
 // garantiert erhalten, weil genau das gerenderte SVG als Vorlage dient.
 /**
@@ -1200,7 +1171,6 @@ function svgElementNachPng(svgEl, skalierung) {
 }
 
 (function () {
-  // Source-derived values; review when the underlying legal basis changes.
   // den Stil bei jedem DOM-Neuaufbau nicht wieder entfernen kann
   window.chartStilSetzen = function () {
     if (document.getElementById("chartStil")) return;
@@ -1213,7 +1183,6 @@ function svgElementNachPng(svgEl, skalierung) {
   };
 })();
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements aktualisiereDiagrammPng.
  *
@@ -1257,8 +1226,6 @@ function aktualisiereDiagrammPng() {
       div.innerHTML = "<br><h3>Diagramm</h3>";
       div.appendChild(img);
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const tabelle = container.querySelector("table");
       if (tabelle) tabelle.after(div);
       else container.appendChild(div);
@@ -1271,7 +1238,6 @@ function aktualisiereDiagrammPng() {
     });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements aktualisiereLoesung.
  *
@@ -1281,8 +1247,6 @@ function aktualisiereLoesung() {
   const container = document.getElementById("Container");
   if (!container) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll("#bmLoesung").forEach((el) => el.remove());
 
   const menge = parseInt(
@@ -1309,8 +1273,6 @@ function aktualisiereLoesung() {
 
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   if (fallTyp === "2") {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
 <h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
 <p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong> ${punkteTagBm(1)}</p>
@@ -1318,7 +1280,6 @@ function aktualisiereLoesung() {
 <p style="${p}"><strong>Begründung</strong> ${punkteTagBm(2)}</p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Gleichzeitig steigen die Lagerkosten, weil der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten fallen zunächst, erreichen ihr Minimum am Schnittpunkt beider Kurven und steigen danach wieder an. Die optimale Bestellmenge liegt genau an diesem Schnittpunkt.</p>`;
   } else if (fallTyp === "3") {
-    // Source-derived values; review when the underlying legal basis changes.
     div.innerHTML = `
 <h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
 <p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong> ${punkteTagBm(1)}</p>
@@ -1337,9 +1298,6 @@ function aktualisiereLoesung() {
   }
   container.appendChild(div);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
     try {
@@ -1352,9 +1310,6 @@ function aktualisiereLoesung() {
     container._jodit.editor &&
     container._jodit.editor.isConnected
   ) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     try {
       window.JoditEditor.setContent(container, container.innerHTML);
       container._joditSrc = container.innerHTML;
@@ -1684,6 +1639,5 @@ async function kopiereMoodleKiPrompt() {
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   berechneOptimaleBestellmengeUndHaeufigkeit();
 });

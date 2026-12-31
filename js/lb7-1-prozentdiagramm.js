@@ -2,10 +2,8 @@
  * @file Aufgaben-Generator Prozentrechnen mit Diagramm (LB 7.1) inklusive Diagramm und Cloze-Export.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 let FAMILIENNAME = "Müller";
 
 /**
@@ -18,7 +16,6 @@ function getFamilienname() {
   const sauber = inp ? inp.value.replace(/[<>]/g, "").trim().slice(0, 30) : "";
   return sauber || FAMILIENNAME;
 }
-// Source-derived values; review when the underlying legal basis changes.
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -48,7 +45,6 @@ const TOOLBAR = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const AXIS_TITLE_STYLE = {
   fontSize: "16px",
   fontFamily: "Helvetica, Arial, sans-serif",
@@ -66,14 +62,12 @@ const AXIS_LABEL_STYLE = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const DATALABEL_LINE_STYLE = {
   fontSize: "14px",
   fontFamily: "Helvetica, Arial, sans-serif",
   fontWeight: 600,
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const DATALABEL_BAR_STYLE = {
   fontSize: "16px",
   fontFamily: "Helvetica, Arial, sans-serif",
@@ -81,7 +75,6 @@ const DATALABEL_BAR_STYLE = {
   colors: ["#fff"],
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const GRID_CONFIG = {
   padding: {
     right: 50,
@@ -98,7 +91,6 @@ const GRID_CONFIG = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 const LINE_STROKE = { curve: "smooth", width: 3 };
 const LINE_MARKERS = { size: 6 };
 
@@ -626,7 +618,6 @@ const aufgabenThemen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let renderedCharts = [];
@@ -645,9 +636,7 @@ function getSelectedGenerator() {
   return pick(aufgabenThemen);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 // JoditEditor.setContent, damit Editor-Wert und Quelle synchron bleiben.
 /**
  * Implements schreibeContainerHtml.
@@ -664,7 +653,6 @@ function schreibeContainerHtml(container, html) {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements aktiviereContainerEditor.
  *
@@ -683,7 +671,7 @@ function aktiviereContainerEditor(container) {
 }
 
 let renderZaehler = 0;
-let letzteProzentDaten = null; // Source-derived values; review when the underlying legal basis changes.
+let letzteProzentDaten = null;
 
 /**
  * Implements zeigeZufaelligeProzentAufgaben.
@@ -712,7 +700,6 @@ function zeigeZufaelligeProzentAufgaben() {
   const thema = getSelectedGenerator();
   const aufgabe = thema.gen();
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesHtml = `<h2 style="margin-top:0;" class="loesung">Lösung</h2>`;
   aufgabe.aufgaben.forEach((a, i) => {
     loesHtml += `
@@ -732,11 +719,9 @@ function zeigeZufaelligeProzentAufgaben() {
     </div>
     <div style="padding:20px;">${loesHtml}</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben (Muster lb10-4-gewinnschwelle).
   schreibeContainerHtml(container, aufgabeHtml);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const exportName = (aufgabe.chartOptions.title?.text || "prozentrechnung")
     .replace(/[^a-zA-Z0-9_äöüÄÖÜß-]/g, "_")
     .replace(/__+/g, "_");
@@ -746,7 +731,7 @@ function zeigeZufaelligeProzentAufgaben() {
     chart: {
       ...aufgabe.chartOptions.chart,
       background: "#ffffff",
-      animations: { enabled: false }, // Source-derived values; review when the underlying legal basis changes.
+      animations: { enabled: false },
       toolbar: {
         ...TOOLBAR,
         export: {
@@ -771,7 +756,6 @@ function zeigeZufaelligeProzentAufgaben() {
         const alt = aufgabe.chartOptions.title?.text || "Diagramm";
         const breite = chart.w?.globals?.svgWidth || 700;
 
-        // Source-derived values; review when the underlying legal basis changes.
         const imgHtml = `<img src="${imgURI}" alt="${alt}" style="display:block; max-width:100%; height:auto; width:${breite}px;">`;
         aufgabeHtml = aufgabeHtml.replace(
           '<div id="diagramm-platzhalter" style="margin:0 0 1.5rem 0; min-height:60px; color:#888;">Diagramm wird erstellt …</div>',
@@ -781,8 +765,6 @@ function zeigeZufaelligeProzentAufgaben() {
 
         letzteProzentDaten = { aufgabe, imgURI, breite };
 
-        // Source-derived values; review when the underlying legal basis changes.
-        // Source-derived values; review when the underlying legal basis changes.
         // Container mit generierten Bildern (Muster aus lb8-2-bestellmenge).
         aktiviereContainerEditor(container);
       })
@@ -884,12 +866,10 @@ function toggleKiPromptVorschauProz() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
-const MOODLE_PD_PRAEFIX = "7.1-00#T"; // Source-derived values; review when the underlying legal basis changes.
-const MOODLE_PD_TITELENDE = "meinBwR-Nennen-Berechnen"; // Source-derived values; review when the underlying legal basis changes.
+const MOODLE_PD_PRAEFIX = "7.1-00#T";
+const MOODLE_PD_TITELENDE = "meinBwR-Nennen-Berechnen";
 const PD_DIAGRAMMARTEN = [
   "Liniendiagramm",
   "Säulendiagramm",
@@ -903,7 +883,6 @@ const PD_GRUENDE = [
   "einen Anteil an einem Ganzen",
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pdEsc.
  *
@@ -928,7 +907,6 @@ function pdCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pdIdBasis.
  *
@@ -949,7 +927,6 @@ function pdIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pdDiagrammart.
  *
@@ -964,7 +941,6 @@ function pdDiagrammart(chartOptions) {
   return { art: "Säulendiagramm", grund: "einen Vergleich" };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pdZahlVarianten.
  *
@@ -1011,7 +987,6 @@ function pdLueckeAuswahl(optionen, richtig) {
   return `{1:MULTICHOICE_S:${optionen.map((o) => (o === richtig ? "=" : "") + o).join("~")}}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pdBaueClozeXml.
  *
@@ -1059,7 +1034,6 @@ function pdBaueClozeXml(daten) {
   return xml;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements exportiereMoodle.
  *
@@ -1089,7 +1063,6 @@ function exportiereMoodle() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) vorschauEl.textContent = KI_ASSISTENT_PROMPT_PROZ;

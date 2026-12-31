@@ -2,17 +2,13 @@
  * @file Aufgaben-Generator Anfangsbestand (LB 8.1) mit Bestandskonten und Exporten.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // BwR Realschule Bayern, Klasse 8
 //
 // Ablauf:
-// Source-derived values; review when the underlying legal basis changes.
 //  3. Aufgabe: zwei leere T-Kontos mit Kontobezeichnung (Layout wie
 //     lb8-1-erfolgskonten.html: .tkonto / .tkonto-grid / Druck-CSS)
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 const AKTIV_KONTEN = [
   "0500",
   "0530",
@@ -26,7 +22,6 @@ const AKTIV_KONTEN = [
 ];
 const PASSIV_KONTEN = ["4200", "4250", "4400"];
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const BILANZ_RANGEBEN = {
   "0500": { min: 200000, max: 550000 }, // GR
@@ -71,7 +66,7 @@ function erstelleZufaelligeBilanz() {
   const summeFremdkapital = PASSIV_KONTEN.reduce((s, nr) => s + salden[nr], 0);
   const eigenkapital = summeAktiv - summeFremdkapital;
 
-  salden["3000"] = eigenkapital; // Source-derived values; review when the underlying legal basis changes.
+  salden["3000"] = eigenkapital;
 
   return {
     salden,
@@ -81,7 +76,6 @@ function erstelleZufaelligeBilanz() {
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements waehleZufallsKonten.
@@ -91,11 +85,9 @@ function erstelleZufaelligeBilanz() {
 function waehleZufallsKonten() {
   const aktivNr = pick(AKTIV_KONTEN);
   let passivNr = pick(PASSIV_KONTEN);
-  // Source-derived values; review when the underlying legal basis changes.
   return { aktivNr, passivNr };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const formatBetrag2 = (v) =>
   v.toLocaleString("de-DE", {
@@ -181,7 +173,6 @@ function tkLeerzeilen(anz) {
   return z;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements renderBilanzTabelle.
@@ -294,7 +285,6 @@ function renderBilanzTabelle(bilanz) {
 </table>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements zeigeZufaelligenAnfangsbestand.
@@ -314,7 +304,6 @@ function zeigeZufaelligenAnfangsbestand() {
 
   letzteAnfangsbestandAufgabe = { bilanz, aktivNr, passivNr };
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Es liegt die folgende Bilanz vor</h2>";
   html += `<p>Eröffne die T-Konten <strong>${kontoLabel(aktivNr)}</strong> und <strong>${kontoLabel(passivNr)}</strong>.</p>`;
 
@@ -331,7 +320,6 @@ function zeigeZufaelligenAnfangsbestand() {
 
   html += `</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 class="loesung" style="margin-top:2.5em">Lösung ${punkteTag(MOODLE_AB_PUNKTE)}</h2>`;
 
   html += `<div class="tkonto-grid">`;
@@ -347,7 +335,6 @@ function zeigeZufaelligenAnfangsbestand() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 let letzteAnfangsbestandAufgabe = null;
 
@@ -733,7 +720,6 @@ function exportiereScormAnfangsbestand() {
 }
 window.exportiereScormAnfangsbestand = exportiereScormAnfangsbestand;
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements addPrintCSS.
@@ -792,7 +778,6 @@ function addPrintCSS() {
   document.head.appendChild(style);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 document.addEventListener("DOMContentLoaded", function () {
   zeigeZufaelligenAnfangsbestand();

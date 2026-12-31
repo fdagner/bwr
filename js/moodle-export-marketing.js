@@ -4,7 +4,6 @@
  * Exposes `moodleErfasseMarketing(d)`.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -18,7 +17,6 @@ function moodleErfasseMarketing(d) {
   const zk = d.zahlungskonto;
 
   // With input tax: debit (net) + 2600 VORST to the payment account (gross).
-  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = d.mitVorsteuer
     ? [
         {

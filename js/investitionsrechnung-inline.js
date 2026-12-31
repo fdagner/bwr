@@ -47,7 +47,7 @@ function getRandomAmount_1(min, max) {
  * @returns {unknown}
  */
 function getRandomYears(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min; // Source-derived values; review when the underlying legal basis changes.
+  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 // Function to set the acquisition costs, ensuring both values stay close to each other.

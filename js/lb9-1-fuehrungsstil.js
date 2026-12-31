@@ -523,9 +523,7 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // alle Aufgaben in EINER Frage
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_FS_PRAEFIX = "9.1-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
@@ -534,7 +532,7 @@ const MOODLE_FS_ANWEISUNG =
   "<strong>Arbeitsauftrag:</strong> Ordne jedem Sachverhalt den passenden " +
   "Führungsstil zu: <strong>autoritativ</strong> oder <strong>kooperativ</strong>.";
 const MOODLE_FS_PUNKTE_PRO_AUFGABE = 1;
-const MOODLE_FS_ABLENKER = []; // Source-derived values; review when the underlying legal basis changes.
+const MOODLE_FS_ABLENKER = [];
 
 /**
  * Implements mfEsc.
@@ -560,7 +558,6 @@ function mfCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mfIdBasis.
  *
@@ -581,7 +578,6 @@ function mfIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Gibt die aktuell generierten Aufgaben zurück.
  *
@@ -657,7 +653,6 @@ function mfBaueMatchingXml(aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   MOODLE_FS_ABLENKER.forEach((a) => {
     xml += `    <subquestion format="html">\n      <text></text>\n`;
     xml += `      <answer>\n        <text>${mfEsc(a)}</text>\n      </answer>\n    </subquestion>\n`;

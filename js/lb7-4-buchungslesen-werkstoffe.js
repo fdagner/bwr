@@ -1,7 +1,6 @@
 /**
  * @file Aufgaben-Generator Buchungslesen Werkstoffe (LB 7.4) mit Cloze-Aufgaben.
  */
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements fillUnternehmenSelect.
@@ -15,7 +14,6 @@ function fillUnternehmenSelect() {
   select.innerHTML = "";
 
   // Platzhalter (wie auf den anderen Generator-Seiten):
-  // Source-derived values; review when the underlying legal basis changes.
   const opt = document.createElement("option");
   opt.value = "";
   opt.text = "— bitte Unternehmen auswählen —";
@@ -43,14 +41,12 @@ function fillUnternehmenSelect() {
       select.appendChild(opt);
     });
 
-  // Source-derived values; review when the underlying legal basis changes.
   const mein = localStorage.getItem("myCompany");
   if (mein && [...select.options].some((o) => o.value === mein))
     select.value = mein;
 }
 
 // Liefert die Werkstoffnamen eines Kontos als Strings
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getWerkstoffNamenListe.
  *
@@ -67,7 +63,6 @@ function getWerkstoffNamenListe(eintrag, key) {
     .filter((v) => v.length > 0);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getWerkstoffName.
  *
@@ -97,7 +92,6 @@ function rnd(min, max, step) {
   return Math.round((Math.random() * (max - min) + min) / step) * step;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements kontoCfg.
  *
@@ -188,7 +182,6 @@ function renderTKontoAufgabe(titel, buchungen) {
       </table>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteAufgabe = [];
 let letzteBuchungslesenHtml = "";
 
@@ -217,7 +210,6 @@ function shuffleArray(arr) {
   return a;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements clozeEsc.
  *
@@ -271,7 +263,6 @@ function getFalscheWerkstoffe(key, richtig, n = 3) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const MOODLE_PREIS_PRAEFIX = "8.3-01#B";
 const MOODLE_PREIS_TITELENDE = "meinBwR-Buchungslesen";
@@ -301,7 +292,6 @@ function mxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxIdBasis.
  *
@@ -335,7 +325,6 @@ function exportiereMoodle() {
   const container = document.createElement("div");
   container.innerHTML = snapshot;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let beschreibung = "";
   for (const el of container.children) {
     if (el.classList.contains("loesung")) break;
@@ -343,7 +332,6 @@ function exportiereMoodle() {
     beschreibung += el.outerHTML;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const absaetze = [...container.querySelectorAll("p")]
     .map((p) =>
       p.textContent
@@ -384,7 +372,6 @@ function exportiereMoodle() {
       zahlung,
     ] = m;
 
-    // Source-derived values; review when the underlying legal basis changes.
     let key = null;
     letzteAufgabe.forEach((k) =>
       k.buchungen.forEach((b) => {
@@ -673,7 +660,6 @@ function generiereAufgabe() {
     return { key, buchungen };
   });
   letzteAufgabe = alleKonten;
-  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe zum Buchungslesen</h2>";
   html += `<p>Formuliere für die Eintragungen in den T-Konten jeweils einen Geschäftsfall.</p>`;
 
@@ -685,14 +671,12 @@ function generiereAufgabe() {
   });
   html += `</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const anzahlBuchungen = alleKonten.reduce(
     (summe, k) => summe + k.buchungen.length,
     0,
   );
   html += `<h2 style="margin-top:2.5em" class="loesung">Lösung ${punkteTagWst(anzahlBuchungen * 3)}</h2>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Geschäftsfälle:</strong>`;
   let nr = 1;
   alleKonten.forEach(({ key, buchungen }) => {
@@ -711,8 +695,6 @@ document.addEventListener("DOMContentLoaded", () => {
     .getElementById("unternehmenSelect")
     ?.addEventListener("change", generiereAufgabe);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // das Event kann VOR DOMContentLoaded feuern).
   if (yamlData && yamlData.length > 0) {
     fillUnternehmenSelect();

@@ -33,7 +33,7 @@ const BELEG_SVG_ID_MAPPING = {
   anlagenkarteSVG: "anlagenkarte",
   wertpapiereSVG: "wertpapiere",
   lohnabrechnungSVG: "lohnabrechnung",
-  insolvenzSVG: "insolvenz", // Source-derived values; review when the underlying legal basis changes.
+  insolvenzSVG: "insolvenz",
   angebotSVG: "rechnung", // quotation uses the invoice tab
   gutschriftSVG: "rechnung", // credit note uses the invoice tab
 };
@@ -902,7 +902,6 @@ function extractBelegData(svgDoc, belegType) {
     data[id] = textContent;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   // Vom Export mitgegebene Vorlage hat Vorrang vor der Signaturerkennung
   // (ältere Exporte enthalten dieses Attribut noch nicht).
   const svgRoot = svgDoc.querySelector("svg");
@@ -1097,7 +1096,6 @@ function extractBelegData(svgDoc, belegType) {
     delete data.Eigentumsvorbehalt;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // (the raw IDs contain composed sentences, not values that can be stored
   // individually). Underscore keys are internal helpers for summary + form.
   else if (belegType === "insolvenz") {
@@ -1113,11 +1111,9 @@ function extractBelegData(svgDoc, belegType) {
       const firmaMatch = String(data.insolvenzBoxZeile2 || "").match(
         /der Firma (.+?),\s*$/,
       );
-      // Source-derived values; review when the underlying legal basis changes.
       const betragMatch = String(
         data.insolvenzForderungZeile2 || "",
       ).match(/beträgt\s+((?:\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{1,2})?)/);
-      // Source-derived values; review when the underlying legal basis changes.
       const quoteMatch = String(
         data.insolvenzForderungZeile3 || "",
       ).match(/Insolvenzquote von\s+(\d+(?:,\d+)?)/);
@@ -1129,7 +1125,6 @@ function extractBelegData(svgDoc, belegType) {
       if (betragMatch) data._insolvenzBetrag = betragMatch[1];
       if (quoteMatch) data._insolvenzQuote = quoteMatch[1].replace(",", ".");
     } else if (data.insolvenzSchuldnerZeile1) {
-      // Source-derived values; review when the underlying legal basis changes.
       // postal code/town combined
       data._insolvenzSchuldner = `${data.insolvenzSchuldnerZeile1} ${data.insolvenzSchuldnerZeile2 || ""}`.trim();
     }
@@ -1286,10 +1281,8 @@ function cleanValueForInput(value, fieldType, elementId) {
     // Remove currency symbols
     value = value.replace(/€/g, "").trim();
 
-    // Source-derived values; review when the underlying legal basis changes.
     value = value.replace(/\s+(Stück|stück|kg|g|m|cm|l|ml)$/i, "").trim();
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (value.includes(",")) {
       value = value.replace(/\./g, ""); // Remove thousands separators
       value = value.replace(/,/g, "."); // Replace the decimal comma
@@ -1470,7 +1463,6 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const FIRMEN_FELDER = {
     kassenbon: [{ key: "kassenbonName", elementId: "datenKassenbon" }],
     kontoauszug: [{ key: "kontoauszugName", elementId: "datenKontoauszug" }],
@@ -1658,7 +1650,6 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       else if (/mahnung/i.test(titelText)) stufeSel.value = "2";
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     const rdMatch = String(extractedData["mahnungRechnungsdatum"] || "").match(
       /(\d{1,2})\.(\d{1,2})\.(\d{2,4})/,
     );
@@ -1680,7 +1671,6 @@ async function fillFormWithExtractedData(belegType, extractedData) {
     if (zinsInput && !isNaN(zinsWert)) zinsInput.value = zinsWert;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // load+fill the template (after the generic run, so reason/date/deadline are
   // already set)
   if (belegType === "insolvenz") {
@@ -1816,7 +1806,6 @@ function updateBelegImportStatus(message, type = "info") {
   logFn(`[Beleg-Import] ${message}`);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     handleBelegImport,

@@ -66,9 +66,7 @@ function ersetzeText(text, person) {
     .replace(/\{Mitarbeiter_in\}/g, w ? "Mitarbeiterin" : "Mitarbeiter");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 const faelle = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     kategorie: "gesetzlich",
     situation: "Rentenversicherung",
@@ -158,7 +156,6 @@ const faelle = [
       "Der Arbeitgeberanteil zur Sozialversicherung ist gesetzlich vorgeschrieben.",
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   {
     kategorie: "tariflich",
     situation: "Weihnachtsgeld",
@@ -368,7 +365,6 @@ function erstelleKiPromptText() {
   return KI_PROMPT.replace("###AUFGABEN und LOESUNGEN###", aufgabenText);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements nimm.
  *
@@ -382,7 +378,6 @@ function nimm(pool, n) {
   return r.slice(0, n);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements waehleAufgaben.
  *
@@ -469,7 +464,6 @@ function generiereAufgaben() {
     </div>
   `;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungenHTML = `
     <br>
     <h2 class="loesung">Lösungen</h2>
@@ -559,9 +553,7 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // alle Aufgaben in EINER Frage
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PZ_PRAEFIX = "8.5-01#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
@@ -577,7 +569,7 @@ const MOODLE_PZ_ANTWORT_LABEL = {
   tariflich: "freiwillig/tariflich",
 };
 const MOODLE_PZ_PUNKTE_PRO_AUFGABE = 1;
-const MOODLE_PZ_ABLENKER = []; // Source-derived values; review when the underlying legal basis changes.
+const MOODLE_PZ_ABLENKER = [];
 
 /**
  * Implements mfEsc.
@@ -603,7 +595,6 @@ function mfCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mfIdBasis.
  *
@@ -671,7 +662,6 @@ function mfBaueMatchingXml(aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   MOODLE_PZ_ABLENKER.forEach((a) => {
     xml += `    <subquestion format="html">\n      <text></text>\n`;
     xml += `      <answer>\n        <text>${mfEsc(a)}</text>\n      </answer>\n    </subquestion>\n`;

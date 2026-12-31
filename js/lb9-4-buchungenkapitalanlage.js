@@ -2,16 +2,14 @@
  * @file Aufgaben-Generator Buchungen Kapitalanlage (LB 9.4) mit Belegen und Exporten.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteGeschaeftsfaelle = [];
 let letzteGenerierteScormFaelleKapital = [];
 
-// Source-derived values; review when the underlying legal basis changes.
-const ZE = kontoLabel("5710"); // Source-derived values; review when the underlying legal basis changes.
-const EMP = kontoLabel("5400"); // Source-derived values; review when the underlying legal basis changes.
+const ZE = kontoLabel("5710");
+const EMP = kontoLabel("5400");
 const BK = kontoLabel("2800"); // Bank
 const UST = kontoLabel("4800"); // Umsatzsteuer
 
@@ -26,7 +24,6 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -175,11 +172,9 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   zinsertraege: {
     name: "Zinserträge",
@@ -253,7 +248,6 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
   emp: {
     name: "Vermietung",
@@ -315,12 +309,11 @@ const geschaeftsfallTypen = {
         vorgang: "Vermietung Werkstatt",
       },
     ],
-    betragsbereich: { min: 1000, max: 10000 }, // Source-derived values; review when the underlying legal basis changes.
+    betragsbereich: { min: 1000, max: 10000 },
   },
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -338,7 +331,6 @@ function generateRandomBetrag(min = 100, max = 1000) {
 const wertFormulierungen = [" in Höhe von ", " über "];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements erstelleZufallsGeschaeftsfall.
@@ -372,7 +364,6 @@ function erstelleZufallsGeschaeftsfall() {
   const { min, max } = typ.betragsbereich;
   const nettoBetrag = generateRandomBetrag(min, max);
 
-  // Source-derived values; review when the underlying legal basis changes.
   let ustBetrag = 0;
   let bruttoBetrag = nettoBetrag;
   if (typ.mitUSt && typ.ustSatz) {
@@ -380,7 +371,6 @@ function erstelleZufallsGeschaeftsfall() {
     bruttoBetrag = roundToTwoDecimals(nettoBetrag + ustBetrag);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const betragFormatted = formatCurrency(bruttoBetrag);
   const nettoFormatted = formatCurrency(nettoBetrag);
   const ustFormatted = formatCurrency(ustBetrag);
@@ -401,7 +391,6 @@ function erstelleZufallsGeschaeftsfall() {
     verbindung = " ";
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const geschaeftsfallText =
     `${geschaeftsfall.beschreibung}${ausgabe}${verbindung}${zText}${wertPhrase}` +
     (typ.mitUSt ? ` brutto ` : "") +
@@ -412,7 +401,7 @@ function erstelleZufallsGeschaeftsfall() {
     typ: zufallsTyp,
     typDaten: typ,
     zahlungsart: zahlungsart,
-    betrag: bruttoBetrag, // Source-derived values; review when the underlying legal basis changes.
+    betrag: bruttoBetrag,
     nettoBetrag: nettoBetrag,
     ustBetrag: ustBetrag,
     betragFormatted: betragFormatted,
@@ -496,7 +485,7 @@ function erstellePlainBuchungssatz(geschaeftsfall) {
  * @returns {unknown}
  */
 function erstelleBelegURL(geschaeftsfall) {
-  const typ = geschaeftsfall.typDaten; // Source-derived values; review when the underlying legal basis changes.
+  const typ = geschaeftsfall.typDaten;
   const konkreterFall = geschaeftsfall; // oder direkt geschaeftsfall verwenden
 
   if (!typ.kontoauszugArt) return null;
@@ -510,21 +499,17 @@ function erstelleBelegURL(geschaeftsfall) {
   params.set("monat", (now.getMonth() + 1).toString().padStart(2, "0"));
   params.set("jahr", now.getFullYear().toString());
 
-  // Source-derived values; review when the underlying legal basis changes.
   let vorgangText = "";
 
   if (typ.mitUSt && geschaeftsfall.vorgang) {
-    // Source-derived values; review when the underlying legal basis changes.
     vorgangText = geschaeftsfall.vorgang; // "Vermietung" oder "Verpachtung"
   } else {
-    // Source-derived values; review when the underlying legal basis changes.
     vorgangText = geschaeftsfall.vorgang || "Zinsertrag";
   }
 
   params.set("vorgang1", vorgangText);
   params.set("wertstellung1", geschaeftsfall.betragFormatted);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (typ.mitUSt) {
     params.set("betrag", geschaeftsfall.betrag.toString());
     params.set("netto", geschaeftsfall.nettoBetrag.toString());
@@ -548,7 +533,6 @@ function erstelleBelegURL(geschaeftsfall) {
 function erstelleBelegButton(nummer, geschaeftsfall) {
   const url = erstelleBelegURL(geschaeftsfall);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (!url) {
     return `
       <div
@@ -576,7 +560,6 @@ function erstelleBelegButton(nummer, geschaeftsfall) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements zeigeZufaelligeGeschaeftsfaelle.
@@ -680,7 +663,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
@@ -950,7 +932,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const vorschauEl = document.getElementById("kiPromptVorschau");
   if (vorschauEl) {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
@@ -980,4 +961,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

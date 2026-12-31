@@ -134,7 +134,6 @@ const branchen = [
       "Gegründet als kleines Fachgeschäft, ist die {firma} heute ein modernes Einkaufsziel mit einem vielfältigen Angebot für die ganze Familie.",
     ],
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     id: "metallbau",
     label: "Metallverarbeitung / Maschinenbau",
@@ -252,10 +251,8 @@ const branchen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_okon = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Unser wichtigstes Ziel ist es, langfristig Gewinne zu erwirtschaften, um den Betrieb für die Zukunft zu sichern.",
@@ -321,7 +318,6 @@ const saetze_okon = [
     satz: "Wir streben eine hohe Wiederkaufsrate an – ein Kunde, der einmal bei uns kauft, soll gerne wiederkommen.",
     kw: "Kundenbindung / Wiederkaufsrate",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Wir investieren regelmäßig in neue Maschinen und Fertigungsanlagen, um unsere Produktionskapazität und Qualität weiter zu steigern.",
@@ -357,7 +353,6 @@ const saetze_okon = [
     satz: "Wir entwickeln unser Produktangebot ständig weiter, um den sich verändernden Anforderungen des Marktes gerecht zu werden.",
     kw: "Produktentwicklung / Innovation",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Wir investieren gezielt in moderne Software und digitale Werkzeuge, um unsere Dienstleistungen effizienter und besser zu machen.",
@@ -391,10 +386,8 @@ const saetze_okon = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_oeko = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Wir achten darauf, so wenig Energie wie möglich zu verbrauchen, und beziehen unseren Strom vollständig aus erneuerbaren Quellen.",
@@ -430,7 +423,6 @@ const saetze_oeko = [
     satz: "Unsere Mitarbeitenden werden regelmäßig für den bewussten Umgang mit Ressourcen sensibilisiert, weil Umweltschutz bei uns alle angeht.",
     kw: "Umweltbewusstsein / Schulungen",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Unsere Verpackungen bestehen aus recycelbaren oder kompostierbaren Materialien – auf unnötiges Plastik verzichten wir konsequent.",
@@ -461,7 +453,6 @@ const saetze_oeko = [
     satz: "Lärm- und Schadstoffemissionen unserer Anlagen werden regelmäßig gemessen und durch technische Maßnahmen so weit wie möglich gesenkt.",
     kw: "Emissionsreduzierung / Umweltschutz",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Wir drucken so wenig wie möglich und setzen auf digitale Prozesse, um Papierverbrauch und Müll in unserem Büro zu reduzieren.",
@@ -485,10 +476,8 @@ const saetze_oeko = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const saetze_soz = [
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "alle",
     satz: "Unsere Mitarbeiterinnen und Mitarbeiter erhalten faire Löhne, die deutlich über dem gesetzlichen Mindestlohn liegen.",
@@ -539,7 +528,6 @@ const saetze_soz = [
     satz: "Wir tragen soziale Verantwortung über unsere Betriebsgrenzen hinaus und spenden jährlich einen Teil unseres Gewinns für gemeinnützige Zwecke.",
     kw: "Soziales Engagement / Spenden",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "produktion",
     satz: "Arbeitssicherheit hat in unserem Produktionsbetrieb höchste Priorität: Schutzausrüstung, regelmäßige Unterweisungen und sichere Maschinen sind für uns selbstverständlich.",
@@ -555,7 +543,6 @@ const saetze_soz = [
     satz: "Wir ermöglichen unseren Fachkräften, eigene Ideen in den Fertigungsprozess einzubringen, weil Verbesserungen oft direkt aus der Werkstatt kommen.",
     kw: "Mitbestimmung / Eigenverantwortung",
   },
-  // Source-derived values; review when the underlying legal basis changes.
   {
     typ: "dienst",
     satz: "Arbeitssicherheit bedeutet bei uns auch psychische Gesundheit: Wir achten darauf, dass niemand dauerhaft überlastet wird.",
@@ -844,7 +831,6 @@ function zeigeZufaelligeLeitbilder() {
 // ============================================================================
 // AI ASSISTANT PROMPT
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // replaced by the current tasks in `erstelleKiPromptText()`.
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Lernassistent für Schüler der bayerischen Realschule (BwR, Klasse 7). Du hilfst beim Verstehen von Unternehmens-Leitbildern und Unternehmenszielen.
@@ -973,7 +959,6 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // One question per mission statement: the case study as the question text, the
 // empty "derive the goals" table as the HTML editor template and the solution

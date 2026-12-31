@@ -6,13 +6,10 @@
  * per-receipt builders in `moodle-export-*.js`.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // https://github.com/lambda9-gmbh/moodle-qtype_accounting
 //
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 const MOODLE_KONTENPLAN_ID = 2;
 const MOODLE_KONTENPLAN_NAME = "Kontenplan BwR 8-10";
 const MOODLE_KONTENPLAN = [
@@ -105,7 +102,6 @@ function moodleReset() {
   moodleFragen = [];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
  /**
   * Parses/normalises a monetary amount for Moodle XML.
   *
@@ -177,7 +173,6 @@ function moodleTabelle(zeilen) {
   * @returns {number} Total points computed from debit/credit markers.
   */
 function moodlePunkte(zeilen) {
-  // Source-derived values; review when the underlying legal basis changes.
   return zeilen.reduce((s, z) => s + (z.d ? 1 : 0) + (z.c ? 1 : 0), 0);
 }
 
@@ -201,7 +196,6 @@ function baueMoodleXml(fragen, praefix) {
   const kategorie = praefix.replace(/[\/\\]/g, "-");
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   xml +=
     `  <question type="category">\n    <category>\n      <text>${moodleEsc("$course$/top/" + kategorie)}</text>\n    </category>\n` +
     `    <info format="moodle_auto_format">\n      <text></text>\n    </info>\n    <idnumber></idnumber>\n  </question>\n\n`;

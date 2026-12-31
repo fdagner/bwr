@@ -6,13 +6,10 @@
  * Moodle XML).
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // the script tag. The module renders the buttons automatically on load.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
   /**
    * Builds the export file name.
    *
@@ -34,7 +31,6 @@ function dateinameExport(format) {
   return "download." + format;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Exports the current `#Container` HTML as a standalone `.html` file.
@@ -142,7 +138,6 @@ function exportPrint() {
   window.print();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Triggers the page-specific SCORM export (calls `window.exportiereKontleScorm()`).
  *
@@ -156,7 +151,6 @@ function exportScorm() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Triggers the page-specific Moodle XML export (calls `window.exportiereMoodle()`).
  *
@@ -261,7 +255,6 @@ function renderExportButtons() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "card-btn";
-      // Source-derived values; review when the underlying legal basis changes.
       let title = cfg.title;
       let label = cfg.label;
       if (key === "moodle") {
@@ -295,7 +288,6 @@ window.exportMoodlePrompt = exportMoodlePrompt;
 
 // Dynamic Moodle button label (for pages with a changing question type,
 // e.g. lb8-3-preisdifferenzierung). The page sets it via
-// Source-derived values; review when the underlying legal basis changes.
 window.updateMoodleButtonLabel = function () {
   let label = null;
   let title = null;

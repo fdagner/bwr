@@ -2,17 +2,12 @@
  * @file Aufgaben-Generator Laufende Buchungen mit Kontonummern (LB 8.1).
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Einkauf, einfacher Verkauf) mit Kontonummern aus dem zentralen Kontenplan.
 //
 // Quellen:
-// Source-derived values; review when the underlying legal basis changes.
 //                   (angezeigt auf parameter-uebersicht.html)
-// Source-derived values; review when the underlying legal basis changes.
 //                   js/beleg_url_parameter.js (URL_PARAM_CONFIG)
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 (function () {
@@ -25,7 +20,6 @@
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const K = {
     GR: kontoLabel("0500"),
     BVG: kontoLabel("0530"),
@@ -55,8 +49,6 @@
 
   const k = (nr) => K[nr] || kontoLabel(nr);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const ustRoh = window.UST_REGEL;
   const UST_SATZ =
     ustRoh === null ||
@@ -66,10 +58,8 @@
       ? 19
       : Math.min(100, Math.max(0, Number(ustRoh)));
 
-  // Source-derived values; review when the underlying legal basis changes.
   const MAX_GF = 20;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let kunde = "[Modellunternehmen]";
   let letzteGeschaeftsfaelle = [];
 
@@ -115,7 +105,6 @@
   const BGA_MINDEST_NETTO = 1000;
 
   const geschaeftsfallTypen = [
-    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "tilgung_ve_bank",
       kat: "bestand",
@@ -293,7 +282,6 @@
       ],
     },
 
-    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "kauf_awr_ziel",
       kat: "einkauf",
@@ -468,7 +456,6 @@
       ],
     },
 
-    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "verkauf_uefe_fo",
       kat: "verkauf",
@@ -540,7 +527,6 @@
       ],
     },
 
-    // Source-derived values; review when the underlying legal basis changes.
     {
       id: "kauf_lw_ka_ve",
       kat: "einkauf",
@@ -679,8 +665,6 @@
     alle: null,
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let unternehmenCache = null;
   let unternehmenNachIdCache = null;
 
@@ -710,8 +694,6 @@
     return rechtsform ? `${name} ${rechtsform}` : name;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements alsUnternehmen.
    *
@@ -775,8 +757,6 @@
   }
 
   // Artikel / Einheit aus dem Modellunternehmen (werkstoffe bzw.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements werkstoffListe.
    *
@@ -785,8 +765,6 @@
    * @returns {unknown}
    */
   function werkstoffListe(t, firma) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     return firma?.werkstoffe?.[t.werkstoff]?.length ? firma.werkstoffe[t.werkstoff] : [];
   }
 
@@ -797,8 +775,6 @@
    * @returns {unknown}
    */
   function fertigerzeugnisListe(firma) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const fe = firma?.fertigerzeugnisse || firma?.ferigerzeugnisse;
     const listen = Array.isArray(fe)
       ? [fe]
@@ -812,7 +788,6 @@
       .filter((p) => p.name);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements lieferantNachId.
    *
@@ -923,7 +898,6 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   const alsArray = (v) => (Array.isArray(v) ? v : [v]);
@@ -948,7 +922,6 @@
     return t.typ === "einfach_ust" || t.typ === "verkauf_ust" || istZusammengesetzt(t) && t.form !== "tilgung_teilzahlung";
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kontFilterCache = new WeakMap();
   /**
    * Implements kontFilterFuer.
@@ -1141,7 +1114,6 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   /**
@@ -1151,8 +1123,6 @@
    * @returns {unknown}
    */
   function erstelleZufallsGeschaeftsfall(ausgewaehlte) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const ustSatzZeigen = true;
     const kontenAuswahl = new Set(ausgewaehlte || getAusgewaehlteKonten());
 
@@ -1176,8 +1146,6 @@
       t,
       vorlagenIdx,
     );
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const lieferant = lieferantId
       ? lieferantNachId(lieferantId) ||
         alsFallback(lieferantFallback[t.branchenKat] || lieferantFallback.alle)
@@ -1247,7 +1215,6 @@
     return {
       text,
       typ: t,
-      // Source-derived values; review when the underlying legal basis changes.
       schuldner: schuldner.name,
       lieferant: lieferant.name,
       artikel,
@@ -1264,7 +1231,6 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   /**
@@ -1329,7 +1295,6 @@
       );
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (t.form === "kauf_teilzahlung") {
       return tableWrap(
         `<tr>${td(k(t.soll))}${td(g(gf.nettoBetrag), "right")}${tdCenter("")}${td("")}${td("", "right")}</tr>` +
@@ -1358,7 +1323,6 @@
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements buchungssatzText.
    *
@@ -1378,7 +1342,6 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   /**
@@ -1437,7 +1400,6 @@
       p.set("skonto", "2");
       p.set("skontofrist", "20");
     } else if (t.belegtyp === "kassenbon") {
-      // Source-derived values; review when the underlying legal basis changes.
       p.set("iceer", gf.lieferant);
       if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
       p.set("bezeichnung", gf.artikelBeleg || gf.artikel);
@@ -1480,7 +1442,6 @@
   }
 
   // ==========================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ==========================================================================
 
   /**
@@ -1677,7 +1638,6 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
       }
     };
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       navigator.clipboard.writeText(text).then(erfolg).catch(() => {
         if (!kopiereMitTextarea(text)) fehler();
@@ -1930,7 +1890,6 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   window.lb8LaufendZeigeAufgaben = zeigeAufgaben;
   window.lb8LaufendAlleKontenAuswaehlen = alleKontenAuswaehlen;
   window.lb8LaufendAlleKontenAbwaehlen = alleKontenAbwaehlen;

@@ -4,9 +4,7 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 const KONTO_BANK = kontoLabel("2800"); // Bank
 const KONTO_DARLEHEN = kontoLabel("4250"); // Langfristige Bankverbindlichkeiten
 const KONTO_ZINS = kontoLabel("7510"); // Zinsaufwendungen
@@ -130,7 +128,6 @@ function autoSelectMyCompany() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -240,7 +237,6 @@ function berechnePlan(art, K, n, p) {
   return { rows, annuitaet, gesamtZins, gesamtZahlung: r2(K + gesamtZins) };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements findeRundungsfreieKreditsumme.
  *
@@ -263,7 +259,6 @@ function findeRundungsfreieKreditsumme(K, n, p) {
 
 // ============================================================================
 // BUCHUNGSSATZ-TABELLE
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements bsHtml.
@@ -334,7 +329,6 @@ function erstelleAufgaben(art, K, n, p, plan) {
   const buchAufnahme = {
     text: `Bilde den Buchungssatz für die Aufnahme des Darlehens (Gutschrift auf dem Bankkonto).`,
     loesung: bsHtml([[KONTO_BANK, K]], [[KONTO_DARLEHEN, K]]),
-    // Source-derived values; review when the underlying legal basis changes.
     beleg: {
       titel: "Kontoauszug – Darlehensaufnahme",
       monat: "01",
@@ -442,7 +436,6 @@ function erstelleAufgaben(art, K, n, p, plan) {
     ];
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   return [
     {
       text: `Erkläre den Begriff „Annuitätendarlehen“.`,
@@ -492,7 +485,6 @@ function erstelleAufgaben(art, K, n, p, plan) {
 // ============================================================================
 let letzteDarlehensAufgabe = null;
 let renderedCharts = [];
-// Source-derived values; review when the underlying legal basis changes.
 let chartGeneration = 0;
 
 /**
@@ -564,7 +556,6 @@ function zeigeDarlehensAufgabe() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const KOriginal = K;
   if (art === "annuitaet") {
     K = findeRundungsfreieKreditsumme(K, n, p);
@@ -575,7 +566,6 @@ function zeigeDarlehensAufgabe() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const hinweisEl = document.getElementById("darlehenHinweis");
   if (hinweisEl) {
     hinweisEl.innerHTML =
@@ -588,7 +578,6 @@ function zeigeDarlehensAufgabe() {
   const plan = berechnePlan(art, K, n, p);
   const info = ARTEN[art];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const wrapper = document.getElementById("darlehenChartWrapper");
   const inner = document.getElementById("darlehenChartInner");
   wrapper.style.display = "block";
@@ -630,7 +619,7 @@ function zeigeDarlehensAufgabe() {
     stroke: {
       show: true,
       width: 1,
-      colors: ["#00468C", "#8A5A00"], // Source-derived values; review when the underlying legal basis changes.
+      colors: ["#00468C", "#8A5A00"],
     },
     xaxis: {
       categories: plan.rows.map((r) => `Jahr ${r.j}`),
@@ -707,13 +696,11 @@ function zeigeDarlehensAufgabe() {
     renderedCharts.push(chart);
     try {
       await chart.render();
-      if (chartGen !== chartGeneration) return; // Source-derived values; review when the underlying legal basis changes.
+      if (chartGen !== chartGeneration) return;
       const { imgURI } = await chart.dataURI({ scale: 2 });
       if (chartGen !== chartGeneration) return;
       // PNG in den ROH-Container schreiben und dann den Jodit-Editor
       // synchronisieren (Muster aus lb8-2-bestellmenge). Ein direkter Insert
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const cont = document.getElementById("Container");
       const platz =
         (cont && cont.querySelector("#darlehenImg-" + chartId)) ||
@@ -721,7 +708,6 @@ function zeigeDarlehensAufgabe() {
       if (platz && imgURI) {
         platz.innerHTML = `<p><img src="${imgURI}" alt="Diagramm zum ${info.name}" style="max-width:90%;height:auto;"></p>`;
         // Editor sofort auf den neuen Stand bringen, damit die Jodit-Sync-Logik
-        // Source-derived values; review when the underlying legal basis changes.
         if (
           window.JoditEditor &&
           cont &&
@@ -743,7 +729,6 @@ function zeigeDarlehensAufgabe() {
     }
   }, 50);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
   if (!container || !buttonColumn) return;
@@ -777,7 +762,6 @@ function zeigeDarlehensAufgabe() {
   const gesamtHtml =
     aufgabenHtml + `<div class="loesung-section">${loesungHtml}</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben.
   if (window.JoditEditor && container._jodit) {
     window.JoditEditor.setContent(container, gesamtHtml);
@@ -785,8 +769,6 @@ function zeigeDarlehensAufgabe() {
     container.innerHTML = gesamtHtml;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Muster aus lb8-2-bestellmenge / lb10-4-gewinnschwelle.
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
@@ -816,11 +798,8 @@ function zeigeDarlehensAufgabe() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // (belege.html, beleg=kontoauszug) zeigt. Die Wertstellungen (plus Gutschrift /
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements renderBelegButtonsDarlehen.
@@ -841,7 +820,7 @@ function renderBelegButtonsDarlehen() {
     const params = new URLSearchParams();
     params.set("beleg", "kontoauszug");
     info.vorgaenge.forEach((v, k) => {
-      params.set(`vorgang${k + 1}`, v.bez); // Source-derived values; review when the underlying legal basis changes.
+      params.set(`vorgang${k + 1}`, v.bez);
       params.set(
         `wertstellung${k + 1}`,
         String(Math.round(v.wert * 100) / 100),
@@ -854,15 +833,12 @@ function renderBelegButtonsDarlehen() {
     );
     params.set("monat", info.monat || "12");
     params.set("jahr", String(jahr + (info.jahrOffset || 0)));
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const ausgaben = info.vorgaenge
       .filter((v) => v.wert < 0)
       .reduce((s, v) => s - v.wert, 0);
     const altSaldo =
       ausgaben + Math.round((5000 + Math.random() * 130000) / 500) * 500;
     params.set("kontostand_alt", String(Math.round(altSaldo * 100) / 100));
-    // Source-derived values; review when the underlying legal basis changes.
     if (kunde && !/^</.test(kunde)) params.set("kontoinhaber", kunde);
     const bankURL = `belege.html?${params.toString()}`;
 
@@ -1490,8 +1466,6 @@ document.addEventListener("DOMContentLoaded", () => {
       kunde = kundeSelect.value.trim() || "<i>[Modellunternehmen]</i>";
     });
   }
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

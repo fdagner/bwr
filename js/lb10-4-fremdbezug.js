@@ -1,13 +1,11 @@
 /**
  * @file Aufgaben-Generator Fremdbezug (LB 10.4): Zufallsaufgaben, L?sungen, KI-Prompt und Exporte.
  */
-// Source-derived values; review when the underlying legal basis changes.
 window.generateProblem = generateProblem;
 window.zeigeZufaelligeAufgabe = zeigeZufaelligeAufgabe;
 window.kopiereKiPrompt = kopiereKiPrompt;
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements unternehmenSchluesselFD.
@@ -103,7 +101,6 @@ function autoSelectMyCompany() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements getRandomIntegerWithSteps.
@@ -253,7 +250,6 @@ function rundeAufZehntausender(zahl) {
   return Math.ceil(zahl / 10000) * 10000;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements escFD.
  *
@@ -267,7 +263,6 @@ function escFD(text) {
     .replace(/>/g, "&gt;");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements waehleFremdbauteil.
  *
@@ -300,7 +295,6 @@ function waehleFremdbauteil(unternehmensName) {
   return teile[Math.floor(Math.random() * teile.length)];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zeigeZufaelligeAufgabe.
  *
@@ -333,7 +327,6 @@ function zeigeZufaelligeAufgabe() {
   generateProblem();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements generateProblem.
  *
@@ -342,7 +335,6 @@ function zeigeZufaelligeAufgabe() {
 function generateProblem() {
   const problemType =
     parseInt(document.getElementById("problemType").value) || 1;
-  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("marketingKunde");
   const unternehmensName =
     kundeSelect && kundeSelect.value
@@ -388,7 +380,6 @@ function generateProblem() {
   let random_variableKosten_gesamt_aufgabe =
     random_menge * random_variableKosten;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let einstandspreisTemp = random_einstandspreis;
   let kritischeMengeCalc =
     einstandspreisTemp - random_variableKosten > 0
@@ -404,11 +395,9 @@ function generateProblem() {
   let random_einstandspreis_gesamt_chart = maxMenge * random_einstandspreis;
   let random_fixeKostenGesamt_chart = random_fixeKostenGesamt_aufgabe;
 
-  // Source-derived values; review when the underlying legal basis changes.
   // ApexCharts-Diagramm
-  // Source-derived values; review when the underlying legal basis changes.
-  const colorFremd = "#E11D48"; // Source-derived values; review when the underlying legal basis changes.
-  const colorEigen = "#1D5FBF"; // Source-derived values; review when the underlying legal basis changes.
+  const colorFremd = "#E11D48";
+  const colorEigen = "#1D5FBF";
 
   const options = {
     chart: {
@@ -478,7 +467,6 @@ function generateProblem() {
       show: false,
     },
     annotations: {
-      // Source-derived values; review when the underlying legal basis changes.
       // damit keine Linie den Text durchbricht; Position auseinanderziehen,
       // wenn beide Linien nah beieinander enden
       points: (() => {
@@ -541,7 +529,6 @@ function generateProblem() {
 
   let chartBereit = null;
   if (window.fremdbezugApexChart) {
-    // Source-derived values; review when the underlying legal basis changes.
     chartBereit = window.fremdbezugApexChart.updateOptions(options, true, true);
   } else {
     window.fremdbezugApexChart = new ApexCharts(
@@ -551,9 +538,7 @@ function generateProblem() {
     chartBereit = window.fremdbezugApexChart.render();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // Antwort-Logik
-  // Source-derived values; review when the underlying legal basis changes.
   let fremdbezug_Antwort;
   if (random_einstandspreis_gesamt_aufgabe < random_gesamtkosten_aufgabe) {
     fremdbezug_Antwort = "Der Fremdbezug ist wirtschaftlicher.";
@@ -575,7 +560,6 @@ function generateProblem() {
   const raw_variableKosten_gesamt = random_variableKosten_gesamt_aufgabe;
   const raw_menge = random_menge;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let f_einstandspreis = formatCurrency(raw_einstandspreis);
   let f_einstandspreis_gesamt_aufgabe = formatCurrency(
     raw_einstandspreis_gesamt,
@@ -678,8 +662,6 @@ function generateProblem() {
     );
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   } else if (problemType === 4) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const fremdteilRoh = waehleFremdbauteil(unternehmensName);
     letzterFremdteilFD = fremdteilRoh;
     const fremdteil = escFD(fremdteilRoh);
@@ -697,7 +679,6 @@ function generateProblem() {
                   : `Bei ${f_menge} ${fremdteil} liegt die Kostenlinie der Eigenfertigung (${f_gesamtkosten_aufgabe}) unter der des Fremdbezugs (${f_einstandspreis_gesamt_aufgabe}).`
             }</p>`;
 
-    // Source-derived values; review when the underlying legal basis changes.
     // Aufgabenstellung soll allein anhand der Grafik getroffen werden.
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   } else {
@@ -744,8 +725,6 @@ function generateProblem() {
     loesungSatz += `<h4>Antwort</h4>${fremdbezug_Antwort}`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements diagrammBildAlsHtml.
    *
@@ -765,7 +744,6 @@ function generateProblem() {
    * @returns {unknown}
    */
   function editorInhaltSetzen(html) {
-    // Source-derived values; review when the underlying legal basis changes.
     // damit Editor-Wert und Quelle synchron bleiben
     if (window.JoditEditor && container._jodit) {
       window.JoditEditor.setContent(container, html);
@@ -773,7 +751,6 @@ function generateProblem() {
       container.innerHTML = html;
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     // den Adopt auch auf ApexCharts-Seiten (Muster aus lb10-4-gewinnschwelle).
     if (window.JoditEditor && !container._jodit) {
       container.setAttribute("data-jodit-init", "1");
@@ -805,9 +782,6 @@ function generateProblem() {
       }
     };
     if (chartBereit && typeof chartBereit.then === "function") {
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       chartBereit
         .then(() => new Promise((warten) => setTimeout(warten, 1200)))
         .then(bildEinfuegen)
@@ -844,7 +818,6 @@ function generateProblem() {
   return [aufgabeSatz, loesungSatz];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 function tabelleEigenfertigung(
   f_variableKosten,
   raw_menge,
@@ -1566,7 +1539,6 @@ async function exportiereScormFremdbezug() {
 }
 window.exportiereScormFremdbezug = exportiereScormFremdbezug;
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();

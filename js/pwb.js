@@ -1,7 +1,6 @@
 /**
  * @file Daten und Berechnungslogik f?r die Pauschalwertberichtigung (PWB).
  */
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pwbZufallsZahl.
  *
@@ -13,7 +12,6 @@ function pwbZufallsZahl(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements pwbGlatterBetrag.
  *
@@ -67,7 +65,6 @@ function pwbZeigeZufaelligeTabelle() {
     document.getElementById("pwbProzentsatz").value,
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   const forderungenNetto = pwbGlatterBetrag(400, 4000) * 100;
 
   // Berechnungen
@@ -76,7 +73,6 @@ function pwbZeigeZufaelligeTabelle() {
   const pwbBetrag =
     Math.round(((forderungenNetto * pwbProzent) / 100) * 100) / 100;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let htmlAufgabe = `
         <h2>Aufgabe</h2>
         <h3>Abrechnungsschema:</h3>
@@ -111,7 +107,6 @@ function pwbZeigeZufaelligeTabelle() {
         <br><br>
       `;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let htmlLoesung = `
         <h2 class="loesung">Lösung</h2>
         <table style="border-collapse: collapse; font-size: 14px; margin-top: 20px;">
@@ -160,9 +155,7 @@ function pwbZeigeZufaelligeTabelle() {
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   pwbZeigeZufaelligeTabelle();
 });

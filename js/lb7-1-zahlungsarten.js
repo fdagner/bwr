@@ -98,7 +98,6 @@ function einPreis() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const zahlungsarten = {
@@ -277,7 +276,6 @@ const zahlungsarten = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const familienSituationen = [
@@ -462,7 +460,6 @@ const familienSituationen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const vornamen = [
@@ -502,7 +499,6 @@ const familienNamen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -700,7 +696,6 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ZAHL_PRAEFIX = "7.1-05#T";
@@ -732,7 +727,6 @@ function zxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zxIdBasis.
  *

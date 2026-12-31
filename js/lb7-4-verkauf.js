@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Verkauf (LB 7.4): Absatzbuchungen, Belege und Exporte.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let kundeVerkauf = "<i>[Modellunternehmen]</i>";
@@ -64,7 +63,6 @@ function genZielUndListenpreisV(rabattProzent) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const alleGfVerkauf = [
@@ -88,7 +86,6 @@ const alleGfVerkauf = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -130,11 +127,10 @@ function parseNumericValueV(value) {
  * @returns {unknown}
  */
 function generateNettoOhneRabattV() {
-  return (2 + Math.floor(Math.random() * 17)) * 1000; // Source-derived values; review when the underlying legal basis changes.
+  return (2 + Math.floor(Math.random() * 17)) * 1000;
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -418,7 +414,6 @@ function bsEinfachUstV(gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // ============================================================================
 // DYNAMISCHE PRODUKTBEZEICHNUNG (ANALOG ZU LB8)
@@ -430,11 +425,9 @@ function bsEinfachUstV(gf) {
  * @returns {unknown}
  */
 function getProduktbezeichnung() {
-  // Source-derived values; review when the underlying legal basis changes.
   const val = document.getElementById("produktBezeichnung")?.value?.trim();
   if (val) return val;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const selectedCompanyName = document
     .getElementById("verkaufKunde")
     ?.value?.trim();
@@ -444,7 +437,6 @@ function getProduktbezeichnung() {
       (e) => e.unternehmen?.name === selectedCompanyName,
     );
 
-    // Source-derived values; review when the underlying legal basis changes.
     const hauptwerkProdukte =
       companyEntry?.unternehmen?.fertigerzeugnisse?.hauptwerk;
     if (hauptwerkProdukte && hauptwerkProdukte.length > 0) {
@@ -452,7 +444,6 @@ function getProduktbezeichnung() {
       return zufallsProdukt.name;
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (companyEntry?.unternehmen?.werkstoffe?.AWR?.length) {
       return pickV(companyEntry.unternehmen.werkstoffe.AWR);
     }
@@ -462,7 +453,6 @@ function getProduktbezeichnung() {
   return "Fertigerzeugnisse";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements waehleProduktV.
  *
@@ -472,14 +462,12 @@ function waehleProduktV() {
   const name = document.getElementById("verkaufKunde")?.value?.trim() || "";
   const firma = yamlDataVerkauf.find((c) => c.unternehmen?.name === name);
   const u = firma?.unternehmen;
-  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return null;
   const gueltig = liste.filter((p) => p?.name?.trim());
   return gueltig.length ? pickV(gueltig) : null;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements genMengePreisV.
  *
@@ -492,7 +480,6 @@ function genMengePreisV(produkt) {
   if (!produkt || !Number.isFinite(min) || !Number.isFinite(max) || max < min)
     return null;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const step = max >= 1000 ? 100 : max >= 100 ? 20 : 1;
   const lo = Math.ceil(min / step);
   const hi = Math.floor(max / step);
@@ -501,7 +488,6 @@ function genMengePreisV(produkt) {
       ? Math.round(min)
       : (lo + Math.floor(Math.random() * (hi - lo + 1))) * step;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let maxMenge =
     stueckpreis >= 5000
       ? 8
@@ -516,7 +502,6 @@ function genMengePreisV(produkt) {
   return { menge, stueckpreis, gesamt: menge * stueckpreis };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeV = [];
 
 /**
@@ -534,7 +519,6 @@ function erstelleZufallsGeschaeftsfallV() {
   const posten = genMengePreisV(produkt);
   const mitMenge = !!posten;
   const produktname = produkt ? produkt.name.trim() : getProduktbezeichnung();
-  // Source-derived values; review when the underlying legal basis changes.
   const einheitYaml = produkt?.einheit ? String(produkt.einheit).trim() : "";
   const artikelText = mitMenge
     ? `${posten.menge}${einheitYaml ? "\u00a0" + einheitYaml : ""} ${produktname}`
@@ -686,7 +670,6 @@ function erstelleBuchungssatzV(gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -702,7 +685,6 @@ function erstelleLoesungsTextV(gf) {
       maximumFractionDigits: 2,
     }) + " €";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const bs = `${gf.sollKto} ${fmtV(gf.bruttoBetrag)} an ${gf.habenKto} ${fmtV(gf.nettoBetrag)} / UST ${fmtV(gf.Umsatzsteuer)}`;
 
   const fmtLine = (label, betrag, prefix = "") =>
@@ -735,7 +717,6 @@ function erstelleLoesungsTextV(gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1025,7 +1006,6 @@ function zeigeZufaelligeGeschaeftsfaelleV() {
   const liste = [];
   for (let i = 0; i < anzahl; i++) liste.push(erstelleZufallsGeschaeftsfallV());
 
-  // Source-derived values; review when the underlying legal basis changes.
   letzteGenerierteGfListeV = liste;
   if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
     window.SCORMExport.setzeFaelle(

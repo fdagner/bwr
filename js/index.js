@@ -16,7 +16,6 @@ let yamlData = []; // Initialize yamlData as an empty array
 // YAML/DATEN-VERWALTUNG
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Builds a stable key used for deduplicating company entries.
  *
@@ -166,7 +165,6 @@ function migrateUploadedCompaniesToUserCompanies(coreData) {
   return uebernommen;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads core YAML companies, merges uploaded + user-defined companies,
  * deduplicates entries and populates UI dropdowns.
@@ -174,7 +172,6 @@ function migrateUploadedCompaniesToUserCompanies(coreData) {
  * @returns {Promise<void>}
  */
 async function initializeYamlData() {
-  // Source-derived values; review when the underlying legal basis changes.
   let coreData = [];
   try {
     const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
@@ -239,7 +236,6 @@ async function initializeYamlData() {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Populates the `#allCompaniesDropdown` options based on `yamlData`.
  *
@@ -258,7 +254,6 @@ function populateAllCompaniesDropdown() {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const sortedCompanies = [...yamlData].sort((a, b) => {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
@@ -274,7 +269,6 @@ function populateAllCompaniesDropdown() {
     const option = document.createElement("option");
     option.value = u.name;
 
-    // Source-derived values; review when the underlying legal basis changes.
     let text = `${u.branche ? u.branche + " – " : ""}${u.name} ${u.rechtsform || ""}`;
     if (obsolete) {
       text += " (✗ obsolet)";
@@ -299,7 +293,6 @@ function populateAllCompaniesDropdown() {
     dropdown.value = savedCompanyName;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   updateMyCompanyStatus();
 
   // NEU: Auto-select in Dropdowns mit class="meinUnternehmen"
@@ -911,7 +904,6 @@ function handleFileUpload() {
         const uploadedYamlCompanyData = jsyaml.load(e.target.result);
 
         if (uploadedYamlCompanyData && Array.isArray(uploadedYamlCompanyData)) {
-          // Source-derived values; review when the underlying legal basis changes.
           let coreData = [];
           try {
             const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
@@ -1024,7 +1016,7 @@ function handleFileUpload() {
   }
 }
 
-let uploadedLogoBase64 = null; // Source-derived values; review when the underlying legal basis changes.
+let uploadedLogoBase64 = null;
 let currentLogoGenerator = null; // { form, text } – aktives generiertes Logo (siehe Logo-Generator)
 
 // Logo-Upload-Handler
@@ -1046,7 +1038,6 @@ function handleLogoUpload(event) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const validTypes = ["image/svg+xml"];
   if (!validTypes.includes(file.type)) {
     zeigeModal("Bitte nur SVG-Dateien hochladen.");
@@ -1058,7 +1049,6 @@ function handleLogoUpload(event) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (file.size > 500 * 1024) {
     zeigeModal("Die Datei ist zu groß. Maximal 500KB erlaubt.");
     event.target.value = "";
@@ -1615,7 +1605,6 @@ function generateCompanyId() {
   return newId;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 const CompanyValidation = {
   // Verhindere XSS und HTML-Tags
   sanitizeInput: (input) => {
@@ -1628,7 +1617,6 @@ const CompanyValidation = {
       .trim();
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
   isValidText: (value, maxLength = 50, allowNumbers = false) => {
     if (!value) return true; // Optional field
     const sanitized = CompanyValidation.sanitizeInput(value);
@@ -1700,7 +1688,6 @@ const CompanyValidation = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Checks whether a string contains characters/patterns that must be
  * rejected to avoid HTML/script injection.
@@ -1710,12 +1697,10 @@ const CompanyValidation = {
  */
 function containsDangerousChars(value) {
   if (!value) return false;
-  // Source-derived values; review when the underlying legal basis changes.
   const dangerousChars = /<|>|\{|\}|<script|javascript:|onerror=|onload=/i;
   return dangerousChars.test(value);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Handles the “add/edit company” form submission.
  *
@@ -1750,7 +1735,6 @@ function handleAddCompanyForm(event) {
   ).value;
   const akzent = document.getElementById("newCompanyAkzent").value;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let werkstoffe;
   try {
     werkstoffe = {
@@ -1775,7 +1759,6 @@ function handleAddCompanyForm(event) {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const allInputs = [
     rawName,
     rawBranche,
@@ -1806,7 +1789,6 @@ function handleAddCompanyForm(event) {
   const name = CompanyValidation.sanitizeInput(rawName);
 
   // ===================================================================
-  // Source-derived values; review when the underlying legal basis changes.
   // ===================================================================
   const existierendesUnternehmen = yamlData.find((company) => {
     return company.unternehmen.name.toLowerCase() === name.toLowerCase();
@@ -1815,7 +1797,6 @@ function handleAddCompanyForm(event) {
   // If a duplicate was found and we are not editing this company right now
   if (existierendesUnternehmen) {
     if (isEditing) {
-      // Source-derived values; review when the underlying legal basis changes.
       const userCompanies = getUserCompanies();
       const currentCompany = userCompanies[editIndex];
 
@@ -1828,7 +1809,6 @@ function handleAddCompanyForm(event) {
         return;
       }
     } else {
-      // Source-derived values; review when the underlying legal basis changes.
       zeigeModal(
         `Ein Unternehmen mit dem Namen "${name}" existiert bereits!\n\nBitte wählen Sie einen anderen Namen.`,
       );
@@ -2030,7 +2010,6 @@ function handleAddCompanyForm(event) {
     companyId = generateCompanyId();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const newCompany = {
     unternehmen: {
       id: companyId,
@@ -2079,10 +2058,9 @@ function handleAddCompanyForm(event) {
   if (isEditing) {
     userCompanies[editIndex] = newCompany;
     userCompanies[editIndex]._isUserAdded = true;
-    delete userCompanies[editIndex]._obsolete; // Source-derived values; review when the underlying legal basis changes.
+    delete userCompanies[editIndex]._obsolete;
     saveUserCompanies(userCompanies);
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (userCompanies[editIndex]._obsolete) {
       delete userCompanies[editIndex]._obsolete;
     }
@@ -2107,13 +2085,11 @@ function handleAddCompanyForm(event) {
     updateLocalStorageStatus("Eigenes Unternehmen hinzugefügt.");
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   mergeUserCompaniesIntoYamlData();
   markObsoleteUserCompanies();
   displayUserCompanies();
   populateAllCompaniesDropdown();
 
-  // Source-derived values; review when the underlying legal basis changes.
   form.reset();
   setFertigerzeugnisseInForm([]);
   WERKSTOFF_FELDER.forEach((id) => setWerkstoffeInForm(id, []));
@@ -2129,12 +2105,10 @@ function handleAddCompanyForm(event) {
   submitButton.textContent = "✓ Unternehmen hinzufügen";
   submitButton.style.background = "#28a745";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const hint = document.getElementById("editHint");
   if (hint) hint.style.display = "none";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Merges user-defined companies from `localStorage` into the in-memory
  * `yamlData` array.
@@ -2287,7 +2261,6 @@ function displayUserCompanies() {
   container.appendChild(grid);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Deletes a user-defined company at the given index and updates storage.
  *
@@ -2303,9 +2276,7 @@ function deleteUserCompany(index) {
   userCompanies.splice(index, 1);
   saveUserCompanies(userCompanies);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (userCompanies.length === 0) {
-    // Source-derived values; review when the underlying legal basis changes.
     loadStandardYamlData();
     updateLocalStorageStatus(
       "Alle eigenen Unternehmen gelöscht. Standard-Daten wiederhergestellt.",
@@ -2319,7 +2290,6 @@ function deleteUserCompany(index) {
   populateAllCompaniesDropdown();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads a user-defined company into the add/edit form.
  *
@@ -2329,10 +2299,9 @@ function deleteUserCompany(index) {
 function editUserCompany(index) {
   const userCompanies = getUserCompanies();
   const company = userCompanies[index];
-  const u = company.unternehmen; // Source-derived values; review when the underlying legal basis changes.
+  const u = company.unternehmen;
   const isObsolete = company._obsolete === true;
 
-  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("newCompanyName").value = u.name || "";
   document.getElementById("newCompanyRechtsform").value = u.rechtsform || "";
   document.getElementById("newCompanyBranche").value = u.branche || "";
@@ -2355,7 +2324,6 @@ function editUserCompany(index) {
     u.steuernummer || "";
   document.getElementById("newCompanyAkzent").value = u.akzent || "";
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Applies a structured textarea/list value into the form field.
    *
@@ -2373,7 +2341,6 @@ function editUserCompany(index) {
   arrayToTextarea("newCompanyAWH", w.AWH);
   arrayToTextarea("newCompanyAWB", w.AWB);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const fertigerzeugnisse = u.fertigerzeugnisse?.hauptwerk || [];
 
   setFertigerzeugnisseInForm(fertigerzeugnisse);
@@ -2435,7 +2402,6 @@ function editUserCompany(index) {
 
   form.dataset.editIndex = index;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let hint = document.getElementById("editHint");
   if (!hint) {
     hint = document.createElement("p");
@@ -2457,14 +2423,13 @@ function editUserCompany(index) {
   form.scrollIntoView({ behavior: "smooth" });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Loads the core YAML dataset from `js/unternehmen.yml` and refreshes the UI.
  *
  * @returns {void}
  */
 function loadStandardYamlData() {
-  fetch("js/unternehmen.yml?v=" + Date.now()) // Source-derived values; review when the underlying legal basis changes.
+  fetch("js/unternehmen.yml?v=" + Date.now())
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -2479,14 +2444,10 @@ function loadStandardYamlData() {
         "Unternehmen",
       );
 
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       sessionStorage.setItem("standardYamlData", JSON.stringify(standardData));
 
-      // Source-derived values; review when the underlying legal basis changes.
       yamlData = standardData;
 
-      // Source-derived values; review when the underlying legal basis changes.
       mergeUserCompaniesIntoYamlData();
       markObsoleteUserCompanies();
       displayUserCompanies();
@@ -2525,7 +2486,6 @@ function loadStandardYamlData() {
  */
 function exportCurrentYamlData() {
   try {
-    // Source-derived values; review when the underlying legal basis changes.
     const exportData = yamlData
       .filter((company) => company._obsolete !== true)
       .sort((a, b) => {
@@ -2585,7 +2545,6 @@ function exportCurrentYamlData() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Reloads `yamlData` from the currently stored user data.
  *
@@ -2595,14 +2554,11 @@ function loadUploadedDataFromLocalStorage() {
   initializeYamlData(); //
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   // Komplette YAML-Initialisierung + Merge + Mark + Display
   // (populateAllCompaniesDropdown() ruft updateMyCompanyStatus() und
-  // Source-derived values; review when the underlying legal basis changes.
   initializeYamlData();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const modellunternehmenSection = document.getElementById("exportbutton");
   if (
     modellunternehmenSection &&
@@ -2638,14 +2594,11 @@ function deleteAndLoadDefaultData() {
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   sessionStorage.removeItem("standardYamlData");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const fileInput = document.getElementById("fileInput");
   if (fileInput) fileInput.value = "";
 
-  // Source-derived values; review when the underlying legal basis changes.
   console.log("Lade frische Standard-Daten nach Reset...");
   loadStandardYamlData();
 
@@ -2667,7 +2620,6 @@ function markObsoleteUserCompanies() {
   if (userCompanies.length === 0) return;
 
   // Get the base list (without the user companies!)
-  // Source-derived values; review when the underlying legal basis changes.
   let baseYaml = [];
   const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
   if (uploadedJSON) {
@@ -2682,19 +2634,16 @@ function markObsoleteUserCompanies() {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const officialNames = new Set(
     baseYaml.map((c) => c?.unternehmen?.name?.toLowerCase?.()).filter(Boolean),
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   userCompanies.forEach((company) => {
     const nameLower = company.unternehmen.name.toLowerCase();
 
     // Ist der Name in der aktuellen offiziellen Liste?
     const isOfficial = officialNames.has(nameLower);
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (company._permanentlyValid === true) {
       company._obsolete = false;
     } else {
@@ -2710,7 +2659,6 @@ function markObsoleteUserCompanies() {
 // My company - management
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Sets the currently selected company as the user’s default (`myCompany`).
  *
@@ -2743,7 +2691,6 @@ function setAsMyCompany() {
   updateLocalStorageStatus("Standard-Unternehmen gespeichert.");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Clears the user’s default company (`myCompany`).
  *
@@ -2778,7 +2725,6 @@ function updateMyCompanyStatus() {
       statusDiv.style.display = "block";
       if (nameSpan) nameSpan.textContent = myCompanyName;
     }
-    // Source-derived values; review when the underlying legal basis changes.
     const dropdown = document.getElementById("allCompaniesDropdown");
     if (setButton && dropdown) {
       setButton.disabled = dropdown.value === myCompanyName;
@@ -2789,7 +2735,6 @@ function updateMyCompanyStatus() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Automatically selects `myCompany` in all `<select class="meinUnternehmen">` elements.
  *
@@ -2820,7 +2765,6 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.
  *
@@ -2866,7 +2810,6 @@ function generateRandomField(type) {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Adds one “finished product” row to the form.
  *
@@ -3002,7 +2945,6 @@ const WERKSTOFF_FELDER = [
   "newCompanyAWB",
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 const WERKSTOFF_STAMMLIEFERANT = {
   AWR: "106",
   AWF: "67",
@@ -3021,7 +2963,6 @@ function werkstoffKategorie(id) {
   return id.replace("newCompany", "");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Synchronises the textarea value for a given Werkstoffe category.
  *
@@ -3087,7 +3028,6 @@ function addWerkstoffRow(id, value = "") {
 
   top.append(input, removeButton);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const details = document.createElement("div");
   details.style.cssText =
     "display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;";
@@ -3127,7 +3067,6 @@ function addWerkstoffRow(id, value = "") {
 }
 
 // Werkstoffe inkl. Einheit und Preisspanne aus dem Formular auslesen.
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Reads all Werkstoff rows from the form.
  *
@@ -3147,7 +3086,6 @@ function getWerkstoffeFromForm(id) {
     const minVal = row.querySelector(".werkstoff-preis-min").value;
     const maxVal = row.querySelector(".werkstoff-preis-max").value;
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (!name && !einheit && !minVal && !maxVal) return;
 
     if (!name || !einheit || minVal === "" || maxVal === "") {
@@ -3195,7 +3133,6 @@ function getWerkstoffeFromForm(id) {
   return items;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Writes Werkstoffe rows into the form.
  *
@@ -3214,7 +3151,6 @@ function setWerkstoffeInForm(id, werte) {
   syncWerkstoffTextarea(id);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Initialises the dynamic Werkstoffe UI blocks for all categories.
  *
@@ -3246,7 +3182,6 @@ function initWerkstoffUI() {
     wrapper.append(list, addButton);
     ta.insertAdjacentElement("afterend", wrapper);
 
-    // Source-derived values; review when the underlying legal basis changes.
     const vorhanden = ta.value
       .split("\n")
       .map((s) => s.trim())

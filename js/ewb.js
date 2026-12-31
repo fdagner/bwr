@@ -43,7 +43,7 @@ function ewbZufallsZahl(min, max) {
 function ewbGlatterBetrag(min, max) {
   const betrag = ewbZufallsZahl(min, max);
   const gerundet = Math.round(betrag / 100) * 100;
-  return Math.max(gerundet, min); // Source-derived values; review when the underlying legal basis changes.
+  return Math.max(gerundet, min);
 }
 
 // Function to generate a random default-loss percentage in 10% steps (10, 20, 30...90%).
@@ -107,7 +107,7 @@ function ewbZeigeZufaelligeTabelle() {
 
   // Generate data for each customer.
   const kundenDaten = ausgewaehlteKunden.map((kunde) => {
-  const nettobetrag = ewbGlatterBetrag(20, 800) * 100; // Source-derived values; review when the underlying legal basis changes.
+  const nettobetrag = ewbGlatterBetrag(20, 800) * 100;
     const ust = ewbBerechneUST(nettobetrag);
     const bruttobetrag = nettobetrag + ust;
     const ausfallProzent = ewbZufaelligerAusfallProzent(); // 10% to 90%
@@ -227,7 +227,6 @@ function ewbZeigeZufaelligeTabelle() {
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // Automatically generate a BAB when the page loads.
 document.addEventListener("DOMContentLoaded", function () {

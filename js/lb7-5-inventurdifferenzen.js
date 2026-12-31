@@ -1,7 +1,6 @@
 /**
  * @file Aufgaben-Generator f?r Inventur- und Inventurdifferenzen (LB 7.5).
  */
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements generateRandomNumber.
@@ -48,7 +47,6 @@ function updateTable() {
     averageValue += generateRandomNumber(5000, 100000);
   }
   averageValue /= werkstoffe.length - 1;
-  // Source-derived values; review when the underlying legal basis changes.
   averageValue = Math.round(averageValue / 5000) * 5000;
 
   for (let i = 0; i < werkstoffe.length; i++) {
@@ -64,12 +62,10 @@ function updateTable() {
     }
 
     let deviationPercentage = generateRandomPercentage(-2, 10);
-    // Source-derived values; review when the underlying legal basis changes.
     let accountingValue =
       Math.round((inventoryValue * (1 + deviationPercentage / 100)) / 100) *
       100;
     let inventoryDifference = -1 * (inventoryValue - accountingValue);
-    // Source-derived values; review when the underlying legal basis changes.
     if (inventoryDifference === 0) inventoryDifference = 0;
 
     tableContent += "<tr>";

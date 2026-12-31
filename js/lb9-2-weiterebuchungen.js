@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Weitere Buchungen im Anlageg?terbereich (LB 9.2).
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Globale Variablen
 let kunde = "<i>[Modellunternehmen]</i>";
@@ -10,10 +9,9 @@ let letzteGenerierteGeschaeftsfaelle = [];
 let letzteGenerierteScormFaelleWeitere = [];
 let verwendeteSchluessel = new Set();
 
-// Source-derived values; review when the underlying legal basis changes.
 const FRI = kontoLabel("6160"); // Fremdinstandhaltung
 const AWMP = kontoLabel("6700"); // Mieten, Pachten
-const VBEI = kontoLabel("6900"); // Source-derived values; review when the underlying legal basis changes.
+const VBEI = kontoLabel("6900");
 const VORST = kontoLabel("2600"); // Vorsteuer
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const BK = kontoLabel("2800"); // Bank
@@ -33,7 +31,6 @@ const kontenDefinitionen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
@@ -182,11 +179,9 @@ function getAusgewaehlteKonten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const geschaeftsfallTypen = {
   // --------------------------------------------------------------------------
-  // Source-derived values; review when the underlying legal basis changes.
   // (mit Vorsteuer, Zahlung per Rechnung oder Kasse)
   // --------------------------------------------------------------------------
   fri_bank: {
@@ -334,9 +329,6 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // --------------------------------------------------------------------------
 
   awmp_bank: {
@@ -399,7 +391,6 @@ const geschaeftsfallTypen = {
   },
 
   // --------------------------------------------------------------------------
-  // Source-derived values; review when the underlying legal basis changes.
   // (keine USt, keine VSt, Zahlung per Bank-Einzug)
   // --------------------------------------------------------------------------
   vbei: {
@@ -486,7 +477,6 @@ const geschaeftsfallTypen = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -504,7 +494,6 @@ function generateRandomBetrag(min = 100, max = 1000) {
 const wertFormulierungen = [" in Höhe von ", " über ", ", "];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements erstelleZufallsGeschaeftsfall.
@@ -726,7 +715,7 @@ function erstelleBelegURL(gf) {
     params.set("netto", gf.nettoBetrag.toString());
     params.set("ust", typ.vstSatz ? typ.vstSatz.toString() : "19");
     params.set("zweck", gf.vorgang || "Dienstleistung");
-    if (liefererName) params.set("empfaenger", liefererName); // Source-derived values; review when the underlying legal basis changes.
+    if (liefererName) params.set("empfaenger", liefererName);
     return `belege.html?${params.toString()}`;
   }
 
@@ -798,7 +787,6 @@ function erstelleBelegButton(nummer, gf) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements zeigeZufaelligeGeschaeftsfaelle.
@@ -819,7 +807,7 @@ function zeigeZufaelligeGeschaeftsfaelle() {
   buttonColumn.innerHTML = "";
   if (typeof moodleReset === "function") moodleReset();
 
-  verwendeteSchluessel = new Set(); // Source-derived values; review when the underlying legal basis changes.
+  verwendeteSchluessel = new Set();
 
   const testGf = erstelleZufallsGeschaeftsfall(verwendeteSchluessel);
   if (!testGf) {
@@ -910,7 +898,6 @@ function zeigeZufaelligeGeschaeftsfaelle() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 function scormZahl(wert) {
@@ -1221,8 +1208,6 @@ document.addEventListener("DOMContentLoaded", () => {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -1268,4 +1253,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

@@ -30,7 +30,6 @@ function berechneFertigungsgemeinkosten(
   return (fertigungslöhne * fertigungsgemeinkostenSatz) / 100;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let options = {
   chart: {
     type: "bar",
@@ -133,7 +132,6 @@ let options = {
 let chart = new ApexCharts(document.querySelector("#chart"), options);
 chart.render();
 
-// Source-derived values; review when the underlying legal basis changes.
 let pieOptions = {
   chart: {
     type: "pie",
@@ -169,20 +167,19 @@ let pieOptions = {
   labels: ["Fertigungslöhne", "Fertigungsgemeinkosten", "Sondereinzelkosten"],
   dataLabels: {
     formatter: (val, opts) => {
-      const name = opts.w.globals.labels[opts.seriesIndex]; // Source-derived values; review when the underlying legal basis changes.
-      const euroWert = opts.w.config.series[opts.seriesIndex]; // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
+      const name = opts.w.globals.labels[opts.seriesIndex];
+      const euroWert = opts.w.config.series[opts.seriesIndex];
       return [
         name, // Label auf erster Zeile
         new Intl.NumberFormat("de-DE", {
           style: "currency",
           currency: "EUR",
-        }).format(euroWert), // Source-derived values; review when the underlying legal basis changes.
+        }).format(euroWert),
       ];
     },
     style: {
-      fontSize: "18px", // Source-derived values; review when the underlying legal basis changes.
-      colors: ["#333"], // Source-derived values; review when the underlying legal basis changes.
+      fontSize: "18px",
+      colors: ["#333"],
     },
   },
 
@@ -266,7 +263,6 @@ function updateChart() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements toggleDataLabels.
  *

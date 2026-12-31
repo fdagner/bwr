@@ -7,14 +7,12 @@
 
 let kunde = "<i>[Modellunternehmen]</i>";
 let letzteEkAufgaben = [];
-let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"]; // Source-derived values; review when the underlying legal basis changes.
+let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -63,7 +61,6 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // Zufallszahl von min bis max in festen Schritten
@@ -98,7 +95,6 @@ function fmt(n) {
     .replace("-", "−");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements eur.
  *
@@ -115,7 +111,6 @@ const unternehmensVarianten = [
   (name) => `Unternehmen ${name}`,
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 const einleitungen = [
   (u) =>
     `<p>Im Buchführungsprogramm von ${u} fehlen in der folgenden Übersicht einige Werte. Berechne die fehlenden Werte.</p>`,
@@ -127,7 +122,6 @@ const einleitungen = [
 
 // ============================================================================
 // DATENMODELL
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const SPALTEN = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
@@ -264,7 +258,7 @@ function erzeugeJahre(
       ekAnf,
       ekEnd,
       gewinn,
-      fehlt: pick(aktiveSpalten), // Source-derived values; review when the underlying legal basis changes.
+      fehlt: pick(aktiveSpalten),
     });
 
     ekAnf = ekEnd;
@@ -357,7 +351,6 @@ function rechenwegZeilen(j) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -445,7 +438,6 @@ function zeigeZufaelligeEkAufgaben() {
         : 'style="margin-bottom: 1.5em;"';
     aufgabenHTML += `<li ${liStyle}>${a.intro}${tabelle}</li>`;
 
-    // Source-derived values; review when the underlying legal basis changes.
     const loesungsTabelle = baueTabelle(
       a.jahre,
       (j, k) =>
@@ -455,7 +447,6 @@ function zeigeZufaelligeEkAufgaben() {
       aktiveSpalten,
     );
 
-    // Source-derived values; review when the underlying legal basis changes.
     const loesungsPraefix = anzahl > 1 ? `<strong>${idx + 1}.</strong>` : "";
     loesungenHTML += `<div style="margin-top: 1.5em;">${loesungsPraefix}${loesungsTabelle}`;
 
@@ -579,7 +570,6 @@ function toggleKiPromptVorschau() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_EK_PRAEFIX = "7.5-07#T";
@@ -611,7 +601,6 @@ function mxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxIdBasis.
  *
@@ -645,13 +634,11 @@ function mxBaueClozeXml(aufgaben) {
     const titel = `${MOODLE_EK_PRAEFIX}${mxIdBasis()}${MOODLE_EK_TITELENDE}`;
     const punkte = a.jahre.length * MOODLE_EK_PUNKTE_PRO_LUECKE;
 
-    // Source-derived values; review when the underlying legal basis changes.
     const tabelle = baueTabelle(
       a.jahre,
       (j, k) => {
         if (j.fehlt === k) {
           const korrekterWert = mxMoodleBetrag(j[k]);
-          // Source-derived values; review when the underlying legal basis changes.
           return `{${MOODLE_EK_PUNKTE_PRO_LUECKE}:SHORTANSWER:=${korrekterWert}}`;
         } else {
           return eur(j[k]);
@@ -662,7 +649,6 @@ function mxBaueClozeXml(aufgaben) {
 
     const frage = `<p>${a.intro}</p>${tabelle}<p><em>${MOODLE_EK_HINWEIS}</em></p>`;
 
-    // Source-derived values; review when the underlying legal basis changes.
     let feedback = "<p><strong>Lösungsweg</strong></p>";
     a.jahre.forEach((j) => {
       feedback += `<p><strong>${j.jahr}:</strong><br>${rechenwegZeilen(j).join("<br>")}</p>`;
@@ -683,7 +669,6 @@ function mxBaueClozeXml(aufgaben) {
   return xml;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxMoodleBetrag.
  *
@@ -691,7 +676,7 @@ function mxBaueClozeXml(aufgaben) {
  * @returns {unknown}
  */
 function mxMoodleBetrag(n) {
-  return fmt(n) + "\u00a0€"; // Source-derived values; review when the underlying legal basis changes.
+  return fmt(n) + "\u00a0€";
 }
 
 /**
@@ -1023,8 +1008,6 @@ document.addEventListener("DOMContentLoaded", () => {
     vorschauEl.textContent = KI_ASSISTENT_PROMPT;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

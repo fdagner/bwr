@@ -9,7 +9,6 @@ let kunde = "<i>[Modellunternehmen]</i>";
 let letztePreisAufgaben = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Nur ohne solche Daten bleibt der manuelle Preisrahmen aktiv.
 // ============================================================================
 
@@ -77,11 +76,9 @@ function wendePreisrahmenAn() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -165,9 +162,7 @@ function validierePreisEingabe() {
     maxInput.value = 99999;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (minVal >= maxVal) {
-    // Source-derived values; review when the underlying legal basis changes.
     minVal = maxVal - 1;
     minInput.value = minVal;
     fehler.push(
@@ -175,7 +170,6 @@ function validierePreisEingabe() {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (fehler.length > 0) {
     hinweis.textContent = "⚠️ " + fehler.join(" ");
     hinweis.style.display = "block";
@@ -186,7 +180,6 @@ function validierePreisEingabe() {
     hinweis.style.display = "none";
   }
 }
-// Source-derived values; review when the underlying legal basis changes.
 // Dumping/Niedrigpreis im unteren Drittel des eingegebenen Bereichs.
 /**
  * Implements getPreisBereich.
@@ -208,7 +201,6 @@ function getPreisBereich() {
  * @returns {unknown}
  */
 function zufallsPreisInBereich(von, bis) {
-  // Source-derived values; review when the underlying legal basis changes.
   const step = 5;
   const schritte = Math.floor((bis - von) / step);
   if (schritte <= 0) return von;
@@ -226,8 +218,6 @@ function berechnePreis(stratKey) {
   const spanne = max - min;
   const drittel = spanne / 3;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (stratKey === "skimming" || stratKey === "hochpreis") {
     return zufallsPreisInBereich(Math.round(min + 2 * drittel), max);
   } else {
@@ -318,7 +308,6 @@ const strategien = {
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const unternehmensVarianten = [
@@ -328,7 +317,6 @@ const unternehmensVarianten = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -361,7 +349,6 @@ function zeigeZufaelligePreisstrategien() {
   const kundeValue = kundeSelect?.value?.trim() || "";
   const anzeigeName = kundeValue || "[Modellunternehmen]";
 
-  // Source-derived values; review when the underlying legal basis changes.
   const alleStrategieKeys = [
     "skimming",
     "dumping",
@@ -546,8 +533,6 @@ document.addEventListener("DOMContentLoaded", () => {
     zeigeZufaelligePreisstrategien();
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     starteGenerator();
   } else {
@@ -563,7 +548,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_PREIS_PRAEFIX = "8.3-03#T";
@@ -595,7 +579,6 @@ function mxCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mxIdBasis.
  *
@@ -698,4 +681,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

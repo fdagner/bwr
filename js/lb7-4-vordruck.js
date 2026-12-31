@@ -2,7 +2,6 @@
  * @file Erzeugt den Vordruck f?r Ausgangsrechnungen (LB 7.4) mit optionaler Cloze-Ansicht.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let yamlData = [];
@@ -42,7 +41,6 @@ function mergeUserCompaniesIntoYamlData() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const RABATT_SAETZE_VD = [5, 10, 15, 20];
@@ -85,7 +83,6 @@ function moodleZahl(betrag) {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements clozeInline.
  *
@@ -238,11 +235,9 @@ function fuellDropdownVD() {
       vdUnternehmen = my;
     }
   }
-  // Source-derived values; review when the underlying legal basis changes.
   fuellProduktAusYaml();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fuellProduktAusYaml.
  *
@@ -312,10 +307,8 @@ function getZufaelligenKaeuferVD(verkaeufername) {
 // ============================================================================
 
 // Jede Variante ist ein Objekt { felder: Set, rueckwaerts: bool }
-// Source-derived values; review when the underlying legal basis changes.
 
 const VARIANTEN_OHNE_RABATT = [
-  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["ust", "brutto"]), rueckwaerts: false },
   { felder: new Set(["nettobetrag", "ust", "brutto"]), rueckwaerts: false },
   { felder: new Set(["gesamtpreis", "ust", "brutto"]), rueckwaerts: false },
@@ -323,13 +316,11 @@ const VARIANTEN_OHNE_RABATT = [
     felder: new Set(["gesamtpreis", "nettobetrag", "ust", "brutto"]),
     rueckwaerts: false,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["nettobetrag", "ust"]), rueckwaerts: true },
   { felder: new Set(["gesamtpreis", "nettobetrag", "ust"]), rueckwaerts: true },
 ];
 
 const VARIANTEN_MIT_RABATT = [
-  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["rabatt", "ziel", "ust", "brutto"]), rueckwaerts: false },
   {
     felder: new Set(["nettobetrag", "rabatt", "ziel", "ust", "brutto"]),
@@ -346,7 +337,6 @@ const VARIANTEN_MIT_RABATT = [
     ]),
     rueckwaerts: false,
   },
-  // Source-derived values; review when the underlying legal basis changes.
   { felder: new Set(["ziel", "ust"]), rueckwaerts: true },
   { felder: new Set(["rabatt", "ziel", "ust"]), rueckwaerts: true },
   {
@@ -360,9 +350,7 @@ const VARIANTEN_MIT_RABATT = [
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // erstelleVordruck() komplett auf Tabellen-Layout umgestellt
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -378,7 +366,6 @@ const VARIANTEN_MIT_RABATT = [
 function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = false) {
   const kaeufer = getZufaelligenKaeuferVD(verkName);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const rabattProzent = mitRabatt ? pickVD(RABATT_SAETZE_VD) : 0;
   let listennetto, nettoBetrag;
   if (mitRabatt) {
@@ -417,9 +404,7 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
   const leerFelder = variante.felder;
   const rueckwaerts = variante.rueckwaerts;
 
-  // Source-derived values; review when the underlying legal basis changes.
 
-  // Source-derived values; review when the underlying legal basis changes.
   const mono = `font-family:'Courier New',monospace;`;
   const leerFeld = `display:inline-block;width:130px;height:20px;border-bottom:1.5px solid #999;background:#fafaf7;vertical-align:bottom;`;
   const clozeSpan = `font-family:'Courier New',monospace;font-size:10.5px;color:#1a5276;background:#eaf4fb;border:1px dashed #5dade2;border-radius:3px;padding:1px 5px;`;
@@ -447,7 +432,6 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
       : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="${leerFeld}"></span></td>`
     : `<td style="text-align:right;padding:8px 9px;border-bottom:1px solid #eee;"><span style="font-size:13px;${mono}">${fmtVD(listennetto)}</span></td>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   /**
    * Implements sumZeile.
    *
@@ -490,7 +474,6 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   let summenRows = "";
   if (mitRabatt) {
     summenRows += sumZeile(
@@ -515,7 +498,6 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
     letzte: true,
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   let loesungHTML = '<h2 class="loesung">Lösung:</h2>';
   if (rueckwaerts)
     loesungHTML += `<em>Rückwärtsrechnung – Rechnungsbetrag ist gegeben:</em><br>`;
@@ -563,7 +545,6 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
       loesungHTML += `Rechnungsbetrag: ${fmtVD(nettoBetrag)} + ${fmtVD(ust)} = <strong>${fmtVD(brutto)}</strong>`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   return `
 <div style="background:#fff;border:1px solid #d0cfc8;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.07);padding:22px 26px;max-width:700px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1a1a1a;">
 
@@ -649,7 +630,6 @@ function erstelleVordruck(verkName, verkInfo, produkt, mitRabatt, clozeAktiv = f
 </div>`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements aktualisiereClozeAnzeige.
  *
@@ -683,7 +663,6 @@ function erstelleVordrucke() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements vdEsc.
@@ -845,7 +824,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener(
     "yamlDataLoaded",
     () => {
-      // Source-derived values; review when the underlying legal basis changes.
       fuellDropdownVD();
       setTimeout(erstelleVordrucke, 150);
     },
@@ -854,7 +832,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   ladeYamlVD();
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData.length) {
     fuellDropdownVD();
     setTimeout(erstelleVordrucke, 150);

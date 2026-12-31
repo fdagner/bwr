@@ -39,16 +39,12 @@ function onProduktAnzahlChange() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 // im Core vorhanden sind (id + Name), werden herausgefiltert.
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -94,7 +90,6 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -181,15 +176,12 @@ function mischen(arr) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Einheit und NVP-Preisspanne aus der YAML gezogen. Variable Kosten, Mengen
 // und Fixkosten kommen weiterhin aus den manuellen Zahlenbereichs-Feldern.
 
 const EINHEIT_STANDARD = "Stück";
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getAktuelleFirma.
  *
@@ -215,7 +207,6 @@ function getAktuelleFirma() {
  */
 function getFertigerzeugnisse(unternehmensName) {
   const u = getAktuelleFirma()?.unternehmen;
-  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return [];
   return liste.filter((p) => {
@@ -243,7 +234,6 @@ function preisSchritt(max) {
 }
 
 // Profil eines Produkts aus der YAML.
-// Source-derived values; review when the underlying legal basis changes.
 // manuellen Zahlenbereichs-Feldern (e), damit alles dort Eingestellte wirksam bleibt.
 /**
  * Implements profilAusProdukt.
@@ -312,7 +302,6 @@ function zufallsNvp(pr) {
 
 // Variable Kosten je Einheit.
 // Manueller Modus: aus dem Zahlenbereich der Felder, stets unter dem gezogenen
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zufallsVk.
  *
@@ -331,7 +320,6 @@ function zufallsVk(pr, nvpRef) {
   return randInt(lo, hi);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements erzeugePreisPaar.
  *
@@ -365,7 +353,6 @@ function zufallsFix(e) {
   return randInt(e.fixMin, e.fixMax, e.fixStep);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fixkostenAusDb.
  *
@@ -382,7 +369,6 @@ function fixkostenAusDb(e, gesamtDb) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements fixFuerZielNvp.
  *
@@ -399,7 +385,6 @@ function fixFuerZielNvp(e, pr, dbSockel, vk, menge) {
   return Math.max(e.fixStep, rundeAuf(summe, e.fixStep));
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements zufallsZusatzmenge.
  *
@@ -425,7 +410,6 @@ function zufallsZusatzmenge(e, pr, mengeNormal) {
   return Math.max(pr.mengeStep, rundeAuf(roh, pr.mengeStep));
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements istStueck.
@@ -437,7 +421,6 @@ function istStueck(pr) {
   return pr.einheit === EINHEIT_STANDARD;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mengeText.
  *
@@ -454,7 +437,6 @@ function mengeText(menge, pr, kurz = false) {
     : `${zahl} ${pr.einheit}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mengeZusatzText.
  *
@@ -466,7 +448,6 @@ function mengeZusatzText(menge, pr) {
   return istStueck(pr) ? `${fmtInt(menge)} Einheiten` : mengeText(menge, pr);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements preisText.
  *
@@ -502,7 +483,6 @@ function labelVk(...prs) {
     : "Variable Kosten pro Einheit";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // "A", "A und B", "A, B und C"
 /**
@@ -516,13 +496,10 @@ function produktListeText(namen) {
   return namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let erzArtManuell = null;
 
-// Source-derived values; review when the underlying legal basis changes.
 let nvpBereichManuell = false;
 
-// Source-derived values; review when the underlying legal basis changes.
 // (false = YAML darf die Felder mit den Generator-Spannen vorbelegen)
 let vkFixBereichManuell = false;
 
@@ -567,8 +544,6 @@ function aktualisiereYamlModus() {
       produktListeText(liste.map((p) => String(p.name).trim())),
     );
 
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     if (!nvpBereichManuell) {
       const mins = liste.map((p) => Number(p.preis_min));
       const maxs = liste.map((p) => Number(p.preis_max));
@@ -582,10 +557,6 @@ function aktualisiereYamlModus() {
       }
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     if (!vkFixBereichManuell) {
       const mins = liste
         .map((p) => Number(p.preis_min))
@@ -607,7 +578,7 @@ function aktualisiereYamlModus() {
         const mengenHi = Math.max(mengenLo, getNum("mengeMax", 6000));
         const rundenE = parseInt(getVal("fixRunden")) || 1000;
         const dbLo = nLo * 0.3 * mengenLo; // kleinster plausibler Deckungsbeitrag
-        const dbHi = nHi * 0.6 * mengenHi; // Source-derived values; review when the underlying legal basis changes.
+        const dbHi = nHi * 0.6 * mengenHi;
         const fixMinEl = document.getElementById("fixMin");
         const fixMaxEl = document.getElementById("fixMax");
         const fixNeuLo = Math.max(rundenE, rundeAuf(dbLo * 0.45, rundenE));
@@ -620,7 +591,7 @@ function aktualisiereYamlModus() {
       }
     }
   } else {
-    setzeErzeugnisFeld(false); // Source-derived values; review when the underlying legal basis changes.
+    setzeErzeugnisFeld(false);
   }
 
   ["zahlenbereiche-grid", "produktnamen-grid"].forEach((id) => {
@@ -680,7 +651,7 @@ function leseEingaben() {
       e.pr2 = profilAusProdukt(gewaehlt[1], e);
       e.p2 = e.pr2.name;
     } else {
-      e.pr2 = profilManuell(e, e.p2); // Source-derived values; review when the underlying legal basis changes.
+      e.pr2 = profilManuell(e, e.p2);
     }
     e.yamlAktiv = true;
 
@@ -697,7 +668,6 @@ function leseEingaben() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const S = {
@@ -837,7 +807,6 @@ function generiereAufgabe() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -878,7 +847,6 @@ function datentabelle1P(pr1, nvp1, vk1, menge1, fixKosten) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 function loesungsSchema1P(
   pr1,
   menge1,
@@ -927,7 +895,6 @@ function loesungsSchema1P(
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1053,7 +1020,6 @@ function generiereBetriebsergebnis() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1140,7 +1106,6 @@ function generiereBetriebsergebnis1P() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1164,10 +1129,6 @@ function generierePreisuntergrenze() {
 
   // Manuell: Fixkosten einmal aus dem Bereich; YAML: passend zum gesuchten NVP
   let fixKosten = e.yamlAktiv ? 0 : randInt(e.fixMin, e.fixMax, e.fixStep);
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (!e.yamlAktiv) {
     const unter = dbB + Math.max(1000, e.fixStep || 1000);
     if (fixKosten < unter)
@@ -1189,8 +1150,6 @@ function generierePreisuntergrenze() {
   } while ((dbG <= 0 || nvpG_exakt <= vkG) && tries < 200);
 
   if (dbG <= 0 || nvpG_exakt <= vkG) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     fixKosten = Math.max(fixKosten, dbB) + Math.max(1000, e.fixStep || 1000);
     mengeG = zufallsMenge(prG);
     vkG = Math.max(1, Math.min(prG.vkMax, Math.max(1, prG.vkMin)));
@@ -1377,7 +1336,6 @@ function generierePreisuntergrenze() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // NVE = VKg + Fixkosten; NVP = NVE / Menge
 // ============================================================================
 
@@ -1402,7 +1360,7 @@ function generierePreisuntergrenze1P() {
   }
 
   const gesamtVK1 = vk1 * menge1;
-  const nve1 = gesamtVK1 + fixKosten; // Source-derived values; review when the underlying legal basis changes.
+  const nve1 = gesamtVK1 + fixKosten;
   const nvp1_exakt = nve1 / menge1;
   const db1 = fixKosten; // DB = Fixkosten
   const nvp1_rund = Math.round(nvp1_exakt * 100) / 100;
@@ -1524,7 +1482,6 @@ function generierePreisuntergrenze1P() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1549,7 +1506,6 @@ function generiereNettoverkaufserloes() {
   let vkG, fixKosten, gewinn, gesamtDB, dbG, gesamtVKG, nveG, nvpG;
 
   if (e.yamlAktiv) {
-    // Source-derived values; review when the underlying legal basis changes.
     const nvpZiel = Math.max(zufallsNvp(prG), 0);
     vkG = zufallsVk(prG, nvpZiel);
     const gesamtDBZiel = dbB + Math.max(nvpZiel - vkG, 1) * mengeG;
@@ -1580,10 +1536,6 @@ function generiereNettoverkaufserloes() {
   nveG = dbG + gesamtVKG;
   nvpG = nveG / mengeG;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (dbG <= 0) {
     const fehlt = dbB - gesamtDB + Math.max(1000, e.fixStep || 1000);
     fixKosten += fehlt;
@@ -1784,7 +1736,6 @@ function generiereNettoverkaufserloes() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Gewinn gegeben, NVP gesucht. Nur ein Produkt.
 // NVE = VKg + DB; DB = Gewinn + Fixkosten; NVP = NVE / Menge
 // ============================================================================
@@ -1826,8 +1777,6 @@ function generiereNettoverkaufserloes1P() {
   nve1 = db1 + gesamtVK1;
   nvp1 = nve1 / menge1;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // nvp1 = vk1 + db1/menge > vk1 (mathematisch garantiert).
   if (nvp1 <= vk1 || db1 <= 0) {
     gewinn = Math.max(gewinn, 1000);
@@ -1959,7 +1908,6 @@ function generiereNettoverkaufserloes1P() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -2139,7 +2087,6 @@ function generiereFixkosten() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -2282,7 +2229,6 @@ function generiereFixkosten1P() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -2649,7 +2595,6 @@ function generiereZusatzauftrag(kurz = false) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -2703,7 +2648,6 @@ function generiereZusatzauftrag1P(kurz = false) {
   const dbZgesamt = Math.round(dbZStk * mengeZ * 100) / 100;
   const annehmenDB = dbZStk > 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const stepZ = pr1.mengeStep;
   const knappeKapazitaet = !kurz && Math.random() < 0.3;
   let kapazitaet1, kapazitaetFreiZ, kapazitaetReicht;
@@ -2790,7 +2734,6 @@ function generiereZusatzauftrag1P(kurz = false) {
   const kurzTabelle = tkKurzTabelleHtml(kurzWerte, false);
   const kurzLoesungsTabelle = tkKurzTabelleHtml(kurzWerte, true);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const thZusNeu = `border:1px solid #aaa; padding:6px 10px; text-align:right; background:#fff;`;
   const tdZusR = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
   const tdZusR2 = `border:1px solid #aaa; padding:6px 10px; text-align:right;`;
@@ -2955,7 +2898,6 @@ function generiereZusatzauftrag1P(kurz = false) {
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 function _kapazitaetBox(
   pZ,
@@ -3041,7 +2983,6 @@ function _entscheidungsBox(
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -5079,23 +5020,21 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("change", (ev) => {
     if (ev.target && ev.target.id === "tkKunde") {
       kunde = ev.target.value.trim() || "";
-      nvpBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
-      vkFixBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
+      nvpBereichManuell = false;
+      vkFixBereichManuell = false;
       aktualisiereYamlModus();
     }
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   const yamlCheckbox = document.getElementById("nutzeYamlProdukte");
   if (yamlCheckbox) {
     yamlCheckbox.addEventListener("change", () => {
-      nvpBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
-      vkFixBereichManuell = false; // Source-derived values; review when the underlying legal basis changes.
+      nvpBereichManuell = false;
+      vkFixBereichManuell = false;
       aktualisiereYamlModus();
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // (sperrt die jeweilige YAML-Vorbelegung)
   ["nvpMin", "nvpMax"].forEach((id) => {
     const el = document.getElementById(id);
@@ -5118,12 +5057,9 @@ document.addEventListener("DOMContentLoaded", () => {
     produktAnzahlSelect.addEventListener("change", () => {
       onProduktAnzahlChange();
     });
-    // Source-derived values; review when the underlying legal basis changes.
     onProduktAnzahlChange();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
@@ -5169,4 +5105,3 @@ function autoSelectMyCompany() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.

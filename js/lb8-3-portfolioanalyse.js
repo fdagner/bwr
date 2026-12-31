@@ -1,7 +1,6 @@
 /**
  * @file Aufgaben-Generator Portfolioanalyse (LB 8.3) mit Cloze-Export.
  */
-// Source-derived values; review when the underlying legal basis changes.
 
 const svgWidth = 550;
 const svgHeight = 380;
@@ -23,7 +22,6 @@ function portfolioKuerzeName(name) {
 const minRadius = 6;
 const maxRadius = 36; // bei Umsatz 10
 
-// Source-derived values; review when the underlying legal basis changes.
 let portfolioEntries = [
   {
     id: "1",
@@ -63,7 +61,6 @@ let portfolioEntries = [
   },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements initPortfolioInputs.
  *
@@ -112,7 +109,6 @@ function initPortfolioInputs() {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements addPortfolioEntry.
  *
@@ -132,7 +128,6 @@ function addPortfolioEntry() {
   generatePortfolio();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements removePortfolioEntry.
  *
@@ -146,9 +141,7 @@ function removePortfolioEntry(index) {
   generatePortfolio();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Hauptzeichnungsfunktion
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements generatePortfolio.
  *
@@ -243,7 +236,6 @@ function generatePortfolio() {
   portfolioSetzeSichtbarkeit(".text", textLabelsVisible);
   portfolioSetzeSichtbarkeit(".gitter", gitterLabelsVisible);
 
-  // Source-derived values; review when the underlying legal basis changes.
   entryElements.forEach((el) => {
     el.querySelector(".port-x").value = Math.round(
       parseFloat(el.querySelector(".port-x").value),
@@ -258,7 +250,6 @@ function generatePortfolio() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements validateAllInputs.
  *
@@ -295,7 +286,6 @@ function validateAllInputs() {
   return true;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getRandomColor.
  *
@@ -310,9 +300,7 @@ function getRandomColor() {
   return color;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Zufalls-Modus
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements randomizePortfolios.
  *
@@ -321,11 +309,6 @@ function getRandomColor() {
 function randomizePortfolios() {
   const entryElements = document.querySelectorAll(".portfolio-entry");
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
 
   entryElements.forEach((el, index) => {
     const xInput = el.querySelector(".port-x");
@@ -335,35 +318,32 @@ function randomizePortfolios() {
     let x, y;
 
     if (index < 4) {
-      // Source-derived values; review when the underlying legal basis changes.
       switch (index) {
-        case 0: // Source-derived values; review when the underlying legal basis changes.
+        case 0:
           x = randomInRange(10, 80); // niedriger bis mittlerer Marktanteil
           y = randomInRange(22, 38); // hohes Wachstum
           break;
 
-        case 1: // Source-derived values; review when the underlying legal basis changes.
+        case 1:
           x = randomInRange(110, 190); // hoher Marktanteil
           y = randomInRange(22, 38); // hohes Wachstum
           break;
 
-        case 2: // Source-derived values; review when the underlying legal basis changes.
+        case 2:
           x = randomInRange(110, 190); // hoher Marktanteil
           y = randomInRange(2, 18); // niedriges Wachstum
           break;
 
-        case 3: // Source-derived values; review when the underlying legal basis changes.
+        case 3:
           x = randomInRange(10, 80); // niedriger bis mittlerer Marktanteil
           y = randomInRange(2, 18); // niedriges Wachstum
           break;
       }
     } else {
-      // Source-derived values; review when the underlying legal basis changes.
       x = randomInRange(5, 195);
       y = randomInRange(1, 39);
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     const umsatz = Math.floor(Math.random() * 10) + 1;
 
     xInput.value = x;
@@ -375,7 +355,6 @@ function randomizePortfolios() {
   generatePortfolio();
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements randomInRange.
  *
@@ -387,9 +366,7 @@ function randomInRange(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Toggle-Funktionen (Text / Kreise / Gitter)
-// Source-derived values; review when the underlying legal basis changes.
 let textLabelsVisible = true;
 let circleLabelsVisible = true;
 let gitterLabelsVisible = true;
@@ -515,9 +492,7 @@ function portfolioToggleKreisgroesse(input) {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Download / Kopieren
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Liefert das heutige Datum im Format JJJJ-MM-TT (lokale Zeit).
  *
@@ -632,7 +607,6 @@ function portfolioHerunterladenAlsPNG() {
 // verwendet werden, damit exakt die Diagrammgröße (ohne Leerraum) entsteht.
 window.exportPNGCustom = portfolioHerunterladenAlsPNG;
 
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // AUFGABENTYP: NUR GRAFIK ODER PORTFOLIOANALYSE
 // ============================================================================
@@ -2243,9 +2217,7 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Start
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   initPortfolioInputs();
   portfolioLeseSchalterStatus();

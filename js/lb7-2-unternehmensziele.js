@@ -1,9 +1,7 @@
 /**
  * @file Aufgaben-Generator Unternehmensziele (LB 7.2): Zuordnung ?kologisch/?konomisch/sozial mit Moodle-Export.
  */
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const AKTUELLES_JAHR = new Date().getFullYear();
 
@@ -19,7 +17,6 @@ function ersetzteJahre(text) {
   });
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Zielvorlagen
 // Konvention: Kurze Horizonte = Y+2 bis Y+3, mittlere = Y+4 bis Y+6, lange = Y+8 bis Y+10
 
@@ -117,7 +114,6 @@ const zielVorlagen = {
   ],
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements randomSample.
@@ -152,7 +148,6 @@ function shuffleArray(array) {
   return a;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // Hauptfunktion
 
 /**
@@ -227,9 +222,7 @@ function updateZiele() {
 updateZiele();
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // alle Aufgaben in EINER Frage
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const MOODLE_ZIELE_PRAEFIX = "7.2-03#T"; // ANPASSEN: Kennung Ihrer Aufgabensammlung
@@ -262,7 +255,6 @@ function mzCdata(s) {
   );
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mzIdBasis.
  *
@@ -283,7 +275,6 @@ function mzIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements mzLeseAufgaben.
  *
@@ -330,8 +321,6 @@ function mzBaueMatchingXml(aufgaben) {
     xml += `    </subquestion>\n`;
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const mzHintStil =
     "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";
   const mzHinweise = [

@@ -52,7 +52,6 @@ function zufallsname(ausschluss = []) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -80,11 +79,9 @@ function ersetzeText(text, person) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const faelle = [
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbo",
@@ -162,7 +159,6 @@ const faelle = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbd",
@@ -255,7 +251,6 @@ const faelle = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbe",
@@ -393,7 +388,6 @@ const faelle = [
     ],
   },
 
-  // Source-derived values; review when the underlying legal basis changes.
 
   {
     technik: "mbo",
@@ -533,13 +527,11 @@ const faelle = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 let letzteGenerierteAufgaben = [];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -558,7 +550,6 @@ function technikLabel(key) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -581,7 +572,6 @@ function erstelleLoesungsText(aufgabe) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -689,7 +679,6 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 `;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**

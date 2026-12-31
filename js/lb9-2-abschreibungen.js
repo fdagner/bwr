@@ -4,16 +4,12 @@
 let kunde = "<i>[Modellunternehmen]</i>";
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // Depreciation of fixed assets according to the AfA table (only MA and FP)
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements formatEuro.
@@ -26,7 +22,6 @@ function formatEuro(val) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -81,10 +76,8 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 const MA = kontoLabel("0700"); // Maschinen & Anlagen
 const FP = kontoLabel("0840"); // Fuhrpark
 const VORST = kontoLabel("2600"); // Vorsteuer
@@ -184,16 +177,13 @@ const afaTabelle = {
 
 const kategorieKeys = ["maschinen", "fuhrpark"];
 
-// Source-derived values; review when the underlying legal basis changes.
 const akRanges = {
   maschinen: { min: 26000, max: 195000 },
   fuhrpark: { min: 18000, max: 108000 },
 };
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -208,7 +198,6 @@ function ggT(a, b) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements genAfAundAK.
@@ -221,28 +210,24 @@ function genAfAundAK(nd, range) {
   const minAK = range.min;
   const maxAK = range.max;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const moeglicheAfa = [
     5000, 6000, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 11000, 12000, 12500,
     13000, 14000, 15000, 16000, 18000, 20000,
   ];
 
-  // Source-derived values; review when the underlying legal basis changes.
   let afaBetrag = pick(moeglicheAfa);
 
   let ak = afaBetrag * nd;
 
-  // Source-derived values; review when the underlying legal basis changes.
   while (ak < minAK || ak > maxAK) {
     if (ak < minAK) {
-      afaBetrag += 500; // Source-derived values; review when the underlying legal basis changes.
+      afaBetrag += 500;
     } else {
       afaBetrag -= 500;
     }
     ak = afaBetrag * nd;
 
     if (afaBetrag < 3000 || afaBetrag > 30000) {
-      // Source-derived values; review when the underlying legal basis changes.
       ak = Math.round((minAK + maxAK) / 2 / 1000) * 1000;
       afaBetrag = Math.floor(ak / nd);
       break;
@@ -266,7 +251,7 @@ function genAfAundAK(nd, range) {
  * @returns {unknown}
  */
 function erstelleAufgabenSet(anlage, ak, nd, afaBetrag) {
-  const letzteAfa = afaBetrag - 1; // Source-derived values; review when the underlying legal basis changes.
+  const letzteAfa = afaBetrag - 1;
   const restVorLetztem = afaBetrag; // Rest vor dem letzten Jahr
 
   const kontoHaben = anlage.kontoHaben;
@@ -280,25 +265,21 @@ function erstelleAufgabenSet(anlage, ak, nd, afaBetrag) {
   const kaufBrutto = ak + kaufVorst;
 
   const fragen = [
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Erkläre den Begriff "lineare Abschreibung".`,
       punkte: 2,
       loesung: `Sachanlagen nutzen sich durch den Betrieb ab (Wertminderung). Die Abschreibung erfasst diesen Wertverlust als Aufwand in der Buchführung. Bei der <strong>linearen Abschreibung</strong> wird der Anschaffungspreis einer Sachanlage gleichmäßig auf alle Nutzungsjahre verteilt – in jedem Jahr wird exakt derselbe Betrag abgeschrieben.`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Bestimme aus dem Diagramm die Nutzungsdauer.`,
       punkte: 1,
       loesung: `Die Nutzungsdauer beträgt <span class="val">${nd} Jahre</span>.`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Lies die Anschaffungskosten aus dem Diagramm ab.`,
       punkte: 1,
       loesung: `Anschaffungskosten (AK): <span class="val">${formatEuro(ak)}</span>`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Berechne daraus den jährlichen Abschreibungsbetrag (Jahres-AfA) und den Abschreibungssatz. Berechne den Restbuchwert am Ende des ${nd - 1}. Nutzungsjahres.`,
       punkte: 2,
@@ -309,19 +290,16 @@ Restbuchwert Ende Jahr ${nd - 1}:<br>
 = ${formatEuro(ak)} − ${nd - 1} × ${formatEuro(afaBetrag)}<br>
 = <span class="val">${formatEuro(restVorLetztem)}</span>`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Erkläre die Bedeutung des Erinnerungswerts von 1&nbsp;€ am Ende der Nutzungsdauer!`,
       punkte: 2,
       loesung: `Am Ende der Nutzungsdauer bleibt ein symbolischer <strong>Erinnerungswert von 1,00&nbsp;€</strong>, falls das Anlagegut weiterhin im Betrieb genutzt wird. Im letzten Jahr werden daher nur ${formatEuro(letzteAfa)} statt ${formatEuro(afaBetrag)} abgeschrieben.`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Die Nutzungsdauer wurde aus der AfA-Tabelle entnommen. Was bedeutet „AfA"?`,
       punkte: 1,
       loesung: `AfA steht für „Absetzung für Abnutzung".`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Nenne alles, was allgemein zu den Anschaffungskosten gehört.`,
       punkte: 3,
@@ -330,7 +308,6 @@ Restbuchwert Ende Jahr ${nd - 1}:<br>
 &nbsp;&nbsp;+ Anschaffungsnebenkosten (z.&nbsp;B. Transport, Montage, Zölle, Fundamentarbeiten)<br>
 &nbsp;&nbsp;− Anschaffungspreisminderungen (z.&nbsp;B. Rabatte, Skonti)`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Bilde den Buchungssatz für den Kauf der Sachanlage auf Ziel.`,
       punkte: 3,
@@ -353,7 +330,6 @@ Restbuchwert Ende Jahr ${nd - 1}:<br>
 </table>
 Netto (AK): ${formatEuro(ak)} &nbsp;|&nbsp; Vorsteuer ${UST_REGEL}&nbsp;%: ${formatEuro(kaufVorst)} &nbsp;|&nbsp; Brutto: ${formatEuro(kaufBrutto)}`,
     },
-    // Source-derived values; review when the underlying legal basis changes.
     {
       text: `Erstelle den Buchungssatz für die Abschreibung im 1.&nbsp;Nutzungsjahr.`,
       punkte: 2,
@@ -371,7 +347,6 @@ Netto (AK): ${formatEuro(ak)} &nbsp;|&nbsp; Vorsteuer ${UST_REGEL}&nbsp;%: ${for
   ];
 
   // Feste Fragen: 1 (ND), 2 (AfA berechnen), 7 (Buchungssatz Kauf), 8 (Buchungssatz AfA)
-  // Source-derived values; review when the underlying legal basis changes.
   const fixedIdx = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   const optionIdx = [];
   const shuffled = optionIdx.sort(() => Math.random() - 0.5).slice(0, 2);
@@ -385,7 +360,6 @@ Netto (AK): ${formatEuro(ak)} &nbsp;|&nbsp; Vorsteuer ${UST_REGEL}&nbsp;%: ${for
 
 let letzteAfaAufgabe = null;
 let renderedCharts = [];
-// Source-derived values; review when the underlying legal basis changes.
 let chartGeneration = 0;
 
 /**
@@ -431,16 +405,14 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   const anlage = pick(anlagen);
   const range = akRanges[katKey];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const nd =
     manuelleND && manuelleND >= 1 && manuelleND <= 50 ? manuelleND : anlage.nd;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let ak, afaBetrag;
 
   if (manuelleAK && manuelleAK > 1000) {
     afaBetrag = Math.floor(manuelleAK / nd);
-    ak = afaBetrag * nd; // Source-derived values; review when the underlying legal basis changes.
+    ak = afaBetrag * nd;
   } else {
     const result = genAfAundAK(nd, range);
     ak = result.ak;
@@ -449,11 +421,9 @@ function zeigeZufaelligeAbschreibungsAufgabe(
 
   const letzteAfa = afaBetrag - 1;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const jahresAfa = Array.from({ length: nd - 1 }, () => afaBetrag);
-  jahresAfa.push(letzteAfa); // Source-derived values; review when the underlying legal basis changes.
+  jahresAfa.push(letzteAfa);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const restbuchwerte = [];
   let rbw = ak;
   for (let i = 0; i < nd; i++) {
@@ -461,10 +431,8 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     restbuchwerte.push(rbw);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const jahrLabels = Array.from({ length: nd }, (_, i) => `Jahr ${i + 1}`);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const chartWrapper = document.getElementById("afaChartWrapper");
   const chartHeader = document.getElementById("afaChartHeader");
   const chartInner = document.getElementById("afaChartInner");
@@ -488,7 +456,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     return v.toLocaleString("de-DE") + " €";
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
   const minSegmentFuerLabel = ak * 0.08;
   const showDataLabels = nd <= 8;
 
@@ -520,7 +487,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     stroke: {
       show: true,
       width: 1,
-      colors: ["#00468C", "#8A5A00"], // Source-derived values; review when the underlying legal basis changes.
+      colors: ["#00468C", "#8A5A00"],
     },
     xaxis: {
       categories: jahrLabels,
@@ -576,7 +543,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     dataLabels: {
       enabled: showDataLabels,
       formatter: function (v) {
-        // Source-derived values; review when the underlying legal basis changes.
         if (v < minSegmentFuerLabel) return "";
         return "";
       },
@@ -628,7 +594,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     },
   };
 
-  // Source-derived values; review when the underlying legal basis changes.
   const legendeDiv = document.createElement("div");
   legendeDiv.style.cssText = `
     padding: 6px 20px 14px;
@@ -654,19 +619,15 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     renderedCharts.push(chart);
     try {
       await chart.render();
-      if (chartGen !== chartGeneration) return; // Source-derived values; review when the underlying legal basis changes.
+      if (chartGen !== chartGeneration) return;
 
-      // Source-derived values; review when the underlying legal basis changes.
       const wrapper = document.getElementById("afaChartInner");
       if (wrapper) wrapper.appendChild(legendeDiv);
 
-      // Source-derived values; review when the underlying legal basis changes.
       const { imgURI } = await chart.dataURI({ scale: 2 });
       if (chartGen !== chartGeneration) return;
       // PNG in den ROH-Container schreiben und dann den Jodit-Editor
       // synchronisieren (Muster aus lb8-2-bestellmenge). Ein direkter Insert
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const cont = document.getElementById("Container");
       const platz =
         (cont && cont.querySelector("#afaImg-" + chartId)) ||
@@ -674,7 +635,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
       if (platz && imgURI) {
         platz.innerHTML = `<p><img src="${imgURI}" alt="Diagramm zur linearen Abschreibung" style="max-width:90%;height:auto;"></p>`;
         // Editor sofort auf den neuen Stand bringen, damit die Jodit-Sync-Logik
-        // Source-derived values; review when the underlying legal basis changes.
         if (
           window.JoditEditor &&
           cont &&
@@ -696,7 +656,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     }
   }, 50);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const container = document.getElementById("Container");
   const buttonColumn = document.getElementById("button-column");
 
@@ -736,7 +695,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   <ol>${aufgaben.map((a) => `<li>${a.text}</li>`).join("")}</ol>
 `;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const loesungDiv = document.createElement("div");
   loesungDiv.className = "loesung-section";
   let html = `<h2 class="loesung">Lösung ${punkteTag(punkteGesamt)}</h2>`;
@@ -749,7 +707,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   });
   loesungDiv.innerHTML = html;
 
-  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben.
   const aufgabeHtml = aufgabenSection.outerHTML + "<br>" + loesungDiv.outerHTML;
   if (window.JoditEditor && container._jodit) {
@@ -760,8 +717,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     container.appendChild(loesungDiv);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Muster aus lb8-2-bestellmenge / lb10-4-gewinnschwelle.
   if (window.JoditEditor && !container._jodit) {
     container.setAttribute("data-jodit-init", "1");
@@ -772,13 +727,11 @@ function zeigeZufaelligeAbschreibungsAufgabe(
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   for (let i = 1; i <= aufgaben.length; i++) {
     const buttonDiv = document.createElement("div");
     buttonDiv.style.margin = "12px 0";
 
     if (i === 7) {
-      // Source-derived values; review when the underlying legal basis changes.
       const lieferant = getZufaelligerLieferantFuerAnlage(katKey);
       const rechnungURL = erstelleRechnungURL(anlage, ak, nd, lieferant);
 
@@ -793,7 +746,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
         </button>
       `;
     } else if (i === 8) {
-      // Source-derived values; review when the underlying legal basis changes.
       const anlagenkarteURL = erstelleAnlagenkarteURL(anlage, ak, nd);
 
       buttonDiv.innerHTML = `
@@ -827,7 +779,6 @@ function zeigeZufaelligeAbschreibungsAufgabe(
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements getZufaelligerLieferantFuerAnlage.
@@ -848,7 +799,6 @@ function getZufaelligerLieferantFuerAnlage(katKey) {
     return branche.includes(gewuenschteBranche);
   });
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (passendeUnternehmen.length === 0) {
     passendeUnternehmen = yamlData;
   }
@@ -858,7 +808,6 @@ function getZufaelligerLieferantFuerAnlage(katKey) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -893,7 +842,6 @@ function erstelleRechnungURL(anlage, ak, nd, lieferant) {
   params.set("skonto", "2");
   params.set("skontofrist", "20");
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (lieferant) {
     params.set("lieferer", lieferant);
   }

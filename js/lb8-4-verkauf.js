@@ -1,11 +1,9 @@
 /**
  * @file Aufgaben-Generator Verkauf (LB 8.4) mit Buchungss?tzen, Belegen und Exporten.
  */
-// Source-derived values; review when the underlying legal basis changes.
 let lieferer = "<i>[Modellunternehmen]</i>";
 let letzteGenerierteScormFaelleVerkauf = [];
 
-// Source-derived values; review when the underlying legal basis changes.
 let verkaufModusUeberschreibung = null;
 const VERKAUF_MODI = [
   "verkaufBuchungssatz",
@@ -31,22 +29,17 @@ function verkaufGetModus() {
 
 // Retrieves user-defined companies from `localStorage`
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufLieferer");
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (kaeuferSelect && kaeuferSelect.value) {
     lieferer = kaeuferSelect.value.trim();
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   kaeuferSelect.addEventListener("change", () => {
-    lieferer = kaeuferSelect.value.trim() || ""; // Source-derived values; review when the underlying legal basis changes.
+    lieferer = kaeuferSelect.value.trim() || "";
     console.log("Lieferer geändert:", lieferer);
   });
 });
@@ -67,9 +60,7 @@ const verkaufMitRuecksendung = document.getElementById(
 );
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // - verkaufskalkulation / verkaufDifferenzkalkulation: beide Checkboxen aus
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements verkaufAktualisiereOptionenState.
@@ -121,17 +112,13 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   verkaufAktualisiereOptionenState();
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();
     verkaufZeigeZufaelligenSatz();
   } else {
-    // Source-derived values; review when the underlying legal basis changes.
     document.addEventListener(
       "yamlDataLoaded",
       () => {
@@ -146,7 +133,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Auf 2 Dezimalstellen runden
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getRandomIntegerWithSteps.
  *
@@ -175,7 +161,6 @@ function getRandomRabatt() {
  * @returns {unknown}
  */
 function getRandomGewinn() {
-  // Source-derived values; review when the underlying legal basis changes.
   let randomNumber = Math.floor(Math.random() * 26);
   // Stelle sicher, dass die Zahl zwischen 6 und 25 liegt
   while (randomNumber < 5) {
@@ -190,7 +175,6 @@ function getRandomGewinn() {
  * @returns {unknown}
  */
 function getRandomWunschGewinn() {
-  // Source-derived values; review when the underlying legal basis changes.
   return Math.floor(Math.random() * 26) - 15;
 }
 
@@ -203,7 +187,6 @@ function getRandomBezugskosten() {
   return getRandomIntegerWithSteps(50, 250, 5);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements generateRandomNettoWert.
  *
@@ -215,12 +198,10 @@ function generateRandomNettoWert() {
   return randomNumber;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 // Kontenplan
-// Source-derived values; review when the underlying legal basis changes.
-const UEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
-const EBFE = kontoLabel("5001"); // Source-derived values; review when the underlying legal basis changes.
+const UEFE = kontoLabel("5000");
+const EBFE = kontoLabel("5001");
 const FO = kontoLabel("2400"); // Forderungen aus LL
 const UST = kontoLabel("4800"); // Umsatzsteuer
 const KA = kontoLabel("2880"); // Kasse
@@ -265,13 +246,11 @@ function inputSellChangeCategory() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let verkaufAktuellesProdukt = null;
 let verkaufAktuelleMenge = null;
 let verkaufAktuellerStueckpreis = null;
 let verkaufAktuelleEinheit = null;
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements verkaufWaehleProdukt.
  *
@@ -280,7 +259,6 @@ let verkaufAktuelleEinheit = null;
 function verkaufWaehleProdukt() {
   const firma = yamlData.find((c) => c.unternehmen?.name === lieferer);
   const u = firma?.unternehmen;
-  // Source-derived values; review when the underlying legal basis changes.
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return null;
   const gueltig = liste.filter((p) => p?.name && p.name.trim());
@@ -288,7 +266,6 @@ function verkaufWaehleProdukt() {
   return gueltig[Math.floor(Math.random() * gueltig.length)];
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements verkaufGeneriereMengeUndPreis.
  *
@@ -299,7 +276,6 @@ function verkaufGeneriereMengeUndPreis(produkt) {
   const min = Number(produkt?.preis_min);
   const max = Number(produkt?.preis_max);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (!produkt || !Number.isFinite(min) || !Number.isFinite(max) || max < min) {
     return {
       menge: null,
@@ -308,7 +284,6 @@ function verkaufGeneriereMengeUndPreis(produkt) {
     };
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const step = max >= 1000 ? 100 : max >= 100 ? 10 : 1;
   const lo = Math.ceil(min / step);
   const hi = Math.floor(max / step);
@@ -317,7 +292,6 @@ function verkaufGeneriereMengeUndPreis(produkt) {
       ? Math.round(min)
       : (lo + Math.floor(Math.random() * (hi - lo + 1))) * step;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let maxMenge =
     stueckpreis >= 5000
       ? 10
@@ -341,7 +315,6 @@ function verkaufErstelleZufallssatz() {
   inputSellChangeCategory();
   verkaufAktuellesProdukt = verkaufWaehleProdukt();
   const verkaufPosten = verkaufGeneriereMengeUndPreis(verkaufAktuellesProdukt);
-  // Source-derived values; review when the underlying legal basis changes.
   // der Aufgabe (Kalkulation/Differenzkalkulation), in der Mail und den Belegen auf
   let verkaufMengeStueck = null;
   if (
@@ -349,7 +322,7 @@ function verkaufErstelleZufallssatz() {
     (verkaufGetModus() === "verkaufDifferenzkalkulation" ||
       verkaufGetModus() === "verkaufskalkulation")
   ) {
-    verkaufMengeStueck = 100 + Math.floor(Math.random() * 19) * 50; // Source-derived values; review when the underlying legal basis changes.
+    verkaufMengeStueck = 100 + Math.floor(Math.random() * 19) * 50;
   }
   verkaufAktuelleMenge = verkaufPosten.menge || verkaufMengeStueck;
   verkaufAktuellerStueckpreis = verkaufPosten.stueckpreis;
@@ -364,10 +337,6 @@ function verkaufErstelleZufallssatz() {
   const verkaufProduktAkk = verkaufAktuellesProdukt
     ? `${verkaufMengeText}${verkaufAktuellesProdukt.name.trim()}`
     : "Fertigerzeugnisse";
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const verkaufProduktAkkAnfrage = verkaufMengeStueck
     ? `${verkaufMengeStueck} Stück Fertigerzeugnisse`
     : verkaufProduktAkk;
@@ -452,7 +421,6 @@ function verkaufErstelleZufallssatz() {
     ` ${verkaufRandom_Gewinn} % Gewinn `,
   ];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const verkaufSelectedarray_Subjekt =
     Math.random() < 0.5 ? verkaufArray_Subjekt : verkaufArray_Subjekt_2;
   const verkaufSelectedarray_Fertigerzeugnisse =
@@ -463,7 +431,6 @@ function verkaufErstelleZufallssatz() {
     verkaufSelectedarray_Fertigerzeugnisse === verkaufArray_Fertigerzeugnisse
       ? verkaufArray_Subjekt_3
       : verkaufArray_Subjekt_4;
-  // Source-derived values; review when the underlying legal basis changes.
   const verkaufRandomSubjekt =
     verkaufSelectedarray_Subjekt[
       Math.floor(Math.random() * verkaufSelectedarray_Subjekt.length)
@@ -619,8 +586,6 @@ function verkaufErstelleZufallssatz() {
     verkaufRandomSupply_Bezugskosten = "";
     verkaufBerechnung_USTWert = verkaufBerechnung_USTWert;
   }
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Fertigerzeugnisse, die Bezugskosten (direkt auf UEFE gebucht) nicht.
   const verkaufNettoWertWare = verkaufBerechnung_nettoWert;
   verkaufBerechnung_nettoWert =
@@ -719,14 +684,9 @@ function verkaufErstelleZufallssatz() {
   let verkaufAntwortBruttowert = formatCurrency(verkaufBerechnung_bruttoWert);
   const verkaufAntwort_Selbstkostenpreis = `${verkaufSelbstkostenpreis}`;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   //    (netto, inkl. ggf. Bezugskosten). Weil der Saldo des SOLL-Aufwands-
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let verkaufGesendeteProzent =
-    Math.random() < 0.33 ? 100 : 10 + Math.floor(Math.random() * 14) * 5; // Source-derived values; review when the underlying legal basis changes.
+    Math.random() < 0.33 ? 100 : 10 + Math.floor(Math.random() * 14) * 5;
   let verkaufNettoRuecksendung = roundToTwoDecimals(
     (parseFloat(verkaufNettoWertWare) * verkaufGesendeteProzent) / 100,
   );
@@ -771,7 +731,6 @@ function verkaufErstelleZufallssatz() {
   const verkaufAntwort_bezugskostenWert = `${verkaufBezugskostenWert}`;
   const verkaufBetrag_2 = `${verkaufAntwortBruttowert}`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let verkaufAngebotSatz;
   const verkaufRandomAngebotSatz = Math.random();
   verkaufAngebotSatz = `<ol style="list-style-type: lower-latin;">`;
@@ -856,20 +815,18 @@ function verkaufErstelleZufallssatz() {
  * @returns {unknown}
  */
 function verkaufZeigeZufaelligenSatz() {
-  // Source-derived values; review when the underlying legal basis changes.
   if (typeof verkaufAktualisiereOptionenState === "function")
     verkaufAktualisiereOptionenState();
 
   const verkaufAnzahl = parseInt(verkaufAnzahlDropdown.value);
   const container = document.getElementById("Container");
-  const buttonColumn = document.getElementById("verkauf-button-column"); // Source-derived values; review when the underlying legal basis changes.
+  const buttonColumn = document.getElementById("verkauf-button-column");
 
   if (!container || !buttonColumn) {
     console.error("Container oder Button-Column nicht gefunden");
     return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = "";
   buttonColumn.innerHTML = "";
   letzteGenerierteGfListeVerkauf = [];
@@ -892,9 +849,6 @@ function verkaufZeigeZufaelligenSatz() {
       const rueckAktivGemischt = !!verkaufMitRuecksendung?.checked;
       // Kalkulation und Differenzkalkulation kennen keine Bezugskosten.
       // Im verkaufBuchungssatz-Fall bleibt der Fall ohne Bezugskosten, wenn
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       verkaufMitBezugskosten.checked =
         origBezug &&
         !["verkaufskalkulation", "verkaufDifferenzkalkulation"].includes(
@@ -950,7 +904,6 @@ function verkaufZeigeZufaelligenSatz() {
     const verkaufFormattedDifferenz = verkaufDifferenzSatz
       .replace(/\s+/g, " ")
       .replace(/\s(?=[.,;:!])/g, "");
-    // Source-derived values; review when the underlying legal basis changes.
     const klartext = (s) =>
       s
         .replace(/<[^>]+>/g, " ")
@@ -1025,10 +978,7 @@ function verkaufZeigeZufaelligenSatz() {
         kontoNachlass: verkaufKonto_Skontobuchungssatz,
       });
     }
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     //  Unterabstand (<br><br>) gerendert werden kann, wenn eine
-    // Source-derived values; review when the underlying legal basis changes.
     const mitRuecksendung =
       verkaufMitRuecksendung?.checked &&
       verkaufGetModus() === "verkaufBuchungssatz" &&
@@ -1036,7 +986,6 @@ function verkaufZeigeZufaelligenSatz() {
       !verkaufMitBezugskosten.checked &&
       i < verkaufAnzahl;
 
-    // Source-derived values; review when the underlying legal basis changes.
 
     const scormModus = verkaufGetModus();
     const scormAngebotTeile = Array.from(
@@ -1378,7 +1327,6 @@ function verkaufZeigeZufaelligenSatz() {
         verkaufSatzOutput += `${verkaufFormattedDifferenz}<br><br>`;
         break;
       default:
-        // Source-derived values; review when the underlying legal basis changes.
         verkaufSatzOutput += `${verkaufFormattedSatz}${mitRuecksendung ? "" : "<br><br>"}`;
     }
 
@@ -1388,8 +1336,7 @@ function verkaufZeigeZufaelligenSatz() {
 
     verkaufSatzOutput += `</li>`;
 
-    // Source-derived values; review when the underlying legal basis changes.
-    const buttonColumn = document.getElementById("verkauf-button-column"); // Source-derived values; review when the underlying legal basis changes.
+    const buttonColumn = document.getElementById("verkauf-button-column");
 
     if (!buttonColumn) {
       console.warn(
@@ -1427,7 +1374,6 @@ function verkaufZeigeZufaelligenSatz() {
       buttonDiv.style.margin = "12px 0";
 
       if (verkaufGetModus() === "verkaufskalkulation") {
-        // Source-derived values; review when the underlying legal basis changes.
         buttonDiv.innerHTML = `
             ${verkaufErstelleAngebotMailButton(i, geschaeftsfallDaten)}
             <div style="margin-top:8px;"></div>
@@ -1436,7 +1382,6 @@ function verkaufZeigeZufaelligenSatz() {
             ${verkaufErstelleRechnungButton(i, geschaeftsfallDaten, "b")}
         `;
       } else if (verkaufGetModus() === "verkaufDifferenzkalkulation") {
-        // Source-derived values; review when the underlying legal basis changes.
         // beide einfach "1." nummeriert (kein a/b/c)
         buttonDiv.innerHTML = `
             ${verkaufErstelleMailButton(i, geschaeftsfallDaten)}
@@ -1450,14 +1395,12 @@ function verkaufZeigeZufaelligenSatz() {
             ${verkaufErstelleKontoauszugSkontoButton(i, geschaeftsfallDaten, "b")}
         `;
       } else {
-        // Source-derived values; review when the underlying legal basis changes.
         buttonDiv.innerHTML = erstelleGeschaeftsfallButton(
           i,
           geschaeftsfallDaten,
         );
       }
 
-      // Source-derived values; review when the underlying legal basis changes.
       const colItem = document.createElement("div");
       colItem.style.marginBottom = "20px";
       colItem.appendChild(buttonDiv);
@@ -1465,7 +1408,6 @@ function verkaufZeigeZufaelligenSatz() {
       buttonColumn.appendChild(colItem);
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     verkaufAntwortOutput += `<div style="margin: 10px 0 2px;"><strong>${parseInt(i)}.</strong></div>`;
     if (
       verkaufGetModus() === "verkaufskalkulation" ||
@@ -1608,9 +1550,8 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<br>`;
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (mitRuecksendung) {
-      i++; // Source-derived values; review when the underlying legal basis changes.
+      i++;
 
       letzteGenerierteGfListeVerkauf.push({
         aufgabe: `${verkaufRuecksendungSatz}aus Geschäftsfall ${i - 1} zurück und erhält dafür eine Gutschrift.`,
@@ -1640,12 +1581,11 @@ function verkaufZeigeZufaelligenSatz() {
 
   verkaufModusUeberschreibung = null;
   verkaufMitBezugskosten.checked = origBezug;
-  verkaufSatzOutput += "</ol>"; // Source-derived values; review when the underlying legal basis changes.
+  verkaufSatzOutput += "</ol>";
 
   if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
     window.SCORMExport.setzeFaelle(letzteGenerierteScormFaelleVerkauf);
   }
-  // Source-derived values; review when the underlying legal basis changes.
   document.getElementById("Container").innerHTML =
     verkaufSatzOutput + verkaufAntwortOutput;
   const vorschau = document.getElementById("kiPromptVorschau");
@@ -1655,7 +1595,6 @@ function verkaufZeigeZufaelligenSatz() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 /**
  * Implements fillCompanyDropdowns.
@@ -1679,7 +1618,6 @@ function fillCompanyDropdowns() {
   const kaueferSelect = document.getElementById("einkaufKaeufer");
   const liefererSelect = document.getElementById("einkaufLieferer");
 
-  // Source-derived values; review when the underlying legal basis changes.
   const clearAndAddPlaceholder = (select) => {
     if (!select) return;
     select.innerHTML = "";
@@ -1694,7 +1632,6 @@ function fillCompanyDropdowns() {
   clearAndAddPlaceholder(kaueferSelect);
   clearAndAddPlaceholder(liefererSelect);
 
-  // Source-derived values; review when the underlying legal basis changes.
   sortedCompanies.forEach((company) => {
     const u = company.unternehmen;
     if (!u?.name) return;
@@ -1704,15 +1641,13 @@ function fillCompanyDropdowns() {
       : `${u.name} ${u.rechtsform || ""}`.trim();
 
     const option = document.createElement("option");
-    option.value = u.name; // Source-derived values; review when the underlying legal basis changes.
+    option.value = u.name;
     option.textContent = displayText;
 
-    // Source-derived values; review when the underlying legal basis changes.
     option.dataset.id = u.id || "";
     option.dataset.rechtsform = u.rechtsform || "";
     option.dataset.branche = u.branche || "";
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (kaueferSelect) kaueferSelect.appendChild(option.cloneNode(true));
     if (liefererSelect) liefererSelect.appendChild(option);
   });
@@ -1721,7 +1656,6 @@ function fillCompanyDropdowns() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -1739,9 +1673,7 @@ function verkaufParseNumericValue(value) {
     .replace(",", ".");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // in der der Kunde Listenpreis, ggf. Rabatt und Skonto nennt.
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements verkaufBaueKundenanfrageText.
  *
@@ -1753,7 +1685,7 @@ function verkaufBaueKundenanfrageText(daten) {
   const mengeText = daten.produkt
     ? menge > 0
       ? `${menge} `
-      : "" // Source-derived values; review when the underlying legal basis changes.
+      : ""
     : menge > 0
       ? `${menge} Stück `
       : "";
@@ -1766,7 +1698,6 @@ function verkaufBaueKundenanfrageText(daten) {
 
   let text = `wir möchten ${mengeText}${einheitText}${produkt} bei Ihnen bestellen und bitten Sie höflich um ein Angebot. `;
   if (daten.produkt && parseFloat(daten.einzelpreis) > 0) {
-    // Source-derived values; review when the underlying legal basis changes.
     text += `Wir möchten diese zum Listenpreis von ${formatCurrency(daten.einzelpreis)} je Stück bei Ihnen beziehen. `;
   } else {
     text += `Wir möchten diese zum Listenpreis von ${daten.listenverkaufspreis || ""}${gesamtliefer} bei Ihnen beziehen. `;
@@ -1783,7 +1714,6 @@ function verkaufBaueKundenanfrageText(daten) {
 
 // Mailtext des Angebots (Verkaufskalkulation): der Lieferer versendet das
 // Angebot an den Kunden mit Listenpreis, ggf. Rabatt und Skonto.
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements verkaufBaueAngebotText.
  *
@@ -1795,7 +1725,7 @@ function verkaufBaueAngebotText(daten) {
   const mengeText = daten.produkt
     ? menge > 0
       ? `${menge} `
-      : "" // Source-derived values; review when the underlying legal basis changes.
+      : ""
     : menge > 0
       ? `${menge} Stück `
       : "";
@@ -1808,7 +1738,6 @@ function verkaufBaueAngebotText(daten) {
 
   let text = `vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen ein Angebot über ${mengeText}${einheitText}${produkt}: `;
   if (daten.produkt && parseFloat(daten.einzelpreis) > 0) {
-    // Source-derived values; review when the underlying legal basis changes.
     text += `Der Listenpreis beträgt ${formatCurrency(daten.einzelpreis)} je Stück. `;
   } else {
     text += `Der Listenpreis beträgt ${daten.listenverkaufspreis || ""}${gesamtliefer}. `;
@@ -1830,7 +1759,6 @@ function verkaufBaueAngebotText(daten) {
  * @returns {unknown}
  */
 function verkaufExtractProduktName(kontoCode) {
-  // Source-derived values; review when the underlying legal basis changes.
   if (kontoCode.includes("5000")) return "Fertigerzeugnisse";
   return "Erzeugnisse";
 }
@@ -1845,7 +1773,6 @@ function verkaufExtractProduktName(kontoCode) {
 function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   const params = new URLSearchParams();
 
-  // Source-derived values; review when the underlying legal basis changes.
   params.set(
     "beleg",
     typ === "mail" || typ === "mailangebot" ? "email" : "rechnung",
@@ -1856,7 +1783,7 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   if (typ === "angebot") {
     vorlage = "angebot2.svg"; //
   } else if (typ === "rechnung") {
-    vorlage = "template1.svg"; // Source-derived values; review when the underlying legal basis changes.
+    vorlage = "template1.svg";
   } else if (typ === "mail") {
     vorlage = "mail3.html"; // Klassische Mail-Vorlage (Kundenanfrage)
   } else if (typ === "mailangebot") {
@@ -1867,17 +1794,12 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("vorlage", vorlage);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (typ === "mail" || typ === "mailangebot") {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const kundeSelectM = document.getElementById("einkaufKaeufer");
     const liefererSelectM = document.getElementById("einkaufLieferer");
 
     let kundeName = (kundeSelectM?.value || "").trim();
     if (!kundeName && kundeSelectM) {
-      // Source-derived values; review when the underlying legal basis changes.
       const echteKunden = [...kundeSelectM.options].filter((o) =>
         o.value.trim(),
       );
@@ -1896,7 +1818,6 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
       if (echteFirmen.length) firmaName = echteFirmen[0].value.trim();
     }
 
-    // Source-derived values; review when the underlying legal basis changes.
     if (typ === "mail") {
       if (kundeName) params.set("absender", kundeName);
       if (firmaName) params.set("empfaenger", firmaName);
@@ -1931,7 +1852,6 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("rabatt", geschaeftsfallDaten.rabattSatz);
   }
   if (geschaeftsfallDaten.bezugskostenWert) {
-    // Source-derived values; review when the underlying legal basis changes.
     params.set(
       "bezugskosten",
       verkaufParseNumericValue(geschaeftsfallDaten.bezugskostenWert),
@@ -1944,7 +1864,6 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
     params.set("artikel1", geschaeftsfallDaten.produktName);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const kundeSelect = document.getElementById("einkaufKaeufer");
   const liefererSelect = document.getElementById("einkaufLieferer");
 
@@ -1952,7 +1871,6 @@ function verkaufErzeugeURLFuerBeleg(geschaeftsfallDaten, typ = "rechnung") {
   if (liefererSelect?.value)
     params.set("lieferer", liefererSelect.value.trim());
 
-  // Source-derived values; review when the underlying legal basis changes.
   params.set("menge1", String(geschaeftsfallDaten.menge || 1));
   params.set("einheit1", geschaeftsfallDaten.einheit || "Stück");
   params.set("umsatzsteuer", "19");
@@ -2014,7 +1932,6 @@ function verkaufErstelleAngebotButton(nummer, daten, buchstabe = "a") {
     `;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let verkaufMailRegistrierung = [];
 /**
  * Implements verkaufMailQuelleAnlegen.
@@ -2040,7 +1957,6 @@ function verkaufMailUrlErzeugen(quelleIdx) {
 window.verkaufMailUrlErzeugen = verkaufMailUrlErzeugen;
 
 // Kundenanfrage als Mail-Beleg (Differenzkalkulation): Der Kunde fragt
-// Source-derived values; review when the underlying legal basis changes.
 // Kennzeichnung: einfach "1" (kein a/b/c), wie der Rechnungs-Beleg daneben.
 /**
  * Implements verkaufErstelleMailButton.
@@ -2355,7 +2271,6 @@ function exportiereScormVerkauf() {
 }
 window.exportiereScormVerkauf = exportiereScormVerkauf;
 
-// Source-derived values; review when the underlying legal basis changes.
 let letzteGenerierteGfListeVerkauf = [];
 
 /**
@@ -2383,7 +2298,6 @@ function erstelleKiPromptText() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 const KI_ASSISTENT_PROMPT = `
@@ -2661,10 +2575,8 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // im zentralen DOMContentLoaded-Handler oben)
 
-// Source-derived values; review when the underlying legal basis changes.
 const vorschauEl = document.getElementById("kiPromptVorschau");
 if (vorschauEl) {
   vorschauEl.textContent = erstelleKiPromptText();

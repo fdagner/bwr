@@ -145,7 +145,6 @@ const FARBEN = ["blue", "green", "red", "purple", "orange"];
 let markierungen = [];
 let markierungCounter = 0;
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   updateAddButtonState();
 });
@@ -175,7 +174,6 @@ function addMarkierung() {
 
   markierungen.push(markierung);
 
-  // Source-derived values; review when the underlying legal basis changes.
   createMarkierungControl(markierung);
 
   // SVG-Elemente erstellen

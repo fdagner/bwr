@@ -5,9 +5,7 @@ function generateRandomSaldo(min, max, round = 100) {
   return Math.round((Math.random() * (max - min) + min) / round) * round;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const BUCHUNGSTYP_LABEL = {
   VE: kontoLabel("4400"),
@@ -15,7 +13,6 @@ const BUCHUNGSTYP_LABEL = {
   KA: kontoLabel("2880"),
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const NACHLASS_MAP = {
   [kontoLabel("6000")]: {
@@ -40,7 +37,6 @@ const NACHLASS_MAP = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const BZK_UNTERKONTO_MAP = {
   [kontoLabel("6000")]: {
@@ -65,23 +61,19 @@ const BZK_UNTERKONTO_MAP = {
   },
 };
 
-// Source-derived values; review when the underlying legal basis changes.
-const KUEFE = kontoLabel("5000"); // Source-derived values; review when the underlying legal basis changes.
+const KUEFE = kontoLabel("5000");
 const KGUV = kontoLabel("8020"); // Gewinn- und Verlustkonto
 const KEK = kontoLabel("3000"); // Eigenkapital
 
-// Source-derived values; review when the underlying legal basis changes.
 // (AWR/AWF/AWH/AWB) werden oben aus dem zentralen Kontenplan abgeleitet und
-// Source-derived values; review when the underlying legal basis changes.
 
 const WERKSTOFF_NUMMERN = ["6000", "6010", "6020", "6030"];
 
-const AWR = getKonto("6000").abk; // Source-derived values; review when the underlying legal basis changes.
-const AWF = getKonto("6010").abk; // Source-derived values; review when the underlying legal basis changes.
-const AWH = getKonto("6020").abk; // Source-derived values; review when the underlying legal basis changes.
-const AWB = getKonto("6030").abk; // Source-derived values; review when the underlying legal basis changes.
+const AWR = getKonto("6000").abk;
+const AWF = getKonto("6010").abk;
+const AWH = getKonto("6020").abk;
+const AWB = getKonto("6030").abk;
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements erzeugeNachlassBuchungen.
@@ -107,7 +99,6 @@ function erzeugeNachlassBuchungen(hauptTyp) {
   return { buchungen, saldo };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements erzeugeBzkUnterkontoBuchungen.
@@ -133,7 +124,6 @@ function erzeugeBzkUnterkontoBuchungen(hauptTyp) {
   return { buchungen, saldo };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements erzeugeKontoBuchungen.
@@ -206,14 +196,11 @@ function erzeugeUefeBuchungen(zielSaldo) {
   return { buchungen: [{ typ: "VE", nr: 1, betrag: ziel }], saldo: ziel };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 const ALLE_KONTENTYPEN = Object.fromEntries(
   WERKSTOFF_NUMMERN.map((nr) => [kontoLabel(nr), getKonto(nr).abk]),
 );
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements getAusgewaehlteKonten.
  *
@@ -289,8 +276,8 @@ function erstelleZufaelligenBestandsabschluss(
       : erfolgswunsch;
   const faktor =
     art === "gewinn"
-      ? 1.1 + Math.random() * 0.4 // Source-derived values; review when the underlying legal basis changes.
-      : 0.6 + Math.random() * 0.3; // Source-derived values; review when the underlying legal basis changes.
+      ? 1.1 + Math.random() * 0.4
+      : 0.6 + Math.random() * 0.3;
 
   const uefeDaten = erzeugeUefeBuchungen(gesamtAufwand * faktor);
   const uefe = uefeDaten.saldo;
@@ -311,7 +298,6 @@ function erstelleZufaelligenBestandsabschluss(
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements maxBuchungsanzahl.
@@ -323,9 +309,7 @@ function maxBuchungsanzahl(buchungsArrays) {
   return Math.max(...buchungsArrays.map((b) => b.length));
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoAufgabe.
  *
@@ -355,7 +339,6 @@ function renderTKontoAufgabe(kontoNr, buchungen, minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoNachlassAufgabe.
  *
@@ -385,7 +368,6 @@ function renderTKontoNachlassAufgabe(bzkNr, buchungen, minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoBzkUnterkontoAufgabe.
  *
@@ -415,7 +397,6 @@ function renderTKontoBzkUnterkontoAufgabe(bzkNr, buchungen, minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoUEFEAufgabe.
  *
@@ -444,7 +425,6 @@ function renderTKontoUEFEAufgabe(buchungen, minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoGUVAufgabe.
  *
@@ -452,8 +432,6 @@ function renderTKontoUEFEAufgabe(buchungen, minZeilen) {
  * @returns {unknown}
  */
 function renderTKontoGUVAufgabe(minZeilen) {
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Wir nehmen das Maximum beider Seiten + 2 Puffer
   const alleZeilen = Math.max(minZeilen || 6, 6) + 2;
   let html = `<table class="tkonto tkonto-guv" style="border-collapse:collapse;width:100%;background:#fff;font-size:1.0em;">
@@ -474,9 +452,7 @@ function renderTKontoGUVAufgabe(minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 function renderTKontoNachlassLoesung(
   bzkNr,
   hauptkontoNr,
@@ -510,7 +486,6 @@ function renderTKontoNachlassLoesung(
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 function renderTKontoBzkUnterkontoLoesung(
   bzkNr,
   hauptkontoNr,
@@ -544,7 +519,6 @@ function renderTKontoBzkUnterkontoLoesung(
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 function renderTKontoLoesung(
   kontoNr,
   buchungen,
@@ -608,7 +582,6 @@ function renderTKontoLoesung(
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoUEFELoesung.
  *
@@ -644,7 +617,6 @@ function renderTKontoUEFELoesung(buchungen, saldo, minZeilen) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements renderTKontoGUV.
  *
@@ -700,7 +672,6 @@ function renderTKontoGUV(guvSaldos, uefe, erfolgHoehe, erfolgArt) {
   return html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements zeigeZufaelligenBestandsabschluss.
@@ -742,9 +713,7 @@ function zeigeZufaelligenBestandsabschluss() {
 
   const hatUnterkonten = mitNachlaesse || mitBzkUnterkonten;
 
-  // Source-derived values; review when the underlying legal basis changes.
 
-  // Source-derived values; review when the underlying legal basis changes.
   const bzkBuchungsArrays = Object.keys(konten).map(
     (nr) => bzkUnterkonten[nr]?.buchungen || [],
   );
@@ -752,7 +721,6 @@ function zeigeZufaelligenBestandsabschluss() {
     ? maxBuchungsanzahl(bzkBuchungsArrays)
     : 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const maxBzkLoesung = mitBzkUnterkonten
     ? Math.max(
         ...Object.keys(konten).map((nr) =>
@@ -761,13 +729,11 @@ function zeigeZufaelligenBestandsabschluss() {
       )
     : 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const nlBuchungsArrays = Object.keys(konten).map(
     (nr) => nachlaesse[nr]?.buchungen || [],
   );
   const maxNlAufgabe = mitNachlaesse ? maxBuchungsanzahl(nlBuchungsArrays) : 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const maxNlLoesung = mitNachlaesse
     ? Math.max(
         ...Object.keys(konten).map((nr) =>
@@ -776,34 +742,27 @@ function zeigeZufaelligenBestandsabschluss() {
       )
     : 0;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const hauptBuchungsArrays = Object.values(konten).map((k) => k.buchungen);
   const maxHaupt = maxBuchungsanzahl(hauptBuchungsArrays);
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   const maxHauptLoesung = Math.max(
     ...Object.values(konten).map((k) => {
       const sollZeilen = k.buchungen.length + (k.bzkSaldo ? 1 : 0);
-      const habenZeilen = (k.nachlassSaldo ? 1 : 0) + 1; // Source-derived values; review when the underlying legal basis changes.
+      const habenZeilen = (k.nachlassSaldo ? 1 : 0) + 1;
       return Math.max(sollZeilen, habenZeilen);
     }),
   );
 
-  // Source-derived values; review when the underlying legal basis changes.
   const uefeBuchungenAnzahl = uefeDaten.buchungen.length;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const guvAufgabeZeilen = 6;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let html = "<h2>Aufgabe</h2>";
 
   let aufgabentext =
     "Die folgenden Konten weisen zum Jahresende die aufgeführten Buchungen auf.<br>Schließe alle Konten ordnungsgemäß ab und bilde die Buchungssätze.";
   html += `<p>${aufgabentext}</p>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<div class="tkonto-grid">`;
 
   if (hatUnterkonten) {
@@ -837,10 +796,8 @@ function zeigeZufaelligenBestandsabschluss() {
 
   html += `<div class="tkonto-fullwidth">${renderTKontoGUVAufgabe(guvAufgabeZeilen)}</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<h2 class="loesung" style="margin-top:2.5em">Lösung</h2>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<strong>Buchungssätze:</strong>
   <table style="white-space:nowrap;background-color:#fff;font-family:courier;min-width:700px;"><tbody>`;
 
@@ -948,13 +905,10 @@ function zeigeZufaelligenBestandsabschluss() {
 
   html += `<div class="tkonto-cell">${renderTKontoUEFELoesung(uefeDaten.buchungen, uefeDaten.saldo, Math.max(uefeBuchungenAnzahl, maxHauptLoesung))}</div>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const guvSaldos = {};
   Object.entries(konten).forEach(([nr, data]) => {
     guvSaldos[nr] = data.guvSaldo;
   });
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   html += `<div class="tkonto-cell">${renderTKontoGUV(guvSaldos, uefe, erfolgHoehe, erfolgArt)}</div>`;
 
   html += `</div>`; // end tkonto-grid
@@ -966,7 +920,6 @@ function zeigeZufaelligenBestandsabschluss() {
   container.innerHTML = html;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Buchführungs-Assistent für Schüler der Realschule (BwR), 8. Klasse. Du hilfst beim Verständnis des Jahresabschlusses – speziell beim Abschluss der Erfolgskonten (Aufwandskonten und Ertragskonten) über das GuV-Konto.
@@ -1133,7 +1086,6 @@ function toggleKiPromptVorschau() {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 
 /**
  * Implements addPrintCSS.
@@ -1233,9 +1185,7 @@ function addPrintCSS() {
   document.head.appendChild(style);
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
-  // Source-derived values; review when the underlying legal basis changes.
   document.querySelectorAll(".kontoCheckboxBez[data-konto]").forEach((el) => {
     el.textContent = kontoLabel(el.dataset.konto);
   });

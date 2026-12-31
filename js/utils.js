@@ -28,17 +28,14 @@
 // session (memory, no localStorage) and is reset to the default
 // (HAUPTREFINANZIERUNGSSATZ) on reload.
 //
-// Source-derived values; review when the underlying legal basis changes.
 //   Corporate loans, good credit rating:  factor 1.5 to 2.5
 //   (with HRS = 2.9 % this yields about 4.4 % to 7.3 %)
 // Minimum nominal interest rate (MINDEST_NOMINALZINS): banks calculate a
-// Source-derived values; review when the underlying legal basis changes.
 // therefore never ends below this value. With HRS = 0 the following applies:
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const HAUPTREFINANZIERUNGSSATZ = 2.9; // Default anchor value in % p. a. (valid since 23.12.2026)
 const HAUPTREFINANZIERUNGSSATZ_SEIT = "23.12.2026"; // Start of validity of the default value
-const MINDEST_NOMINALZINS = 0.5; // Source-derived values; review when the underlying legal basis changes.
+const MINDEST_NOMINALZINS = 0.5;
 let hrsNutzerWert = null; // Session override (not persistent)
 const HRS_STANDARDS = {
   // Factors (loan factor = nominal rate / main refinancing rate)
@@ -164,12 +161,10 @@ window.getHRS = getHRS;
 window.setHRS = setHRS;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // (currently valid year: see the jahr field below)
 // ============================================================================
 // Statutory health/nursing care insurance and pension/unemployment insurance:
 // monthly/annual ceilings in the data set below.
-// Source-derived values; review when the underlying legal basis changes.
 // values HERE once the federal ministry publishes new figures.
 // ============================================================================
 const BEITRAGSBEMESSUNGSGRENZEN = {
@@ -222,11 +217,9 @@ window.bbgBasisRVALV = bbgBasisRVALV;
 // MINIMUM TRAINING ALLOWANCE (currently valid year: see the jahr field below)
 // ============================================================================
 // Statutory minimum training allowance for apprentices in recorded dual
-// Source-derived values; review when the underlying legal basis changes.
 // monthly amounts per training year. Simply replace HERE as soon as the
 // values for subsequent years are known (adjust the jahr field as well!).
 // NOTE: collective agreement rules and further statutory special cases may
-// Source-derived values; review when the underlying legal basis changes.
 // absolute lower bound.
 // ============================================================================
 const MINDESTAUSBILDUNGSVERGUETUNG = {
@@ -269,20 +262,16 @@ const KINDERFREIBETRAG = {
 window.KINDERFREIBETRAG = KINDERFREIBETRAG;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
-const KINDERGELD = 259; // Source-derived values; review when the underlying legal basis changes.
+const KINDERGELD = 259;
 window.KINDERGELD = KINDERGELD;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Simply adjust HERE when the statutory rates change.
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
-const UST_REGEL = 19; // Source-derived values; review when the underlying legal basis changes.
+const UST_REGEL = 19;
 const UST_ERMAESSIGT = 7; // % reduced rate
 window.UST_REGEL = UST_REGEL;
 window.UST_ERMAESSIGT = UST_ERMAESSIGT;
@@ -303,7 +292,6 @@ window.GWG_BIS = GWG_BIS;
 // ============================================================================
 // AUFBEWAHRUNGSFRISTEN FÜR BELEGE (HGB, AO, UStG)
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 const AUFBEWAHRUNG_BUCHUNGSBELEGE = 8; // Ein- und Ausgangsrechnungen, Quittungen, Kontoauszüge
 const AUFBEWAHRUNG_BUECHER = 10; // Bücher, Inventare, Jahresabschlüsse, Zollunterlagen
 const AUFBEWAHRUNG_GESCHAEFTSBRIEFE = 6; // Handels- und Geschäftsbriefe, Angebote, Lieferscheine
@@ -311,9 +299,7 @@ window.AUFBEWAHRUNG_BUCHUNGSBELEGE = AUFBEWAHRUNG_BUCHUNGSBELEGE;
 window.AUFBEWAHRUNG_BUECHER = AUFBEWAHRUNG_BUECHER;
 window.AUFBEWAHRUNG_GESCHAEFTSBRIEFE = AUFBEWAHRUNG_GESCHAEFTSBRIEFE;
 
-// Source-derived values; review when the underlying legal basis changes.
 // rate, C = tax-free (0 %).
-// Source-derived values; review when the underlying legal basis changes.
 const UST_CODE_REGEL = "A";
 const UST_CODE_ERMAESSIGT = "B";
 const UST_CODE_NULL = "C";
@@ -339,7 +325,6 @@ window.UST_KENNZEICHEN = UST_KENNZEICHEN;
 // Basic allowance (single) according to the jahr field; married couples get
 // twice the amount (splitting). Between the entry rate and the top rate the
 // progression zone applies; above it the wealth tax surcharge applies.
-// Source-derived values; review when the underlying legal basis changes.
 // simply replace HERE once the tariff is adjusted (adjust the jahr field as
 // well!).
 // ============================================================================
@@ -371,7 +356,6 @@ const ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = 4260.0;
 // ============================================================================
 // Fixed table allowances and Vorsorgepauschale according to § 39b EStG /
 // PAP 2026. Simply replace HERE once the legal basis changes.
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const LOHNSTEUER_PARAMETER = {
   jahr: 2026,
@@ -398,25 +382,20 @@ window.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE = ENTLASTUNGSBETRAG_ALLEINERZIEHENDE;
 window.LOHNSTEUER_PARAMETER = LOHNSTEUER_PARAMETER;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Central anchor value for default interest on the website (ECB basis rate,
 // in % p. a.). Simply adjust it HERE when the rate changes:
 //
-// Source-derived values; review when the underlying legal basis changes.
 //
 // User override: a value changed on one page applies ONLY to the current
 // session (memory, no localStorage) and is reset to the default
-// Source-derived values; review when the underlying legal basis changes.
 //
-// Source-derived values; review when the underlying legal basis changes.
 // Interest method: commercial interest calculation (360-day interest year):
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 const BASISZINSSATZ = 2.02; // Default anchor value in % p. a. (since 01.01.2027)
 const BASISZINSSATZ_SEIT = "01.01.2027"; // Start of validity of the default value
-const VERZUGSZAUSCHLAG_VERBRAUCHER = 5; // Source-derived values; review when the underlying legal basis changes.
-const VERZUGSZAUSCHLAG_B2B = 9; // Source-derived values; review when the underlying legal basis changes.
+const VERZUGSZAUSCHLAG_VERBRAUCHER = 5;
+const VERZUGSZAUSCHLAG_B2B = 9;
 let basiszinsNutzerWert = null; // Session override (not persistent)
 
 /**
@@ -500,14 +479,12 @@ function verzugszinsen(betrag, satz, tage) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // Once a business falls behind with a payment, the creditor may demand a flat
-// Source-derived values; review when the underlying legal basis changes.
 // top of that.
 // Simply adjust HERE when the statutory flat amount changes.
 // ============================================================================
-const MAHNPAUSCHALE = 40; // Source-derived values; review when the underlying legal basis changes.
+const MAHNPAUSCHALE = 40;
 window.MAHNPAUSCHALE = MAHNPAUSCHALE;
 
 window.HAUPTREFINANZIERUNGSSATZ_SEIT = HAUPTREFINANZIERUNGSSATZ_SEIT;
@@ -967,7 +944,6 @@ setupDelegation();
 // MODAL (notice and input dialog in the style of the collection dialog)
 // ============================================================================
 // Replaces the browser dialogs project-wide with styled overlays:
-// Source-derived values; review when the underlying legal basis changes.
 // Structured like Collection.showCollectDialog: dark overlay, white box with
 // a shadow, button in the bwr green. Closed via OK / overlay click / Escape.
 // window.zeigeModal/window.frageModal are globally available.
@@ -1132,15 +1108,12 @@ function frageModal(titel, defaultWert) {
 window.frageModal = frageModal;
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 // THE ONE source for all accounts: account number, abbreviation, long name and
-// Source-derived values; review when the underlying legal basis changes.
 // chart-of-accounts widget in js/kontenplan.js, kontenplan.html, generators
 // using kontoLabel()/kontoName()) adopt the change automatically.
 //
 // Fields:
-// Source-derived values; review when the underlying legal basis changes.
 //            colour/filter logic in the chart of accounts)
 // ============================================================================
 
@@ -1250,7 +1223,6 @@ const KONTENPLAN = [
   { nr: "8020", abk: "GUV", name: "Gewinn- und Verlustkonto" },
 ];
 
-// Source-derived values; review when the underlying legal basis changes.
 const KONTENKLASSE_ART = {
   0: "aktiv",
   1: "aktiv",
@@ -1331,7 +1303,7 @@ function getKonto(kennzeichen) {
   if (!s) return null;
   if (KONTENPLAN_NACH_NR[s]) return KONTENPLAN_NACH_NR[s];
   if (KONTENPLAN_NACH_ABK[s]) return KONTENPLAN_NACH_ABK[s];
-  const m = s.match(/^(\d{3,4})\b/); // Source-derived values; review when the underlying legal basis changes.
+  const m = s.match(/^(\d{3,4})\b/);
   if (m) return KONTENPLAN_NACH_NR[m[1]] || null;
   return null;
 }

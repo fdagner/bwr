@@ -108,7 +108,6 @@ function generateRandomInventar() {
     ) || 0;
   updateCellValueById("FKSum-value", fkSumValue);
 
-  // Source-derived values; review when the underlying legal basis changes.
   const avuvValue =
     parseFloat(
       document

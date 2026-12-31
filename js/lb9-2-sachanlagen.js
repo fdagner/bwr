@@ -2,7 +2,6 @@
  * @file Aufgaben-Generator Kauf hochwertiger Sachanlagen (LB 9.2) mit Anschaffungskosten, Abschreibung und Belegen.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // BwR Realschule Bayern, Klasse 9/10
 // ============================================================================
 
@@ -13,7 +12,6 @@ let letzteAufgabe = null;
 // AfA-TABELLEN-DATEN
 // ============================================================================
 
-// Source-derived values; review when the underlying legal basis changes.
 const VORST = kontoLabel("2600"); // Vorsteuer
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
 const ABSA = kontoLabel("6520"); // Abschreibungen auf Sachanlagen
@@ -22,7 +20,6 @@ const anlagenKonfig = {
   MA: {
     label: "Maschinen & Anlagen",
     konto: kontoLabel("0700"),
-    // Source-derived values; review when the underlying legal basis changes.
     yamlBranche: ["Maschinen"],
     positionen: [
       { bezeichnung: "CNC-Fräsmaschine", nd: 7 },
@@ -105,7 +102,6 @@ const monatsnamen = [
 ];
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -147,11 +143,9 @@ function formatProzent(p) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -215,7 +209,6 @@ function autoSelectMyCompany() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -250,14 +243,12 @@ function getLieferantFuer(katKey) {
   const pool = passend.length > 0 ? passend : yamlData;
   const chosen = pick(pool);
   const u = chosen.unternehmen;
-  // Source-derived values; review when the underlying legal basis changes.
   return u?.rechtsform
     ? `${u.name} ${u.rechtsform}`.trim()
     : u?.name || fallbacks[katKey];
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -311,7 +302,6 @@ function ermittleArtikel(bezeichnung) {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -333,12 +323,9 @@ function schreibeZufaelligeWerteInInputs() {
   const monat = Math.ceil(Math.random() * 12);
   const nd = anlage.nd;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let ap;
   if (rbtProzent > 0) {
     const snapUnit = Math.round(100 / rbtProzent);
-    // Source-derived values; review when the underlying legal basis changes.
     const kgv = lcm(snapUnit, nd);
     const minSteps = Math.ceil(conf.preisRange.min / kgv);
     const maxSteps = Math.floor(conf.preisRange.max / kgv);
@@ -347,7 +334,6 @@ function schreibeZufaelligeWerteInInputs() {
     ap = step * kgv;
   } else {
     // Ohne Rabatt: (ap + nbk) muss durch nd teilbar sein
-    // Source-derived values; review when the underlying legal basis changes.
     ap = rnd(conf.preisRange.min, conf.preisRange.max, 500);
     const basis = ap + nbk;
     ap = Math.round(basis / nd) * nd - nbk;
@@ -361,7 +347,6 @@ function schreibeZufaelligeWerteInInputs() {
   document.getElementById("ndInput").value = nd;
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements gcd.
  *
@@ -449,19 +434,14 @@ function zeigeAufgabeMitInputs() {
   let rbt = 0;
 
   if (rbtProzent > 0) {
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     const snapUnit = Math.round(100 / rbtProzent);
     ap = Math.round(ap / snapUnit) * snapUnit;
     rbt = (ap * rbtProzent) / 100; // garantiert ganzzahlig
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   let ak = ap - rbt + nbk;
 
   // AK auf Vielfaches von nd runden NUR wenn kein Rabatt,
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (rbtProzent === 0) {
     ak = Math.round(ak / nd) * nd;
   }
@@ -513,7 +493,6 @@ function zeigeAufgabeMitInputs() {
 }
 
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -545,14 +524,12 @@ function renderAufgaben() {
 
   const monatName = monatsnamen[monat - 1];
 
-  // Source-derived values; review when the underlying legal basis changes.
   const aufgaben = [
     `Berechne die Anschaffungskosten (AK).`,
     `Bilde den Buchungssatz zum Geschäftsfall.`,
     `Bilde den Buchungssatz zur Abschreibung zum 31. Dezember.`,
   ];
 
-  // Source-derived values; review when the underlying legal basis changes.
   let l1 = `<table style="border:none; font-size:15px; margin:4px 0 8px; border-collapse:collapse;">`;
 
   l1 += `<tr>
@@ -585,7 +562,6 @@ function renderAufgaben() {
   l1 += `</table>`;
   l1 += `</small>`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let l2 = `
 <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
   <tr>
@@ -603,7 +579,6 @@ function renderAufgaben() {
     <td style="border-width:0;text-align:right;">${formatEuro(gesamtBrutto)}</td>
   </tr>
 </table>`;
-  // Source-derived values; review when the underlying legal basis changes.
   let l3 = `Kauf im <strong>${monatName}</strong>\u00a0(Monat\u00a0${monat})\u00a0→ verbleibende Monate im Geschäftsjahr: <strong>${monate}</strong><br><br>`;
   l3 += `Jahres-AfA\u00a0= ${formatEuro(ak)}\u00a0÷\u00a0${nd}\u00a0Jahre\u00a0=\u00a0<strong>${formatEuro(afaJahr)}</strong><br>`;
   l3 += `AfA\u00a01.\u00a0Jahr\u00a0=\u00a0${formatEuro(afaJahr)}\u00a0×\u00a0${monate}/12\u00a0=\u00a0<span class="val">${formatEuro(afaErstesJahr)}</span><br><br>`;
@@ -620,7 +595,6 @@ function renderAufgaben() {
   const loesungen = [l1, l2, l3];
   const punkte = moodleAiPunkte(d);
 
-  // Source-derived values; review when the underlying legal basis changes.
   container.innerHTML = `
     <div class="aufgaben-section">
       <h2>Kauf von Sachanlagen</h2>
@@ -688,7 +662,6 @@ function renderBelegButtons() {
   const monatStr = monat.toString().padStart(2, "0");
   const jahr = new Date().getFullYear().toString();
 
-  // Source-derived values; review when the underlying legal basis changes.
   const rParams = new URLSearchParams();
   rParams.set("beleg", "rechnung");
   rParams.set("artikel1", anlage.bezeichnung);
@@ -702,8 +675,7 @@ function renderBelegButtons() {
   rParams.set("zahlungsziel", "30");
   rParams.set("skonto", "2");
   rParams.set("skontofrist", "14");
-  rParams.set("lieferer", lieferant); // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
+  rParams.set("lieferer", lieferant);
   if (rbtProzent > 0) rParams.set("rabatt", rbtProzent.toString());
   if (nbk > 0) {
     rParams.set("bezugskosten", nbk.toString());
@@ -711,7 +683,6 @@ function renderBelegButtons() {
   }
   const rechnungURL = `belege.html?${rParams.toString()}`;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const aParams = new URLSearchParams();
   aParams.set("beleg", "anlagenkarte");
   aParams.set("bezeichnung", anlage.bezeichnung);
@@ -721,7 +692,7 @@ function renderBelegButtons() {
   aParams.set("tag", "05");
   aParams.set("monat", monatStr);
   aParams.set("jahr", jahr);
-  aParams.set("lieferant", lieferant); // Source-derived values; review when the underlying legal basis changes.
+  aParams.set("lieferant", lieferant);
   const karteURL = `belege.html?${aParams.toString()}`;
 
   const btnWrap1 = document.createElement("div");
@@ -1397,8 +1368,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   if (yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
     autoSelectMyCompany();

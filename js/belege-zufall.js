@@ -45,7 +45,6 @@ function leereZweitenArtikel() {
  */
 function zufaelligeAusgangsrechnungErstellen() {
   leereZweitenArtikel();
-  // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const liefererSelect = document.getElementById("datenLieferer");
   if (
@@ -84,7 +83,6 @@ function zufaelligeAusgangsrechnungErstellen() {
 
   setRechnungDatumHeute();
 
-  // Source-derived values; review when the underlying legal basis changes.
   try {
     const liefererName = document.getElementById("datenLieferer")?.value;
     const kandidaten = (typeof yamlData !== "undefined" ? yamlData : [])
@@ -114,7 +112,6 @@ function zufaelligeAusgangsrechnungErstellen() {
  */
 function zufaelligeEingangsrechnungErstellen() {
   leereZweitenArtikel();
-  // Source-derived values; review when the underlying legal basis changes.
   const myCompany = (localStorage.getItem("myCompany") || "").trim();
   const kundeSelect = document.getElementById("datenKunde");
   if (
@@ -321,7 +318,6 @@ function captureBelegFormState(belegType, container) {
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 const BELEG_CONTAINER_TYPE = {
   rechnung1Container: "rechnung",
   kontoauszugContainer: "kontoauszug",
@@ -373,7 +369,6 @@ function buildBelegShareUrl(containerId) {
   const params = new URLSearchParams();
   params.set("beleg", belegType);
 
-  // Source-derived values; review when the underlying legal basis changes.
   if (typeof URL_PARAM_CONFIG !== "undefined" && URL_PARAM_CONFIG[belegType]) {
     for (const [paramName, cfg] of Object.entries(
       URL_PARAM_CONFIG[belegType],
@@ -387,7 +382,6 @@ function buildBelegShareUrl(containerId) {
     }
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const form = document.querySelector(".rechnung-form") || document;
   form.querySelectorAll("input, select, textarea").forEach(function (el) {
     if (!el.id) return;
@@ -395,7 +389,6 @@ function buildBelegShareUrl(containerId) {
       el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value || "";
     if (val === "" || val === null) return;
     // skip if already set via config
-    // Source-derived values; review when the underlying legal basis changes.
   });
 
   // newspaper: contenteditable values als text param
@@ -451,8 +444,6 @@ async function belegZurSammlung(containerId) {
     return;
   }
   const belegType = BELEG_CONTAINER_TYPE[cid] || "rechnung";
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let updateZiel = null;
   let alterTitel = null;
   if (window.belegAusSammlung && window.belegAusSammlung.id) {
@@ -462,14 +453,13 @@ async function belegZurSammlung(containerId) {
         updateZiel = window.belegAusSammlung;
         alterTitel = alt.title || null;
       } else {
-        window.belegAusSammlung = null; // Source-derived values; review when the underlying legal basis changes.
+        window.belegAusSammlung = null;
         aktualisiereSammlungButtons();
       }
     } catch (e) {
       window.belegAusSammlung = null;
     }
   }
-  // Source-derived values; review when the underlying legal basis changes.
   let defaultTitle = "Rechnung";
   try {
     if (alterTitel) {
@@ -535,8 +525,6 @@ async function belegZurSammlung(containerId) {
       formState: captureBelegFormState(belegType, container),
     };
     if (updateZiel) {
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       payload.collectionId = res.collectionId;
       await Collection.updateItem(updateZiel.id, payload);
       zeigeModal("Beleg in der Sammlung aktualisiert.");
@@ -557,7 +545,6 @@ async function belegZurSammlung(containerId) {
   }
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements aktualisiereSammlungButtons.
  *

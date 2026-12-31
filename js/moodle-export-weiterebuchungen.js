@@ -4,7 +4,6 @@
  * Exposes `moodleErfasseWeitereBuchungen(d)`.
  */
 // ============================================================================
-// Source-derived values; review when the underlying legal basis changes.
 // ============================================================================
 
 /**
@@ -17,7 +16,6 @@ function moodleErfasseWeitereBuchungen(d) {
   const nr = String(d.nr).padStart(2, "0");
 
   // With input tax: debit (net) + 2600 VORST to the payment account (gross).
-  // Source-derived values; review when the underlying legal basis changes.
   const zeilen = d.mitVorsteuer
     ? [
         {

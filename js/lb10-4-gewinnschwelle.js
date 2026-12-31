@@ -3,9 +3,7 @@
  */
 // Auf 2 Dezimalstellen runden
 
-// Source-derived values; review when the underlying legal basis changes.
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements formatDecimal.
  *
@@ -34,7 +32,6 @@ function formatNumberWithSpace(number) {
   return formattedNumber.replace(/(\d)(?=(\d{3})+$)/g, "$1 ");
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 let gewinnschwelleChart = null;
 let gsChartGeneration = 0;
 
@@ -273,7 +270,6 @@ function calculateData(
   };
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 // dataURI() bleiben die Direktbeschriftungen an den Linien (Annotation-Labels)
 // garantiert erhalten, weil genau das gerenderte SVG als Vorlage dient.
 // (Muster aus lb8-2-bestellmenge)
@@ -298,8 +294,6 @@ function svgElementNachPng(svgEl, skalierung) {
       if (!klon.getAttribute("viewBox"))
         klon.setAttribute("viewBox", "0 0 " + breite + " " + hoehe);
       // CSS-Klassen-Stile (z. B. Beschriftungen der Linien) als Inline-Styles
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       const quelle = svgEl.querySelectorAll("*");
       const ziel = klon.querySelectorAll("*");
       const cssProps = [
@@ -326,8 +320,6 @@ function svgElementNachPng(svgEl, skalierung) {
         }
         ziel[i].setAttribute("style", inline);
       }
-      // Source-derived values; review when the underlying legal basis changes.
-      // Source-derived values; review when the underlying legal basis changes.
       klon
         .querySelectorAll(
           ".apexcharts-point-annotations, .apexcharts-point-annotations *",
@@ -496,7 +488,6 @@ async function generateChart() {
   // Variable to track if Gewinnschwelle is visible
   let gewinnschwelleVisible = true;
 
-  // Source-derived values; review when the underlying legal basis changes.
   const options = {
     series: [
       {
@@ -545,7 +536,6 @@ async function generateChart() {
       height: 500,
       type: "line",
       background: "#ffffff",
-      // Source-derived values; review when the underlying legal basis changes.
       // Direktbeschriftungen der Linien unsichtbar (Opacity 0)
       animations: { enabled: false },
       toolbar: {
@@ -597,8 +587,6 @@ async function generateChart() {
       },
     },
     // Dunkle, drucker-/kopierfeste Farben; Linien mit unterscheidbaren Mustern
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     colors: ["#1F4E79", "#262626", "#C00000", "#843C0C", "#000000"],
     stroke: {
       width: [5, 5, 5, 5, 2],
@@ -610,8 +598,6 @@ async function generateChart() {
         sizeOffset: 6,
       },
     },
-    // Source-derived values; review when the underlying legal basis changes.
-    // Source-derived values; review when the underlying legal basis changes.
     // bleiben bewusst unbeschriftet (Soll abgelesen werden)
     annotations: {
       points: [
@@ -771,7 +757,6 @@ async function generateChart() {
       },
       min: 0,
       // Maxima reichlich bemessen, damit alle Linien inkl. Beschriftung
-      // Source-derived values; review when the underlying legal basis changes.
       // Gewinnschwellenmenge)
       max: nettoverkaufserlöse * 1.1,
       tickAmount: 8,
@@ -843,8 +828,6 @@ async function generateChart() {
   await gewinnschwelleChart.render();
   if (generation !== gsChartGeneration) return;
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // lb8-2-bestellmenge, sonst fehlen die Bezeichnungen im PNG
   await new Promise((warten) => setTimeout(warten, 1200));
   if (generation !== gsChartGeneration) return;
@@ -881,11 +864,7 @@ async function generateChart() {
     if (generation !== gsChartGeneration) return;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   // Linien (Annotation-Labels) im PNG erhalten bleiben (dataURI() verliert sie).
-  // Source-derived values; review when the underlying legal basis changes.
-  // Source-derived values; review when the underlying legal basis changes.
   let aufgabeGrafik = "";
   let gsChartPng = "";
   try {
@@ -907,7 +886,6 @@ async function generateChart() {
     gewinnschwelleChart.addYaxisAnnotation(yAchsenAnnotation);
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   const fixkostenRoh = fixkosten;
   const variablestückkostenRoh = variablestückkosten;
   const nettoverkaufserlösestückRoh = nettoverkaufserlösestück;
@@ -915,7 +893,6 @@ async function generateChart() {
     nettoverkaufserlösestück - variablestückkosten;
   let deckungsbeitragstück = deckungsbeitragstückRoh;
 
-  // Source-derived values; review when the underlying legal basis changes.
   let zufallszahl = Math.floor(Math.random() * 16) + 10;
   const gewinnschwelleMitVerlustRoh = Math.round(
     gewinnschwelle - (zufallszahl * gewinnschwelle) / 100,
@@ -951,13 +928,12 @@ async function generateChart() {
   } else if (aufgabenVariante === "variante2") {
     randomAufgabeSatz = 0.7; // Will trigger variant 2 (>= 0.5)
   } else {
-    randomAufgabeSatz = 0.3; // Source-derived values; review when the underlying legal basis changes.
+    randomAufgabeSatz = 0.3;
   }
 
   aufgabeSatz = "";
   if (aufgabenVariante === "variante3") {
     // Variante 3: Nur das Grafikdiagramm ist gegeben (ohne Beschriftung der
-    // Source-derived values; review when the underlying legal basis changes.
     aufgabeSatz += `<p>${aufgabeGrafik}</p>`;
     aufgabeSatz += `<p>${unternehmenHtml} möchte die Gewinnschwelle ermitteln. Es liegt die obige Darstellung vor. Ermitteln Sie daraus die <b>Gewinnschwellenmenge</b>.</p>`;
   } else if (aufgabenVariante === "variante4") {
@@ -965,7 +941,6 @@ async function generateChart() {
     aufgabeSatz += `<p>Für ${unternehmenHtml} sind in der Grafik die Fachbegriffe durch die Buchstaben <b>A</b>, <b>B</b>, <b>C</b>, <b>D</b> und <b>E</b> ersetzt.</p>`;
     aufgabeSatz += `<p>Nennen Sie für jeden Buchstaben den zugehörigen Fachbegriff (z. B. „A = …“).</p>`;
   } else {
-    // Source-derived values; review when the underlying legal basis changes.
     if (randomAufgabeSatz < 0.5) {
       aufgabeSatz += `${unternehmenHtml} plant die Produktion von Fertigerzeugnissen, die zu einem Nettoverkaufspreis von ${nettoverkaufserlösestück} verkauft werden sollen.
       Die Fixkosten belaufen sich auf ${fixkosten}. Bei der Produktion entstehen variable Kosten je Stück in Höhe von ${variablestückkosten}.
@@ -980,7 +955,6 @@ async function generateChart() {
   let loesungSatz = `<h2 class="loesung">Lösung</h2>`;
   loesungSatz += gsBepunktungTag(gsBepunktung(aufgabenVariante));
   if (aufgabenVariante === "variante3") {
-    // Source-derived values; review when the underlying legal basis changes.
     loesungSatz += `<p>Die Gewinnschwelle liegt am Schnittpunkt der Gesamtkostenlinie mit der Linie der Nettoverkaufserlöse. Von diesem Punkt geht man senkrecht nach unten bis zur x-Achse.</p>`;
     loesungSatz += `<br>`;
     loesungSatz += `<p><b>Abgelesene Gewinnschwellenmenge: ${gewinnzone} Stück</b></p>`;
@@ -1030,7 +1004,6 @@ async function generateChart() {
     loesungSatz += `Es müssen ${gewinnzone} Fertigerzeugnisse produziert und abgesetzt werden; diese Menge ist die kritische Menge (Gewinnschwelle), ab der die Gewinnzone beginnt.`;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // damit Editor-Wert und Quelle synchron bleiben.
   const gsContainer = document.getElementById("gewinnschwelleAufgabeContainer");
   if (window.JoditEditor && gsContainer._jodit) {
@@ -1039,7 +1012,6 @@ async function generateChart() {
     gsContainer.innerHTML = aufgabeSatz + loesungSatz;
   }
 
-  // Source-derived values; review when the underlying legal basis changes.
   // den Adopt auch auf ApexCharts-Seiten (Muster aus lb8-2-bestellmenge).
   if (window.JoditEditor && !gsContainer._jodit) {
     gsContainer.setAttribute("data-jodit-init", "1");
@@ -1088,7 +1060,6 @@ function gsAktualisiereExportButtons(variante) {
     zuordnung.style.display = variante === "variante4" ? "" : "none";
 }
 
-// Source-derived values; review when the underlying legal basis changes.
 /**
  * Implements gsAufgabeHtml.
  *
@@ -1101,7 +1072,6 @@ function gsAufgabeHtml() {
     window.JoditEditor && el._jodit
       ? window.JoditEditor.getHTML(el)
       : el.innerHTML;
-  // Source-derived values; review when the underlying legal basis changes.
   return html
     .replace(/<div class="seitenumbruch"[^>]*>[\s\S]*?<\/div>/g, "")
     .replace(/<div class="seitenumbruch"[^>]*><\/div>/g, "");
@@ -1115,7 +1085,6 @@ function gsAufgabeHtml() {
 function gsAufgabeElement() {
   const el = document.getElementById("gewinnschwelleAufgabeContainer");
   if (window.JoditEditor && el && el._jodit) {
-    // Source-derived values; review when the underlying legal basis changes.
     return el._jodit.editor || el.closest(".jodit-container") || el;
   }
   return el;
@@ -1943,7 +1912,6 @@ function exportiereScormGewinnschwelle() {
 }
 window.exportiereScormGewinnschwelle = exportiereScormGewinnschwelle;
 
-// Source-derived values; review when the underlying legal basis changes.
 document.addEventListener("DOMContentLoaded", function () {
   const kundeSelect = document.getElementById("marketingKunde");
   if (kundeSelect) {
