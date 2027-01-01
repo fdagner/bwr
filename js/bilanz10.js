@@ -1179,7 +1179,7 @@ function generateBilanzUndKennzahlen() {
     return;
   }
   const punkte = b10GesamtPunkte(eintraege);
-  const punkteTag = punkteTag(punkte);
+  const punkteTagHtml = punkteTag(punkte);
   const jahr = new Date().getFullYear();
   letzteBilanz10Aufgabe = {
     eintraege: eintraege,
@@ -1205,7 +1205,7 @@ function generateBilanzUndKennzahlen() {
     `<li>Beurteilen Sie ${eineKennzahl ? "die Kennzahl anhand des Zielwerts" : "jede Kennzahl anhand der Zielwerte"} und treffen Sie eine Aussage über die derzeitige wirtschaftliche Lage des Unternehmens.</li>` +
     `<li>Leiten Sie unter Betrachtung der in ${eineKennzahl ? "die Formel" : "die Formeln"} eingesetzten Größen ${eineKennzahl ? "eine konkrete Maßnahme" : "je Kennzahl eine konkrete Maßnahme"} ab, um ${eineKennzahl ? "die Kennzahl" : "die Kennzahlen"} zu verbessern.</li>` +
     `</ol>` +
-    `<h2 class="loesung">Lösung ${punkteTag}</h2>` +
+    `<h2 class="loesung">Lösung ${punkteTagHtml}</h2>` +
     b10LoesungHtml(eintraege, daten);
 
   if (window.JoditEditor && typeof window.JoditEditor.setContent === "function") {
