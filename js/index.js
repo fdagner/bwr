@@ -2460,6 +2460,9 @@ function setAsMyCompany() {
   // Speichere im Local Storage
   localStorage.setItem("myCompany", selectedName);
 
+  // Andere Tabs erhalten automatisch ein storage-Event, der eigene Tab nicht.
+  window.dispatchEvent(new StorageEvent("storage", { key: "myCompany" }));
+
   // Aktualisiere die Anzeige
   updateMyCompanyStatus();
 
@@ -2480,6 +2483,7 @@ function clearMyCompany() {
   }
 
   localStorage.removeItem("myCompany");
+  window.dispatchEvent(new StorageEvent("storage", { key: "myCompany" }));
   updateMyCompanyStatus();
 
   zeigeModal("Standard-Unternehmen wurde entfernt.");
