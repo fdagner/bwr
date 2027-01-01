@@ -597,7 +597,7 @@ function setKundeGst(name) {
 // ZUFALLSWERTE
 // ============================================================================
 
-/** Setzt zufällige Startwerte für Gewerbeertrag und Hebesatz in die Eingabefelder. */
+/** Setzt zufällige Startwerte für Gewerbeertrag, Hebesatz und Standortfaktoren. */
 function setzeZufallswerte() {
   const gewerbeertrag = generateRandomGewerbeertrag();
   const freibetrag = 24500;
@@ -612,6 +612,46 @@ function setzeZufallswerte() {
 
   const elM = document.getElementById("inputSteuermesszahl");
   if (elM && !elM.value) elM.value = "3,5";
+
+  // 3–4 Standortfaktoren zufällig auswählen, mindestens einer je Pool.
+  const checkboxen = Array.from(
+    document.querySelectorAll(
+      '#standortCheckboxContainer input[type="checkbox"]',
+    ),
+  );
+  if (checkboxen.length === 0) return;
+  checkboxen.forEach((cb) => {
+    cb.checked = false;
+  });
+
+  const harte = shuffleArray(
+    checkboxen.filter((cb) => cb.dataset.pool === "hart"),
+  );
+  const weiche = shuffleArray(
+    checkboxen.filter((cb) => cb.dataset.pool === "weich"),
+  );
+  const gesamt = Math.min(
+    checkboxen.length,
+    3 + Math.floor(Math.random() * 2),
+  );
+
+  if (harte.length && weiche.length) {
+    const harteAnzahl =
+      1 + Math.floor(Math.random() * Math.min(harte.length, gesamt - 1));
+    const weicheAnzahl = Math.min(weiche.length, gesamt - harteAnzahl);
+    harte.slice(0, harteAnzahl).forEach((cb) => {
+      cb.checked = true;
+    });
+    weiche.slice(0, weicheAnzahl).forEach((cb) => {
+      cb.checked = true;
+    });
+  } else {
+    shuffleArray(checkboxen)
+      .slice(0, gesamt)
+      .forEach((cb) => {
+        cb.checked = true;
+      });
+  }
 }
 
 // ============================================================================
@@ -811,9 +851,9 @@ document.addEventListener("DOMContentLoaded", () => {
       fillCompanyDropdownGst();
       autoSelectMyCompanyGst();
       setzeZufallswerte();
+      zeigeGewerbesteuerAufgaben();
     })
     .catch(() => {});
-  zeigeGewerbesteuerAufgaben();
 });
 
 // Container nach erster Generierung sichtbar machen (ehemals Inline-Script)

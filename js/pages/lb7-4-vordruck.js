@@ -476,12 +476,14 @@ function erstelleVordrucke() {
     document.getElementById("vdProdukt")?.value?.trim() || "Fertigerzeugnisse";
   const mitRabatt = document.getElementById("optMitRabattVD")?.checked ?? false;
   const verkInfo = getUnternehmenInfoVD(verkName);
-  document.getElementById("vordruck-ausgabe").innerHTML = erstelleVordruck(
-    verkName,
-    verkInfo,
-    produkt,
-    mitRabatt,
-  );
+  const html = erstelleVordruck(verkName, verkInfo, produkt, mitRabatt);
+  const container = document.getElementById("Container");
+  if (!container) return;
+  if (window.JoditEditor && typeof window.JoditEditor.setContent === "function") {
+    window.JoditEditor.setContent(container, html);
+  } else {
+    container.innerHTML = html;
+  }
 }
 
 // ============================================================================
