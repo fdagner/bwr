@@ -192,17 +192,20 @@ function fillCompanyDropdowns() {
 }
 
 /** Wählt das eigene oder das erste Modellunternehmen im Kunden-Dropdown aus. */
-function autoSelectMyCompany() {
+function irAutoSelectMyCompany() {
   const kundeSelect = document.getElementById("irKunde");
   if (!kundeSelect) return;
 
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (
-    myCompanyName &&
-    [...kundeSelect.options].some((o) => o.value === myCompanyName)
-  ) {
-    kundeSelect.value = myCompanyName;
-  } else {
+  let eigenesUnternehmenGewaehlt = false;
+  autoSelectMyCompany({
+    selector: "#irKunde",
+    dispatchChange: false,
+    onSelect: () => {
+      eigenesUnternehmenGewaehlt = true;
+    },
+  });
+
+  if (!eigenesUnternehmenGewaehlt) {
     // Fallback: erstes Modellunternehmen der YAML
     const modell = (yamlData || []).find(
       (c) => c?.unternehmen?.branche?.trim() === "Modellunternehmen",
@@ -2341,14 +2344,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (typeof yamlData !== "undefined" && yamlData && yamlData.length > 0) {
     fillCompanyDropdowns();
-    autoSelectMyCompany();
+    irAutoSelectMyCompany();
     generiereAufgabe();
   } else {
     document.addEventListener(
       "yamlDataLoaded",
       () => {
         fillCompanyDropdowns();
-        autoSelectMyCompany();
+        irAutoSelectMyCompany();
         generiereAufgabe();
       },
       { once: true },
