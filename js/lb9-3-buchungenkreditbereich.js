@@ -876,14 +876,6 @@ function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
-/** Bereinigt HTML-Text zu Klartext für den SCORM-Export. */
-function scormText(wert) {
-  return String(wert || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\s(?=[.,;:!?])/g, "")
-    .trim();
-}
 
 /** Baut die SCORM-Falldaten (Text und Soll-/Haben-Buchungen) aus einem Geschäftsfall. */
 function scormBaueFallKredit(gf) {
@@ -1175,43 +1167,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(promptText)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // INITIALISIERUNG
@@ -1255,26 +1211,4 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 

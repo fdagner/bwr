@@ -888,27 +888,6 @@ function initializeURLParameters() {
 
 // Initialisierung beim Seitenladen.
 
-/** Wählt das gespeicherte Modellunternehmen nur in leeren Auswahlfeldern aus. */
-function autoSelectMyCompanyOnlyIfNeeded() {
-  const company = localStorage.getItem("myCompany");
-  if (!company) return;
-
-  document.querySelectorAll("select.meinUnternehmen").forEach((select) => {
-    if (
-      !select.value ||
-      select.value.trim() === "" ||
-      select.value === "Bitte wählen"
-    ) {
-      const opt = Array.from(select.options).find(
-        (o) => o.value === company || o.text === company,
-      );
-      if (opt) {
-        select.value = opt.value;
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    }
-  });
-}
 
 // Beim Laden zuerst Modellunternehmen setzen und URL-Parameter anwenden
 document.addEventListener("DOMContentLoaded", () => {

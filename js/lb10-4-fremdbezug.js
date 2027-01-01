@@ -64,23 +64,9 @@ function fillCompanyDropdowns() {
     kundeSelect.appendChild(option);
   });
 
-  autoSelectMyCompany();
+  autoSelectMyCompany({ selector: "#marketingKunde", match: "includes", dispatchChange: false });
 }
 
-/** Wählt das im localStorage gespeicherte eigene Unternehmen im Dropdown aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-  const dropdown = document.getElementById("marketingKunde");
-  if (dropdown) {
-    const match = Array.from(dropdown.options).find((o) =>
-      o.value.includes(myCompanyName),
-    );
-    if (match) {
-      dropdown.value = match.value;
-    }
-  }
-}
 
 
 /** Liefert eine Zufallszahl zwischen min und max im vorgegebenen Schritt-Raster. */
@@ -816,41 +802,7 @@ const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschafts-Assistent für Schüler der Realschule (BwR), 10. Klasse. Du hilfst beim Verständnis der Kosten- und Entscheidungsrechnung im Bereich Fremdbezug und Eigenfertigung.
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK

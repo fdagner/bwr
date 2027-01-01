@@ -126,11 +126,7 @@ function moodleBetrag(str) {
   * @returns {string} Escaped string.
   */
 function moodleEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return xmlEscape(s);
 }
 
 /**

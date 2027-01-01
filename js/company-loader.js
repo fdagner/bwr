@@ -56,17 +56,7 @@ var yamlData = [];
     return out;
   }
 
-   /** Lädt die benutzerdefinierten Unternehmen aus dem Local Storage. */
-   function getUserCompanies() {
-    const stored = localStorage.getItem("userCompanies");
-    if (!stored) return [];
-    try {
-      return JSON.parse(stored) || [];
-    } catch (e) {
-      return [];
-    }
-  }
-   /** Speichert die benutzerdefinierten Unternehmen im Local Storage. */
+      /** Speichert die benutzerdefinierten Unternehmen im Local Storage. */
    function saveUserCompanies(companies) {
     localStorage.setItem("userCompanies", JSON.stringify(companies || []));
   }

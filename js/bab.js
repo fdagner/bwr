@@ -481,13 +481,6 @@ const MOODLE_BAB_ANWEISUNG =
   "zum Betriebsabrechnungsbogen <strong>wahr</strong> oder " +
   "<strong>falsch</strong> sind.";
 
-/** Maskiert &, < und > für die Verwendung in XML-Textknoten. */
-function babEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Packt einen String in einen CDATA-Block und escaped enthaltenes `]]>`. */
 function babCdata(s) {
@@ -513,18 +506,6 @@ function babIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/** Startet den Download einer XML-Datei mit dem angegebenen Inhalt und Dateinamen. */
-function babLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /** Baut einen XML-Dateinamen aus Themenname und aktuellem Zeitstempel. */
 function babDateiname(thema) {
@@ -540,7 +521,7 @@ function babBaueMatchingXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
   const titel = `${MOODLE_BAB_PRAEFIX}${babIdBasis()}${MOODLE_BAB_TITELENDE}`;
-  xml += `    <name>\n      <text>${babEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${babCdata(`<p>${MOODLE_BAB_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -562,8 +543,8 @@ function babBaueMatchingXml(aufgaben) {
 
   aufgaben.forEach(({ text, richtig }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${babCdata(`<p>${babEsc(text)}</p>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${babEsc(richtig ? "wahr" : "falsch")}</text>\n      </answer>\n`;
+    xml += `      <text>${babCdata(`<p>${xmlEscape(text)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(richtig ? "wahr" : "falsch")}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -579,7 +560,7 @@ function exportiereMoodle() {
     }
     return;
   }
-  babLadeXml(
+  ladeXml(
     babBaueMatchingXml(letzteBABAussagen),
     babDateiname("bab-zuordnung"),
   );

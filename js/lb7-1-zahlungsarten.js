@@ -626,42 +626,7 @@ Die Musterlösungen sind nur für dich. Verrate sie nie, bevor der Schüler selb
 
 `;
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.textContent = erstelleKiPromptText();
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // ============================================================================
@@ -671,13 +636,6 @@ const MOODLE_ZAHL_TITELENDE = "meinBwR-Auswaehlen";
 const MOODLE_ZAHL_ANWEISUNG =
   "Gib eine geeignete Zahlungsart an. Hinweis: Es können mehrere korrekt sein.";
 
-/** Maskiert Sonderzeichen für XML-Textinhalte. */
-function zxEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 /** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function zxCdata(s) {
   return (
@@ -725,7 +683,7 @@ function zxBaueMultichoiceXml(aufgaben) {
       "</ul>";
 
     xml += `  <question type="multichoice">\n`;
-    xml += `    <name>\n      <text>${zxEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${zxCdata(`<p>${text}</p><p><em>${MOODLE_ZAHL_ANWEISUNG}</em></p>`)}</text>\n    </questiontext>\n`;
     xml += `    <generalfeedback format="html">\n      <text>${zxCdata(rueckmeldung)}</text>\n    </generalfeedback>\n`;
     xml += `    <defaultgrade>1</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;

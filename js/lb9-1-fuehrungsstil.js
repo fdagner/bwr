@@ -461,37 +461,7 @@ function generiereAufgaben() {
   }
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und gibt eine Rückmeldung. */
-function kopiereKiPrompt() {
-  const text = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      btn.textContent = "Kopiert!";
-      btn.classList.add("copied");
-      setTimeout(() => {
-        btn.textContent = "Prompt kopieren";
-        btn.classList.remove("copied");
-      }, 2500);
-    })
-    .catch(() => zeigeModal("Kopieren nicht möglich."));
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  if (hidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // alle Aufgaben in EINER Frage
@@ -507,10 +477,7 @@ const MOODLE_FS_ABLENKER = [];
 
 /** Maskiert Sonderzeichen für XML-Textinhalte. */
 function mfEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return xmlEscape(s);
 }
 /** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function mfCdata(s) {
@@ -552,24 +519,6 @@ function fsLeseAufgaben() {
   );
 }
 
-/**
- * Startet den Download einer XML-Datei.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Dateiname.
- * @returns {void}
- */
-function fsLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Baut einen Dateinamen mit Zeitstempel für den Führungsstil-Export.
@@ -640,7 +589,7 @@ function exportiereMoodle() {
       label: stilLabel(a.stil),
     })),
   );
-  fsLadeXml(xml, fsDateiname("fuehrungsstil-zuordnung"));
+  ladeXml(xml, fsDateiname("fuehrungsstil-zuordnung"));
 }
 
 generiereAufgaben();

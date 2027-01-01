@@ -803,30 +803,12 @@ Was du NICHT tust:
 
 /** Kopiert den KI-Prompt in die Zwischenablage und bestätigt kurz am Button. */
 function kopiereKiPromptProz() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT_PROZ)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✅ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() => {
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
+  kopiereKiPromptText(KI_ASSISTENT_PROMPT_PROZ);
 }
 
 /** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschauProz() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  vorschau.style.display = hidden ? "block" : "none";
-  btn.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
+  toggleKiPromptVorschau();
 }
 
 // ============================================================================
@@ -847,13 +829,6 @@ const PD_GRUENDE = [
   "einen Anteil an einem Ganzen",
 ];
 
-/** Escaped Sonderzeichen (&, <, >) für XML-Ausgaben. */
-function pdEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 /** Verpackt Text in einen CDATA-Abschnitt für Moodle-XML. */
 function pdCdata(s) {
   return (
@@ -935,7 +910,7 @@ function pdBaueClozeXml(daten) {
   ];
 
   const fragetext =
-    `<p><img src="@@PLUGINFILE@@/${bildName}" alt="${pdEsc(alt)}" width="${breite}" style="max-width:100%;height:auto;"></p>` +
+    `<p><img src="@@PLUGINFILE@@/${bildName}" alt="${xmlEscape(alt)}" width="${breite}" style="max-width:100%;height:auto;"></p>` +
     `<ol>${punkte.map((p) => `<li style="margin-bottom:1em;">${p}</li>`).join("")}</ol>`;
 
   const rechenweg =
@@ -948,7 +923,7 @@ function pdBaueClozeXml(daten) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
-  xml += `    <name>\n      <text>${pdEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${pdCdata(fragetext)}</text>\n`;
   xml += `      <file name="${bildName}" path="/" encoding="base64">${base64}</file>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text>${pdCdata(rechenweg)}</text>\n    </generalfeedback>\n`;

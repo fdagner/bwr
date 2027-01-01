@@ -2988,41 +2988,7 @@ VERBOTEN
 - Keine langen Erklärungen am Stück – immer mit Rückfrage enden.
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // BYCS-EXPORT: KI-FREITEXT UND KI-FEEDBACK (ALLE AUFGABENVARIANTEN)
@@ -3035,13 +3001,7 @@ function toggleKiPromptVorschau() {
  * @returns {string} HTML des Tags.
  */
 function teilkostenPunkteTag(punkte) {
-  const n = Math.max(0, Number(punkte) || 0);
-  return (
-    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
-    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
-    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
-  );
+  return punkteTag(punkte, { verticalAlign: true, marginLeft: true });
 }
 
 /**
@@ -4854,20 +4814,4 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-    }
-  });
-}
 

@@ -235,19 +235,6 @@ const BA_OHNE_KREUZ_IDS = ["maschine-ziel"];
 
 let letzteBegriffeFaelle = [];
 
-/**
- * Escaped Text für die HTML-Ausgabe.
- *
- * @param {string} text Text.
- * @returns {string} HTML-sicherer Text.
- */
-function baEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Formatiert einen Betrag mit zwei Nachkommastellen und Eurozeichen.
@@ -318,12 +305,7 @@ function baWaehleFaelle(anzahl) {
  * @returns {string} HTML.
  */
 function baPunkteTag(punkte) {
-  return (
-    `<span style="display:inline-block;padding:2px 10px;border-radius:12px;` +
-    `background:#eceff3;color:#5a6672;font-size:12px;font-weight:600;` +
-    `line-height:1.7;letter-spacing:0.02em;white-space:nowrap;vertical-align:middle;">` +
-    `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}</span>`
-  );
+  return punkteTag(punkte, { verticalAlign: true });
 }
 
 /**
@@ -363,7 +345,7 @@ function baTabelleHtml(faelle, loesung) {
       (fall, index) =>
         `<tr>` +
         `<td style="${tdNr}">${index + 1}</td>` +
-        `<td style="${tdText}">${baEsc(fall.text)}</td>` +
+        `<td style="${tdText}">${xmlEscape(fall.text)}</td>` +
         `<td style="${tdBox}">${zelle(fall.ausgabe)}</td>` +
         `<td style="${tdBox}">${zelle(fall.aufwand)}</td>` +
         `<td style="${tdBox}">${zelle(fall.einnahme)}</td>` +
@@ -429,7 +411,7 @@ function generateBegriffeAbgrenzen() {
   const punkteTag = baPunkteTag(punkte);
 
   const aufgabe =
-    `<p style="line-height:1.6;">Für ${baEsc(firma)} liegen folgende Geschäftsvorfälle vor. Tragen Sie ein X ein, wenn eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und tragen Sie auch dort ein X ein.</p>` +
+    `<p style="line-height:1.6;">Für ${xmlEscape(firma)} liegen folgende Geschäftsvorfälle vor. Tragen Sie ein X ein, wenn eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist, und tragen Sie auch dort ein X ein.</p>` +
     baTabelleHtml(faelle, false);
 
   const loesung =
@@ -440,7 +422,7 @@ function generateBegriffeAbgrenzen() {
     faelle
       .map(
         (fall) =>
-          `<li style="margin:0 0 5px;">${baEsc(fall.begruendung)}</li>`,
+          `<li style="margin:0 0 5px;">${xmlEscape(fall.begruendung)}</li>`,
       )
       .join("") +
     `</ol>`;
@@ -508,7 +490,7 @@ function baClozeXml(faelle) {
     "color:#2f6f96;font-size:13px;font-weight:700;vertical-align:top;" +
     "white-space:nowrap;";
   const fragetext =
-    `<p style="${introStyle}">Für ${baEsc(faelle.firma || "")} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
+    `<p style="${introStyle}">Für ${xmlEscape(faelle.firma || "")} liegen folgende Geschäftsvorfälle vor. Kreuzen Sie an, ob eine Ausgabe, ein Aufwand, eine Einnahme und/oder ein Ertrag vorliegt. Entscheiden Sie außerdem, ob der Vorgang bestandswirksam oder erfolgswirksam ist.</p>` +
     faelle
       .map((fall, index) => {
         const begriffe = [
@@ -536,7 +518,7 @@ function baClozeXml(faelle) {
           `<span style="display:inline-block;min-width:24px;height:24px;line-height:24px;` +
           `text-align:center;border-radius:12px;background:#2f6f96;color:#ffffff;` +
           `font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle;">${index + 1}</span>` +
-          `${baEsc(fall.text)}` +
+          `${xmlEscape(fall.text)}` +
           `</td>` +
           `</tr>` +
           `<tr>` +
@@ -558,7 +540,7 @@ function baClozeXml(faelle) {
     `<p><strong>Begründungen:</strong></p>` +
     `<ol>` +
     faelle
-      .map((fall) => `<li>${baEsc(fall.begruendung)}</li>`)
+      .map((fall) => `<li>${xmlEscape(fall.begruendung)}</li>`)
       .join("") +
     `</ol>`;
 
@@ -662,7 +644,7 @@ function baScormFall(fall) {
   return {
     text: fall.text,
     teile: [baScormLueckeTeil(fall)],
-    loesungHtml: `<p><strong>Begründung:</strong> ${baEsc(fall.begruendung)}</p>`,
+    loesungHtml: `<p><strong>Begründung:</strong> ${xmlEscape(fall.begruendung)}</p>`,
   };
 }
 
@@ -907,50 +889,8 @@ function erstelleKiPromptText() {
   );
 }
 
-/**
- * Kopiert den KI-Assistenten-Prompt in die Zwischenablage und gibt eine kurze Rückmeldung am Button.
- */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(function () {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(function () {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(function (err) {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-        "Kopieren",
-      );
-    });
-}
 window.kopiereKiPrompt = kopiereKiPrompt;
 
-/**
- * Blendet die Vorschau des KI-Prompts ein oder aus und aktualisiert die Button-Beschriftung.
- */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▴";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▾";
-  }
-}
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
 // ============================================================================

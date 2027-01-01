@@ -392,41 +392,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // ============================================================================
@@ -441,10 +407,7 @@ const MOODLE_ENTGELT_PUNKTE_PRO_AUFGABE = 1;
 
 /** Escaped Sonderzeichen für die Verwendung in XML. */
 function mxEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return xmlEscape(s);
 }
 /** Packt einen Text in einen CDATA-Block für Moodle-XML. */
 function mxCdata(s) {
@@ -525,24 +488,6 @@ function exportiereMoodle() {
 // INITIALISIERUNG
 // ============================================================================
 
-/**
- * Wählt das in `localStorage` gespeicherte eigene Unternehmen automatisch in passenden Dropdowns aus.
- */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-    }
-  });
-}
 
 // Initialisierung: Dropdowns befüllen und Fälle anzeigen
 document.addEventListener("DOMContentLoaded", () => {

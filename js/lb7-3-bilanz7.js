@@ -108,15 +108,6 @@ function bilanz7Betrag(n) {
   return formatBetrag(n);
 }
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function bilanz7PunkteTag(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 /**
  * Liefert das Jahr der Eröffnungsbilanz.
@@ -201,7 +192,7 @@ function bilanz7LoesungHtml(stand) {
   const zeile = (text) =>
     `<p style="font-family:'Courier New',monospace; font-size:0.95em; margin:6px 0;">${text}</p>`;
   // Rechenwege als Lösungszeilen ausgeben
-  let html = `<h2 class="loesung">Lösung ${bilanz7PunkteTag(BILANZ7_PUNKTE)}</h2>`;
+  let html = `<h2 class="loesung">Lösung ${punkteTag(BILANZ7_PUNKTE)}</h2>`;
   html += zeile("Anlagevermögen = " + wege.av);
   html += zeile("Eigenkapital = " + wege.ek);
   html += zeile("Fremdkapital = " + wege.fk);
@@ -435,14 +426,6 @@ function bilanz7Fuellen() {
 // MOODLE-EXPORT: LÜCKENTEXT
 // ============================================================================
 
-/** Maskiert einen Wert für XML-Textknoten und Attribute. */
-function bilanz7Esc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Verpackt einen Wert in einen CDATA-Block für Moodle-XML. */
 function bilanz7Cdata(s) {
@@ -491,7 +474,7 @@ function bilanz7ClozeFeld(wert) {
   ].filter((variante, index, liste) => liste.indexOf(variante) === index);
   return (
     "{1:SHORTANSWER:=" +
-    varianten.map((variante) => bilanz7Esc(variante)).join("~=") +
+    varianten.map((variante) => xmlEscape(variante)).join("~=") +
     "}"
   );
 }
@@ -503,7 +486,7 @@ function bilanz7ClozeFeld(wert) {
  * @returns {string} HTML des Fragetexts.
  */
 function bilanz7ClozeFrageHtml(stand) {
-  let html = `<p>${bilanz7Esc(
+  let html = `<p>${xmlEscape(
     bilanz7AuftragText(bilanz7FirmenName()),
   )}</p>`;
   html += bilanz7TabelleHtml();
@@ -524,13 +507,13 @@ function bilanz7ClozeXml(stand) {
   const titel = `${BILANZ7_MOODLE_PRAEFIX}${bilanz7IdBasis()}${BILANZ7_MOODLE_TITELENDE}`;
   const feedback =
     `<p><strong>Lösung</strong></p>` +
-    `<p>Anlagevermögen = ${bilanz7Esc(wege.av)}</p>` +
-    `<p>Eigenkapital = ${bilanz7Esc(wege.ek)}</p>` +
-    `<p>Fremdkapital = ${bilanz7Esc(wege.fk)}</p>`;
+    `<p>Anlagevermögen = ${xmlEscape(wege.av)}</p>` +
+    `<p>Eigenkapital = ${xmlEscape(wege.ek)}</p>` +
+    `<p>Fremdkapital = ${xmlEscape(wege.fk)}</p>`;
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
-  xml += `    <name>\n      <text>${bilanz7Esc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${bilanz7Cdata(bilanz7ClozeFrageHtml(stand))}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text>${bilanz7Cdata(feedback)}</text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${BILANZ7_PUNKTE}</defaultgrade>\n`;
@@ -594,7 +577,7 @@ function bilanz7ErstelleKiPrompt() {
  */
 function bilanz7FrageHtml(stand) {
   return (
-    `<p>${bilanz7Esc(
+    `<p>${xmlEscape(
       bilanz7AuftragText(bilanz7FirmenName()),
     )}</p>` + bilanz7TabelleHtml()
   );
@@ -684,11 +667,11 @@ function bilanz7BaueKiXml(stand, inhalt) {
 function bilanz7ScormFall(stand) {
   const wege = bilanz7Rechenwege(stand);
   /** Formatiert einen Betrag mit Eurozeichen für die SCORM-Lösung. */
-  const betrag = (n) => bilanz7Esc(bilanz7Betrag(n)) + " €";
+  const betrag = (n) => xmlEscape(bilanz7Betrag(n)) + " €";
   let loesung = "<h3>Lösung</h3><ul>";
-  loesung += `<li><strong>Anlagevermögen:</strong> ${betrag(stand.avSumme)} (${bilanz7Esc(wege.av)})</li>`;
-  loesung += `<li><strong>Eigenkapital:</strong> ${betrag(stand.ek)} (${bilanz7Esc(wege.ek)})</li>`;
-  loesung += `<li><strong>Fremdkapital:</strong> ${betrag(stand.fkSumme)} (${bilanz7Esc(wege.fk)})</li>`;
+  loesung += `<li><strong>Anlagevermögen:</strong> ${betrag(stand.avSumme)} (${xmlEscape(wege.av)})</li>`;
+  loesung += `<li><strong>Eigenkapital:</strong> ${betrag(stand.ek)} (${xmlEscape(wege.ek)})</li>`;
+  loesung += `<li><strong>Fremdkapital:</strong> ${betrag(stand.fkSumme)} (${xmlEscape(wege.fk)})</li>`;
   loesung += "</ul>";
 
   return {

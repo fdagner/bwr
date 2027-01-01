@@ -940,14 +940,6 @@ function exportiereMoodleKi() {
 // MOODLE-EXPORT: LÜCKENTEXT (CLOZE)
 // ============================================================================
 
-/** Maskiert XML-spezifische Zeichen für Textknoten und Attribute. */
-function zinsXmlEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Verpackt einen Wert in einen CDATA-Block für Moodle-XML.
@@ -1107,7 +1099,7 @@ function zinsBaueClozeXml(datenListe) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += "  <question type=\"cloze\">\n";
-  xml += `    <name>\n      <text>${zinsXmlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${zinsCdata(
     zinsClozeFrageHtml(datenListe),
   )}</text>\n    </questiontext>\n`;

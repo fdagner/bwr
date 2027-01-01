@@ -220,15 +220,6 @@ const MOODLE_ZIELE_ANWEISUNG =
 const MOODLE_ZIELE_PUNKTE_PRO_AUFGABE = 1;
 
 /**
- * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
- */
-function mzEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-/**
  * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
  */
 function mzCdata(s) {
@@ -280,7 +271,7 @@ function mzBaueMatchingXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
   const titel = `${MOODLE_ZIELE_PRAEFIX}${mzIdBasis()}${MOODLE_ZIELE_TITELENDE}`;
-  xml += `    <name>\n      <text>${mzEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${mzCdata(`<p>${MOODLE_ZIELE_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -292,8 +283,8 @@ function mzBaueMatchingXml(aufgaben) {
 
   aufgaben.forEach(({ text, label }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${mzCdata(`<p>${mzEsc(text)}</p><hr>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${mzEsc(label)}</text>\n      </answer>\n`;
+    xml += `      <text>${mzCdata(`<p>${xmlEscape(text)}</p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(label)}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 

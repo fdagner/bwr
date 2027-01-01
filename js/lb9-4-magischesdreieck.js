@@ -361,35 +361,7 @@ Was du NICHT tust:
 - Erkläre, dass das Ziel das eigene Nachdenken und kritische Urteilen ist
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Blendet die Prompt-Vorschau ein oder aus. */
-function toggleKiPromptVorschau() {
-  const v = document.getElementById("kiPromptVorschau");
-  const b = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(v).display === "none";
-  v.style.display = hidden ? "block" : "none";
-  b.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
-}
 
 // ============================================================================
 // MOODLE-EXPORT: ZUORDNUNG, KI-FREITEXT UND KI-FEEDBACK
@@ -424,13 +396,6 @@ function mdBepunktungTag() {
   );
 }
 
-/** Maskiert einen Wert für XML-Textknoten. */
-function mdEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Verpackt einen Wert in einen CDATA-Block für Moodle-XML. */
 function mdCdata(s) {
@@ -460,24 +425,6 @@ function mdIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Startet den Download einer XML-Datei.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Dateiname.
- * @returns {void}
- */
-function mdLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Baut einen Dateinamen mit Zeitstempel.
@@ -504,7 +451,7 @@ function mdBaueXml(aufgaben) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
-  xml += `    <name>\n      <text>${mdEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${mdCdata(`<p>${MOODLE_MD_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -526,8 +473,8 @@ function mdBaueXml(aufgaben) {
   // Teilfragen aus den Aussagen erzeugen
   aufgaben.forEach(({ aussage, korrekt }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${mdCdata(`<p>${mdEsc(aussage)}</p>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${mdEsc(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
+    xml += `      <text>${mdCdata(`<p>${xmlEscape(aussage)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -549,7 +496,7 @@ function exportiereMoodle() {
     zeigeModal("Bitte zuerst Aussagen erstellen (Neue Aufgabe).");
     return;
   }
-  mdLadeXml(
+  ladeXml(
     mdBaueXml(letzteAusgewaehlteAussagen),
     mdDateiname("magisches-dreieck-zuordnung"),
   );
@@ -588,7 +535,7 @@ function mdBaueKiFrageHtml(aufgaben) {
     "richtige Entscheidung und 1 Punkt für die richtige Begründung.</p>";
   html += "<ol>";
   aufgaben.forEach(({ aussage }) => {
-    html += `<li style="margin-bottom:0.8em;">${mdEsc(aussage)}</li>`;
+    html += `<li style="margin-bottom:0.8em;">${xmlEscape(aussage)}</li>`;
   });
   html += "</ol>";
   return html;
@@ -605,9 +552,9 @@ function mdBaueKiGraderHtml(aufgaben) {
   html += "<ol>";
   aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
     html += `<li style="margin-bottom:1em;">`;
-    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${mdEsc(aussage)}<br>`;
-    html += `<em>Bereich:</em> ${mdEsc(bereich)}<br>`;
-    html += `<em>Begründung:</em> ${mdEsc(begruendung)}<br>`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${xmlEscape(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${xmlEscape(bereich)}<br>`;
+    html += `<em>Begründung:</em> ${xmlEscape(begruendung)}<br>`;
     html +=
       "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
     html += `</li>`;
@@ -705,7 +652,7 @@ function exportiereMoodleKi() {
     zeigeModal(fehler);
     return;
   }
-  mdLadeXml(
+  ladeXml(
     mdBaueKiXml(letzteAusgewaehlteAussagen, inhalt),
     mdDateiname("magisches-dreieck-ki"),
   );

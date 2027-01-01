@@ -144,15 +144,6 @@ function renderTKontoAufgabe(titel, buchungen) {
 let letzteAufgabe = [];
 let letzteBuchungslesenHtml = "";
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function punkteTagWst(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 /** Mischt eine Kopie des Arrays zufällig (Fisher-Yates). */
 function shuffleArray(arr) {
@@ -207,10 +198,7 @@ const MOODLE_PREIS_PUNKTE_PRO_AUFGABE = 1; // Gewicht pro Dropdown
 
 /** Escaped Sonderzeichen (&, <, >) für XML-Ausgaben. */
 function mxEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return xmlEscape(s);
 }
 /** Verpackt Text in einen CDATA-Abschnitt für Moodle-XML. */
 function mxCdata(s) {
@@ -591,13 +579,13 @@ function generiereAufgabe() {
     (summe, k) => summe + k.buchungen.length,
     0,
   );
-  html += `<h2 style="margin-top:2.5em" class="loesung">Lösung ${punkteTagWst(anzahlBuchungen * 3)}</h2>`;
+  html += `<h2 style="margin-top:2.5em" class="loesung">Lösung ${punkteTag(anzahlBuchungen * 3)}</h2>`;
 
   html += `<strong>Geschäftsfälle:</strong>`;
   let nr = 1;
   alleKonten.forEach(({ key, buchungen }) => {
     buchungen.forEach((b) => {
-      html += `<p><strong>${nr}.</strong> ${geschaeftsfall(key, b)} ${punkteTagWst(3)}</p>`;
+      html += `<p><strong>${nr}.</strong> ${geschaeftsfall(key, b)} ${punkteTag(3)}</p>`;
       nr++;
     });
   });

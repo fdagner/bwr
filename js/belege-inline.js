@@ -363,54 +363,7 @@ window.addEventListener("load", function () {
 // Standardmäßig geöffneten Reiter aktivieren.
 document.getElementById("defaultOpen").click();
 
-/** Wählt das gespeicherte Modellunternehmen in allen passenden Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
 
-  if (!myCompanyName) return;
-
-  // Alle Unternehmens-Dropdowns durchsuchen.
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    // Passende Option suchen.
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      // Change-Event auslösen, damit andere Skripte reagieren.
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
-
-/** Wählt das gespeicherte Modellunternehmen nur in leeren Dropdowns vor. */
-function autoSelectMyCompanyOnlyIfNeeded() {
-  const company = localStorage.getItem("myCompany");
-  if (!company) return;
-
-  document.querySelectorAll("select.meinUnternehmen").forEach((select) => {
-  // Nur setzen, wenn das Feld leer oder ein Platzhalter ist.
-    if (
-      !select.value ||
-      select.value.trim() === "" ||
-      select.value === "Bitte wählen"
-    ) {
-      const opt = Array.from(select.options).find(
-        (o) => o.value === company || o.text === company,
-      );
-      if (opt) {
-        select.value = opt.value;
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    }
-  });
-}
 
 document.addEventListener("DOMContentLoaded", () => {
   initializeURLParameters(); // zuerst!

@@ -81,14 +81,6 @@ function immoFormatProzent(wert) {
   );
 }
 
-/** Escaped HTML-Sonderzeichen für die sichere Ausgabe im HTML. */
-function immoEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Liefert den Aufgabentext zur Zahlungsart des Kaufpreises. */
 function immoKaufZahlungText(ziel) {
@@ -518,7 +510,7 @@ function immoGeschaeftsfallHtml(d) {
       : "";
 
   return `
-    <p style="margin:0 0 6px;"><strong>Geschäftsfall:</strong> ${immoEsc(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.${grundbuchSatz}</p>
+    <p style="margin:0 0 6px;"><strong>Geschäftsfall:</strong> ${xmlEscape(kaufSatz)} Das Finanzamt setzt die Grunderwerbsteuer mit ${immoFormatProzent(d.steuerSatz)} des Gesamtkaufpreises fest.${grundbuchSatz}</p>
     ${notarBlock}`;
 }
 
@@ -569,10 +561,10 @@ function immoBuchungHtml(b) {
     soll.forEach((p, i) => {
       const letzteZeile = i === soll.length - 1;
       rows += `<tr>
-        <td style="border-width:0;min-width:105px;">${immoEsc(p.konto)}</td>
+        <td style="border-width:0;min-width:105px;">${xmlEscape(p.konto)}</td>
         <td style="border-width:0;text-align:right;min-width:120px;">${immoFormatEuro(p.betrag)}</td>
         <td style="border-width:0;text-align:center;min-width:40px;">${letzteZeile ? "an" : ""}</td>
-        <td style="border-width:0;min-width:105px;">${letzteZeile ? immoEsc(hKonto) : ""}</td>
+        <td style="border-width:0;min-width:105px;">${letzteZeile ? xmlEscape(hKonto) : ""}</td>
         <td style="border-width:0;text-align:right;min-width:120px;">${letzteZeile ? hBetrag : ""}</td>
       </tr>`;
     });
@@ -637,7 +629,7 @@ function immoVerteilungHtml(d) {
   const berechnungen = posten
     .map(
       ([label, gesamt, land, geb]) =>
-        `<li>${immoEsc(label)} ${immoFormatEuro(gesamt)}: Grundstück ${immoFormatEuro(gesamt)} × ${pLand} = ${immoFormatEuro(land)}; Gebäude ${immoFormatEuro(gesamt)} × ${pGeb} = ${immoFormatEuro(geb)}</li>`,
+        `<li>${xmlEscape(label)} ${immoFormatEuro(gesamt)}: Grundstück ${immoFormatEuro(gesamt)} × ${pLand} = ${immoFormatEuro(land)}; Gebäude ${immoFormatEuro(gesamt)} × ${pGeb} = ${immoFormatEuro(geb)}</li>`,
     )
     .join("");
 
@@ -725,7 +717,7 @@ function renderAufgaben() {
 
       ${geschaeftsfallHtml}
 
-      <ol>${aufgaben.map((a) => `<li>${immoEsc(a)}</li>`).join("")}</ol>
+      <ol>${aufgaben.map((a) => `<li>${xmlEscape(a)}</li>`).join("")}</ol>
     </div>
 
     <div class="loesung-section">
@@ -777,8 +769,8 @@ function immoNebenrechnungHtml(fall) {
       const fett = String(label).trim().startsWith("=");
       const stil = fett ? "font-weight:700;" : "";
       return `<tr>
-        <td style="padding:2px 18px 2px 0; white-space:nowrap; ${stil}">${immoEsc(label)}</td>
-        <td style="padding:2px 0; text-align:right; white-space:nowrap; ${stil}">${immoEsc(wert)}</td>
+        <td style="padding:2px 18px 2px 0; white-space:nowrap; ${stil}">${xmlEscape(label)}</td>
+        <td style="padding:2px 0; text-align:right; white-space:nowrap; ${stil}">${xmlEscape(wert)}</td>
       </tr>`;
     })
     .join("");
@@ -1348,7 +1340,7 @@ function immoErstelleGeschaeftsfaelle(kunde) {
 function immoGeschaeftsfaelleAufgabenHtml(d) {
   return `
     <ol>${d.faelle
-      .map((fall) => `<li style="margin-bottom:6px;">${immoEsc(fall.text)}</li>`)
+      .map((fall) => `<li style="margin-bottom:6px;">${xmlEscape(fall.text)}</li>`)
       .join("")}</ol>`;
 }
 
@@ -1769,37 +1761,12 @@ ${immoBuchungen(d)
 
 /** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung. */
 function kopiereKiPromptImmobilien() {
-  const text = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✓ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() => {
-      zeigeModal("Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.");
-    });
+  kopiereKiPrompt();
 }
 
 /** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschauImmobilien() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.textContent = erstelleKiPromptText();
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▴";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▾";
-  }
+  toggleKiPromptVorschau();
 }
 
 /** Aktualisiert die sichtbare KI-Prompt-Vorschau bei Änderungen. */

@@ -793,20 +793,6 @@ ${fazitHtml}`;
 // ============================================================================
 // AUTOMATISCHE UNTERNEHMENSAUSWAHL
 // ============================================================================
-/** Wählt in allen Dropdowns mit Klasse meinUnternehmen das in localStorage gespeicherte Unternehmen aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-  document.querySelectorAll("select.meinUnternehmen").forEach((dropdown) => {
-    const match = Array.from(dropdown.options).find(
-      (opt) => opt.value === myCompanyName,
-    );
-    if (match) {
-      dropdown.value = myCompanyName;
-      dropdown.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-}
 
 // ============================================================================
 // KI-PROMPT
@@ -878,41 +864,7 @@ Gib die fertige Lösung erst, wenn der Schüler selbst darauf gekommen ist.
 Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Zeichen (z. B. 12.000,00 €).
 `;
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung am Button. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = orig;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Button-Text. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  if (hidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
@@ -1162,18 +1114,6 @@ async function kopiereMoodleKiPrompt() {
 // SCORM-EXPORT
 // ============================================================================
 
-/**
- * Escapet Text für HTML in der SCORM-Beleg-Tabelle.
- *
- * @param {*} s Wert, der als Text escaped wird.
- * @returns {string} Escapter Text.
- */
-function kvScormEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /**
  * Baut die Angebotsübersicht als HTML-Beleg für das SCORM-Paket.
@@ -1195,9 +1135,9 @@ function kvScormBelegHtml(d) {
   let html =
     `<table style="border-collapse:collapse;width:100%;background:#fff;font-size:0.9rem;"><thead><tr>` +
     `<th style="${kopf}">Angaben</th>` +
-    `<th style="${kopf}">Angebot A – ${kvScormEsc(d.nameA)}</th>`;
+    `<th style="${kopf}">Angebot A – ${xmlEscape(d.nameA)}</th>`;
   if (zwei) {
-    html += `<th style="${kopf}">Angebot B – ${kvScormEsc(d.nameB)}</th>`;
+    html += `<th style="${kopf}">Angebot B – ${xmlEscape(d.nameB)}</th>`;
   }
   html += `</tr></thead><tbody>`;
   html += row(

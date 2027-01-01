@@ -6,11 +6,6 @@
 
 let kundeWerkstoffe = "<i>[Modellunternehmen]</i>";
 let yamlDataWerkstoffe = [];
-/** Liest die benutzerdefinierten Unternehmen aus localStorage. */
-function getUserCompanies() {
-  const stored = localStorage.getItem("userCompanies");
-  return stored ? JSON.parse(stored) : [];
-}
 
 /** Ergänzt yamlDataWerkstoffe um Benutzerunternehmen und sortiert nach Branche. */
 function mergeUserCompaniesIntoYamlDataWerkstoffe() {
@@ -652,21 +647,14 @@ function fillCompanyDropdownW() {
 
 /** Wählt das eigene Unternehmen vor und füllt die Bezeichnungsfelder. */
 function autoSelectMyCompanyW() {
-  const name = localStorage.getItem("myCompany");
-  if (!name) {
-    return;
-  }
-
-  const sel = document.getElementById("werkstoffeKunde");
-
-  const opt = Array.from(sel?.options || []).find((o) => o.value === name);
-
-  if (!opt) {
-    return;
-  }
-  sel.value = name;
-  kundeWerkstoffe = name;
-  fillBezeichnungsfelder(name);
+  autoSelectMyCompany({
+    selector: "#werkstoffeKunde",
+    dispatchChange: false,
+    onSelect: (name) => {
+      kundeWerkstoffe = name;
+      fillBezeichnungsfelder(name);
+    },
+  });
 }
 
 // ============================================================================
@@ -993,42 +981,7 @@ Du wartest stets auf die Eingabe des Schülers und gibst nichts vor. Dein Ziel i
 // KI-PROMPT AKTIONEN
 // ============================================================================
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptTextW();
-  navigator.clipboard
-    .writeText(promptText)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Zeigt oder verbirgt die Vorschau des KI-Prompts. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptTextW();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // BELEG-URL ERSTELLEN

@@ -787,41 +787,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // INITIALISIERUNG
@@ -861,22 +827,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/** Wählt das im localStorage gespeicherte eigene Unternehmen in allen Unternehmens-Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-    }
-  });
-}
 
 // ============================================================================
 // MOODLE-EXPORT: FRAGETYP ZUORDNUNG (matching)
@@ -905,19 +855,6 @@ function zkTypLabel(typ) {
   return ZK_TYP_LABEL[typ] || ZK_TYP_LABEL.neutral;
 }
 
-/**
- * Escapes a value for use in XML text nodes and attributes.
- *
- * @param {*} s Value to escape.
- * @returns {string} Escaped string.
- */
-function zkEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Wraps a value in a CDATA section safe for Moodle XML.
@@ -948,7 +885,7 @@ function zkIdBasis() {
  * @returns {string} HTML-freier Text mit escaptem Ampersand.
  */
 function zkPaarText(z1, z2) {
-  return `${zkEsc(z1.label)} &amp; ${zkEsc(z2.label)}`;
+  return `${xmlEscape(z1.label)} &amp; ${xmlEscape(z2.label)}`;
 }
 
 /**
@@ -975,7 +912,7 @@ function zkBaueMatchingXml(aufgaben) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
-  xml += `    <name>\n      <text>${zkEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${zkCdata(frage)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
@@ -990,7 +927,7 @@ function zkBaueMatchingXml(aufgaben) {
   aufgaben.forEach(({ z1, z2, beziehung }) => {
     xml += `    <subquestion format="html">\n`;
     xml += `      <text>${zkCdata(`<p>${zkPaarText(z1, z2)}</p>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${zkEsc(zkTypLabel(beziehung.typ))}</text>\n      </answer>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(zkTypLabel(beziehung.typ))}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -998,24 +935,6 @@ function zkBaueMatchingXml(aufgaben) {
   return xml;
 }
 
-/**
- * Lädt XML als Datei herunter.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Ziel-Dateiname.
- * @returns {void}
- */
-function zkLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Baut einen Dateinamen mit Zeitstempel.
@@ -1046,7 +965,7 @@ function exportiereMoodle() {
     return;
   }
   const xml = zkBaueMatchingXml(letzteZielbeziehungen);
-  zkLadeXml(xml, zkDateiname("zielbeziehungen-zuordnung"));
+  ladeXml(xml, zkDateiname("zielbeziehungen-zuordnung"));
 }
 
 // ============================================================================
@@ -1110,7 +1029,7 @@ function zkBaueKiGraderHtml(aufgaben) {
     html += `<li style="margin-bottom:1em;">`;
     html += `<strong>${zkPaarText(z1, z2)}</strong><br>`;
     html += `<span style="color:${farbe};"><strong>${zkTypLabel(beziehung.typ)}</strong></span><br>`;
-    html += `<em>Begründung:</em> ${zkEsc(beziehung.erklaerung)}<br>`;
+    html += `<em>Begründung:</em> ${xmlEscape(beziehung.erklaerung)}<br>`;
     html +=
       "<em>Bewertung:</em> 1 P richtige Zielbeziehung, 1 P schlüssige Begründung";
     html += `</li>`;
@@ -1205,7 +1124,7 @@ function exportiereMoodleKi() {
     return;
   }
   const xml = zkBaueKiXml(letzteZielbeziehungen, inhalt);
-  zkLadeXml(xml, zkDateiname("zielbeziehungen-ki"));
+  ladeXml(xml, zkDateiname("zielbeziehungen-ki"));
 }
 
 /**

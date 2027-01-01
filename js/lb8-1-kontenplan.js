@@ -448,11 +448,7 @@ const MOODLE_KONTENPLAN_TITELENDE = "meinBwR.de-Buchen";
 
 /** Maskiert Zeichen für die sichere Ausgabe in Moodle-XML. */
 function mxEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return xmlEscape(s);
 }
 /** Umhüllt einen Text als CDATA-Abschnitt für Moodle-XML. */
 function mxCdata(s) {
@@ -1027,43 +1023,7 @@ function aktualisiereMoodleButton() {
   btn.setAttribute("aria-label", label);
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    if (btn) btn.textContent = "Prompt ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    if (btn) btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // INIT

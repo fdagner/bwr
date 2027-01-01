@@ -1436,33 +1436,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/**
- * Wählt das in `localStorage` gespeicherte eigene Unternehmen automatisch in passenden Dropdowns aus.
- */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  // Finde alle Dropdowns mit class="meinUnternehmen"
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    // Suche nach der passenden Option
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      // Trigger change event falls andere Scripts darauf reagieren
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 
 // (Auto-Select und Chart-Update erfolgen jetzt event-basiert: autoSelectMyCompany()
 

@@ -29,127 +29,10 @@ const kontenDefinitionen = {
 // ============================================================================
 // KONTO-AUSWAHL FUNKTIONEN
 // ============================================================================
-/** Baut die Konto-Auswahl mit Kontrollkästchen nach Kontoart auf und aktualisiert die Auswahlanzeige. */
-function initializeKontoAuswahl() {
-  const kontoGrid = document.getElementById("kontoGrid");
-  if (!kontoGrid) return;
 
-  kontoGrid.innerHTML = "";
 
-  const typen = [
-    { art: "aktiv", label: "Aktivkonten" },
-    { art: "passiv", label: "Passivkonten" },
-    { art: "ertrag", label: "Ertragskonten" },
-    { art: "aufwand", label: "Aufwandskonten" },
-    { art: "abschluss", label: "Abschlusskonten" },
-  ];
-  const nachArt = new Map();
-  Object.entries(kontenDefinitionen).forEach(([kontoNr, info]) => {
-    const konto = getKonto(kontoNr);
-    const art = konto?.art || "aufwand";
-    if (!nachArt.has(art)) nachArt.set(art, []);
-    nachArt.get(art).push([kontoNr, info]);
-  });
 
-  typen.forEach(({ art, label }) => {
-    const eintraege = nachArt.get(art);
-    if (!eintraege || !eintraege.length) return;
 
-    const feld = document.createElement("fieldset");
-    feld.className = "field-card";
-    const legend = document.createElement("legend");
-    legend.textContent = label;
-    feld.appendChild(legend);
-
-    const liste = document.createElement("div");
-    liste.className = "konto-liste";
-
-    eintraege.forEach(([kontoNr, info]) => {
-      const item = document.createElement("div");
-      item.className = "konto-checkbox-item";
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.id = `konto-${kontoNr.replace(/\s/g, "-")}`;
-      checkbox.value = kontoNr;
-      checkbox.checked = true;
-      checkbox.onchange = updateAuswahlInfo;
-
-      const label = document.createElement("label");
-      label.className = "konto-label";
-      label.htmlFor = checkbox.id;
-
-      const nummer = document.createElement("div");
-      nummer.className = "konto-nummer";
-      nummer.textContent = kontoNr;
-
-      const beschreibung = document.createElement("div");
-      beschreibung.className = "konto-beschreibung";
-      beschreibung.textContent = info.beschreibung || "";
-
-      label.appendChild(nummer);
-      label.appendChild(beschreibung);
-
-      item.appendChild(checkbox);
-      item.appendChild(label);
-
-      liste.appendChild(item);
-    });
-
-    feld.appendChild(liste);
-    kontoGrid.appendChild(feld);
-  });
-
-  updateAuswahlInfo();
-}
-
-/** Zeigt an, wie viele Konten ausgewählt sind, und färbt den Hinweis passend ein. */
-function updateAuswahlInfo() {
-  const auswahlInfo = document.getElementById("auswahlInfo");
-  const checkboxes = document.querySelectorAll(
-    '#kontoGrid input[type="checkbox"]',
-  );
-  const checkedCount = Array.from(checkboxes).filter((cb) => cb.checked).length;
-
-  if (checkedCount === 0) {
-    auswahlInfo.textContent =
-      "⚠️ Keine Konten ausgewählt - es werden alle verwendet";
-    auswahlInfo.style.background = "#fff3cd";
-    auswahlInfo.style.color = "#856404";
-  } else if (checkedCount === checkboxes.length) {
-    auswahlInfo.textContent = "✓ Alle Konten ausgewählt";
-    auswahlInfo.style.background = "#d4edda";
-    auswahlInfo.style.color = "#155724";
-  } else {
-    auswahlInfo.textContent = `✓ ${checkedCount} von ${checkboxes.length} Konten ausgewählt`;
-    auswahlInfo.style.background = "#d1ecf1";
-    auswahlInfo.style.color = "#0c5460";
-  }
-}
-
-/** Aktiviert alle Konto-Kontrollkästchen und aktualisiert die Anzeige. */
-function alleKontenAuswaehlen() {
-  document
-    .querySelectorAll('#kontoGrid input[type="checkbox"]')
-    .forEach((cb) => (cb.checked = true));
-  updateAuswahlInfo();
-}
-
-/** Deaktiviert alle Konto-Kontrollkästchen und aktualisiert die Anzeige. */
-function alleKontenAbwaehlen() {
-  document
-    .querySelectorAll('#kontoGrid input[type="checkbox"]')
-    .forEach((cb) => (cb.checked = false));
-  updateAuswahlInfo();
-}
-
-/** Liefert die Kontonummern der aktuell ausgewählten Kontrollkästchen. */
-function getAusgewaehlteKonten() {
-  const checkboxes = document.querySelectorAll(
-    '#kontoGrid input[type="checkbox"]:checked',
-  );
-  return Array.from(checkboxes).map((cb) => cb.value);
-}
 
 // ============================================================================
 // ============================================================================
@@ -616,14 +499,6 @@ function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
-/** Entfernt HTML-Auszeichnungen und normalisiert Leerzeichen für SCORM-Texte. */
-function scormText(wert) {
-  return String(wert || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\s(?=[.,;:!?])/g, "")
-    .trim();
-}
 
 /** Lädt die aktuell generierten Geschäftsfälle als SCORM-Paket herunter. */
 function exportiereScormKapitalanlage() {
@@ -796,43 +671,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und bestätigt kurz am Button. */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(promptText)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus und erzeugt den Inhalt dynamisch. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText(); // dynamisch
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
@@ -874,21 +713,4 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-/** Wählt das im localStorage gespeicherte eigene Unternehmen in allen Unternehmens-Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const matchingOption = Array.from(dropdown.options).find(
-      (opt) => opt.value === myCompanyName,
-    );
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      dropdown.dispatchEvent(new Event("change", { bubbles: true }));
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 

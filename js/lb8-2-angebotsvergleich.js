@@ -16,13 +16,7 @@ let avZufallsWerkstoff = null;
  * @returns {string} HTML des Tags.
  */
 function avPunkteTag(punkte) {
-  const n = Math.max(0, Number(punkte) || 0);
-  return (
-    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
-    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
-    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
-  );
+  return punkteTag(punkte, { verticalAlign: true, marginLeft: true });
 }
 
 // ============================================================================
@@ -1315,24 +1309,6 @@ ${buchungssatzNichtGewaehlt_html}`;
 // ============================================================================
 // Auto-select my company
 // ============================================================================
-/**
- * Wählt in jedem Unternehmens-Dropdown das im localStorage gespeicherte
- * eigene Unternehmen aus und löst die abhängige Aktualisierung aus.
- */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-  document.querySelectorAll("select.meinUnternehmen").forEach((dropdown) => {
-    const match = Array.from(dropdown.options).find(
-      (opt) => opt.value === myCompanyName,
-    );
-    if (match) {
-      dropdown.value = myCompanyName;
-      fillBezeichnungsfelderEinkauf(myCompanyName);
-      dropdown.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-}
 
 // ============================================================================
 // KI-PROMPT
@@ -1420,57 +1396,11 @@ Gib die fertige Lösung erst, wenn der Schüler selbst darauf gekommen ist.
 Weise am Schluss auf DIN 5008 hin: Tausenderpunkt, zwei Nachkommastellen, €-Zeichen (z. B. 12.000,00 €).
 `;
 
-/**
- * Kopiert den erzeugten KI-Prompt in die Zwischenablage und zeigt kurz
- * eine Erfolgsmeldung am Button an; bei Fehlern erscheint ein Modal.
- */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = orig;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/**
- * Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Buttontext.
- */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  if (hidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // SCORM-EXPORT
 // ============================================================================
-/** Escapet Text für HTML im SCORM-Beleg (&, < und >). */
-function avScormEsc(wert) {
-  return String(wert ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /**
  * Stellt eine Sternebewertung als Text dar.
@@ -1523,10 +1453,10 @@ function avScormBelegHtml(d) {
   const nmBlock = (nm) => `
     <div style="margin-top:9px;padding-top:6px;border-top:1px solid #e3edf5;font-weight:700;color:#1a237e;font-size:0.86rem;">Weitere Angaben</div>
     <table style="border-collapse:collapse;width:100%;">
-      ${nmZeile("Qualität", `${avScormSterne(nm.qualitaet)} (${avScormEsc(nm.qualitaetText)})`)}
+      ${nmZeile("Qualität", `${avScormSterne(nm.qualitaet)} (${xmlEscape(nm.qualitaetText)})`)}
       ${nmZeile("Lieferzeit", `${nm.lieferzeit} Tage`)}
       ${nmZeile("Zahlungsziel", `${nm.zahlungsziel} Tage`)}
-      ${nmZeile("Mindestbestellmenge", `${nm.mindestmenge} ${avScormEsc(d.einheit)}`)}
+      ${nmZeile("Mindestbestellmenge", `${nm.mindestmenge} ${xmlEscape(d.einheit)}`)}
       ${nmZeile("Lieferzuverlässigkeit", avScormSterne(nm.zuverlaessigkeit))}
       ${nmZeile("Service / Support", avScormSterne(nm.service))}
     </table>`;
@@ -1534,7 +1464,7 @@ function avScormBelegHtml(d) {
   const karteA = `
     <div style="${karte}">
       <div style="${karteTitel}">Angebot A</div>
-      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${avScormEsc(d.nameA)}</strong></div>
+      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${xmlEscape(d.nameA)}</strong></div>
       <table style="border-collapse:collapse;width:100%;">
         <tr><td style="${zelle}">Einstandspreis (ESP)</td><td style="${wertRechts}"><strong>${formatCurrency(d.kalkA.esp)}</strong></td></tr>
         <tr><td style="${zelle}">Lieferung</td><td style="${wertRechts}">${bzk_anzeige(d.kalkA.bezugskosten)}</td></tr>
@@ -1545,10 +1475,10 @@ function avScormBelegHtml(d) {
   const karteB = `
     <div style="${karte}">
       <div style="${karteTitel}">Angebot B</div>
-      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${avScormEsc(d.nameB)}</strong></div>
+      <div style="margin-bottom:6px;font-size:0.88rem;">Lieferer: <strong>${xmlEscape(d.nameB)}</strong></div>
       <table style="border-collapse:collapse;width:100%;">
-        <tr><td style="${zelle}">Einzelpreis</td><td style="${wertRechts}">${formatCurrency(d.epB)} je ${avScormEsc(d.einheit)}</td></tr>
-        <tr><td style="${zelle}">Menge</td><td style="${wertRechts}">${d.mengeB} ${avScormEsc(d.einheit)}</td></tr>
+        <tr><td style="${zelle}">Einzelpreis</td><td style="${wertRechts}">${formatCurrency(d.epB)} je ${xmlEscape(d.einheit)}</td></tr>
+        <tr><td style="${zelle}">Menge</td><td style="${wertRechts}">${d.mengeB} ${xmlEscape(d.einheit)}</td></tr>
         <tr><td style="${zelle}">Liefererrabatt</td><td style="${wertRechts}">${d.kalkB.rabatt}&nbsp;%</td></tr>
         <tr><td style="${zelle}">Liefererskonto</td><td style="${wertRechts}">${d.kalkB.skonto}&nbsp;%</td></tr>
         <tr><td style="${zelle}">Lieferung</td><td style="${wertRechts}">${bzk_anzeige(d.kalkB.bezugskosten)}</td></tr>

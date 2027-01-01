@@ -50,14 +50,6 @@ function anleitungUrl(anleitung) {
   );
 }
 
-/** Escaped Text für die sichere Ausgabe in HTML. */
-function anleitungEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Ermittelt den Index des Tipps für einen Tag (0 … anzahl-1). Dadurch sehen
@@ -107,13 +99,13 @@ async function rendereAnleitungTeaser(containerId, datum) {
   if (bereich) bereich.style.display = "";
   const anleitung = anleitungen[tippDesTagesIndex(anleitungen.length, datum)];
   box.innerHTML = `
-    <a class="tip-card-link" href="${anleitungEsc(anleitungUrl(anleitung))}">
+    <a class="tip-card-link" href="${xmlEscape(anleitungUrl(anleitung))}">
       <div class="tip-card">
         <div class="tip-card-title">
-          ${anleitungEsc(anleitung.icon)} ${anleitungEsc(anleitung.titel)}
+          ${xmlEscape(anleitung.icon)} ${xmlEscape(anleitung.titel)}
         </div>
         <p class="tip-card-desc">
-          ${anleitungEsc(anleitung.teaser)}
+          ${xmlEscape(anleitung.teaser)}
         </p>
         <p class="tip-card-more">
           Anleitung öffnen →

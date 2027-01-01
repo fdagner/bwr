@@ -2509,32 +2509,6 @@ function zeigeZufaelligenSatz() {
   }
 }
 
-/** Wählt das gespeicherte Modellunternehmen automatisch in den Dropdowns aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  // Finde alle Dropdowns mit class="meinUnternehmen"
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    // Suche nach der passenden Option
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      fillBezeichnungsfelderEinkauf(myCompanyName);
-
-      // Trigger change event falls andere Scripts darauf reagieren
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 
 // Zuletzt generierte Aufgaben für KI-Prompt und Exporte
 let letzteGenerierteGfListeEinkauf = [];
@@ -2545,14 +2519,6 @@ function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
-/** Bereinigt HTML-Aufgabentext zu reinem Text für den SCORM-Export. */
-function scormText(wert) {
-  return String(wert || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\s(?=[.,;:!?])/g, "")
-    .trim();
-}
 
 /** Erstellt einen SCORM-Buchungsblock mit Soll- und Haben-Positionen. */
 function scormBuchungBlock(titel, text, soll, haben) {
@@ -3016,42 +2982,7 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 `;
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt Erfolgsfeedback. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Zeigt oder verblendet die Vorschau des KI-Prompts. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // KI-Prompt-Vorschau initial befüllen
 document.addEventListener("DOMContentLoaded", function () {

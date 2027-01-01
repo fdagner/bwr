@@ -1946,45 +1946,12 @@ function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
-/** Wählt das gespeicherte eigene Unternehmen in Dropdowns mit Klasse meinUnternehmen aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  // Finde alle Dropdowns mit class="meinUnternehmen"
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    // Suche nach der passenden Option
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      // Trigger change event falls andere Scripts darauf reagieren
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 
 /** Wandelt einen Betrags-String in eine Zahl für SCORM-Fälle um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
-/** Bereinigt HTML-Text zu Klartext für SCORM. */
-function scormText(wert) {
-  return String(wert || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\s(?=[.,;:!?])/g, "")
-    .trim();
-}
 
 /** Baut einen Buchungssatz-Block für den SCORM-Export. */
 function scormBuchungBlock(titel, text, soll, haben) {
@@ -2400,42 +2367,7 @@ Bei Kalkulationen gibst du zusätzlich eine Tabelle im Schema Bezeichnung | Betr
 </table>
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // im zentralen DOMContentLoaded-Handler oben)
 

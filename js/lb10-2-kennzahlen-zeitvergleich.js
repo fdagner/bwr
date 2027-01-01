@@ -97,19 +97,6 @@ function kzValidierungHinweis(text) {
   el.style.display = text ? "block" : "none";
 }
 
-/**
- * Escaped Text für die HTML-Ausgabe.
- *
- * @param {string} text Text.
- * @returns {string} HTML-sicherer Text.
- */
-function kzEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Rundet auf eine Nachkommastelle.
@@ -167,12 +154,7 @@ function kzJahre() {
  * @returns {string} HTML.
  */
 function kzPunkteTag(punkte) {
-  return (
-    `<span style="display:inline-block;padding:2px 10px;border-radius:12px;` +
-    `background:#eceff3;color:#5a6672;font-size:12px;font-weight:600;` +
-    `line-height:1.7;letter-spacing:0.02em;white-space:nowrap;vertical-align:middle;">` +
-    `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}</span>`
-  );
+  return punkteTag(punkte, { verticalAlign: true });
 }
 
 /**
@@ -346,20 +328,20 @@ function kzRenderTabelle() {
   let html =
     '<table class="kz-tabelle"><thead><tr><th>Jahr</th>' +
     auswahl
-      .map((k) => `<th>${kzEsc(k.label)}</th>`)
+      .map((k) => `<th>${xmlEscape(k.label)}</th>`)
       .join("") +
     "</tr></thead><tbody>";
   const labels = kzZeitLabels();
   kzZeitDaten.jahre.forEach((jahr, index) => {
     html += `<tr><td>${labels[index]}</td>`;
     auswahl.forEach((k) => {
-      html += `<td><input type="number" class="kz-wert-input" data-id="${k.id}" data-index="${index}" step="0.1" min="${k.gueltigMin}" max="${k.gueltigMax}" value="${kzZeitDaten.werte[k.id][index]}" aria-label="${kzEsc(k.label)} ${labels[index]} in Prozent"></td>`;
+      html += `<td><input type="number" class="kz-wert-input" data-id="${k.id}" data-index="${index}" step="0.1" min="${k.gueltigMin}" max="${k.gueltigMax}" value="${kzZeitDaten.werte[k.id][index]}" aria-label="${xmlEscape(k.label)} ${labels[index]} in Prozent"></td>`;
     });
     html += "</tr>";
   });
   html += `<tr class="kz-branche-zeile"><td>Branchendurchschnitt (Ø 5 Jahre)</td>`;
   auswahl.forEach((k) => {
-    html += `<td><input type="number" class="kz-branche-input" data-id="${k.id}" step="0.1" min="${k.gueltigMin}" max="${k.gueltigMax}" value="${kzZeitDaten.branche[k.id]}" aria-label="Branchendurchschnitt ${kzEsc(k.label)} in Prozent"></td>`;
+    html += `<td><input type="number" class="kz-branche-input" data-id="${k.id}" step="0.1" min="${k.gueltigMin}" max="${k.gueltigMax}" value="${kzZeitDaten.branche[k.id]}" aria-label="Branchendurchschnitt ${xmlEscape(k.label)} in Prozent"></td>`;
   });
   html += "</tr>";
   html += "</tbody></table>";
@@ -682,14 +664,14 @@ function kzKennzahlAnalyseHtml(nummer, kennzahl, werte, branche, jahre) {
     ? `Keine Maßnahme erforderlich – die Kennzahl liegt über dem Branchendurchschnitt und entwickelt sich nicht rückläufig. Niveau halten und beobachten. (Falls zusätzlich eine Verbesserung gewünscht ist: ${kennzahl.massnahme})`
     : kennzahl.massnahme;
   return (
-    `<h3 style="margin:14px 0 6px;">${nummer}. ${kzEsc(kennzahl.label)} ${kzPunkteTag(5)}</h3>` +
+    `<h3 style="margin:14px 0 6px;">${nummer}. ${xmlEscape(kennzahl.label)} ${kzPunkteTag(5)}</h3>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Interner Vergleich:</strong> ` +
     `${kzProzentText(erst)} (${jahre[0]}) → ${kzProzentText(letzt)} (${jahre[jahre.length - 1]}), ${entwicklung}; ` +
     `höchster Wert ${kzProzentText(maxWert)} (${maxJahr}), niedrigster Wert ${kzProzentText(minWert)} (${minJahr}). ${verlauf}</p>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Externer Vergleich:</strong> ` +
     `Branchendurchschnitt (Durchschnitt der letzten 5 Jahre): ${kzProzentText(branche)} → aktueller Wert liegt ${branchAbstand} Prozentpunkte ${branchRichtung} dem Branchendurchschnitt.</p>` +
     `<p style="margin:0 0 4px;line-height:1.6;"><strong>Wirtschaftliche Lage:</strong> ${beurteilung}</p>` +
-    `<p style="margin:0 0 10px;line-height:1.6;"><strong>Maßnahme:</strong> ${kzEsc(massnahmeText)}</p>`
+    `<p style="margin:0 0 10px;line-height:1.6;"><strong>Maßnahme:</strong> ${xmlEscape(massnahmeText)}</p>`
   );
 }
 
@@ -739,7 +721,7 @@ function kzRenderAufgabe() {
   const mitTabelle = darstellung !== "diagramm";
   // Tabelle, Branchendurchschnitt und Analyse-HTML aufbauen
   const kopf =
-    auswahl.map((k) => `<th>${kzEsc(k.label)}</th>`).join("");
+    auswahl.map((k) => `<th>${xmlEscape(k.label)}</th>`).join("");
   let tabelle =
     `<table class="kz-tabelle"><thead><tr><th>Jahr</th>${kopf}</tr></thead><tbody>`;
   jahre.forEach((jahr, index) => {
@@ -754,7 +736,7 @@ function kzRenderAufgabe() {
   const brancheZeilen = auswahl
     .map(
       (k) =>
-        `<li>${kzEsc(k.label)}: ${kzProzentText(kzZeitDaten.branche[k.id])}</li>`,
+        `<li>${xmlEscape(k.label)}: ${kzProzentText(kzZeitDaten.branche[k.id])}</li>`,
     )
     .join("");
 
@@ -780,7 +762,7 @@ function kzRenderAufgabe() {
     ? `für die letzten fünf Jahre (Jahr 1 bis Jahr 5)`
     : `der Jahre ${labels[0]} bis ${labels[labels.length - 1]}`;
   const html =
-    `<p style="line-height:1.6;">Für ${kzEsc(firma)} liegen die folgenden Kennzahlen ${zeitraum} vor:</p>` +
+    `<p style="line-height:1.6;">Für ${xmlEscape(firma)} liegen die folgenden Kennzahlen ${zeitraum} vor:</p>` +
     diagramm +
     (mitTabelle ? tabelle : "") +
     `<p style="line-height:1.6;"><strong>Branchendurchschnitt (Durchschnitt der letzten 5 Jahre, externer Vergleich):</strong></p>` +
@@ -1151,44 +1133,8 @@ function erstelleKiPromptText() {
   return KZ_KI_ASSISTENT_PROMPT;
 }
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(function () {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(function () {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(function () {
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte den Prompt manuell aus der Vorschau kopieren.",
-      );
-    });
-}
 window.kopiereKiPrompt = kopiereKiPrompt;
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▴";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▾";
-  }
-}
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
 // ============================================================================

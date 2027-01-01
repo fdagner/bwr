@@ -65,12 +65,7 @@ function darlehenGesamtPunkte(art, anzahl) {
  * @returns {string} HTML des Tags.
  */
 function darlehenPunkteTag(punkte) {
-  return (
-    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
-    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px;">' +
-    `${darlehenPunkteText(punkte)}</span>`
-  );
+  return punkteTag(punkte, { marginLeft: true, text: darlehenPunkteText(punkte) });
 }
 
 // ============================================================================
@@ -104,18 +99,6 @@ function fillCompanyDropdowns() {
       (u.branche ? `${u.branche} – ` : "") +
       `${u.name} ${u.rechtsform || ""}`.trim();
     sel.appendChild(o);
-  });
-}
-/** Wählt das gespeicherte eigene Unternehmen in allen passenden Dropdowns aus. */
-function autoSelectMyCompany() {
-  const my = localStorage.getItem("myCompany");
-  if (!my) return;
-  document.querySelectorAll("select.meinUnternehmen").forEach((dd) => {
-    const m = Array.from(dd.options).find((o) => o.value === my);
-    if (m) {
-      dd.value = my;
-      dd.dispatchEvent(new Event("change", { bubbles: true }));
-    }
   });
 }
 
@@ -851,37 +834,12 @@ function erstelleKiPromptTextDarlehen() {
 
 /** Kopiert den KI-Prompt in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPromptDarlehen() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptTextDarlehen())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✅ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() => {
-      console.error("Fehler beim Kopieren");
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-        "Kopieren",
-      );
-    });
+  kopiereKiPromptText(erstelleKiPromptTextDarlehen());
 }
 
 /** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function toggleKiPromptVorschauDarlehen() {
-  const v = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (getComputedStyle(v).display === "none") {
-    v.textContent = erstelleKiPromptTextDarlehen();
-    v.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    v.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
+  toggleKiPromptVorschau(erstelleKiPromptTextDarlehen);
 }
 
 // ============================================================================

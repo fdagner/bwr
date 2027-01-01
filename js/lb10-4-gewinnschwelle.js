@@ -1138,24 +1138,6 @@ function gsIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Startet den Download einer XML-Datei.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Dateiname.
- * @returns {void}
- */
-function gsLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Liest den Aufgaben-Container und trennt Aufgabe und Lösung am Element mit der
@@ -1364,7 +1346,7 @@ function exportiereMoodleKi() {
   if (!gsExportBereit(inhalt)) return;
   const variante = letzteGsDaten.variante;
   const bep = gsBepunktung(variante);
-  gsLadeXml(
+  ladeXml(
     gsBaueKiXml(inhalt, bep, variante),
     `quiz-gewinnschwelle-${variante.replace("variante", "variante-")}-ki.xml`,
   );
@@ -1433,7 +1415,7 @@ function exportiereMoodleFreitext() {
   }
   const variante = letzteGsDaten.variante;
   const bep = gsBepunktung(variante);
-  gsLadeXml(
+  ladeXml(
     gsErstelleEssayXml(inhalt, bep),
     `quiz-gewinnschwelle-${variante.replace("variante", "variante-")}-freitext.xml`,
   );
@@ -1465,7 +1447,7 @@ function exportiereMoodleKurzantwort() {
   // Helfer für zweistellige Zahlenangaben
   const p = (n) => String(n).padStart(2, "0");
   const stempel = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
-  gsLadeXml(xml, `quiz-gewinnschwelle-kurzantwort-${stempel}.xml`);
+  ladeXml(xml, `quiz-gewinnschwelle-kurzantwort-${stempel}.xml`);
 }
 
 /**

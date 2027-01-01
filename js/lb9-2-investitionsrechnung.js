@@ -22,15 +22,6 @@ let letzteMoodleDaten = null;
 /** Strukturierte Daten der zuletzt erzeugten Aufgabe (für den SCORM-Export). */
 let letzteInvestScormDaten = null;
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function punkteTag(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 /**
  * Merkt sich Aufgabe und Teilaufgaben für den Moodle-Export.
@@ -1715,42 +1706,7 @@ function erstelleKiPromptText() {
   );
 }
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      // Button kurz den Erfolg anzeigen lassen
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Prompt-Vorschau ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // MOODLE-EXPORT (KI-FEEDBACK)

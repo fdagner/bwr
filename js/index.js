@@ -1568,15 +1568,6 @@ function resetLogoGeneratorUI() {
 }
 
 // Retrieves user-defined companies from `localStorage`
-/**
- * Reads user-defined companies stored in `localStorage`.
- *
- * @returns {Array<Object>} Stored companies (empty array on errors).
- */
-function getUserCompanies() {
-  const stored = localStorage.getItem("userCompanies");
-  return stored ? JSON.parse(stored) : [];
-}
 
 // Persists user-defined companies into `localStorage`
 /**
@@ -2738,35 +2729,6 @@ function updateMyCompanyStatus() {
   }
 }
 
-/**
- * Automatically selects `myCompany` in all `<select class="meinUnternehmen">` elements.
- *
- * @returns {void}
- */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  // Finde alle Dropdowns mit der Klasse "meinUnternehmen"
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    // Suche nach der passenden Option
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      // Trigger change event falls andere Scripts darauf reagieren
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 
 /**
  * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.

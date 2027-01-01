@@ -316,15 +316,6 @@ function generiereAufgabe() {
   }
 }
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function punkteTagAbschluss(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 /** Rendert Aufgabe und Lösungstabelle der Abschlussbuchungssätze. */
 function renderAufgabeHtml(gefaehlle) {
@@ -349,7 +340,7 @@ function renderAufgabeHtml(gefaehlle) {
   html += `</table>`;
 
   const anzahlSaetze = gefaehlle.filter((g) => !!g.satz).length;
-  html += `<h2 class="loesung">Lösung ${punkteTagAbschluss(anzahlSaetze * 2)}</h2>`;
+  html += `<h2 class="loesung">Lösung ${punkteTag(anzahlSaetze * 2)}</h2>`;
 
   html += `
   <table style="white-space:nowrap; background-color:#fff; font-family:courier; min-width:700px;
@@ -365,7 +356,7 @@ function renderAufgabeHtml(gefaehlle) {
       <td style="border:0;text-align:center;white-space:nowrap;width:60px;${bold}" tabindex="1">an</td>
       <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}" tabindex="1">${g.satz.haben}</td>
       <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
-      <td style="border:0;white-space:nowrap;padding-left:14px;font-family:sans-serif;" tabindex="1">${punkteTagAbschluss(2)}</td>
+      <td style="border:0;white-space:nowrap;padding-left:14px;font-family:sans-serif;" tabindex="1">${punkteTag(2)}</td>
     </tr>`;
   });
   html += `
@@ -643,43 +634,7 @@ async function kopiereMoodleKiPrompt() {
 }
 window.kopiereMoodleKiPrompt = kopiereMoodleKiPrompt;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-        "Kopieren",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 /** Liefert den Export-Dateinamen für das gewählte Format. */
 window.exportDateiname = function (format) {

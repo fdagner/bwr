@@ -479,37 +479,7 @@ function generiereAufgaben() {
   }
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  const text = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      btn.textContent = "Kopiert!";
-      btn.classList.add("copied");
-      setTimeout(() => {
-        btn.textContent = "Prompt kopieren";
-        btn.classList.remove("copied");
-      }, 2500);
-    })
-    .catch(() => zeigeModal("Kopieren nicht möglich."));
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  if (hidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // alle Aufgaben in EINER Frage
@@ -532,10 +502,7 @@ const MOODLE_PZ_ABLENKER = [];
 
 /** Maskiert Zeichen für die sichere Ausgabe in Moodle-XML. */
 function mfEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return xmlEscape(s);
 }
 /** Umhüllt einen Text als CDATA-Abschnitt für Moodle-XML. */
 function mfCdata(s) {

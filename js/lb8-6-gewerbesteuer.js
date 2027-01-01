@@ -8,15 +8,10 @@ let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
 let ortGewerbesteuer = "der Stadt";
 let yamlDataGewerbesteuer = [];
 
-/** Liest die benutzerdefinierten Unternehmen aus dem localStorage. */
-function getUserCompaniesGst() {
-  const stored = localStorage.getItem("userCompanies");
-  return stored ? JSON.parse(stored) : [];
-}
 
 /** Ergänzt die YAML-Unternehmensliste um benutzerdefinierte Unternehmen und sortiert nach Branche. */
 function mergeUserCompaniesIntoYamlDataGst() {
-  const userCompanies = getUserCompaniesGst();
+  const userCompanies = getUserCompanies();
   if (userCompanies.length === 0) return;
   yamlDataGewerbesteuer = [...yamlDataGewerbesteuer, ...userCompanies];
   yamlDataGewerbesteuer.sort((a, b) => {
@@ -619,13 +614,11 @@ function getOrtFromYaml(name) {
 
 /** Wählt das eigene Unternehmen aus localStorage im Dropdown und übernimmt es. */
 function autoSelectMyCompanyGst() {
-  const name = localStorage.getItem("myCompany");
-  if (!name) return;
-  const sel = document.getElementById("gstKunde");
-  const opt = Array.from(sel?.options || []).find((o) => o.value === name);
-  if (!opt) return;
-  sel.value = name;
-  setKundeGst(name);
+  autoSelectMyCompany({
+    selector: "#gstKunde",
+    dispatchChange: false,
+    onSelect: (name) => setKundeGst(name),
+  });
 }
 
 /** Setzt das aktuelle Unternehmen samt Ort aus den YAML-Daten. */
@@ -822,43 +815,7 @@ Aufgabe 3:
   );
 }
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und bestätigt den Erfolg. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert ihren Inhalt. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Prompt ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "KI-Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // INITIALISIERUNG

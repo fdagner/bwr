@@ -1119,34 +1119,7 @@ ${loesungKlartext}`;
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN###", aufgabenBlock);
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Bestätigung am Button. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✅ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() => {
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert deren Inhalt. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  vorschau.style.display = hidden ? "block" : "none";
-  btn.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
-  if (hidden) vorschau.textContent = erstelleKiPromptText();
-}
 
 // ============================================================================
 // Nutzt die globalen Variablen letzteGenerierteAufgaben und AUFGABEN_TYPEN_DEF
@@ -1158,14 +1131,6 @@ const MOODLE_PROZENT_TRENNER = "#R";
 const MOODLE_PROZENT_TITELENDE = "meinBwR-Berechnen";
 const MOODLE_PROZENT_GRUPPE_08 = ["Gv", "Gv_r", "Ge", "Ge_r"];
 
-/** Escaped Sonderzeichen für die Verwendung in XML. */
-function mpEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Packt einen Text in einen CDATA-Block für Moodle-XML. */
 function mpCdata(s) {
@@ -1290,12 +1255,12 @@ function mpBaueXml(aufgaben) {
     );
 
     xml += `  <question type="shortanswer">\n`;
-    xml += `    <name>\n      <text>${mpEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${mpCdata(`<p>${text}</p>`)}</text>\n    </questiontext>\n`;
     xml += `    <generalfeedback format="html">\n      <text>${mpCdata(rechenweg)}</text>\n    </generalfeedback>\n`;
     xml += `    <defaultgrade>1</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n    <usecase>0</usecase>\n`;
     antworten.forEach((a) => {
-      xml += `    <answer fraction="100" format="moodle_auto_format">\n      <text>${mpEsc(a)}</text>\n      <feedback format="html">\n        <text>${mpCdata(`<div style="margin:8px 0;">${lobGrafik}</div>`)}</text>\n      </feedback>\n    </answer>\n`;
+      xml += `    <answer fraction="100" format="moodle_auto_format">\n      <text>${xmlEscape(a)}</text>\n      <feedback format="html">\n        <text>${mpCdata(`<div style="margin:8px 0;">${lobGrafik}</div>`)}</text>\n      </feedback>\n    </answer>\n`;
     });
     const hintStil =
       "margin:4px 0;padding:8px 14px;border:1px solid #e0b4b4;background:#fdecea;border-radius:8px;color:#b03030;";

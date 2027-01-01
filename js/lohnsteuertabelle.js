@@ -24,15 +24,6 @@ function lohnsteuertabelleZahl(wert) {
   });
 }
 
-/** Maskiert Text für die sichere Verwendung in SVG/XML. */
-function lohnsteuertabelleEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 /** Rundet einen Wert auf zwei Dezimalstellen. */
 function lohnsteuertabelleRunde(wert) {
@@ -124,9 +115,9 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
       `style="width:100%;max-width:${breite}px;height:auto;background-color:#fff" ` +
       `font-family="Helvetica, Arial, sans-serif">`,
     `<metadata>` +
-      `<desc id="lohnsteuertabelleBrutto">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(brutto))}</desc>` +
-      `<desc id="lohnsteuertabelleZeilen">${lohnsteuertabelleEsc(String(zeilen))}</desc>` +
-      `<desc id="lohnsteuertabelleFreibetrag">${lohnsteuertabelleEsc(maxFreibetrag.toLocaleString("de-DE", { maximumFractionDigits: 1 }))}</desc>` +
+      `<desc id="lohnsteuertabelleBrutto">${xmlEscape(lohnsteuertabelleZahl(brutto))}</desc>` +
+      `<desc id="lohnsteuertabelleZeilen">${xmlEscape(String(zeilen))}</desc>` +
+      `<desc id="lohnsteuertabelleFreibetrag">${xmlEscape(maxFreibetrag.toLocaleString("de-DE", { maximumFractionDigits: 1 }))}</desc>` +
       `</metadata>`,
   );
 
@@ -160,7 +151,7 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
     const vonX = spaltenX[3 + index * 2];
     const bisX = spaltenX[3 + index * 2 + 2];
     teile.push(
-      `<text x="${(vonX + bisX) / 2}" y="${kfKopfY + kfKopfH / 2 + 4.5}" font-size="12" font-weight="bold" text-anchor="middle" fill="${kopfFarbe}">${lohnsteuertabelleEsc(kf.label)}</text>`,
+      `<text x="${(vonX + bisX) / 2}" y="${kfKopfY + kfKopfH / 2 + 4.5}" font-size="12" font-weight="bold" text-anchor="middle" fill="${kopfFarbe}">${xmlEscape(kf.label)}</text>`,
     );
   });
 
@@ -173,7 +164,7 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
   kopfTexte.forEach((label, colIndex) => {
     const mitte = (spaltenX[colIndex] + spaltenX[colIndex + 1]) / 2;
     teile.push(
-      `<text x="${mitte}" y="${ySpaltenKopf}" font-size="12" font-weight="bold" text-anchor="middle" fill="${kopfFarbe}">${lohnsteuertabelleEsc(label)}</text>`,
+      `<text x="${mitte}" y="${ySpaltenKopf}" font-size="12" font-weight="bold" text-anchor="middle" fill="${kopfFarbe}">${xmlEscape(label)}</text>`,
     );
   });
   freibetraege.forEach((kf, kfIndex) => {
@@ -200,7 +191,7 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
       const textY = y + datenZeilenH / 2 + 4;
       if (rowIndex === 0) {
         teile.push(
-          `<text x="${spaltenX[0] + 4}" y="${textY}" font-size="11.5" font-weight="bold" fill="${kopfFarbe}">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(stufe.von))}</text>`,
+          `<text x="${spaltenX[0] + 4}" y="${textY}" font-size="11.5" font-weight="bold" fill="${kopfFarbe}">${xmlEscape(lohnsteuertabelleZahl(stufe.von))}</text>`,
         );
       }
       const stkLabel = klasse;
@@ -211,7 +202,7 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
       const daten = stufe.steuern[rowIndex];
       const xSteuerRechts = spaltenX[3] - 4;
       teile.push(
-        `<text x="${xSteuerRechts}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(daten.steuer))}</text>`,
+        `<text x="${xSteuerRechts}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${xmlEscape(lohnsteuertabelleZahl(daten.steuer))}</text>`,
       );
 
       daten.kinderfreibetraege.forEach((werte, kfIndex) => {
@@ -220,8 +211,8 @@ function lohnsteuertabelleBaueSvg(brutto, schritt, zeilen, maxFreibetrag = 2) {
         const xSoli = spaltenX[soliCol + 1] - 4;
         const xKist = spaltenX[kistCol + 1] - 4;
         teile.push(
-          `<text x="${xSoli}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(werte.soli))}</text>`,
-          `<text x="${xKist}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${lohnsteuertabelleEsc(lohnsteuertabelleZahl(werte.kist))}</text>`,
+          `<text x="${xSoli}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${xmlEscape(lohnsteuertabelleZahl(werte.soli))}</text>`,
+          `<text x="${xKist}" y="${textY}" font-size="11.5" text-anchor="end" fill="${zahlenFarbe}">${xmlEscape(lohnsteuertabelleZahl(werte.kist))}</text>`,
         );
       });
     });

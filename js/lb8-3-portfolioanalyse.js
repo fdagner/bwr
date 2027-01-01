@@ -1059,7 +1059,7 @@ function portfolioSchreibeAufgabenEditor() {
   const tabelleStil =
     "border-collapse:collapse;width:100%;background-color:#fff;font-family:calibri;";
 
-  let html = `<p><strong>${paEsc(portfolioModellunternehmenName())}</strong> analysiert regelmäßig seine Produktpalette unter Nutzung der Portfolio-Analyse.</p>`;
+  let html = `<p><strong>${xmlEscape(portfolioModellunternehmenName())}</strong> analysiert regelmäßig seine Produktpalette unter Nutzung der Portfolio-Analyse.</p>`;
   const matrixKopie = portfolioMatrixKopieHtml();
   if (matrixKopie) {
     html += matrixKopie;
@@ -1106,13 +1106,6 @@ const MOODLE_PA_PUNKTE = 1; // 1 Punkt je Aussage (Zuordnung)
 const MOODLE_PA_PUNKTE_KI = 1; // 1 Punkt je Aussage (wahr/falsch)
 const MOODLE_PA_PUNKTE_AUFGABE2 = 3; // 1 P Marktanteil (hoch/niedrig), 1 P Marktwachstum (hoch/niedrig), 1 P Zuordnung
 
-/** Escapet &, < und > für die Verwendung in XML-Textknoten. */
-function paEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Kapselt einen Text als CDATA-Abschnitt und teilt enthaltene „]]>“ auf. */
 function paCdata(s) {
@@ -1142,24 +1135,6 @@ function paIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Startet den Download einer XML-Datei.
- *
- * @param {string} xml XML-Inhalt.
- * @param {string} dateiname Dateiname.
- * @returns {void}
- */
-function paLadeXml(xml, dateiname) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Baut einen Dateinamen mit Zeitstempel.
@@ -1219,7 +1194,7 @@ function paDateienXml(dateien) {
   return (dateien || [])
     .map(
       (d) =>
-        `      <file name="${paEsc(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
+        `      <file name="${xmlEscape(d.name)}" path="/" encoding="base64">${d.base64}</file>\n`,
     )
     .join("");
 }
@@ -1389,7 +1364,7 @@ function paBaueClozeXml(aufgaben, modell) {
     (aufgaben || [])
       .map(
         (eintrag, index) =>
-          `<tr><td style="${zelleStil}"><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(
+          `<tr><td style="${zelleStil}"><strong>${buchstaben[index] || index + 1}</strong> ${xmlEscape(
             eintrag.aussage,
           )}</td><td style="${zelleStil}text-align:center;">${paClozeAuswahl(
             ["wahr", "falsch"],
@@ -1405,13 +1380,13 @@ function paBaueClozeXml(aufgaben, modell) {
     "<p style=\"margin-top:2em;\"><strong>1.</strong> Ordne jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist.</p>" +
     aussagenHtml +
     "<p style=\"margin-top:2.5em;\"><strong>2.</strong> Ergänze die Lücken zur Charakterisierung des Modells.</p>" +
-    `<p>Das Modell „${paEsc(modell.name)}“ hat einen ${paClozeAuswahl(
+    `<p>Das Modell „${xmlEscape(modell.name)}“ hat einen ${paClozeAuswahl(
       ["hohen", "niedrigen"],
       daten.anteil,
-    )} relativen Marktanteil (${paEsc(modell.x)} %) und ein ${paClozeAuswahl(
+    )} relativen Marktanteil (${xmlEscape(modell.x)} %) und ein ${paClozeAuswahl(
       ["hohes", "niedriges"],
       daten.wachstum,
-    )} Marktwachstum (${paEsc(modell.y)} %). Es ist daher dem Feld ${paClozeAuswahl(
+    )} Marktwachstum (${xmlEscape(modell.y)} %). Es ist daher dem Feld ${paClozeAuswahl(
       ["Stars", "Cash Cows", "Question Marks", "Poor Dogs"],
       daten.feldLabel,
     )} zuzuordnen.</p>`;
@@ -1435,7 +1410,7 @@ function paBaueClozeXml(aufgaben, modell) {
       )
       .join("; ") +
     "</p><p><strong>Lösung Aufgabe 2:</strong> " +
-    paEsc(portfolioAufgabe2Loesung(modell)) +
+    xmlEscape(portfolioAufgabe2Loesung(modell)) +
     "</p>";
   const punkte =
     (aufgaben || []).length * MOODLE_PA_PUNKTE + MOODLE_PA_PUNKTE_AUFGABE2;
@@ -1443,7 +1418,7 @@ function paBaueClozeXml(aufgaben, modell) {
   // XML-Dokument mit der Cloze-Frage zusammensetzen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
-  xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text>${paCdata(loesungHtml)}</text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -1473,7 +1448,7 @@ function exportiereMoodleCloze() {
     );
     return;
   }
-  paLadeXml(
+  ladeXml(
     paBaueClozeXml(letztePortfolioAussagen, letztePortfolioAufgabe2),
     paDateiname("portfolioanalyse-lueckentext"),
   );
@@ -1516,12 +1491,12 @@ function paBaueKiFrageHtml(aufgaben, aufgabe2) {
     "<strong>falsch</strong> ist.</p>";
   const buchstaben = ["A", "B", "C", "D"];
   aufgaben.forEach(({ aussage }, index) => {
-    html += `<p style="margin-bottom:0.8em;"><strong>${buchstaben[index] || index + 1}</strong> ${paEsc(aussage)}</p>`;
+    html += `<p style="margin-bottom:0.8em;"><strong>${buchstaben[index] || index + 1}</strong> ${xmlEscape(aussage)}</p>`;
   });
   if (aufgabe2) {
     html +=
       `<p style="margin-top:1.2em;"><strong>2.</strong> ` +
-      paEsc(portfolioAufgabe2Text(aufgabe2)) +
+      xmlEscape(portfolioAufgabe2Text(aufgabe2)) +
       `</p>`;
   }
   const matrix = portfolioMatrixHtml();
@@ -1543,16 +1518,16 @@ function paBaueKiGraderHtml(aufgaben, aufgabe2) {
   html += "<ol>";
   aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
     html += `<li style="margin-bottom:1em;">`;
-    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${paEsc(aussage)}<br>`;
-    html += `<em>Bereich:</em> ${paEsc(bereich)}<br>`;
-    html += `<em>Erklärung:</em> ${paEsc(begruendung)}<br>`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${xmlEscape(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${xmlEscape(bereich)}<br>`;
+    html += `<em>Erklärung:</em> ${xmlEscape(begruendung)}<br>`;
     html += "<em>Bewertung:</em> 1 P richtige Entscheidung";
     html += `</li>`;
   });
   html += "</ol>";
   if (aufgabe2) {
     html += `<h3>Lösung Aufgabe 2 (${MOODLE_PA_PUNKTE_AUFGABE2} Punkte)</h3>`;
-    html += `<p>${paEsc(portfolioAufgabe2Loesung(aufgabe2))}</p>`;
+    html += `<p>${xmlEscape(portfolioAufgabe2Loesung(aufgabe2))}</p>`;
     html +=
       "<p><em>Bewertung:</em> 1 P Angabe relativer Marktanteil (hoch/niedrig), " +
       "1 P Angabe Marktwachstum (hoch/niedrig), 1 P Zuordnung zum Feld</p>";
@@ -1657,7 +1632,7 @@ function paBaueEssayXml(aufgaben, aufgabe2, inhalt) {
   // XML-Dokument mit der Freitext-Frage zusammensetzen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
-  xml += `    <name>\n      <text>${paEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${paCdata(frage.html)}</text>\n${paDateienXml(frage.dateien)}    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
@@ -1703,7 +1678,7 @@ function exportiereMoodleFreitext() {
     zeigeModal(fehler);
     return;
   }
-  paLadeXml(
+  ladeXml(
     paBaueEssayXml(
       letztePortfolioAussagen,
       letztePortfolioAufgabe2,
@@ -2090,50 +2065,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort“ – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/**
- * Kopiert den KI-Assistenten-Prompt in die Zwischenablage.
- *
- * @returns {void}
- */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/**
- * Blendet die Prompt-Vorschau ein oder aus.
- *
- * @returns {void}
- */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // Start
 document.addEventListener("DOMContentLoaded", () => {

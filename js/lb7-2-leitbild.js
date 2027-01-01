@@ -715,7 +715,7 @@ function renderLeitbildBlock(lb, nr, gesamt) {
 
   // Lösungstabelle
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
-  html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h2>`;
+  html += `<h2 class="loesung" style="margin-top:2em;">${loesungTitel} ${punkteTag(mlAnzahlZiele(lb))}</h2>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
   html += `<thead><tr style="background:#eee;">
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left; width:33%;">Ökonomische Ziele</th>
@@ -852,43 +852,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-/** Kopiert den KI-Prompt und zeigt kurz Erfolgsfeedback. */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(promptText)
-    // Erfolgsfeedback: Button-Text tauschen und nach 2,5 s zurücksetzen.
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // ============================================================================
@@ -909,23 +873,7 @@ function mlAnzahlZiele(lb) {
   return (l.okon || []).length + (l.oeko || []).length + (l.soz || []).length;
 }
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function mlPunkteTag(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
-/** Maskiert Zeichen für die XML-Ausgabe. */
-function mlEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Verpackt Text sicher in einen CDATA-Block für Moodle-XML. */
 function mlCdata(s) {
@@ -941,16 +889,16 @@ function mlFallbeispielHtml(lb, nr, gesamt) {
   let html = `<h2>${titel}</h2>`;
   html += `<p>Lies das folgende Unternehmens-Leitbild sorgfältig durch. Leite daraus in Stichworten alle <strong>ökonomischen</strong>, <strong>ökologischen</strong> und <strong>sozialen</strong> Ziele des Unternehmens ab und trage sie in die Tabelle ein.</p>`;
   html += `<div style="border:1px solid #ccc; border-left:5px solid #1a237e; border-radius:6px; padding:20px 24px; margin:16px 0; background:#fafafa; max-width:680px;">`;
-  html += `<h3 style="margin-bottom:4px; color:#1a237e;">${mlEsc(lb.firma)}</h3>`;
-  html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${mlEsc(lb.branche)}</p>`;
-  html += `<p style="margin-bottom:14px;">${mlEsc(lb.intro)} ${mlEsc(lb.fuell)}</p>`;
+  html += `<h3 style="margin-bottom:4px; color:#1a237e;">${xmlEscape(lb.firma)}</h3>`;
+  html += `<p style="color:#546e7a; font-size:0.85rem; margin-bottom:14px; font-style:italic;">Branche: ${xmlEscape(lb.branche)}</p>`;
+  html += `<p style="margin-bottom:14px;">${xmlEscape(lb.intro)} ${xmlEscape(lb.fuell)}</p>`;
   const alleSaetze = shuffle(
     lb.sektionen.flatMap((sek) => sek.saetze.map((s) => s.satz)),
   );
   const mitte = Math.ceil(alleSaetze.length / 2);
-  html += `<p style="margin-bottom:10px;">${mlEsc(alleSaetze.slice(0, mitte).join(" "))}</p>`;
-  html += `<p style="margin-bottom:4px;">${mlEsc(alleSaetze.slice(mitte).join(" "))}</p>`;
-  html += `<p style="margin-top:16px; font-style:italic; color:#546e7a;">${mlEsc(lb.schluss)}</p>`;
+  html += `<p style="margin-bottom:10px;">${xmlEscape(alleSaetze.slice(0, mitte).join(" "))}</p>`;
+  html += `<p style="margin-bottom:4px;">${xmlEscape(alleSaetze.slice(mitte).join(" "))}</p>`;
+  html += `<p style="margin-top:16px; font-style:italic; color:#546e7a;">${xmlEscape(lb.schluss)}</p>`;
   html += `</div>`;
   return html;
 }
@@ -1005,7 +953,7 @@ function mlLeereTabelleHtml(nr, gesamt) {
 /** Baut die Lösungstabelle mit den farbigen Ziel-Badges. */
 function mlLoesungHtml(lb, nr, gesamt) {
   const loesungTitel = gesamt > 1 ? `Lösung ${nr}` : "Lösung";
-  let html = `<h3>${loesungTitel} ${mlPunkteTag(mlAnzahlZiele(lb))}</h3>`;
+  let html = `<h3>${loesungTitel} ${punkteTag(mlAnzahlZiele(lb))}</h3>`;
   html += `<table style="border-collapse:collapse; font-size:0.9rem; width:100%; max-width:680px;">`;
   html += `<thead><tr style="background:#eee;">
     <th style="border:1px solid #ccc; padding:6px 10px; text-align:left; width:33%;">Ökonomische Ziele</th>
@@ -1040,7 +988,7 @@ function mlBaueXml(aufgaben) {
     const bewerterInfo = loesung;
 
     xml += `  <question type="essay">\n`;
-    xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${mlCdata(frageText)}</text>\n    </questiontext>\n`;
     xml += `    <defaultgrade>${mlAnzahlZiele(lb)}</defaultgrade>\n`;
     xml += `    <penalty>0</penalty>\n`;
@@ -1070,7 +1018,7 @@ function mlBaueEditorXml(inhalt) {
   const punkte = lb ? mlAnzahlZiele(lb) : 3;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
-  xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${mlCdata(inhalt.aufgabeHtml || "")}</text>\n    </questiontext>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;
@@ -1177,7 +1125,7 @@ function mlBaueMatchingXml(aufgaben) {
     const frageText = fallbeispiel;
 
     xml += `  <question type="matching">\n`;
-    xml += `    <name>\n      <text>${mlEsc(titel)}</text>\n    </name>\n`;
+    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
     xml += `    <questiontext format="html">\n      <text>${mlCdata(frageText)}</text>\n    </questiontext>\n`;
     xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
     xml += `    <defaultgrade>${paare.length}</defaultgrade>\n`;
@@ -1192,7 +1140,7 @@ function mlBaueMatchingXml(aufgaben) {
     paare.forEach((p) => {
       xml += `    <subquestion format="html">\n`;
       xml += `      <text>${mlCdata(p.stichpunkt)}</text>\n`;
-      xml += `      <answer>\n        <text>${mlEsc(p.ziel)}</text>\n      </answer>\n`;
+      xml += `      <answer>\n        <text>${xmlEscape(p.ziel)}</text>\n      </answer>\n`;
       xml += `    </subquestion>\n`;
     });
 

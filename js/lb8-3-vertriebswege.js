@@ -604,43 +604,7 @@ Was du NICHT tust:
 - Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
 `;
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      // Erfolgsmeldung am Button anzeigen und nach kurzer Zeit zurücksetzen
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      // Fehler beim Zugriff auf die Zwischenablage abfangen
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Prompt-Vorschau ein oder aus und passt die Button-Beschriftung an. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // INITIALISIERUNG
@@ -681,23 +645,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/** Wählt in allen Dropdowns mit der Klasse „meinUnternehmen" das gespeicherte Unternehmen aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  // Passenden Eintrag suchen und Auswahl samt Change-Event setzen
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-    }
-  });
-}
 
 document.addEventListener("DOMContentLoaded", function () {
   // Erst Icons als Base64 rendern UND auf YAML-Daten warten, dann Aufgaben starten

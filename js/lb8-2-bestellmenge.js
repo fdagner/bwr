@@ -6,10 +6,6 @@ let bestellChart = null;
 // Titel-Bausteine der Moodle-Exporte: <Kapitel>-<Nr>#T<id>meinBwR.de-<Thema>
 const MOODLE_TITEL_MARKE = "meinBwR.de";
 
-/** Erzeugt ein graues Punkte-Tag für die Lösungsanzeige. */
-function punkteTagBm(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 (function () {
   "use strict";
@@ -118,15 +114,7 @@ function punkteTagBm(n) {
   }
 
 
-  /** Liest die gespeicherten Benutzerunternehmen aus dem localStorage. */
-  function getUserCompanies() {
-    try {
-      return JSON.parse(localStorage.getItem("userCompanies")) || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
+  
   /**
    * Lädt die Unternehmensdaten aus unternehmen.yml, lokalem Speicher oder hochgeladenen Daten.
    */
@@ -1197,26 +1185,26 @@ function aktualisiereLoesung() {
   const fallTyp = (document.getElementById("bmVariante") || {}).value || "1";
   if (fallTyp === "2") {
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
-<p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong> ${punkteTagBm(1)}</p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTag(3)}</h2>
+<p style="${p}"><strong>Optimale Bestellmenge laut Diagramm</strong> ${punkteTag(1)}</p>
 <p style="${p}">Aus dem Diagramm ergibt sich eine optimale Bestellmenge von <strong>${formatNumberWithSpace(menge)} Stück</strong>. An dieser Stelle schneiden sich die Kurven für Bestellkosten und Lagerkosten – beide Kostenarten sind hier gleich hoch. An der Kostenachse ist ablesbar, dass die Gesamtkosten an dieser Bestellmenge ihren niedrigsten Wert haben; bei jeder größeren oder kleineren Bestellmenge steigen die Gesamtkosten.</p>
-<p style="${p}"><strong>Begründung</strong> ${punkteTagBm(2)}</p>
+<p style="${p}"><strong>Begründung</strong> ${punkteTag(2)}</p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Gleichzeitig steigen die Lagerkosten, weil der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten fallen zunächst, erreichen ihr Minimum am Schnittpunkt beider Kurven und steigen danach wieder an. Die optimale Bestellmenge liegt genau an diesem Schnittpunkt.</p>`;
   } else if (fallTyp === "3") {
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(3)}</h2>
-<p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong> ${punkteTagBm(1)}</p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTag(3)}</h2>
+<p style="${p}"><strong>Optimale Bestellmenge laut Tabelle</strong> ${punkteTag(1)}</p>
 <p style="${p}">Aus der Tabelle ergibt sich eine optimale Bestellmenge von <strong>${formatNumberWithSpace(menge)} Stück</strong> bei <strong>${haeuf} Bestellungen</strong> im Jahr (Jahresbedarf ${formatNumberWithSpace(bedarfL)} Stück), weil die Gesamtkosten hier mit <strong>${formatCurrency(gesamt)}</strong> am niedrigsten sind. Bestellkosten (${formatCurrency(bestellGes)}) und Lagerkosten (${formatCurrency(lagerGes)}) sind an dieser Stelle (ungefähr) gleich hoch.</p>
-<p style="${p}"><strong>Begründung</strong> ${punkteTagBm(2)}</p>
+<p style="${p}"><strong>Begründung</strong> ${punkteTag(2)}</p>
 <p style="${p}">Bei kleinen Bestellmengen übersteigen die hohen Bestellkosten die Einsparungen bei den Lagerkosten, bei großen Bestellmengen kehren sich die Größenverhältnisse um. Die Gesamtkosten sind genau dort am niedrigsten, wo beide Kostenarten (ungefähr) gleich hoch sind – also bei der optimalen Bestellmenge.</p>`;
   } else {
     div.innerHTML = `
-<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTagBm(8)}</h2>
-<p style="${p}"><strong>1. Zielkonflikt</strong> ${punkteTagBm(3)}</p>
+<h2 style="font-size:1.3em;" class="loesung">Lösung ${punkteTag(8)}</h2>
+<p style="${p}"><strong>1. Zielkonflikt</strong> ${punkteTag(3)}</p>
 <p style="${p}">Bestellt das Unternehmen selten, aber in großen Mengen, sinken die Bestellkosten, weil nur wenige Bestellungen anfallen. Gleichzeitig steigt der durchschnittliche Lagerbestand und damit steigen die Lagerkosten. Bestellt es dagegen oft kleine Mengen, sind die Lagerkosten niedrig, aber die Bestellkosten hoch. Beide Kostenarten verhalten sich gegenläufig. Ziel ist es, die Bestellmenge zu finden, bei der die Gesamtkosten am niedrigsten sind.</p>
-<p style="${p}"><strong>2. Zusammenhang laut Diagramm</strong> ${punkteTagBm(3)}</p>
+<p style="${p}"><strong>2. Zusammenhang laut Diagramm</strong> ${punkteTag(3)}</p>
 <p style="${p}">Mit steigender Bestellmenge sinken die Bestellkosten, da weniger Bestellungen nötig sind. Die Lagerhaltungskosten steigen dagegen gleichmäßig an, da der durchschnittliche Lagerbestand (Bestellmenge : 2) größer wird. Die Gesamtkosten sind die Summe beider Kurven. Sie fallen zunächst, erreichen ein Minimum und steigen dann wieder an. Das Minimum der Gesamtkosten liegt genau im Schnittpunkt der Kurven für Bestellkosten und Lagerhaltungskosten.</p>
-<p style="${p}"><strong>3. Optimale Bestellmenge</strong> ${punkteTagBm(2)}</p>
+<p style="${p}"><strong>3. Optimale Bestellmenge</strong> ${punkteTag(2)}</p>
 <p style="${p}">Die optimale Bestellmenge beträgt <strong>${formatNumberWithSpace(menge)} Stück</strong> bei <strong>${haeuf} Bestellungen</strong> im Jahr. In der Tabelle sind hier die Gesamtkosten mit <strong>${formatCurrency(gesamt)}</strong> am niedrigsten. Bestellkosten (${formatCurrency(bestellGes)}) und Lagerkosten (${formatCurrency(lagerGes)}) sind (ungefähr) gleich hoch. In der Grafik liegt das Minimum der Gesamtkosten beim Schnittpunkt der Kurven für Bestell- und Lagerhaltungskosten.</p>`;
   }
   container.appendChild(div);

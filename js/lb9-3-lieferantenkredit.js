@@ -131,13 +131,7 @@ function lkGesamtPunkteText() {
  * @returns {string} HTML des Tags.
  */
 function lkPunkteTag(punkte, titel) {
-  const tooltip = titel ? ` title="${escapeHtml(titel)}"` : "";
-  return (
-    `<span${tooltip} style="display:inline-block; padding:2px 10px; border-radius:12px; ` +
-    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px; ' +
-    `vertical-align:middle;">${lkPunkteText(punkte)}</span>`
-  );
+  return punkteTag(punkte, { marginLeft: true, verticalAlign: true, text: lkPunkteText(punkte), title: titel });
 }
 
 // ============================================================================
@@ -1310,24 +1304,7 @@ function lkErstelleKiPromptText() {
  * @returns {void}
  */
 function kopiereKiPromptLieferantenkredit() {
-  navigator.clipboard
-    .writeText(lkErstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const original = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = original;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
+  kopiereKiPromptText(lkErstelleKiPromptText());
 }
 
 /**
@@ -1336,18 +1313,7 @@ function kopiereKiPromptLieferantenkredit() {
  * @returns {void}
  */
 function toggleKiPromptVorschauLieferantenkredit() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const hidden = getComputedStyle(vorschau).display === "none";
-  if (hidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = lkErstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
+  toggleKiPromptVorschau(lkErstelleKiPromptText);
 }
 
 // ============================================================================

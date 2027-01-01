@@ -278,44 +278,7 @@ function generiereAufgabe() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
-/** Kopiert den KI-Assistenten-Prompt mit den aktuellen Posten in die Zwischenablage. */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(promptText)
-    .then(() => {
-      // Erfolgsmeldung am Button anzeigen und nach kurzer Zeit zurücksetzen
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      // Fehler beim Kopieren anzeigen
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Blendet die Prompt-Vorschau ein oder aus und aktualisiert dabei den Prompt-Text. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // MOODLE-EXPORT
@@ -325,13 +288,6 @@ function toggleKiPromptVorschau() {
 
 const MOODLE_BILANZ_PUNKTE = 3; // 3 Punkte je Frage
 
-/** Escaped &, < und > für die sichere Ausgabe in XML/HTML. */
-function mbEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Bettet einen Text als CDATA-Abschnitt in XML ein und escaped enthaltenes „]]>". */
 function mbCdata(s) {
@@ -402,7 +358,7 @@ function mbAufgabeHtml() {
   html += `<tbody><tr style="background-color:#ccc;"><th style="text-align:left;padding:4px 6px;">Bilanzposten</th><th style="text-align:right;padding:4px 6px;">Betrag</th></tr>`;
   // Posten als Tabellenzeilen mit Name und Betrag ausgeben
   letztePosten.forEach((p) => {
-    html += `<tr style="border-top:1px solid #AAAAAA;"><td style="padding:4px 6px;">${mbEsc(p.name)}</td><td style="padding:4px 6px;text-align:right;">${formatCurrency(p.wert)}</td></tr>`;
+    html += `<tr style="border-top:1px solid #AAAAAA;"><td style="padding:4px 6px;">${xmlEscape(p.name)}</td><td style="padding:4px 6px;text-align:right;">${formatCurrency(p.wert)}</td></tr>`;
   });
   html += `</tbody></table>`;
   return html;
@@ -477,7 +433,7 @@ function mbBaueXml(inhalt) {
   // XML-Struktur der Essay-Frage aufbauen
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
-  xml += `    <name>\n      <text>${mbEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${mbCdata(aufgabe)}</text>\n    </questiontext>\n`;
   xml += `    <defaultgrade>${MOODLE_BILANZ_PUNKTE}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;

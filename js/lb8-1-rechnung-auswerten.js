@@ -35,17 +35,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  /** Erzeugt ein gestyltes Punkte-Tag für die Lösungsanzeige. */
-  function punkteTag(punkte) {
-    const n = Math.max(0, Number(punkte) || 0);
-    return (
-      '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
-      "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-      'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; vertical-align:middle; margin-left:8px;">' +
-      `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
-    );
-  }
-
+  
   /** Rundet eine Zahl kaufmännisch auf zwei Dezimalstellen. */
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;

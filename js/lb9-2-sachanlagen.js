@@ -167,21 +167,6 @@ function fillCompanyDropdowns() {
   });
 }
 
-/** Wählt das gespeicherte eigene Unternehmen automatisch in Dropdowns mit der Klasse „meinUnternehmen“ aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const match = Array.from(dropdown.options).find(
-      (o) => o.value === myCompanyName,
-    );
-    if (match) {
-      dropdown.value = myCompanyName;
-      dropdown.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-}
 
 // ============================================================================
 // ============================================================================
@@ -758,39 +743,12 @@ Buchungssatz AfA:
 
 /** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
 function kopiereKiPromptKauf() {
-  const text = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✅ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
+  kopiereKiPrompt();
 }
 
 /** Blendet die Vorschau des KI-Prompts ein oder aus. */
 function toggleKiPromptVorschauKauf() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.textContent = erstelleKiPromptText();
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
+  toggleKiPromptVorschau();
 }
 
 // ============================================================================

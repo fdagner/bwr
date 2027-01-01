@@ -183,29 +183,7 @@ const BILANZ10_GRENZEN = {
 
 let letzteBilanz10Aufgabe = null;
 
-/**
- * Maskiert Text für die Ausgabe in HTML.
- *
- * @param {string} text Text.
- * @returns {string} HTML-sicherer Text.
- */
-function b10Esc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
-/**
- * Baut das graue Punkte-Tag für Aufgaben- und Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function b10PunkteTag(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 /**
  * Bepunktung je Kennzahl: Berechnung je nach Kennzahl, Beurteilung immer
@@ -975,7 +953,7 @@ function b10LoesungHtml(eintraege, daten) {
           ? e.massnahmeHinweise[urteil.zustand]
           : e.massnahmeHinweis || "";
       return (
-        `<h3>${index + 1}. ${e.label} ${b10PunkteTag(b10PunkteVerteilung(e).gesamt)}</h3>` +
+        `<h3>${index + 1}. ${e.label} ${punkteTag(b10PunkteVerteilung(e).gesamt)}</h3>` +
         `<p><strong>Formel:</strong> ${e.formel}</p>` +
         rechnung +
         `<p><strong>Beurteilung:</strong> Die Kennzahl ${e.label} liegt ${urteil.beziehung}. ${urteil.text}</p>` +
@@ -1210,7 +1188,7 @@ function generateBilanzUndKennzahlen() {
     return;
   }
   const punkte = b10GesamtPunkte(eintraege);
-  const punkteTag = b10PunkteTag(punkte);
+  const punkteTag = punkteTag(punkte);
   const jahr = new Date().getFullYear();
   letzteBilanz10Aufgabe = {
     eintraege: eintraege,
@@ -1222,7 +1200,7 @@ function generateBilanzUndKennzahlen() {
   const namen = eintraege.map((e) => e.label).join(", ");
   const eineKennzahl = eintraege.length === 1;
   const einleitung = firmenName
-    ? `Für <strong>${b10Esc(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
+    ? `Für <strong>${xmlEscape(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
     : `Für ein Unternehmen liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`;
 
   const html =
@@ -1273,7 +1251,7 @@ function b10ScormAngabeHtml(aufgabe) {
   const firmenName = aufgabe.firmenName || "";
   const jahr = aufgabe.jahr || new Date().getFullYear();
   const einleitung = firmenName
-    ? `Für <strong>${b10Esc(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
+    ? `Für <strong>${xmlEscape(firmenName)}</strong> liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`
     : `Für ein Unternehmen liegen zum 31.12.${jahr} folgende Bilanz-, GuV- und Privatkonto-Angaben vor:`;
   return (
     `<p style="margin:0 0 8px;">${einleitung}</p>` +
@@ -1442,7 +1420,7 @@ function b10ScormFall(aufgabe) {
     .map((e) => {
       const wert = e.berechne(daten);
       let rechenweg =
-        `${b10Esc(e.formel)}<br>${b10Esc(e.einsetzen(daten))} = ` +
+        `${xmlEscape(e.formel)}<br>${xmlEscape(e.einsetzen(daten))} = ` +
         `<strong>${b10Prozent(wert)}</strong>`;
       if (e.id === "ekRent") {
         rechenweg +=
@@ -1450,7 +1428,7 @@ function b10ScormFall(aufgabe) {
           "EK-Anfangsbestand = EK 31.12. − Gewinn − Privateinlagen + Privatentnahmen" +
           "</span>";
       }
-      return `<p><strong>${b10Esc(e.label)}:</strong><br>${rechenweg}</p>`;
+      return `<p><strong>${xmlEscape(e.label)}:</strong><br>${rechenweg}</p>`;
     })
     .join("");
   return {
@@ -1527,43 +1505,7 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT;
 }
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und meldet kurz den Erfolg. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte den Prompt manuell aus der Vorschau kopieren.",
-      ),
-    );
-}
 
-/** Blendet die Vorschau des KI-Assistenten-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▴";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▾";
-  }
-}
 
 // Beim Laden Vorschau füllen und Aufgabe erzeugen, sobald Firmendaten verfügbar sind.
 document.addEventListener("DOMContentLoaded", function () {

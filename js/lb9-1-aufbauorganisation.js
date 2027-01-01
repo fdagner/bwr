@@ -388,46 +388,7 @@ function generiereAufgaben() {
 // KI-ASSISTENT FUNKTIONEN
 // ============================================================================
 
-/**
- * Kopiert den KI-Prompt in die Zwischenablage und zeigt eine kurze Erfolgsmeldung.
- */
-function kopiereKiPrompt() {
-  const promptText = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(promptText)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/**
- * Blendet die Vorschau des KI-Prompts ein oder aus.
- */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // alle Merkmale in EINER Frage
@@ -439,15 +400,6 @@ const MOODLE_AO_ANWEISUNG =
   "Ordne die folgenden Merkmale dem richtigen Organisationssystem zu: Einliniensystem oder Mehrliniensystem.";
 const MOODLE_AO_PUNKTE_PRO_AUFGABE = 1;
 
-/**
- * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
- */
-function maEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 /**
  * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
  */
@@ -507,7 +459,7 @@ function maBaueMatchingXml(aufgaben) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
   const titel = `${MOODLE_AO_PRAEFIX}${maIdBasis()}${MOODLE_AO_TITELENDE}`;
-  xml += `    <name>\n      <text>${maEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${maCdata(`<p>${MOODLE_AO_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -519,8 +471,8 @@ function maBaueMatchingXml(aufgaben) {
 
   aufgaben.forEach(({ text, label }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${maCdata(`<p>${maEsc(text)}</p><hr>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${maEsc(label)}</text>\n      </answer>\n`;
+    xml += `      <text>${maCdata(`<p>${xmlEscape(text)}</p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(label)}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 

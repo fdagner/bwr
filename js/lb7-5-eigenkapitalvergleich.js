@@ -277,15 +277,6 @@ function baueTabelle(jahre, zelleFn, aktiveSpalten) {
   return h;
 }
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige.
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function ekPunkteTag(n) {
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${n === 1 ? "1 Punkt" : n + " Punkte"}</span>`;
-}
 
 // Rechenweg als Liste von Textzeilen (reiner Text, ohne HTML)
 /** Erzeugt die Rechenweg-Texte für den fehlenden Wert eines Geschäftsjahres. */
@@ -389,7 +380,7 @@ function zeigeZufaelligeEkAufgaben() {
   let aufgabenHTML = "";
   // Ein Punkt je Lücke (fehlendem Wert); Summe im Lösungskopf anzeigen.
   const punkteGesamt = aufgaben.reduce((summe, a) => summe + a.jahre.length, 0);
-  let loesungenHTML = `<h2 class="loesung">Lösung ${ekPunkteTag(punkteGesamt)}</h2>`;
+  let loesungenHTML = `<h2 class="loesung">Lösung ${punkteTag(punkteGesamt)}</h2>`;
 
   aufgaben.forEach((a, idx) => {
     // Aufgabe: verdeckte Zelle bleibt leer
@@ -491,41 +482,7 @@ Was du NICHT tust:
 - Wenn der Schüler ein Ergebnis nennt, sage nur, ob es stimmt; bei falschen Ergebnissen hilf mit einer Frage, die auf den Fehler führt
 `;
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch((err) => {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // ============================================================================
@@ -537,10 +494,7 @@ const MOODLE_EK_PUNKTE_PRO_LUECKE = 1;
 
 /** Maskiert Sonderzeichen für XML-Textinhalte. */
 function mxEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return xmlEscape(s);
 }
 /** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
 function mxCdata(s) {
@@ -695,7 +649,7 @@ function ekBaueKiGraderHtml(aufgabe) {
         : eur(j[k]),
     letzteAktiveSpalten,
   );
-  let html = `<h3>Lösung ${ekPunkteTag(aufgabe.jahre.length)}</h3>`;
+  let html = `<h3>Lösung ${punkteTag(aufgabe.jahre.length)}</h3>`;
   html += tabelle;
   aufgabe.jahre.forEach((j) => {
     html +=
@@ -903,22 +857,6 @@ window.exportiereScormEk = exportiereScormEk;
 // INITIALISIERUNG
 // ============================================================================
 
-/** Wählt das gespeicherte eigene Unternehmen automatisch in Dropdowns mit der Klasse „meinUnternehmen“ aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-    }
-  });
-}
 
 document.addEventListener("DOMContentLoaded", () => {
   const kundeSelect = document.getElementById("ekKunde");

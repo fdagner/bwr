@@ -39,20 +39,6 @@ const LIEFERANTENBEWERTUNG_KATEGORIEN = [
 const LIEFERANTENBEWERTUNG_LAYOUTS = ["klassisch", "modern", "kompakt"];
 const LIEFERANTENBEWERTUNG_GESAMT_PLAETZE = 500;
 
-/**
- * Escapes text for use in SVG/XML markup.
- *
- * @param {string} text Raw text.
- * @returns {string} XML-safe text.
- */
-function lieferantenbewertungEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 /**
  * Parses a German or English formatted number.
@@ -210,15 +196,15 @@ function lieferantenbewertungSterneReihe(
 function lieferantenbewertungMetadaten(d) {
   return (
     `<metadata>` +
-    `<desc id="lieferantenbewertungUnternehmen">${lieferantenbewertungEsc(d.unternehmen || "")}</desc>` +
-    `<desc id="lieferantenbewertungLayout">${lieferantenbewertungEsc(d.layout)}</desc>` +
-    `<desc id="lieferantenbewertungPlatz">${lieferantenbewertungEsc(String(d.platz))}</desc>` +
-    `<desc id="lieferantenbewertungBewertung">${lieferantenbewertungEsc(lieferantenbewertungZahl(d.bewertung, 2))}</desc>` +
-    `<desc id="lieferantenbewertungAnzahl">${lieferantenbewertungEsc(String(Math.round(Number(d.anzahl) || 0)))}</desc>` +
+    `<desc id="lieferantenbewertungUnternehmen">${xmlEscape(d.unternehmen || "")}</desc>` +
+    `<desc id="lieferantenbewertungLayout">${xmlEscape(d.layout)}</desc>` +
+    `<desc id="lieferantenbewertungPlatz">${xmlEscape(String(d.platz))}</desc>` +
+    `<desc id="lieferantenbewertungBewertung">${xmlEscape(lieferantenbewertungZahl(d.bewertung, 2))}</desc>` +
+    `<desc id="lieferantenbewertungAnzahl">${xmlEscape(String(Math.round(Number(d.anzahl) || 0)))}</desc>` +
     d.kategorien
       .map(
         (kat) =>
-          `<desc id="lieferantenbewertung${kat.key.charAt(0).toUpperCase()}${kat.key.slice(1)}">${lieferantenbewertungEsc(String(kat.wert))}</desc>`,
+          `<desc id="lieferantenbewertung${kat.key.charAt(0).toUpperCase()}${kat.key.slice(1)}">${xmlEscape(String(kat.wert))}</desc>`,
       )
       .join("") +
     `</metadata>`
@@ -245,7 +231,7 @@ function lieferantenbewertungLayoutKlassisch(d) {
     `<text x="30" y="43" font-size="25" font-weight="bold" fill="${farbe}">Lieferantenbewertung</text>`,
     `<text x="${breite - 30}" y="42" font-size="12" text-anchor="end" fill="#6b7280">Bewertungsübersicht</text>`,
     `<text x="30" y="98" font-size="16" fill="#1f2937">Hier die Bewertung für Ihre Lieferantenauswahl:</text>`,
-    `<text x="30" y="132" font-size="26" font-weight="bold" fill="${farbe}">${lieferantenbewertungEsc(lieferantenbewertungKuerzen(d.firmenAnzeige, 36))}</text>`,
+    `<text x="30" y="132" font-size="26" font-weight="bold" fill="${farbe}">${xmlEscape(lieferantenbewertungKuerzen(d.firmenAnzeige, 36))}</text>`,
   );
 
   // Rang-Box rechts
@@ -262,8 +248,8 @@ function lieferantenbewertungLayoutKlassisch(d) {
     `<rect x="24" y="154" width="520" height="72" rx="8" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>`,
     `<rect x="24" y="154" width="5" height="72" rx="2.5" fill="#1f3a63"/>`,
     `<text x="44" y="204" font-size="38" font-weight="bold" fill="${farbe}">Ø</text>`,
-    `<text x="88" y="202" font-size="30" font-weight="bold" fill="${farbe}">${lieferantenbewertungEsc(lieferantenbewertungZahl(d.bewertung, 2))} von 5</text>`,
-    `<text x="350" y="202" font-size="15" fill="#374151">(${lieferantenbewertungEsc(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen)</text>`,
+    `<text x="88" y="202" font-size="30" font-weight="bold" fill="${farbe}">${xmlEscape(lieferantenbewertungZahl(d.bewertung, 2))} von 5</text>`,
+    `<text x="350" y="202" font-size="15" fill="#374151">(${xmlEscape(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen)</text>`,
   );
 
   // Kategorien
@@ -275,7 +261,7 @@ function lieferantenbewertungLayoutKlassisch(d) {
       );
     }
     teile.push(
-      `<text x="90" y="${y}" font-size="18" fill="${farbe}">${lieferantenbewertungEsc(kat.label)}</text>`,
+      `<text x="90" y="${y}" font-size="18" fill="${farbe}">${xmlEscape(kat.label)}</text>`,
       lieferantenbewertungSterneReihe(225, y - 6, kat.wert, 12, farbe),
     );
   });
@@ -323,7 +309,7 @@ function lieferantenbewertungLayoutModern(d) {
   teile.push(
     `<rect x="30" y="102" width="700" height="72" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1"/>`,
     `<rect x="30" y="102" width="6" height="72" rx="3" fill="${blau}"/>`,
-    `<text x="54" y="136" font-size="24" font-weight="bold" fill="#0f172a">${lieferantenbewertungEsc(lieferantenbewertungKuerzen(d.firmenAnzeige, 42))}</text>`,
+    `<text x="54" y="136" font-size="24" font-weight="bold" fill="#0f172a">${xmlEscape(lieferantenbewertungKuerzen(d.firmenAnzeige, 42))}</text>`,
     `<text x="54" y="157" font-size="12.5" fill="${grau}">Bewertung für Ihre Lieferantenauswahl</text>`,
   );
 
@@ -331,10 +317,10 @@ function lieferantenbewertungLayoutModern(d) {
   const fortschritt = lieferantenbewertungBegrenze(d.bewertung, 0, 5) / 5;
   teile.push(
     `<rect x="30" y="190" width="205" height="152" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1"/>`,
-    `<text x="52" y="252" font-size="38" font-weight="bold" fill="${blau}">${lieferantenbewertungEsc(lieferantenbewertungZahl(d.bewertung, 2))}</text>`,
+    `<text x="52" y="252" font-size="38" font-weight="bold" fill="${blau}">${xmlEscape(lieferantenbewertungZahl(d.bewertung, 2))}</text>`,
     `<text x="166" y="252" font-size="16" fill="#475569">von 5</text>`,
     `<text x="52" y="278" font-size="13" fill="${grau}">Ø Gesamtbewertung</text>`,
-    `<text x="52" y="300" font-size="13" font-weight="bold" fill="#334155">${lieferantenbewertungEsc(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen</text>`,
+    `<text x="52" y="300" font-size="13" font-weight="bold" fill="#334155">${xmlEscape(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen</text>`,
     `<rect x="52" y="314" width="160" height="8" rx="4" fill="#e2e8f0"/>`,
     `<rect x="52" y="314" width="${(160 * fortschritt).toFixed(1)}" height="8" rx="4" fill="${blau}"/>`,
   );
@@ -346,7 +332,7 @@ function lieferantenbewertungLayoutModern(d) {
     const w = 235;
     teile.push(
       `<rect x="${x}" y="${y}" width="${w}" height="72" rx="10" fill="#ffffff" stroke="#dbe3ee" stroke-width="1"/>`,
-      `<text x="${x + 16}" y="${y + 25}" font-size="15" font-weight="bold" fill="#334155">${lieferantenbewertungEsc(kat.label)}</text>`,
+      `<text x="${x + 16}" y="${y + 25}" font-size="15" font-weight="bold" fill="#334155">${xmlEscape(kat.label)}</text>`,
       `<text x="${x + w - 16}" y="${y + 25}" font-size="13" font-weight="bold" text-anchor="end" fill="${blau}">${kat.wert}/5</text>`,
       lieferantenbewertungSterneReihe(
         x + 22,
@@ -403,10 +389,10 @@ function lieferantenbewertungLayoutKompakt(d) {
   // Hauptbereich
   teile.push(
     `<text x="200" y="34" font-size="12" font-weight="bold" fill="${teal}">LIEFERANTENBEWERTUNG</text>`,
-    `<text x="200" y="68" font-size="24" font-weight="bold" fill="${dunkel}">${lieferantenbewertungEsc(lieferantenbewertungKuerzen(d.firmenAnzeige, 34))}</text>`,
+    `<text x="200" y="68" font-size="24" font-weight="bold" fill="${dunkel}">${xmlEscape(lieferantenbewertungKuerzen(d.firmenAnzeige, 34))}</text>`,
     `<text x="200" y="90" font-size="12.5" fill="${grau}">Hier die Bewertung für Ihre Lieferantenauswahl:</text>`,
-    `<text x="200" y="166" font-size="36" font-weight="bold" fill="${teal}">Ø ${lieferantenbewertungEsc(lieferantenbewertungZahl(d.bewertung, 2))} von 5</text>`,
-    `<text x="200" y="190" font-size="13" fill="#374151">(${lieferantenbewertungEsc(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen)</text>`,
+    `<text x="200" y="166" font-size="36" font-weight="bold" fill="${teal}">Ø ${xmlEscape(lieferantenbewertungZahl(d.bewertung, 2))} von 5</text>`,
+    `<text x="200" y="190" font-size="13" fill="#374151">(${xmlEscape(lieferantenbewertungGanzzahl(d.anzahl))} Bewertungen)</text>`,
   );
 
   // Kategorien 2x2
@@ -416,7 +402,7 @@ function lieferantenbewertungLayoutKompakt(d) {
     const w = 260;
     teile.push(
       `<rect x="${x}" y="${y}" width="${w}" height="68" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>`,
-      `<text x="${x + 14}" y="${y + 24}" font-size="14" font-weight="bold" fill="#134e4a">${lieferantenbewertungEsc(kat.label)}</text>`,
+      `<text x="${x + 14}" y="${y + 24}" font-size="14" font-weight="bold" fill="#134e4a">${xmlEscape(kat.label)}</text>`,
       `<text x="${x + w - 14}" y="${y + 24}" font-size="12" font-weight="bold" text-anchor="end" fill="${teal}">${kat.wert}/5</text>`,
       lieferantenbewertungSterneReihe(x + 22, y + 48, kat.wert, 8.5, teal),
     );

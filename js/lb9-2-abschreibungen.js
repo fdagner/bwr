@@ -635,20 +635,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
 
   // Graues Punkte-Tag (Inline-Styles, damit es auch im Moodle-Export gleich
   // aussieht).
-  /**
-   * Baut das graue Punkte-Tag.
-   *
-   * @param {number} n Punktzahl.
-   * @param {string} [einheit="P"] Einheit (P oder Punkte).
-   * @returns {string} HTML des Tags.
-   */
-  function punkteTag(n, einheit) {
-    const txt = einheit === "Punkte" ? MoodleAiText.punkteText(n) : n + " P";
-    return `<span style="display:inline-block; padding:2px 10px; border-radius:12px;
-                 background:#eceff3; color:#5a6672; font-size:12px; font-weight:600;
-                 line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${txt}</span>`;
-  }
-
+  
   // Aufgaben anzeigen
   const aufgabenSection = document.createElement("div");
   aufgabenSection.className = "aufgaben-section";
@@ -942,80 +929,14 @@ Buchungssatz AfA: ${ABSA} ${f(afaBetrag)} an ${anlage.kontoHaben} ${f(afaBetrag)
 
 /** Kopiert den KI-Prompt der zuletzt erzeugten Abschreibungsaufgabe in die Zwischenablage. */
 function kopiereKiPromptAfa() {
-  let text;
-  if (letzteAfaAufgabe) {
-    const { anlage, ak, nd, afaBetrag, aufgaben } = letzteAfaAufgabe;
-    text = erstelleKiPromptTextAfa(anlage, ak, nd, afaBetrag, aufgaben);
-  } else {
-    text = KI_BASE_PROMPT.replace(
-      "###AUFGABEN###",
-      "(Noch keine Aufgabe generiert.)",
-    );
-  }
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✅ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
+  kopiereKiPromptText(erstelleKiPromptTextAfa());
 }
 
 /** Blendet die KI-Prompt-Vorschau ein oder aus und aktualisiert den Button-Text. */
 function toggleKiPromptVorschauAfa() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    let text;
-    if (letzteAfaAufgabe) {
-      const { anlage, ak, nd, afaBetrag, aufgaben } = letzteAfaAufgabe;
-      text = erstelleKiPromptTextAfa(anlage, ak, nd, afaBetrag, aufgaben);
-    } else {
-      text = KI_BASE_PROMPT.replace(
-        "###AUFGABEN###",
-        "(Noch keine Aufgabe generiert.)",
-      );
-    }
-    vorschau.textContent = text;
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
+  toggleKiPromptVorschau(erstelleKiPromptTextAfa);
 }
 
-/** Wählt in allen Unternehmens-Dropdowns das in localStorage gespeicherte Unternehmen aus. */
-function autoSelectMyCompany() {
-  const myCompanyName = localStorage.getItem("myCompany");
-
-  if (!myCompanyName) return;
-
-  const dropdowns = document.querySelectorAll("select.meinUnternehmen");
-
-  dropdowns.forEach((dropdown) => {
-    const options = Array.from(dropdown.options);
-    const matchingOption = options.find((opt) => opt.value === myCompanyName);
-
-    if (matchingOption) {
-      dropdown.value = myCompanyName;
-
-      const event = new Event("change", { bubbles: true });
-      dropdown.dispatchEvent(event);
-
-      console.log(`"${myCompanyName}" automatisch in Dropdown ausgewählt`);
-    }
-  });
-}
 
 // ============================================================================
 // MOODLE-EXPORT (KI-FEEDBACK)

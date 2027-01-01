@@ -1730,15 +1730,6 @@ function copyHTMLToClipboard(containerId) {
 let uploadedLogoBase64 = null;
 
 // Retrieves user-defined companies from `localStorage`
-/**
- * Reads user-defined companies from `localStorage`.
- *
- * @returns {Array<Object>} Parsed list of companies (empty array when none).
- */
-function getUserCompanies() {
-  const stored = localStorage.getItem("userCompanies");
-  return stored ? JSON.parse(stored) : [];
-}
 
 /**
  * Merges user-defined companies (from local storage) into `yamlData`.

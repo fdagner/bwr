@@ -321,13 +321,7 @@ function rapFallPunkte(fall) {
  * @returns {string} HTML des Tags.
  */
 function rapPunkteTag(punkte) {
-  const n = Math.max(0, Number(punkte) || 0);
-  return (
-    '<span style="display:inline-block; padding:2px 10px; border-radius:12px; ' +
-    "background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; " +
-    'line-height:1.7; letter-spacing:0.02em; white-space:nowrap; margin-left:8px;">' +
-    `${n} ${n === 1 ? "Punkt" : "Punkte"}</span>`
-  );
+  return punkteTag(punkte, { marginLeft: true });
 }
 
 /** Beschreibt die Punktvergabe eines Falls als Text. */
@@ -2010,46 +2004,8 @@ function erstelleKiPromptText() {
   );
 }
 
-/** Kopiert den KI-Prompt in die Zwischenablage und zeigt eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(function () {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(function () {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(function (err) {
-      console.error("Fehler beim Kopieren:", err);
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-        "Kopieren",
-      );
-    });
-}
 window.kopiereKiPrompt = kopiereKiPrompt;
 
-/** Blendet die Vorschau des KI-Prompts ein oder aus. */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
 // ============================================================================

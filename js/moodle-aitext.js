@@ -519,12 +519,8 @@ bewertet.`;
 
   /** Wandelt Sonderzeichen für die Verwendung in XML-Texten und -Attributen um. */
   function xmlEsc(s) {
-    return String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  return xmlEscape(s);
+}
 
   /** Bettet einen Text als CDATA-Abschnitt ein und maskiert enthaltene Endsequenzen. */
   function cdata(s) {
@@ -811,16 +807,8 @@ bewertet.`;
 
   /** Startet den Download einer XML-Datei über einen temporären Blob-Link. */
   function herunterladen(xml, dateiname) {
-    const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = dateiname;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  ladeXml(xml, dateiname);
+}
 
   /**
    * Erzeugt einen Dateinamen mit Zeitstempel, z. B.

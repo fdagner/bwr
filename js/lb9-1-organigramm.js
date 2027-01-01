@@ -233,16 +233,6 @@ function neuePerson(used) {
   return p;
 }
 
-
-/** Liest die gespeicherten Benutzerunternehmen aus localStorage. */
-function getUserCompanies() {
-  try {
-    return JSON.parse(localStorage.getItem("userCompanies")) || [];
-  } catch (e) {
-    return [];
-  }
-}
-
 /** Lädt die Unternehmensdaten aus YAML, localStorage und Benutzerdaten und sortiert sie. */
 async function ladeUnternehmen() {
   let coreData = null;

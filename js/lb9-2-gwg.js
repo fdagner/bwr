@@ -276,14 +276,6 @@ function gwgProzent(wert) {
   return String(wert).replace(".", ",") + " %";
 }
 
-/** Maskiert HTML-Sonderzeichen in einem Text. */
-function gwgEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Liefert das passende Anlagenkonto zu einer GWG-Artikelart. */
 function gwgKontoFuerArt(art) {
@@ -399,7 +391,7 @@ function gwgAbsTabelleHtml(art) {
   const zeile = (label, ok, hinweis = "") => `<tr>
       <td style="min-width:190px; padding:2px 16px 2px 0;">${label}</td>
       <td style="min-width:70px; padding:2px 16px; text-align:center;">${haken(ok)}</td>
-      <td style="padding:2px 0;${ok ? "" : " color:#c0392b;"}">${hinweis ? gwgEsc(hinweis) : ""}</td>
+      <td style="padding:2px 0;${ok ? "" : " color:#c0392b;"}">${hinweis ? xmlEscape(hinweis) : ""}</td>
     </tr>`;
   const status = erfuellt ? "erfüllt" : "nicht erfüllt";
   const statusFarbe = erfuellt ? "#1e7e5e" : "#c0392b";
@@ -828,17 +820,17 @@ function gwgFallHtml(d) {
     const li = d.abschreibung.positionen
       .map((p) => {
         if (p.anzahl === 1) {
-          return `<li>${gwgEsc(p.art.artikel)}: ${gwgEuro(p.akStueck)} netto</li>`;
+          return `<li>${xmlEscape(p.art.artikel)}: ${gwgEuro(p.akStueck)} netto</li>`;
         }
-        return `<li>${gwgEsc(String(p.anzahl))} ${gwgEsc(p.art.plural)}: je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)}</li>`;
+        return `<li>${xmlEscape(String(p.anzahl))} ${xmlEscape(p.art.plural)}: je ${gwgEuro(p.akStueck)} netto = ${gwgEuro(p.gesamt)}</li>`;
       })
       .join("");
     return `
-      <p style="margin:0 0 6px;">${gwgEsc(d.kunde)} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft:</p>
+      <p style="margin:0 0 6px;">${xmlEscape(d.kunde)} hat im Laufe des Geschäftsjahres folgende Wirtschaftsgüter angeschafft:</p>
       <ul style="margin:4px 0 6px 20px;padding:0;">${li}</ul>
       <p style="margin:0;">Bilde den Buchungssatz zur Abschreibung am 31.12.</p>`;
   }
-  return `<p style="margin:0 0 6px;">${gwgEsc(gwgKaufSatz(d.kauf))}</p>`;
+  return `<p style="margin:0 0 6px;">${xmlEscape(gwgKaufSatz(d.kauf))}</p>`;
 }
 
 /** Baut die HTML-Buchungssatzdarstellung mit Soll- und Habenseite. */
@@ -849,10 +841,10 @@ function gwgBuchungHtml(soll, haben) {
     soll.forEach((p, i) => {
       const letzteZeile = i === soll.length - 1;
       rows += `<tr>
-        <td style="border-width:0;min-width:105px;">${gwgEsc(p.konto)}</td>
+        <td style="border-width:0;min-width:105px;">${xmlEscape(p.konto)}</td>
         <td style="border-width:0;text-align:right;min-width:120px;">${gwgEuro(p.betrag)}</td>
         <td style="border-width:0;text-align:center;min-width:40px;">${letzteZeile ? "an" : ""}</td>
-        <td style="border-width:0;min-width:105px;">${letzteZeile ? gwgEsc(hKonto) : ""}</td>
+        <td style="border-width:0;min-width:105px;">${letzteZeile ? xmlEscape(hKonto) : ""}</td>
         <td style="border-width:0;text-align:right;min-width:120px;">${letzteZeile ? gwgEuro(hBetrag) : ""}</td>
       </tr>`;
     });
@@ -905,8 +897,8 @@ function gwgKaufLoesungHtml(k) {
     k.positionen.forEach((p) => {
       const label =
         p.anzahl === 1
-          ? `${gwgEsc(p.art.name)} (netto)`
-          : `${p.anzahl} × ${gwgEsc(p.art.name)} (je ${euro(p.akStueck)} netto)`;
+          ? `${xmlEscape(p.art.name)} (netto)`
+          : `${p.anzahl} × ${xmlEscape(p.art.name)} (je ${euro(p.akStueck)} netto)`;
       html += zeile(label, euro(p.gesamt));
     });
     html += summenZeile("= Anschaffungskosten (netto gesamt)", euro(k.gesamtNetto));
@@ -923,19 +915,19 @@ function gwgKaufLoesungHtml(k) {
       const konto = gwgPositionKonto(p);
       const name =
         p.anzahl === 1
-          ? gwgEsc(p.art.name)
-          : `${p.anzahl} × ${gwgEsc(p.art.name)}`;
+          ? xmlEscape(p.art.name)
+          : `${p.anzahl} × ${xmlEscape(p.art.name)}`;
       html += `<p style="margin:8px 0 2px;"><strong>${name}</strong> – Anschaffungskosten netto pro Stück: <strong>${euro(p.akStueck)}</strong></p>`;
       html += gwgAbsTabelleHtml(p.art);
       let einordnung;
       if (kategorie === "klein") {
-        einordnung = `${euro(p.akStueck)} ≤ ${euro(GWG_GRENZE_KLEIN)} → <strong>Kleingut</strong>; sofortiger Aufwand, Konto ${gwgEsc(konto)}.`;
+        einordnung = `${euro(p.akStueck)} ≤ ${euro(GWG_GRENZE_KLEIN)} → <strong>Kleingut</strong>; sofortiger Aufwand, Konto ${xmlEscape(konto)}.`;
       } else if (kategorie === "gwg") {
-        einordnung = `${euro(p.akStueck)} liegt zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)} → <strong>GWG</strong>, Konto ${gwgEsc(konto)}; am Jahresende voll abschreiben.`;
+        einordnung = `${euro(p.akStueck)} liegt zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)} → <strong>GWG</strong>, Konto ${xmlEscape(konto)}; am Jahresende voll abschreiben.`;
       } else if (!absOk) {
-        einordnung = `ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(konto)}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.`;
+        einordnung = `ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${xmlEscape(konto)}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.`;
       } else {
-        einordnung = `${euro(p.akStueck)} ab ${euro(GWG_GRENZE_GWG + 0.01)} → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(konto)}; Abschreibung über die Nutzungsdauer.`;
+        einordnung = `${euro(p.akStueck)} ab ${euro(GWG_GRENZE_GWG + 0.01)} → <strong>normale Sachanlage</strong>, Konto ${xmlEscape(konto)}; Abschreibung über die Nutzungsdauer.`;
       }
       html += `<p style="margin:0 0 4px;"><strong>Einordnung:</strong> ${einordnung}</p>`;
     });
@@ -962,7 +954,7 @@ function gwgKaufLoesungHtml(k) {
   }
   if (k.rabatt > 0) {
     html += zeile(
-      `− Anschaffungspreisminderung (${gwgEsc(k.rabattName)} ${k.rabatt} %)`,
+      `− Anschaffungspreisminderung (${xmlEscape(k.rabattName)} ${k.rabatt} %)`,
       `− ${euro(k.rabattBetrag)}`,
       "color:#c0392b;",
     );
@@ -975,7 +967,7 @@ function gwgKaufLoesungHtml(k) {
     );
   }
   if (k.nebenBetrag > 0) {
-    const nebenLabel = `${gwgEsc(k.nebenArt)}${k.nebenBrutto ? `, ${euro(k.nebenBetrag)} brutto` : ""}`;
+    const nebenLabel = `${xmlEscape(k.nebenArt)}${k.nebenBrutto ? `, ${euro(k.nebenBetrag)} brutto` : ""}`;
     html += zeile(
       `+ Anschaffungsnebenkosten (${nebenLabel})`,
       `+ ${euro(k.nebenNetto)}`,
@@ -997,13 +989,13 @@ function gwgKaufLoesungHtml(k) {
   html += `</table>`;
   html += gwgAbsTabelleHtml(k.art);
   if (!gwgAbsErfuellt(k.art)) {
-    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(gwgKontoFuerArt(k.art))}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.</p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ABS-Regel nicht erfüllt → <strong>normale Sachanlage</strong>, Konto ${xmlEscape(gwgKontoFuerArt(k.art))}; Aktivierung unabhängig vom Preis, Abschreibung über die Nutzungsdauer.</p>`;
   } else if (k.kategorie === "klein") {
-    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} ≤ ${euro(GWG_GRENZE_KLEIN)} → <strong>Kleingut</strong>; sofortiger Aufwand, Konto ${gwgEsc(GWG_KONTO_KLEIN)}.</p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} ≤ ${euro(GWG_GRENZE_KLEIN)} → <strong>Kleingut</strong>; sofortiger Aufwand, Konto ${xmlEscape(GWG_KONTO_KLEIN)}.</p>`;
   } else if (k.kategorie === "gwg") {
-    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} liegt zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)} → <strong>GWG</strong>, Konto ${gwgEsc(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} liegt zwischen ${euro(GWG_GRENZE_KLEIN + 0.01)} und ${euro(GWG_GRENZE_GWG)} → <strong>GWG</strong>, Konto ${xmlEscape(GWG_KONTO_GWG)}; am Jahresende voll abschreiben.</p>`;
   } else {
-    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} ab ${euro(GWG_GRENZE_GWG + 0.01)} → <strong>normale Sachanlage</strong>, Konto ${gwgEsc(gwgKontoFuerArt(k.art))}; Abschreibung über die Nutzungsdauer.</p>`;
+    html += `<p style="margin:2px 0 4px;"><strong>Einordnung:</strong> ${euro(k.akStueck)} ab ${euro(GWG_GRENZE_GWG + 0.01)} → <strong>normale Sachanlage</strong>, Konto ${xmlEscape(gwgKontoFuerArt(k.art))}; Abschreibung über die Nutzungsdauer.</p>`;
   }
   return html;
 }
@@ -1090,8 +1082,8 @@ function gwgAufgaben(d) {
           `<p style="margin:2px 0 4px;">${fall.abschreibung.positionen
             .map((p) =>
               p.anzahl === 1
-                ? `${gwgEsc(p.art.artikel)}: ${gwgEuro(p.akStueck)}`
-                : `${p.anzahl} ${gwgEsc(p.art.plural)}: ${gwgEuro(p.gesamt)} (je ${gwgEuro(p.akStueck)})`,
+                ? `${xmlEscape(p.art.artikel)}: ${gwgEuro(p.akStueck)}`
+                : `${p.anzahl} ${xmlEscape(p.art.plural)}: ${gwgEuro(p.gesamt)} (je ${gwgEuro(p.akStueck)})`,
             )
             .join(" + ")} = <strong>${gwgEuro(summe)}</strong></p>` +
           `<p style="margin:2px 0 4px;">Alle Positionen liegen mit den Anschaffungskosten netto pro Stück zwischen ${gwgEuro(GWG_GRENZE_KLEIN + 0.01)} und ${gwgEuro(GWG_GRENZE_GWG)} und erfüllen die ABS-Regel → GWG.</p>` +
@@ -1328,7 +1320,7 @@ function renderAufgaben() {
           ${
             mehrere
               ? ""
-              : `<p style="margin:8px 0 0;">${gwgEsc(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>`
+              : `<p style="margin:8px 0 0;">${xmlEscape(tasks[i] ? tasks[i].text : "Bilde den Buchungssatz.")}</p>`
           }
         </div>`,
         )
@@ -1546,37 +1538,12 @@ ${loesung}
 
 /** Kopiert den KI-Prompt für GWG in die Zwischenablage und bestätigt den Erfolg. */
 function kopiereKiPromptGwg() {
-  const text = erstelleKiPromptText();
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const orig = btn.innerHTML;
-      btn.innerHTML = "✓ Kopiert!";
-      setTimeout(() => {
-        btn.innerHTML = orig;
-      }, 2500);
-    })
-    .catch(() => {
-      zeigeModal("Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.");
-    });
+  kopiereKiPrompt();
 }
 
 /** Blendet die Prompt-Vorschau ein oder aus und aktualisiert sie. */
 function toggleKiPromptVorschauGwg() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  if (!vorschau || !btn) return;
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.textContent = erstelleKiPromptText();
-    vorschau.style.display = "block";
-    btn.textContent = "Vorschau ausblenden ▴";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▾";
-  }
+  toggleKiPromptVorschau();
 }
 
 /** Aktualisiert die KI-Prompt-Vorschau, falls sie gerade sichtbar ist. */

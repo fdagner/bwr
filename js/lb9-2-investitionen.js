@@ -16,14 +16,6 @@ function invErsetzteJahre(text) {
   });
 }
 
-/** Maskiert HTML-Sonderzeichen in einem Text für die Ausgabe als HTML. */
-function invEsc(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Zieht zufällig `n` Elemente aus `arr` (mit Zurücklegen, falls `n` größer ist). */
 function invRandomSample(arr, n) {
@@ -449,7 +441,7 @@ function updateInvestitionen() {
         (eintrag, i) => `
         <tr>
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
-          <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
+          <td style="border:1px solid #ccc; padding:10px;">${xmlEscape(eintrag.text)}</td>
           <td style="border:1px solid #ccc; padding:10px;"></td>
           ${istKombi ? zielZellenAufgabe : ""}
         </tr>`,
@@ -462,8 +454,8 @@ function updateInvestitionen() {
         (eintrag, i) => `
         <tr>
           <td style="text-align:center; border:1px solid #ccc; padding:10px;">${i + 1}</td>
-          <td style="border:1px solid #ccc; padding:10px;">${invEsc(eintrag.text)}</td>
-          <td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${invEsc(istKombi ? eintrag.artName : eintrag.kategorieName)}</td>
+          <td style="border:1px solid #ccc; padding:10px;">${xmlEscape(eintrag.text)}</td>
+          <td style="font-weight:bold; text-align:center; border:1px solid #ccc; padding:10px;">${xmlEscape(istKombi ? eintrag.artName : eintrag.kategorieName)}</td>
           ${istKombi ? zielZellenLoesung(eintrag) : ""}
         </tr>`,
       )
@@ -494,11 +486,11 @@ function updateInvestitionen() {
       };
       const zeilen = gemischt
         .map((eintrag, i) => {
-          const antwort = loesung ? invEsc(eintrag.artName) : "";
+          const antwort = loesung ? xmlEscape(eintrag.artName) : "";
           return `
             <tr>
               <td rowspan="3" style="${zellStil} text-align:center;">${i + 1}</td>
-              <td colspan="6" style="${zellStil}">${invEsc(eintrag.text)}</td>
+              <td colspan="6" style="${zellStil}">${xmlEscape(eintrag.text)}</td>
             </tr>
             <tr>
               <td colspan="6" style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
@@ -545,13 +537,6 @@ function updateInvestitionen() {
 const MOODLE_INV_PRAEFIX = "9.2-INV#T";
 const MOODLE_INV_TITELENDE = "meinBwR-Zuordnen";
 
-/** Maskiert &, < und > für die Verwendung in Moodle-XML. */
-function invMoodleEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Packt einen String in einen CDATA-Block und escaped enthaltenes `]]>`. */
 function invMoodleCdata(s) {
@@ -581,8 +566,8 @@ function invMoodleIdBasis() {
 function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
   const punkte = aufgaben.length * 1;
   let xml = `  <question type="matching">\n`;
-  xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${invMoodleEsc(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${xmlEscape(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
   xml += `    <shuffleanswers>true</shuffleanswers>\n`;
@@ -593,8 +578,8 @@ function invBaueMatchingFrageXml(titel, anweisung, aufgaben) {
 
   aufgaben.forEach(({ text, label }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${invMoodleCdata(`<p>${invMoodleEsc(text)}</p><hr>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${invMoodleEsc(label)}</text>\n      </answer>\n`;
+    xml += `      <text>${invMoodleCdata(`<p>${xmlEscape(text)}</p><hr>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(label)}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -631,7 +616,7 @@ function invBaueMatchingXml(art, aufgaben) {
 function invClozeOptionen(optionen, richtige) {
   const richtig = Array.isArray(richtige) ? richtige : [richtige];
   return optionen
-    .map((option) => (richtig.includes(option) ? "=" : "") + invMoodleEsc(option))
+    .map((option) => (richtig.includes(option) ? "=" : "") + xmlEscape(option))
     .join("~");
 }
 
@@ -654,7 +639,7 @@ function invBaueKombiClozeXml(eintraege) {
       return (
         `<div style="margin:0 0 16px;padding:10px 12px;border:1px solid #c9dcec;` +
         `background:#fff;border-radius:6px;font-size:15px;line-height:1.7;color:#222;">` +
-        `<div style="margin-bottom:8px;"><strong>Situation ${index + 1}:</strong> ${invMoodleEsc(e.text)}</div>` +
+        `<div style="margin-bottom:8px;"><strong>Situation ${index + 1}:</strong> ${xmlEscape(e.text)}</div>` +
         `<div style="margin-bottom:4px;">Investitionsart: ${artFeld}</div>` +
         `<div>Investitionsziele: ${zielFeld}</div>` +
         `</div>`
@@ -667,13 +652,13 @@ function invBaueKombiClozeXml(eintraege) {
     eintraege
       .map(
         (e) =>
-          `<li><strong>${invMoodleEsc(e.artName)}</strong> – ${invMoodleEsc(e.zielName)}</li>`,
+          `<li><strong>${xmlEscape(e.artName)}</strong> – ${xmlEscape(e.zielName)}</li>`,
       )
       .join("") +
     `</ol>`;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="cloze">\n`;
-  xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(fragetext)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text>${invMoodleCdata(loesung)}</text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${eintraege.length * 2}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -743,10 +728,10 @@ function invMoodleAntwortTabelle(art, eintraege, loesung) {
     };
     const zeilen = eintraege
       .map((eintrag, i) => {
-        const antwort = loesung ? invMoodleEsc(eintrag.artName) : "";
+        const antwort = loesung ? xmlEscape(eintrag.artName) : "";
         return `<tr>
           <td rowspan="3" style="${zellStil} text-align:center;">${i + 1}</td>
-          <td colspan="6" style="${zellStil}">${invMoodleEsc(eintrag.text)}</td>
+          <td colspan="6" style="${zellStil}">${xmlEscape(eintrag.text)}</td>
         </tr>
         <tr>
           <td colspan="6" style="${zellStil}"><strong>Investitionsart:</strong> ${antwort}</td>
@@ -779,11 +764,11 @@ function invMoodleAntwortTabelle(art, eintraege, loesung) {
   const zeilen = eintraege
     .map((eintrag, i) => {
       const antwort = loesung
-        ? `<td style="${zellStil}">${invMoodleEsc(eintrag.kategorieName)}</td>`
+        ? `<td style="${zellStil}">${xmlEscape(eintrag.kategorieName)}</td>`
         : leer;
       return `<tr>
         <td style="${zellStil} text-align:center;">${i + 1}</td>
-        <td style="${zellStil}">${invMoodleEsc(eintrag.text)}</td>
+        <td style="${zellStil}">${xmlEscape(eintrag.text)}</td>
         ${antwort}
       </tr>`;
     })
@@ -816,8 +801,8 @@ function invBaueFreitextXml(art, eintraege) {
   const loesung = invMoodleAntwortTabelle(art, eintraege, true);
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
-  xml += `    <name>\n      <text>${invMoodleEsc(titel)}</text>\n    </name>\n`;
-  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${invMoodleEsc(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
+  xml += `    <questiontext format="html">\n      <text>${invMoodleCdata(`<p>${xmlEscape(anweisung)}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
   xml += `    <responseformat>editor</responseformat>\n`;

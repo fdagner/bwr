@@ -1411,73 +1411,9 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     return KI_PROMPT.replace("###KONTENPLAN###", kontenListeFuerPrompt()).replace("###AUFGABEN###", aufgaben);
   }
 
-  /** Kopiert Text über ein temporäres Textfeld als Fallback in die Zwischenablage. */
-  function kopiereMitTextarea(text) {
-    try {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.cssText = "position:fixed;top:-1000px;left:-1000px;opacity:0";
-      document.body.appendChild(area);
-      area.select();
-      const erfolg = document.execCommand("copy");
-      area.remove();
-      return erfolg;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /** Kopiert den KI-Prompt per Clipboard-API oder Textarea-Fallback. */
-  function kopiereKiPrompt() {
-    const text = erstelleKiPromptText();
-
-    /** Zeigt kurz eine Kopierbestätigung am Button an. */
-    const erfolg = () => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      if (!btn) return;
-      const alt = btn.innerHTML;
-      btn.textContent = "✓ Kopiert!";
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = alt;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    };
-
-    /** Zeigt einen Hinweis, wenn das Kopieren fehlgeschlagen ist. */
-    const fehler = () => {
-      if (typeof window.zeigeModal === "function") {
-        window.zeigeModal("Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.");
-      }
-    };
-
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      navigator.clipboard.writeText(text).then(erfolg).catch(() => {
-        if (!kopiereMitTextarea(text)) fehler();
-        else erfolg();
-      });
-      return;
-    }
-    if (!kopiereMitTextarea(text)) fehler();
-    else erfolg();
-  }
-
-  /** Blendet die KI-Prompt-Vorschau ein oder aus. */
-  function toggleKiPromptVorschau() {
-    const vorschau = document.getElementById("kiPromptVorschau");
-    const btn = document.getElementById("kiPromptToggleBtn");
-    if (!vorschau || !btn) return;
-    if (getComputedStyle(vorschau).display === "none") {
-      vorschau.style.display = "block";
-      vorschau.textContent = erstelleKiPromptText();
-      btn.textContent = "Vorschau ausblenden ▲";
-    } else {
-      vorschau.style.display = "none";
-      btn.textContent = "Prompt anzeigen ▼";
-    }
-  }
-
+  
+  
+  
   // ==========================================================================
   // INITIALISIERUNG
   // ==========================================================================
@@ -1507,23 +1443,7 @@ Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben
     });
   }
 
-  /** Wählt das in localStorage gespeicherte eigene Unternehmen aus. */
-  function autoSelectMyCompany() {
-    let name = null;
-    try {
-      name = localStorage.getItem("myCompany");
-    } catch (e) {
-      return; // Privatmodus / blockierte Cookies
-    }
-    if (!name) return;
-    document.querySelectorAll("select.meinUnternehmen").forEach((dropdown) => {
-      if (Array.from(dropdown.options).some((o) => o.value === name)) {
-        dropdown.value = name;
-        dropdown.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
-  }
-
+  
   /** Zeigt den aktuellen Umsatzsteuersatz in der Oberfläche an. */
   function initUstAnzeige() {
     const anzeige = document.getElementById("ustSatzAnzeigeLB");

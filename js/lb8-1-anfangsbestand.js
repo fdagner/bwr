@@ -88,17 +88,6 @@ const formatBetrag2 = (v) =>
     maximumFractionDigits: 2,
   });
 
-/**
- * Baut das graue Punkte-Tag für die Lösungsanzeige (Inline-Styles, damit es
- * auch im Export gleich aussieht).
- *
- * @param {number} n Punktzahl.
- * @returns {string} HTML des Tags.
- */
-function punkteTag(n) {
-  const txt = n === 1 ? "1 Punkt" : `${n} Punkte`;
-  return `<span style="display:inline-block; padding:2px 10px; border-radius:12px; background:#eceff3; color:#5a6672; font-size:12px; font-weight:600; line-height:1.7; letter-spacing:0.02em; white-space:nowrap;">${txt}</span>`;
-}
 
 /**
  * Liefert den Tabellenkopf (Soll/Konto/Haben) für ein T-Konto.
@@ -388,45 +377,7 @@ Passivkonto für AB: ${kontoLabel(passivNr)} → AB ${formatBetrag2(bilanz.salde
   );
 }
 
-/**
- * Kopiert den KI-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung am Button.
- */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(erstelleKiPromptText())
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() => {
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      );
-    });
-}
 
-/**
- * Blendet die Vorschau des KI-Prompts ein oder aus.
- */
-function toggleKiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const isHidden = getComputedStyle(vorschau).display === "none";
-  if (isHidden) {
-    vorschau.style.display = "block";
-    vorschau.textContent = erstelleKiPromptText();
-    btn.textContent = "Vorschau ausblenden ▲";
-  } else {
-    vorschau.style.display = "none";
-    btn.textContent = "Prompt anzeigen ▼";
-  }
-}
 
 // ============================================================================
 // MOODLE-EXPORT: Fragetyp Freitext (ohne KI)
@@ -438,16 +389,6 @@ const MOODLE_AB_PRAEFIX = "8.1-02#B";
 const MOODLE_AB_TITELENDE = "meinBwR.de-Bestandskonten";
 const MOODLE_AB_PUNKTE = 2;
 
-/**
- * Escaped XML-Sonderzeichen für die Moodle-Ausgabe.
- */
-function abEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * Verpackt einen Text in einen CDATA-Block für Moodle-XML.
@@ -492,7 +433,7 @@ function tkontoEditorHtml(kontoLabelTitel, zeilen) {
   const leer = "&nbsp;";
   const kopf = `<tr>
       <th style="width:25%;text-align:left;font-weight:600;padding:4px 6px 4px 0;">Soll</th>
-      <th colspan="2" style="text-align:center;font-weight:700;padding:4px 6px;">${abEsc(kontoLabelTitel)}</th>
+      <th colspan="2" style="text-align:center;font-weight:700;padding:4px 6px;">${xmlEscape(kontoLabelTitel)}</th>
       <th style="width:25%;text-align:right;font-weight:600;padding:4px 0 4px 6px;">Haben</th>
     </tr>`;
 
@@ -555,7 +496,7 @@ function baueAnfangsbestandEssayXml(inhalt) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="essay">\n`;
-  xml += `    <name>\n      <text>${abEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${abCdata(frageHtml)}</text>\n    </questiontext>\n`;
   xml += `    <defaultgrade>${MOODLE_AB_PUNKTE}</defaultgrade>\n`;
   xml += `    <penalty>0</penalty>\n`;

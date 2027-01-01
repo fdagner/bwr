@@ -7,11 +7,6 @@
 let yamlData = [];
 let vdUnternehmen = "";
 
-/** Lädt die benutzerdefinierten Unternehmen aus dem Local Storage. */
-function getUserCompanies() {
-  const stored = localStorage.getItem("userCompanies");
-  return stored ? JSON.parse(stored) : [];
-}
 
 /** Fügt benutzerdefinierte Unternehmen in die YAML-Daten ein und sortiert sie. */
 function mergeUserCompaniesIntoYamlData() {
@@ -569,13 +564,6 @@ function erstelleVordrucke() {
 
 // ============================================================================
 // ============================================================================
-/** Maskiert Zeichen für die XML-Ausgabe. */
-function vdEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 /** Verpackt Text sicher in einen CDATA-Block für Moodle-XML. */
 function vdCdata(s) {
   return (
@@ -666,28 +654,12 @@ Am Ende fragst du, ob eine weitere Übung gewünscht ist.
 
 /** Kopiert den KI-Prompt in die Zwischenablage mit Erfolgsfeedback. */
 function kopiereKiPromptVD() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtnVD");
-      const orig = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = orig;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() => zeigeModal("Kopieren nicht möglich."));
+  kopiereKiPromptText(KI_ASSISTENT_PROMPT, "kiPromptKopierenBtnVD");
 }
 
 /** Blendet die KI-Prompt-Vorschau ein oder aus. */
 function togglekiPromptVorschau() {
-  const vorschau = document.getElementById("kiPromptVorschau");
-  const btn = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(vorschau).display === "none";
-  vorschau.style.display = hidden ? "block" : "none";
-  btn.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
+  toggleKiPromptVorschau();
 }
 
 // ============================================================================

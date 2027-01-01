@@ -332,16 +332,6 @@ function zeigeZufaelligeWahrFalsch() {
     vorschau.textContent = erstelleKiPromptTextAbschreibung();
   }
 }
-/** Blendet die KI-Prompt-Vorschau ein oder aus und passt den Button-Text an. */
-function toggleKiPromptVorschau() {
-  const v = document.getElementById("kiPromptVorschau");
-  const b = document.getElementById("kiPromptToggleBtn");
-  if (!v || !b) return;
-
-  const hidden = getComputedStyle(v).display === "none";
-  v.style.display = hidden ? "block" : "none";
-  b.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
-}
 
 // ============================================================================
 // KI-ASSISTENT
@@ -425,35 +415,7 @@ function erstelleKiPromptTextAbschreibung() {
   );
 }
 
-/** Kopiert den KI-Assistenten-Prompt in die Zwischenablage und zeigt kurz eine Erfolgsmeldung. */
-function kopiereKiPrompt() {
-  navigator.clipboard
-    .writeText(KI_ASSISTENT_PROMPT)
-    .then(() => {
-      const btn = document.getElementById("kiPromptKopierenBtn");
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kopiert!`;
-      btn.classList.add("ki-prompt-btn--success");
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.classList.remove("ki-prompt-btn--success");
-      }, 2500);
-    })
-    .catch(() =>
-      zeigeModal(
-        "Kopieren nicht möglich. Bitte manuell aus dem Textfeld kopieren.",
-      ),
-    );
-}
 
-/** Blendet die KI-Prompt-Vorschau ein oder aus und passt den Button-Text an. */
-function toggleKiPromptVorschau() {
-  const v = document.getElementById("kiPromptVorschau");
-  const b = document.getElementById("kiPromptToggleBtn");
-  const hidden = getComputedStyle(v).display === "none";
-  v.style.display = hidden ? "block" : "none";
-  b.textContent = hidden ? "Vorschau ausblenden ▲" : "Prompt anzeigen ▼";
-}
 
 // ============================================================================
 // INIT
@@ -480,13 +442,6 @@ const MOODLE_AK_ANWEISUNG =
   "jeder Aussage zu, ob sie <strong>wahr</strong> oder <strong>falsch</strong> ist. " +
   "Je Aussage gibt es 1 Punkt.";
 
-/** Maskiert Sonderzeichen für XML-Textknoten. */
-function akEsc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 /** Kapselt einen Text in einen CDATA-Abschnitt und maskiert „]]>“. */
 function akCdata(s) {
@@ -508,7 +463,7 @@ function akBaueXml(aufgaben) {
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
   xml += `  <question type="matching">\n`;
-  xml += `    <name>\n      <text>${akEsc(titel)}</text>\n    </name>\n`;
+  xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
   xml += `    <questiontext format="html">\n      <text>${akCdata(`<p>${MOODLE_AK_ANWEISUNG}</p>`)}</text>\n    </questiontext>\n`;
   xml += `    <generalfeedback format="html">\n      <text></text>\n    </generalfeedback>\n`;
   xml += `    <defaultgrade>${punkte}</defaultgrade>\n    <penalty>0</penalty>\n    <hidden>0</hidden>\n    <idnumber></idnumber>\n`;
@@ -529,8 +484,8 @@ function akBaueXml(aufgaben) {
 
   aufgaben.forEach(({ aussage, korrekt }) => {
     xml += `    <subquestion format="html">\n`;
-    xml += `      <text>${akCdata(`<p>${akEsc(aussage)}</p>`)}</text>\n`;
-    xml += `      <answer>\n        <text>${akEsc(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
+    xml += `      <text>${akCdata(`<p>${xmlEscape(aussage)}</p>`)}</text>\n`;
+    xml += `      <answer>\n        <text>${xmlEscape(korrekt ? "wahr" : "falsch")}</text>\n      </answer>\n`;
     xml += `    </subquestion>\n`;
   });
 
@@ -603,7 +558,7 @@ function akBaueKiFrageHtml(aufgaben) {
     "richtige Entscheidung und 1 Punkt für die richtige Begründung.</p>";
   html += "<ol>";
   aufgaben.forEach(({ aussage }) => {
-    html += `<li style="margin-bottom:0.8em;">${akEsc(aussage)}</li>`;
+    html += `<li style="margin-bottom:0.8em;">${xmlEscape(aussage)}</li>`;
   });
   html += "</ol>";
   return html;
@@ -620,9 +575,9 @@ function akBaueKiGraderHtml(aufgaben) {
   html += "<ol>";
   aufgaben.forEach(({ aussage, korrekt, bereich, begruendung }) => {
     html += `<li style="margin-bottom:1em;">`;
-    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${akEsc(aussage)}<br>`;
-    html += `<em>Bereich:</em> ${akEsc(bereich)}<br>`;
-    html += `<em>Begründung:</em> ${akEsc(begruendung)}<br>`;
+    html += `<strong>${korrekt ? "wahr" : "falsch"}</strong> – ${xmlEscape(aussage)}<br>`;
+    html += `<em>Bereich:</em> ${xmlEscape(bereich)}<br>`;
+    html += `<em>Begründung:</em> ${xmlEscape(begruendung)}<br>`;
     html +=
       "<em>Bewertung:</em> 1 P richtige Entscheidung, 1 P richtige Begründung";
     html += `</li>`;
