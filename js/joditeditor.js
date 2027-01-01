@@ -202,21 +202,6 @@
     return d.innerHTML;
   }
 
-  /** Zerstört eine Jodit-Instanz und entfernt deren DOM aus dem Element. */
-  function destroyJodit(el) {
-    const j = el._jodit;
-    el._jodit = null;
-    if (!j) return;
-    try {
-      j.destruct();
-    } catch (e) {}
-    try {
-      if (j.container && j.container.parentNode)
-        j.container.parentNode.removeChild(j.container);
-    } catch (e) {}
-    el.style.display = "";
-  }
-
   // Belege (SVG, HTML, Bilder) für Einfügen und Zwischenablage konvertieren
   /** Wandelt einen Beleginhalt (SVG, HTML oder Datenbild) in ein PNG-Datenbild um. */
   async function belegAlsPng(content) {
