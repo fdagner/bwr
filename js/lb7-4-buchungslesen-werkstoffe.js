@@ -155,9 +155,9 @@ function shuffleArray(arr) {
   return a;
 }
 
-/** Escaped Sonderzeichen für Moodle-Cloze-Antworten. */
+/** Escaped Sonderzeichen für Moodle-Cloze-Antworten (zentrales `clozeEscape`). */
 function clozeEsc(s) {
-  return String(s).replace(/([\\}#~\/])/g, "\\$1");
+  return clozeEscape(s);
 }
 
 /** Baut eine Moodle-Cloze-Auswahllücke aus den Optionen. */

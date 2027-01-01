@@ -9,16 +9,6 @@
   "use strict";
 
   // Hilfsfunktionen und Normalisierung der Aufgabendaten
-  /** Maskiert Sonderzeichen für XML-Attribute und -Texte. */
-  function xmlEscape(value) {
-    return String(value === null || value === undefined ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&apos;");
-  }
-
   /** Rundet eine Zahl auf zwei Nachkommastellen. */
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;

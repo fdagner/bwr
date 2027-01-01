@@ -26,13 +26,9 @@
     "border:1px solid #333;padding:8px 12px;vertical-align:top;text-align:left;background:#f2f5f9;font-weight:600;";
 
   // Hilfsfunktionen für Formatierung und Belegauswertung
-  /** Maskiert Sonderzeichen für sichere HTML-Ausgabe. */
+  /** Maskiert Sonderzeichen für sichere HTML-Ausgabe (zentrales `escapeHtml`). */
   function htmlEsc(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return escapeHtml(value);
   }
 
   

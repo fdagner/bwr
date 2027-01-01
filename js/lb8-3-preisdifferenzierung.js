@@ -786,9 +786,9 @@ function mxBaueMatchingXml(aufgaben) {
 
 // (FALL_CLOZE_OPTIONEN ist im Fallbeispiel-Abschnitt oben definiert)
 
-/** Escaped Cloze-Steuerzeichen für die Moodle-Lückentext-Frage. */
+/** Escaped Cloze-Steuerzeichen für die Moodle-Lückentext-Frage (zentrales `clozeEscape`). */
 function clozeEsc(s) {
-  return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
+  return clozeEscape(s);
 }
 
 /** Erzeugt eine Moodle-Cloze-Auswahl mit gemischten Optionen. */

@@ -976,21 +976,6 @@ function sanitizeLogoGeneratorText(value) {
 }
 
 /**
- * Escapes XML special characters for SVG text content.
- *
- * @param {string} value Raw text.
- * @returns {string} Escaped text.
- */
-function escapeLogoXml(value) {
-  return String(value || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-/**
  * Builds the points of a five-pointed star.
  *
  * @param {number} cx Center x.
@@ -1071,7 +1056,7 @@ function buildLogoGeneratorSvg(form, text, accentColor) {
     `</linearGradient></defs>` +
     shapeMarkup +
     linesMarkup +
-    `<text x="100" y="${baselineY.toFixed(1)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${fontSize.toFixed(1)}" fill="${textColor}">${escapeLogoXml(safeText)}</text>` +
+    `<text x="100" y="${baselineY.toFixed(1)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${fontSize.toFixed(1)}" fill="${textColor}">${xmlEscape(safeText)}</text>` +
     `</svg>`
   );
 }

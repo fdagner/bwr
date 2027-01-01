@@ -130,13 +130,13 @@ function lkPunkteTag(punkte, titel) {
 // HILFSFUNKTIONEN
 // ============================================================================
 /**
- * Escapes text for inline SVG output (shared `escapeHtml` from utils.js).
+ * Escapes text for inline SVG output (shared `xmlEscape` from helper-export.js).
  *
  * @param {unknown} value Raw value.
  * @returns {string} Escaped string.
  */
 function lkEscapeXml(value) {
-  return escapeHtml(value);
+  return xmlEscape(value);
 }
 
 /**

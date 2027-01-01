@@ -17,13 +17,9 @@ function formatNumberWithSpace(number) {
 let gewinnschwelleChart = null;
 let gsChartGeneration = 0;
 
-/** Escaped einen Wert für die sichere Ausgabe als HTML-Text. */
+/** Maskiert einen Wert für die sichere Ausgabe als HTML-Text (zentrales `escapeHtml`). */
 function gsEscHtml(wert) {
-  return String(wert ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return escapeHtml(wert);
 }
 
 /** Füllt die Unternehmens-Auswahl sortiert nach Branche und Name und wählt das eigene Unternehmen vor. */

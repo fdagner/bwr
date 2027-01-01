@@ -32,6 +32,16 @@ function xmlEscape(s) {
 }
 
 /**
+ * Maskiert Steuerzeichen für Moodle-Cloze-Antworten.
+ *
+ * @param {unknown} wert Ausgangswert.
+ * @returns {string} Maskierter Text.
+ */
+function clozeEscape(wert) {
+  return String(wert ?? "").replace(/([\\}#~\/])/g, "\\$1");
+}
+
+/**
  * Lädt eine XML-Datei als Datei-Download herunter.
  *
  * @param {string} xml XML-Inhalt.

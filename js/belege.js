@@ -4548,22 +4548,6 @@ function xrechnungBelegart() {
   return "invoice";
 }
 
-// XML-Sonderzeichen maskieren (& < > " ')
-/**
-  * Escapes XML special characters.
-  *
-  * @param {string} text Raw text.
-  * @returns {string} Escaped XML-safe text.
-  */
-function xmlEscape(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
 /**
   * Formats a number as a fixed two-decimal string.
   *

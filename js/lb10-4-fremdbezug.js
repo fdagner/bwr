@@ -181,12 +181,9 @@ function rundeAufZehntausender(zahl) {
   return Math.ceil(zahl / 10000) * 10000;
 }
 
-/** Escaped Sonderzeichen (&, <, >) für HTML-Ausgaben. */
+/** Maskiert Zeichen für HTML-Ausgaben (zentrales `escapeHtml`). */
 function escFD(text) {
-  return String(text === null || text === undefined ? "" : text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return escapeHtml(text);
 }
 
 /** Wählt ein zufälliges Fremdbauteil (AWF-Werkstoff) des angegebenen Unternehmens; Fallback ist „Fremdbauteile“. */

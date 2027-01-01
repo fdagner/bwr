@@ -100,14 +100,9 @@ function rapMische(liste) {
   return kopie;
 }
 
-/** Maskiert Zeichen für die sichere Ausgabe als HTML-Text. */
+/** Maskiert Zeichen für die sichere Ausgabe als HTML-Text (zentrales `escapeHtml`). */
 function rapEscapeHtml(wert) {
-  return String(wert === null || wert === undefined ? "" : wert)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return escapeHtml(wert);
 }
 
 /** Formatiert einen Betrag im deutschen Zahlenformat mit Eurozeichen. */

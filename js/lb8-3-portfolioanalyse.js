@@ -1316,9 +1316,9 @@ window.exportiereScormPortfolio = exportiereScormPortfolio;
 // MOODLE-EXPORT: FRAGETYP LÜCKENTEXT (CLOZE) ZU AUFGABE 2
 // ============================================================================
 
-/** Escapet Sonderzeichen für die Moodle-Cloze-Syntax. */
+/** Escapet Sonderzeichen für die Moodle-Cloze-Syntax (zentrales `clozeEscape`). */
 function paClozeEsc(s) {
-  return String(s ?? "").replace(/([\\}#~\/])/g, "\\$1");
+  return clozeEscape(s);
 }
 
 /**

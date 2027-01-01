@@ -49,13 +49,9 @@ let zinsLetzteDaten = [];
 /** Signatur der zuletzt erzeugten Aufgabenserie, damit "Neue Aufgabe" variiert. */
 let zinsLetzteSignatur = "";
 
-/** Maskiert HTML-Sonderzeichen in einem Wert. */
+/** Maskiert HTML-Sonderzeichen in einem Wert (zentrales `escapeHtml`). */
 function zinsEscHtml(wert) {
-  return String(wert ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return escapeHtml(wert);
 }
 
 /** Füllt die Unternehmensauswahl aus den geladenen YAML-Daten und wählt das eigene Unternehmen. */
@@ -955,9 +951,9 @@ function zinsCdata(s) {
   );
 }
 
-/** Maskiert Zeichen mit Sonderbedeutung in der Moodle-Cloze-Syntax. */
+/** Maskiert Zeichen mit Sonderbedeutung in der Moodle-Cloze-Syntax (zentrales `clozeEscape`). */
 function zinsClozeEsc(s) {
-  return String(s ?? "").replace(/([\\{}#~])/g, "\\$1");
+  return clozeEscape(s);
 }
 
 /**
