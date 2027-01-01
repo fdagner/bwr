@@ -420,65 +420,8 @@ function abIdBasis() {
   return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/**
- * Baut ein einzelnes T-Konto als HTML-Tabelle mit reinen Inline-Styles, damit
- * es im Moodle-HTML-Editor unverändert dargestellt wird.
- *
- * @param {string} kontoLabelTitel z. B. "2800 BK".
- * @param {Array<Array<string>>} zeilen Je Zeile [Soll-Text, Soll-Betrag,
- *   Haben-Text, Haben-Betrag].
- * @returns {string}
- */
-function tkontoEditorHtml(kontoLabelTitel, zeilen) {
-  const leer = "&nbsp;";
-  const kopf = `<tr>
-      <th style="width:25%;text-align:left;font-weight:600;padding:4px 6px 4px 0;">Soll</th>
-      <th colspan="2" style="text-align:center;font-weight:700;padding:4px 6px;">${xmlEscape(kontoLabelTitel)}</th>
-      <th style="width:25%;text-align:right;font-weight:600;padding:4px 0 4px 6px;">Haben</th>
-    </tr>`;
 
-  const koerper = (zeilen || [])
-    .map(
-      ([sLabel, sBetrag, hLabel, hBetrag]) => `<tr style="border-top:2px solid #ccc;">
-      <td style="width:25%;padding:6px 2px;white-space:nowrap;">${sLabel || leer}</td>
-      <td style="width:25%;text-align:right;padding:6px 4px 6px 2px;border-right:2px solid #999;">${sBetrag || leer}</td>
-      <td style="width:25%;padding:6px 2px 6px 6px;">${hLabel || leer}</td>
-      <td style="width:25%;text-align:right;padding:6px 2px;">${hBetrag || leer}</td>
-    </tr>`,
-    )
-    .join("");
 
-  return `<table style="border-collapse:collapse;width:600px;max-width:600px;background-color:#fff;">
-    <tbody>${kopf}${koerper}</tbody>
-  </table>`;
-}
-
-/**
- * Stellt die beiden T-Konten untereinander dar (mobile first, auch im
- * Moodle-Editor eine Spalte).
- *
- * @param {string} oben
- * @param {string} unten
- * @returns {string}
- */
-function tkontoUntereinanderHtml(oben, unten) {
-  return `<table style="border-collapse:collapse;width:600px;max-width:600px;margin:10px 0;">
-    <tbody>
-      <tr><td style="padding:0 0 16px 0;">${oben}</td></tr>
-      <tr><td style="padding:0;">${unten}</td></tr>
-    </tbody>
-  </table>`;
-}
-
-/**
- * Erzeugt leere T-Konto-Zeilen für die Antwortvorlage.
- *
- * @param {number} anzahl
- * @returns {Array<Array<string>>}
- */
-function leereTkontoZeilen(anzahl) {
-  return Array.from({ length: anzahl }, () => ["", "", "", ""]);
-}
 
 /**
  * Baut das Moodle-XML (Fragetyp Freitext/Essay) für die aktuelle Aufgabe.

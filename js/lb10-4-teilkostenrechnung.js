@@ -3437,29 +3437,6 @@ function tkScormJeEinheit(pr) {
   return istStueck(pr) ? "je Stück" : "je Einheit";
 }
 
-/**
- * Baut einen Produktblock für den SCORM-Aufgabentext.
- *
- * @param {Object} pr Produktprofil.
- * @param {string} name Produktname.
- * @param {?number} nvp Nettoverkaufspreis (oder null für „?“).
- * @param {number} vk Variable Kosten je Einheit.
- * @param {number} menge Menge.
- * @param {?number} kapazitaet Produktionskapazität (optional).
- * @returns {string} Textblock.
- */
-function tkScormProduktBlock(pr, name, nvp, vk, menge, kapazitaet) {
-  let zeilen = [`Modell „${name}“:`];
-  zeilen.push(
-    `- ${labelNvp(pr)}: ${nvp === null || nvp === undefined ? "?" : preisText(nvp, pr)}`,
-  );
-  zeilen.push(`- ${labelVk(pr)}: ${preisText(vk, pr)}`);
-  zeilen.push(`- Produktion ≙ Absatz: ${mengeText(menge, pr)}`);
-  if (kapazitaet !== undefined && kapazitaet !== null) {
-    zeilen.push(`- Produktionskapazität: ${mengeText(kapazitaet, pr)}`);
-  }
-  return zeilen.join("\n");
-}
 
 /**
  * Baut den Aufgabentext für das SCORM-Paket.

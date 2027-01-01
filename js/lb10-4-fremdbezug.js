@@ -17,20 +17,6 @@ function unternehmenSchluesselFD(c) {
       .toLowerCase()
   );
 }
-/** Prüft, ob ein Unternehmen (über ID oder Namensgleichheit) bereits in den Kerndaten enthalten ist. */
-function existiertInCoreFD(unternehmen, coreData) {
-  const s = unternehmenSchluesselFD(unternehmen);
-  const name = String(unternehmen?.unternehmen?.name ?? "")
-    .trim()
-    .toLowerCase();
-  return (coreData || []).some(
-    (c) =>
-      unternehmenSchluesselFD(c) === s ||
-      String(c?.unternehmen?.name ?? "")
-        .trim()
-        .toLowerCase() === name,
-  );
-}
 
 /** Befüllt das Unternehmens-Dropdown mit nach Branche und Name sortierten Unternehmen und wählt ggf. das eigene aus. */
 function fillCompanyDropdowns() {

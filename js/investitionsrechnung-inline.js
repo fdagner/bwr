@@ -366,51 +366,8 @@ window.onload = function () {
   setAnschaffungskosten();
 };
 
-/** Lädt den HTML-Inhalt des Investitionsrechnungs-Containers als Datei herunter. */
-function investitionsrechnungHerunterladen() {
-  const investitionsrechnungHTML = document.getElementById(
-    "investitionsrechnungContainer",
-  ).innerHTML;
-  const blob = new Blob([investitionsrechnungHTML], { type: "text/html" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "investitionsrechnung.html";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
 
-/** Kopiert den HTML-Inhalt des Investitionsrechnungs-Containers in die Zwischenablage. */
-function investitionsrechnungKopiereInZwischenablage() {
-  const investitionsrechnungHTML = document.getElementById(
-    "investitionsrechnungContainer",
-  ).innerHTML;
-  navigator.clipboard
-    .writeText(investitionsrechnungHTML)
-    .then(() => zeigeModal("Code wurde in die Zwischenablage kopiert"))
-    .catch((err) =>
-      console.error("Fehler beim Kopieren in die Zwischenablage:", err),
-    );
-}
 
-/** Rendert den Investitionsrechnungs-Container als PNG und lädt das Bild herunter. */
-function investitionsrechnungHerunterladenAlsPNG() {
-  const investitionsrechnungContainer = document.getElementById(
-    "investitionsrechnungContainer",
-  );
-
-  html2canvas(investitionsrechnungContainer, optionshtml2canvas).then(
-    (canvas) => {
-      const dataURL = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = dataURL;
-      a.download = "investitionsrechnung.png";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    },
-  );
-}
 
 let clipboardInvestitionsrechnung = new ClipboardJS(
   "#officeButtonInvestitionsrechnung",

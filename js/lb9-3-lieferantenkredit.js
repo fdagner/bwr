@@ -113,14 +113,6 @@ function lkGesamtPunkte() {
   return LK_PUNKTE.reduce((s, p) => s + p, 0);
 }
 
-/**
- * Baut das Klartext-Label über der Lösung.
- *
- * @returns {string} Beschriftung.
- */
-function lkGesamtPunkteText() {
-  return `Insgesamt ${lkPunkteText(lkGesamtPunkte())}`;
-}
 
 /**
  * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite

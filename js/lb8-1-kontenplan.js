@@ -522,11 +522,6 @@ function baueKlassenClozeXml() {
   );
 }
 
-/** Baut eine Moodle-Cloze-Kurzantwort mit allen zulässigen Schreibvarianten. */
-function clozeAntwort(varianten) {
-  const teile = (varianten || []).filter(Boolean).map((v) => `=${mxEsc(v)}`);
-  return `{1:SHORTANSWER:${teile.join("~")}}`;
-}
 
 // Auswahloptionen für Kontoart und Abschlusskonto.
 const KONTOART_OPTIONEN = [

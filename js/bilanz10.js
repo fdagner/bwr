@@ -470,15 +470,6 @@ function bilanz10FirmaDaten() {
   return yamlData.find((c) => c?.unternehmen?.name === name) || null;
 }
 
-/**
- * Liefert den Namen des gewählten Modellunternehmens.
- *
- * @returns {string} Firmenname oder leerer String.
- */
-function bilanz10FirmenName() {
-  const firma = bilanz10FirmaDaten();
-  return firma?.unternehmen?.name || "";
-}
 
 /**
  * Ermittelt aus dem Preisniveau der Fertigerzeugnisse einen Preisfaktor

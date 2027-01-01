@@ -967,47 +967,6 @@ function mlLoesungHtml(lb, nr, gesamt) {
   return html;
 }
 
-/** Baut das Moodle-XML mit einer Freitextfrage pro Leitbild. */
-function mlBaueXml(aufgaben) {
-  const basis = Math.floor(Math.random() * 900000) + 100000;
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
-
-  // Je Aufgabe eine Freitextfrage.
-  aufgaben.forEach((lb, i) => {
-    const nr = i + 1;
-    const gesamt = aufgaben.length;
-    const id = `${basis}${String(nr).padStart(3, "0")}`;
-    const titel = `${MOODLE_LEITBILD_PRAEFIX}${id}${MOODLE_LEITBILD_TITELENDE}`;
-
-    const fallbeispiel = mlFallbeispielHtml(lb, nr, gesamt);
-    const tabelleLeer = mlLeereTabelleHtml(nr, gesamt);
-    const loesung = mlLoesungHtml(lb, nr, gesamt);
-
-    const frageText = `${fallbeispiel}<p>Trage die ökonomischen, ökologischen und sozialen Ziele in die Tabelle ein.</p>`;
-    const vorlage = tabelleLeer;
-    const bewerterInfo = loesung;
-
-    xml += `  <question type="essay">\n`;
-    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
-    xml += `    <questiontext format="html">\n      <text>${mlCdata(frageText)}</text>\n    </questiontext>\n`;
-    xml += `    <defaultgrade>${mlAnzahlZiele(lb)}</defaultgrade>\n`;
-    xml += `    <penalty>0</penalty>\n`;
-    xml += `    <hidden>0</hidden>\n`;
-    xml += `    <idnumber></idnumber>\n`;
-    xml += `    <responseformat>editor</responseformat>\n`;
-    xml += `    <responserequired>1</responserequired>\n`;
-    xml += `    <responsefieldlines>20</responsefieldlines>\n`;
-    xml += `    <attachments>0</attachments>\n`;
-    xml += `    <attachmentsrequired>0</attachmentsrequired>\n`;
-    xml += `    <maxbytes>0</maxbytes>\n`;
-    xml += `    <filetypeslist></filetypeslist>\n`;
-    xml += `    <responsetemplate format="html">\n      <text>${mlCdata(vorlage)}</text>\n    </responsetemplate>\n`;
-    xml += `    <graderinfo format="html">\n      <text>${mlCdata(bewerterInfo)}</text>\n    </graderinfo>\n`;
-    xml += `  </question>\n\n`;
-  });
-
-  return xml + "</quiz>\n";
-}
 
 /** Baut das Moodle-XML (Freitextfrage) aus dem aktuellen Editorinhalt. */
 function mlBaueEditorXml(inhalt) {

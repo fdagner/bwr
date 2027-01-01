@@ -350,73 +350,7 @@ function mbLeereBilanzHtml() {
 }
 
 
-/** Erzeugt das Aufgaben-HTML mit der unsortierten Liste der Bilanzposten. */
-function mbAufgabeHtml() {
-  if (!letztePosten || !letztePosten.length) return "";
-  let html = `<p>Erstelle aus den folgenden Bilanzposten die vollständige Bilanz zum 1. Januar.</p>`;
-  html += `<table style="border-collapse: collapse; font-family:calibri; background-color:#fff; min-width:400px; max-width:600px; line-height:1.4;">`;
-  html += `<tbody><tr style="background-color:#ccc;"><th style="text-align:left;padding:4px 6px;">Bilanzposten</th><th style="text-align:right;padding:4px 6px;">Betrag</th></tr>`;
-  // Posten als Tabellenzeilen mit Name und Betrag ausgeben
-  letztePosten.forEach((p) => {
-    html += `<tr style="border-top:1px solid #AAAAAA;"><td style="padding:4px 6px;">${xmlEscape(p.name)}</td><td style="padding:4px 6px;text-align:right;">${formatCurrency(p.wert)}</td></tr>`;
-  });
-  html += `</tbody></table>`;
-  return html;
-}
 
-/** Erzeugt das Lösungs-HTML der vollständigen Bilanz mit Aktiva- und Passivseite. */
-function mbLoesungHtml() {
-  const L = letzteBilanzLoesung;
-  if (!L) return "";
-  const { av, uv, fk, avSumme, uvSumme, fkSumme, bilanzsumme, ek } = L;
-
-  let html = `<table class="bilanz-tabelle" style="border-collapse: collapse; font-family:calibri; background-color:#fff; min-width:700px; max-width:1400px; line-height:1; margin:0 auto;">`;
-  html += `<tbody><tr style="background-color:#ccc;">
-    <th style="width:25%;text-align:left;padding-left:6px;">Aktiva</th>
-    <th colspan="2" style="text-align:center;">Eröffnungsbilanz 1. Januar</th>
-    <th style="width:25%;text-align:right;padding-right:6px">Passiva</th>
-  </tr>`;
-  html += `<tr style="border-top:1px solid #AAAAAA;">
-    <td style="width:25%"><b>I. Anlagevermögen</b></td>
-    <td style="width:25%;text-align:right;padding-right:4px;"></td>
-    <td style="width:25%;border-left:1px solid #AAAAAA;padding-left:6px;"><b>I. Eigenkapital</b></td>
-    <td style="width:25%;text-align:right;padding-right:4px;">${formatCurrency(ek)}</td>
-  </tr>`;
-
-  // Zeilen für Aktiva und Passiva als Listen vorbereiten
-  const aktivaZeilen = [
-    ...av.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
-    { label: "II. Umlaufvermögen", value: "", bold: true },
-    ...uv.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
-  ];
-  const passivaZeilen = [
-    { label: "II. Fremdkapital", value: "", bold: true },
-    ...fk.map((p) => ({ label: p.name, value: formatCurrency(p.wert) })),
-  ];
-  // Beide Bilanzseiten zeilenweise nebeneinander ausgeben
-  const zeilenAnzahl = Math.max(aktivaZeilen.length, passivaZeilen.length);
-  for (let i = 0; i < zeilenAnzahl; i++) {
-    const a = aktivaZeilen[i];
-    const p = passivaZeilen[i];
-    const aLabel = a ? (a.bold ? `<b>${a.label}</b>` : a.label) : "";
-    const pLabel = p ? (p.bold ? `<b>${p.label}</b>` : p.label) : "";
-    html += `<tr style="border-top:1px solid #AAAAAA;">
-      <td style="width:25%">${aLabel}</td>
-      <td style="width:25%;text-align:right;padding-right:4px;">${a ? a.value : ""}</td>
-      <td style="width:25%;border-left:1px solid #AAAAAA;padding-left:6px;">${pLabel}</td>
-      <td style="width:25%;text-align:right;padding-right:4px;">${p ? p.value : ""}</td>
-    </tr>`;
-  }
-  // Bilanzsumme auf beiden Seiten eintragen
-  html += `<tr style="border-bottom:6px double #AAAAAA;border-top:2px solid #AAAAAA;">
-    <td style="width:25%"></td>
-    <td style="text-align:right;padding-right:2px;font-weight:bold">${formatCurrency(bilanzsumme)}</td>
-    <td style="border-left:1px solid #AAAAAA;padding-left:6px;padding-right:4px;"></td>
-    <td style="text-align:right;padding-right:4px;font-weight:bold">${formatCurrency(bilanzsumme)}</td>
-  </tr>`;
-  html += `</tbody></table>`;
-  return html;
-}
 
 /** Baut aus Aufgabe und Lösung ein Moodle-XML-Quiz mit einer Essay-Frage. */
 function mbBaueXml(inhalt) {

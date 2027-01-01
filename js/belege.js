@@ -4050,22 +4050,6 @@ function hexToRgb(hex) {
 }
 
  /**
-  * Calculates the absolute contrast difference between two RGB colors.
-  *
-  * @param {[number, number, number]} rgb1 RGB tuple.
-  * @param {[number, number, number]} rgb2 RGB tuple.
-  * @returns {number} Contrast value.
-  */
-function calculateContrast(rgb1, rgb2) {
-  const brightness1 = (rgb1[0] * 299 + rgb1[1] * 587 + rgb1[2] * 114) / 1000;
-  const brightness2 = (rgb2[0] * 299 + rgb2[1] * 587 + rgb2[2] * 114) / 1000;
-
-  const contrast = Math.abs(brightness1 - brightness2);
-
-  return contrast;
-}
-
- /**
   * Converts an `rgb(r,g,b)` string to an RGB tuple.
   *
   * @param {string} rgb RGB string.

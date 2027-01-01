@@ -582,76 +582,8 @@ function immoBuchungHtml(b) {
   return html;
 }
 
-/** Erstellt die Nebenrechnung zur anteiligen Grunderwerbsteuer. */
-function immoNebenrechnungSteuerHtml(d) {
-  const aufteilung =
-    d.art === "bebaut"
-      ? ` Davon entfallen auf das Grundstück ${immoFormatEuro(d.steuerLand)} und auf das Gebäude ${immoFormatEuro(d.steuerGeb)}.`
-      : "";
-  return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Grunderwerbsteuer:</strong> ${immoFormatProzent(d.steuerSatz)} von ${immoFormatEuro(d.gesamtPreis)} = ${immoFormatEuro(d.steuer)}.${aufteilung}</p>`;
-}
 
-/** Zeigt die prozentuale Verteilung der Anschaffungsnebenkosten auf Grundstück und Gebäude. */
-function immoVerteilungHtml(d) {
-  if (d.art !== "bebaut" || d.gesamtPreis <= 0) return "";
-  /** Formatiert einen Prozentwert mit zwei Nachkommastellen. */
-  const prozentText = (wert) =>
-    immoRound2(wert).toLocaleString("de-DE", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }) + " %";
-  const anteilLand = immoRound2((d.landPreis / d.gesamtPreis) * 100);
-  const anteilGeb = immoRound2(100 - anteilLand);
-  const pLand = prozentText(anteilLand);
-  const pGeb = prozentText(anteilGeb);
 
-  const posten = [
-    ["Grunderwerbsteuer", d.steuer, d.steuerLand, d.steuerGeb],
-  ];
-  if (d.notarNetto > 0 || d.grundbuch > 0) {
-    posten.push([
-      "Nebenkosten",
-      immoRound2(
-        (d.notarNetto > 0 ? d.notarNetto : 0) +
-          (d.grundbuch > 0 ? d.grundbuch : 0),
-      ),
-      immoRound2(
-        (d.notarNetto > 0 ? d.notarNetLand : 0) +
-          (d.grundbuch > 0 ? d.grundbuchLand : 0),
-      ),
-      immoRound2(
-        (d.notarNetto > 0 ? d.notarNetGeb : 0) +
-          (d.grundbuch > 0 ? d.grundbuchGeb : 0),
-      ),
-    ]);
-  }
-  // Rechenzeilen für die anteilige Verteilung der Nebenkosten erzeugen.
-  const berechnungen = posten
-    .map(
-      ([label, gesamt, land, geb]) =>
-        `<li>${xmlEscape(label)} ${immoFormatEuro(gesamt)}: Grundstück ${immoFormatEuro(gesamt)} × ${pLand} = ${immoFormatEuro(land)}; Gebäude ${immoFormatEuro(gesamt)} × ${pGeb} = ${immoFormatEuro(geb)}</li>`,
-    )
-    .join("");
-
-  return `
-    <div style="margin:8px 0 10px;padding:10px 12px;background:#f7fafc;border:1px solid #dde3ea;border-radius:6px;font-size:15px;">
-      <strong>Verteilung der Anschaffungsnebenkosten:</strong><br>
-      Kaufpreisanteil Grundstück: ${immoFormatEuro(d.landPreis)} / ${immoFormatEuro(d.gesamtPreis)} = ${pLand}<br>
-      Kaufpreisanteil Gebäude: ${immoFormatEuro(d.gebPreis)} / ${immoFormatEuro(d.gesamtPreis)} = ${pGeb}
-      <ul style="margin:6px 0 0 18px;padding:0;">${berechnungen}</ul>
-    </div>`;
-}
-
-/** Erstellt die Nebenrechnung zu Notarkosten und Grundbuchgebühren. */
-function immoNebenrechnungNebenkostenHtml(d) {
-  if (
-    d.art !== "unbebaut" ||
-    !(d.notarNetto > 0 && d.grundbuch > 0)
-  ) {
-    return "";
-  }
-  return `<p style="margin:4px 0 8px;"><strong>Nebenrechnung Nebenkosten:</strong> Notarkosten ${immoFormatEuro(d.notarNetto)} + Grundbuchgebühren ${immoFormatEuro(d.grundbuch)} = ${immoFormatEuro(immoRound2(d.notarNetto + d.grundbuch))}</p>`;
-}
 
 /** Liefert die Lösungstabelle zur Aufgabe mit den Anschaffungskosten. */
 function immoLoesungTask1Html(d) {

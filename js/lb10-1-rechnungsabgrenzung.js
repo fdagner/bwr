@@ -139,10 +139,6 @@ function rapMonatSpanneKurz(startAbs, endAbs) {
   return rapMonatKurz(startAbs) + "–" + rapMonatKurz(endAbs);
 }
 
-/** Formatiert Tag und Monat als Datumstext wie „15. März“. */
-function rapDatumText(tag, monat) {
-  return `${tag}. ${rapMonatName(monat)}`;
-}
 
 /**
  * Erstellt eine Periodenbeschreibung mit Start-, Endmonat und Anzahl der abzugrenzenden Monate.
@@ -1765,42 +1761,7 @@ function rapMoodleFrageName() {
   return `${MOODLE_RAP_PRAEFIX}${basis}${MOODLE_RAP_TITELENDE}`;
 }
 
-/** Baut den HTML-Fragetext für den Moodle-KI-Export aus den generierten Fällen. */
-function rapErstelleFrageHtml() {
-  if (!letzteGenerierteFaelleRap.length) return "";
-  const unternehmen = letzteGenerierteFaelleRap[0].unternehmen;
-  let html =
-    `<h2 style="margin:0.8em 0 0.5em;line-height:1.3;">Bilde die Buchungssätze für folgende Geschäftsfälle:</h2>` +
-    `<ol style="margin:0.5em 0 1.2em;padding-left:1.8em;line-height:1.8;">`;
-  letzteGenerierteFaelleRap.forEach(function (fall) {
-    html += `<li style="margin:0 0 12px 0;line-height:1.7;">${rapEscapeHtml(fall.text)}</li>`;
-  });
-  html += "</ol>";
-  return html;
-}
 
-/** Baut die HTML-Lösung und Bepunktung für den Moodle-KI-Export. */
-function rapErstelleGraderHtml() {
-  let html = '<h3 style="margin:0.8em 0 0.5em;line-height:1.35;">Lösung</h3>';
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    html +=
-      `<div class="rap-loesung-block" style="margin-top:1.8em;">` +
-      `<strong>${index + 1}.</strong>` +
-      `${fall.loesungHtml}` +
-      `${rapBuchungHtml(fall)}` +
-      `</div>`;
-  });
-  html += "<h3>Bepunktung</h3><ul>";
-  letzteGenerierteFaelleRap.forEach(function (fall, index) {
-    const punkte = rapFallPunkte(fall);
-    html += `<li>Fall ${index + 1}: ${punkte} ${punkte === 1 ? "Punkt" : "Punkte"} (${rapPunkteBeschreibung(fall)})</li>`;
-  });
-  const gesamt = letzteGenerierteFaelleRap.reduce(function (s, fall) {
-    return s + rapFallPunkte(fall);
-  }, 0);
-  html += `<li>Gesamt: ${gesamt} Punkte</li></ul>`;
-  return html;
-}
 
 /** Erstellt den KI-Basis-Prompt für Rechnungsabgrenzung und Rückstellungen. */
 function rapErstelleKiPrompt() {

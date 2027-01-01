@@ -4,14 +4,6 @@
 // Auf 2 Dezimalstellen runden
 
 
-/** Formatiert eine Zahl deutsch mit genau zwei Dezimalstellen. */
-function formatDecimal(amount) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "decimal",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
 
 // Formatieren der Zahl mit Leerzeichen als Tausendertrennzeichen, ohne Dezimalkomma
 /** Formatiert eine Zahl mit Leerzeichen als Tausendertrennzeichen und ohne Dezimalkomma. */
@@ -1072,43 +1064,8 @@ function gsAufgabeElement() {
   return el;
 }
 
-/** Rendert die Aufgabe per html2canvas und lädt sie als PNG-Datei herunter. */
-function gewinnschwelleHerunterladenAlsPNG() {
-  const wertetabelle = gsAufgabeElement();
 
-  html2canvas(wertetabelle, optionshtml2canvas).then((canvas) => {
-    const dataURL = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = dataURL;
-    a.download = "gewinnschwelle.png";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  });
-}
 
-/** Kopiert den Aufgabentext als HTML in die Zwischenablage. */
-function gewinnschwelleKopiereInZwischenablage() {
-  const gewinnschwelleHTML = gsAufgabeHtml().replace(/&nbsp;/g, " ");
-  navigator.clipboard
-    .writeText(gewinnschwelleHTML)
-    .then(() => zeigeModal("Code wurde in die Zwischenablage kopiert"))
-    .catch((err) =>
-      console.error("Fehler beim Kopieren in die Zwischenablage:", err),
-    );
-}
-
-/** Lädt den Aufgabentext als HTML-Datei herunter. */
-function gewinnschwelleHerunterladen() {
-  const emailHTML = gsAufgabeHtml().replace(/&nbsp;/g, " ");
-  const blob = new Blob([emailHTML], { type: "html" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "gewinnschwelle.html";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
 
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT, KI-FEEDBACK UND KURZANTWORT

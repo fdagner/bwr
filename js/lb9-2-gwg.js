@@ -271,10 +271,6 @@ function gwgEuro(wert) {
   );
 }
 
-/** Formatiert einen Prozentwert mit Komma und Prozentzeichen. */
-function gwgProzent(wert) {
-  return String(wert).replace(".", ",") + " %";
-}
 
 
 /** Liefert das passende Anlagenkonto zu einer GWG-Artikelart. */
@@ -356,19 +352,6 @@ function gwgAbsErfuellt(art) {
   return p.abnutzbar && p.beweglich && p.selbstaendig;
 }
 
-/** Erzeugt einen kurzen Text zur ABS-Prüfung mit Häkchen und Hinweis. */
-function gwgAbsPruefungText(art) {
-  const p = gwgAbsPruefung(art);
-  /** Gibt ein Häkchen oder Kreuz für einen Wahrheitswert zurück. */
-  const haken = (wert) => (wert ? "✓" : "✗");
-  let text = `abnutzbar ${haken(p.abnutzbar)}, beweglich ${haken(p.beweglich)}, selbständig nutzbar ${haken(p.selbstaendig)}`;
-  if (!gwgAbsErfuellt(art)) {
-    text += ` – nicht erfüllt (${art.absGrund || "ABS-Regel nicht erfüllt"})`;
-  } else {
-    text += " – erfüllt";
-  }
-  return text;
-}
 
 /** Baut die HTML-Tabelle zur ABS-Prüfung einer Artikelart. */
 function gwgAbsTabelleHtml(art) {
