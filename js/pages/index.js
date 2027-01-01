@@ -2781,7 +2781,7 @@ function getWerkstoffeFromForm(id) {
     const minVal = row.querySelector(".werkstoff-preis-min").value;
     const maxVal = row.querySelector(".werkstoff-preis-max").value;
 
-    if (!name && !einheit && !minVal && !maxVal) return;
+    if (!name && !minVal && !maxVal) return;
 
     if (!name || !einheit || minVal === "" || maxVal === "") {
       throw new Error(
