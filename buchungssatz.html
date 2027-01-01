@@ -100,7 +100,7 @@
     <link rel="stylesheet" href="css/style.css?v=64" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=29"></script>
+    <script src="js/utils.js?v=30"></script>
     <script src="js/kontenplan.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/menu.js"></script>
@@ -234,6 +234,7 @@
               id="kontenplan"
               draggable="true"
               data-on-click='[{"fn":"handleCopyClick","args":[]}]'
+              data-on-dragstart='[{"fn":"handleDragStart","args":["__EVENT__"]}]'
               style="
                 text-align: center;
                 cursor: pointer;
@@ -289,6 +290,7 @@
               id="steuervorkontierung"
               draggable="true"
               data-on-click='[{"fn":"handleUSTCopyClick","args":[]}]'
+              data-on-dragstart='[{"fn":"handleDragStartUST","args":["__EVENT__"]}]'
               style="
                 text-align: center;
                 cursor: pointer;

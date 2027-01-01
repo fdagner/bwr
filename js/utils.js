@@ -870,6 +870,13 @@ function dispatchDataOn(el, attr, e) {
                   w.stopPropagation = () => e.stopPropagation();
                   w.stopImmediatePropagation = () =>
                     e.stopImmediatePropagation();
+                  // Drag-Daten des Original-Events durchreichen
+                  if (e.dataTransfer) {
+                    Object.defineProperty(w, "dataTransfer", {
+                      value: e.dataTransfer,
+                      configurable: true,
+                    });
+                  }
                 }
                 return w;
               })()

@@ -96,7 +96,7 @@
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=29"></script>
+    <script src="js/utils.js?v=30"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
     <script src="js/joditeditor.js?v=101"></script>
     <script src="js/collection.js?v=38"></script>
@@ -205,6 +205,7 @@
               id="kontenplan"
               draggable="true"
               data-on-click='[{"fn":"handleCopyClick","args":[]}]'
+              data-on-dragstart='[{"fn":"handleDragStart","args":["__EVENT__"]}]'
               style="
                 text-align: center;
                 cursor: pointer;
@@ -260,6 +261,7 @@
               id="steuervorkontierung"
               draggable="true"
               data-on-click='[{"fn":"handleUSTCopyClick","args":[]}]'
+              data-on-dragstart='[{"fn":"handleDragStartUST","args":["__EVENT__"]}]'
               style="
                 text-align: center;
                 cursor: pointer;
