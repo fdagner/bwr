@@ -1450,38 +1450,6 @@ function aktienLeseInhalt() {
   return MoodleAiText.leseEditorInhalt("Container");
 }
 
-/** Speichert die aktuelle Aktienaufgabe samt Lösung über den Sammlungs-Dialog. */
-async function aktienZurSammlung() {
-  const inhalt = aktienLeseInhalt();
-  if (!inhalt) {
-    zeigeModal("Keine Aufgabe vorhanden.");
-    return;
-  }
-  const { aufgabeHtml, loesungHtml } = inhalt;
-  const res = await Collection.showCollectDialog({
-    defaultTitle: "Aktienaufgabe",
-    hasSolution: !!loesungHtml,
-  });
-  if (!res) return;
-  try {
-    await Collection.collectItem({
-      collectionId: res.collectionId,
-      type: "grafik",
-      title: res.title,
-      content: aufgabeHtml,
-      thumbnail: "",
-      solutionContent: res.includeSolution ? loesungHtml || null : null,
-    });
-    zeigeModal("Zur Sammlung hinzugefügt.");
-  } catch (e) {
-    if (e && e.message === "MAX_ITEMS") zeigeModal("Sammlung voll (max. 25).");
-    else {
-      console.error(e);
-      zeigeModal("Fehler beim Hinzufügen.");
-    }
-  }
-}
-
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
 // ============================================================================
