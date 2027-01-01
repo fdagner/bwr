@@ -2034,12 +2034,7 @@ function emailLogoUmschalten() {
     if (wrapper) wrapper.style.display = "flex";
     loadLogoToSVG(data.unternehmen.logo, "emailSVG", "logo-placeholderEmail");
   } else {
-    if (wrapper) wrapper.style.display = "none";
-    svg
-      ?.querySelectorAll("#uploaded-image, #uploaded-logo")
-      .forEach((el) => el.remove());
-    const ph = document.getElementById("logo-placeholderEmail");
-    if (ph) ph.setAttribute("opacity", "0");
+    emailLogoEntfernen();
   }
 }
 window.emailLogoUmschalten = emailLogoUmschalten;
