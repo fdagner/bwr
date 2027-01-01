@@ -2316,9 +2316,13 @@ function markObsoleteUserCompanies() {
   if (userCompanies.length === 0) return;
 
   let baseYaml = window.BwRCompanies?.getCoreCompanies?.() || [];
+  if (!Array.isArray(baseYaml)) baseYaml = [];
   if (!baseYaml.length) {
     try {
-      baseYaml = JSON.parse(localStorage.getItem("standardYamlData") || "[]");
+      const gespeichert = JSON.parse(
+        localStorage.getItem("standardYamlData") || "[]",
+      );
+      baseYaml = Array.isArray(gespeichert) ? gespeichert : [];
     } catch (e) {
       baseYaml = [];
     }

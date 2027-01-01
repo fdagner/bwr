@@ -1251,15 +1251,19 @@ function exportPNG(
     container.style.padding = "0";
     container.style.outline = "none";
     container.style.margin = "0";
-    html2canvas(container, { scale, backgroundColor: "#ffffff" }).then(
-      (canvas) => {
+    html2canvas(container, { scale, backgroundColor: "#ffffff" })
+      .then((canvas) => {
+        download(canvas);
+      })
+      .catch((err) => {
+        console.error("PNG-Export mit html2canvas fehlgeschlagen:", err);
+      })
+      .finally(() => {
         container.style.width = prev.width;
         container.style.padding = prev.padding;
         container.style.outline = prev.outline;
         container.style.margin = prev.margin;
-        download(canvas);
-      },
-    );
+      });
     return;
   }
 
@@ -1817,23 +1821,6 @@ fileInput.addEventListener("change", () => {
   if (file) handleBelegImport(file);
   fileInput.value = "";
 });
-
-// Normale Dateiauswahl
-fileInput.addEventListener("change", handleBelegImport);
-
-/**
- * Reads the currently selected import file and logs it.
- *
- * @returns {void}
- */
-function handleBelegImport() {
-  const file = fileInput.files[0];
-  if (!file) return;
-
-  dropZone.querySelector("p").textContent = file.name;
-
-  console.log("Datei geladen:", file);
-}
 
   // Modified deleteAndLoadDefaultData function
 /**
