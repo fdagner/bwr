@@ -2011,8 +2011,16 @@ function deleteUserCompany(index) {
   }
 
   const userCompanies = getUserCompanies();
+  const geloeschterName = userCompanies[index]?.unternehmen?.name || "";
   userCompanies.splice(index, 1);
   saveUserCompanies(userCompanies);
+
+  const aktivesUnternehmen = (localStorage.getItem("myCompany") || "").trim();
+  if (geloeschterName && aktivesUnternehmen === geloeschterName.trim()) {
+    localStorage.removeItem("myCompany");
+    updateMyCompanyStatus();
+    window.dispatchEvent(new StorageEvent("storage", { key: "myCompany" }));
+  }
 
   if (userCompanies.length === 0) {
     loadStandardYamlData();

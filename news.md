@@ -112,10 +112,10 @@
 
 ## 2026-10-25 | Oktober 2026
 
-- [neu] **Neue Exportfunktion: Moodle-Fragetyp** – Generierte Fragen für [Prozentrechnen](lb7-1-prozentrechnen.html), [Zahlungsarten](lb7-1-zahlungsverkehr), [Prozentrechnen mit Diagramm](lb7-1-prozentdiagramm.html), [Unternehmensziele](lb7-2-unternehmensziele.html), [Buchungslesen Werkstoffe](lb7-4-buchungslesen-werkstoffe.html), [Preisstrategien](lb8-3-preisstrategien.html), [Preisdifferenzierungen](lb8-3-preisdifferenzierung.html) können nun als Moodle-Fragetyp exportiert werden.
+- [neu] **Neue Exportfunktion: Moodle-Fragetyp** – Generierte Fragen für [Prozentrechnen](lb7-1-prozentrechnen.html), [Zahlungsarten](lb7-1-zahlungsarten.html), [Prozentrechnen mit Diagramm](lb7-1-prozentdiagramm.html), [Unternehmensziele](lb7-2-unternehmensziele.html), [Buchungslesen Werkstoffe](lb7-4-buchungslesen-werkstoffe.html), [Preisstrategien](lb8-3-preisstrategien.html), [Preisdifferenzierungen](lb8-3-preisdifferenzierung.html) können nun als Moodle-Fragetyp exportiert werden.
 - [neu] **Neue Belege-Vorlage: Rechnung (Auszug)** – Auszug einer Rechnung (nur Beträge und Gegenstand der Leistung).
 - [neu] **Aufgabe zu Entgeltformen** - Lernbereich 8.5 [Entgeltformen](lb8-5-entgeltformen.html).
-- [update] **Aufgabe LB7 Zahlungsarten** – Aufgabe [Zahlungsarten](lb7-1-zahlungsverkehr) wurde vereinfacht.
+- [update] **Aufgabe LB7 Zahlungsarten** – Aufgabe [Zahlungsarten](lb7-1-zahlungsarten.html) wurde vereinfacht.
 - [info] **Navigation** – Vorlagen und Sonstiges wurden in der Navigation zusammengefasst. Das Menü wurde für mobile Ansicht optimiert.
 
 ## 2026-10-23 | Oktober 2026

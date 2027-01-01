@@ -3,12 +3,6 @@
 
   <!-- Startseite & Hauptseiten -->
   <url>
-    <loc>https://www.meinbwr.de/assistent.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.meinbwr.de/belege.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>weekly</changefreq>
@@ -31,6 +25,30 @@
     <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.meinbwr.de/sammlung.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.meinbwr.de/parameter-uebersicht.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.meinbwr.de/datenschutz.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.meinbwr.de/impressum.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 
   <!-- Vorlagen / Buchführungsgrundlagen -->
@@ -215,6 +233,18 @@
 
   <!-- BwR 8 – Lernbereich 1 -->
   <url>
+    <loc>https://www.meinbwr.de/lb8-1-kontenplan.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.meinbwr.de/lb8-1-abschlussbuchungssaetze.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.meinbwr.de/lb8-1-bestand.html</loc>
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -394,16 +424,10 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://www.meinbwr.de/organigramm.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <!-- BwR 9 – Lernbereich 2 -->
   <url>
-    <loc>https://www.meinbwr.de/investitionsrechnung.html</loc>
+    <loc>https://www.meinbwr.de/lb9-2-investitionsrechnung.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -562,12 +586,6 @@
   </url>
   <url>
     <loc>https://www.meinbwr.de/lb10-4-teilkostenrechnung.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.meinbwr.de/prozent.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
