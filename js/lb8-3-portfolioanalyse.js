@@ -553,7 +553,7 @@ function wechslePortfolioAufgabentyp() {
   const istPortfolio = portfolioAufgabentyp() === "wahrfalsch";
   const block = document.getElementById("portfolioAussagenBlock");
   const exportBox = document.getElementById("portfolioExportBox");
-  if (exportBox) exportBox.style.display = istPortfolio ? "" : "none";
+  if (exportBox) exportBox.classList.toggle("hidden", !istPortfolio);
   if (!block) return;
   portfolioZeigeAussagenEditor(istPortfolio);
   if (istPortfolio) {
@@ -581,8 +581,8 @@ function portfolioZeigeAussagenEditor(sichtbar) {
   if (!block) return;
   const joditContainer =
     block._jodit && block._jodit.container ? block._jodit.container : null;
-  const ziel = joditContainer || block;
-  ziel.style.display = sichtbar ? "block" : "none";
+  block.classList.toggle("hidden", !sichtbar);
+  if (joditContainer) joditContainer.classList.toggle("hidden", !sichtbar);
 }
 
 /**

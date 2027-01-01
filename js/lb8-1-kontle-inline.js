@@ -277,7 +277,7 @@ function showConfetti() {
     "#2c5f2d",
     "#f1c40f",
     "#e74c3c",
-    "#3498db",
+    "#1c6ea4",
     "#9b59b6",
     "#1abc9c",
     "#e67e22",

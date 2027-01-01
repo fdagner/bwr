@@ -1032,10 +1032,10 @@ async function generateChart() {
  */
 function gsAktualisiereExportButtons(variante) {
   const kurz = document.getElementById("moodleKurzantwortBtn");
-  if (kurz) kurz.style.display = variante === "variante3" ? "" : "none";
+  if (kurz) kurz.classList.toggle("hidden", variante !== "variante3");
   const zuordnung = document.getElementById("moodleZuordnungBtn");
   if (zuordnung)
-    zuordnung.style.display = variante === "variante4" ? "" : "none";
+    zuordnung.classList.toggle("hidden", variante !== "variante4");
 }
 
 /** Liefert den aktuellen Aufgabentext aus dem Editor bzw. Container ohne Seitenumbrüche. */

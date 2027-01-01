@@ -26,6 +26,9 @@ function openCity(evt, cityName) {
   tablinks = document.getElementsByClassName("tablinks");
   for (i = 0; i < tablinks.length; i++) {
     tablinks[i].className = tablinks[i].className.replace(" active", "");
+    if (tablinks[i].tagName === "BUTTON") {
+      tablinks[i].setAttribute("aria-selected", "false");
+    }
   }
   var target = document.getElementById(cityName);
   if (target) target.style.display = "block";
@@ -33,13 +36,28 @@ function openCity(evt, cityName) {
   // dropdown); in that case find the matching button via data-on-click.
   if (evt && evt.currentTarget) {
     evt.currentTarget.className += " active";
+    if (evt.currentTarget.tagName === "BUTTON") {
+      evt.currentTarget.setAttribute("aria-selected", "true");
+    }
   } else {
     for (i = 0; i < tablinks.length; i++) {
       var dc = tablinks[i].getAttribute("data-on-click") || "";
       if (dc.indexOf('"' + cityName + '"') !== -1) {
         tablinks[i].className += " active";
+        if (tablinks[i].tagName === "BUTTON") {
+          tablinks[i].setAttribute("aria-selected", "true");
+        }
         break;
       }
+    }
+  }
+  // Auch bei Klick auf einen Tab-Link (nicht nur Tab-Button) den passenden
+  // Tab-Button f?r Screenreader als ausgew?hlt markieren.
+  for (i = 0; i < tablinks.length; i++) {
+    if (tablinks[i].tagName !== "BUTTON") continue;
+    var tabSpec = tablinks[i].getAttribute("data-on-click") || "";
+    if (tabSpec.indexOf('"' + cityName + '"') !== -1) {
+      tablinks[i].setAttribute("aria-selected", "true");
     }
   }
   // Keep the mobile dropdown in sync.
@@ -138,10 +156,50 @@ const optionshtml2canvas = {
       e.preventDefault();
       const parent = btn.parentElement; // .dropdown or .dropdown-sub
       [...parent.parentElement.children].forEach((s) => {
-        if (s !== parent) s.classList.remove("open");
+        if (s !== parent) {
+          s.classList.remove("open");
+          const siblingBtn = s.querySelector(
+            ":scope > .dropbtn, :scope > .sub-dropbtn",
+          );
+          if (siblingBtn) siblingBtn.setAttribute("aria-expanded", "false");
+        }
       });
-      parent.classList.toggle("open");
+      const open = parent.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
     }
+  });
+
+  /* Desktop: :focus-within ?ffnet das Men?; aria-expanded folgt dem Fokus. */
+  const triggerFor = (container) =>
+    container.querySelector(":scope > .dropbtn, :scope > .sub-dropbtn");
+  const setExpanded = (container, expanded) => {
+    const trigger = triggerFor(container);
+    if (trigger) trigger.setAttribute("aria-expanded", String(expanded));
+  };
+  document.addEventListener("focusin", (e) => {
+    if (mq.matches) return;
+    let container = e.target.closest(".dropdown, .dropdown-sub");
+    while (container) {
+      setExpanded(container, true);
+      container = container.parentElement
+        ? container.parentElement.closest(".dropdown, .dropdown-sub")
+        : null;
+    }
+  });
+  document.addEventListener("focusout", (e) => {
+    if (mq.matches) return;
+    const container = e.target.closest(".dropdown, .dropdown-sub");
+    if (!container) return;
+    setTimeout(() => {
+      if (mq.matches) return;
+      let current = container;
+      while (current) {
+        if (!current.contains(document.activeElement)) setExpanded(current, false);
+        current = current.parentElement
+          ? current.parentElement.closest(".dropdown, .dropdown-sub")
+          : null;
+      }
+    }, 0);
   });
 
   // Reset all navigation state when switching to the desktop layout.
@@ -150,6 +208,9 @@ const optionshtml2canvas = {
     if (!nav) return;
     nav.classList.remove("open");
     nav.querySelectorAll(".open").forEach((el) => el.classList.remove("open"));
+    nav.querySelectorAll(".dropbtn, .sub-dropbtn").forEach((btn) => {
+      btn.setAttribute("aria-expanded", "false");
+    });
   });
 })();
 

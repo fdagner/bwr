@@ -125,7 +125,7 @@ function immoArtAnpassen() {
   /** Schaltet die Sichtbarkeit eines Elements per ID um. */
   const zeige = (id, sichtbar) => {
     const el = document.getElementById(id);
-    if (el) el.style.display = sichtbar ? "" : "none";
+    if (el) el.classList.toggle("hidden", !sichtbar);
   };
   const einstellungen = document.getElementById("immoEinstellungenDetails");
   if (einstellungen) {

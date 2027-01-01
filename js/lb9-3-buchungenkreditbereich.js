@@ -645,15 +645,15 @@ function erstelleBuchungssatz(geschaeftsfall) {
     <table style="border: 1px solid #ccc; white-space: nowrap; background-color: #fff; font-family: courier; width: 600px; margin: 0 0 6px;">
       <tbody>
         <tr>
-          <td style="border-width: 0; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${BK}</td>
-          <td style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${geschaeftsfall.auszahlungFormatted}</td>
-          <td rowspan="2" style="border-width: 0; text-align: center; width: 40px; vertical-align: top;" tabindex="1">an</td>
-          <td rowspan="2" style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${typ.habenKonto}</td>
-          <td rowspan="2" style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${geschaeftsfall.kreditsummeFormatted}</td>
+          <td style="border-width: 0; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${BK}</td>
+          <td style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${geschaeftsfall.auszahlungFormatted}</td>
+          <td rowspan="2" style="border-width: 0; text-align: center; width: 40px; vertical-align: top;">an</td>
+          <td rowspan="2" style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${typ.habenKonto}</td>
+          <td rowspan="2" style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${geschaeftsfall.kreditsummeFormatted}</td>
         </tr>
         <tr>
-          <td style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px;" tabindex="1">${ZAW}</td>
-          <td style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px;" tabindex="1">${geschaeftsfall.disagioFormatted}</td>
+          <td style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px;">${ZAW}</td>
+          <td style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px;">${geschaeftsfall.disagioFormatted}</td>
         </tr>
       </tbody>
     </table><br>`;
@@ -669,13 +669,13 @@ function erstelleBuchungssatz(geschaeftsfall) {
       .map(
         (te, dgl) => `
         <tr>
-          <td style="border-width: 0; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${te.konto}</td>
-          <td style="${spalten}" tabindex="1">${te.formatted}</td>
+          <td style="border-width: 0; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${te.konto}</td>
+          <td style="${spalten}">${te.formatted}</td>
           ${
             dgl === 0
-              ? `<td rowspan="${teile.length}" style="border-width: 0; text-align: center; width: 40px; vertical-align: top;" tabindex="1">an</td>
-          <td rowspan="${teile.length}" style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${typ.habenKonto}</td>
-          <td rowspan="${teile.length}" style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;" tabindex="1">${geschaeftsfall.gesamtFormatted}</td>`
+              ? `<td rowspan="${teile.length}" style="border-width: 0; text-align: center; width: 40px; vertical-align: top;">an</td>
+          <td rowspan="${teile.length}" style="border-width: 0; text-align: left; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${typ.habenKonto}</td>
+          <td rowspan="${teile.length}" style="border-width: 0; text-align: right; white-space: nowrap; max-width: 140px; min-width: 140px; vertical-align: top;">${geschaeftsfall.gesamtFormatted}</td>`
               : ""
           }
         </tr>`,
@@ -691,11 +691,11 @@ function erstelleBuchungssatz(geschaeftsfall) {
     <table style="border: 1px solid #ccc; white-space: nowrap; background-color: #fff; font-family: courier; width: 600px; margin: 0 0 6px;">
       <tbody>
         <tr>
-          <td style="border-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;" tabindex="1">${typ.sollKonto}</td>
-          <td style="border-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;" tabindex="1">${geschaeftsfall.betragFormatted}</td>
-          <td style="border-width: 0; text-align: center; width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 40px;" tabindex="1">an</td>
-          <td style="border-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;" tabindex="1">${typ.habenKonto}</td>
-          <td style="border-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;" tabindex="1">${geschaeftsfall.betragFormatted}</td>
+          <td style="border-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;">${typ.sollKonto}</td>
+          <td style="border-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;">${geschaeftsfall.betragFormatted}</td>
+          <td style="border-width: 0; text-align: center; width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 40px;">an</td>
+          <td style="border-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;">${typ.habenKonto}</td>
+          <td style="border-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; min-width: 140px;">${geschaeftsfall.betragFormatted}</td>
         </tr>
       </tbody>
     </table><br>`;

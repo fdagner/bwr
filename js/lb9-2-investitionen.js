@@ -406,7 +406,7 @@ function updateInvestitionen() {
   INVESTITIONS_ZIEL_SPALTEN.forEach(({ headerId, loesungId }) => {
     [headerId, loesungId].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.style.display = istKombi ? "" : "none";
+      if (el) el.classList.toggle("hidden", !istKombi);
     });
   });
   const moodleBtn = document.getElementById("moodleExportBtn");
@@ -468,8 +468,8 @@ function updateInvestitionen() {
   const kartenLoesung = document.getElementById("investitionenKartenLoesung");
   if (tabelleAufgabe) tabelleAufgabe.style.display = istKombi ? "none" : "";
   if (tabelleLoesung) tabelleLoesung.style.display = istKombi ? "none" : "";
-  if (kartenAufgabe) kartenAufgabe.style.display = istKombi ? "" : "none";
-  if (kartenLoesung) kartenLoesung.style.display = istKombi ? "" : "none";
+  if (kartenAufgabe) kartenAufgabe.classList.toggle("hidden", !istKombi);
+  if (kartenLoesung) kartenLoesung.classList.toggle("hidden", !istKombi);
   // Kombinierte Fälle als mehrzeilige Tabelle je Investitionssituation
   if (istKombi) {
     const zellStil =

@@ -1015,12 +1015,12 @@
 
   /** Erstellt eine Tabellenzelle mit fester Mindest- und Maximalbreite. */
   function td(content, align = "left", minW = 150) {
-    return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}" tabindex="1">${content}</td>`;
+    return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}">${content}</td>`;
   }
 
   /** Erstellt eine zentrierte Tabellenzelle für das Wörtchen „an“. */
   function tdCenter(content) {
-    return `<td style="text-align:center;width:90px;white-space:nowrap;min-width:50px" tabindex="1">${content}</td>`;
+    return `<td style="text-align:center;width:90px;white-space:nowrap;min-width:50px">${content}</td>`;
   }
 
   /** Verpackt Tabellenzeilen in eine Buchungssatz-Tabelle. */

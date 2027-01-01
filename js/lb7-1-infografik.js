@@ -344,8 +344,9 @@ function updatePositionOptions() {
   sel.innerHTML = (LABEL_POSITIONS[type] || [])
     .map(([v, l]) => `<option value="${v}">${l}</option>`)
     .join("");
-  document.getElementById("ig-xaxis-wrap").style.display =
-    type === "bar" ? "" : "none";
+  document
+    .getElementById("ig-xaxis-wrap")
+    .classList.toggle("hidden", type !== "bar");
   // Show automatic label color only for bar, pie and donut charts.
   const autoCheckbox = document.getElementById("inp-label-auto");
   if (autoCheckbox) {
@@ -713,10 +714,10 @@ function exportSvg() {
   const footerEl = document.getElementById("ig-chart-footer");
 
   const hasTitle =
-    titleEl.style.display !== "none" && titleEl.textContent.trim();
+    !titleEl.classList.contains("hidden") && titleEl.textContent.trim();
   const hasSubtitle =
-    subtitleEl.style.display !== "none" && subtitleEl.textContent.trim();
-  const hasFooter = footerEl.style.display !== "none";
+    !subtitleEl.classList.contains("hidden") && subtitleEl.textContent.trim();
+  const hasFooter = !footerEl.classList.contains("hidden");
 
   // Y cursor for text elements.
   let curY = PAD;
@@ -1990,16 +1991,17 @@ function generate() {
    */
   const setEl = (id, val) => {
     const el = document.getElementById(id);
-    el.style.display = val ? "" : "none";
+    el.classList.toggle("hidden", !val);
     el.textContent = val;
   };
   setEl("ig-out-title", title);
   setEl("ig-out-subtitle", subtitle);
   setEl("ig-out-source", source ? "📊 " + source : "");
-  document.getElementById("ig-chart-footer").style.display =
-    source || unit ? "flex" : "none";
+  document
+    .getElementById("ig-chart-footer")
+    .classList.toggle("hidden", !(source || unit));
   document.getElementById("ig-placeholder").style.display = "none";
-  document.getElementById("ig-export-bar").style.display = "flex";
+  document.getElementById("ig-export-bar").classList.remove("hidden");
 
   if (currentChart) {
     currentChart.destroy();

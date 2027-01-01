@@ -94,7 +94,7 @@ function kzValidierungHinweis(text) {
   const el = document.getElementById("kzValidierungHinweis");
   if (!el) return;
   el.textContent = text || "";
-  el.style.display = text ? "block" : "none";
+  el.classList.toggle("hidden", !text);
 }
 
 
@@ -684,7 +684,7 @@ function kzKennzahlAnalyseHtml(nummer, kennzahl, werte, branche, jahre) {
 function kzSetzeEditorHtml(html) {
   const wrapper = document.getElementById("kzAufgabeWrapper");
   const container = document.getElementById("Container");
-  if (wrapper) wrapper.style.display = "block";
+  if (wrapper) wrapper.classList.remove("hidden");
   if (!container) return;
   if (
     window.JoditEditor &&

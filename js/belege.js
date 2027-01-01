@@ -2396,7 +2396,7 @@ function immobilienFelderAnpassen() {
   const zeige = (id, sichtbar) => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.style.display = sichtbar ? "" : "none";
+    el.classList.toggle("hidden", !sichtbar);
   };
 
   zeige("immobilienUstField", !kaufvertrag);
@@ -3617,12 +3617,12 @@ function insolvenzDatenAnwenden() {
   const vorlageSchreibenAktiv = vorlage2Aktiv || vorlage3Aktiv;
   const forderungSektion = document.getElementById("insolvenzForderungSektion");
   if (forderungSektion) {
-    forderungSektion.style.display = vorlageSchreibenAktiv ? "" : "none";
+    forderungSektion.classList.toggle("hidden", !vorlageSchreibenAktiv);
   }
   /** Blendet ein Element ein oder aus. */
   const setzeSichtbar = (id, sichtbar) => {
     const el = document.getElementById(id);
-    if (el) el.style.display = sichtbar ? "" : "none";
+    if (el) el.classList.toggle("hidden", !sichtbar);
   };
   setzeSichtbar("insolvenzEroeffnungDetails", !vorlageSchreibenAktiv);
   setzeSichtbar("insolvenzEroeffnungHinweis", !vorlageSchreibenAktiv);
@@ -6260,7 +6260,7 @@ const BELEG_APPLY_CONFIG = {
       /** Blendet ein Element ein oder aus. */
       const zeige = (id, sichtbar) => {
         const el = document.getElementById(id);
-        if (el) el.style.display = sichtbar ? "" : "none";
+        if (el) el.classList.toggle("hidden", !sichtbar);
       };
       const sichtbarZins = zinsen !== 0;
       const sichtbarPauschale = pauschale !== 0;
@@ -6482,13 +6482,13 @@ const BELEG_APPLY_CONFIG = {
       output +=
         '<table style="border: 1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;min-width:550px;margin:0 0 6px;"><tbody>';
       output += "<tr>";
-      output += `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px" tabindex="1">6200 LG</td>`;
-      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">${FormatHelper.currency(summeBrutto.toFixed(2))}</td>`;
+      output += `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px">6200 LG</td>`;
+      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">${FormatHelper.currency(summeBrutto.toFixed(2))}</td>`;
       output +=
-        '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px" tabindex="1">an</td>';
+        '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px">an</td>';
       output +=
-        '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px;text-align:left" tabindex="1">2800 BK</td>';
-      output += `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px;text-align:right" tabindex="1">${FormatHelper.currency(summeNetto.toFixed(2))}</td>`;
+        '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px;text-align:left">2800 BK</td>';
+      output += `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px;text-align:right">${FormatHelper.currency(summeNetto.toFixed(2))}</td>`;
       output += "</tr><tr>";
       output +=
         '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px"></td>';
@@ -6497,8 +6497,8 @@ const BELEG_APPLY_CONFIG = {
       output +=
         '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px"></td>';
       output +=
-        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">4830 VFA</td>';
-      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">${FormatHelper.currency(summeSteuern.toFixed(2))}</td>`;
+        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">4830 VFA</td>';
+      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">${FormatHelper.currency(summeSteuern.toFixed(2))}</td>`;
       output += "</tr><tr>";
       output +=
         '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px"></td>';
@@ -6507,20 +6507,20 @@ const BELEG_APPLY_CONFIG = {
       output +=
         '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px"></td>';
       output +=
-        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">4840 VSV</td>';
-      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">${FormatHelper.currency(summeANBeitrag.toFixed(2))}</td>`;
+        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">4840 VSV</td>';
+      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">${FormatHelper.currency(summeANBeitrag.toFixed(2))}</td>`;
       output += "</tr></tbody></table>";
       output +=
         '<table style="border: 1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;min-width:550px;margin:0 0 6px;"><tbody><tr>';
       output +=
-        '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px" tabindex="1">6400 AGASV</td>';
+        '<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px;min-width:120px">6400 AGASV</td>';
       output +=
         '<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px"></td>';
       output +=
-        '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px" tabindex="1">an</td>';
+        '<td style="text-align:center;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px">an</td>';
       output +=
-        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">4840 VSV</td>';
-      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px" tabindex="1">${FormatHelper.currency(summeAGBeitrag.toFixed(2))}</td>`;
+        '<td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">4840 VSV</td>';
+      output += `<td style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:120px">${FormatHelper.currency(summeAGBeitrag.toFixed(2))}</td>`;
       output += "</tr></tbody></table>";
 
       document.getElementById("lohnjournalBuchungssatzContainer").innerHTML =
@@ -7094,8 +7094,8 @@ function lohnabrechnungsBerufFeldUmschalten() {
     "lohnabrechnungAusbildungsberufFeld",
   );
   const feldJahr = document.getElementById("lohnabrechnungAusbildungsjahrFeld");
-  if (feldBeruf) feldBeruf.style.display = sichtbar ? "" : "none";
-  if (feldJahr) feldJahr.style.display = sichtbar ? "" : "none";
+  if (feldBeruf) feldBeruf.classList.toggle("hidden", !sichtbar);
+  if (feldJahr) feldJahr.classList.toggle("hidden", !sichtbar);
 }
 
 // Die vier Vorlagen haben die Soli-Zeile immer vor der Kirchensteuer-Zeile;
@@ -7252,7 +7252,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
         ? mindestAusbildungsverguetung(mitarbeiter.ausbildungsjahr)
         : null;
     if (minSatz !== null && brutto < minSatz) {
-      minHinweis.style.display = "";
+      minHinweis.classList.remove("hidden");
       minHinweis.innerHTML =
         "<strong>Hinweis:</strong> Die Ausbildungsvergütung von <strong>" +
         FormatHelper.currency(brutto) +
@@ -7263,7 +7263,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
         ". Ausbildungsjahr)</strong>. " +
         "Bitte pr&uuml;fen – tarifvertragliche Regelungen k&ouml;nnen h&ouml;here Anspr&uuml;che begr&uuml;nden.";
     } else {
-      minHinweis.style.display = "none";
+      minHinweis.classList.add("hidden");
       minHinweis.innerHTML = "";
     }
   }

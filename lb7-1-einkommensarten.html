@@ -101,11 +101,11 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
+    <link rel="stylesheet" href="css/style.css?v=72" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
-    <script src="js/menu.js?v=15"></script>
+    <script src="js/menu.js?v=16"></script>
     <script src="js/utils.js?v=30"></script>
     <script src="js/helper-export.js?v=2"></script>
     <script src="js/helper-ki-prompt.js?v=1"></script>
@@ -125,13 +125,7 @@
           Hier können Sie zufällige Aufgaben zur Zuordnung von Einkommensarten
           und Einkommensquellen erstellen.
         </p>
-        <hr
-          style="
-            border: 0;
-            border-top: 1px solid var(--border-light);
-            margin: 18px 0;
-          "
-        />
+        <hr class="section-divider" />
         <details class="form-section collapsible-section" open>
           <summary>Einstellungen</summary>
           <div class="form-grid form-grid--3">
@@ -212,12 +206,12 @@
           <div>
             <h3>
               Export für Aktivitäten in ByCS<sup
-                style="font-size: 0.9em; line-height: 0; margin-left: 4px"
+                class="info-ref"
                 ><a
                   href="#hinweis"
                   title="Siehe Hinweis und Haftungsausschluss im Footer"
                   aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
-                  style="text-decoration: none"
+
                   >ⓘ</a
                 ></sup
               >
@@ -250,12 +244,12 @@
             <p>
               Prompt für einen lernfördernden Chatbot (z.&nbsp;B. KI-Persona in
               ByCS, AIS.chat&nbsp;…)<sup
-                style="font-size: 0.9em; line-height: 0; margin-left: 2px"
+                class="info-ref"
                 ><a
                   href="#hinweis"
                   title="Siehe Hinweis und Haftungsausschluss im Footer"
                   aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
-                  style="text-decoration: none"
+
                   >ⓘ</a
                 ></sup
               >
@@ -281,7 +275,7 @@
             <span class="ki-chip">🔒 Keine direkten Lösungen</span>
           </div>
 
-          <div class="ki-actions" style="margin-top: 14px">
+          <div class="ki-actions">
             <button
               class="ki-prompt-btn ki-prompt-btn--primary"
               id="kiPromptKopierenBtn"
@@ -330,7 +324,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/lb7-1-einkommensarten.js?v=5"></script>
+    <script src="js/lb7-1-einkommensarten.js?v=6"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

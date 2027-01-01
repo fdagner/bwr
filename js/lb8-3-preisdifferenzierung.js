@@ -202,12 +202,12 @@ function validierePreisEingabe() {
 
   if (fehler.length > 0) {
     hinweis.textContent = "⚠️ " + fehler.join(" ");
-    hinweis.style.display = "block";
+    hinweis.classList.remove("hidden");
     setTimeout(() => {
-      hinweis.style.display = "none";
+      hinweis.classList.add("hidden");
     }, 4000);
   } else {
-    hinweis.style.display = "none";
+    hinweis.classList.add("hidden");
   }
 }
 

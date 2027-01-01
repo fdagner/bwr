@@ -218,7 +218,7 @@ function erstelleKontoCheckboxes() {
     const eintraege = nachArt.get(art);
     if (!eintraege || !eintraege.length) return;
     html += `<fieldset class="field-card"><legend>${label}</legend>`;
-    html += `<div class="checkbox-list">`;
+    html += `<div class="checkbox-list" tabindex="0" role="group" aria-label="${label} – Kontenauswahl">`;
     eintraege.forEach((k) => {
       const text = kontoLabel(k.nr);
       const checked = !vorher
@@ -351,12 +351,12 @@ function renderAufgabeHtml(gefaehlle) {
     const bold = "font-weight:normal;";
     html += `
     <tr>
-      <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}" tabindex="1">${g.satz.soll}</td>
-      <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
-      <td style="border:0;text-align:center;white-space:nowrap;width:60px;${bold}" tabindex="1">an</td>
-      <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}" tabindex="1">${g.satz.haben}</td>
-      <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}" tabindex="1">${formatBetrag(g.saldo)}</td>
-      <td style="border:0;white-space:nowrap;padding-left:14px;font-family:sans-serif;" tabindex="1">${punkteTag(2)}</td>
+      <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}">${g.satz.soll}</td>
+      <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}">${formatBetrag(g.saldo)}</td>
+      <td style="border:0;text-align:center;white-space:nowrap;width:60px;${bold}">an</td>
+      <td style="border:0;white-space:nowrap;width:190px;max-width:190px;${bold}">${g.satz.haben}</td>
+      <td style="border:0;text-align:right;white-space:nowrap;width:150px;max-width:150px;${bold}">${formatBetrag(g.saldo)}</td>
+      <td style="border:0;white-space:nowrap;padding-left:14px;font-family:sans-serif;">${punkteTag(2)}</td>
     </tr>`;
   });
   html += `

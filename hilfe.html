@@ -18,8 +18,8 @@
       content="Hilfe zur Nutzung von meinbwr.de: Überblick, Schnellstart, FAQ, Tipps und Tricks."
     />
     <link rel="canonical" href="https://www.meinbwr.de/hilfe.html" />
-    <link rel="stylesheet" href="css/style.css?v=64" />
-    <script src="js/menu.js?v=18"></script>
+    <link rel="stylesheet" href="css/style.css?v=72" />
+    <script src="js/menu.js?v=19"></script>
     <script src="js/utils.js?v=30"></script>
     <style>
       /* ===== Hilfe: FAQ-Design (klar & kantig) ===== */
@@ -121,7 +121,7 @@
         color: #7a8a99;
         font-weight: 700;
       }
-      @media (max-width: 600px) {
+      @media (max-width: 560px) {
         .ablauf {
           flex-wrap: wrap;
           align-items: stretch;
@@ -183,10 +183,46 @@
         color: #444;
         line-height: 1.55;
       }
+
+      /* Geb?ndelte Typografie f?r die Hilfe-Inhalte */
+      main.hilfe-content .tabcontent a { color: var(--accent-color); }
+      main.hilfe-content .hilfe-section-title {
+        margin: 20px 0 12px 0;
+        color: #2c3e50;
+        font-size: 1.5rem;
+      }
+      main.hilfe-content .hilfe-p { color: #444; line-height: 1.55; }
+      main.hilfe-content .hilfe-p--top { margin: 10px 0 0; }
+      main.hilfe-content .hilfe-p--flush { margin-top: 0; }
+      main.hilfe-content .hilfe-p--tight { margin: 0 0 8px; }
+      main.hilfe-content .hilfe-p-gap { margin-top: 12px; }
+      main.hilfe-content .hilfe-list--tight {
+        margin: 0;
+        padding-left: 20px;
+        line-height: 1.55;
+      }
+      main.hilfe-content .hilfe-list--spaced { margin: 8px 0; padding-left: 20px; }
+      main.hilfe-content .hilfe-list--indent { margin: 4px 0 12px 20px; }
+      main.hilfe-content .hilfe-list--compact { margin: 4px 0; padding-left: 20px; }
+      main.hilfe-content .hilfe-list--text {
+        margin: 0 0 10px;
+        padding-left: 20px;
+        line-height: 1.55;
+        color: #444;
+      }
+      main.hilfe-content .hilfe-steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        align-items: stretch;
+      }
+      main.hilfe-content .schritt-karte--gruen { --karten-aczent: #2c5f2d; }
+      main.hilfe-content .schritt-karte--blau { --karten-aczent: #007bff; }
+      main.hilfe-content .schritt-karte--lila { --karten-aczent: #6f42c1; }
     </style>
   </head>
   <body>
-    <main>
+    <main class="hilfe-content">
       <div w3-include-html="navigation.html"></div>
       <h1>Hilfe</h1>
       <p class="lead">
@@ -199,35 +235,34 @@
         class="tab-dropdown"
         aria-label="Hilfethemen auswählen"
       ></select>
-      <nav class="tab">
+      <nav class="tab" role="tablist">
         <button
           class="tablinks"
           id="defaultOpen"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]' role="tab" aria-selected="false"
         >
           Erste Schritte
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]' role="tab" aria-selected="false"
         >
           FAQ
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]' role="tab" aria-selected="false"
         >
           Anleitungen
         </button>
       </nav>
 
-      <section id="schnellstart" class="tabcontent">
+      <section id="schnellstart" class="tabcontent" role="tabpanel">
         <h2>Erste Schritte</h2>
         <ol
-          class="grid3"
-          style="list-style: none; margin: 0; padding: 0; align-items: stretch"
+          class="grid3 hilfe-steps"
         >
-          <li class="schritt-karte" style="--karten-aczent: #2c5f2d">
+          <li class="schritt-karte schritt-karte--gruen">
             <div class="schritt-kopf">
               <span class="schritt-nummer">1</span>
               <strong>🏢 Modellunternehmen wählen</strong>
@@ -241,7 +276,7 @@
             </p>
           </li>
 
-          <li class="schritt-karte" style="--karten-aczent: #007bff">
+          <li class="schritt-karte schritt-karte--blau">
             <div class="schritt-kopf">
               <span class="schritt-nummer">2</span>
               <strong>📄 Belege erstellen</strong>
@@ -255,7 +290,7 @@
             </p>
           </li>
 
-          <li class="schritt-karte" style="--karten-aczent: #6f42c1">
+          <li class="schritt-karte schritt-karte--lila">
             <div class="schritt-kopf">
               <span class="schritt-nummer">3</span>
               <strong>✏️ Aufgaben generieren</strong>
@@ -273,8 +308,8 @@
         </ol>
       </section>
 
-      <section id="faq" class="tabcontent">
-        <h2 style="margin: 20px 0 12px 0; color: #2c3e50; font-size: 1.5rem">
+      <section id="faq" class="tabcontent" role="tabpanel">
+        <h2 class="hilfe-section-title">
           Häufig gestellte Fragen (FAQ)
         </h2>
 
@@ -291,7 +326,7 @@
                 >
               </p>
               <p>Das bedeutet:</p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <ul class="hilfe-list--spaced">
                 <li>
                   ✓ Alle Daten (Modellunternehmen, Belege, Einstellungen)
                   bleiben auf Ihrem Gerät
@@ -310,7 +345,7 @@
                   Browsern verfügbar
                 </li>
               </ul>
-              <p style="margin-top: 12px">
+              <p class="hilfe-p-gap">
                 <strong>Empfehlung:</strong> Exportieren Sie Ihre
                 Modellunternehmen regelmäßig als YAML-Datei., um ein Backup zu
                 haben!
@@ -323,7 +358,7 @@
               Wie setze ich ein Modellunternehmen?
             </summary>
             <div class="faq-antwort">
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <ol class="hilfe-list--spaced">
                 <li>
                   Wählen Sie aus dem Dropdown-Menü "Alle verfügbaren
                   Unternehmen" ein Unternehmen aus
@@ -338,7 +373,7 @@
                   Belegerstellung automatisch verwendet
                 </li>
               </ol>
-              <p style="margin-top: 12px">
+              <p class="hilfe-p-gap">
                 <em
                   >Tipp: Sie können jederzeit ein anderes Unternehmen auswählen
                   oder das aktuelle mit "✕ Entfernen" löschen.</em
@@ -353,15 +388,15 @@
             </summary>
             <div class="faq-antwort">
               <p><strong>Exportieren:</strong></p>
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <ol class="hilfe-list--spaced">
                 <li>
                   Klappen Sie den Bereich "Unternehmen importieren/exportieren"
                   auf
                 </li>
                 <li>Klicken Sie auf "Aktuelle Unternehmen exportieren"</li>
               </ol>
-              <p style="margin-top: 12px"><strong>Importieren:</strong></p>
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <p class="hilfe-p-gap"><strong>Importieren:</strong></p>
+              <ol class="hilfe-list--spaced">
                 <li>
                   Ziehen Sie eine .yml-Datei per Drag & Drop in den
                   Upload-Bereich
@@ -377,7 +412,7 @@
                   beim Zurücksetzen der Daten erhalten.
                 </li>
               </ol>
-              <p style="margin-top: 12px">
+              <p class="hilfe-p-gap">
                 <em
                   >Praktisch für: Datensicherung, Nutzung auf mehreren Geräten,
                   Austausch mit Kollegen</em
@@ -391,14 +426,14 @@
               Wie erstelle ich ein eigenes Modellunternehmen?
             </summary>
             <div class="faq-antwort">
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <ol class="hilfe-list--spaced">
                 <li>
                   Klappen Sie den Bereich
                   <strong>"Unternehmen manuell hinzufügen"</strong> auf
                 </li>
                 <li>
                   Füllen Sie alle Felder (*) aus:
-                  <ul style="margin: 4px 0; padding-left: 20px">
+                  <ul class="hilfe-list--compact">
                     <li>
                       Basisdaten (Name, Rechtsform, Branche, Motto, Inhaber)
                     </li>
@@ -430,7 +465,7 @@
             </summary>
             <div class="faq-antwort">
               <p><strong>Manuelle Belege:</strong></p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <ul class="hilfe-list--spaced">
                 <li>
                   Werden unter dem Menüpunkt <strong>"Belege"</strong> erstellt
                 </li>
@@ -443,8 +478,8 @@
                   freie Gestaltung
                 </li>
               </ul>
-              <p style="margin-top: 12px"><strong>Verlinkte Belege:</strong></p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <p class="hilfe-p-gap"><strong>Verlinkte Belege:</strong></p>
+              <ul class="hilfe-list--spaced">
                 <li>
                   Werden unter Menüpunkten wie zum Beispiel
                   <strong>"Einkauf"</strong> oder
@@ -473,14 +508,14 @@
               </p>
 
               <p><strong> PNG:</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>Schnelle Integration</li>
                 <li>H5P-Aktivitäten in der ByCS Lernplattform</li>
                 <li>Wenn keine nachträgliche Bearbeitung nötig ist</li>
               </ul>
 
               <p><strong> Office:</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>
                   Direktes Einfügen in Textverarbeitung, Tabellenkalkulation...
                 </li>
@@ -495,7 +530,7 @@
               </ul>
 
               <p><strong> SVG:</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>
                   Nachträgliche Bearbeitung möglich (z. B. unter "Belege
                   importieren" oder mit Inkscape)
@@ -507,7 +542,7 @@
               </ul>
 
               <p><strong> HTML/Inline SVG:</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>Direktes Einbinden in Textfeld, Freitext-Aufgabe...</li>
                 <li>Fortgeschrittene Nutzer mit HTML-Kenntnissen</li>
                 <li>Dynamische Inhalte (z.B. automatisches Datum)</li>
@@ -515,7 +550,7 @@
               </ul>
 
               <p><strong> Drucken (Arbeitsblatt):</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>
                   Öffnet den Druckdialog des Browsers mit einer aufbereiteten
                   Ansicht
@@ -527,7 +562,7 @@
               </ul>
 
               <p><strong> Moodle-Fragetyp:</strong></p>
-              <ul style="margin: 4px 0 12px 20px">
+              <ul class="hilfe-list--indent">
                 <li>
                   Exportiert die Aufgabe als XML-Datei, die in die
                   Moodle-/ByCS-Fragensammlung importiert werden kann
@@ -549,7 +584,7 @@
                 Die <strong>Sammlung</strong> ist ein lokaler Speicher
                 (IndexedDB) für Belege.
               </p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <ul class="hilfe-list--spaced">
                 <li>
                   <strong>Beleg hinzufügen:</strong> Auf jeder Beleg-Seite den
                   Button „+ Sammlung" klicken und einen Titel vergeben.
@@ -571,7 +606,7 @@
                   exportieren/importieren – ideal für Backup oder Austausch.
                 </li>
               </ul>
-              <p style="margin-top: 12px">
+              <p class="hilfe-p-gap">
                 <em
                   >Hinweis: Die Sammlung liegt nur im Browser. Regelmäßig
                   exportieren!</em
@@ -662,7 +697,7 @@
                 In den Aufgabenbereichen (z. B. Buchungssatz, Einkauf) steht ein
                 Rich-Text-Editor zur Verfügung.
               </p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <ul class="hilfe-list--spaced">
                 <li>
                   <strong>Formatierung:</strong> Fett, Kursiv, Unterstrichen,
                   Schriftgröße, Absätze, Listen.
@@ -693,7 +728,7 @@
                   HTML-Code zum Bearbeiten.
                 </li>
               </ul>
-              <p style="margin-top: 12px">
+              <p class="hilfe-p-gap">
                 <em
                   >Tipp: Beim Drucken werden Seitenumbrüche automatisch vor der
                   Lösung eingefügt.</em
@@ -729,7 +764,7 @@
                 generierten Geschäftsvorfällen direkt ein
                 <strong>SCORM-Paket (ZIP)</strong> erstellen.
               </p>
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <ol class="hilfe-list--spaced">
                 <li>
                   Aufgabe öffnen, Einstellungen (Geschäftsfall, Optionen, Anzahl,
                   Konten, Unternehmen) wählen und auf
@@ -776,7 +811,7 @@
                 direkt in ByCS. Dort bearbeiten die Schülerinnen und Schüler die
                 Geschäftsvorfälle interaktiv:
               </p>
-              <ul style="margin: 8px 0; padding-left: 20px">
+              <ul class="hilfe-list--spaced">
                 <li>
                   <strong>Drei Versuche pro Geschäftsvorfall:</strong> Nach jedem
                   Versuch gibt es eine sofortige Rückmeldung. Der letzte Versuch
@@ -829,7 +864,7 @@
             </summary>
             <div class="faq-antwort">
               <p><strong>Wenn Sie ein Backup haben:</strong></p>
-              <ol style="margin: 8px 0; padding-left: 20px">
+              <ol class="hilfe-list--spaced">
                 <li>
                   Öffnen Sie den Bereich "Unternehmen importieren/exportieren"
                 </li>
@@ -848,7 +883,6 @@
                 anders angegeben, unter der Lizenz
                 <a
                   href="https://creativecommons.org/publicdomain/zero/1.0/deed.de"
-                  style="color: #0077cc; text-decoration: none"
                   >CC0 1.0 Universell</a
                 >
                 veröffentlicht. Kurz gesagt: Sie dürfen alle Materialien
@@ -860,8 +894,8 @@
         </div>
       </section>
 
-      <section id="anleitungen" class="tabcontent">
-        <h2 style="margin: 20px 0 12px 0; color: #2c3e50; font-size: 1.5rem">
+      <section id="anleitungen" class="tabcontent" role="tabpanel">
+        <h2 class="hilfe-section-title">
           Anleitungen
         </h2>
         <p>
@@ -874,7 +908,7 @@
             Bearbeiten Sie Aufgaben im Editor und fügen Sie Belege ein
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Jede meinBwR-Aufgabe landet im Editor: Texte, Zahlen und
               Formatierung lassen sich dort direkt ändern und passende Belege
               aus der Sammlung einfügen.
@@ -905,7 +939,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Aufgabe wie gewohnt erstellen – Aufgabe und Lösung stehen
                 anschließend im Editor.
@@ -945,9 +979,9 @@
               sein, damit sie im Editor auswählbar sind.
             </p>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html" style="color: #0077cc"
+              <a href="lb8-2-bestellmenge.html"
                 >Optimale Bestellmenge</a
               >.
             </p>
@@ -959,7 +993,7 @@
             Binden Sie Kontle in ByCS ein
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               BwR-Kontle ist ein Ratespiel rund um die Konten des Kontenplans.
               Es kommt als eigenständige HTML-Datei, die sich in jedem
               ByCS-Kurs als Datei bereitstellen lässt.
@@ -985,12 +1019,12 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Menü
                 <strong
                   >BwR 8 → Lernbereich 1 →
-                  <a href="lb8-1-kontle.html" style="color: #0077cc"
+                  <a href="lb8-1-kontle.html"
                     >Kontle (Spiel)</a
                   ></strong
                 >
@@ -1013,7 +1047,7 @@
               Spiel-Logik eingebettet – sie läuft allein im Browser, ohne
               weitere Dateien.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>SCORM-Paket mit Highscore:</strong> Unter dem Spiel
               können Sie auch <strong>„SCORM-Paket (ZIP)“</strong> klicken. Das
               Paket enthält drei Runden; schnelles Erraten bringt mehr Punkte
@@ -1025,9 +1059,9 @@
               „Lernpaket“ hoch.
             </p>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-1-kontle.html" style="color: #0077cc">Kontle (Spiel)</a>.
+              <a href="lb8-1-kontle.html">Kontle (Spiel)</a>.
             </p>
           </div>
         </details>
@@ -1037,7 +1071,7 @@
             Drucken Sie eine Aufgabe – mit und ohne Lösung
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               meinBwR-Aufgaben lassen sich im Editor anpassen und direkt
               drucken. Die Lösung kann vor dem Drucken ausgeblendet werden.
             </p>
@@ -1067,7 +1101,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Aufgabe erstellen und im Editor bei Bedarf anpassen, z. B. über
                 den Button <strong>Beleg einfügen</strong>.
@@ -1082,13 +1116,13 @@
                 ausdrucken.
               </li>
             </ol>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>Hinweis:</strong> Die Lösung wird immer auf einer eigenen
               Seite gedruckt. Ist sie ausgeblendet, entfällt diese Seite.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-abschreibungen.html" style="color: #0077cc"
+              <a href="lb9-2-abschreibungen.html"
                 >Abschreibungen</a
               >.
             </p>
@@ -1101,7 +1135,7 @@
             und Diagramm
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               meinBwR erzeugt ein Fallbeispiel zur optimalen Bestellmenge:
               Interview, Arbeitsaufträge, Tabelle und Diagramm.
             </p>
@@ -1129,7 +1163,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Unter <strong>„Fall-Typ“</strong> Aufgabenvariante auswählen.
               </li>
@@ -1144,9 +1178,9 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html" style="color: #0077cc"
+              <a href="lb8-2-bestellmenge.html"
                 >Optimale Bestellmenge</a
               >.
             </p>
@@ -1158,7 +1192,7 @@
             Erstellen Sie Belege zu einer meinBwR-Aufgabe
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Zu einer meinBwR-Aufgabe können passende Belege erstellt und
               direkt eingefügt werden.
             </p>
@@ -1190,7 +1224,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Beleg passend zur Aufgabe erstellen, z. B. eine
                 Eingangsrechnung. Dann
@@ -1202,9 +1236,9 @@
                 <strong>Beleg einfügen</strong> nutzen und den Beleg auswählen.
               </li>
             </ol>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-4-aktienkurs.html" style="color: #0077cc"
+              <a href="lb9-4-aktienkurs.html"
                 >Aktienkurs</a
               >.
             </p>
@@ -1216,7 +1250,7 @@
             Erstellen Sie ein passendes Organigramm zu Ihrem Modellunternehmen
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Das Organigramm übernimmt Firmenname, Rechtsform und Leitung Ihres
               Modellunternehmens und ergänzt passende Abteilungen und Personen –
               in wenigen Klicks.
@@ -1249,12 +1283,12 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Menü
                 <strong
                   >BwR 9 → Lernbereich 1 →
-                  <a href="lb9-1-organigramm.html" style="color: #0077cc"
+                  <a href="lb9-1-organigramm.html"
                     >Organigramm</a
                   ></strong
                 >
@@ -1300,7 +1334,7 @@
             Erstellen Sie eine Grafik zur Portfolioanalyse
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               meinBwR zeichnet aus relativem Marktanteil, Marktwachstum und
               Umsatz eine Portfolio-Grafik mit vier Feldern – direkt als PNG
               oder SVG exportierbar.
@@ -1326,14 +1360,13 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Menü
                 <strong
                   >BwR 8 → Lernbereich 3 →
                   <a
                     href="lb8-3-portfolioanalyse.html"
-                    style="color: #0077cc"
                     >Portfolio-Analyse</a
                   ></strong
                 >
@@ -1360,9 +1393,9 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-3-portfolioanalyse.html" style="color: #0077cc"
+              <a href="lb8-3-portfolioanalyse.html"
                 >Portfolio-Analyse</a
               >.
             </p>
@@ -1374,7 +1407,7 @@
             Erstellen Sie einen Chatbot für den Unterricht
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Viele meinBwR-Aufgaben enthalten einen fertigen System-Prompt für
               einen lernfördernden KI-Chatbot. Sie kopieren ihn mit einem Klick
               und hinterlegen ihn in ByCS oder AIS.chat.
@@ -1403,7 +1436,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Passende Aufgabe öffnen – im unteren Bereich steht der Kasten
                 <strong>„KI-Assistent – System-Prompt“</strong>. Der Prompt wird
@@ -1425,9 +1458,9 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb7-1-prozentrechnen.html" style="color: #0077cc"
+              <a href="lb7-1-prozentrechnen.html"
                 >Prozentrechnen</a
               >.
             </p>
@@ -1440,7 +1473,7 @@
             Belegereihe
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Passend zum Kauf einer Sachanlage erzeugt meinBwR eine
               Belegereihe: Aufgabe mit Abschreibungsdiagramm, Eingangsrechnung
               und Anlagenkarte.
@@ -1473,12 +1506,12 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Menü
                 <strong
                   >BwR 9 → Lernbereich 2 →
-                  <a href="lb9-2-abschreibungen.html" style="color: #0077cc"
+                  <a href="lb9-2-abschreibungen.html"
                     >Abschreibung mit Diagramm</a
                   ></strong
                 >
@@ -1501,7 +1534,7 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>Eingangsrechnung</strong> und
               <strong>Anlagenkarte</strong> können separat über die Buttons
               <strong>„📄 Rechnung erstellen“</strong> und
@@ -1509,9 +1542,9 @@
               Aufgabe erstellt werden.
             </p>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-abschreibungen.html" style="color: #0077cc"
+              <a href="lb9-2-abschreibungen.html"
                 >Abschreibung mit Diagramm</a
               >.
             </p>
@@ -1528,7 +1561,7 @@
             Einkauf und Verkauf
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Zum <strong>Skontobuchungssatz</strong> erzeugt meinBwR zwei
               Belege: die <strong>Rechnung</strong> und den
               <strong>Kontoauszug</strong> mit der Zahlung inklusive Skonto.
@@ -1560,10 +1593,10 @@
             </div>
 
             <h4>So geht’s – Einkauf</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 <strong>BwR 8 → Lernbereich 2 →</strong>
-                <a href="lb8-1-einkauf.html" style="color: #0077cc">Einkauf</a>
+                <a href="lb8-1-einkauf.html">Einkauf</a>
                 öffnen.
               </li>
               <li>
@@ -1584,10 +1617,10 @@
             </ol>
 
             <h4>So geht’s – Verkauf</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 <strong>BwR 8 → Lernbereich 4 →</strong>
-                <a href="lb8-4-verkauf.html" style="color: #0077cc">Verkauf</a>
+                <a href="lb8-4-verkauf.html">Verkauf</a>
                 öffnen.
               </li>
               <li>
@@ -1615,13 +1648,13 @@
               Nummern. Der Skontosatz beträgt zufällig 2&nbsp;% oder 3&nbsp;%.
             </p>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="lb8-1-einkauf.html" style="color: #0077cc">Einkauf</a>
+              <a href="lb8-1-einkauf.html">Einkauf</a>
               und
-              <a href="lb8-4-verkauf.html" style="color: #0077cc">Verkauf</a>;
+              <a href="lb8-4-verkauf.html">Verkauf</a>;
               Belege über
-              <a href="belege.html" style="color: #0077cc">Belege erstellen</a>.
+              <a href="belege.html">Belege erstellen</a>.
             </p>
           </div>
         </details>
@@ -1631,7 +1664,7 @@
             Erstellen Sie für den Bereich Personal zusammenhängende Belege
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Die drei Personal-Belege – <strong>Lohnsteuertabelle</strong>,
               <strong>Lohn-/Gehaltsabrechnung</strong> und
               <strong>Lohn-/Gehaltsjournal</strong> – bauen aufeinander auf und
@@ -1659,7 +1692,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Tab <strong>Lohnsteuertabelle</strong>: Bruttolohn, Zeilen
                 davor/danach und Kinderfreibeträge bis eingeben – die Tabelle
@@ -1694,21 +1727,21 @@
               Kinderfreibetrag &gt;&nbsp;0 setzt den Pflegeversicherungsanteil
               auf 1,8&nbsp;% (kinderlos: 2,4&nbsp;%). Die zentralen Werte finden
               Sie in der
-              <a href="parameter-uebersicht.html" style="color: #0077cc"
+              <a href="parameter-uebersicht.html"
                 >Parameterübersicht</a
               >.
             </p>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="belege.html?beleg=lohnsteuertabelle" style="color: #0077cc"
+              <a href="belege.html?beleg=lohnsteuertabelle"
                 >Lohnsteuertabelle</a
               >,
-              <a href="belege.html?beleg=lohnabrechnung" style="color: #0077cc"
+              <a href="belege.html?beleg=lohnabrechnung"
                 >Lohn-/Gehaltsabrechnung</a
               >
               und
-              <a href="belege.html?beleg=lohnjournal" style="color: #0077cc"
+              <a href="belege.html?beleg=lohnjournal"
                 >Lohn-/Gehaltsjournal</a
               >.
             </p>
@@ -1720,7 +1753,7 @@
             Passen Sie einmal exportierte Belege jederzeit an
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Einmal exportierte Belege lassen sich jederzeit wieder öffnen und
               ändern: Kleinere Anpassungen gehen direkt über die
               <strong>Importfunktion unter „Belege erstellen“</strong>. Für größere
@@ -1752,14 +1785,14 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Beleg auf der Belegseite erstellen und als
                 <strong>SVG</strong> exportieren.
               </li>
               <li>
                 Für kleinere Änderungen die SVG-Datei unter
-                <a href="belege.html" style="color: #0077cc"
+                <a href="belege.html"
                   >Belege erstellen</a
                 >
                 über <strong>„Beleg importieren“</strong> einlesen, die Werte im
@@ -1775,7 +1808,7 @@
             </ol>
 
             <h4>Texte in Inkscape bearbeiten (feste Textbreite)</h4>
-            <p style="color: #444; line-height: 1.55; margin: 0 0 8px">
+            <p class="hilfe-p hilfe-p--tight">
               Exportierte SVG-Belege speichern jeden Textlauf mit
               <code>textLength</code> und
               <code>lengthAdjust="spacingAndGlyphs"</code>. Damit bleibt die im
@@ -1783,8 +1816,7 @@
               bei Ersatzschriften in Word, LibreOffice, OnlyOffice oder auf
               Mobilgeräten nicht verrutschen.
             </p>
-            <ul
-              style="margin: 0 0 10px; padding-left: 20px; line-height: 1.55; color: #444"
+            <ul class="hilfe-list--text"
             >
               <li>
                 In Inkscape gibt es dafür kein eigenes Eingabefeld in der
@@ -1809,7 +1841,7 @@
               <li>
                 Einfachster Weg: Die bearbeitete SVG anschließend wieder über
                 <strong>„Beleg importieren“</strong> unter
-                <a href="belege.html" style="color: #0077cc"
+                <a href="belege.html"
                   >Belege erstellen</a
                 >
                 einlesen und neu erzeugen. Dann werden alle Textbreiten
@@ -1824,9 +1856,9 @@
               Bei KI-Änderungen an Werten oder Berechnungen das Ergebnis
               anschließend prüfen.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="belege.html" style="color: #0077cc">Belege erstellen</a>.
+              <a href="belege.html">Belege erstellen</a>.
             </p>
           </div>
         </details>
@@ -1836,7 +1868,7 @@
             Legen Sie die Aktivität „Aufgabe“ mit KI-Feedback in ByCS an
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               meinBwR-Aufgaben lassen sich als ByCS-Aktivität
               <strong>„Aufgabe“ mit KI-Feedback</strong> ausgeben: Die Schüler
               bearbeiten die Aufgabe in der Lernplattform, reichen sie ein und
@@ -1871,7 +1903,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 In meinBwR den <strong>Quelltext kopieren</strong> (Button im
                 Editor).
@@ -1883,14 +1915,14 @@
                 einfügen.
               </li>
             </ol>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>Prompt:</strong> Button
               <strong>KI-Feedback (Aufgabe)</strong>
               im Kasten „Export für Aktivitäten in ByCS“ kopieren.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html" style="color: #0077cc"
+              <a href="lb8-2-bestellmenge.html"
                 >Optimale Bestellmenge</a
               >.
             </p>
@@ -1902,7 +1934,7 @@
             Erstellen Sie ein SCORM-Paket für das Üben von Buchungssätzen
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Aus den zufälligen Geschäftsfällen lässt sich direkt ein
               SCORM-Paket erzeugen. Schülerinnen und Schüler üben damit
               Buchungssätze in ByCS; Punkte und Aktivitätsabschluss werden an
@@ -1934,7 +1966,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>Aufgabe öffnen und Fälle generieren.</li>
               <li>
                 Im Kasten <strong>„Export für Aktivitäten in ByCS“</strong> auf
@@ -1964,13 +1996,13 @@
               gespeichert – mit demselben ByCS-Konto kann auf einem anderen
               Gerät weitergearbeitet werden.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="lb7-3-buchungsatz.html" style="color: #0077cc"
+              <a href="lb7-3-buchungsatz.html"
                 >Buchungssätze Bestandskonten</a
               >,
-              <a href="lb7-4-einkauf.html" style="color: #0077cc">Einkauf</a>,
-              <a href="lb7-4-verkauf.html" style="color: #0077cc">Verkauf</a>.
+              <a href="lb7-4-einkauf.html">Einkauf</a>,
+              <a href="lb7-4-verkauf.html">Verkauf</a>.
             </p>
           </div>
         </details>
@@ -1984,7 +2016,7 @@
             Legen Sie ein eigenes Modellunternehmen an
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Mit dem Formular „Unternehmen manuell hinzufügen“ legen Sie Ihr
               eigenes Modellunternehmen an.
             </p>
@@ -2019,7 +2051,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Im Menü <strong>„Start“</strong> klicken und zum Bereich
                 <strong>„Modellunternehmen verwalten“</strong> scrollen.
@@ -2056,9 +2088,9 @@
               Unternehmen exportieren“ sichern. Der Firmenname muss eindeutig
               sein.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="index.html#modellunternehmen" style="color: #0077cc"
+              <a href="index.html#modellunternehmen"
                 >Modellunternehmen verwalten</a
               >.
             </p>
@@ -2070,7 +2102,7 @@
             Erstellen Sie ein Logo für Ihr Modellunternehmen
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Beim Anlegen oder Bearbeiten eines eigenen Modellunternehmens
               erzeugt der Logo-Generator ein passendes Logo im Farbverlauf der
               Akzentfarbe – ganz ohne eigene SVG-Datei.
@@ -2100,7 +2132,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Im Bereich „Unternehmen manuell hinzufügen“ (oder bei
                 <strong>„✎ Bearbeiten“</strong> eines eigenen Unternehmens) die
@@ -2141,9 +2173,9 @@
               Kürzel jederzeit angepasst werden können. Ein hochgeladenes
               SVG-Logo ersetzt das generierte Logo.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="index.html#modellunternehmen" style="color: #0077cc"
+              <a href="index.html#modellunternehmen"
                 >Modellunternehmen verwalten</a
               >.
             </p>
@@ -2187,7 +2219,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Im Kasten <strong>„Export für Aktivitäten in ByCS“</strong> den
                 Typ <strong>KI-Freitext</strong> exportieren (XML-Datei).
@@ -2201,14 +2233,14 @@
                 <strong>Frage hinzufügen → aus der Fragensammlung</strong>.
               </li>
             </ol>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>Buchungssätze:</strong> als Text mit Zeilenumbruch
               (Sollkonto an Habenkonto), HTML-Tabellen werden nicht korrekt
               erkannt.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-sachanlagen.html" style="color: #0077cc"
+              <a href="lb9-2-sachanlagen.html"
                 >Kauf von Sachanlagen</a
               >.
             </p>
@@ -2220,7 +2252,7 @@
             Speichern Sie Belege in der Sammlung
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               Mit dem Button <strong>„+&nbsp;Sammlung“</strong> legen Sie einen
               fertigen Beleg in einer Sammlung ab.
             </p>
@@ -2253,7 +2285,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Beleg wie gewohnt erstellen (z.&nbsp;B. unter
                 <strong>„Belege“</strong> eine Eingangsrechnung) und in der
@@ -2280,7 +2312,7 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               <strong>Verwalten:</strong> Im Menüpunkt
               <strong>„Sammlung“</strong> sehen Sie alle gespeicherten Belege.
             </p>
@@ -2293,9 +2325,9 @@
               Sie sie regelmäßig mit
               <strong>„Backup (diese Sammlung)“</strong>.
             </p>
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="belege.html" style="color: #0077cc"
+              <a href="belege.html"
                 >Belege erstellen</a
               >.
             </p>
@@ -2307,7 +2339,7 @@
             Übernehmen Sie meinBwR-Aufgaben in ein Textverarbeitungsprogramm
           </summary>
           <div class="faq-antwort">
-            <p style="color: #444; line-height: 1.55; margin-top: 0">
+            <p class="hilfe-p hilfe-p--flush">
               In der Editor-Leiste gibt es einen Button, der den formatierten
               Inhalt in die Zwischenablage kopiert. Von dort fügen Sie ihn
               direkt in Word, LibreOffice &amp; Co. ein.
@@ -2336,7 +2368,7 @@
             </div>
 
             <h4>So geht’s</h4>
-            <ol style="margin: 0; padding-left: 20px; line-height: 1.55">
+            <ol class="hilfe-list--tight">
               <li>
                 Aufgabe erstellen und im Editor anpassen: Text, Formatierungen
                 und eingefügte Belege werden mit übernommen.
@@ -2356,9 +2388,9 @@
               </li>
             </ol>
 
-            <p style="color: #444; line-height: 1.55; margin: 10px 0 0">
+            <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-1-einkauf.html" style="color: #0077cc">Einkauf</a>.
+              <a href="lb8-1-einkauf.html">Einkauf</a>.
             </p>
           </div>
         </details>

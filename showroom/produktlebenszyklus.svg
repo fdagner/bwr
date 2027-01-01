@@ -26,7 +26,7 @@
             <text class="label" x="112.5" y="350" text-anchor="middle">
               Einführung
             </text>
-            <rect class="colorlabel" x="55" y="15" width="120" height="375" fill="#3498db" opacity="0.2"/>
+            <rect class="colorlabel" x="55" y="15" width="120" height="375" fill="#1c6ea4" opacity="0.2"/>
 
             <text class="label" x="237.5" y="350" text-anchor="middle">
               Wachstum

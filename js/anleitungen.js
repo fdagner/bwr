@@ -107,9 +107,11 @@ async function rendereAnleitungTeaser(containerId, datum) {
         <p class="tip-card-desc">
           ${xmlEscape(anleitung.teaser)}
         </p>
-        <p class="tip-card-more">
+        <div class="tip-card-footer">
+          <p class="tip-card-more">
           Anleitung öffnen →
         </p>
+        </div>
       </div>
     </a>`;
   return anleitung;

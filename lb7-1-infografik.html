@@ -89,8 +89,8 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
-    <script src="js/menu.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=72" />
+    <script src="js/menu.js?v=1"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
   </head>
@@ -108,7 +108,7 @@
           ein.
         </p>
 
-<hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+<hr class="section-divider" />
 <details class="form-section collapsible-section" open>
           <summary>Einstellungen</summary>
           <div class="form-grid form-grid--3">
@@ -264,7 +264,7 @@
               <select id="inp-label-position"></select>
             </div>
           </fieldset>
-          <div id="ig-xaxis-wrap" style="display: none">
+          <div id="ig-xaxis-wrap" class="hidden">
             <fieldset class="field-card">
               <legend>X-Achse</legend>
               <div class="form-field">
@@ -363,19 +363,19 @@
         <div class="ig-chart-card" id="ig-chart-card">
           <div
             id="ig-out-title"
-            class="ig-chart-title"
-            style="display: none"
+            class="ig-chart-title hidden"
+
           ></div>
           <div
             id="ig-out-subtitle"
-            class="ig-chart-subtitle"
-            style="display: none"
+            class="ig-chart-subtitle hidden"
+
           ></div>
           <div id="ig-chart-container"></div>
           <div
-            class="ig-chart-footer"
+            class="ig-chart-footer hidden"
             id="ig-chart-footer"
-            style="display: none"
+
           >
             <span id="ig-out-source"></span>
           </div>
@@ -384,9 +384,9 @@
           ← Daten eingeben und auf „Infografik erstellen" klicken
         </p>
         <div
-          class="ig-export-bar"
+          class="ig-export-bar hidden"
           id="ig-export-bar"
-          style="display: none"
+
         ></div>
         <div class="exportButtons">
           <button
@@ -486,7 +486,7 @@
     </div>
 
     <script src="js/utils.js?v=30"></script>
-    <script src="js/lb7-1-infografik.js"></script>
+    <script src="js/lb7-1-infografik.js?v=1"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

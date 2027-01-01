@@ -98,7 +98,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
+    <link rel="stylesheet" href="css/style.css?v=72" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
@@ -110,7 +110,7 @@
     <script src="js/collection.js?v=39"></script>
     <script src="js/company-loader.js?v=3"></script>
     <script src="js/libraries/clipboard.min.js"></script>
-    <script src="js/menu.js?v=15"></script>
+    <script src="js/menu.js?v=16"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
   </head>
   <body class="bwr-task">
@@ -128,7 +128,7 @@
             Abschreibung wird hier nicht berücksichtigt.
           </p>
 
-          <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+          <hr class="section-divider" />
           <details class="form-section collapsible-section" open>
           <summary>Aufgabe</summary>
 
@@ -196,8 +196,8 @@
 
                     <div
             id="afaChartWrapper"
-            class="chart-wrapper"
-            style="display: none; min-width: 700px; background-color: #fff"
+            class="chart-wrapper hidden" style="min-width: 700px; background-color: #fff"
+
           >
             <div class="chart-inner" id="afaChartInner"></div>
           </div>
@@ -248,7 +248,7 @@
                   <div class="ki-assistent-header">
                     <span class="ki-icon">📤</span>
                     <div>
-                      <h3>Export für Aktivitäten in ByCS<sup style="font-size: 0.9em; line-height: 0; margin-left: 4px;"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer" style="text-decoration: none;">ⓘ</a></sup></h3>
+                      <h3>Export für Aktivitäten in ByCS<sup class="info-ref"><a href="#hinweis" title="Siehe Hinweis und Haftungsausschluss im Footer" aria-label="Siehe Hinweis und Haftungsausschluss im Footer">ⓘ</a></sup></h3>
                     </div>
                   </div>
 
@@ -306,7 +306,7 @@
           <span class="ki-chip">🔒 Keine direkten Lösungen</span>
         </div>
 
-        <div class="ki-actions" style="margin-top: 14px">
+        <div class="ki-actions">
           <button
             class="ki-prompt-btn ki-prompt-btn--primary"
             id="kiPromptKopierenBtn"
@@ -352,7 +352,7 @@
 
     <script src="js/export-buttons.js?v=5"></script>
     <script src="js/moodle-aitext.js?v=12"></script>
-    <script src="js/lb9-2-abschreibungen.js?v=7"></script>
+    <script src="js/lb9-2-abschreibungen.js?v=8"></script>
     <div w3-include-html="footer.html"></div>
       <script src="js/export-kommentare.js?v=13"></script>
 </body>

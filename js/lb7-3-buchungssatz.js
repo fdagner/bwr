@@ -768,11 +768,11 @@ function roundTo(val, schritt) {
 
 /** Erzeugt eine Tabellenzelle mit fester Mindestbreite und angegebener Ausrichtung. */
 function td(content, align = "left", minW = 140) {
-  return `<td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:${minW}px; min-width:${minW}px; text-align:${align}" tabindex="1">${content}</td>`;
+  return `<td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:${minW}px; min-width:${minW}px; text-align:${align}">${content}</td>`;
 }
 /** Erzeugt eine schmale, zentrierte Tabellenzelle für Zwischenwörter wie "an". */
 function tdCenter(content) {
-  return `<td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px" tabindex="1">${content}</td>`;
+  return `<td style="text-align:center; width:100px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px">${content}</td>`;
 }
 
 /** Umschließt übergebene Tabellenzeilen mit einem formatierten Tabellenrahmen. */

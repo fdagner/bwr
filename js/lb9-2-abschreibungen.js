@@ -399,7 +399,7 @@ function zeigeZufaelligeAbschreibungsAufgabe(
   const chartHeader = document.getElementById("afaChartHeader");
   const chartInner = document.getElementById("afaChartInner");
 
-  chartWrapper.style.display = "block";
+  chartWrapper.classList.remove("hidden");
   chartInner.innerHTML = "";
 
   const chartId = `afa-chart-${Date.now()}`;

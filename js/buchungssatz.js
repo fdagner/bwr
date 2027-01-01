@@ -22,22 +22,22 @@ function generiereBuchungssatz() {
   for (let i = 0; i < anzahlZeilenBuchungssatz; i++) {
     buchungssatzHTML += "<tr>";
     buchungssatzHTML +=
-      '<td style="border-width: 0;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">0000 Kt.</td>';
+      '<td style="border-width: 0;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px">0000 Kt.</td>';
     buchungssatzHTML +=
-      '<td style="border-width: 0;text-align:right;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 160px" tabindex="1">2.000,00 €</td>';
+      '<td style="border-width: 0;text-align:right;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 160px">2.000,00 €</td>';
 
     if (i === 0) {
       buchungssatzHTML +=
-        '<td style="border-width: 0;text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1">an</td>';
+        '<td style="border-width: 0;text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px">an</td>';
     } else {
       buchungssatzHTML +=
-        '<td style="border-width: 0;text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px" tabindex="1"> </td>';
+        '<td style="border-width: 0;text-align: center;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 80px"> </td>';
     }
 
     buchungssatzHTML +=
-      '<td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px" tabindex="1">0000 Kt.</td>';
+      '<td style="white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 150px;max-width: 150px">0000 Kt.</td>';
     buchungssatzHTML +=
-      '<td style="border-width: 0;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 160px;text-align: right" tabindex="1">2.000,00 €</td>';
+      '<td style="border-width: 0;white-space: nowrap;overflow: hidden;text-overflow:ellipsis;width: 160px;max-width: 160px;text-align: right">2.000,00 €</td>';
     buchungssatzHTML += "</tr>";
   }
 

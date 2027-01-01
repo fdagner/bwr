@@ -418,7 +418,7 @@ function renderCompanyOverview(selectedName) {
   if (!selectedName) {
     previewDiv.innerHTML =
       '<p style="margin: 0; color: #666;">Wählen Sie ein Unternehmen aus, um den Unternehmensüberblick zu sehen.</p>';
-    if (exportBox) exportBox.style.display = "none";
+    if (exportBox) exportBox.classList.add("hidden");
     return;
   }
 
@@ -426,7 +426,7 @@ function renderCompanyOverview(selectedName) {
   if (!company) {
     previewDiv.innerHTML =
       '<p style="margin: 0; color: #dc3545;">Das ausgewählte Unternehmen wurde nicht gefunden.</p>';
-    if (exportBox) exportBox.style.display = "none";
+    if (exportBox) exportBox.classList.add("hidden");
     return;
   }
 
@@ -440,7 +440,7 @@ function renderCompanyOverview(selectedName) {
 
   previewDiv.innerHTML =
     badge + `<div id="companyOverviewContainer">${fragment}</div>`;
-  if (exportBox) exportBox.style.display = "flex";
+  if (exportBox) exportBox.classList.remove("hidden");
 
   // Embed the logo as a data URL after rendering. This makes the Office/Word
   // clipboard export self-contained and keeps working when the page is
@@ -2423,7 +2423,7 @@ function updateMyCompanyStatus() {
 
   if (myCompanyName) {
     if (statusDiv) {
-      statusDiv.style.display = "block";
+      statusDiv.classList.remove("hidden");
       if (nameSpan) nameSpan.textContent = myCompanyName;
     }
     const dropdown = document.getElementById("allCompaniesDropdown");
@@ -2431,7 +2431,7 @@ function updateMyCompanyStatus() {
       setButton.disabled = dropdown.value === myCompanyName;
     }
   } else {
-    if (statusDiv) statusDiv.style.display = "none";
+    if (statusDiv) statusDiv.classList.add("hidden");
     if (setButton) setButton.disabled = false;
   }
 }
@@ -2878,26 +2878,22 @@ const fileInput = document.getElementById("fileInput");
 const dropZoneText = document.getElementById("dropZoneText");
 
 // Klick auf die Drop-Zone öffnet die Dateiauswahl
-dropZone.addEventListener("click", () => fileInput.click());
 
 // Drag-and-Drop: Hervorheben, Zurücksetzen und Hochladen der Datei
 dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
-  dropZone.style.borderColor = "var(--accent-color)";
-  dropZone.style.background = "#f0f8ff";
+  dropZone.classList.add("dragover");
   dropZoneText.textContent = "Loslassen zum Hochladen";
 });
 
 dropZone.addEventListener("dragleave", () => {
-  dropZone.style.borderColor = "#ccc";
-  dropZone.style.background = "white";
+  dropZone.classList.remove("dragover");
   dropZoneText.textContent = "Datei hierher ziehen oder klicken";
 });
 
 dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
-  dropZone.style.borderColor = "#ccc";
-  dropZone.style.background = "white";
+  dropZone.classList.remove("dragover");
   dropZoneText.textContent = "Datei hierher ziehen oder klicken";
 
   const files = e.dataTransfer.files;

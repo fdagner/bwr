@@ -16,8 +16,8 @@
     <meta http-equiv="Expires" content="0" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sammlung – meinbwr.de</title>
-    <link rel="stylesheet" href="css/style.css?v=64" />
-    <script src="js/menu.js?v=15"></script>
+    <link rel="stylesheet" href="css/style.css?v=72" />
+    <script src="js/menu.js?v=16"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
     <script src="js/collection.js?v=39"></script>
@@ -69,8 +69,7 @@
             <button
               type="button"
               id="btnAlleLoeschen"
-              data-on-click='[{"fn":"alleSammlungenLoeschen","args":[]}]'
-              style="background: #fde8e8; border-color: #f5c6c6; color: #c0392b"
+              data-on-click='[{"fn":"alleSammlungenLoeschen","args":[]}]' class="card-btn card-btn-danger"
             >
               Alle Sammlungen löschen
             </button>
@@ -96,22 +95,20 @@
             type="file"
             id="importJson"
             accept=".json"
-            style="display: none"
-            data-on-change='[{"fn":"importJSON","args":["__EVENT__"]}]'
+
+            data-on-change='[{"fn":"importJSON","args":["__EVENT__"]}]' class="hidden"
           />
           <button
             type="button"
             id="btnAlleEintraegeEntfernen"
-            data-on-click='[{"fn":"sammlungLeeren","args":[]}]'
-            style="background: #fde8e8; border-color: #f5c6c6; color: #c0392b"
+            data-on-click='[{"fn":"sammlungLeeren","args":[]}]' class="card-btn card-btn-danger"
           >
             Alle Einträge entfernen
           </button>
           <button
             type="button"
             id="btnSammlungLoeschen"
-            data-on-click='[{"fn":"sammlungLoeschen","args":[]}]'
-            style="background: #fde8e8; border-color: #f5c6c6; color: #c0392b"
+            data-on-click='[{"fn":"sammlungLoeschen","args":[]}]' class="card-btn card-btn-danger"
           >
             Diese Sammlung löschen
           </button>

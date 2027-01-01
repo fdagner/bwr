@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
+    <link rel="stylesheet" href="css/style.css?v=72" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
@@ -106,7 +106,7 @@
     <script src="js/collection.js?v=39"></script>
     <script src="js/company-loader.js?v=3"></script>
     <script src="js/libraries/clipboard.min.js"></script>
-    <script src="js/menu.js?v=15"></script>
+    <script src="js/menu.js?v=16"></script>
     <script src="js/export-buttons.js?v=5"></script>
   </head>
 
@@ -129,7 +129,7 @@
             Grunderwerbsteuer, Grundsteuer und Abschreibung von Immobilien
             erzeugt.
           </p>
-          <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+          <hr class="section-divider" />
           <details class="form-section collapsible-section" open>
             <summary>Aufgabe</summary>
 
@@ -167,7 +167,7 @@
                     <option value="12">Dezember</option>
                   </select>
                 </div>
-                <div id="immoGeschaeftsfaelleFieldset" style="display: none; margin-top: 8px;">
+                <div id="immoGeschaeftsfaelleFieldset" style="margin-top: 8px" class="hidden">
                   <div class="form-field checkbox-field">
                     <label for="immoGfKauf">
                       <input type="checkbox" id="immoGfKauf" checked data-on-change='[{"fn":"zeigeZufaelligeImmobilienAufgabe","args":[]}]' />
@@ -261,7 +261,7 @@
                 </div>
               </fieldset>
 
-              <fieldset class="field-card" id="immoGfAnzahlFieldset" style="display: none">
+              <fieldset class="field-card hidden" id="immoGfAnzahlFieldset">
                 <legend>Anzahl</legend>
                 <div class="form-field">
                   <label for="immoGfAnzahl">Anzahl der Geschäftsfälle</label>
@@ -350,12 +350,12 @@
           <div>
             <h3>
               Export für Aktivitäten in ByCS<sup
-                style="font-size: 0.9em; line-height: 0; margin-left: 4px"
+                class="info-ref"
                 ><a
                   href="#hinweis"
                   title="Siehe Hinweis und Haftungsausschluss im Footer"
                   aria-label="Siehe Hinweis und Haftungsausschluss im Footer"
-                  style="text-decoration: none"
+
                   >ⓘ</a
                 ></sup
               >
@@ -427,7 +427,7 @@
           <span class="ki-chip">🔒 Keine direkten Lösungen</span>
         </div>
 
-        <div class="ki-actions" style="margin-top: 14px">
+        <div class="ki-actions">
           <button
             class="ki-prompt-btn ki-prompt-btn--primary"
             id="kiPromptKopierenBtn"
@@ -473,7 +473,7 @@
 
     <script src="js/moodle-aitext.js?v=12"></script>
     <script src="js/scorm-export.js?v=41"></script>
-    <script src="js/lb9-2-immobilien.js?v=80"></script>
+    <script src="js/lb9-2-immobilien.js?v=81"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

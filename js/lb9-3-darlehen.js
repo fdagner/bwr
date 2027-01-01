@@ -497,7 +497,7 @@ function zeigeDarlehensAufgabe() {
 
   const wrapper = document.getElementById("darlehenChartWrapper");
   const inner = document.getElementById("darlehenChartInner");
-  wrapper.style.display = "block";
+  wrapper.classList.remove("hidden");
   inner.innerHTML = "";
   const chartId = `darlehen-chart-${Date.now()}`;
   const chartDiv = document.createElement("div");

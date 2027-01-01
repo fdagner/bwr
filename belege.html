@@ -107,8 +107,8 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
-    <script src="js/menu.js?v=16"></script>
+    <link rel="stylesheet" href="css/style.css?v=72" />
+    <script src="js/menu.js?v=17"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
@@ -126,113 +126,113 @@
         class="tab-dropdown"
         aria-label="Beleg auswählen"
       ></select>
-      <nav class="tab">
+      <nav class="tab" role="tablist">
         <button
           class="tablinks"
           id="defaultOpen"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","import"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","import"]}]' role="tab" aria-selected="false"
         >
           Beleg importieren
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","rechnung"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","rechnung"]}]' role="tab" aria-selected="false"
         >
           Rechnung/Angebot/Gutschrift
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","kontoauszug"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","kontoauszug"]}]' role="tab" aria-selected="false"
         >
           Kontoauszug
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","quittung"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","quittung"]}]' role="tab" aria-selected="false"
         >
           Quittung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","kassenbon"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","kassenbon"]}]' role="tab" aria-selected="false"
         >
           Kassenbon
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","email"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","email"]}]' role="tab" aria-selected="false"
         >
           Mail
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","newspaper"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","newspaper"]}]' role="tab" aria-selected="false"
         >
           Zeitungsartikel
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnabrechnung"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnabrechnung"]}]' role="tab" aria-selected="false"
         >
           Lohn-/Gehaltsabrechnung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnjournal"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnjournal"]}]' role="tab" aria-selected="false"
         >
           Lohn-/Gehaltsjournal
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnsteuertabelle"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnsteuertabelle"]}]' role="tab" aria-selected="false"
         >
           Lohnsteuertabelle
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lieferantenbewertung"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lieferantenbewertung"]}]' role="tab" aria-selected="false"
         >
           Lieferantenbewertung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","bescheid"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","bescheid"]}]' role="tab" aria-selected="false"
         >
           Bescheid
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","mahnung"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","mahnung"]}]' role="tab" aria-selected="false"
         >
           Mahnung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","anlagenkarte"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anlagenkarte"]}]' role="tab" aria-selected="false"
         >
           Anlagenkarte
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","immobilien"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","immobilien"]}]' role="tab" aria-selected="false"
         >
           Immobilien
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","wertpapiere"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","wertpapiere"]}]' role="tab" aria-selected="false"
         >
           Wertpapiere
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","insolvenz"]}]'
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","insolvenz"]}]' role="tab" aria-selected="false"
         >
           Insolvenz
         </button>
       </nav>
 
-      <section id="import" class="tabcontent">
+      <section id="import" class="tabcontent" role="tabpanel">
         <h3>Belege importieren</h3>
         <p>
           Sie können hier als SVG exportierte Belege wieder importieren und
@@ -248,17 +248,12 @@
           <strong>Status:</strong>
           <span
             id="belegImportStatus"
-            style="
-              font-style: italic;
-              background-color: #f5f5f5;
-              padding: 4px 8px;
-            "
           >
             Keine Datei ausgewählt
           </span>
         </p>
       </section>
-      <section id="rechnung" class="tabcontent">
+      <section id="rechnung" class="tabcontent" role="tabpanel">
         <header>
           <h2>Rechnung/Angebot/Gutschrift</h2>
         </header>
@@ -426,7 +421,7 @@
 <legend>Vorlage</legend>
 <div class="form-field">
 <label for="colorPicker">Akzentfarbe</label>
-<input id="colorPicker" style="flex: none" type="color" value="#7db9f5"/>
+<input id="colorPicker" type="color" value="#7db9f5"/>
 </div>
 <div class="form-field">
 <label for="svgDropdown">Auswählen</label>
@@ -470,7 +465,7 @@
 <label for="logoUpload">Eigenes Logo hochladen</label>
 <input accept="image/*" data-on-change='[{"fn":"loadLogo","args":["__EVENT__"]}]' id="logoUpload" type="file"/>
 </div></fieldset></div></section><section class="form-section form-actions">
-<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<div class="btn-aktion-row btn-aktion-row--compact">
 <button class="btn-uebernehmen" data-on-click='[{"fn":"applySVGholen","args":[]}]' type="button">
 <svg aria-hidden="true" fill="currentColor" height="16" viewBox="0 0 640 640" width="16" xmlns="http://www.w3.org/2000/svg">
 <path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320C528 205.1 434.9 112 320 112zM390.7 233.9C398.5 223.2 413.5 220.8 424.2 228.6C434.9 236.4 437.3 251.4 429.5 262.1L307.4 430.1C303.3 435.8 296.9 439.4 289.9 439.9C282.9 440.4 276 437.9 271.1 433L215.2 377.1C205.8 367.7 205.8 352.5 215.2 343.2C224.6 333.9 239.8 333.8 249.1 343.2L285.1 379.2L390.7 234z"></path>
@@ -496,8 +491,7 @@
         <section class="preview-section">
           <div
             id="rechnung1Container"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -564,7 +558,7 @@
         </nav>
       </section>
 
-      <section id="kontoauszug" class="tabcontent">
+      <section id="kontoauszug" class="tabcontent" role="tabpanel">
         <header>
           <h2>Kontoauszug</h2>
         </header>
@@ -707,8 +701,7 @@
         <section class="preview-section">
           <div
             id="kontoauszugContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -764,7 +757,7 @@
           </button>
         </nav>
       </section>
-      <section id="quittung" class="tabcontent">
+      <section id="quittung" class="tabcontent" role="tabpanel">
         <header>
           <h2>Quittung</h2>
         </header>
@@ -883,8 +876,7 @@
         <section class="preview-section">
           <div
             id="quittungContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -942,7 +934,7 @@
       </section>
 
       <!-- KASSENBON SECTION -->
-      <section id="kassenbon" class="tabcontent">
+      <section id="kassenbon" class="tabcontent" role="tabpanel">
         <header>
           <h2>Kassenbon (Auszug)</h2>
         </header>
@@ -973,7 +965,7 @@
 <label for="kassenbonUSTInput">Umsatzsteuersatz</label>
 <select id="kassenbonUSTInput"></select>
 </div>
-</fieldset><fieldset class="field-card" id="kassenbonArtikel2" style="display: none">
+</fieldset><fieldset class="field-card hidden" id="kassenbonArtikel2">
 <legend>Artikel 2</legend>
 <div class="form-field">
 <label for="kassenbonZweckInput2">Bezeichnung</label>
@@ -987,7 +979,7 @@
 <label for="kassenbonUSTInput2">Umsatzsteuersatz</label>
 <select id="kassenbonUSTInput2"></select>
 </div>
-</fieldset><fieldset class="field-card" id="kassenbonArtikel3" style="display: none">
+</fieldset><fieldset class="field-card hidden" id="kassenbonArtikel3">
 <legend>Artikel 3</legend>
 <div class="form-field">
 <label for="kassenbonZweckInput3">Bezeichnung</label>
@@ -1097,8 +1089,7 @@
         <section class="preview-section">
           <div
             id="kassenbonContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -1154,7 +1145,7 @@
       </section>
 
       <!-- EMAIL SECTION -->
-      <section id="email" class="tabcontent">
+      <section id="email" class="tabcontent" role="tabpanel">
         <header>
           <h2>Mail</h2>
         </header>
@@ -1180,20 +1171,15 @@
                 Mit dem Button „Zurücksetzen" stellen Sie die Platzhalter wieder
                 her.
               </li>
-</ol></fieldset></div></section><section class="form-section"><h3>Einstellungen</h3><div class="form-grid form-grid--3"><fieldset class="field-card"><legend>Vorlage</legend><div class="form-field" style="width: 200px">
+</ol></fieldset></div></section><section class="form-section"><h3>Einstellungen</h3><div class="form-grid form-grid--3"><fieldset class="field-card"><legend>Vorlage</legend><div class="form-field form-field--w200">
 <label for="svgDropdownEmail">Vorlage</label>
 <select data-on-change='[{"fn":"emailVorlageAnwenden","args":[]}]' id="svgDropdownEmail">
 <option selected="" value="mail3.html">Klassisch</option>
 <option value="mail2.html">Modern</option>
 <option value="mail1.html">Retro</option>
 </select>
-</div></fieldset><fieldset class="field-card"><legend>Optionen</legend><div class="form-field" style="margin-top: 8px">
-<label for="emailLogoCheckbox" style="
-                  display: flex;
-                  align-items: center;
-                  gap: 8px;
-                  cursor: pointer;
-                ">
+</div></fieldset><fieldset class="field-card"><legend>Optionen</legend><div class="form-field form-field--mt8">
+<label for="emailLogoCheckbox" class="checkbox-label">
 <input checked="" data-on-change='[{"fn":"emailLogoUmschalten","args":[]}]' id="emailLogoCheckbox" type="checkbox"/>
                 Logo des Absenders hinzufügen (optional)
               </label>
@@ -1259,7 +1245,7 @@
         </nav>
       </section>
 
-      <section class="tabcontent" id="newspaper">
+      <section class="tabcontent" id="newspaper" role="tabpanel">
 <h3>Zeitungsartikel</h3>
 <div class="box"><p>
             Kurze Sachtexte oder Zeitungsartikel sind Teil der
@@ -1279,22 +1265,12 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </svg>
             Daten übernehmen</button></div>
 <br/>
-<div id="newspaperContainer" style="max-width: 700px; margin: 0 auto">
-<div id="newspaperDiv" style="
-              max-width: 700px;
-              background-color: #f5f5f5;
-              padding: 4px;
-              margin: 0 auto;
-            ">
+<div id="newspaperContainer">
+<div id="newspaperDiv">
 <h1 id="newspaperHeadline">
               Aktien als attraktive Geldanlage: Chancen und Risiken im Fokus
             </h1>
-<div id="newspaperContent" style="
-                text-align: justify;
-                column-count: 2;
-                column-width: 150px;
-                column-gap: 30px;
-              ">
+<div id="newspaperContent">
               Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als
               Geldanlage wachsender Beliebtheit. Die Aussicht auf attraktive
               Renditen lockt viele Anleger an, doch ist Vorsicht geboten: Mit
@@ -1338,7 +1314,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 </section>
 
-      <section id="lohnabrechnung" class="tabcontent">
+      <section id="lohnabrechnung" class="tabcontent" role="tabpanel">
         <header>
           <h2>Lohn-/Gehaltsabrechnung (beta)</h2>
         </header>
@@ -1465,14 +1441,14 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </select>
 </div>
 <!-- Ausbildungsberuf: nur bei Vorlage "Ausbildungsvergütung" sichtbar -->
-<div class="form-field" id="lohnabrechnungAusbildungsberufFeld" style="display: none">
+<div class="form-field hidden" id="lohnabrechnungAusbildungsberufFeld">
 <label for="lohnabrechnungAusbildungsberufInput">Ausbildungsberuf</label>
 <input id="lohnabrechnungAusbildungsberufInput" maxlength="60" type="text" value="Kaufmann/-frau für Büromanagement"/>
 </div>
 <!-- Ausbildungsjahr: nur bei Vorlage "Ausbildungsvergütung" sichtbar;
                          leer = Zufall (1.–3. AJ). Nötig, damit der Mindestvergütungs-Hinweis
                          den passenden Mindestsatz prüfen kann. -->
-<div class="form-field" id="lohnabrechnungAusbildungsjahrFeld" style="display: none">
+<div class="form-field hidden" id="lohnabrechnungAusbildungsjahrFeld">
 <label for="lohnabrechnungAusbildungsjahrInput">Ausbildungsjahr</label>
 <select id="lohnabrechnungAusbildungsjahrInput">
 <option value="">Zufällig (1.–3. Jahr)</option>
@@ -1494,23 +1470,11 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <!-- Vorschau -->
         <section class="preview-section">
           <div
-            id="lohnabrechnungMindestlohnHinweis"
-            style="
-              display: none;
-              border-left: 6px solid #d97706;
-              background: #fef3c7;
-              color: #7c2d12;
-              padding: 12px 16px;
-              border-radius: 6px;
-              margin-bottom: 12px;
-              font-size: 0.95em;
-              line-height: 1.5;
-            "
+            id="lohnabrechnungMindestlohnHinweis" class="hidden"
           ></div>
           <div
             id="lohnabrechnungContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -1565,7 +1529,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lohnjournal" class="tabcontent">
+      <section id="lohnjournal" class="tabcontent" role="tabpanel">
         <header>
           <h2>Lohn-/Gehaltsjournal</h2>
         </header>
@@ -1603,8 +1567,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="lohnjournalContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -1661,7 +1624,6 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="lohnjournalBuchungssatzContainer"
-            style="width: 760px"
             contenteditable="true"
           ></div>
         </section>
@@ -1717,7 +1679,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lohnsteuertabelle" class="tabcontent">
+      <section id="lohnsteuertabelle" class="tabcontent" role="tabpanel">
         <header>
           <h2>Lohnsteuertabelle</h2>
         </header>
@@ -1757,8 +1719,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="lohnsteuertabelleContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -1813,7 +1774,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lieferantenbewertung" class="tabcontent">
+      <section id="lieferantenbewertung" class="tabcontent" role="tabpanel">
         <header>
           <h2>Lieferantenbewertung</h2>
         </header>
@@ -1870,10 +1831,10 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 </fieldset></div></section><section class="form-section form-actions">
 <div class="btn-aktion-row">
-<button class="btn-zufall" data-on-click='[{"fn":"lieferantenbewertungZufallswerte","args":[]}]' style="height: 40px; min-height: 40px; line-height: 1" type="button">
+<button class="btn-zufall" data-on-click='[{"fn":"lieferantenbewertungZufallswerte","args":[]}]' type="button">
                 🎲 Zufallswerte
               </button>
-<button class="btn-uebernehmen" data-on-click='[{"fn":"lieferantenbewertungErstellen","args":[]}]' style="height: 40px; min-height: 40px; line-height: 1" type="button">
+<button class="btn-uebernehmen" data-on-click='[{"fn":"lieferantenbewertungErstellen","args":[]}]' type="button">
                 Daten übernehmen
               </button>
 </div>
@@ -1883,8 +1844,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="lieferantenbewertungContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -1939,7 +1899,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="bescheid" class="tabcontent">
+      <section id="bescheid" class="tabcontent" role="tabpanel">
         <header>
           <h2>Bescheid</h2>
         </header>
@@ -2050,7 +2010,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="bescheidHebesatzInput">Hebesatz (%)</label>
 <input id="bescheidHebesatzInput" max="999" min="0" type="number" value="200"/>
 </div>
-</fieldset><fieldset class="field-card" id="bescheidGrunderwerbsteuer" style="display: none">
+</fieldset><fieldset class="field-card hidden" id="bescheidGrunderwerbsteuer">
 <legend>Daten</legend>
 <div class="form-field">
 <label for="bescheidKaufpreisInput">Kaufpreis / Bemessungsgrundlage (€)</label>
@@ -2063,12 +2023,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <div class="form-field">
 <label for="bescheidObjektStrasseInput">Objekt (Straße)</label>
 <input id="bescheidObjektStrasseInput" maxlength="60" placeholder="Straße und Hausnummer" type="text" value=""/>
-<p style="
-                      font-size: 0.85em;
-                      color: #6b7280;
-                      margin: 4px 0 0 0;
-                      white-space: normal;
-                    ">
+<p class="field-hint field-hint-block">
                     Hinweis: Die Objektadresse hat immer eine Hausnummer mehr als
                     die Firmenadresse (z. B. Gewerbering 151 statt 150) – sie
                     ist eine Erweiterung des bisherigen Grundstücks.
@@ -2078,7 +2033,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="bescheidObjektOrtInput">Objekt (PLZ und Ort)</label>
 <input id="bescheidObjektOrtInput" maxlength="60" placeholder="PLZ Ort" type="text" value=""/>
 </div>
-</fieldset><fieldset class="field-card" id="bescheidKraftfahrzeugsteuer" style="display: none">
+</fieldset><fieldset class="field-card hidden" id="bescheidKraftfahrzeugsteuer">
 <legend>Daten</legend>
 <div class="form-field">
 <label for="bescheidFahrzeugInput">Fahrzeug</label>
@@ -2092,12 +2047,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="bescheidBetragInput">Betrag (jährlich)</label>
 <input id="bescheidBetragInput" maxlength="12" placeholder="z. B. 194,00" type="text" value=""/>
 </div>
-<p style="
-                    font-size: 0.85em;
-                    color: #6b7280;
-                    margin: 8px 0 0 0;
-                    white-space: normal;
-                  ">
+<p class="field-hint field-hint-block field-hint-block--spaced">
                   Briefdatum = Zulassung + 7 Tage · Jährliche Frist (Zulassung +
                   1 Monat): die Termine werden automatisch berechnet –
                   Fälligkeitstermine:
@@ -2119,8 +2069,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="bescheidContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -2174,33 +2123,25 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="mahnung" class="tabcontent">
+      <section id="mahnung" class="tabcontent" role="tabpanel">
         <header>
           <h2>Mahnung</h2>
         </header>
 
         <form class="box mahnung-form">
 <!-- Hinweis-Banner zum Basiszinssatz (wie Hauptrefinanzierungs-Hinweis in lb9-3) -->
-<p style="
-              margin: 10px 0;
-              padding: 10px 14px;
-              background: #eef3fb;
-              border-left: 4px solid #1466a6;
-              border-radius: 0 6px 6px 0;
-              font-size: 0.95em;
-              line-height: 1.6;
-            ">
+<p class="info-box">
             ⚖ <strong>Basiszinssatz:</strong>
-<strong id="mahnungBasiszinsBannerWert" style="color: #1466a6; white-space: nowrap">2,02 %</strong>
+<strong id="mahnungBasiszinsBannerWert">2,02 %</strong>
             (gültig seit
             <strong id="mahnungBasiszinsBannerSeit">01.01.2027</strong>)<br/>
-<span style="font-size: 0.9em; color: #555">
+<span class="text-muted-sm">
               Verzugszinsen nach § 288 BGB:
               <strong>Basiszinssatz + 5 Prozentpunkte</strong> (Verbraucher)
               bzw.
               <strong>Basiszinssatz + 9 Prozentpunkte</strong>
               (Entgeltforderungen zwischen Unternehmen – Standard:
-              <strong id="mahnungB2bBannerWert" style="white-space: nowrap">11,02 % p. a.</strong>).
+              <strong id="mahnungB2bBannerWert">11,02 % p. a.</strong>).
             </span>
 </p>
 
@@ -2351,8 +2292,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="mahnungContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -2406,7 +2346,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="anlagenkarte" class="tabcontent">
+      <section id="anlagenkarte" class="tabcontent" role="tabpanel">
         <header>
           <h2>Anlagenkarte</h2>
         </header>
@@ -2531,8 +2471,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="anlagenkarteContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -2587,7 +2526,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
 
       <!-- IMMOBILIEN SECTION -->
-      <section id="immobilien" class="tabcontent">
+      <section id="immobilien" class="tabcontent" role="tabpanel">
         <header>
           <h2>Immobilien</h2>
         </header>
@@ -2685,12 +2624,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <div class="form-field">
 <label for="immobilienObjektStrasseInput">Straße</label>
 <input id="immobilienObjektStrasseInput" maxlength="60" placeholder="Straße und Hausnummer" type="text"/>
-<p style="
-                      font-size: 0.85em;
-                      color: #6b7280;
-                      margin: 4px 0 0 0;
-                      white-space: normal;
-                    ">
+<p class="field-hint field-hint-block">
                     Hinweis: Die Objektadresse hat immer eine Hausnummer mehr als
                     die Firmenadresse (z. B. Gewerbering 151 statt 150) – sie
                     ist eine Erweiterung des bisherigen Grundstücks.
@@ -2706,7 +2640,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="immobilienArtikelInput">Bezeichnung</label>
 <input id="immobilienArtikelInput" maxlength="60" type="text" value="Beurkundung und Gebühren lt. Anlage"/>
 </div>
-<div class="form-field" id="immobilienGrundstueckArtField" style="display: none">
+<div class="form-field hidden" id="immobilienGrundstueckArtField">
 <label for="immobilienGrundstueckArtInput">Grundstück</label>
 <select id="immobilienGrundstueckArtInput">
 <option value="bebaut">bebautes Grundstück</option>
@@ -2731,26 +2665,18 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="immobilienGebuehrenInput">Gebühren und Auslagen (€)</label>
 <input id="immobilienGebuehrenInput" max="9999999" min="0" step="0.01" type="number"/>
 </div>
-<div class="form-field" id="immobilienKaufpreisGrundstueckField" style="display: none">
+<div class="form-field hidden" id="immobilienKaufpreisGrundstueckField">
 <label for="immobilienKaufpreisGrundstueckInput">Grundstück (€)</label>
 <input id="immobilienKaufpreisGrundstueckInput" max="99999999" min="0" step="0.01" type="number" value="350000"/>
 </div>
-<div class="form-field" id="immobilienKaufpreisGebaeudeField" style="display: none">
+<div class="form-field hidden" id="immobilienKaufpreisGebaeudeField">
 <label for="immobilienKaufpreisGebaeudeInput">Gebäude (€)</label>
 <input id="immobilienKaufpreisGebaeudeInput" max="99999999" min="0" step="0.01" type="number" value="500000"/>
 </div>
 </fieldset></div></section>
-<p style="
-              margin: 10px 0;
-              padding: 10px 14px;
-              background: #eef3fb;
-              border-left: 4px solid #1466a6;
-              border-radius: 0 6px 6px 0;
-              font-size: 0.95em;
-              line-height: 1.6;
-            ">
+<p class="info-box">
           <strong>Hinweis:</strong> Den
-          <a href="belege.html?beleg=bescheid&amp;art=bescheid5.svg" style="color: #1466a6">Grunderwerbsteuerbescheid</a>
+          <a href="belege.html?beleg=bescheid&amp;art=bescheid5.svg">Grunderwerbsteuerbescheid</a>
           finden Sie unter <em>Bescheid</em> → Art des Bescheids
           <em>Grunderwerbsteuer</em>.
         </p>
@@ -2767,8 +2693,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="immobilienContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -2823,7 +2748,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
 
       <!-- WERTPAPIERE SECTION -->
-      <section id="wertpapiere" class="tabcontent">
+      <section id="wertpapiere" class="tabcontent" role="tabpanel">
         <header>
           <h2>Belegauszug Wertpapiere</h2>
         </header>
@@ -2950,8 +2875,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="wertpapiereContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -3005,7 +2929,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="insolvenz" class="tabcontent">
+      <section id="insolvenz" class="tabcontent" role="tabpanel">
         <header>
           <h2>Insolvenzverfahren</h2>
         </header>
@@ -3064,15 +2988,15 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div><div class="form-field">
 <label for="datenInsolvenzVerwalter" id="insolvenzVerwalterLabel">Insolvenzverwalter</label>
 <select data-on-change='[{"fn":"insolvenzApplySVGholen","args":[]}]' id="datenInsolvenzVerwalter"></select>
-</div><p id="insolvenzEroeffnungHinweis" style="margin: 2px 0">
-<small style="font-size: 0.85em; color: #6b7280">
+</div><p id="insolvenzEroeffnungHinweis">
+<small class="field-hint">
                 Registergericht = Amtsgericht am Ort der Schuldner/-in. Die
                 Eröffnungszeit wird zufällig vormittags angesetzt. Die
                 Anmeldefrist wird automatisch auf Eröffnung + 6 Wochen gesetzt,
                 solange das Feld leer ist. Verwalter stammen aus Branche
                 „Insolvenzverwaltung“.
               </small>
-</p></fieldset><div class="konto-karten-grid" id="insolvenzForderungSektion" style="display: none"><p id="insolvenzForderungTitel" style="grid-column: 1 / -1; font-weight: 600; margin: 0;">Zweifelhafte Forderung</p><fieldset class="field-card">
+</p></fieldset><div class="konto-karten-grid hidden" id="insolvenzForderungSektion"><p id="insolvenzForderungTitel">Zweifelhafte Forderung</p><fieldset class="field-card">
 <legend>Forderungsbetrag</legend>
 <div class="form-field">
 <label for="insolvenzForderungBetragInput">Betrag (€)</label>
@@ -3100,8 +3024,8 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <option value="75"></option>
 </datalist>
 </div>
-</fieldset><p style="grid-column: 1 / -1; margin: 0;">
-<small style="font-size: 0.85em; color: #6b7280">
+</fieldset><p>
+<small class="field-hint">
                 Nur für die Schreiben-Vorlagen „Zweifelhafte Forderung“ und
                 „Abweisung mit Liquidation“. Forderungsbetrag leer = zufällig
                 erzeugt. Die Quote ist nur bei „Zweifelhafte Forderung“
@@ -3121,8 +3045,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         <section class="preview-section">
           <div
             id="insolvenzContainer"
-            style="min-width: 330px"
-            contenteditable="true"
+            contenteditable="true" class="beleg-preview"
           ></div>
         </section>
 
@@ -3177,13 +3100,13 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=128"></script>
+    <script src="js/belege.js?v=130"></script>
     <script src="js/collection.js?v=39"></script>
     <script src="js/belege-zufall.js?v=32"></script>
     <script src="js/lohnsteuertabelle.js?v=20"></script>
     <script src="js/lieferantenbewertung.js?v=11"></script>
     <script src="js/beleg_url_parameter.js?v=53"></script>
     <script src="js/beleg_import.js?v=21"></script>
-    <script src="js/belege-inline.js?v=11"></script>
+    <script src="js/belege-inline.js?v=12"></script>
   </body>
 </html>

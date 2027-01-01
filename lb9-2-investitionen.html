@@ -95,7 +95,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
+    <link rel="stylesheet" href="css/style.css?v=72" />
     <link rel="stylesheet" href="css/jodit.min.css" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -106,7 +106,7 @@
     <script src="js/joditeditor.js?v=101"></script>
     <script src="js/collection.js?v=39"></script>
     <script src="js/company-loader.js?v=3"></script>
-    <script src="js/menu.js?v=15"></script>
+    <script src="js/menu.js?v=16"></script>
     <script src="js/export-buttons.js?v=5"></script>
   </head>
   <body class="bwr-task">
@@ -118,7 +118,7 @@
           Hier können Sie zufällige Aufgaben zu Investitionszielen und
           Investitionsarten bei der Anschaffung von Sachanlagen generieren.
         </p>
-        <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 18px 0;" />
+        <hr class="section-divider" />
         <details class="form-section collapsible-section" open>
           <summary>Aufgabe</summary>
           <div class="form-grid form-grid--3">
@@ -243,38 +243,20 @@
                     Kategorie
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielOekonomisch"
+
+                    id="investitionenSpalteZielOekonomisch" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     ökon.
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielOekologisch"
+
+                    id="investitionenSpalteZielOekologisch" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     ökol.
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielSozial"
+
+                    id="investitionenSpalteZielSozial" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     soz.
                   </th>
@@ -282,7 +264,7 @@
               </thead>
               <tbody id="investitionen-body"></tbody>
             </table>
-            <div id="investitionenKartenAufgabe" style="display: none"></div>
+            <div id="investitionenKartenAufgabe" class="hidden"></div>
 
             <h2 class="loesung">Lösung</h2>
             <table
@@ -326,38 +308,20 @@
                     <span id="investitionenSpalteRechtsLoesung">Kategorie</span>
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielOekonomischLoesung"
+
+                    id="investitionenSpalteZielOekonomischLoesung" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     ökon.
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielOekologischLoesung"
+
+                    id="investitionenSpalteZielOekologischLoesung" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     ökol.
                   </th>
                   <th
-                    style="
-                      width: 55px;
-                      min-width: 55px;
-                      border: 1px solid #ccc;
-                      padding: 10px 4px;
-                      display: none;
-                    "
-                    id="investitionenSpalteZielSozialLoesung"
+
+                    id="investitionenSpalteZielSozialLoesung" style="width: 55px; min-width: 55px; border: 1px solid #ccc; padding: 10px 4px" class="hidden"
                   >
                     soz.
                   </th>
@@ -365,7 +329,7 @@
               </thead>
               <tbody id="investitionen-body-l"></tbody>
             </table>
-            <div id="investitionenKartenLoesung" style="display: none"></div>
+            <div id="investitionenKartenLoesung" class="hidden"></div>
           </div>
         </div>
       </div>
@@ -414,7 +378,7 @@
       </div>
     </main>
     <script src="js/scorm-export.js?v=41"></script>
-    <script src="js/lb9-2-investitionen.js?v=19"></script>
+    <script src="js/lb9-2-investitionen.js?v=20"></script>
     <div w3-include-html="footer.html"></div>
     <script src="js/export-kommentare.js?v=13"></script>
   </body>

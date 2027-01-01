@@ -117,16 +117,16 @@ function zeigeZufaelligeBestandsveraenderungen() {
     if (d.veraenderung !== 0) {
       html += `
     <tr>
-      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${d.buchung.split(" an ")[0]}</td>
-      <td style="text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px" tabindex="1"></td>
-      <td style="text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px" tabindex="1">an</td>
-      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${d.buchung.split(" an ")[1]}</td>
-      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right" tabindex="1">${formatBetrag(d.betrag)} €</td>
+      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${d.buchung.split(" an ")[0]}</td>
+      <td style="text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px"></td>
+      <td style="text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px">an</td>
+      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${d.buchung.split(" an ")[1]}</td>
+      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right">${formatBetrag(d.betrag)} €</td>
     </tr>`;
     } else {
       html += `
     <tr>
-      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" colspan="5" tabindex="1"><em>${d.name}: Keine Bestandsveränderung – keine Buchung</em></td>
+      <td style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" colspan="5"><em>${d.name}: Keine Bestandsveränderung – keine Buchung</em></td>
     </tr>`;
     }
   });

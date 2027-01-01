@@ -183,41 +183,41 @@ function zeigeZufaelligenAbschluss() {
   [AWR, AWF, AWH, AWB].forEach((konto) => {
     html += `
   <tr>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${GUV}</td>
-    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px" tabindex="1"></td>
-    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px" tabindex="1">an</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${konto}</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right" tabindex="1">${formatBetrag(salden[konto])}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${GUV}</td>
+    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px"></td>
+    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px">an</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${konto}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right">${formatBetrag(salden[konto])}</td>
   </tr>`;
   });
 
   html += `
   <tr>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${UEFE}</td>
-    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px" tabindex="1"></td>
-    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px" tabindex="1">an</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px" tabindex="1">${GUV}</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right" tabindex="1">${formatBetrag(salden[UEFE])}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${UEFE}</td>
+    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px"></td>
+    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px">an</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px">${GUV}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right">${formatBetrag(salden[UEFE])}</td>
   </tr>`;
 
   // Abschlussbuchung
   if (erfolg >= 0) {
     html += `
   <tr>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;" tabindex="1">${GUV}</td>
-    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; font-weight:bold;" tabindex="1"></td>
-    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px; font-weight:bold;" tabindex="1">an</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;" tabindex="1">${EK}</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right; font-weight:bold;" tabindex="1">${formatBetrag(erfolgHoehe)}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;">${GUV}</td>
+    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; font-weight:bold;"></td>
+    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px; font-weight:bold;">an</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;">${EK}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right; font-weight:bold;">${formatBetrag(erfolgHoehe)}</td>
   </tr>`;
   } else {
     html += `
   <tr>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;" tabindex="1">${EK}</td>
-    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; font-weight:bold;" tabindex="1"></td>
-    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px; font-weight:bold;" tabindex="1">an</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;" tabindex="1">${GUV}</td>
-    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right; font-weight:bold;" tabindex="1">${formatBetrag(erfolgHoehe)}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;">${EK}</td>
+    <td style="border-width:0;text-align:right; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; font-weight:bold;"></td>
+    <td style="border-width:0;text-align: center; white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 80px; font-weight:bold;">an</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 150px; max-width: 150px; font-weight:bold;">${GUV}</td>
+    <td style="border-width:0;white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width: 160px; max-width: 160px; text-align: right; font-weight:bold;">${formatBetrag(erfolgHoehe)}</td>
   </tr>`;
   }
 

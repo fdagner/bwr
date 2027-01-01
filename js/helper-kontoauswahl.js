@@ -87,6 +87,9 @@ function initializeKontoAuswahl() {
 
     const liste = document.createElement("div");
     liste.className = "konto-liste";
+    liste.tabIndex = 0;
+    liste.setAttribute("role", "group");
+    liste.setAttribute("aria-label", label + " – Kontenauswahl");
 
     eintraege.forEach(function (eintrag) {
       const item = document.createElement("div");
@@ -155,7 +158,7 @@ function updateAuswahlInfo() {
   const checkedCount = Array.from(checkboxes).filter((cb) => cb.checked).length;
 
   if (!auswahlInfo) return;
-  auswahlInfo.style.display = "block";
+  auswahlInfo.classList.remove("hidden");
 
   if (checkedCount === 0) {
     auswahlInfo.textContent = optionen.leerText;

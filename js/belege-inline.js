@@ -43,17 +43,18 @@ function updateFields() {
   const grund = sel === "bescheid1.svg";
   const kfz = sel === "bescheid4.svg";
   const grunderwerb = sel === "bescheid5.svg";
-  document.getElementById("bescheidGrundsteuer").style.display = grund
-    ? "block"
-    : "none";
-  document.getElementById("bescheidAbfall").style.display =
-    grund || kfz || grunderwerb ? "none" : "block";
-  document.getElementById("bescheidKraftfahrzeugsteuer").style.display = kfz
-    ? "block"
-    : "none";
+  document
+    .getElementById("bescheidGrundsteuer")
+    .classList.toggle("hidden", !grund);
+  document
+    .getElementById("bescheidAbfall")
+    .classList.toggle("hidden", grund || kfz || grunderwerb);
+  document
+    .getElementById("bescheidKraftfahrzeugsteuer")
+    .classList.toggle("hidden", !kfz);
   const grunderwerbFeld = document.getElementById("bescheidGrunderwerbsteuer");
   if (grunderwerbFeld) {
-    grunderwerbFeld.style.display = grunderwerb ? "block" : "none";
+    grunderwerbFeld.classList.toggle("hidden", !grunderwerb);
   }
 }
 
@@ -166,7 +167,7 @@ if (kassenbonDropdown) {
     const taxi = kassenbonDropdown.value === "kassenbontaxi.svg";
     ["kassenbonArtikel2", "kassenbonArtikel3"].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.style.display = taxi ? "none" : "";
+      if (el) el.classList.toggle("hidden", taxi);
     });
   };
   kassenbonDropdown.addEventListener("change", kassenbonArtikelSichtbar);

@@ -119,8 +119,8 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=64" />
-    <script src="js/menu.js?v=15"></script>
+    <link rel="stylesheet" href="css/style.css?v=72" />
+    <script src="js/menu.js?v=16"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
     <script src="js/helper-export.js?v=2"></script>
@@ -141,7 +141,7 @@
       </section>
 
       <section id="showroom" class="showroom" aria-labelledby="showroomTitle">
-        <h2 id="showroomTitle" style="margin: 0 0 12px 0">
+        <h2 id="showroomTitle">
           Beispiele entdecken
         </h2>
         <div
@@ -180,32 +180,19 @@
 
         <div
           class="modellunternehmen-section"
-          style="
-            margin: 0 auto;
-            padding: 16px 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border: 1px solid #e0e0e0;
-          "
+
         >
           <label
             for="allCompaniesDropdown"
-            style="font-weight: 600; display: block; margin-bottom: 8px"
+
           >
             Alle verfügbaren Unternehmen:
           </label>
-          <div style="display: flex; gap: 10px; align-items: start">
+          <div class="company-select-row">
             <div class="flex-row">
               <select
                 id="allCompaniesDropdown"
-                style="
-                  flex: 1;
-                  max-width: 400px;
-                  padding: 10px;
-                  font-size: 1rem;
-                  border: 1px solid #ccc;
-                  border-radius: 6px;
-                "
+
               >
                 <option value="">— Bitte auswählen —</option>
               </select>
@@ -221,22 +208,11 @@
 
           <div
             id="companyPreview"
-            style="
-              margin-top: 16px;
-              padding: 12px;
-              background: #fff;
-              border: 0px solid #ddd;
-              border-radius: 6px;
-              min-height: 80px;
-            "
+
           >
             Wählen Sie ein Unternehmen aus, um Details zu sehen.
           </div>
-          <div
-            id="companyOverviewExport"
-            class="export-buttons"
-            style="display: none"
-          >
+          <div id="companyOverviewExport" class="export-buttons hidden">
             <button
               class="card-btn"
               type="button"
@@ -268,31 +244,12 @@
               Quelltext
             </button>
           </div>
-          <div
-            id="myCompanyStatus"
-            style="
-              margin-top: 8px;
-              padding: 8px;
-              background: #d1ecf1;
-              border: 1px solid #bee5eb;
-              border-radius: 4px;
-              display: none;
-            "
-          >
+          <div id="myCompanyStatus" class="hidden">
             <strong>Aktuell als Modellunternehmen gespeichert:</strong>
             <span id="myCompanyName">-</span>
             <button
               data-on-click='[{"fn":"clearMyCompany","args":[]}]'
-              style="
-                margin-left: 10px;
-                padding: 4px 8px;
-                background: #dc3545;
-                color: white;
-                border: none;
-                border-radius: 3px;
-                cursor: pointer;
-                font-size: 0.85em;
-              "
+              class="btn-company-remove"
             >
               ✕ Entfernen
             </button>
@@ -305,22 +262,9 @@
           </summary>
           <div
             class="modellunternehmen-section"
-            style="
-              margin: 0 auto;
-              padding: 16px 20px;
-              background: #f8f9fa;
-              border-radius: 10px;
-              border: 1px solid #e0e0e0;
-            "
+
           >
-            <p
-              style="
-                color: #555;
-                line-height: 1.5;
-                margin: 0 0 16px 0;
-                font-size: 0.95rem;
-              "
-            >
+            <p>
               Importieren/exportieren Sie eine Liste von Unternehmen. Die Daten
               werden nur im Browser gespeichert. Importierte Unternehmen, die
               nicht im Core enthalten sind, erscheinen unter
@@ -329,30 +273,10 @@
             </p>
 
             <!-- Drag & Drop + Upload Bereich -->
-            <div
-              id="dropZone"
-              style="
-                background: white;
-                padding: 14px;
-                border-radius: 8px;
-                border: 2px dashed #ccc;
-                text-align: center;
-                margin: 12px 0;
-                cursor: pointer;
-                transition: all 0.2s;
-              "
-              data-on-click='[{"fn":"__clickElement","args":["fileInput"]}]'
-            >
+            <div id="dropZone" class="drop-zone">
               <label
                 for="fileInput"
-                style="
-                  display: block;
-                  margin-bottom: 6px;
-                  font-weight: 500;
-                  color: #444;
-                  font-size: 0.95rem;
-                  cursor: pointer;
-                "
+                class="drop-zone-label"
               >
                 .yml-Datei hochladen (Drag & Drop oder Klick)
               </label>
@@ -362,12 +286,11 @@
                 id="fileInput"
                 accept=".yml"
                 data-on-change='[{"fn":"handleFileUpload","args":[]}]'
-                style="display: none"
               />
 
               <p
                 id="dropZoneText"
-                style="margin: 8px 0 0; color: #777; font-size: 0.9rem"
+                class="drop-zone-text"
               >
                 Datei hierher ziehen oder klicken
               </p>
@@ -376,24 +299,14 @@
               <strong>Status:</strong>
               <span
                 id="localStorageStatus"
-                style="font-style: italic; color: #666"
+
               >
                 Lädt...
               </span>
             </div>
             <!-- Status + Buttons -->
-            <div
-              style="
-                display: flex;
-                flex-wrap: wrap;
-                gap: 12px;
-                align-items: center;
-                justify-content: space-between;
-                margin-top: 16px;
-                font-size: 0.9rem;
-              "
-            >
-              <div style="display: flex; gap: 10px" id="exportbutton">
+            <div class="import-actions-row">
+              <div id="exportbutton">
                 <button
                   data-on-click='[{"fn":"deleteAndLoadDefaultData","args":[]}]'
                 >
@@ -409,16 +322,16 @@
         <details>
           <summary><strong>Unternehmen manuell hinzufügen</strong></summary>
           <h3>Meine hinzugefügten Unternehmen</h3>
-          <div id="userCompanyList" style="margin-top: 15px">
+          <div id="userCompanyList" >
             <!-- Wird dynamisch gefüllt -->
           </div>
-          <div class="box" style="margin-top: 15px">
+          <div class="box company-form-box">
             <form
               id="addCompanyForm"
               data-on-submit='[{"fn":"handleAddCompanyForm","args":["__EVENT__"]}]'
             >
               <div class="grid3">
-                <fieldset class="vorlage-green" style="max-width: none">
+                <fieldset class="vorlage-green fieldset-wide">
                   <legend>🏢 Basisdaten</legend>
 
                   <div class="form-field">
@@ -497,11 +410,10 @@
                       accept="image/svg+xml"
                       data-on-change='[{"fn":"handleLogoUpload","args":["__EVENT__"]}]'
                     />
-                    <small style="color: #666"
-                      >Max. 500KB | Nur SVG (optional)</small
+                    <small class="form-hint">Max. 500KB | Nur SVG (optional)</small
                     >
-                    <div id="logoPreview" style="margin-top: 10px">
-                      <small style="color: #666">Keine Datei ausgewählt</small>
+                    <div id="logoPreview" >
+                      <small class="form-hint">Keine Datei ausgewählt</small>
                     </div>
                   </div>
 
@@ -520,7 +432,7 @@
                   </div>
                 </fieldset>
 
-                <fieldset class="vorlage-blue" style="max-width: none">
+                <fieldset class="vorlage-blue fieldset-wide">
                   <legend>📍 Adresse &amp; Kontakt</legend>
 
                   <div class="form-field">
@@ -603,7 +515,7 @@
                   </div>
                 </fieldset>
 
-                <fieldset class="vorlage-red" style="max-width: none">
+                <fieldset class="vorlage-red fieldset-wide">
                   <legend>💶 Finanz- &amp; Steuerdaten</legend>
 
                   <div class="form-field">
@@ -620,22 +532,16 @@
 
                   <div class="form-field">
                     <label for="newCompanyIBAN">IBAN: *</label>
-                    <div style="display: flex; gap: 8px; align-items: center">
+                    <div class="input-with-random">
                       <input
                         type="text"
                         id="newCompanyIBAN"
                         required
                         placeholder="DE89370400440532013000"
                         maxlength="34"
-                        style="flex: 1; text-transform: uppercase"
                       />
                       <label
-                        style="
-                          white-space: nowrap;
-                          font-size: 0.85rem;
-                          cursor: pointer;
-                          color: #007bff;
-                        "
+
                         title="Zufallswert generieren"
                       >
                         <input
@@ -650,22 +556,16 @@
 
                   <div class="form-field">
                     <label for="newCompanyBIC">BIC: *</label>
-                    <div style="display: flex; gap: 8px; align-items: center">
+                    <div class="input-with-random">
                       <input
                         type="text"
                         id="newCompanyBIC"
                         required
                         placeholder="COBADEFFXXX"
                         maxlength="11"
-                        style="flex: 1; text-transform: uppercase"
                       />
                       <label
-                        style="
-                          white-space: nowrap;
-                          font-size: 0.85rem;
-                          cursor: pointer;
-                          color: #007bff;
-                        "
+
                         title="Zufallswert generieren"
                       >
                         <input
@@ -680,22 +580,16 @@
 
                   <div class="form-field">
                     <label for="newCompanyUstID">USt-IdNr.: *</label>
-                    <div style="display: flex; gap: 8px; align-items: center">
+                    <div class="input-with-random">
                       <input
                         type="text"
                         id="newCompanyUstID"
                         required
                         placeholder="DE123456789"
                         maxlength="25"
-                        style="flex: 1; text-transform: uppercase"
                       />
                       <label
-                        style="
-                          white-space: nowrap;
-                          font-size: 0.85rem;
-                          cursor: pointer;
-                          color: #007bff;
-                        "
+
                         title="Zufallswert generieren"
                       >
                         <input
@@ -710,7 +604,7 @@
 
                   <div class="form-field">
                     <label for="newCompanySteuernummer">Steuernummer: *</label>
-                    <div style="display: flex; gap: 8px; align-items: center">
+                    <div class="input-with-random">
                       <input
                         type="text"
                         id="newCompanySteuernummer"
@@ -719,12 +613,7 @@
                         maxlength="20"
                       />
                       <label
-                        style="
-                          white-space: nowrap;
-                          font-size: 0.85rem;
-                          cursor: pointer;
-                          color: #007bff;
-                        "
+
                         title="Zufallswert generieren"
                       >
                         <input
@@ -744,17 +633,13 @@
                       id="newCompanyAkzent"
                       required
                       value="#7db9f5"
-                      style="height: 38px; padding: 2px"
                       data-on-input='[{"fn":"handleAccentColorChangeForLogo","args":[]}]'
                     />
                   </div>
                 </fieldset>
-                <fieldset
-                  class="vorlage-grey"
-                  style="max-width: none; grid-column: 1 / -1"
-                >
+                <fieldset class="vorlage-grey fieldset-wide fieldset-full">
                   <legend>🪵 Werkstoffe</legend>
-                  <p style="color: #666; font-size: 0.9rem; margin: 0 0 12px">
+                  <p class="form-note">
                     Optional: Tragen Sie Werkstoffe ein.
                     <strong>Bezeichnungen bitte im Plural</strong> (z.&nbsp;B.
                     „Mechaniken", „Holzleime"), jeweils mit Einheit sowie Preis
@@ -762,106 +647,64 @@
                     <strong>Stamm-Lieferant</strong> wird je Kategorie
                     automatisch im Hintergrund hinterlegt.
                   </p>
-                  <div class="grid3" style="gap: 16px">
+                  <div class="grid3">
                     <div class="form-field">
                       <label for="newCompanyAWR"
                         ><strong>AWR</strong> – Rohstoffe</label
                       >
-                      <textarea
+                      <textarea class="company-textarea"
                         id="newCompanyAWR"
                         rows="5"
                         placeholder="z.B. Fichtenholzdecken&#10;Ahornholzböden"
-                        style="
-                          width: 100%;
-                          padding: 8px;
-                          border: 1px solid #ccc;
-                          border-radius: 4px;
-                          font-size: 0.9rem;
-                          resize: vertical;
-                        "
                       ></textarea>
                     </div>
                     <div class="form-field">
                       <label for="newCompanyAWF"
                         ><strong>AWF</strong> – Fremdbauteile</label
                       >
-                      <textarea
+                      <textarea class="company-textarea"
                         id="newCompanyAWF"
                         rows="5"
                         placeholder="z.B. Mechaniken&#10;Saitensets"
-                        style="
-                          width: 100%;
-                          padding: 8px;
-                          border: 1px solid #ccc;
-                          border-radius: 4px;
-                          font-size: 0.9rem;
-                          resize: vertical;
-                        "
                       ></textarea>
                     </div>
                     <div class="form-field">
                       <label for="newCompanyAWH"
                         ><strong>AWH</strong> – Hilfsstoffe</label
                       >
-                      <textarea
+                      <textarea class="company-textarea"
                         id="newCompanyAWH"
                         rows="5"
                         placeholder="z.B. Holzleime&#10;Schellacklösungen"
-                        style="
-                          width: 100%;
-                          padding: 8px;
-                          border: 1px solid #ccc;
-                          border-radius: 4px;
-                          font-size: 0.9rem;
-                          resize: vertical;
-                        "
                       ></textarea>
                     </div>
                     <div class="form-field">
                       <label for="newCompanyAWB"
                         ><strong>AWB</strong> – Betriebsstoffe</label
                       >
-                      <textarea
+                      <textarea class="company-textarea"
                         id="newCompanyAWB"
                         rows="5"
                         placeholder="z.B. Strom&#10;Maschinenöle"
-                        style="
-                          width: 100%;
-                          padding: 8px;
-                          border: 1px solid #ccc;
-                          border-radius: 4px;
-                          font-size: 0.9rem;
-                          resize: vertical;
-                        "
                       ></textarea>
                     </div>
                   </div>
                 </fieldset>
-                <fieldset
-                  class="vorlage-pink"
-                  style="max-width: none; grid-column: 1 / -1"
-                >
+                <fieldset class="vorlage-pink fieldset-wide fieldset-full">
                   <legend>📦 Fertigerzeugnisse</legend>
-                  <p style="color: #666; font-size: 0.9rem; margin: 0 0 12px">
+                  <p class="form-note">
                     Optional: Erzeugnisse des Hauptwerks eintragen.
                     <strong>Bezeichnungen bitte im Plural</strong>
                     (z.&nbsp;B. „Bürostühle", „Konferenztische"), jeweils mit
                     Preis min. und max.
                   </p>
-                  <div class="form-field" style="margin-bottom: 10px">
+                  <div class="form-field form-field-tight">
                     <div id="newCompanyFertigerzeugnisse"></div>
                   </div>
                   <button
                     type="button"
                     data-on-click='[{"fn":"addFertigerzeugnisRow","args":[]}]'
-                    style="
-                      background: #28a745;
-                      color: white;
-                      border: 0;
-                      border-radius: 4px;
-                      padding: 7px 12px;
-                      cursor: pointer;
-                    "
+                    class="btn-success btn-success--compact"
                   >
                     + Fertigerzeugnis hinzufügen
                   </button>
@@ -871,15 +714,7 @@
               <br />
               <button
                 type="submit"
-                style="
-                  background: #28a745;
-                  color: white;
-                  padding: 10px 20px;
-                  border: none;
-                  border-radius: 4px;
-                  cursor: pointer;
-                  font-size: 16px;
-                "
+                class="btn-success btn-success--large"
               >
                 ✓ Unternehmen hinzufügen
               </button>
@@ -1002,16 +837,16 @@
             class="logo-generator-preview"
             aria-live="polite"
           >
-            <small style="color: #666">Kürzel eingeben für Vorschau</small>
+            <small class="form-hint">Kürzel eingeben für Vorschau</small>
           </div>
         </div>
       </div>
     </div>
 
-    <script src="js/showroom.js?v=42"></script>
+    <script src="js/showroom.js?v=44"></script>
     <script src="js/news.js?v=5"></script>
-    <script src="js/anleitungen.js?v=8"></script>
-    <script src="js/index.js?v=34"></script>
+    <script src="js/anleitungen.js?v=9"></script>
+    <script src="js/index.js?v=35"></script>
     <div w3-include-html="footer.html"></div>
 
   </body>

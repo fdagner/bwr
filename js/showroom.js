@@ -484,13 +484,15 @@
       item.description,
     );
 
-    const link = createElement("a", "showroom-card-link", "Jetzt erstellen");
+    const link = createElement("a", "showroom-card-link", "Jetzt erstellen →");
     link.href = item.link;
+    const footer = createElement("div", "showroom-card-footer");
+    footer.appendChild(link);
 
     body.appendChild(badge);
     body.appendChild(title);
     body.appendChild(description);
-    body.appendChild(link);
+    body.appendChild(footer);
 
     card.appendChild(preview);
     card.appendChild(body);
@@ -607,7 +609,7 @@
     const link = createElement(
       "a",
       "showroom-lightbox-link",
-      "Jetzt erstellen",
+      "Jetzt erstellen →",
     );
 
     info.appendChild(head);

@@ -74,7 +74,7 @@ const weiblVornamen = [
 // Farbschema und Beschriftungen der Einkommensquellen.
 const FARBEN = {
   arbeitN: { bg: "#1a9e8f", text: "#fff", label: "Nichtselbstständige Arbeit" },
-  arbeitS: { bg: "#2980b9", text: "#fff", label: "Selbstständige Arbeit" },
+  arbeitS: { bg: "#155a87", text: "#fff", label: "Selbstständige Arbeit" },
   vermoegen: { bg: "#e67e22", text: "#fff", label: "Vermögen" },
   transfer: { bg: "#27ae60", text: "#fff", label: "Staatliche Leistungen" },
 };
