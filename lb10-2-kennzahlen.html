@@ -6,18 +6,21 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>
-      Bilanzanalyse Klasse 10 mit Kennzahlen – Aufgaben-Generator | meinbwr.de
-      BwR
+      Bilanzanalyse Klasse 10 mit Kennzahlen – Aufgaben-Generator | meinbwr.de BwR
     </title>
     <meta
       name="description"
       content="Kostenloses BwR-Tool: Erstelle Aufgaben zur Bilanzanalyse mit Barliquidität, Einzugsliquidität, Anlagendeckung I und II sowie Eigenkapitalrentabilität – inklusive Vergleichswerten, Beurteilung und konkreter Maßnahmen."
     />
-    <link rel="canonical" href="https://www.meinbwr.de/lb10-2-kennzahlen.html" />
+    <link
+      rel="canonical"
+      href="https://www.meinbwr.de/lb10-2-kennzahlen.html"
+    />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
@@ -30,7 +33,20 @@
       content="Berechne Barliquidität, Einzugsliquidität, Anlagendeckung I/II und Eigenkapitalrentabilität, beurteile sie anhand von Vergleichswerten und leite Maßnahmen ab. Ideal für BwR 10 Realschule Bayern."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.meinbwr.de/lb10-2-kennzahlen.html" />
+    <meta
+      property="og:url"
+      content="https://www.meinbwr.de/lb10-2-kennzahlen.html"
+    />
+    <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
     <meta
       property="og:site_name"
       content="meinbwr.de – BwR Realschule Bayern"
@@ -38,7 +54,7 @@
     <meta property="og:locale" content="de_DE" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="Bilanzanalyse Klasse 10 – Kennzahlen-Aufgaben | meinbwr.de"
@@ -46,6 +62,14 @@
     <meta
       name="twitter:description"
       content="Bilanzanalyse mit Barliquidität, Einzugsliquidität, Anlagendeckung I/II und Eigenkapitalrentabilität: Aufgabe mit Vergleichswerten und Lösung inklusive Maßnahmen."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
     />
 
     <!-- Theme -->
@@ -92,19 +116,23 @@
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
     <link rel="stylesheet" href="css/jodit.min.css" />
+
+    <!-- Skripte -->
     <script src="js/libraries/html2canvas.min.js"></script>
-    <script src="js/kontenplan.js"></script>
+    <script src="js/helpers/kontenplan.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/company-loader.js?v=3"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
-    <script src="js/helper-ki-prompt.js?v=1"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
+    <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=101"></script>
-    <script src="js/collection.js?v=39"></script>
-    <script src="js/menu.js?v=21"></script>
+    <script src="js/helpers/joditeditor.js?v=101"></script>
+    <script src="js/helpers/collection.js?v=39"></script>
+    <script src="js/helpers/menu.js?v=21"></script>
+
     <style>
       .kennzahl-option {
         display: flex;
@@ -162,7 +190,7 @@
   </head>
   <body class="bwr-task">
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h2>Bilanzanalyse mit Kennzahlen</h2>
 
       <div class="box">
@@ -556,10 +584,10 @@
         </div>
       </div>
     </main>
-    <div w3-include-html="footer.html"></div>
-    <script src="js/scorm-export.js?v=40"></script>
-    <script src="js/moodle-aitext.js?v=12"></script>
-    <script src="js/lb10-2-kennzahlen.js?v=41"></script>
-      <script src="js/export-kommentare.js?v=13"></script>
+    <div w3-include-html="partials/footer.html"></div>
+    <script src="js/helpers/scorm-export.js?v=42"></script>
+    <script src="js/helpers/moodle-aitext.js?v=12"></script>
+    <script src="js/pages/lb10-2-kennzahlen.js?v=41"></script>
+      <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>
 </html>

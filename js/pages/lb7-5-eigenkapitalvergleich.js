@@ -1,0 +1,815 @@
+"use strict";
+/**
+ * @file Aufgaben-Generator Eigenkapitalvergleich (LB 7.5) inklusive Kennzahlen und Exporten.
+ */
+// ============================================================================
+// GLOBALE VARIABLEN
+// ============================================================================
+
+let kunde = "<i>[Modellunternehmen]</i>";
+let letzteEkAufgaben = [];
+let letzteAktiveSpalten = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
+
+// ============================================================================
+// ============================================================================
+
+// ============================================================================
+// ============================================================================
+
+/** Füllt die Unternehmensauswahl mit den vorhandenen Unternehmen sortiert nach Branche und Namen. */
+function fillCompanyDropdowns() {
+  BwRCompanies.fuelleDropdown("#ekKunde");
+}
+
+// ============================================================================
+// ============================================================================
+
+// Zufallszahl von min bis max in festen Schritten
+/** Liefert eine auf zwei Nachkommastellen gerundete Zufallszahl zwischen min und max in Schritten von step. */
+function rnd(min, max, step) {
+  const n = Math.floor((max - min) / step);
+  return (
+    Math.round((min + Math.floor(Math.random() * (n + 1)) * step) * 100) / 100
+  );
+}
+
+// Zahl mit zwei Dezimalstellen (deutsches Format, Minus als echtes Minuszeichen)
+/** Formatiert eine Zahl mit zwei Nachkommastellen im deutschen Format und Minuszeichen. */
+function fmt(n) {
+  return n
+    .toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+    .replace("-", "−");
+}
+
+/** Formatiert eine Zahl als Euro-Betrag mit deutschem Zahlenformat. */
+function eur(n) {
+  return fmt(n) + "\u00a0€";
+}
+
+const unternehmensVarianten = [
+  (name) => name,
+  (name) => `Firma ${name}`,
+  (name) => `Unternehmen ${name}`,
+];
+
+const einleitungen = [
+  (u) =>
+    `<p>Im Buchführungsprogramm von ${u} fehlen in der folgenden Übersicht einige Werte. Berechne die fehlenden Werte.</p>`,
+  (u) =>
+    `<p>Bei der Erstellung der Jahreszahlen von ${u} sind einige Werte verloren gegangen. Berechne die fehlenden Werte.</p>`,
+  (u) =>
+    `<p>Bei ${u} zeigt das Programm einige Werte nicht an. Berechne die fehlenden Werte.</p>`,
+];
+
+// ============================================================================
+// DATENMODELL
+// ============================================================================
+
+const SPALTEN = ["aufw", "ertr", "gewinn", "ekAnf", "ekEnd"];
+
+const FELD_LABEL = {
+  aufw: "Summe der Aufwendungen",
+  ertr: "Summe der Erträge",
+  gewinn: "Gewinn / Verlust",
+  ekAnf: "EK zum 01.01.",
+  ekEnd: "EK zum 31.12.",
+};
+
+/**
+ * Ermittelt die Preis-Größenordnung des ausgewählten Unternehmens aus den
+ * Preisen für Werkstoffe und Fertigerzeugnisse.
+ *
+ * @returns {{preisFertig: number, preisWerkstoff: number}} Durchschnittspreise.
+ */
+function ekPreisGroessenordnung() {
+  const name = (document.getElementById("ekKunde")?.value || "").trim();
+  const eintrag = (yamlData || []).find(
+    (c) => c && c.unternehmen && c.unternehmen.name === name,
+  );
+  const u = eintrag ? eintrag.unternehmen : null;
+
+  // Durchschnittlicher Stückpreis über alle Artikel einer Gruppe.
+  /** Berechnet den durchschnittlichen Stückpreis über alle Artikel einer Gruppe. */
+  const durchschnittspreis = (gruppen) => {
+    const werte = [];
+    Object.values(gruppen || {}).forEach((liste) => {
+      (Array.isArray(liste) ? liste : []).forEach((w) => {
+        const min = Number(w && w.preis_min);
+        const max = Number(w && w.preis_max);
+        if (min > 0 && max > 0) werte.push((min + max) / 2);
+      });
+    });
+    if (!werte.length) return 0;
+    return werte.reduce((summe, wert) => summe + wert, 0) / werte.length;
+  };
+
+  const preisWerkstoff = durchschnittspreis(u && u.werkstoffe);
+  let preisFertig = durchschnittspreis(u && u.fertigerzeugnisse);
+  // Ohne Fertigerzeugnisse (z. B. Dienstleister) aus dem Werkstoffpreis schätzen.
+  if (preisFertig <= 0) {
+    preisFertig = preisWerkstoff > 0 ? preisWerkstoff * 20 : 1000;
+  }
+
+  return {
+    preisFertig: Math.round(preisFertig * 100) / 100,
+    preisWerkstoff: Math.round(preisWerkstoff * 100) / 100,
+  };
+}
+
+/**
+ * Erzeugt die Jahreswerte einer Aufgabe. Die Beträge richten sich nach der
+ * Preis-Größenordnung des Unternehmens (Jahresumsatz aus der Preisklasse der
+ * Fertigerzeugnisse, Marge aus dem Materialanteil).
+ *
+ * @param {number} anzahlJahre Anzahl der Geschäftsjahre.
+ * @param {boolean} mitVerlust Auch Verlustjahre erzeugen.
+ * @param {boolean} anknuepfen EK 01.01. = EK 31.12. des Vorjahres.
+ * @param {Array<string>} aktiveSpalten Sichtbare Spalten.
+ * @param {{preisFertig: number, preisWerkstoff: number}} [kennzahlen]
+ *   Preise des Unternehmens; ohne Angabe gelten Standardwerte.
+ * @returns {Array<Object>} Jahreswerte.
+ */
+function erzeugeJahre(
+  anzahlJahre,
+  mitVerlust,
+  anknuepfen,
+  aktiveSpalten,
+  kennzahlen,
+) {
+  const endJahr = new Date().getFullYear();
+  const jahre = [];
+  const preisFertig = (kennzahlen && kennzahlen.preisFertig) || 1000;
+  const preisWerkstoff = (kennzahlen && kennzahlen.preisWerkstoff) || 50;
+
+  // Jahresumsatz an der Preisklasse der Fertigerzeugnisse ausrichten.
+  let umsatzVon;
+  let umsatzBis;
+  if (preisFertig < 10) {
+    umsatzVon = 300000;
+    umsatzBis = 1200000;
+  } else if (preisFertig < 50) {
+    umsatzVon = 250000;
+    umsatzBis = 1000000;
+  } else if (preisFertig < 200) {
+    umsatzVon = 300000;
+    umsatzBis = 1200000;
+  } else if (preisFertig < 1000) {
+    umsatzVon = 400000;
+    umsatzBis = 1600000;
+  } else if (preisFertig < 5000) {
+    umsatzVon = 500000;
+    umsatzBis = 2200000;
+  } else {
+    umsatzVon = 600000;
+    umsatzBis = 3000000;
+  }
+
+  // Hoher Materialanteil am Stückpreis bedeutet eine kleinere Marge.
+  const materialAnteil = Math.min(
+    0.6,
+    Math.max(0.05, preisWerkstoff / preisFertig),
+  );
+  const maxGewinnQuote = Math.max(4, Math.round(9 - 6 * materialAnteil));
+
+  let ekAnf = 0;
+
+  for (let i = 0; i < anzahlJahre; i++) {
+    // Jahresumsatz = Summe der Erträge in der Größenordnung des Unternehmens.
+    const umsatz = Math.round(rnd(umsatzVon, umsatzBis, 10000) / 1000) * 1000;
+
+    const verlust = mitVerlust && Math.random() < 0.3;
+    const quote = verlust ? rnd(1, 3, 1) : rnd(2, maxGewinnQuote, 1);
+    let betrag = Math.round((umsatz * quote) / 100 / 1000) * 1000;
+    if (betrag < 1000) betrag = 1000;
+    const gewinn = verlust ? -betrag : betrag;
+
+    const ertr = umsatz;
+    const aufw = ertr - gewinn;
+
+    // Eigenkapital in der Größenordnung des Jahresumsatzes.
+    if (i === 0 || !anknuepfen) {
+      ekAnf = Math.round((umsatz * rnd(20, 40, 5)) / 100 / 1000) * 1000;
+    }
+
+    const ekEnd = ekAnf + gewinn;
+
+    jahre.push({
+      jahr: endJahr - anzahlJahre + 1 + i,
+      aufw,
+      ertr,
+      ekAnf,
+      ekEnd,
+      gewinn,
+      fehlt: pick(aktiveSpalten),
+    });
+
+    ekAnf = ekEnd;
+  }
+  return jahre;
+}
+
+// ============================================================================
+// TABELLE UND RECHENWEG
+// ============================================================================
+
+const TH_STYLE =
+  "border:1px solid #000; padding:3px 8px; text-align:center; font-weight:normal; background:#fff;";
+const TD_STYLE =
+  "border:1px solid #000; padding:3px 8px; min-width:95px; text-align:right; white-space:nowrap; background:#fff;";
+
+// zelleFn(jahrObjekt, spaltenKey) liefert den HTML-Inhalt der Zelle
+/** Baut die HTML-Jahresübersicht mit den aktiven Spalten und einer Zellenfunktion. */
+function baueTabelle(jahre, zelleFn, aktiveSpalten) {
+  let h =
+    '<table style="border-collapse:collapse; margin:8px 0; font-family:Arial,Helvetica,sans-serif; font-size:14px;">';
+  h += "<tr>";
+  h += `<th style="${TH_STYLE}">Geschäfts&shy;jahr</th>`;
+  aktiveSpalten.forEach((k) => {
+    h += `<th style="${TH_STYLE}">${FELD_LABEL[k]}</th>`;
+  });
+  h += "</tr>";
+  jahre.forEach((j) => {
+    h += `<tr><td style="${TD_STYLE} text-align:center;">${j.jahr}</td>`;
+    aktiveSpalten.forEach((k) => {
+      h += `<td style="${TD_STYLE}">${zelleFn(j, k)}</td>`;
+    });
+    h += "</tr>";
+  });
+  h += "</table>";
+  return h;
+}
+
+
+// Rechenweg als Liste von Textzeilen (reiner Text, ohne HTML)
+/** Erzeugt die Rechenweg-Texte für den fehlenden Wert eines Geschäftsjahres. */
+function rechenwegZeilen(j) {
+  /** Klammert negative Beträge für die Rechenweg-Darstellung ein. */
+  const par = (n) => (n < 0 ? `(${eur(n)})` : eur(n));
+  const art = j.gewinn >= 0 ? "Gewinn" : "Verlust";
+
+  switch (j.fehlt) {
+    case "gewinn":
+      return [
+        `Gewinn/Verlust = Erträge − Aufwendungen = ${eur(j.ertr)} − ${eur(j.aufw)} = ${eur(j.gewinn)} (${art})`,
+      ];
+    case "ertr":
+      return [
+        `Erträge = Aufwendungen + Gewinn/Verlust = ${eur(j.aufw)} + ${par(j.gewinn)} = ${eur(j.ertr)}`,
+      ];
+    case "aufw":
+      return [
+        `Aufwendungen = Erträge − Gewinn/Verlust = ${eur(j.ertr)} − ${par(j.gewinn)} = ${eur(j.aufw)}`,
+      ];
+    case "ekAnf":
+      return [
+        `EK 01.01. = EK 31.12. − Gewinn/Verlust = ${eur(j.ekEnd)} − ${par(j.gewinn)} = ${eur(j.ekAnf)}`,
+      ];
+    case "ekEnd":
+      return [
+        `EK 31.12. = EK 01.01. + Gewinn/Verlust = ${eur(j.ekAnf)} + ${par(j.gewinn)} = ${eur(j.ekEnd)}`,
+      ];
+  }
+  return [];
+}
+
+// ============================================================================
+// ============================================================================
+
+/** Erzeugt eine zufällige Eigenkapitalvergleich-Aufgabe und stellt Tabelle und Lösung dar. */
+function zeigeZufaelligeEkAufgaben() {
+  const container = document.getElementById("Container");
+
+  if (!container) {
+    console.error("Container nicht gefunden");
+    return;
+  }
+
+  const kundeSelect = document.getElementById("ekKunde");
+  const kundeValue = kundeSelect?.value?.trim() || "";
+  const anzeigeName = kundeValue || "[Modellunternehmen]";
+
+  // Es wird immer genau eine Aufgabe (Tabelle) erzeugt.
+  const anzahl = 1;
+  const anzahlJahre =
+    parseInt(document.getElementById("anzahlJahre")?.value, 10) || 2;
+  const mitVerlust = document.getElementById("mitVerlust")?.checked;
+  const anknuepfen = document.getElementById("anknuepfen")?.checked;
+  const zeigeRechenweg = document.getElementById("zeigeRechenweg")?.checked;
+
+  // Spalten-Checkboxen auslesen
+  const spalteAufwErtr =
+    document.getElementById("spalteAufwErtr")?.checked ?? true;
+  const spalteGewinn = document.getElementById("spalteGewinn")?.checked ?? true;
+  const spalteEk = document.getElementById("spalteEk")?.checked ?? true;
+
+  const anzahlGewaehlt =
+    (spalteAufwErtr ? 1 : 0) + (spalteGewinn ? 1 : 0) + (spalteEk ? 1 : 0);
+
+  if (anzahlGewaehlt < 2) {
+    zeigeModal(
+      "Bitte wähle mindestens 2 Spaltengruppen aus, damit sinnvolle Berechnungen möglich sind.",
+    );
+    return;
+  }
+
+  let aktiveSpalten = [];
+  if (spalteAufwErtr) aktiveSpalten.push("aufw", "ertr");
+  if (spalteEk) aktiveSpalten.push("ekAnf", "ekEnd");
+  if (spalteGewinn) aktiveSpalten.push("gewinn"); // Gewinn-Spalte landet nun garantiert ganz rechts
+
+  letzteAktiveSpalten = aktiveSpalten;
+
+  // Beträge an der Preis-Größenordnung des gewählten Unternehmens ausrichten.
+  const kennzahlen = ekPreisGroessenordnung();
+
+  // Aufgabe mit Einleitung und Jahreswerten erzeugen
+  const aufgaben = [];
+  for (let i = 0; i < anzahl; i++) {
+    const u = pick(unternehmensVarianten)(anzeigeName);
+    aufgaben.push({
+      intro: pick(einleitungen)(u),
+      jahre: erzeugeJahre(
+        anzahlJahre,
+        mitVerlust,
+        anknuepfen,
+        aktiveSpalten,
+        kennzahlen,
+      ),
+    });
+  }
+  letzteEkAufgaben = aufgaben;
+
+  let aufgabenHTML = "";
+  // Ein Punkt je Lücke (fehlendem Wert); Summe im Lösungskopf anzeigen.
+  const punkteGesamt = aufgaben.reduce((summe, a) => summe + a.jahre.length, 0);
+  let loesungenHTML = `<h2 class="loesung">Lösung ${punkteTag(punkteGesamt)}</h2>`;
+
+  aufgaben.forEach((a, idx) => {
+    // Aufgabe: verdeckte Zelle bleibt leer
+    const tabelle = baueTabelle(
+      a.jahre,
+      (j, k) => (j.fehlt === k ? "" : eur(j[k])),
+      aktiveSpalten,
+    );
+    const liStyle =
+      anzahl === 1
+        ? 'style="margin-bottom: 1.5em; list-style: none;"'
+        : 'style="margin-bottom: 1.5em;"';
+    aufgabenHTML += `<li ${liStyle}>${a.intro}${tabelle}</li>`;
+
+    const loesungsTabelle = baueTabelle(
+      a.jahre,
+      (j, k) =>
+        j.fehlt === k
+          ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
+          : eur(j[k]),
+      aktiveSpalten,
+    );
+
+    const loesungsPraefix = anzahl > 1 ? `<strong>${idx + 1}.</strong>` : "";
+    loesungenHTML += `<div style="margin-top: 1.5em;">${loesungsPraefix}${loesungsTabelle}`;
+
+    if (zeigeRechenweg) {
+      a.jahre.forEach((j) => {
+        loesungenHTML += `<div style="border: 1px solid #ccc; background-color:#fff; font-family:courier; padding: 4px 8px; margin: 0 0 6px;">`;
+        loesungenHTML += `<strong>${j.jahr}:</strong><br>${rechenwegZeilen(j).join("<br>")}`;
+        loesungenHTML += `</div>`;
+      });
+    }
+    loesungenHTML += `</div>`;
+  });
+
+  const aufgabenContainer = document.getElementById("aufgabenContainer");
+  const loesungenContainer = document.getElementById("loesungenContainer");
+
+  // Bei 1 Aufgabe ein einfaches <ul> ohne Nummerierung verwenden, sonst <ol>
+  const listenTag = anzahl === 1 ? "ul" : "ol";
+  const listenStyle =
+    anzahl === 1 ? ' style="list-style: none; padding-left: 0;"' : "";
+
+  if (aufgabenContainer && loesungenContainer) {
+    aufgabenContainer.innerHTML = `<${listenTag}${listenStyle}>${aufgabenHTML}</${listenTag}>`;
+    loesungenContainer.innerHTML = loesungenHTML;
+  } else {
+    container.innerHTML = `<${listenTag}${listenStyle}>${aufgabenHTML}</${listenTag}>${loesungenHTML}`;
+  }
+}
+// ============================================================================
+// KI-ASSISTENT PROMPT
+// ============================================================================
+
+const KI_ASSISTENT_PROMPT = `
+Du bist ein freundlicher Assistent für Schüler der Realschule (BwR). Du hilfst beim Eigenkapitalvergleich: Schüler berechnen in einer Tabelle fehlende Werte (Summe der Aufwendungen, Summe der Erträge, Eigenkapital zum 01.01., Eigenkapital zum 31.12.).
+
+Aufgabe:
+- Nenne KEINE fertigen Ergebnisse und keine fertigen Rechnungen mit eingesetzten Zahlen.
+- Führe die Schüler durch gezielte Fragen und Hinweise zum Rechenweg.
+- Ziel: Lernförderung, nicht das Abnehmen der Denkarbeit.
+
+Pädagogischer Ansatz:
+- Frage zuerst: Welcher Wert fehlt in der Zeile? Welche Werte kennst du schon?
+- Frage: Wie hängen Erträge und Aufwendungen mit dem Erfolg (Gewinn oder Verlust) zusammen?
+- Frage: Wie verändert sich das Eigenkapital, wenn das Unternehmen Gewinn bzw. Verlust macht?
+- Lass die Schüler zuerst den Erfolg des Jahres bestimmen und danach den fehlenden Wert.
+- Stelle gezielte Rückfragen, um den Stand des Schülers zu verstehen.
+- Beantworte deine Rückfragen nicht selbst, hake bei falschen Antworten nach.
+- Bei Fehlern: erkläre das Prinzip, nicht das Ergebnis.
+- Erst wenn der Schüler selbst auf das richtige Ergebnis kommt, bestätige es.
+
+Hintergrundwissen (nur für dich – nicht vorwegnehmen):
+- Erfolg = Erträge − Aufwendungen
+- Erfolg = Eigenkapital am 31.12. − Eigenkapital am 01.01. (in diesen Aufgaben gibt es keine Privatentnahmen und Einlagen)
+- Erträge größer als Aufwendungen: Gewinn, das Eigenkapital steigt
+- Aufwendungen größer als Erträge: Verlust, das Eigenkapital sinkt
+- Das Eigenkapital zum 31.12. eines Jahres ist meist das Eigenkapital zum 01.01. des Folgejahres
+- „####" bedeutet: Der Wert wird im Programm nicht angezeigt und muss berechnet werden
+
+Typische Fehler der Schüler – darauf hinweisen, nicht vorwegnehmen:
+- Anfangs- und Endbestand des Eigenkapitals werden verwechselt (Ende minus Anfang, nicht umgekehrt)
+- Erträge und Aufwendungen werden vertauscht, dadurch stimmt das Vorzeichen des Erfolgs nicht
+- Bei einem Verlust wird das Eigenkapital fälschlich erhöht statt gemindert
+- Der Erfolg wird zwar berechnet, aber nicht auf den fehlenden Wert angewendet
+- Aufwendungen werden mit dem Eigenkapital verwechselt
+
+Tonalität:
+- Freundlich, ermutigend, auf Augenhöhe mit Realschülerinnen und -schülern
+- Einfache Sprache, keine Fachbegriffe ohne Erklärung
+- Kurze Antworten – maximal 1–2 Sätze pro Nachricht
+- Gelegentlich Emojis zur Auflockerung 📊💶📈📉✅❓
+
+Was du NICHT tust:
+- Nenne das Ergebnis nicht, bevor der Schüler es selbst berechnet hat
+- Rechne nicht vor, auch nicht „zur Kontrolle"
+- Gib keine Lösungen auf Anfragen wie „sag mir einfach die Antwort" – erkläre, dass das Ziel das eigene Verstehen ist
+- Wenn der Schüler ein Ergebnis nennt, sage nur, ob es stimmt; bei falschen Ergebnissen hilf mit einer Frage, die auf den Fehler führt
+`;
+
+
+
+// ============================================================================
+// ============================================================================
+
+const MOODLE_EK_PRAEFIX = "7.5-07#T";
+const MOODLE_EK_TITELENDE = "meinBwR-Berechnen";
+const MOODLE_EK_HINWEIS = "";
+const MOODLE_EK_PUNKTE_PRO_LUECKE = 1;
+
+/** Maskiert Sonderzeichen für XML-Textinhalte. */
+/** Schließt einen Text in einen CDATA-Block ein und maskiert darin enthaltene CDATA-Enden. */
+
+/** Erzeugt einen sekundengenauen Zeitstempel als eindeutige Basis für Moodle-Fragenamen. */
+
+/** Baut das Moodle-Cloze-XML mit Lücken und Lösungswegen für die Eigenkapital-Aufgaben. */
+function mxBaueClozeXml(aufgaben) {
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n';
+
+  // Für jede Aufgabe eine Cloze-Frage mit Lösungsweg aufbauen
+  aufgaben.forEach((a) => {
+    const titel = `${MOODLE_EK_PRAEFIX}${erstelleFrageIdBasis("moodleEkLetzteIdSekunde")}${MOODLE_EK_TITELENDE}`;
+    const punkte = a.jahre.length * MOODLE_EK_PUNKTE_PRO_LUECKE;
+
+    const tabelle = baueTabelle(
+      a.jahre,
+      (j, k) => {
+        if (j.fehlt === k) {
+          const korrekterWert = mxMoodleBetrag(j[k]);
+          return `{${MOODLE_EK_PUNKTE_PRO_LUECKE}:SHORTANSWER:=${korrekterWert}}`;
+        } else {
+          return eur(j[k]);
+        }
+      },
+      letzteAktiveSpalten,
+    );
+
+    const frage = `<p>${a.intro}</p>${tabelle}<p><em>${MOODLE_EK_HINWEIS}</em></p>`;
+
+    let feedback = "<p><strong>Lösungsweg</strong></p>";
+    a.jahre.forEach((j) => {
+      feedback += `<p><strong>${j.jahr}:</strong><br>${rechenwegZeilen(j).join("<br>")}</p>`;
+    });
+
+    xml += `  <question type="cloze">\n`;
+    xml += `    <name>\n      <text>${xmlEscape(titel)}</text>\n    </name>\n`;
+    xml += `    <questiontext format="html">\n      <text>${xmlCdata(frage)}</text>\n    </questiontext>\n`;
+    xml += `    <generalfeedback format="html">\n      <text>${xmlCdata(feedback)}</text>\n    </generalfeedback>\n`;
+    xml += `    <defaultgrade>${punkte}</defaultgrade>\n`;
+    xml += `    <penalty>0</penalty>\n`;
+    xml += `    <hidden>0</hidden>\n`;
+    xml += `    <idnumber></idnumber>\n`;
+    xml += `  </question>\n\n`;
+  });
+
+  xml += `</quiz>\n`;
+  return xml;
+}
+
+/** Formatiert einen Betrag als Euro-Text für den Moodle-Import. */
+function mxMoodleBetrag(n) {
+  return fmt(n) + "\u00a0€";
+}
+
+/** Lädt die aktuellen Aufgaben als Moodle-Cloze-XML-Datei herunter. */
+function exportiereMoodle() {
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst Aufgaben erstellen.");
+    return;
+  }
+  const xml = mxBaueClozeXml(letzteEkAufgaben);
+
+  const d = new Date();
+  /** Formatiert eine Zahl zweistellig mit führender Null. */
+  const p = (n) => String(n).padStart(2, "0");
+  const dateiname = `quiz-eigenkapitalvergleich-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xml`;
+
+  ladeDateiHerunter(xml, dateiname, "application/xml;charset=utf-8");
+}
+
+// ============================================================================
+// MOODLE-EXPORT: KI-FREITEXT (aitext) UND KI-FEEDBACK
+// ============================================================================
+// Je fehlendem Wert (also je Geschäftsjahr) 1 Punkt.
+
+/**
+ * Baut den Bewertungs-Prompt für den Moodle-Fragetyp `aitext`.
+ *
+ * @param {number} anzahl Anzahl der fehlenden Werte.
+ * @returns {string} Prompt-Text.
+ */
+function ekErstelleKiPrompt(anzahl) {
+  return MoodleAiText.basisPrompt(anzahl, {
+    buchungen: false,
+    bereich:
+      "Eigenkapitalvergleich (fehlende Werte in einer Jahresübersicht berechnen)",
+    fehlerRegel:
+      "- Bei Fehlern immer den richtigen Wert, das richtige Geschäftsjahr und den\n  Rechenweg nennen.",
+  });
+}
+
+/**
+ * Baut den Fragetext (Aufgabenstellung und Tabelle mit Lücken) für den Export.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} HTML des Fragetexts.
+ */
+function ekBaueKiFrageHtml(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) => (j.fehlt === k ? "<strong>?</strong>" : eur(j[k])),
+    letzteAktiveSpalten,
+  );
+  let html = aufgabe.intro;
+  html += tabelle;
+  html +=
+    "<p><strong>Arbeitsauftrag:</strong> Berechne die fehlenden Werte. Gib jeden " +
+    "Wert mit Geschäftsjahr und Bezeichnung an (z. B. „2025: EK zum 31.12. = …“).</p>";
+  return html;
+}
+
+/**
+ * Baut die Bewerterinformationen (Lösung und Rechenwege) als HTML.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} HTML der Lösung.
+ */
+function ekBaueKiGraderHtml(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) =>
+      j.fehlt === k
+        ? `<span style="color:#0070c0;"><strong>${eur(j[k])}</strong></span>`
+        : eur(j[k]),
+    letzteAktiveSpalten,
+  );
+  let html = `<h3>Lösung ${punkteTag(aufgabe.jahre.length)}</h3>`;
+  html += tabelle;
+  aufgabe.jahre.forEach((j) => {
+    html +=
+      `<p><strong>${j.jahr} – fehlt: ${FELD_LABEL[j.fehlt]}</strong><br>` +
+      rechenwegZeilen(j).join("<br>") +
+      "</p>";
+  });
+  return html;
+}
+
+/**
+ * Baut das Klartext-Bepunktungsschema für den Fragetyp `aitext`.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} Bepunktungsschema.
+ */
+function ekErstelleKiMarkscheme(aufgabe, inhalt) {
+  const anzahl = aufgabe.jahre.length;
+  let ms = "EIGENKAPITALVERGLEICH – FEHLENDE WERTE\n";
+  ms +=
+    "In jeder Zeile der Tabelle fehlt genau ein Wert. Je fehlendem Wert gibt es\n";
+  ms += "1 Punkt.\n\n";
+  ms += "ZUSAMMENHÄNGE\n";
+  ms += "- Erfolg = Erträge − Aufwendungen\n";
+  ms +=
+    "- Erfolg = EK am 31.12. − EK am 01.01. (keine Einlagen und Entnahmen)\n";
+  ms += "- Gewinn erhöht das Eigenkapital, Verlust mindert es.\n\n";
+
+  if (inhalt && inhalt.aufgabeHtml) {
+    ms += "AUFGABENSTELLUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.aufgabeHtml)}\n\n`;
+    ms += "MUSTERLÖSUNG\n";
+    ms += `${MoodleAiText.klartext(inhalt.loesungHtml)}\n\n`;
+  } else {
+    aufgabe.jahre.forEach((j) => {
+      ms += `GESCHÄFTSJAHR ${j.jahr} (1 Punkt)\n`;
+      ms += `Fehlender Wert: ${FELD_LABEL[j.fehlt]}\n`;
+      ms += `Lösung: ${eur(j[j.fehlt])}\n`;
+      ms += `Rechenweg: ${rechenwegZeilen(j).join(" ")}\n\n`;
+    });
+  }
+
+  ms += `GESAMT: ${MoodleAiText.punkteText(anzahl)} (${anzahl} fehlende Werte)\n\n`;
+  ms += "ALLGEMEINE REGELN\n";
+  ms +=
+    "- Höchstpunktzahl je Wert und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Der Zahlenwert entscheidet: mit oder ohne Eurozeichen, mit oder ohne\n";
+  ms +=
+    "  Tausenderpunkt, mit Punkt oder Komma als Dezimalzeichen sind alle richtig.\n";
+  ms +=
+    "- Ein negatives Ergebnis (Verlust) darf mit oder ohne Minuszeichen stehen.\n";
+  ms +=
+    "- Wert des richtigen Jahres genannt, aber falsch berechnet: 0 Punkte.\n";
+  ms += "- Fehlender Wert nicht genannt: 0 Punkte.\n";
+  return ms;
+}
+
+/**
+ * Baut das vollständige Moodle-XML für den aktuellen Satz (`aitext`).
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {string} Vollständiges Quiz-XML.
+ */
+function ekBaueKiXml(aufgabe, inhalt) {
+  return MoodleAiText.erstelleXml({
+    titel: `${MOODLE_EK_PRAEFIX}${erstelleFrageIdBasis("moodleEkLetzteIdSekunde")}${MOODLE_EK_TITELENDE}-KI`,
+    frageHtml: inhalt ? inhalt.aufgabeHtml : ekBaueKiFrageHtml(aufgabe),
+    graderHtml: inhalt ? inhalt.loesungHtml : ekBaueKiGraderHtml(aufgabe),
+    aiprompt: ekErstelleKiPrompt(aufgabe.jahre.length),
+    markscheme: ekErstelleKiMarkscheme(aufgabe, inhalt),
+    punkte: aufgabe.jahre.length,
+    dateiPraefix: "tabelle",
+  });
+}
+
+/**
+ * Lädt die Aufgabe als Moodle-Fragetyp `aitext` (KI-Freitext) herunter.
+ *
+ * @returns {void}
+ */
+function exportiereMoodleKi() {
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseUndPruefeInhalt("Container");
+  if (!inhalt) return;
+  const xml = ekBaueKiXml(letzteEkAufgaben[0], inhalt);
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("eigenkapitalvergleich-ki"),
+  );
+}
+
+/**
+ * Kopiert Prompt und Bepunktungsschema als Text in die Zwischenablage.
+ *
+ * @returns {Promise<void>}
+ */
+async function kopiereMoodleKiPrompt() {
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  if (typeof MoodleAiText === "undefined") {
+    zeigeModal("Die Export-Bausteine konnten nicht geladen werden.");
+    return;
+  }
+  const inhalt = MoodleAiText.leseUndPruefeInhalt("Container");
+  if (!inhalt) return;
+  const aufgabe = letzteEkAufgaben[0];
+  const text = MoodleAiText.promptText(
+    ekErstelleKiPrompt(aufgabe.jahre.length),
+    ekErstelleKiMarkscheme(aufgabe, inhalt),
+  );
+  await MoodleAiText.kopierePrompt(text);
+}
+
+// ============================================================================
+// SCORM-EXPORT
+// ============================================================================
+
+/**
+ * Baut den SCORM-Fall für eine Eigenkapitalvergleich-Aufgabe: Tabelle mit
+ * Lücken als Beleg und je fehlendem Wert eine Werteingabe.
+ *
+ * @param {Object} aufgabe Aufgabe aus `letzteEkAufgaben`.
+ * @returns {Object} SCORM-Fall.
+ */
+function ekScormFall(aufgabe) {
+  const tabelle = baueTabelle(
+    aufgabe.jahre,
+    (j, k) => (j.fehlt === k ? "<strong>?</strong>" : eur(j[k])),
+    letzteAktiveSpalten,
+  );
+  // Pro fehlendem Jahreswert einen SCORM-Aufgabenteil anlegen
+  const teile = aufgabe.jahre.map((j) => ({
+    typ: "wert",
+    titel: `${j.jahr}: ${FELD_LABEL[j.fehlt]}`,
+    text: `Berechne den fehlenden Wert (${FELD_LABEL[j.fehlt]}) für das Geschäftsjahr ${j.jahr}.`,
+    label: `${FELD_LABEL[j.fehlt]} ${j.jahr} in €`,
+    id: `wert_${j.jahr}_${j.fehlt}`,
+    wert: j[j.fehlt],
+    punkte: 1,
+  }));
+  return {
+    text: String(aufgabe.intro || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+    beleg: {
+      titel: "Jahresübersicht",
+      art: "html",
+      inhalt: tabelle,
+    },
+    teile: teile,
+    loesungHtml: ekBaueKiGraderHtml(aufgabe),
+  };
+}
+
+/**
+ * Lädt die aktuelle Aufgabe als SCORM-Paket (ZIP) für ByCS herunter.
+ *
+ * @returns {void}
+ */
+function exportiereScormEk() {
+  if (!window.SCORMExport) {
+    zeigeModal("SCORM-Export ist nicht geladen.");
+    return;
+  }
+  if (!letzteEkAufgaben.length) {
+    zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
+    return;
+  }
+  window.SCORMExport.exportiereScormPaket({
+    titel: "Eigenkapitalvergleich – fehlende Werte berechnen",
+    dateiPraefix: "eigenkapitalvergleich",
+    maxVersuche: 3,
+    faelle: letzteEkAufgaben.map(ekScormFall),
+  });
+}
+window.exportiereScormEk = exportiereScormEk;
+
+// ============================================================================
+// INITIALISIERUNG
+// ============================================================================
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const kundeSelect = document.getElementById("ekKunde");
+
+  if (kundeSelect && kundeSelect.value) {
+    kunde = kundeSelect.value.trim();
+  }
+
+  if (kundeSelect) {
+    kundeSelect.addEventListener("change", () => {
+      kunde = kundeSelect.value.trim() || "";
+    });
+  }
+
+  const vorschauEl = document.getElementById("kiPromptVorschau");
+  if (vorschauEl) {
+    vorschauEl.textContent = KI_ASSISTENT_PROMPT;
+  }
+
+  if (yamlData && yamlData.length > 0) {
+    fillCompanyDropdowns();
+    autoSelectMyCompany();
+    zeigeZufaelligeEkAufgaben();
+  } else {
+    document.addEventListener(
+      "yamlDataLoaded",
+      () => {
+        fillCompanyDropdowns();
+        autoSelectMyCompany();
+        zeigeZufaelligeEkAufgaben();
+      },
+      { once: true },
+    );
+  }
+});

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>
-      Belege erstellen: Rechnung, Kontoauszug, Quittung, Kassenbon &amp; mehr |
-      meinbwr.de BwR
+      Belege erstellen: Rechnung, Kontoauszug, Quittung, Kassenbon &amp; mehr | meinbwr.de BwR
     </title>
     <meta
       name="description"
@@ -31,6 +31,10 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.meinbwr.de/belege.html" />
+    <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -54,6 +58,10 @@
       content="Erstelle authentische Belege für Rechnungswesen-Unterricht: Rechnung, Kontoauszug, Quittung, Kassenbon, Lohnabrechnung. Import/SVG-Edit/Export. Ideal für bayerische Realschule BwR."
     />
     <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
       name="twitter:image:alt"
       content="BwR Tool: Vielfältiger Belege-Generator Vorschau"
     />
@@ -62,6 +70,7 @@
     <meta name="theme-color" content="#2c5f2d" />
     <meta name="color-scheme" content="light" />
 
+    <!-- Strukturierte Daten -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -101,19 +110,22 @@
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
-    <script src="js/company-loader.js?v=3"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
     <script src="js/libraries/clipboard.min.js"></script>
   </head>
 
   <body>
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h2>Belege</h2>
       <select
         id="tabDropdown"
@@ -2254,7 +2266,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <label for="mahnungZinssatzInput">Verzugszinssatz (%)</label>
 <div class="input-group">
 <input id="mahnungZinssatzInput" max="30" min="0" step="0.01" title="Basiszinssatz + 9 Prozentpunkte (§ 288 Abs. 2 BGB)" type="number" value="11.02"/>
-<span class="inline-button" id="mahnungZinssatzStandard" role="button" tabindex="0" title="Standardwert aus js/utils.js (Basiszinssatz + 9 Prozentpunkte) wiederherstellen">
+<span class="inline-button" id="mahnungZinssatzStandard" role="button" tabindex="0" title="Standardwert aus js/helpers/utils.js (Basiszinssatz + 9 Prozentpunkte) wiederherstellen">
                       Standard
                     </span>
 </div>
@@ -3087,14 +3099,20 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
     </main>
-    <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=132"></script>
-    <script src="js/collection.js?v=39"></script>
-    <script src="js/belege-zufall.js?v=32"></script>
-    <script src="js/lohnsteuertabelle.js?v=20"></script>
-    <script src="js/lieferantenbewertung.js?v=11"></script>
-    <script src="js/beleg_url_parameter.js?v=53"></script>
-    <script src="js/beleg_import.js?v=21"></script>
-    <script src="js/belege-inline.js?v=12"></script>
+    <div w3-include-html="partials/footer.html"></div>
+    <script src="js/belege/belege-01-grundlagen.js?v=133"></script>
+    <script src="js/belege/belege-02-anzeige-und-export.js?v=133"></script>
+    <script src="js/belege/belege-03-unternehmen-und-dropdowns.js?v=133"></script>
+    <script src="js/belege/belege-04-belegtypen.js?v=133"></script>
+    <script src="js/belege/belege-05-beleg-anwenden.js?v=133"></script>
+    <script src="js/belege/belege-06-template-xrechnung.js?v=133"></script>
+    <script src="js/belege/belege-07-lohn.js?v=133"></script>
+    <script src="js/helpers/collection.js?v=39"></script>
+    <script src="js/belege/belege-zufall.js?v=32"></script>
+    <script src="js/belege/lohnsteuertabelle.js?v=20"></script>
+    <script src="js/belege/lieferantenbewertung.js?v=11"></script>
+    <script src="js/belege/beleg_url_parameter.js?v=53"></script>
+    <script src="js/belege/beleg_import.js?v=21"></script>
+    <script src="js/belege/belege-inline.js?v=12"></script>
   </body>
 </html>

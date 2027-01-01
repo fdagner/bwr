@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
@@ -6,25 +6,25 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>
-      meinbwr.de – BwR Unterrichtsmaterial &amp; Belege-Generator Realschule
-      Bayern
+      meinbwr.de – BwR Unterrichtsmaterial &amp; Belege-Generator Realschule Bayern
     </title>
     <meta
       name="description"
       content="Kostenloses BwR-Portal für bayerische Realschulen: Erstelle Belege, Geschäftsfälle, T-Konten, Schemata, Diagramme &amp; Aufgaben – alles ByCS-optimiert (PNG/SVG/Clipboard). Lokal im Browser, keine Registrierung, datenschutzkonform. Ideal für Rechnungswesen-Unterricht, Prüfungen &amp; Leistungsnachweise."
     />
     <link rel="canonical" href="https://www.meinbwr.de/" />
+    <meta name="robots" content="index, follow" />
     <link
       rel="alternate"
       type="application/rss+xml"
       title="meinbwr.de Neuigkeiten"
       href="https://www.meinbwr.de/feed.xml"
     />
-    <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
     <meta
@@ -98,35 +98,26 @@
               "position": 1,
               "name": "Startseite",
               "item": "https://www.meinbwr.de/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Startseite",
-              "item": "https://www.meinbwr.de/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "meinbwr.de",
-              "item": "https://www.meinbwr.de/"
             }
           ]
         }
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
-    <script src="js/company-loader.js?v=3"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
   </head>
 
   <body>
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <section class="intro">
         <p class="intro-lead">
           meinBWR ist ein Aufgaben-Generator für BwR an der bayerischen
@@ -245,7 +236,7 @@
             <strong>Aktuell als Modellunternehmen gespeichert:</strong>
             <span id="myCompanyName">-</span>
             <button
-              data-on-click='[{"fn":"clearMyCompany","args":[]}]'
+              data-on-click='[{"fn":"entferneStandardUnternehmen","args":[]}]'
               class="btn-company-remove"
             >
               ✕ Entfernen
@@ -849,11 +840,11 @@
       </div>
     </div>
 
-    <script src="js/showroom.js?v=44"></script>
-    <script src="js/news.js?v=5"></script>
-    <script src="js/anleitungen.js?v=9"></script>
-    <script src="js/index.js?v=40"></script>
-    <div w3-include-html="footer.html"></div>
+    <script src="js/pages/showroom.js?v=44"></script>
+    <script src="js/pages/news.js?v=5"></script>
+    <script src="js/pages/anleitungen.js?v=9"></script>
+    <script src="js/pages/index.js?v=40"></script>
+    <div w3-include-html="partials/footer.html"></div>
 
   </body>
 </html>

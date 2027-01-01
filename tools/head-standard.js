@@ -1,3 +1,4 @@
+"use strict";
 /**
  * @file Zentrale Konfiguration und Helfer für den einheitlichen `<head>`-Aufbau
  * der meinbwr.de-Seiten.
@@ -25,8 +26,7 @@ const DEFAULT_OG_LOCALE = "de_DE";
 
 const CSP_STANDARD =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:";
-const CSP_BELEGE =
-  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:";
+const CSP_BELEGE = CSP_STANDARD;
 
 /** Seiten, die kein eigenständiges HTML-Dokument mit `<head>` sind. */
 const EXCLUDED_PAGES = new Set(["partials/navigation.html", "partials/footer.html"]);

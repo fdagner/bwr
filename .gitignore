@@ -1,5 +1,12 @@
 # Eigenständige Arbeitshilfe für Lehrkräfte – wird extern verteilt und
 # deshalb nicht im Repository geführt.
 moodle-aitext.html
+# Lokale Arbeits- und Prüfdateien, nicht committen.
+CHECKLISTE.md
+js-analyse-pruefliste.md
+# Windows-/NAS-Artefakte.
+Thumbs.db
+desktop.ini
+.DS_Store
 # Sync-Konfliktkopien von DiskStation ignorieren.
 *_DiskStation_*

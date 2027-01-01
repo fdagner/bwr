@@ -1,0 +1,1497 @@
+"use strict";
+/**
+ * @file Aufgaben-Generator Laufende Buchungen mit Kontonummern (LB 8.1).
+ */
+// ============================================================================
+// ============================================================================
+// Einkauf, einfacher Verkauf) mit Kontonummern aus dem zentralen Kontenplan.
+//
+// Quellen:
+//                   (angezeigt auf parameter-uebersicht.html)
+//                   js/belege/beleg_url_parameter.js (URL_PARAM_CONFIG)
+// ============================================================================
+
+// Kapselt den Generator, damit nur die Exporte am window-Objekt landen.
+(function () {
+  "use strict";
+
+  if (typeof window.kontoLabel !== "function") {
+    console.error(
+      "lb8-1-laufende-buchung: js/helpers/utils.js wurde nicht geladen.",
+    );
+    return;
+  }
+
+  const K = {
+    GR: kontoLabel("0500"),
+    BVG: kontoLabel("0530"),
+    MA: kontoLabel("0700"),
+    FP: kontoLabel("0840"),
+    BM: kontoLabel("0860"),
+    BGA: kontoLabel("0870"),
+    R: kontoLabel("2000"),
+    F: kontoLabel("2010"),
+    H: kontoLabel("2020"),
+    B: kontoLabel("2030"),
+    FO: kontoLabel("2400"),
+    VORST: kontoLabel("2600"),
+    BK: kontoLabel("2800"),
+    KA: kontoLabel("2880"),
+    EK: kontoLabel("3000"),
+    KBKV: kontoLabel("4200"),
+    LBKV: kontoLabel("4250"),
+    VE: kontoLabel("4400"),
+    UST: kontoLabel("4800"),
+    UEFE: kontoLabel("5000"),
+    AWR: kontoLabel("6000"),
+    AWF: kontoLabel("6010"),
+    AWH: kontoLabel("6020"),
+    AWB: kontoLabel("6030"),
+  };
+
+  /** Liefert die Kontobezeichnung zu einer Kontonummer aus dem Kontenplan. */
+  const k = (nr) => K[nr] || kontoLabel(nr);
+
+  const ustRoh = window.UST_REGEL;
+  const UST_SATZ =
+    ustRoh === null ||
+    ustRoh === undefined ||
+    ustRoh === "" ||
+    !Number.isFinite(Number(ustRoh))
+      ? 19
+      : Math.min(100, Math.max(0, Number(ustRoh)));
+
+  const MAX_GF = 20;
+
+  let kunde = "[Modellunternehmen]";
+  let letzteGeschaeftsfaelle = [];
+
+  /** Liefert einen bereinigten Text oder den angegebenen Fallback. */
+  function textOder(wert, fallback) {
+    if (typeof wert === "string" && wert.trim()) return wert.trim();
+    if (typeof wert === "number" && Number.isFinite(wert)) return String(wert);
+    return fallback;
+  }
+
+  // ==========================================================================
+  // Geschäftsfall-Typen
+  // kat: bestand | einkauf | verkauf
+  // typ: einfach | einfach_ust | verkauf_ust | zusammengesetzt
+  // ==========================================================================
+
+  // Geringwertige Wirtschaftsgüter (GWG) gehören bis 800 € netto auf das Konto
+  // 0890 und werden sofort abgeschrieben. Zufällige Käufe von Büromaschinen
+  // (0860) oder Geschäftsausstattung (0870) müssen deshalb deutlich darüber
+  // liegen, damit die Buchung eindeutig ist.
+  const GWG_GRENZE_NETTO = 800;
+  const BGA_MINDEST_NETTO = 1000;
+
+  const geschaeftsfallTypen = [
+    {
+      id: "tilgung_ve_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4400",
+      haben: "2800",
+      min: 5000,
+      max: 40000,
+      belegtyp: "kontoauszug",
+      artikel: "Zahlung Rechnung Nr. 874",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} begleicht eine offene Rechnung bei {schuldner} per Banküberweisung",
+        "{kunde} überweist den ausstehenden Rechnungsbetrag an {schuldner}",
+        "{kunde} zahlt eine offene Liefererschuld an {schuldner} durch Banküberweisung",
+      ],
+    },
+    {
+      id: "tilgung_ve_kasse",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4400",
+      haben: "2880",
+      min: 500,
+      max: 5000,
+      belegtyp: null,
+      artikel: "Barzahlung offene Rechnung Nr. 387",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} begleicht eine offene Rechnung bei {schuldner} in bar",
+        "{kunde} zahlt eine Liefererschuld an {schuldner} in bar",
+      ],
+    },
+    {
+      id: "eingang_fo_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "2800",
+      haben: "2400",
+      min: 1000,
+      max: 20000,
+      belegtyp: "kontoauszug",
+      artikel: "Bezahlung Rechnung",
+      branchenKat: "alle",
+      vorlagen: [
+        "Unser Kunde {schuldner} begleicht seine offene Rechnung per Banküberweisung",
+        "{schuldner} überweist uns den ausstehenden Rechnungsbetrag",
+        "Es geht eine Überweisung von {schuldner} für eine offene Rechnung auf unserem Bankkonto ein",
+      ],
+    },
+    {
+      id: "eingang_fo_kasse",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "2880",
+      haben: "2400",
+      min: 200,
+      max: 5000,
+      belegtyp: null,
+      artikel: "Barzahlung Kundenrechnung",
+      branchenKat: "alle",
+      vorlagen: [
+        "Unser Kunde {schuldner} begleicht seine offene Rechnung in bar",
+        "{schuldner} zahlt uns den offenen Rechnungsbetrag in bar",
+      ],
+    },
+    {
+      id: "tilgung_lbkv_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4250",
+      haben: "2800",
+      min: 5000,
+      max: 50000,
+      belegtyp: "kontoauszug",
+      artikel: "Tilgung langfr. Bankdarlehen",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} zahlt eine Darlehensrate per Banküberweisung zurück",
+        "{kunde} tilgt eine Rate des langfristigen Bankdarlehens per Überweisung",
+      ],
+    },
+    {
+      id: "tilgung_kbkv_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4200",
+      haben: "2800",
+      min: 3000,
+      max: 20000,
+      belegtyp: "kontoauszug",
+      artikel: "Tilgung Kontokorrentkredit",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} tilgt den kurzfristigen Bankkredit durch Banküberweisung",
+        "{kunde} begleicht einen Kredit mit Laufzeit von 10 Monaten per Lastschrift",
+      ],
+    },
+    {
+      id: "umwandlung_ve_kbkv",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4400",
+      haben: "4200",
+      min: 5000,
+      max: 40000,
+      belegtyp: null,
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} wandelt eine Liefererschuld in einen kurzfristigen Bankkredit um",
+        "Eine Verbindlichkeit gegenüber einem Lieferanten wird in einen kurzfristigen Kredit umgewandelt",
+      ],
+    },
+    {
+      id: "umwandlung_kbkv_lbkv",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "4200",
+      haben: "4250",
+      min: 5000,
+      max: 40000,
+      belegtyp: null,
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} wandelt einen kurzfristigen Bankkredit in einen langfristigen Bankkredit um",
+        "Ein kurzfristiger Bankkredit wird in ein langfristiges Darlehen umgewandelt",
+      ],
+    },
+    {
+      id: "aufnahme_lbkv_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "2800",
+      haben: "4250",
+      min: 20000,
+      max: 100000,
+      belegtyp: "kontoauszug",
+      artikel: "Aufnahme Bankdarlehen",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} nimmt ein langfristiges Bankdarlehen auf – der Betrag wird dem Konto gutgeschrieben",
+        "{kunde} erhält einen Kredit mit einer Laufzeit von 2 Jahren, der auf das Bankkonto überwiesen wird",
+      ],
+    },
+    {
+      id: "bareinzahlung_bank",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "2800",
+      haben: "2880",
+      min: 1000,
+      max: 10000,
+      belegtyp: "kontoauszug",
+      artikel: "Bareinzahlung",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} zahlt Bargeld aus der Kasse auf das Bankkonto ein",
+        "{kunde} legt einen Teil des Kassenbestands auf das Bankkonto",
+      ],
+    },
+    {
+      id: "barabhebung_kasse",
+      kat: "bestand",
+      typ: "einfach",
+      soll: "2880",
+      haben: "2800",
+      min: 500,
+      max: 5000,
+      belegtyp: "kontoauszug",
+      artikel: "Barabhebung",
+      branchenKat: "alle",
+      vorlagen: [
+        "{kunde} hebt Bargeld vom Bankkonto ab",
+        "{kunde} entnimmt dem Bankkonto Bargeld für die Kasse",
+      ],
+    },
+
+    {
+      id: "kauf_awr_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "6000",
+      haben: "4400",
+      werkstoff: "AWR",
+      min: 2000,
+      max: 20000,
+      belegtyp: "rechnung",
+      branchenKat: "handel",
+      einheit: "kg",
+      artikelListe: ["Rohstoffe", "Holzbretter", "Stahlbleche"],
+      vorlagen: [
+        "{kunde} kauft {artikel}, es geht eine Eingangsrechnung ein",
+        "Von {lieferant} werden {artikel} beschafft, eine Rechnung liegt vor",
+        "{kunde} bezieht {artikel} gegen Rechnung",
+      ],
+    },
+    {
+      id: "kauf_awf_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "6010",
+      haben: "4400",
+      werkstoff: "AWF",
+      min: 2000,
+      max: 20000,
+      belegtyp: "rechnung",
+      branchenKat: "MA",
+      einheit: "Stück",
+      artikelListe: ["Fremdbauteile", "Schaltwerke", "Bremssättel"],
+      vorlagen: [
+        "{kunde} bezieht {artikel} auf Ziel, eine Eingangsrechnung geht ein",
+        "{kunde} kauft {artikel} gegen Rechnung",
+        "Für {kunde} liegt eine Rechnung über {artikel} vor",
+      ],
+    },
+    {
+      id: "kauf_awh_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "6020",
+      haben: "4400",
+      werkstoff: "AWH",
+      min: 500,
+      max: 5000,
+      belegtyp: "rechnung",
+      branchenKat: "handel",
+      einheit: "kg",
+      artikelListe: ["Hilfsstoffe", "Schrauben", "Klebstoff"],
+      vorlagen: [
+        "{kunde} kauft {artikel}, eine Eingangsrechnung geht ein",
+        "{kunde} beschafft {artikel} auf Ziel",
+        "Von {lieferant} werden {artikel} bezogen, eine Rechnung liegt vor",
+      ],
+    },
+    {
+      id: "kauf_awb_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "6030",
+      haben: "4400",
+      werkstoff: "AWB",
+      min: 500,
+      max: 8000,
+      belegtyp: "rechnung",
+      branchenKat: "alle",
+      einheit: "Ltr.",
+      artikelListe: ["Betriebsstoffe", "Strom", "Schmierstoffe"],
+      vorlagen: [
+        "{kunde} erhält eine Rechnung über {artikel}",
+        "Für {kunde} geht eine Rechnung über {artikel} ein",
+        "{kunde} beschafft {artikel} auf Ziel, eine Rechnung liegt vor",
+      ],
+    },
+    {
+      id: "kauf_awr_bar",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "6000",
+      haben: "2880",
+      werkstoff: "AWR",
+      min: 200,
+      max: 2000,
+      belegtyp: "kassenbon",
+      branchenKat: "handel",
+      einheit: "kg",
+      artikelListe: ["Rohstoffe", "Holzbretter", "Stahlbleche"],
+      vorlagen: [
+        "{kunde} kauft {artikel} in bar, ein Kassenbon liegt vor",
+        "{kunde} bezahlt {artikel} bar an der Kasse",
+      ],
+    },
+    {
+      id: "kauf_bga_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "0870",
+      haben: "4400",
+      // Über der GWG-Grenze (800 € netto): sonst wäre das Wirtschaftsgut ein
+      // geringwertiges Wirtschaftsgut (0890) und nicht der BGA zuzuordnen.
+      min: 1000,
+      max: 8000,
+      belegtyp: "rechnung",
+      branchenKat: "BGA",
+      einheit: "Stück",
+      artikelListe: [
+        "Funktionsmöbel für das Büro",
+        "Büromöbel",
+        "Schreibtische und Stühle",
+      ],
+      vorlagen: [
+        "{kunde} kauft {artikel} auf Ziel, hierfür geht eine Rechnung ein",
+        "{kunde} erwirbt {artikel} gegen Rechnung",
+      ],
+    },
+    {
+      id: "kauf_bm_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "0860",
+      haben: "4400",
+      // Über der GWG-Grenze (800 € netto): sonst wäre ein Drucker ein
+      // geringwertiges Wirtschaftsgut (0890) und nicht Büromaschinen.
+      // Obergrenze bewusst niedrig – Büromaschinen sind keine Großinvestition.
+      min: 1000,
+      max: 3000,
+      belegtyp: "rechnung",
+      branchenKat: "BGA",
+      einheit: "Stück",
+      artikelListe: ["Drucker", "Multifunktionsgerät", "Kopierer"],
+      sachanlageTyp: { prefixe: ["T", "M", "K"], ziffern: [1, 99] },
+      vorlagen: [
+        "{kunde} kauft {artikel} auf Ziel, es geht eine Rechnung ein",
+        "{kunde} erwirbt {artikel} gegen Rechnung",
+      ],
+    },
+    {
+      id: "kauf_ma_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "0700",
+      haben: "4400",
+      min: 20000,
+      max: 150000,
+      belegtyp: "rechnung",
+      branchenKat: "MA",
+      einheit: "Stück",
+      artikelListe: ["Fertigungsmaschine", "Stanzmaschine", "CNC-Fräse"],
+      sachanlageTyp: { prefixe: ["F", "S", "C"], ziffern: [100, 999] },
+      vorlagen: [
+        "{kunde} kauft {artikel} gegen Rechnung",
+        "{kunde} schafft {artikel} auf Ziel an, es geht eine Rechnung ein",
+      ],
+    },
+    {
+      id: "kauf_fp_ziel",
+      kat: "einkauf",
+      typ: "einfach_ust",
+      soll: "0840",
+      haben: "4400",
+      min: 30000,
+      max: 80000,
+      belegtyp: "rechnung",
+      branchenKat: "FP",
+      einheit: "Stück",
+      artikelListe: ["Lieferwagen", "Kastenwagen", "Transporter"],
+      vorlagen: [
+        "{kunde} kauft einen neuen Lieferwagen auf Ziel, hierfür geht eine Rechnung ein",
+        "{kunde} schafft einen Kastenwagen auf Ziel an, es geht eine Rechnung ein",
+      ],
+    },
+
+    {
+      id: "verkauf_uefe_fo",
+      kat: "verkauf",
+      typ: "verkauf_ust",
+      soll: "2400",
+      haben: "5000",
+      min: 2000,
+      max: 30000,
+      belegtyp: "rechnung",
+      branchenKat: "alle",
+      einheit: "Stück",
+      artikelListe: ["eigene Erzeugnisse"],
+      vorlagen: [
+        "{kunde} stellt eine Ausgangsrechnung für {artikel} aus",
+        "{kunde} liefert {artikel} auf Ziel",
+        "{kunde} verkauft {artikel} gegen Rechnung",
+        "{kunde} sendet eine Rechnung über {artikel} an einen Kunden",
+      ],
+    },
+    {
+      id: "verkauf_fp_fo",
+      kat: "verkauf",
+      typ: "verkauf_ust",
+      soll: "2400",
+      haben: "0840",
+      min: 5000,
+      max: 40000,
+      belegtyp: "rechnung",
+      branchenKat: "alle",
+      einheit: "Stück",
+      artikelListe: ["PKW (gebraucht)", "Firmenfahrzeug (gebraucht)", "Transporter (gebraucht)"],
+      vorlagen: [
+        "{kunde} verkauft einen gebrauchten Firmenwagen auf Rechnung",
+        "{kunde} veräußert ein altes Firmenfahrzeug gegen Rechnung",
+      ],
+    },
+    {
+      id: "verkauf_ma_fo",
+      kat: "verkauf",
+      typ: "verkauf_ust",
+      soll: "2400",
+      haben: "0700",
+      min: 3000,
+      max: 30000,
+      belegtyp: "rechnung",
+      branchenKat: "MA",
+      einheit: "Stück",
+      artikelListe: ["Fertigungsmaschine (gebraucht)", "Drehmaschine (gebraucht)", "Stanzmaschine (gebraucht)"],
+      vorlagen: [
+        "{kunde} verkauft eine gebrauchte Fertigungsmaschine auf Rechnung",
+        "{kunde} veräußert eine ausgemusterte Drehmaschine gegen Rechnung",
+      ],
+    },
+    {
+      id: "verkauf_bm_fo",
+      kat: "verkauf",
+      typ: "verkauf_ust",
+      soll: "2400",
+      haben: "0860",
+      min: 300,
+      max: 3000,
+      belegtyp: "rechnung",
+      branchenKat: "alle",
+      einheit: "Stück",
+      artikelListe: ["Computer (gebraucht)", "Bürotechnik (gebraucht)", "Drucker (gebraucht)"],
+      vorlagen: [
+        "{kunde} verkauft einen gebrauchten Computer auf Rechnung",
+        "{kunde} veräußert ausgemusterte Bürotechnik auf Rechnung",
+      ],
+    },
+
+    {
+      id: "kauf_lw_ka_ve",
+      kat: "einkauf",
+      typ: "zusammengesetzt",
+      form: "kauf_teilzahlung",
+      soll: "0840",
+      haben: ["2880", "4400"],
+      min: 40000,
+      max: 80000,
+      anteilKasse: [0.1, 0.3],
+      zahlungA: "bar",
+      zahlungB: "auf Ziel",
+      belegtyp: null,
+      branchenKat: "FP",
+      einheit: "Stück",
+      artikelListe: ["Lieferwagen", "Kastenwagen", "Transporter"],
+      vorlagen: [
+        "{kunde} kauft einen neuen Lieferwagen",
+        "{kunde} erwirbt einen neuen Kastenwagen",
+      ],
+    },
+    {
+      id: "kauf_lw_bk_ve",
+      kat: "einkauf",
+      typ: "zusammengesetzt",
+      form: "kauf_teilzahlung",
+      soll: "0840",
+      haben: ["2800", "4400"],
+      min: 40000,
+      max: 100000,
+      anteilKasse: [0.15, 0.4],
+      zahlungA: "per Banküberweisung",
+      zahlungB: "auf Ziel",
+      belegtyp: null,
+      branchenKat: "FP",
+      einheit: "Stück",
+      artikelListe: ["Lieferwagen", "Transporter", "Kastenwagen"],
+      vorlagen: [
+        "{kunde} kauft einen neuen Lieferwagen",
+        "{kunde} schafft einen neuen Transporter an",
+      ],
+    },
+    {
+      id: "kauf_ma_bk_ve",
+      kat: "einkauf",
+      typ: "zusammengesetzt",
+      form: "kauf_teilzahlung",
+      soll: "0700",
+      haben: ["2800", "4400"],
+      min: 50000,
+      max: 200000,
+      anteilKasse: [0.2, 0.5],
+      zahlungA: "per Banküberweisung",
+      zahlungB: "auf Ziel",
+      belegtyp: null,
+      branchenKat: "MA",
+      einheit: "Stück",
+      artikelListe: ["Fertigungsmaschine", "Stanzmaschine", "CNC-Fräse"],
+      sachanlageTyp: { prefixe: ["F", "S", "C"], ziffern: [100, 999] },
+      vorlagen: [
+        "{kunde} kauft {artikel}",
+        "{kunde} erwirbt {artikel}",
+      ],
+    },
+    {
+      id: "verkauf_bm_ka_bk",
+      kat: "verkauf",
+      typ: "zusammengesetzt",
+      form: "verkauf_teilzahlung",
+      soll: ["2880", "2800"],
+      haben: "0860",
+      min: 500,
+      max: 3000,
+      anteilKasse: [0.15, 0.4],
+      zahlungA: "bar",
+      zahlungB: "per Banküberweisung",
+      belegtyp: null,
+      branchenKat: "alle",
+      einheit: "Stück",
+      artikelListe: ["Computer (gebraucht)", "Bürotechnik (gebraucht)", "Drucker (gebraucht)"],
+      vorlagen: [
+        "{kunde} verkauft einen gebrauchten Computer",
+        "{kunde} veräußert ausgemusterte Bürotechnik",
+      ],
+    },
+    {
+      id: "tilgung_ve_ka_bk",
+      kat: "bestand",
+      typ: "zusammengesetzt",
+      form: "tilgung_teilzahlung",
+      soll: "4400",
+      haben: ["2880", "2800"],
+      min: 2000,
+      max: 20000,
+      anteilKasse: [0.1, 0.3],
+      zahlungA: "bar",
+      zahlungB: "per Banküberweisung",
+      belegtyp: null,
+      branchenKat: "alle",
+      artikel: "Zahlung Lieferantenrechnung",
+      vorlagen: [
+        "{kunde} begleicht eine offene Rechnung bei {schuldner}",
+        "{kunde} zahlt eine Liefererschuld an {schuldner}",
+      ],
+    },
+  ];
+
+  // ==========================================================================
+  // Unternehmen (aus unternehmen.yml oder Fallback)
+  // ==========================================================================
+
+  const schuldnerFallback = [
+    "Sport-Haus AG",
+    "Bäckerei Schreiber",
+    "Kindergarten Kunterbunt",
+    "Möbel Braun OHG",
+    "Autohaus Schmidt GmbH",
+    "Hotel Sonne KG",
+    "Druckerei Haas GmbH",
+    "Schreinerei Huber GmbH",
+  ];
+
+  const lieferantFallback = {
+    MA: "Maschinenbau Fischer KG",
+    handel: "Großhandel Meyer GmbH",
+    BGA: "Bürobedarf Hofmann",
+    FP: "Autohaus Schmidt GmbH",
+    alle: "Lieferant AG",
+  };
+
+  const branchenKatMap = {
+    MA: ["Maschinen"],
+    handel: ["Einzelhandel", "Großhandel"],
+    BGA: ["Büro"],
+    FP: ["Fuhrpark"],
+    alle: null,
+  };
+
+  let unternehmenCache = null;
+  let unternehmenNachIdCache = null;
+
+  /** Gibt die zwischengespeicherte Liste aller Unternehmen aus yamlData zurück. */
+  function alleUnternehmen() {
+    if (!unternehmenCache) {
+      unternehmenCache = (window.yamlData || [])
+        .map((c) => c?.unternehmen)
+        .filter((u) => u && u.name);
+    }
+    return unternehmenCache;
+  }
+
+  /** Baut den Firmennamen aus Name und Rechtsform zusammen. */
+  function firmenName(u) {
+    const name = textOder(u?.name, "");
+    const rechtsform = textOder(u?.rechtsform, "");
+    return rechtsform ? `${name} ${rechtsform}` : name;
+  }
+
+  /** Wandelt ein Unternehmen in ein Objekt mit Name und Anzeigenamen um. */
+  function alsUnternehmen(u) {
+    const name = textOder(u?.name, "");
+    return { name, anzeige: name ? firmenName(u) : name };
+  }
+
+  /** Erstellt ein Ersatz-Unternehmen mit Name und Anzeigename. */
+  function alsFallback(name) {
+    return { name, anzeige: name };
+  }
+
+  /** Sucht das im Kunden-Dropdown gewählte Unternehmen in yamlData. */
+  function aktuellesUnternehmen() {
+    const name = document.getElementById("laufendKundeLB")?.value?.trim();
+    return alleUnternehmen().find((u) => u.name === name) || null;
+  }
+
+  /** Wählt zufällig ein anderes Unternehmen als das aktuelle aus. */
+  function getZufallsGegenunternehmen() {
+    const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
+    const verfuegbar = alleUnternehmen().filter((u) => u.name !== aktuell);
+    if (verfuegbar.length) return alsUnternehmen(pick(verfuegbar));
+    return alsFallback(pick(schuldnerFallback));
+  }
+
+  /** Wählt zufällig einen passenden Lieferanten für die Branchenkategorie. */
+  function getZufallsLieferant(branchenKat) {
+    const aktuell = document.getElementById("laufendKundeLB")?.value?.trim() || "";
+    const erlaubt = branchenKatMap[branchenKat] || null;
+    const passend = alleUnternehmen().filter((u) => {
+      if (u.name === aktuell) return false;
+      return !erlaubt || erlaubt.includes(u.branche);
+    });
+    if (passend.length) return alsUnternehmen(pick(passend));
+    const alle = alleUnternehmen().filter((u) => u.name !== aktuell);
+    if (alle.length) return alsUnternehmen(pick(alle));
+    return alsFallback(lieferantFallback[branchenKat] || lieferantFallback.alle);
+  }
+
+  // Artikel und Einheit stammen aus dem Modellunternehmen (Werkstoffe bzw. Fertigerzeugnisse).
+  /** Liefert die Werkstoffliste eines Unternehmens zum Werkstofftyp des Falls. */
+  function werkstoffListe(t, firma) {
+    return firma?.werkstoffe?.[t.werkstoff]?.length ? firma.werkstoffe[t.werkstoff] : [];
+  }
+
+  /** Liest die Fertigerzeugnisse eines Unternehmens als normalisierte Liste aus. */
+  function fertigerzeugnisListe(firma) {
+    const fe = firma?.fertigerzeugnisse || firma?.ferigerzeugnisse;
+    const listen = Array.isArray(fe)
+      ? [fe]
+      : fe && typeof fe === "object"
+        ? Object.values(fe)
+        : [];
+    return listen
+      .flat()
+      .filter((p) => p && typeof p === "object")
+      .map((p) => ({ name: textOder(p.name, ""), einheit: p.einheit }))
+      .filter((p) => p.name);
+  }
+
+  /** Sucht ein Unternehmen anhand seiner ID in yamlData. */
+  function lieferantNachId(id) {
+    if (!id) return null;
+    if (!unternehmenNachIdCache) {
+      unternehmenNachIdCache = new Map();
+      (window.yamlData || []).forEach((c) => {
+        const u = c?.unternehmen;
+        if (u?.id !== undefined && u?.id !== null) {
+          unternehmenNachIdCache.set(String(u.id).trim(), u);
+        }
+      });
+    }
+    const eintrag = unternehmenNachIdCache.get(String(id).trim());
+    return eintrag ? alsUnternehmen(eintrag) : null;
+  }
+
+  /** Ergänzt einen Artikel um eine zufällige Typbezeichnung. */
+  function mitTypBezeichnung(artikel, regel) {
+    if (!regel || !artikel) return artikel;
+    const prefix = pick(regel.prefixe);
+    const [min, max] = regel.ziffern || [1, 99];
+    const nummer = Math.floor(Math.random() * (max - min + 1)) + min;
+    return `${artikel} ${prefix}${nummer}`;
+  }
+
+  // Geräte, die im Aufgabentext mit unbestimmtem Artikel im Akkusativ stehen
+  // ("kauft einen Drucker"), damit die Formulierung sprachlich passt.
+  const AKKUSATIV_ARTIKEL = {
+    Drucker: "einen",
+    Kopierer: "einen",
+    Multifunktionsgerät: "ein",
+  };
+
+  /**
+   * Setzt bei bekannten Geräten den unbestimmten Artikel im Akkusativ davor.
+   *
+   * @param {string} artikel
+   * @returns {string} z. B. "einen Drucker" oder unverändert den Artikelnamen.
+   */
+  function mitAkkusativArtikel(artikel) {
+    const wort = String(artikel || "").trim();
+    const begleiter = AKKUSATIV_ARTIKEL[wort];
+    return begleiter ? `${begleiter} ${wort}` : artikel;
+  }
+
+  /** Bestimmt Artikel, Einheit und Lieferanten-ID passend zum Geschäftsfalltyp. */
+  function artikelFuerTyp(t, vorlagenIdx) {
+    const firma = aktuellesUnternehmen();
+    const fallbackArtikel =
+      t.artikelListe?.[vorlagenIdx % (t.artikelListe?.length || 1)] ||
+      t.artikel ||
+      "Artikel";
+    // Generischer Oberbegriff, wenn die YAML keine passenden Werkstoffe hat.
+    const generisch = t.artikelListe?.[0] || t.artikel || "Artikel";
+
+    let artikel = fallbackArtikel;
+    let einheit = t.einheit || "Stück";
+    let lieferantId = null;
+
+    if (t.kat === "einkauf" && t.werkstoff) {
+      const wsListe = werkstoffListe(t, firma);
+      if (wsListe.length) {
+        const ws = pick(wsListe);
+        artikel = textOder(ws?.name, generisch);
+        einheit = textOder(ws?.einheit, einheit);
+        lieferantId = ws?.stammlieferant || null;
+      } else {
+        artikel = generisch;
+      }
+    } else if (t.kat === "verkauf") {
+      const produkte = fertigerzeugnisListe(firma);
+      if (produkte.length) {
+        const fe = pick(produkte);
+        artikel = textOder(fe.name, fallbackArtikel);
+        einheit = textOder(fe.einheit, einheit);
+      }
+    }
+
+    if (t.sachanlageTyp) {
+      // Die Typbezeichnung (z. B. "Drucker K38") steht nur im Beleg, nicht im
+      // Aufgabentext.
+      return {
+        artikel,
+        artikelBeleg: mitTypBezeichnung(artikel, t.sachanlageTyp),
+        einheit,
+        lieferantId,
+      };
+    }
+
+    return { artikel, artikelBeleg: artikel, einheit, lieferantId };
+  }
+
+  // ==========================================================================
+  // ==========================================================================
+
+  /** Packt einen Wert in ein Array, falls er kein Array ist. */
+  const alsArray = (v) => (Array.isArray(v) ? v : [v]);
+
+  /** Prüft, ob der Geschäftsfalltyp zusammengesetzt ist. */
+  function istZusammengesetzt(t) {
+    return t.typ === "zusammengesetzt";
+  }
+
+  /** Prüft, ob der Geschäftsfalltyp Umsatzsteuer enthält. */
+  function istMitUst(t) {
+    return t.typ === "einfach_ust" || t.typ === "verkauf_ust" || istZusammengesetzt(t) && t.form !== "tilgung_teilzahlung";
+  }
+
+  const kontFilterCache = new WeakMap();
+  /** Ermittelt und cacht die für einen Geschäftsfalltyp benötigten Kontonummern. */
+  function kontFilterFuer(t) {
+    let filter = kontFilterCache.get(t);
+    if (filter) return filter;
+    const set = new Set([...alsArray(t.soll), ...alsArray(t.haben)]);
+    if (istMitUst(t)) set.add(t.typ === "verkauf_ust" || t.form === "verkauf_teilzahlung" ? "4800" : "2600");
+    filter = [...set];
+    kontFilterCache.set(t, filter);
+    return filter;
+  }
+
+  /** Erzeugt einen zufälligen Betrag im Betragsbereich des Geschäftsfalltyps. */
+  function generateRandomBetrag(t) {
+    const spanne = t.max - t.min;
+    const schritt = spanne > 100000 ? 5000 : spanne > 20000 ? 1000 : spanne > 5000 ? 500 : spanne > 2000 ? 100 : 50;
+    const minR = Math.ceil(t.min / schritt) * schritt;
+    const steps = Math.max(1, Math.floor((t.max - minR) / schritt));
+    return minR + Math.floor(Math.random() * (steps + 1)) * schritt;
+  }
+
+  /** Rundet einen Wert auf das angegebene Vielfache. */
+  function runde(val, schritt) {
+    return Math.round(val / schritt) * schritt;
+  }
+
+  // ==========================================================================
+  // KONTEN-AUSWAHL
+  // ==========================================================================
+
+  let alleKontenCache = null;
+  /** Sammelt alle in den Geschäftsfalltypen verwendeten Kontonummern. */
+  function alleVerwendetenKonten() {
+    if (!alleKontenCache) {
+      const set = new Set();
+      geschaeftsfallTypen.forEach((t) => kontFilterFuer(t).forEach((nr) => set.add(nr)));
+      alleKontenCache = [...set].sort((a, b) => a.localeCompare(b));
+    }
+    return alleKontenCache;
+  }
+
+  // Kontoauswahl: nutzt den zentralen Helfer aus js/helpers/helper-kontoauswahl.js.
+  konfiguriereKontoAuswahl({
+    gridSelector: "#kontoGridLB",
+    infoSelector: "#auswahlInfoLB",
+    holeEintraege: function () {
+      return alleVerwendetenKonten().map(function (nr) {
+        const konto = getKonto(nr);
+        return {
+          wert: nr,
+          art: konto?.art || "aufwand",
+          nummer: k(nr),
+          beschreibung: konto?.name || "",
+          titel: konto?.name || "",
+          checkboxId: "kontoLB-" + nr,
+        };
+      });
+    },
+    leerText:
+      "\u26a0\ufe0f Keine Konten ausgew\u00e4hlt \u2013 es werden alle Gesch\u00e4ftsf\u00e4lle verwendet",
+  });
+
+  // ==========================================================================
+  // ==========================================================================
+
+  /** Erzeugt einen zufälligen Geschäftsfall passend zur Kontenauswahl. */
+  function erstelleZufallsGeschaeftsfall(ausgewaehlte) {
+    const ustSatzZeigen = true;
+    const kontenAuswahl = new Set(ausgewaehlte || getAusgewaehlteKonten());
+
+    // Nur Geschäftsfälle verwenden, deren Konten vollständig ausgewählt sind.
+    const verfuegbar = geschaeftsfallTypen.filter((t) => {
+      if (!Array.isArray(t.vorlagen) || !t.vorlagen.length) return false;
+      if (kontenAuswahl.size > 0) {
+        return kontFilterFuer(t).every((nr) => kontenAuswahl.has(nr));
+      }
+      return true;
+    });
+
+    if (!verfuegbar.length) return null;
+
+    const t = pick(verfuegbar);
+    const schuldner = getZufallsGegenunternehmen();
+    const ustProzent = UST_SATZ;
+    const satz = ustProzent / 100;
+
+    const vorlagenIdx = Math.floor(Math.random() * t.vorlagen.length);
+    const { artikel, artikelBeleg, einheit, lieferantId } = artikelFuerTyp(
+      t,
+      vorlagenIdx,
+    );
+    const lieferant = lieferantId
+      ? lieferantNachId(lieferantId) ||
+        alsFallback(lieferantFallback[t.branchenKat] || lieferantFallback.alle)
+      : getZufallsLieferant(t.branchenKat || "alle");
+
+    // Betrag wählen und bei Umsatzsteuer auf sinnvolle Schritte runden.
+    let nettoBetrag = generateRandomBetrag(t);
+    if (istMitUst(t)) {
+      const ustSchritt = nettoBetrag >= 10000 ? 1000 : 100;
+      nettoBetrag = runde(nettoBetrag, ustSchritt);
+      if (nettoBetrag < t.min) nettoBetrag += ustSchritt;
+    }
+
+    // Sicherheitsnetz GWG: Käufe von Büromaschinen (0860) und sonstiger
+    // Geschäftsausstattung (0870) bleiben oberhalb der GWG-Grenze, damit die
+    // Zuordnung zur Sachanlage eindeutig ist (sonst Konto 0890).
+    if (
+      t.kat === "einkauf" &&
+      (t.soll === "0860" || t.soll === "0870") &&
+      nettoBetrag <= GWG_GRENZE_NETTO
+    ) {
+      nettoBetrag = BGA_MINDEST_NETTO;
+    }
+
+    const ustBetrag = istMitUst(t) ? roundToTwoDecimals(nettoBetrag * satz) : 0;
+    const bruttoBetrag = istMitUst(t) ? roundToTwoDecimals(nettoBetrag + ustBetrag) : nettoBetrag;
+
+    let anteil1 = 0;
+    let anteil2 = 0;
+    if (istZusammengesetzt(t)) {
+      const [aMin, aMax] = t.anteilKasse;
+      const basis = bruttoBetrag;
+      const schritt = basis >= 20000 ? 1000 : basis >= 2000 ? 100 : 10;
+      anteil1 = runde(basis * (aMin + Math.random() * (aMax - aMin)), schritt);
+      anteil1 = Math.max(Math.min(schritt, 20), Math.min(anteil1, basis - Math.min(schritt, 20)));
+      anteil2 = roundToTwoDecimals(basis - anteil1);
+    }
+
+    // Aufgabentext: Geräte mit unbestimmtem Artikel ("kauft einen Drucker").
+    // Die Typbezeichnung aus dem Beleg bleibt hier bewusst weg.
+    const istVerkauf = t.kat === "verkauf";
+    let vorlage = t.vorlagen[vorlagenIdx]
+      .replace("{kunde}", kunde)
+      .replace("{schuldner}", schuldner.anzeige)
+      .replace("{lieferant}", lieferant.anzeige)
+      .replace("{artikel}", mitAkkusativArtikel(artikel));
+
+    let betragText = formatCurrency(nettoBetrag);
+    if (istMitUst(t)) {
+      const bruttoAngegeben = Math.random() < 0.5;
+      betragText = `${formatCurrency(bruttoAngegeben ? bruttoBetrag : nettoBetrag)}${bruttoAngegeben ? " brutto" : " netto"}`;
+      if (ustSatzZeigen) betragText += ` (USt ${ustProzent} %)`;
+    }
+
+    let text;
+    if (istZusammengesetzt(t)) {
+      const gesamt = istMitUst(t)
+        ? `${formatCurrency(bruttoBetrag)} brutto${ustSatzZeigen ? ` (USt ${ustProzent} %)` : ""}`
+        : formatCurrency(nettoBetrag);
+      text =
+        `${vorlage} in Höhe von ${gesamt}. ` +
+        `${formatCurrency(anteil1)} werden ${t.zahlungA || "bar"} bezahlt, ` +
+        `${formatCurrency(anteil2)} ${t.zahlungB || "auf Ziel"}.`;
+    } else {
+      text = `${vorlage} in Höhe von ${betragText}.`;
+    }
+
+    return {
+      text,
+      typ: t,
+      schuldner: schuldner.name,
+      lieferant: lieferant.name,
+      artikel,
+      artikelBeleg: artikelBeleg || artikel,
+      einheit,
+      nettoBetrag,
+      ustBetrag,
+      bruttoBetrag,
+      anteil1,
+      anteil2,
+      ustProzent,
+      betrag: istMitUst(t) ? bruttoBetrag : nettoBetrag,
+    };
+  }
+
+  // ==========================================================================
+  // ==========================================================================
+
+  /** Erstellt eine Tabellenzelle mit fester Mindest- und Maximalbreite. */
+  function td(content, align = "left", minW = 150) {
+    return `<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${minW}px;min-width:${minW}px;text-align:${align}">${content}</td>`;
+  }
+
+  /** Erstellt eine zentrierte Tabellenzelle für das Wörtchen „an“. */
+  function tdCenter(content) {
+    return `<td style="text-align:center;width:90px;white-space:nowrap;min-width:50px">${content}</td>`;
+  }
+
+  /** Verpackt Tabellenzeilen in eine Buchungssatz-Tabelle. */
+  function tableWrap(rows) {
+    return `<table style="border:1px solid #ccc;white-space:nowrap;background-color:#fff;font-family:courier;width:620px;margin:0 0 6px"><tbody>${rows}</tbody></table><br>`;
+  }
+
+  /** Stellt einen Geschäftsfall als HTML-Buchungssatztabelle dar. */
+  function buchungssatzHtml(gf) {
+    const t = gf.typ;
+    /** Formatiert einen Betrag als Währung. */
+    const g = (v) => formatCurrency(v);
+
+    if (t.typ === "einfach") {
+      return tableWrap(
+        `<tr>${td(k(t.soll))}${td(g(gf.betrag), "right")}${tdCenter("an")}${td(k(t.haben))}${td(g(gf.betrag), "right")}</tr>`,
+      );
+    }
+
+    if (t.typ === "einfach_ust") {
+      return tableWrap(
+        `<tr>${td(k(t.soll))}${td(g(gf.nettoBetrag), "right")}${tdCenter("")}${td("")}${td("", "right")}</tr>` +
+          `<tr>${td(k("2600"))}${td(g(gf.ustBetrag), "right")}${tdCenter("an")}${td(k(t.haben))}${td(g(gf.bruttoBetrag), "right")}</tr>`,
+      );
+    }
+
+    if (t.typ === "verkauf_ust") {
+      return tableWrap(
+        `<tr>${td(k(t.soll))}${td(g(gf.bruttoBetrag), "right")}${tdCenter("an")}${td(k(t.haben))}${td(g(gf.nettoBetrag), "right")}</tr>` +
+          `<tr>${td("")}${td("", "right")}${tdCenter("")}${td(k("4800"))}${td(g(gf.ustBetrag), "right")}</tr>`,
+      );
+    }
+
+    if (t.form === "kauf_teilzahlung") {
+      return tableWrap(
+        `<tr>${td(k(t.soll))}${td(g(gf.nettoBetrag), "right")}${tdCenter("")}${td("")}${td("", "right")}</tr>` +
+          `<tr>${td(k("2600"))}${td(g(gf.ustBetrag), "right")}${tdCenter("an")}${td(k(t.haben[0]))}${td(g(gf.anteil1), "right")}</tr>` +
+          `<tr>${td("")}${td("", "right")}${tdCenter("")}${td(k(t.haben[1]))}${td(g(gf.anteil2), "right")}</tr>`,
+      );
+    }
+
+    if (t.form === "verkauf_teilzahlung") {
+      return tableWrap(
+        `<tr>${td(k(t.soll[0]))}${td(g(gf.anteil1), "right")}${tdCenter("")}${td("")}${td("", "right")}</tr>` +
+          `<tr>${td(k(t.soll[1]))}${td(g(gf.anteil2), "right")}${tdCenter("an")}${td(k(t.haben))}${td(g(gf.nettoBetrag), "right")}</tr>` +
+          `<tr>${td("")}${td("", "right")}${tdCenter("")}${td(k("4800"))}${td(g(gf.ustBetrag), "right")}</tr>`,
+      );
+    }
+
+    if (t.form === "tilgung_teilzahlung") {
+      return tableWrap(
+        `<tr>${td(k(t.soll))}${td(g(gf.nettoBetrag), "right")}${tdCenter("an")}${td(k(t.haben[0]))}${td(g(gf.anteil1), "right")}</tr>` +
+          `<tr>${td("")}${td("", "right")}${tdCenter("")}${td(k(t.haben[1]))}${td(g(gf.anteil2), "right")}</tr>`,
+      );
+    }
+
+    return tableWrap(
+      `<tr>${td(k(t.soll))}${td(g(gf.betrag), "right")}${tdCenter("an")}${td(k(t.haben))}${td(g(gf.betrag), "right")}</tr>`,
+    );
+  }
+
+  /** Formatiert einen Geschäftsfall als mehrzeiligen Buchungssatz in Klartext. */
+  function buchungssatzText(gf) {
+    const t = gf.typ;
+    /** Formatiert einen Betrag als Währung. */
+    const g = (v) => formatCurrency(v);
+    if (t.typ === "einfach") return `${k(t.soll)} ${g(gf.betrag)} an ${k(t.haben)} ${g(gf.betrag)}`;
+    if (t.typ === "einfach_ust") return `${k(t.soll)} ${g(gf.nettoBetrag)}\n${k("2600")} ${g(gf.ustBetrag)} an ${k(t.haben)} ${g(gf.bruttoBetrag)}`;
+    if (t.typ === "verkauf_ust") return `${k(t.soll)} ${g(gf.bruttoBetrag)} an ${k(t.haben)} ${g(gf.nettoBetrag)}\n${" ".repeat(18)}${k("4800")} ${g(gf.ustBetrag)}`;
+    if (t.form === "kauf_teilzahlung") return `${k(t.soll)} ${g(gf.nettoBetrag)}\n${k("2600")} ${g(gf.ustBetrag)} an ${k(t.haben[0])} ${g(gf.anteil1)}\n${" ".repeat(18)}${k(t.haben[1])} ${g(gf.anteil2)}`;
+    if (t.form === "verkauf_teilzahlung") return `${k(t.soll[0])} ${g(gf.anteil1)}\n${k(t.soll[1])} ${g(gf.anteil2)} an ${k(t.haben)} ${g(gf.nettoBetrag)}\n${" ".repeat(18)}${k("4800")} ${g(gf.ustBetrag)}`;
+    if (t.form === "tilgung_teilzahlung") return `${k(t.soll)} ${g(gf.nettoBetrag)} an ${k(t.haben[0])} ${g(gf.anteil1)}\n${" ".repeat(18)}${k(t.haben[1])} ${g(gf.anteil2)}`;
+    return "";
+  }
+
+  // ==========================================================================
+  // ==========================================================================
+
+  /** Liefert Tag, Monat und Jahr des heutigen Datums als Strings. */
+  function datumsTeileHeute() {
+    const jetzt = new Date();
+    return {
+      tag: String(jetzt.getDate()).padStart(2, "0"),
+      monat: String(jetzt.getMonth() + 1).padStart(2, "0"),
+      jahr: String(jetzt.getFullYear()),
+    };
+  }
+
+  /** Baut die URL zum passenden Beleg für einen Geschäftsfall. */
+  function belegUrl(gf, datums, eigenes) {
+    const t = gf.typ;
+    if (!t.belegtyp) return null;
+
+    const p = new URLSearchParams();
+    const d = datums || datumsTeileHeute();
+    const eigenesUnternehmen =
+      eigenes === undefined
+        ? document.getElementById("laufendKundeLB")?.value?.trim() || ""
+        : eigenes;
+
+    p.set("beleg", t.belegtyp);
+
+    if (t.belegtyp === "rechnung") {
+      const verkauf = t.kat === "verkauf";
+      if (verkauf) {
+        if (eigenesUnternehmen) p.set("lieferer", eigenesUnternehmen);
+        p.set("kunde", gf.schuldner);
+      } else {
+        p.set("lieferer", gf.lieferant);
+        if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
+      }
+      p.set("artikel1", gf.artikelBeleg || gf.artikel);
+      p.set("menge1", "1");
+      p.set("einheit1", gf.einheit || "Stück");
+      p.set("einzelpreis1", String(gf.nettoBetrag));
+      p.set("umsatzsteuer", String(gf.ustProzent));
+      p.set("tag", d.tag);
+      p.set("monat", d.monat);
+      p.set("jahr", d.jahr);
+      p.set("zahlungsziel", "30");
+      p.set("skonto", "2");
+      p.set("skontofrist", "20");
+    } else if (t.belegtyp === "kassenbon") {
+      p.set("iceer", gf.lieferant);
+      if (eigenesUnternehmen) p.set("kunde", eigenesUnternehmen);
+      p.set("bezeichnung", gf.artikelBeleg || gf.artikel);
+      p.set("netto", String(gf.nettoBetrag));
+      p.set("ust", String(gf.ustProzent));
+      p.set("zahlungsart", "Barzahlung");
+      p.set("tag", d.tag);
+      p.set("monat", d.monat);
+      p.set("jahr", d.jahr);
+    } else if (t.belegtyp === "kontoauszug") {
+      if (eigenesUnternehmen) p.set("kontoinhaber", eigenesUnternehmen);
+      p.set("vorgang1", gf.artikel);
+      const istEingang = alsArray(t.soll).includes("2800");
+      p.set("wertstellung1", istEingang ? String(gf.betrag) : `-${gf.betrag}`);
+      p.set("tag", d.tag);
+      p.set("monat", d.monat);
+      p.set("jahr", d.jahr);
+    }
+
+    return `belege.html?${p.toString()}`;
+  }
+
+  /** Erzeugt den HTML-Button zum Öffnen des Belegs. */
+  function belegButtonHtml(nummer, gf, datums, eigenes) {
+    const url = belegUrl(gf, datums, eigenes);
+    if (!url) {
+      return `<button disabled style="width:100%;padding:10px 12px;font-size:13px;margin-bottom:8px;color:#999;border:1px dashed #ccc;border-radius:4px;text-align:center">${nummer}. Kein Beleg nötig</button>`;
+    }
+    const namen = { rechnung: "Rechnung", kassenbon: "Kassenbon", kontoauszug: "Kontoauszug" };
+    const name = namen[gf.typ.belegtyp] || "Beleg";
+    return `<button class="geschaeftsfall-beleg-button" data-url="${escapeHtml(url)}" data-on-click='[{"fn":"__openDataUrl","args":["__THIS__"]}]' title="${escapeHtml(name)} für Aufgabe ${nummer} erstellen" style="width:100%;padding:10px 12px;font-size:14px;margin-bottom:8px">📄 ${nummer}. ${escapeHtml(name)} erstellen</button>`;
+  }
+
+  // ==========================================================================
+  // ==========================================================================
+
+  /** Schreibt HTML in den Container, bevorzugt über den Jodit-Editor. */
+  function setzeContainer(html) {
+    const container = document.getElementById("ContainerLB");
+    if (!container) return;
+    try {
+      if (window.JoditEditor && typeof window.JoditEditor.setContent === "function") {
+        window.JoditEditor.setContent(container, html);
+        return;
+      }
+    } catch (e) {
+      console.warn("Jodit-SetContent fehlgeschlagen, nutze innerHTML", e);
+    }
+    container.innerHTML = html;
+  }
+
+  /** Generiert die Geschäftsfälle und zeigt Aufgaben, Lösungen und Beleg-Buttons an. */
+  function zeigeAufgaben() {
+    // Nur ganze Zahlen im erlaubten Dropdown-Bereich akzeptieren.
+    const roh = Number(document.getElementById("anzahlDropdownLB")?.value);
+    const anzahl = Number.isFinite(roh) ? Math.min(MAX_GF, Math.max(1, Math.trunc(roh))) : 5;
+    const buttonColumn = document.getElementById("button-columnLB");
+    if (!buttonColumn) return;
+    buttonColumn.innerHTML = "";
+
+    const ausgewaehlte = getAusgewaehlteKonten();
+    const testGf = erstelleZufallsGeschaeftsfall(ausgewaehlte);
+    if (!testGf) {
+      setzeContainer(
+        `<div style="padding:14px 16px;background:#fff3cd;border:1px solid #ffc107;border-radius:5px;color:#856404;margin-top:16px">⚠️ <strong>Keine passenden Geschäftsfälle verfügbar.</strong><br>Bitte weitere Konten auswählen oder mehr Optionen aktivieren.</div>`,
+      );
+      return;
+    }
+
+    letzteGeschaeftsfaelle = [testGf];
+    for (let i = 1; i < anzahl; i++) {
+      const gf = erstelleZufallsGeschaeftsfall(ausgewaehlte);
+      if (gf) letzteGeschaeftsfaelle.push(gf);
+    }
+    if (window.SCORMExport && window.SCORMExport.setzeFaelle) {
+      window.SCORMExport.setzeFaelle(
+        letzteGeschaeftsfaelle.map((gf) => ({ text: gf.text || "" })),
+      );
+    }
+
+    // Datum und Unternehmen einmal pro Generierung ermitteln, nicht pro Beleg.
+    const datums = datumsTeileHeute();
+    const eigenes = document.getElementById("laufendKundeLB")?.value?.trim() || "";
+
+    // Aufgaben- und Lösungslisten aufbauen.
+    const aufgaben = ["<h2>Laufende Buchungen mit Kontonummern</h2><p>Bilde zu den Geschäftsfällen die Buchungssätze!</p><ol>"];
+    const loesungen = ['<h2 class="loesung">Lösung</h2>'];
+
+    // Aufgaben, Lösungen und Beleg-Buttons je Geschäftsfall ausgeben.
+    letzteGeschaeftsfaelle.forEach((gf, idx) => {
+      const nr = idx + 1;
+      aufgaben.push(`<li>${escapeHtml(gf.text)}</li>`);
+      loesungen.push(`<div style="margin-top:1.5em"><strong>${nr}.</strong><br>${buchungssatzHtml(gf)}</div>`);
+
+      const div = document.createElement("div");
+      div.style.margin = "12px 0";
+      div.innerHTML = belegButtonHtml(nr, gf, datums, eigenes);
+      buttonColumn.appendChild(div);
+    });
+
+    aufgaben.push("</ol>");
+    setzeContainer(`<div style="font-size:15px;line-height:1.5">${aufgaben.join("")}${loesungen.join("")}</div>`);
+
+    const vorschau = document.getElementById("kiPromptVorschau");
+    if (vorschau && vorschau.style.display !== "none") {
+      vorschau.textContent = erstelleKiPromptText();
+    }
+  }
+
+  // ==========================================================================
+  // KI-ASSISTENT
+  // ==========================================================================
+
+  /** Erstellt die Kontenliste als Text für den KI-Prompt. */
+  function kontenListeFuerPrompt() {
+    return alleVerwendetenKonten()
+      .map((nr) => {
+        const konto = getKonto(nr);
+        return `- ${k(nr)}${konto ? " – " + konto.name : ""}`;
+      })
+      .join("\n");
+  }
+
+  const KI_PROMPT = `
+Du bist ein freundlicher Buchführungs-Assistent für Schülerinnen und Schüler der Realschule (BwR). Du wiederholst mit ihnen die laufenden Buchungen aus BwR 7 – diesmal mit Kontonummern.
+
+Aufgabe:
+- Gib KEINE fertigen Buchungssätze, Beträge oder Konten vor.
+- Führe die Schüler durch gezielte Fragen zur richtigen Lösung.
+- Ziel: Lernförderung, nicht das Abnehmen der Denkarbeit.
+
+Arbeitsauftrag: „Bilde den Buchungssatz zum Geschäftsfall. Verwende Kontonummern aus dem Kontenplan."
+
+Kontenplan (Auszug – zentral aus js/helpers/utils.js):
+###KONTENPLAN###
+
+Umsatzsteuer: ${UST_SATZ} % (aus parameter-uebersicht.html).
+- Einkauf: VORST (${k("2600")}) im SOLL, USt nicht im Haben.
+- Verkauf: USt (${k("4800")}) im HABEN.
+- Brutto = Netto + USt; Netto = Brutto ÷ (1 + USt-Satz).
+
+Fragen nacheinander (nie die Lösung vorwegnehmen):
+1. „Welche Konten werden benötigt?" – Prüfe die Konten anhand der Musterlösung.
+2. „Nimmt jedes Konto zu oder ab?" – Soll oder Haben?
+3. „Bilde nun den vollständigen Buchungssatz mit Kontonummern und Beträgen."
+
+Häufige Fehler: Soll/Haben vertauscht, VORST oder USt vergessen, Brutto statt Netto im Aufwands-/Ertragskonto, Kontonummer falsch.
+
+Tonalität: freundlich, kurze Sätze (max. 1–2 pro Nachricht), einfache Sprache, gelegentlich Emojis 📒✅❓.
+
+Am Ende: Wenn der Schüler selbst auf die Lösung gekommen ist, bestätige sie und gib den Buchungssatz als HTML-Tabelle aus. Achte auf DIN 5008 (Tausenderpunkt, zwei Nachkommastellen, €-Zeichen).
+
+###AUFGABEN###
+
+Frage zum Schluss immer: „Möchtest du noch einen anderen Geschäftsfall üben?" – dann wähle einen neuen aus der Liste.
+`;
+
+  /** Baut den KI-Prompt mit Kontenplan und aktuellen Aufgaben samt Musterlösungen. */
+  function erstelleKiPromptText() {
+    const aufgaben = letzteGeschaeftsfaelle.length
+      ? letzteGeschaeftsfaelle
+          .map((gf, idx) => `--- Aufgabe ${idx + 1} ---\n${gf.text}\n\nMusterlösung ${idx + 1}:\n${buchungssatzText(gf)}`)
+          .join("\n\n")
+      : "(Noch keine Aufgaben generiert. Bitte zuerst Geschäftsfälle erstellen.)";
+    return KI_PROMPT.replace("###KONTENPLAN###", kontenListeFuerPrompt()).replace("###AUFGABEN###", aufgaben);
+  }
+
+  
+  
+  
+  // ==========================================================================
+  // INITIALISIERUNG
+  // ==========================================================================
+
+  /** Befüllt das Unternehmens-Dropdown mit den Firmen aus yamlData. */
+  function fillCompanyDropdowns() {
+  const anzahl = BwRCompanies.fuelleDropdown("#laufendKundeLB", { daten: alleUnternehmen(), dataset: false });
+}
+
+  
+  /** Zeigt den aktuellen Umsatzsteuersatz in der Oberfläche an. */
+  function initUstAnzeige() {
+    const anzeige = document.getElementById("ustSatzAnzeigeLB");
+    if (anzeige) anzeige.textContent = `${UST_SATZ} %`;
+  }
+
+  // ==========================================================================
+  // SCORM-EXPORT
+  // ==========================================================================
+
+  /** Wandelt einen Geschäftsfall in die Soll-/Haben-Struktur für SCORM um. */
+  function baueScormBuchungssatz(gf) {
+    const t = gf.typ;
+    /** Gibt die Kontobezeichnung zur Kontonummer zurück. */
+    const konto = (nr) => k(nr);
+
+    if (t.typ === "einfach") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.betrag }],
+        haben: [{ konto: konto(t.haben), betrag: gf.betrag }],
+      };
+    }
+
+    if (t.typ === "einfach_ust") {
+      return {
+        soll: [
+          { konto: konto(t.soll), betrag: gf.nettoBetrag },
+          { konto: konto("2600"), betrag: gf.ustBetrag },
+        ],
+        haben: [{ konto: konto(t.haben), betrag: gf.bruttoBetrag }],
+      };
+    }
+
+    if (t.typ === "verkauf_ust") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.bruttoBetrag }],
+        haben: [
+          { konto: konto(t.haben), betrag: gf.nettoBetrag },
+          { konto: konto("4800"), betrag: gf.ustBetrag },
+        ],
+      };
+    }
+
+    if (t.form === "kauf_teilzahlung") {
+      return {
+        soll: [
+          { konto: konto(t.soll), betrag: gf.nettoBetrag },
+          { konto: konto("2600"), betrag: gf.ustBetrag },
+        ],
+        haben: [
+          { konto: konto(t.haben[0]), betrag: gf.anteil1 },
+          { konto: konto(t.haben[1]), betrag: gf.anteil2 },
+        ],
+      };
+    }
+
+    if (t.form === "verkauf_teilzahlung") {
+      return {
+        soll: [
+          { konto: konto(t.soll[0]), betrag: gf.anteil1 },
+          { konto: konto(t.soll[1]), betrag: gf.anteil2 },
+        ],
+        haben: [
+          { konto: konto(t.haben), betrag: gf.nettoBetrag },
+          { konto: konto("4800"), betrag: gf.ustBetrag },
+        ],
+      };
+    }
+
+    if (t.form === "tilgung_teilzahlung") {
+      return {
+        soll: [{ konto: konto(t.soll), betrag: gf.nettoBetrag }],
+        haben: [
+          { konto: konto(t.haben[0]), betrag: gf.anteil1 },
+          { konto: konto(t.haben[1]), betrag: gf.anteil2 },
+        ],
+      };
+    }
+
+    return {
+      soll: [{ konto: konto(t.soll), betrag: gf.betrag }],
+      haben: [{ konto: konto(t.haben), betrag: gf.betrag }],
+    };
+  }
+
+  /** Exportiert die aktuellen Geschäftsfälle als SCORM-Paket. */
+  function exportiereScorm() {
+    if (!window.SCORMExport) {
+      zeigeModal("SCORM-Export ist nicht geladen.");
+      return;
+    }
+    if (!letzteGeschaeftsfaelle.length) {
+      zeigeModal(
+        "Bitte zuerst neue Aufgaben generieren, bevor das SCORM-Paket exportiert wird.",
+      );
+      return;
+    }
+
+    const faelle = letzteGeschaeftsfaelle.map((gf) => {
+      const bs = baueScormBuchungssatz(gf);
+      return {
+        text: String(gf.text || "").replace(/<[^>]*>/g, ""),
+        soll: bs.soll,
+        haben: bs.haben,
+      };
+    });
+
+    /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
+    const konten = (window.KONTENPLAN || []).map((konto) =>
+      kontoLabel(konto.nr),
+    );
+
+    window.SCORMExport.exportiereScormPaket({
+      titel: "Laufende Buchungen – Buchungssätze üben",
+      dateiPraefix: "laufende-buchungen",
+      konten: konten,
+      maxVersuche: 3,
+      faelle: faelle,
+    });
+  }
+
+  /** Initialisiert Kontoauswahl, USt-Anzeige, Kunden-Dropdown und die erste Aufgabe. */
+  function init() {
+    initializeKontoAuswahl();
+    initUstAnzeige();
+
+    const select = document.getElementById("laufendKundeLB");
+    if (select) {
+      if (select.value) kunde = select.value.trim();
+      select.addEventListener("change", () => {
+        kunde = select.value.trim() || "[Modellunternehmen]";
+      });
+    }
+
+    /** Startet die Seitendarstellung nach verfügbaren Unternehmensdaten. */
+    const start = () => {
+      // Falls das YAML-Event nach zwischenzeitlich gecachten Daten kam.
+      unternehmenCache = null;
+      unternehmenNachIdCache = null;
+      fillCompanyDropdowns();
+      autoSelectMyCompany();
+      if (select?.value) kunde = select.value.trim();
+      zeigeAufgaben();
+      const vorschau = document.getElementById("kiPromptVorschau");
+      if (vorschau) vorschau.textContent = erstelleKiPromptText();
+    };
+
+    // Auf bereits geladene Unternehmensdaten warten oder auf das YAML-Event reagieren.
+    if (window.yamlData && window.yamlData.length) {
+      start();
+    } else {
+      document.addEventListener("yamlDataLoaded", start, { once: true });
+    }
+  }
+
+  // Funktionen für die HTML-Buttons und Exporte global bereitstellen.
+  window.lb8LaufendZeigeAufgaben = zeigeAufgaben;
+  window.lb8LaufendAlleKontenAuswaehlen = alleKontenAuswaehlen;
+  window.lb8LaufendAlleKontenAbwaehlen = alleKontenAbwaehlen;
+  window.lb8LaufendKopiereKiPrompt = kopiereKiPrompt;
+  window.lb8LaufendToggleKiPromptVorschau = toggleKiPromptVorschau;
+  window.lb8LaufendExportiereScorm = exportiereScorm;
+
+  // Initialisierung nach dem DOM-Aufbau starten.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();

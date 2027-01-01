@@ -6,9 +6,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Optimale Bestellmenge BwR | meinbwr.de BwR</title>
     <meta
       name="description"
@@ -35,13 +36,23 @@
       content="https://www.meinbwr.de/lb8-2-bestellmenge.html"
     />
     <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+    <meta
       property="og:site_name"
       content="meinbwr.de – BwR Realschule Bayern"
     />
     <meta property="og:locale" content="de_DE" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="Optimale Bestellmenge – Tabelle + Diagramm BwR Tool | meinbwr.de"
@@ -49,6 +60,14 @@
     <meta
       name="twitter:description"
       content="Eingabe: Optimale Menge/Häufigkeit, Bestellkosten, Schrittweite → sofort Tabelle mit Gesamtkosten, Lager-/Bestellkosten und grafischem Schnittpunkt. Perfekt für BwR 8 Realschule Bayern – Materialwirtschaft, Kostenvergleich, grafische Analyse. Export als PNG/Clipboard möglich."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
     />
 
     <!-- Theme -->
@@ -95,23 +114,26 @@
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
     <link rel="stylesheet" href="css/jodit.min.css" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
-    <script src="js/company-loader.js?v=3"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=101"></script>
-    <script src="js/collection.js?v=39"></script>
+    <script src="js/helpers/joditeditor.js?v=101"></script>
+    <script src="js/helpers/collection.js?v=39"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
   </head>
 
   <body class="bwr-task">
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h2>Optimale Bestellmenge</h2>
       <div class="box">
         <p>
@@ -310,7 +332,7 @@
   <div id="Container" style="min-width: 0" contenteditable="true"></div>
 
       <!-- Export-Buttons: fest im HTML, damit sie unabhaengig von
-           js/export-buttons.js (Cache/Version) immer vorhanden sind. -->
+           js/helpers/export-buttons.js (Cache/Version) immer vorhanden sind. -->
                         <div class="ki-assistent-box export-aktivitaeten">
               <div class="ki-assistent-header">
                 <span class="ki-icon">📤</span>
@@ -355,10 +377,10 @@
       <br />
       <br />
     </main>
-    <script src="js/export-buttons.js?v=5"></script>
-    <script src="js/moodle-aitext.js?v=12"></script>
-    <script src="js/lb8-2-bestellmenge.js?v=47"></script>
-    <div w3-include-html="footer.html"></div>
-      <script src="js/export-kommentare.js?v=13"></script>
+    <script src="js/helpers/export-buttons.js?v=7"></script>
+    <script src="js/helpers/moodle-aitext.js?v=12"></script>
+    <script src="js/pages/lb8-2-bestellmenge.js?v=47"></script>
+    <div w3-include-html="partials/footer.html"></div>
+      <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>
 </html>

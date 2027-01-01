@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
@@ -6,9 +6,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Infografik-Generator | meinbwr.de BwR</title>
     <meta
       name="description"
@@ -29,17 +30,35 @@
       content="https://www.meinbwr.de/lb7-1-infografik.html"
     />
     <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+    <meta
       property="og:site_name"
       content="meinbwr.de – BwR Realschule Bayern"
     />
     <meta property="og:locale" content="de_DE" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Infografik-Generator | meinbwr.de" />
     <meta
       name="twitter:description"
       content="Erstelle professionelle Infografiken mit verschiedenen Diagrammtypen. Ideal für BwR Realschule Bayern."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
     />
 
     <!-- Theme -->
@@ -86,15 +105,18 @@
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
   </head>
 
   <body class="bwr-task">
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h2>Infografik-Generator</h2>
 
       <!-- ════ EINSTELLUNGEN in der Box ════ -->
@@ -482,8 +504,8 @@
       </div>
     </div>
 
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/lb7-1-infografik.js?v=1"></script>
-    <div w3-include-html="footer.html"></div>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/pages/lb7-1-infografik.js?v=1"></script>
+    <div w3-include-html="partials/footer.html"></div>
   </body>
 </html>

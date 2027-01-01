@@ -2037,7 +2037,7 @@ fieldset.field-card .werkstoff-bezeichnung-item {
   font-weight: 600;
 }
 
-/* Export Navigation (klassisch und js/export-buttons.js) */
+/* Export Navigation (klassisch und js/helpers/export-buttons.js) */
 .exportButtons,
 .export-buttons {
   display: flex;

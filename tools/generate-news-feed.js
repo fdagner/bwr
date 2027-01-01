@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+"use strict";
 /**
- * Generates feed.xml (RSS 2.0) from news.md.
+ * Generates feed.xml (RSS 2.0) from data/news.md.
  *
  * Usage: node tools/generate-news-feed.js
  *
- * The Markdown structure follows js/news.js: each section starts with
+ * The Markdown structure follows js/pages/news.js: each section starts with
  * `## YYYY-MM-DD | <title>` and contains bullets in the form
  * `- [type] text`. One feed item is generated per date section.
  */
@@ -12,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const NEWS_FILE = path.join(ROOT, "news.md");
+const NEWS_FILE = path.join(ROOT, "data/news.md");
 const FEED_FILE = path.join(ROOT, "feed.xml");
 const BASE_URL = "https://www.meinbwr.de/";
 const NEWS_URL = BASE_URL + "news.html";
@@ -192,7 +193,7 @@ function main() {
   const markdown = fs.readFileSync(NEWS_FILE, "utf8");
   const sections = parseNews(markdown);
   if (!sections.length) {
-    throw new Error("Keine gültigen Einträge in news.md gefunden.");
+    throw new Error("Keine gültigen Einträge in data/news.md gefunden.");
   }
   const feed = buildFeed(sections);
   fs.writeFileSync(FEED_FILE, feed, "utf8");

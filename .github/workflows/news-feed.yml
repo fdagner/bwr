@@ -3,7 +3,7 @@ name: News-Feed aktualisieren
 on:
   push:
     paths:
-      - news.md
+      - data/news.md
       - tools/generate-news-feed.js
       - .github/workflows/news-feed.yml
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: feed.xml aus news.md erzeugen
+      - name: feed.xml aus data/news.md erzeugen
         run: node tools/generate-news-feed.js
 
       - name: feed.xml committen, falls geändert

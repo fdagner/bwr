@@ -6,9 +6,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Rechnung auswerten - Aufgaben mit Beleg | meinbwr.de BwR</title>
     <meta
       name="description"
@@ -19,21 +20,109 @@
       href="https://www.meinbwr.de/lb8-1-rechnung-auswerten.html"
     />
     <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta
+      property="og:title"
+      content="Rechnung auswerten - Aufgaben mit Beleg | meinbwr.de BwR"
+    />
+    <meta
+      property="og:description"
+      content="Kostenloses BwR-Tool für Lehrkräfte: Wählen Sie eine Rechnung aus der Sammlung und erzeugen Sie drei zufällige Wahr/Falsch-Aussagen mit Lösung."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://www.meinbwr.de/lb8-1-rechnung-auswerten.html"
+    />
+    <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+    <meta
+      property="og:site_name"
+      content="meinbwr.de – BwR Realschule Bayern"
+    />
+    <meta property="og:locale" content="de_DE" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Rechnung auswerten - Aufgaben mit Beleg | meinbwr.de BwR"
+    />
+    <meta
+      name="twitter:description"
+      content="Kostenloses BwR-Tool für Lehrkräfte: Wählen Sie eine Rechnung aus der Sammlung und erzeugen Sie drei zufällige Wahr/Falsch-Aussagen mit Lösung."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+
+    <!-- Theme -->
     <meta name="theme-color" content="#2c5f2d" />
     <meta name="color-scheme" content="light" />
 
+    <!-- Strukturierte Daten -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Rechnung auswerten",
+        "description": "Kostenloses BwR-Tool für Lehrkräfte: Wählen Sie eine Rechnung aus der Sammlung und erzeugen Sie drei zufällige Wahr/Falsch-Aussagen mit Lösung.",
+        "url": "https://www.meinbwr.de/lb8-1-rechnung-auswerten.html",
+        "inLanguage": "de-DE",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "meinbwr.de – BwR Realschule Bayern",
+          "url": "https://www.meinbwr.de/"
+        },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Startseite",
+              "item": "https://www.meinbwr.de/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Rechnung auswerten",
+              "item": "https://www.meinbwr.de/lb8-1-rechnung-auswerten.html"
+            }
+          ]
+        }
+      }
+    </script>
+
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
     <link rel="stylesheet" href="css/jodit.min.css" />
-    <script src="js/menu.js?v=21"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=101"></script>
-    <script src="js/collection.js?v=39"></script>
+    <script src="js/helpers/joditeditor.js?v=101"></script>
+    <script src="js/helpers/collection.js?v=39"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/company-loader.js?v=3"></script>
-    <script src="js/scorm-export.js?v=37"></script>
-    <script src="js/moodle-aitext.js?v=12"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
+    <script src="js/helpers/scorm-export.js?v=42"></script>
+    <script src="js/helpers/moodle-aitext.js?v=12"></script>
 
     <style>
       .rechnung-auswerten-actions {
@@ -196,7 +285,7 @@
 
   <body class="bwr-task">
     <main>
-      <div w3-include-html="navigation.html" class="no-print"></div>
+      <div w3-include-html="partials/navigation.html" class="no-print"></div>
 
       <h2>Rechnung auswerten</h2>
 
@@ -340,9 +429,9 @@
       </div>
     </main>
 
-    <div w3-include-html="footer.html"></div>
+    <div w3-include-html="partials/footer.html"></div>
 
-    <script src="js/lb8-1-rechnung-auswerten.js?v=46"></script>
-    <script src="js/export-kommentare.js?v=13"></script>
+    <script src="js/pages/lb8-1-rechnung-auswerten.js?v=46"></script>
+    <script src="js/helpers/export-kommentare.js?v=13"></script>
   </body>
 </html>

@@ -6,28 +6,111 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Neuigkeiten – meinbwr.de BwR</title>
     <meta
       name="description"
       content="Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst."
     />
     <link rel="canonical" href="https://www.meinbwr.de/news.html" />
+    <meta name="robots" content="index, follow" />
     <link
       rel="alternate"
       type="application/rss+xml"
       title="meinbwr.de Neuigkeiten"
       href="https://www.meinbwr.de/feed.xml"
     />
-    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Neuigkeiten – meinbwr.de BwR" />
+    <meta
+      property="og:description"
+      content="Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.meinbwr.de/news.html" />
+    <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+    <meta
+      property="og:site_name"
+      content="meinbwr.de – BwR Realschule Bayern"
+    />
+    <meta property="og:locale" content="de_DE" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Neuigkeiten – meinbwr.de BwR" />
+    <meta
+      name="twitter:description"
+      content="Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#2c5f2d" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Strukturierte Daten -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Neuigkeiten",
+        "description": "Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – neue Aufgaben, Belege und Vorlagen für den BwR-Unterricht, neueste zuerst.",
+        "url": "https://www.meinbwr.de/news.html",
+        "inLanguage": "de-DE",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "meinbwr.de – BwR Realschule Bayern",
+          "url": "https://www.meinbwr.de/"
+        },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Startseite",
+              "item": "https://www.meinbwr.de/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Neuigkeiten",
+              "item": "https://www.meinbwr.de/news.html"
+            }
+          ]
+        }
+      }
+    </script>
+
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
   </head>
   <body>
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h1>Neuigkeiten</h1>
       <p class="news-intro">
         Alle Änderungen und neuen Funktionen auf meinbwr.de im Überblick – die
@@ -40,7 +123,7 @@
       </section>
     </main>
 
-    <div w3-include-html="footer.html"></div>
-    <script src="js/news.js?v=5"></script>
+    <div w3-include-html="partials/footer.html"></div>
+    <script src="js/pages/news.js?v=5"></script>
   </body>
 </html>

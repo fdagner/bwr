@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+"use strict";
 /**
  * @file Normalisiert die `<head>`-Bereiche aller meinbwr.de-Seiten auf den
  * gemeinsamen Standard und vereinheitlicht Asset-Versionen (`?v=`).

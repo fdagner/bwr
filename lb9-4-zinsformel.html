@@ -6,12 +6,12 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: ws: wss: https://fdagner.de; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self' blob:; media-src 'self' data: blob:"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>
-      Zinsformel-Generator – kaufmännische Zinsrechnung (360 Tage) | meinbwr.de
-      BwR
+      Zinsformel-Generator – kaufmännische Zinsrechnung (360 Tage) | meinbwr.de BwR
     </title>
     <meta
       name="description"
@@ -35,13 +35,23 @@
       content="https://www.meinbwr.de/lb9-4-zinsformel.html"
     />
     <meta
+      property="og:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
+    />
+    <meta
       property="og:site_name"
       content="meinbwr.de – BwR Realschule Bayern"
     />
     <meta property="og:locale" content="de_DE" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="Zinsformel-Generator – kaufmännische Zinsrechnung (360 Tage) | meinbwr.de"
@@ -49,6 +59,14 @@
     <meta
       name="twitter:description"
       content="Zufallsaufgaben zur kaufmännischen Zinsformel mit 360 Tagen, Datumsangaben und ausführlicher Lösung."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.meinbwr.de/media/pic/startseite-vorschau.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="meinbwr.de – BwR Unterrichtsmaterial und Belege für Realschule Bayern"
     />
 
     <!-- Theme -->
@@ -95,21 +113,24 @@
       }
     </script>
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=80" />
     <link rel="stylesheet" href="css/jodit.min.css" />
-    <script src="js/menu.js?v=21"></script>
+
+    <!-- Skripte -->
+    <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/company-loader.js?v=3"></script>
-    <script src="js/utils.js?v=31"></script>
-    <script src="js/helper-export.js?v=2"></script>
+    <script src="js/helpers/company-loader.js?v=3"></script>
+    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
-    <script src="js/joditeditor.js?v=101"></script>
+    <script src="js/helpers/joditeditor.js?v=101"></script>
   </head>
 
   <body class="bwr-task">
     <main>
-      <div w3-include-html="navigation.html"></div>
+      <div w3-include-html="partials/navigation.html"></div>
       <h2>Zinsformel</h2>
 
       <div class="box">
@@ -356,10 +377,10 @@
         </div>
       </div>
     </main>
-    <script src="js/moodle-aitext.js?v=12"></script>
-    <script src="js/scorm-export.js?v=37"></script>
-    <script src="js/lb9-4-zinsformel.js?v=17"></script>
-    <div w3-include-html="footer.html"></div>
-      <script src="js/export-kommentare.js?v=13"></script>
+    <script src="js/helpers/moodle-aitext.js?v=12"></script>
+    <script src="js/helpers/scorm-export.js?v=42"></script>
+    <script src="js/pages/lb9-4-zinsformel.js?v=17"></script>
+    <div w3-include-html="partials/footer.html"></div>
+      <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>
 </html>

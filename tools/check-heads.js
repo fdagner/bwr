@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+"use strict";
 /**
  * @file Prüft alle meinbwr.de-Seiten gegen den einheitlichen `<head>`-Standard.
  *
