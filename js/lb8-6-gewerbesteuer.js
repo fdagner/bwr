@@ -6,20 +6,8 @@
 
 let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
 let ortGewerbesteuer = "der Stadt";
-let yamlDataGewerbesteuer = [];
 
 
-/** Ergänzt die YAML-Unternehmensliste um benutzerdefinierte Unternehmen und sortiert nach Branche. */
-function mergeUserCompaniesIntoYamlDataGst() {
-  const userCompanies = getUserCompanies();
-  if (userCompanies.length === 0) return;
-  yamlDataGewerbesteuer = [...yamlDataGewerbesteuer, ...userCompanies];
-  yamlDataGewerbesteuer.sort((a, b) => {
-    const bA = a.unternehmen?.branche || "";
-    const bB = b.unternehmen?.branche || "";
-    return bA.localeCompare(bB);
-  });
-}
 
 // ============================================================================
 // ============================================================================
@@ -544,41 +532,13 @@ function renderCheckboxUI() {
 // ============================================================================
 // ============================================================================
 
-/** Lädt die Unternehmensdaten aus localStorage oder der YAML-Datei und löst ein Ladeereignis aus. */
-function ladeYamlGewerbesteuer() {
-  // Zuerst gespeicherte Daten versuchen, sonst die YAML-Datei laden
-  const saved =
-    localStorage.getItem("uploadedYamlCompanyData") ||
-    localStorage.getItem("standardYamlData");
-  if (saved) {
-    try {
-      yamlDataGewerbesteuer = JSON.parse(saved);
-      mergeUserCompaniesIntoYamlDataGst();
-      document.dispatchEvent(new Event("yamlDataGewerbesteuerLoaded"));
-      return true;
-    } catch (e) {
-      /* ignorieren */
-    }
-  }
-  fetch("js/unternehmen.yml")
-    .then((r) => (r.ok ? r.text() : Promise.reject()))
-    .then((txt) => {
-      yamlDataGewerbesteuer = jsyaml.load(txt) || [];
-      mergeUserCompaniesIntoYamlDataGst();
-      document.dispatchEvent(new Event("yamlDataGewerbesteuerLoaded"));
-    })
-    .catch(() => {
-      document.dispatchEvent(new Event("yamlDataGewerbesteuerLoaded"));
-    });
-  return false;
-}
 
 /** Füllt das Unternehmens-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdownGst() {
-  if (!yamlDataGewerbesteuer?.length) return;
+  if (!yamlData?.length) return;
   const select = document.getElementById("gstKunde");
   if (!select) return;
-  const sorted = [...yamlDataGewerbesteuer].sort((a, b) => {
+  const sorted = [...yamlData].sort((a, b) => {
     const bA = a.unternehmen?.branche || "",
       bB = b.unternehmen?.branche || "";
     if (bA !== bB) return bA.localeCompare(bB);
@@ -605,8 +565,8 @@ function fillCompanyDropdownGst() {
 
 /** Liefert den Ort eines Unternehmens aus den geladenen YAML-Daten. */
 function getOrtFromYaml(name) {
-  if (!yamlDataGewerbesteuer?.length || !name) return null;
-  const eintrag = yamlDataGewerbesteuer.find(
+  if (!yamlData?.length || !name) return null;
+  const eintrag = yamlData.find(
     (e) => e.unternehmen?.name === name,
   );
   return eintrag?.unternehmen?.adresse?.ort || null;
@@ -845,24 +805,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Nach dem Laden der Unternehmensdaten Auswahl und Startwerte setzen
-  document.addEventListener(
-    "yamlDataGewerbesteuerLoaded",
-    () => {
+  BwRCompanies.companiesReady()
+    .then(() => {
       fillCompanyDropdownGst();
       autoSelectMyCompanyGst();
       setzeZufallswerte();
-    },
-    { once: true },
-  );
-
-  // Unternehmensdaten laden und Aufgabe anzeigen
-  ladeYamlGewerbesteuer();
-
-  if (yamlDataGewerbesteuer?.length) {
-    fillCompanyDropdownGst();
-    autoSelectMyCompanyGst();
-    setzeZufallswerte();
-  }
+    })
+    .catch(() => {});
   zeigeGewerbesteuerAufgaben();
 });
 

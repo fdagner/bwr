@@ -5,26 +5,7 @@
 // ============================================================================
 
 let kundeVerkauf = "<i>[Modellunternehmen]</i>";
-let yamlDataVerkauf = [];
 
-/** Hängt Benutzerunternehmen an die Verkaufsdaten an und sortiert sie nach Branche. */
-function mergeUserCompaniesIntoYamlDataVerkauf() {
-  const userCompanies = getUserCompanies();
-
-  if (userCompanies.length > 0) {
-    yamlDataVerkauf = [...yamlDataVerkauf, ...userCompanies];
-
-    yamlDataVerkauf.sort((a, b) => {
-      const brancheA = a.unternehmen?.branche || "";
-      const brancheB = b.unternehmen?.branche || "";
-      return brancheA.localeCompare(brancheB);
-    });
-
-    console.log(
-      `${userCompanies.length} Benutzerunternehmen zu yamlDataVerkauf hinzugefügt. Gesamt: ${yamlDataVerkauf.length}`,
-    );
-  }
-}
 
 // ============================================================================
 // RABATT
@@ -96,74 +77,14 @@ function generateNettoOhneRabattV() {
 // ============================================================================
 // ============================================================================
 
-/** Prüft, ob ein Unternehmen anhand von ID und/oder Name bereits in den Kerndaten enthalten ist. */
-function existiertInCoreVK(unternehmen, coreData) {
-  const key =
-    String(unternehmen?.unternehmen?.id ?? "") +
-    "|" +
-    String(unternehmen?.unternehmen?.name ?? "")
-      .trim()
-      .toLowerCase();
-  const name = String(unternehmen?.unternehmen?.name ?? "")
-    .trim()
-    .toLowerCase();
-  return (coreData || []).some(
-    (c) =>
-      String(c?.unternehmen?.id ?? "") +
-        "|" +
-        String(c?.unternehmen?.name ?? "")
-          .trim()
-          .toLowerCase() ===
-        key ||
-      String(c?.unternehmen?.name ?? "")
-        .trim()
-        .toLowerCase() === name,
-  );
-}
 
-/** Lädt die Unternehmensdaten aus der YAML-Datei und lokal gespeicherten Quellen und löst ein Ladeereignis aus. */
-function ladeYamlVerkauf() {
-  fetch("js/unternehmen.yml?v=" + Date.now())
-    .then((r) => (r.ok ? r.text() : Promise.reject()))
-    .then((txt) => {
-      const coreData = jsyaml.load(txt) || [];
-      try {
-        localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-      } catch (e) {}
-      const saved = localStorage.getItem("uploadedYamlCompanyData");
-      let zusaetzliche = [];
-      if (saved) {
-        try {
-          const uploaded = JSON.parse(saved);
-          zusaetzliche = uploaded.filter(
-            (u) => !existiertInCoreVK(u, coreData),
-          );
-          if (zusaetzliche.length === 0) {
-            localStorage.removeItem("uploadedYamlCompanyData");
-          } else if (zusaetzliche.length !== uploaded.length) {
-            localStorage.setItem(
-              "uploadedYamlCompanyData",
-              JSON.stringify(zusaetzliche),
-            );
-          }
-        } catch (e) {
-          localStorage.removeItem("uploadedYamlCompanyData");
-        }
-      }
-      yamlDataVerkauf = [...coreData, ...zusaetzliche];
-      mergeUserCompaniesIntoYamlDataVerkauf();
-      document.dispatchEvent(new Event("yamlDataVerkaufLoaded"));
-    })
-    .catch(() => {});
-  return false;
-}
 
 /** Befüllt das Kunden-Auswahlfeld mit den nach Branche und Name sortierten Unternehmen. */
 function fillCompanyDropdownV() {
-  if (!yamlDataVerkauf?.length) return;
+  if (!yamlData?.length) return;
   const select = document.getElementById("verkaufKunde");
   if (!select) return;
-  const sorted = [...yamlDataVerkauf].sort((a, b) => {
+  const sorted = [...yamlData].sort((a, b) => {
     const bA = a.unternehmen?.branche || "",
       bB = b.unternehmen?.branche || "";
     if (bA !== bB) return bA.localeCompare(bB);
@@ -200,9 +121,9 @@ function autoSelectMyCompanyV() {
 
 /** Liefert ein zufälliges anderes Unternehmen als Abnehmer inklusive Anschrift. */
 function getZufaelligenAbnehmer() {
-  if (!yamlDataVerkauf?.length) return { name: "Musterhandel GmbH" };
+  if (!yamlData?.length) return { name: "Musterhandel GmbH" };
   const myName = document.getElementById("verkaufKunde")?.value?.trim() || "";
-  const andere = yamlDataVerkauf.filter(
+  const andere = yamlData.filter(
     (e) => e.unternehmen?.name && e.unternehmen.name !== myName,
   );
   if (!andere.length) return { name: "Musterhandel GmbH" };
@@ -325,8 +246,8 @@ function getProduktbezeichnung() {
     .getElementById("verkaufKunde")
     ?.value?.trim();
 
-  if (selectedCompanyName && yamlDataVerkauf?.length) {
-    const companyEntry = yamlDataVerkauf.find(
+  if (selectedCompanyName && yamlData?.length) {
+    const companyEntry = yamlData.find(
       (e) => e.unternehmen?.name === selectedCompanyName,
     );
 
@@ -349,7 +270,7 @@ function getProduktbezeichnung() {
 /** Wählt ein zufälliges gültiges Fertigerzeugnis des aktuell gewählten Unternehmens aus. */
 function waehleProduktV() {
   const name = document.getElementById("verkaufKunde")?.value?.trim() || "";
-  const firma = yamlDataVerkauf.find((c) => c.unternehmen?.name === name);
+  const firma = yamlData.find((c) => c.unternehmen?.name === name);
   const u = firma?.unternehmen;
   const liste = (u?.fertigerzeugnisse || u?.ferigerzeugnisse)?.hauptwerk;
   if (!Array.isArray(liste)) return null;
@@ -892,21 +813,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = erstelleKiPromptText();
 
-  document.addEventListener(
-    "yamlDataVerkaufLoaded",
-    () => {
-      fillCompanyDropdownV();
-      autoSelectMyCompanyV();
-      zeigeZufaelligeGeschaeftsfaelleV();
-    },
-    { once: true },
-  );
-
-  ladeYamlVerkauf();
-
-  if (yamlDataVerkauf?.length) {
+  const initialisiereVerkaufUI = () => {
     fillCompanyDropdownV();
     autoSelectMyCompanyV();
     zeigeZufaelligeGeschaeftsfaelleV();
-  }
+  };
+  BwRCompanies.companiesReady()
+    .then(initialisiereVerkaufUI)
+    .catch(() => {});
 });

@@ -4,28 +4,9 @@
 // ============================================================================
 // ============================================================================
 
-let yamlData = [];
 let vdUnternehmen = "";
 
 
-/** Fügt benutzerdefinierte Unternehmen in die YAML-Daten ein und sortiert sie. */
-function mergeUserCompaniesIntoYamlData() {
-  const userCompanies = getUserCompanies();
-
-  if (userCompanies.length > 0) {
-    yamlData = [...yamlData, ...userCompanies];
-
-    yamlData.sort((a, b) => {
-      const brancheA = a.unternehmen?.branche || "";
-      const brancheB = b.unternehmen?.branche || "";
-      return brancheA.localeCompare(brancheB);
-    });
-
-    console.log(
-      `${userCompanies.length} Benutzerunternehmen zu yamlData hinzugefügt. Gesamt: ${yamlData.length}`,
-    );
-  }
-}
 
 // ============================================================================
 // ============================================================================
@@ -82,67 +63,7 @@ function genNettoOhneRabattVD() {
 // YAML
 // ============================================================================
 
-/** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten enthalten ist. */
-function existiertInCoreVD(unternehmen, coreData) {
-  const key =
-    String(unternehmen?.unternehmen?.id ?? "") +
-    "|" +
-    String(unternehmen?.unternehmen?.name ?? "")
-      .trim()
-      .toLowerCase();
-  const name = String(unternehmen?.unternehmen?.name ?? "")
-    .trim()
-    .toLowerCase();
-  return (coreData || []).some(
-    (c) =>
-      String(c?.unternehmen?.id ?? "") +
-        "|" +
-        String(c?.unternehmen?.name ?? "")
-          .trim()
-          .toLowerCase() ===
-        key ||
-      String(c?.unternehmen?.name ?? "")
-        .trim()
-        .toLowerCase() === name,
-  );
-}
 
-/** Lädt die YAML-Unternehmensdaten samt gespeicherter Zusatzunternehmen. */
-function ladeYamlVD() {
-  fetch("js/unternehmen.yml?v=" + Date.now())
-    .then((r) => (r.ok ? r.text() : Promise.reject()))
-    .then((txt) => {
-      const coreData = jsyaml.load(txt) || [];
-      try {
-        localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-      } catch (e) {}
-      const saved = localStorage.getItem("uploadedYamlCompanyData");
-      let zusaetzliche = [];
-      if (saved) {
-        try {
-          const uploaded = JSON.parse(saved);
-          zusaetzliche = uploaded.filter(
-            (u) => !existiertInCoreVD(u, coreData),
-          );
-          if (zusaetzliche.length === 0) {
-            localStorage.removeItem("uploadedYamlCompanyData");
-          } else if (zusaetzliche.length !== uploaded.length) {
-            localStorage.setItem(
-              "uploadedYamlCompanyData",
-              JSON.stringify(zusaetzliche),
-            );
-          }
-        } catch (e) {
-          localStorage.removeItem("uploadedYamlCompanyData");
-        }
-      }
-      yamlData = [...coreData, ...zusaetzliche];
-      mergeUserCompaniesIntoYamlData();
-      document.dispatchEvent(new Event("yamlDataLoaded"));
-    })
-    .catch(() => {});
-  return false;
-}
 
 /** Befüllt die Kundenauswahl und wählt das gespeicherte Modellunternehmen. */
 function fuellDropdownVD() {
@@ -677,19 +598,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const vorschau = document.getElementById("kiPromptVorschau");
   if (vorschau) vorschau.textContent = KI_ASSISTENT_PROMPT;
 
-  document.addEventListener(
-    "yamlDataLoaded",
-    () => {
-      fuellDropdownVD();
-      setTimeout(erstelleVordrucke, 150);
-    },
-    { once: true },
-  );
-
-  ladeYamlVD();
-
-  if (yamlData.length) {
+  const initialisiereVordruckUI = () => {
     fuellDropdownVD();
     setTimeout(erstelleVordrucke, 150);
-  }
+  };
+  BwRCompanies.companiesReady()
+    .then(initialisiereVordruckUI)
+    .catch(() => {});
 });

@@ -80,7 +80,6 @@ const MOODLE_TITEL_MARKE = "meinBwR.de";
     p: "margin:0 0 8px 0;",
   };
 
-  let yamlData = [];
   let personen = null;
   let html = "";
 
@@ -115,74 +114,7 @@ const MOODLE_TITEL_MARKE = "meinBwR.de";
 
 
   
-  /**
-   * Lädt die Unternehmensdaten aus unternehmen.yml, lokalem Speicher oder hochgeladenen Daten.
-   */
-  async function ladeUnternehmen() {
-    let coreData = null;
-    try {
-      const antwort = await fetch("js/unternehmen.yml?v=" + Date.now());
-      if (antwort.ok) coreData = jsyaml.load(await antwort.text());
-      if (Array.isArray(coreData))
-        localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-    } catch (e) {
-      console.warn("Konnte unternehmen.yml nicht laden:", e);
-    }
-    if (!coreData) {
-      try {
-        coreData = JSON.parse(localStorage.getItem("standardYamlData") || "[]");
-      } catch (e) {
-        coreData = [];
-      }
-    }
-    if (!Array.isArray(coreData)) coreData = [];
-
-    let zusaetzliche = [];
-    const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
-    if (uploadedJSON) {
-      try {
-        const uploaded = JSON.parse(uploadedJSON);
-        zusaetzliche = uploaded.filter((u) => {
-          const key =
-            String(u?.unternehmen?.id ?? "") +
-            "|" +
-            String(u?.unternehmen?.name ?? "")
-              .trim()
-              .toLowerCase();
-          return !(coreData || []).some(
-            (c) =>
-              String(c?.unternehmen?.id ?? "") +
-                "|" +
-                String(c?.unternehmen?.name ?? "")
-                  .trim()
-                  .toLowerCase() ===
-              key,
-          );
-        });
-        if (zusaetzliche.length === 0) {
-          localStorage.removeItem("uploadedYamlCompanyData");
-        } else if (zusaetzliche.length !== uploaded.length) {
-          localStorage.setItem(
-            "uploadedYamlCompanyData",
-            JSON.stringify(zusaetzliche),
-          );
-        }
-      } catch (e) {
-        localStorage.removeItem("uploadedYamlCompanyData");
-      }
-    }
-
-    yamlData = [...coreData, ...zusaetzliche, ...getUserCompanies()].filter(
-      (c) => c && c.unternehmen && c.unternehmen.name,
-    );
-    yamlData.sort(
-      (a, b) =>
-        (a.unternehmen.branche || "").localeCompare(
-          b.unternehmen.branche || "",
-        ) || a.unternehmen.name.localeCompare(b.unternehmen.name),
-    );
-  }
-
+  
   /** Füllt das Unternehmens-Auswahlfeld und wählt das eigene Unternehmen vor. */
   function fuelleDropdown() {
     const sel = $("bmUnternehmen");
@@ -340,7 +272,16 @@ ${rede(inhaber, `Wir suchen die optimale Bestellmenge. Das ist die Menge, bei de
 
   /** Lädt die Unternehmensdaten, füllt die Auswahl und erstellt die erste Aufgabe. */
   async function start() {
-    await ladeUnternehmen();
+    await BwRCompanies.companiesReady();
+    yamlData = yamlData.filter(
+      (c) => c && c.unternehmen && c.unternehmen.name,
+    );
+    yamlData.sort(
+      (a, b) =>
+        (a.unternehmen.branche || "").localeCompare(
+          b.unternehmen.branche || "",
+        ) || a.unternehmen.name.localeCompare(b.unternehmen.name),
+    );
     if (!yamlData.length) {
       console.warn("Keine Unternehmen gefunden – keine Aufgabe erzeugt.");
       return;

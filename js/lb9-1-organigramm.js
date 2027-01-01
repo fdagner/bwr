@@ -187,7 +187,6 @@ function spitzeFuerRechtsform(rechtsform) {
   return ["Inhaber/-in"];
 }
 
-let yamlData = [];
 let modell = null;
 
 /** Kurzhelfer für document.getElementById. */
@@ -233,72 +232,6 @@ function neuePerson(used) {
   return p;
 }
 
-/** Lädt die Unternehmensdaten aus YAML, localStorage und Benutzerdaten und sortiert sie. */
-async function ladeUnternehmen() {
-  let coreData = null;
-  try {
-    const antwort = await fetch("js/unternehmen.yml?v=" + Date.now());
-    if (antwort.ok) coreData = jsyaml.load(await antwort.text());
-    if (Array.isArray(coreData))
-      localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-  } catch (e) {
-    console.warn("Konnte unternehmen.yml nicht laden:", e);
-  }
-  if (!Array.isArray(coreData)) {
-    try {
-      coreData = JSON.parse(localStorage.getItem("standardYamlData") || "[]");
-    } catch (e) {
-      coreData = [];
-    }
-  }
-  if (!Array.isArray(coreData)) coreData = [];
-
-  let zusaetzliche = [];
-  const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
-  if (uploadedJSON) {
-    try {
-      const uploaded = JSON.parse(uploadedJSON);
-      zusaetzliche = uploaded.filter((u) => {
-        const key =
-          String(u?.unternehmen?.id ?? "") +
-          "|" +
-          String(u?.unternehmen?.name ?? "")
-            .trim()
-            .toLowerCase();
-        return !(coreData || []).some(
-          (c) =>
-            String(c?.unternehmen?.id ?? "") +
-              "|" +
-              String(c?.unternehmen?.name ?? "")
-                .trim()
-                .toLowerCase() ===
-            key,
-        );
-      });
-      if (zusaetzliche.length === 0) {
-        localStorage.removeItem("uploadedYamlCompanyData");
-      } else if (zusaetzliche.length !== uploaded.length) {
-        localStorage.setItem(
-          "uploadedYamlCompanyData",
-          JSON.stringify(zusaetzliche),
-        );
-      }
-    } catch (e) {
-      localStorage.removeItem("uploadedYamlCompanyData");
-    }
-  }
-
-  yamlData = [...coreData, ...zusaetzliche, ...getUserCompanies()].filter(
-    (c) => c && c.unternehmen && c.unternehmen.name,
-  );
-  if (!yamlData.length) yamlData = FALLBACK_UNTERNEHMEN;
-  yamlData.sort(
-    (a, b) =>
-      (a.unternehmen.branche || "").localeCompare(
-        b.unternehmen.branche || "",
-      ) || a.unternehmen.name.localeCompare(b.unternehmen.name),
-  );
-}
 
 /** Füllt das Unternehmens-Auswahlfeld und wählt das eigene Unternehmen vor. */
 function fuelleUnternehmenDropdown() {
@@ -818,7 +751,17 @@ function zeichne() {
 
 /** Lädt die Unternehmen, registriert die Formularereignisse und erstellt das erste Organigramm. */
 async function startOrganigramm() {
-  await ladeUnternehmen();
+  await BwRCompanies.companiesReady();
+  yamlData = yamlData.filter(
+    (c) => c && c.unternehmen && c.unternehmen.name,
+  );
+  if (!yamlData.length) yamlData = [...FALLBACK_UNTERNEHMEN];
+  yamlData.sort(
+    (a, b) =>
+      (a.unternehmen.branche || "").localeCompare(
+        b.unternehmen.branche || "",
+      ) || a.unternehmen.name.localeCompare(b.unternehmen.name),
+  );
   fuelleUnternehmenDropdown();
   ["unternehmen", "typ", "anzahl", "tiefe", "personen"].forEach((id) =>
     $(id).addEventListener("change", erstelleModell),

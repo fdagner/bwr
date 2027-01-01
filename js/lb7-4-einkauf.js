@@ -5,25 +5,7 @@
 // ============================================================================
 
 let kundeWerkstoffe = "<i>[Modellunternehmen]</i>";
-let yamlDataWerkstoffe = [];
 
-/** Ergänzt yamlDataWerkstoffe um Benutzerunternehmen und sortiert nach Branche. */
-function mergeUserCompaniesIntoYamlDataWerkstoffe() {
-  const userCompanies = getUserCompanies();
-  if (userCompanies.length === 0) return;
-
-  yamlDataWerkstoffe = [...yamlDataWerkstoffe, ...userCompanies];
-
-  yamlDataWerkstoffe.sort((a, b) => {
-    const brancheA = a.unternehmen?.branche || "";
-    const brancheB = b.unternehmen?.branche || "";
-    return brancheA.localeCompare(brancheB);
-  });
-
-  console.log(
-    `${userCompanies.length} Benutzerunternehmen zu yamlDataWerkstoffe hinzugefügt. Gesamt: ${yamlDataWerkstoffe.length}`,
-  );
-}
 
 // ============================================================================
 // KONTEN-DEFINITIONEN
@@ -139,9 +121,9 @@ function getBezeichnungFuerKonto(kontoKuerzel) {
 
 /** Füllt die Werkstoff-Bezeichnungsfelder aus dem gewählten Unternehmen. */
 function fillBezeichnungsfelder(unternehmensName) {
-  if (!unternehmensName || !yamlDataWerkstoffe?.length) return;
+  if (!unternehmensName || !yamlData?.length) return;
 
-  const eintrag = yamlDataWerkstoffe.find(
+  const eintrag = yamlData.find(
     (e) => e.unternehmen?.name === unternehmensName,
   );
   if (!eintrag) return;
@@ -170,8 +152,8 @@ function getWerkstoffArtikel(konto) {
   const selectedName = document
     .getElementById("werkstoffeKunde")
     ?.value?.trim();
-  if (selectedName && yamlDataWerkstoffe?.length) {
-    const eintrag = yamlDataWerkstoffe.find(
+  if (selectedName && yamlData?.length) {
+    const eintrag = yamlData.find(
       (e) => e.unternehmen?.name === selectedName,
     );
     const yamlListe = (eintrag?.unternehmen?.werkstoffe ??
@@ -201,10 +183,10 @@ function getAwbBezeichnung() {
 // ============================================================================
 // ============================================================================
 
-/** Liest Lieferanten-Stammdaten für einen Unternehmensnamen aus yamlDataWerkstoffe. */
+/** Liest Lieferanten-Stammdaten für einen Unternehmensnamen aus yamlData. */
 function getLieferantAusYaml(name) {
-  if (!yamlDataWerkstoffe?.length) return null;
-  const eintrag = yamlDataWerkstoffe.find((e) => e.unternehmen?.name === name);
+  if (!yamlData?.length) return null;
+  const eintrag = yamlData.find((e) => e.unternehmen?.name === name);
   if (!eintrag) return null;
   const u = eintrag.unternehmen;
   return {
@@ -242,11 +224,11 @@ function getLieferantenNameFuerWerkstoff(
   werkstoffName,
   konto,
 ) {
-  if (!yamlDataWerkstoffe?.length) return null;
+  if (!yamlData?.length) return null;
   let lieferantenId = null;
 
   if (unternehmensName) {
-    const eintrag = yamlDataWerkstoffe.find(
+    const eintrag = yamlData.find(
       (e) => e.unternehmen?.name === unternehmensName,
     );
     const werkstoffe = eintrag?.unternehmen?.werkstoffe ?? eintrag?.werkstoffe;
@@ -275,7 +257,7 @@ function getLieferantenNameFuerWerkstoff(
 
   // 2. Fallback: im gesamten YAML suchen
   if (!lieferantenId) {
-    for (const eintrag of yamlDataWerkstoffe) {
+    for (const eintrag of yamlData) {
       const werkstoffe = eintrag.unternehmen?.werkstoffe ?? eintrag?.werkstoffe;
       if (!werkstoffe) continue;
       for (const k of ["AWR", "AWF", "AWH", "AWB"]) {
@@ -303,7 +285,7 @@ function getLieferantenNameFuerWerkstoff(
   if (!lieferantenId) return null;
 
   // Find company by id
-  const unternehmenEintrag = yamlDataWerkstoffe.find(
+  const unternehmenEintrag = yamlData.find(
     (e) => String(e.unternehmen?.id).trim() === String(lieferantenId).trim(),
   );
   return unternehmenEintrag?.unternehmen?.name || null;
@@ -551,76 +533,14 @@ function bsEinfachUstW(gf) {
 // ============================================================================
 // ============================================================================
 
-/** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten vorhanden ist. */
-function existiertInCoreWS(unternehmen, coreData) {
-  const key =
-    String(unternehmen?.unternehmen?.id ?? "") +
-    "|" +
-    String(unternehmen?.unternehmen?.name ?? "")
-      .trim()
-      .toLowerCase();
-  const name = String(unternehmen?.unternehmen?.name ?? "")
-    .trim()
-    .toLowerCase();
-  return (coreData || []).some(
-    (c) =>
-      String(c?.unternehmen?.id ?? "") +
-        "|" +
-        String(c?.unternehmen?.name ?? "")
-          .trim()
-          .toLowerCase() ===
-        key ||
-      String(c?.unternehmen?.name ?? "")
-        .trim()
-        .toLowerCase() === name,
-  );
-}
 
-/** Lädt die Werkstoff-Unternehmen aus YAML und ergänzt lokale sowie Benutzerdaten. */
-function ladeYamlWerkstoffe() {
-  // Kern-YAML laden und lokale Zusatzdaten filtern
-  fetch("js/unternehmen.yml?v=" + Date.now())
-    .then((r) => (r.ok ? r.text() : Promise.reject()))
-    .then((txt) => {
-      const coreData = jsyaml.load(txt) || [];
-      try {
-        localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-      } catch (e) {}
-      const saved = localStorage.getItem("uploadedYamlCompanyData");
-      let zusaetzliche = [];
-      if (saved) {
-        try {
-          const uploaded = JSON.parse(saved);
-          zusaetzliche = uploaded.filter(
-            (u) => !existiertInCoreWS(u, coreData),
-          );
-          if (zusaetzliche.length === 0) {
-            localStorage.removeItem("uploadedYamlCompanyData");
-          } else if (zusaetzliche.length !== uploaded.length) {
-            localStorage.setItem(
-              "uploadedYamlCompanyData",
-              JSON.stringify(zusaetzliche),
-            );
-          }
-        } catch (e) {
-          localStorage.removeItem("uploadedYamlCompanyData");
-        }
-      }
-      // Daten zusammenführen und Ladeereignis auslösen
-      yamlDataWerkstoffe = [...coreData, ...zusaetzliche];
-      mergeUserCompaniesIntoYamlDataWerkstoffe();
-      document.dispatchEvent(new Event("yamlDataWerkstoffeLoaded"));
-    })
-    .catch(() => {});
-  return false;
-}
 
 /** Befüllt das Werkstoff-Unternehmen-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdownW() {
-  if (!yamlDataWerkstoffe?.length) return;
+  if (!yamlData?.length) return;
   const select = document.getElementById("werkstoffeKunde");
   if (!select) return;
-  const sorted = [...yamlDataWerkstoffe].sort((a, b) => {
+  const sorted = [...yamlData].sort((a, b) => {
     const bA = a.unternehmen?.branche || "",
       bB = b.unternehmen?.branche || "";
     if (bA !== bB) return bA.localeCompare(bB);
@@ -1227,23 +1147,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (vorschau) vorschau.textContent = erstelleKiPromptTextW();
 
   // Oberfläche nach dem Laden der YAML-Daten initialisieren
-  document.addEventListener(
-    "yamlDataWerkstoffeLoaded",
-    () => {
-      fillCompanyDropdownW();
-      autoSelectMyCompanyW();
-      zeigeZufaelligeGeschaeftsfaelleW();
-    },
-    { once: true },
-  );
-
-  // YAML-Daten laden
-  ladeYamlWerkstoffe();
-
-  // Fallback: falls YAML schon im localStorage war und Event bereits gefeuert
-  if (yamlDataWerkstoffe?.length) {
+  const initialisiereWerkstoffeUI = () => {
     fillCompanyDropdownW();
     autoSelectMyCompanyW();
     zeigeZufaelligeGeschaeftsfaelleW();
-  }
+  };
+  BwRCompanies.companiesReady()
+    .then(initialisiereWerkstoffeUI)
+    .catch(() => {});
 });
