@@ -30,14 +30,6 @@ const KONTENPLAN_AUSWAHL_NR = [
   "5000",
 ];
 
-/** Sucht ein Konto anhand seiner Kontonummer im Kontenplan. */
-function getKonto(nr) {
-  return (
-    (typeof KONTENPLAN_NACH_NR !== "undefined" && KONTENPLAN_NACH_NR[nr]) ||
-    null
-  );
-}
-
 const KONTEN = KONTENPLAN_AUSWAHL_NR.map((nr) => getKonto(nr)).filter(Boolean);
 
 /**
@@ -97,16 +89,6 @@ function kontoAbschlussName(konto) {
 // Für die Aufgabe "Kontoart und Abschlusskonto" kommen nur Konten infrage, die
 // selbst kein Abschlusskonto sind (also nicht SBK/GUV).
 const KONTEN_FUER_ART = KONTEN.filter((konto) => kontoKlasse(konto) !== "8");
-
-/** Mischt eine Kopie des Arrays zufällig. */
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** Wählt zufällig eine gewünschte Anzahl Elemente aus einem Array aus. */
 function pickRandom(arr, n) {

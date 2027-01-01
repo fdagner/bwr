@@ -332,7 +332,7 @@ function showConfetti() {
 }
 
 /** Exportiert das Spiel als eigenständige HTML-Datei mit eingebettetem CSS und JS. */
-async function exportHTML() {
+async function exportKontleHTML() {
   try {
     // CSS aus dem <style>-Block extrahieren
     const styleEl = document.querySelector("style");
@@ -391,7 +391,7 @@ ${safeJs}
   }
 }
 
-window.exportHTML = exportHTML;
+window.exportHTMLCustom = exportKontleHTML;
 
 /** Zeigt einen kurzen Hinweis-Dialog (Warnung oder Info), der sich per OK oder automatisch schließt. */
 function zeigeKontleHinweis(text, typ) {

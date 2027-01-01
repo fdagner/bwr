@@ -23,8 +23,12 @@ function dateinameExport(format) {
 }
 
 
-/** Lädt den aktuellen HTML-Inhalt von `#Container` als eigenständige HTML-Datei herunter. */
+/** Lädt den aktuellen HTML-Inhalt von `#Container` als eigenständige HTML-Datei herunter (oder nutzt `window.exportHTMLCustom`). */
 function exportHTML() {
+  if (typeof window.exportHTMLCustom === "function") {
+    window.exportHTMLCustom();
+    return;
+  }
   const codeHTML = document.getElementById("Container").innerHTML;
   const blob = new Blob([codeHTML], { type: "text/html" });
   const a = document.createElement("a");

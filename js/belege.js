@@ -2795,7 +2795,7 @@ function loadLogo(event) {
   * @returns {void}
   */
 function applyOrderData(validationUeberspringen = false) {
-  if (!validationUeberspringen && !validateInputs()) {
+  if (!validationUeberspringen && !validateBelegFormular()) {
     return;
   }
 
@@ -5131,7 +5131,7 @@ clipboardEmail.on("error", function (e) {
   * @param {boolean} still When true, suppresses modal messages.
   * @returns {boolean} `true` when validation passes.
   */
-function validateInputs(still = false) {
+function validateBelegFormular(still = false) {
   // Textfelder validieren
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.text)) {
     const input = document.getElementById(inputId);
@@ -6600,7 +6600,7 @@ const BELEG_APPLY_CONFIG = {
   * @returns {Promise<void>}
   */
 async function applyBelegWithSVG(belegType, validationUeberspringen = false) {
-  if (!validationUeberspringen && !validateInputs()) return;
+  if (!validationUeberspringen && !validateBelegFormular()) return;
 
   const config = BELEG_APPLY_CONFIG[belegType];
   if (!config) {
@@ -7212,7 +7212,7 @@ function entferneLeereSoliZeile(soliWert) {
   * @returns {Promise<void>}
   */
 async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
-  if (!validationUeberspringen && !validateInputs()) return;
+  if (!validationUeberspringen && !validateBelegFormular()) return;
 
   let selectedQuittung = document.getElementById(
     "svgDropdownLohnabrechnung",

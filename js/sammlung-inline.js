@@ -228,14 +228,6 @@ function renderGrid() {
   });
 }
 
-/** Maskiert HTML-Sonderzeichen für die sichere Ausgabe in HTML. */
-function escapeHtml(s) {
-  return String(s || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 /** Erzeugt ein data-on-Attribut mit JSON-codiertem Funktionsaufruf. */
 function dataOn(evt, fn, ...args) {
   return (
