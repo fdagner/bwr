@@ -454,7 +454,6 @@ async function belegZurSammlung(containerId) {
   }
   const res = await Collection.showCollectDialog({
     defaultTitle: defaultTitle,
-    hasSolution: false,
     hasFormat: false,
     okLabel: updateZiel ? "Speichern" : undefined,
     preselectCollection: updateZiel ? updateZiel.collectionId : undefined,

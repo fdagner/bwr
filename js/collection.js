@@ -501,9 +501,6 @@
           : "") +
         '<label style="display:block;margin-bottom:6px;font-weight:600;">Sammlung</label>' +
         '<select id="cdCollection" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid #ccc;border-radius:4px;"></select>' +
-        (options.hasSolution
-          ? '<label style="display:block;margin-bottom:10px;"><input id="cdSolution" type="checkbox" checked /> Lösung mitspeichern</label>'
-          : "") +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">' +
         '<button type="button" id="cdCancel" style="padding:6px 12px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;cursor:pointer;">Abbrechen</button>' +
         '<button type="button" id="cdOk" style="padding:6px 12px;border:none;border-radius:4px;background:#2c5f2d;color:#fff;cursor:pointer;">' +
@@ -567,16 +564,12 @@
         } else {
           setActiveCollectionId(cid);
         }
-        const includeSol = options.hasSolution
-          ? box.querySelector("#cdSolution").checked
-          : false;
         const format = options.hasFormat
           ? box.querySelector("#cdFormat")?.value || "png"
           : null;
         close({
           title: title || options.defaultTitle || "Eintrag",
           collectionId: cid,
-          includeSolution: includeSol,
           format: format,
         });
       };
@@ -628,9 +621,7 @@
   }
 
   // Hilfsfunktion für Werkzeugseiten zum Sammeln von Belegen
-  /**
-   * Speichert einen neuen Eintrag in der aktiven Sammlung und legt optional eine Lösung als eigenen Eintrag ab.
-   */
+  /** Speichert einen neuen Eintrag in der aktiven Sammlung. */
   async function collectItem(item) {
     await ensureDefaultCollection();
     const cid = item.collectionId || getActiveCollectionId();
@@ -647,19 +638,7 @@
       throw new Error("MAX_ITEMS");
     }
     item.collectionId = cid;
-    const added = await addItem(item);
-    // Lösung bei Bedarf als eigenen Eintrag mitspeichern
-    if (item.solutionContent) {
-      await addItem({
-        collectionId: cid,
-        type: "loesung",
-        title: (item.title || "Ohne Titel") + " – Lösung",
-        content: item.solutionContent,
-        thumbnail: item.thumbnail || "",
-        parentId: added.id,
-      });
-    }
-    return added;
+    return await addItem(item);
   }
 
   window.Collection = {
