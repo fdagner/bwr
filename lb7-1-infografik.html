@@ -89,7 +89,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=77" />
+    <link rel="stylesheet" href="css/style.css?v=80" />
     <script src="js/menu.js?v=2"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
@@ -251,8 +251,8 @@
                   Auto (Kontrast)
                 </label>
                 <div id="inp-label-color-wrap" style="display: flex; gap: 6px; align-items: center; opacity: 0.35; pointer-events: none; flex: 1">
-                  <input type="color" id="inp-label-color" value="#333333" style="width: 36px; height: 32px; padding: 2px; border-radius: 3px; cursor: pointer; flex-shrink: 0; border: 1px solid #ccc" />
-                  <input type="text" id="inp-label-color-hex" value="#333333" style="flex: 1" placeholder="#333333" data-on-input='[{"fn":"syncColorFromHex","args":[]}]' pattern="^#[0-9a-fA-F]{6}$" />
+                  <input type="color" id="inp-label-color" value="#333333" style="width: 36px; height: 32px; padding: 2px; border-radius: 3px; cursor: pointer; flex-shrink: 0; border: 1px solid #ccc" aria-label="Schriftfarbe (Farbauswahl)" />
+                  <input type="text" id="inp-label-color-hex" value="#333333" style="flex: 1" placeholder="#333333" data-on-input='[{"fn":"syncColorFromHex","args":[]}]' pattern="^#[0-9a-fA-F]{6}$" aria-label="Schriftfarbe (Hex-Wert)" />
                 </div>
               </div>
             </div>
@@ -441,7 +441,7 @@
               border-radius: 3px;
               box-sizing: border-box;
             "
-            data-on-change='[{"fn":"previewCsv","args":[]}]'
+            data-on-change='[{"fn":"previewCsv","args":[]}]' aria-label="CSV-Datei auswählen"
           />
         </div>
         <div class="ig-modal-row">
@@ -485,7 +485,7 @@
       </div>
     </div>
 
-    <script src="js/utils.js?v=30"></script>
+    <script src="js/utils.js?v=31"></script>
     <script src="js/lb7-1-infografik.js?v=1"></script>
     <div w3-include-html="footer.html"></div>
   </body>

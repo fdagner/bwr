@@ -1,3 +1,7 @@
+## 2027-01-01 | Januar 2027
+
+- [update] **Barrierefreiheit verbessert** – Kontraste für Links, Statusfarben, Formularfelder und kleine Texte erhöht, Fokus-Rahmen ergänzt und die Tastaturbedienung von Tabs, Dropdowns, Feldkarten und Editor-Tabellen verbessert. Formularfelder haben jetzt durchgehend Labels bzw. ARIA-Bezeichnungen; Fehlermeldungen werden über ARIA-Attribute mit den Feldern verknüpft. Zusätzlich sind Karten-Buttons mit Trennlinien und einheitlichen Pfeilen gestaltet, das Firmenformular neu gelayoutet und die mobilen Ansichten geprüft.
+
 ## 2026-12-31 | Dezember 2026
 
 - [neu] **Beleg Kaufvertrag** - Neue Vorlage [Kaufvertrag](belege.html?beleg=immobilien) für die Immobilien-Aufgabe: Grundstückskaufvertrag mit Vertragsparteien, Grundbuchdaten, Kaufpreis und Aufteilung auf Grundstück und Gebäude (bebaut/unbebaut), zufälligem Verkäufer sowie Link-Button in [Kauf von Immobilien](lb9-2-immobilien.html).

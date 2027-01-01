@@ -723,6 +723,7 @@
 .scorm-beleg-status { margin: 7px 0 0; color: #555; font-size: 0.8rem; line-height: 1.4; }
 .scorm-beleg-empty { margin-top: 8px; padding: 8px 10px; border: 1px dashed #c3dff1; border-radius: 6px; background: #f7fbff; color: #555; font-size: 0.85rem; }
 .scorm-beleg-table-wrap { margin-top: 8px; overflow-x: auto; }
+    .scorm-beleg-table-wrap:focus-visible { outline: 2px solid #1c6ea4; outline-offset: 2px; }
 .scorm-beleg-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.84rem; }
 .scorm-beleg-table th { text-align: left; padding: 5px 6px; background: #f2f8fd; color: #2f6f96; border-bottom: 1px solid #c3dff1; font-weight: 700; white-space: nowrap; }
 .scorm-beleg-table td { padding: 5px 6px; border-bottom: 1px solid #e8f1f7; vertical-align: top; }
@@ -1001,7 +1002,7 @@
       '<div class="scorm-beleg-kopf"><div><p>Legen Sie fest, ob ein Geschäftsvorfall bzw. eine Teilaufgabe (z.&nbsp;B. 1a oder 1b) im SCORM-Paket mit seinem Text oder mit einem Beleg aus der Sammlung angezeigt wird. <strong>Diese Zuordnung gilt nur für den SCORM-Export</strong> und hat keinen Einfluss auf andere Exporte oder die Aufgabe selbst. Bei mehreren Teilaufgaben legen Sie den Beleg für jede Teilaufgabe passend fest. Die Lösung bleibt die des generierten Geschäftsvorfalls.</p></div><button type="button" class="scorm-beleg-btn" data-scorm-beleg-refresh>Sammlung aktualisieren</button></div>' +
       '<div class="scorm-beleg-status" data-scorm-beleg-status></div>' +
       '<div class="scorm-beleg-empty" data-scorm-beleg-empty>Bitte zuerst neue Aufgaben generieren.</div>' +
-      '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall / Teilaufgabe</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
+      '<div class="scorm-beleg-table-wrap" data-scorm-beleg-wrap tabindex="0" role="region" aria-label="Beleg-Zuordnungstabelle" hidden><table class="scorm-beleg-table"><thead><tr><th>Nr.</th><th>Geschäftsvorfall / Teilaufgabe</th><th>Anzeige im Paket</th><th>Beleg aus Sammlung auswählen</th></tr></thead><tbody data-scorm-beleg-body></tbody></table></div>' +
       "</div>";
     let anker = box.querySelector(".ki-hinweis");
     if (anker && anker.parentNode === box) {

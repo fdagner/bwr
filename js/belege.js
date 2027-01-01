@@ -5072,15 +5072,92 @@ clipboardEmail.on("error", function (e) {
   * @param {boolean} still When true, suppresses modal messages.
   * @returns {boolean} `true` when validation passes.
   */
+function clearBelegValidierungsfehler(feld) {
+  const felder = feld
+    ? [feld]
+    : Array.from(document.querySelectorAll('[aria-invalid="true"]'));
+  felder.forEach(function (el) {
+    el.removeAttribute("aria-invalid");
+    const ids = (el.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter(function (id) {
+        return id && !id.startsWith("beleg-fehler-");
+      });
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+    else el.removeAttribute("aria-describedby");
+    const fehler = el.id
+      ? document.getElementById("beleg-fehler-" + el.id)
+      : null;
+    if (fehler) fehler.remove();
+  });
+}
+
+function belegeValidierungsfehler(feld, nachricht) {
+  if (feld) {
+    feld.setAttribute("aria-invalid", "true");
+    let fehler = feld.id
+      ? document.getElementById("beleg-fehler-" + feld.id)
+      : null;
+    if (!fehler && feld.id) {
+      fehler = document.createElement("p");
+      fehler.id = "beleg-fehler-" + feld.id;
+      fehler.className = "field-error";
+      const wrapper = feld.closest(".form-field") || feld.parentElement;
+      if (wrapper) wrapper.appendChild(fehler);
+    }
+    if (fehler) {
+      fehler.textContent = nachricht;
+      const vorhanden = (feld.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!vorhanden.includes(fehler.id)) vorhanden.push(fehler.id);
+      feld.setAttribute("aria-describedby", vorhanden.join(" "));
+    }
+    if (feld.offsetParent !== null && typeof feld.focus === "function") {
+      feld.focus();
+    }
+  }
+  zeigeModal(nachricht);
+}
+
+document.addEventListener("input", function (e) {
+  if (
+    e.target &&
+    e.target.getAttribute &&
+    e.target.getAttribute("aria-invalid") === "true"
+  ) {
+    clearBelegValidierungsfehler(e.target);
+  }
+});
+document.addEventListener("change", function (e) {
+  if (
+    e.target &&
+    e.target.getAttribute &&
+    e.target.getAttribute("aria-invalid") === "true"
+  ) {
+    clearBelegValidierungsfehler(e.target);
+  }
+});
+
+/**
+ * Validiert alle relevanten Eingaben gemäß `VALIDATION_RULES`.
+ *
+ * @param {boolean} still Wenn true, werden keine Meldungen angezeigt.
+ * @returns {boolean} `true`, wenn die Validierung erfolgreich ist.
+ */
 function validateBelegFormular(still = false) {
+  if (!still) clearBelegValidierungsfehler();
+
   // Textfelder validieren
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.text)) {
     const input = document.getElementById(inputId);
     if (input && !isValidText(input.value, rule.max)) {
-      if (!still)
-        zeigeModal(
+      if (!still) {
+        belegeValidierungsfehler(
+          input,
           `Bitte geben Sie eine gültige ${rule.label} ein. Maximal ${rule.max} Zeichen!`,
         );
+      }
       return false;
     }
   }
@@ -5089,10 +5166,12 @@ function validateBelegFormular(still = false) {
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.number)) {
     const input = document.getElementById(inputId);
     if (input && !isValidNumber(input.value, rule.min, rule.max)) {
-      if (!still)
-        zeigeModal(
+      if (!still) {
+        belegeValidierungsfehler(
+          input,
           `Bitte geben Sie bei ${rule.label} gültige Werte zwischen ${rule.min} und ${rule.max} ein.`,
         );
+      }
       return false;
     }
   }
@@ -5101,10 +5180,12 @@ function validateBelegFormular(still = false) {
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.percentage)) {
     const input = document.getElementById(inputId);
     if (input && !isValidPercentage(input.value)) {
-      if (!still)
-        zeigeModal(
+      if (!still) {
+        belegeValidierungsfehler(
+          input,
           `Bitte geben Sie bei ${rule.label} gültige Werte zwischen 0 und 100 ein.`,
         );
+      }
       return false;
     }
   }
@@ -5116,35 +5197,43 @@ function validateBelegFormular(still = false) {
     zulassungInput.value.trim() &&
     bescheidKfzFristen(zulassungInput.value).length === 0
   ) {
-    if (!still)
-      zeigeModal(
+    if (!still) {
+      belegeValidierungsfehler(
+        zulassungInput,
         "Bitte geben Sie bei der Zulassung ein gültiges Datum ein (z. B. 15.03.2025).",
       );
+    }
     return false;
   }
 
   // Spezielle Validierung: Gesamtpreis-Check
-  const menge1 = parseFloat(document.getElementById("mengeInput")?.value || 0);
+  const mengeInput1 = document.getElementById("mengeInput");
+  const menge1 = parseFloat(mengeInput1?.value || 0);
   const preis1 = parseFloat(
     document.getElementById("einzelpreisInput")?.value || 0,
   );
   if (menge1 * preis1 > 999999999) {
-    if (!still)
-      zeigeModal(
+    if (!still) {
+      belegeValidierungsfehler(
+        mengeInput1,
         "Die Gesamtsumme (Menge * Einzelpreis) Pos. 1 darf nicht höher als 999.999.999,00 sein.",
       );
+    }
     return false;
   }
 
-  const menge2 = parseFloat(document.getElementById("mengeInput2")?.value || 0);
+  const mengeInput2 = document.getElementById("mengeInput2");
+  const menge2 = parseFloat(mengeInput2?.value || 0);
   const preis2 = parseFloat(
     document.getElementById("einzelpreisInput2")?.value || 0,
   );
   if (menge2 * preis2 > 999999999) {
-    if (!still)
-      zeigeModal(
+    if (!still) {
+      belegeValidierungsfehler(
+        mengeInput2,
         "Die Gesamtsumme (Menge * Einzelpreis) Pos. 2 darf nicht höher als 999.999.999,00 sein.",
       );
+    }
     return false;
   }
 
@@ -5154,10 +5243,12 @@ function validateBelegFormular(still = false) {
   if (insolvenzBetragInput && insolvenzBetragInput.value.trim()) {
     const betrag = insolvenzParseBetrag(insolvenzBetragInput.value);
     if (betrag === null || betrag > 999999) {
-      if (!still)
-        zeigeModal(
+      if (!still) {
+        belegeValidierungsfehler(
+          insolvenzBetragInput,
           "Bitte geben Sie beim Forderungsbetrag einen gültigen Wert bis max. 999.999,00 € ein.",
         );
+      }
       return false;
     }
   }

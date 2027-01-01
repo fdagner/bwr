@@ -107,11 +107,11 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=77" />
+    <link rel="stylesheet" href="css/style.css?v=80" />
     <script src="js/menu.js?v=18"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=30"></script>
+    <script src="js/utils.js?v=31"></script>
     <script src="js/helper-export.js?v=2"></script>
     <script src="js/company-loader.js?v=3"></script>
     <script src="js/libraries/clipboard.min.js"></script>
@@ -241,13 +241,13 @@
 
         <div class="drop-zone" id="dropZone">
           <p>SVG hier hineinziehen oder klicken zum Auswählen</p>
-          <input type="file" id="belegImportInput" accept=".svg,.html,.htm" />
+          <input type="file" id="belegImportInput" accept=".svg,.html,.htm" aria-label="Belegdatei importieren (SVG oder HTML)" />
         </div>
 
         <p>
           <strong>Status:</strong>
           <span
-            id="belegImportStatus"
+            id="belegImportStatus" role="status" aria-live="polite" aria-atomic="true"
           >
             Keine Datei ausgewählt
           </span>
@@ -281,7 +281,7 @@
 <label for="mengeInput">Menge</label>
 <div class="input-group">
 <input id="mengeInput" max="1000" min="0" placeholder="Menge" type="number"/>
-<input id="einheitInput" maxlength="5" placeholder="Einheit" type="text"/>
+<input id="einheitInput" maxlength="5" placeholder="Einheit" type="text" aria-label="Einheit (Artikel 1)"/>
 </div>
 </div>
 <div class="form-field">
@@ -298,7 +298,7 @@
 <label for="mengeInput2">Menge</label>
 <div class="input-group">
 <input id="mengeInput2" max="1000" min="0" placeholder="Menge" type="number"/>
-<input id="einheitInput2" maxlength="5" placeholder="Einheit" type="text"/>
+<input id="einheitInput2" maxlength="5" placeholder="Einheit" type="text" aria-label="Einheit (Artikel 2)"/>
 </div>
 </div>
 <div class="form-field">
@@ -315,7 +315,7 @@
 <label for="bezugskostenInput">Bezugskosten</label>
 <div class="input-group">
 <input id="bezugskostenInput" max="9999999" min="0" placeholder="Bezugskosten eingeben" type="number"/>
-<input id="bezugskostenArtInput" maxlength="25" type="text" value="Versand"/>
+<input id="bezugskostenArtInput" maxlength="25" type="text" value="Versand" aria-label="Art der Bezugskosten"/>
 </div>
 </div>
 <div class="form-field checkbox-field">
@@ -3100,7 +3100,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="footer.html"></div>
-    <script src="js/belege.js?v=130"></script>
+    <script src="js/belege.js?v=132"></script>
     <script src="js/collection.js?v=39"></script>
     <script src="js/belege-zufall.js?v=32"></script>
     <script src="js/lohnsteuertabelle.js?v=20"></script>

@@ -17,18 +17,18 @@
   --text-primary: #000;
   --text-secondary: #4a4e4e;
   --text-muted: #5f6b7a;
-  --danger: #e74c3c;
-  --danger-hover: #c0392b;
-  --success: #27ae60;
-  --success-hover: #229954;
-  --warning: #f39c12;
+  --danger: #c0392b;
+  --danger-hover: #a93226;
+  --success: #1b7f43;
+  --success-hover: #166b3a;
+  --warning: #b45309;
   --shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
   --shadow-lg: 0 4px 16px rgba(44, 62, 80, 0.15);
   --ig-primary: #1f4e79;
   --blue: #3b82f6;
-  --success-light: #4caf50;
-  --success-light-hover: #45a049;
-  --success-light-active: #3d8b40;
+  --success-light: #2e7d32;
+  --success-light-hover: #256628;
+  --success-light-active: #1b4d20;
 
   /* Einheitliches Feld-/Karten-System für Aufgaben- und Generatorseiten */
   --field-radius: 10px;
@@ -94,7 +94,7 @@ h2 {
   font-size: 28px;
   font-weight: 600;
   border-bottom: 3px solid var(--accent-color);
-  padding-bottom: 12px;
+  padding-bottom: 6px;
   margin-bottom: 24px;
 }
 
@@ -266,7 +266,7 @@ button svg {
   mask-composite: exclude;
 
   opacity: 0;
-  animation: btn-rand-umlauf 9s linear infinite;
+  animation: btn-rand-umlauf 9s linear 2;
   pointer-events: none;
 }
 
@@ -304,6 +304,15 @@ button svg {
   .btn-uebernehmen::before {
     animation: none;
     opacity: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -811,7 +820,7 @@ summary:hover {
 }
 
 .showroom .showroom-filter-btn {
-  min-height: 44px;
+  min-height: 36px;
   padding: 10px 16px;
   font-size: 13px;
   font-weight: 500;
@@ -1176,7 +1185,7 @@ body.showroom-lightbox-open {
 }
 
 .kontenplan .passiv {
-  background-color: #e67e22;
+  background-color: #a85600;
   color: var(--surface);
   padding: 8px;
   border-radius: 4px;
@@ -1197,7 +1206,7 @@ body.showroom-lightbox-open {
 }
 
 .kontenplan .abschluss {
-  background-color: #95a5a6;
+  background-color: #5f6b6c;
   color: var(--surface);
   padding: 8px;
   border-radius: 4px;
@@ -1553,6 +1562,30 @@ legend {
   font-weight: 500;
   color: var(--text-primary);
   font-size: 14px;
+}
+
+.form-error-banner {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-left: 4px solid var(--danger);
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.form-error-banner:focus {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--danger-hover);
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 /* Input Groups (für mehrere Inputs nebeneinander) */

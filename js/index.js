@@ -1481,8 +1481,85 @@ function containsDangerousChars(value) {
  * @param {Event} event Form submit event.
  * @returns {void}
  */
+/** Ermittelt zu einer Validierungsmeldung das betroffene Formularfeld. */
+function firmenFehlerFeldId(nachricht) {
+  const text = String(nachricht || "");
+  if (text.includes("existiert bereits") || text.includes("Firmenname"))
+    return "newCompanyName";
+  if (text.includes("Rechtsform")) return "newCompanyRechtsform";
+  if (text.includes("Branche")) return "newCompanyBranche";
+  if (text.includes("Motto")) return "newCompanyMotto";
+  if (text.includes("Inhaber")) return "newCompanyInhaber";
+  if (text.includes("Stra")) return "newCompanyStrasse";
+  if (text.includes("PLZ")) return "newCompanyPLZ";
+  if (text.includes("Ort")) return "newCompanyOrt";
+  if (text.includes("Telefon")) return "newCompanyTelefon";
+  if (text.includes("E-Mail")) return "newCompanyEmail";
+  if (text.includes("Internet")) return "newCompanyInternet";
+  if (text.includes("Bank")) return "newCompanyBank";
+  if (text.includes("IBAN")) return "newCompanyIBAN";
+  if (text.includes("BIC")) return "newCompanyBIC";
+  if (text.includes("USt-IdNr")) return "newCompanyUstID";
+  if (text.includes("Steuernummer")) return "newCompanySteuernummer";
+  return "";
+}
+
+/** Entfernt alle Unternehmens-Formularfehler und ARIA-Verknüpfungen. */
+function clearUnternehmensFehler() {
+  const form = document.getElementById("addCompanyForm");
+  if (!form) return;
+  form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) {
+    el.removeAttribute("aria-invalid");
+    const ids = (el.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter(function (id) {
+        return id && !id.startsWith("firmen-fehler-");
+      });
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+    else el.removeAttribute("aria-describedby");
+  });
+  form.querySelectorAll(".field-error").forEach(function (el) {
+    el.remove();
+  });
+  const banner = document.getElementById("companyFormError");
+  if (banner) {
+    banner.hidden = true;
+    banner.textContent = "";
+  }
+}
+
+/** Zeigt einen Formularfehler sichtbar, per aria-live und am betroffenen Feld. */
+function zeigeUnternehmensFehler(nachricht) {
+  clearUnternehmensFehler();
+  const feldId = firmenFehlerFeldId(nachricht);
+  const feld = feldId ? document.getElementById(feldId) : null;
+  const banner = document.getElementById("companyFormError");
+  if (banner) {
+    banner.textContent = nachricht;
+    banner.hidden = false;
+  }
+  if (feld) {
+    feld.setAttribute("aria-invalid", "true");
+    const fehler = document.createElement("p");
+    fehler.className = "field-error";
+    fehler.id = "firmen-fehler-" + feldId;
+    fehler.textContent = nachricht;
+    const wrapper = feld.closest(".form-field") || feld.parentElement;
+    if (wrapper) wrapper.appendChild(fehler);
+    const vorhanden = (feld.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!vorhanden.includes(fehler.id)) vorhanden.push(fehler.id);
+    feld.setAttribute("aria-describedby", vorhanden.join(" "));
+    feld.focus();
+  } else if (banner) {
+    banner.focus();
+  }
+}
+
 function handleAddCompanyForm(event) {
   event.preventDefault();
+  clearUnternehmensFehler();
 
   const form = event.target;
   const isEditing = form.dataset.editIndex !== undefined;
@@ -1518,7 +1595,7 @@ function handleAddCompanyForm(event) {
       AWB: getWerkstoffeFromForm("newCompanyAWB"),
     };
   } catch (error) {
-    zeigeModal(error.message);
+    zeigeUnternehmensFehler(error.message);
     return;
   }
 
@@ -1529,7 +1606,7 @@ function handleAddCompanyForm(event) {
       hauptwerk: getFertigerzeugnisseFromForm(),
     };
   } catch (error) {
-    zeigeModal(error.message);
+    zeigeUnternehmensFehler(error.message);
     return;
   }
 
@@ -1552,7 +1629,7 @@ function handleAddCompanyForm(event) {
 
   for (const input of allInputs) {
     if (containsDangerousChars(input)) {
-      zeigeModal(
+      zeigeUnternehmensFehler(
         "Ungültige Eingabe erkannt: Die Zeichen <, >, {, }, <script>, javascript: und Event-Handler sind nicht erlaubt.",
       );
       return;
@@ -1577,13 +1654,13 @@ function handleAddCompanyForm(event) {
       if (
         currentCompany.unternehmen.name.toLowerCase() !== name.toLowerCase()
       ) {
-        zeigeModal(
+        zeigeUnternehmensFehler(
           `Ein Unternehmen mit dem Namen "${name}" existiert bereits!\n\nBitte wählen Sie einen anderen Namen.`,
         );
         return;
       }
     } else {
-      zeigeModal(
+      zeigeUnternehmensFehler(
         `Ein Unternehmen mit dem Namen "${name}" existiert bereits!\n\nBitte wählen Sie einen anderen Namen.`,
       );
       return;
@@ -1608,170 +1685,170 @@ function handleAddCompanyForm(event) {
 
   // ALLE Pflichtfeld-Validierungen
   if (!name || name.length === 0) {
-    zeigeModal("Bitte geben Sie einen Firmennamen ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie einen Firmennamen ein.");
     return;
   }
 
   if (!rechtsform || rechtsform === "") {
-    zeigeModal("Bitte wählen Sie eine Rechtsform aus.");
+    zeigeUnternehmensFehler("Bitte wählen Sie eine Rechtsform aus.");
     return;
   }
 
   if (!branche || branche.length === 0) {
-    zeigeModal("Bitte geben Sie eine Branche ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Branche ein.");
     return;
   }
 
   if (!motto || motto.length === 0) {
-    zeigeModal("Bitte geben Sie ein Motto ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie ein Motto ein.");
     return;
   }
 
   if (!inhaber || inhaber.length === 0) {
-    zeigeModal("Bitte geben Sie einen Inhaber/Geschäftsführer ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie einen Inhaber/Geschäftsführer ein.");
     return;
   }
 
   if (!strasse || strasse.length === 0) {
-    zeigeModal("Bitte geben Sie eine Straße ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Straße ein.");
     return;
   }
 
   if (!plz || plz.length === 0) {
-    zeigeModal("Bitte geben Sie eine PLZ ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine PLZ ein.");
     return;
   }
 
   if (!ort || ort.length === 0) {
-    zeigeModal("Bitte geben Sie einen Ort ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie einen Ort ein.");
     return;
   }
 
   if (!telefon || telefon.length === 0) {
-    zeigeModal("Bitte geben Sie eine Telefonnummer ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Telefonnummer ein.");
     return;
   }
 
   if (!email || email.length === 0) {
-    zeigeModal("Bitte geben Sie eine E-Mail-Adresse ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine E-Mail-Adresse ein.");
     return;
   }
 
   if (!internet || internet.length === 0) {
-    zeigeModal("Bitte geben Sie eine Internet-Adresse ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Internet-Adresse ein.");
     return;
   }
 
   if (!bank || bank.length === 0) {
-    zeigeModal("Bitte geben Sie eine Bank ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Bank ein.");
     return;
   }
 
   if (!iban || iban.length === 0) {
-    zeigeModal("Bitte geben Sie eine IBAN ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine IBAN ein.");
     return;
   }
 
   if (!bic || bic.length === 0) {
-    zeigeModal("Bitte geben Sie einen BIC ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie einen BIC ein.");
     return;
   }
 
   if (!ustId || ustId.length === 0) {
-    zeigeModal("Bitte geben Sie eine USt-IdNr. ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine USt-IdNr. ein.");
     return;
   }
 
   if (!steuernummer || steuernummer.length === 0) {
-    zeigeModal("Bitte geben Sie eine Steuernummer ein.");
+    zeigeUnternehmensFehler("Bitte geben Sie eine Steuernummer ein.");
     return;
   }
 
   // Detaillierte Format-Validierungen
   if (!CompanyValidation.isValidText(name, 50, true)) {
-    zeigeModal("Firmenname: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler("Firmenname: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
     return;
   }
 
   if (!CompanyValidation.isValidText(branche, 50, true)) {
-    zeigeModal("Branche: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler("Branche: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
     return;
   }
 
   if (!CompanyValidation.isValidText(motto, 100, true)) {
-    zeigeModal("Motto: Maximal 100 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler("Motto: Maximal 100 Zeichen, keine HTML-Tags oder Scripte.");
     return;
   }
 
   if (!CompanyValidation.isValidText(inhaber, 50, false)) {
-    zeigeModal("Inhaber: Maximal 50 Zeichen, nur Buchstaben, keine Zahlen.");
+    zeigeUnternehmensFehler("Inhaber: Maximal 50 Zeichen, nur Buchstaben, keine Zahlen.");
     return;
   }
 
   if (!CompanyValidation.isValidText(strasse, 60, true)) {
-    zeigeModal("Straße: Maximal 60 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler("Straße: Maximal 60 Zeichen, keine HTML-Tags oder Scripte.");
     return;
   }
 
   if (!CompanyValidation.isValidPLZ(plz)) {
-    zeigeModal("PLZ: Bitte geben Sie genau 5 Ziffern ein.");
+    zeigeUnternehmensFehler("PLZ: Bitte geben Sie genau 5 Ziffern ein.");
     return;
   }
 
   if (!CompanyValidation.isValidText(ort, 50, false)) {
-    zeigeModal("Ort: Maximal 50 Zeichen, nur Buchstaben.");
+    zeigeUnternehmensFehler("Ort: Maximal 50 Zeichen, nur Buchstaben.");
     return;
   }
 
   if (!CompanyValidation.isValidPhone(telefon)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "Telefon: Ungültiges Format. Nur Zahlen und + - / ( ) erlaubt, maximal 25 Zeichen.",
     );
     return;
   }
 
   if (!CompanyValidation.isValidEmail(email)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "E-Mail: Bitte geben Sie eine gültige E-Mail-Adresse ein (maximal 60 Zeichen).",
     );
     return;
   }
 
   if (!CompanyValidation.isValidWebsite(internet)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "Internet: Ungültiges Format. Nur Buchstaben, Zahlen und . - : / erlaubt, maximal 60 Zeichen.",
     );
     return;
   }
 
   if (!CompanyValidation.isValidText(bank, 50, true)) {
-    zeigeModal("Bank: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler("Bank: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
     return;
   }
 
   if (!CompanyValidation.isValidIBAN(iban)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "IBAN: Ungültiges Format. Erforderlich: DE + 20 Ziffern (z.B. DE89370400440532013000).",
     );
     return;
   }
 
   if (!CompanyValidation.isValidBIC(bic)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "BIC: Ungültiges Format. Erforderlich: 8 oder 11 Zeichen (z.B. COBADEFFXXX).",
     );
     return;
   }
 
   if (!CompanyValidation.isValidUstID(ustId)) {
-    zeigeModal(
+    zeigeUnternehmensFehler(
       "USt-IdNr.: Ungültiges Format. Erforderlich: DE + 9 Ziffern (z.B. DE123456789).",
     );
     return;
   }
 
   if (!CompanyValidation.isValidSteuernummer(steuernummer)) {
-    zeigeModal("Steuernummer: Nur Zahlen und / erlaubt, maximal 20 Zeichen.");
+    zeigeUnternehmensFehler("Steuernummer: Nur Zahlen und / erlaubt, maximal 20 Zeichen.");
     return;
   }
 
@@ -2505,6 +2582,7 @@ function addFertigerzeugnisRow(produkt = {}) {
   name.placeholder = "Produktbezeichnung (Plural, z. B. Bürostühle)";
   name.maxLength = 80;
   name.value = produkt.name || "";
+  name.setAttribute("aria-label", "Produktbezeichnung");
   name.style.cssText = "flex:3 1 220px; min-width:0;";
 
   const preisMin = document.createElement("input");
@@ -2514,6 +2592,7 @@ function addFertigerzeugnisRow(produkt = {}) {
   preisMin.min = "0";
   preisMin.step = "0.01";
   preisMin.value = produkt.preis_min ?? "";
+  preisMin.setAttribute("aria-label", "Preis Minimum");
   preisMin.style.cssText = "flex:1 1 110px; min-width:0;";
 
   const preisMax = document.createElement("input");
@@ -2523,12 +2602,14 @@ function addFertigerzeugnisRow(produkt = {}) {
   preisMax.min = "0";
   preisMax.step = "0.01";
   preisMax.value = produkt.preis_max ?? "";
+  preisMax.setAttribute("aria-label", "Preis Maximum");
   preisMax.style.cssText = "flex:1 1 110px; min-width:0;";
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.textContent = "✕";
   removeButton.title = "Fertigerzeugnis entfernen";
+  removeButton.setAttribute("aria-label", "Fertigerzeugnis entfernen");
   removeButton.style.cssText =
     "background:#dc3545; color:white; border:0; border-radius:4px; padding:7px 10px; cursor:pointer;";
 
@@ -2684,12 +2765,14 @@ function addWerkstoffRow(id, value = "") {
   input.maxLength = 80;
   input.value = w.name || "";
   input.style.minWidth = "0";
+  input.setAttribute("aria-label", "Werkstoffbezeichnung");
   input.addEventListener("input", () => syncWerkstoffTextarea(id));
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.textContent = "✕";
   removeButton.title = "Werkstoff entfernen";
+  removeButton.setAttribute("aria-label", "Werkstoff entfernen");
   removeButton.style.cssText =
     "background:#dc3545; color:white; border:0; border-radius:4px; padding:7px 10px; cursor:pointer;";
   removeButton.addEventListener("click", () => {
@@ -2747,6 +2830,7 @@ function addWerkstoffRow(id, value = "") {
   preisMin.min = "0.01";
   preisMin.step = "0.01";
   preisMin.value = w.preis_min ?? "";
+  preisMin.setAttribute("aria-label", "Preis Minimum");
   preisMin.style.cssText = "flex:1 1 100px; min-width:0;";
 
   const preisMax = document.createElement("input");
@@ -2757,6 +2841,7 @@ function addWerkstoffRow(id, value = "") {
   preisMax.min = "0.01";
   preisMax.step = "0.01";
   preisMax.value = w.preis_max ?? "";
+  preisMax.setAttribute("aria-label", "Preis Maximum");
   preisMax.style.cssText = "flex:1 1 100px; min-width:0;";
 
   details.append(preisMin, preisMax, einheit);
@@ -2893,6 +2978,11 @@ function initWerkstoffUI() {
 document.addEventListener("DOMContentLoaded", function () {
   setFertigerzeugnisseInForm([]);
   initWerkstoffUI();
+  const firmenForm = document.getElementById("addCompanyForm");
+  if (firmenForm) {
+    firmenForm.addEventListener("input", clearUnternehmensFehler);
+    firmenForm.addEventListener("change", clearUnternehmensFehler);
+  }
 });
 
 // ============================================================================

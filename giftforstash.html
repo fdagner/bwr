@@ -95,12 +95,12 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=77" />
+    <link rel="stylesheet" href="css/style.css?v=80" />
     <script src="js/menu.js?v=17"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/libraries/filesaver.min.js"></script>
-    <script src="js/utils.js?v=30"></script>
+    <script src="js/utils.js?v=31"></script>
   </head>
 
   <body>
@@ -127,7 +127,7 @@
           <input
             type="file"
             id="file-input"
-            data-on-change='[{"fn":"handleFileUpload","args":[]}]'
+            data-on-change='[{"fn":"handleFileUpload","args":[]}]' aria-label="Datei mit Stash-Codes hochladen"
           />
         </p>
         <details>
@@ -150,19 +150,19 @@
         <!-- Inputfelder für die Codes -->
         <div style="display: flex">
           <div id="input-container">
-            <input type="text" name="code[]" value="" maxlength="20" /><input
+            <input type="text" name="code[]" value="" maxlength="20" aria-label="Stash-Code" /><input
               type="number"
               name="code_weight[]"
               value="1"
               min="0"
-              max="1000000"
+              max="1000000" aria-label="Gewichtung"
             /><br />
-            <input type="text" name="code[]" value="" maxlength="20" /><input
+            <input type="text" name="code[]" value="" maxlength="20" aria-label="Stash-Code" /><input
               type="number"
               name="code_weight[]"
               value="1"
               min="0"
-              max="1000000"
+              max="1000000" aria-label="Gewichtung"
             /><br />
           </div>
         </div>
@@ -176,7 +176,7 @@
           id="optionen-beschriftung"
           type="text"
           value="Wähle mich!"
-          maxlength="60"
+          maxlength="60" aria-label="Text für die Antwortoptionen"
         />
         <!-- Eingabefeld für die Beschriftung der Optionen -->
         <p>Text für das Einsammeln der Stash-Objekte:</p>
@@ -184,11 +184,11 @@
           id="pickup-mitteilung"
           type="text"
           value="Sammle mich!"
-          maxlength="60"
+          maxlength="60" aria-label="Text für das Einsammeln der Stash-Objekte"
         />
         <!-- Auswahlfeld für die Anzahl der Antwortoptionen -->
         <p>Anzahl der Antwortoptionen:</p>
-        <input id="optionen-auswahl" type="number" min="1" max="10" value="4" />
+        <input id="optionen-auswahl" type="number" min="1" max="10" value="4" aria-label="Anzahl der Antwortoptionen" />
         <!-- Auswahlfeld für die Anzahl der Objekte pro Auswahl -->
         <p>Anzahl der Objekte pro Option</p>
         <input
@@ -197,16 +197,16 @@
           name="anzahl-stashdrop"
           min="0"
           max="20"
-          value="1"
+          value="1" aria-label="Anzahl der Objekte pro Option"
         />
         <!-- Checkbox für keine doppelten Objekte -->
         <p>
-          <input type="checkbox" id="keine-doppelten-objekte" /> Keine doppelten
+          <input type="checkbox" id="keine-doppelten-objekte" aria-label="Keine doppelten Objekte pro Option" /> Keine doppelten
           Objekte pro Option (gilt nur bei Gewichtung = 1)
         </p>
         <!-- Auswahlfeld für die Anzahl der Fragen -->
         <p>Anzahl der zu generierenden Fragen:</p>
-        <input id="anzahl-auswahl" type="number" min="1" max="30" value="10" />
+        <input id="anzahl-auswahl" type="number" min="1" max="30" value="10" aria-label="Anzahl der zu generierenden Fragen" />
         <!-- Button zum Generieren der Fragen -->
         <button data-on-click='[{"fn":"generateQuestions","args":[]}]'>
           Fragen generieren

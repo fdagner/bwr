@@ -92,10 +92,10 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=77" />
+    <link rel="stylesheet" href="css/style.css?v=80" />
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=30"></script>
+    <script src="js/utils.js?v=31"></script>
     <script src="js/kontenplan.js"></script>
     <script src="js/libraries/clipboard.min.js"></script>
     <script src="js/menu.js?v=17"></script>
@@ -109,7 +109,7 @@
           <div>
             <select
               id="kontenplan-dropdown"
-              data-on-change='[{"fn":"handleDropdownChange","args":[]}]'
+              data-on-change='[{"fn":"handleDropdownChange","args":[]}]' aria-label="Kontenklasse auswählen"
             >
               <option>Kontenklasse auswählen...</option>
               <option value="all">Alle Konten</option>
@@ -147,7 +147,7 @@
               type="text"
               id="search-input"
               placeholder="Nach Konto suchen..."
-              data-on-input='[{"fn":"handleSearchInput","args":[]}]'
+              data-on-input='[{"fn":"handleSearchInput","args":[]}]' aria-label="Nach Konto suchen"
             />
           </div>
           <div>
@@ -172,7 +172,7 @@
             Seitenblock, einfügen.
           </li>
         </ul>
-        <pre><textarea readonly="readonly" cols="80" rows="12">
+        <pre><textarea readonly="readonly" cols="80" rows="12" aria-label="Einbettcode für Kontenplan">
             <style>
                 .kontenplan .hidden {
                     display: none;
@@ -215,7 +215,7 @@
             </style>
             <div class="kontenplan">
                 <div>
-                    <select id="kontenplan-dropdown" data-on-change='[{"fn":"handleDropdownChange","args":[]}]'>
+                    <select id="kontenplan-dropdown" data-on-change='[{"fn":"handleDropdownChange","args":[]}]' aria-label="Kontenklasse auswählen">
                         <option>Kontenklasse auswählen...</option>
                         <option value="all">Alle Konten</option>
                         <option class="aktiv" value="0">Kontenklasse 0 (Sachanlagen)</option>
@@ -230,7 +230,7 @@
                     </select>
                 </div>
                 <div>
-                    <input type="text" id="search-input" placeholder="Nach Konto suchen..." data-on-input='[{"fn":"handleSearchInput","args":[]}]'>
+                    <input type="text" id="search-input" placeholder="Nach Konto suchen..." data-on-input='[{"fn":"handleSearchInput","args":[]}]' aria-label="Nach Konto suchen">
                 </div>
                 <div>
                     <ul id="list-container"></ul>

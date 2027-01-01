@@ -1003,17 +1003,24 @@ window.escapeHtml = escapeHtml;
  */
 function zeigeModal(nachricht, titel) {
   if (!nachricht) return;
+  zeigeModal._id = (zeigeModal._id || 0) + 1;
+  const modalId = "zm-" + zeigeModal._id;
+  const vorherFokussiert = document.activeElement;
   const overlay = document.createElement("div");
   overlay.style.cssText =
     "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;";
   const box = document.createElement("div");
   box.style.cssText =
     "background:#fff;border-radius:10px;padding:18px;max-width:420px;width:90%;box-shadow:0 8px 24px rgba(0,0,0,.25);";
+  box.setAttribute("role", "alertdialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-labelledby", modalId + "-titel");
+  box.setAttribute("aria-describedby", modalId + "-text");
   box.innerHTML =
-    '<h3 style="margin:0 0 12px;">' +
+    '<h3 id="' + modalId + '-titel" style="margin:0 0 12px;">' +
     escapeHtmlModal(titel || "Hinweis") +
     "</h3>" +
-    '<p style="margin:0 0 14px;line-height:1.5;white-space:pre-line;">' +
+    '<p id="' + modalId + '-text" style="margin:0 0 14px;line-height:1.5;white-space:pre-line;">' +
     escapeHtmlModal(nachricht) +
     "</p>" +
     '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
@@ -1029,6 +1036,13 @@ function zeigeModal(nachricht, titel) {
   function close() {
     document.removeEventListener("keydown", onKey);
     overlay.remove();
+    if (
+      vorherFokussiert &&
+      typeof vorherFokussiert.focus === "function" &&
+      document.contains(vorherFokussiert)
+    ) {
+      vorherFokussiert.focus();
+    }
   }
   /**
    * Close the dialog on Escape.

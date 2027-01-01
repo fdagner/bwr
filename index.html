@@ -119,10 +119,10 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=77" />
+    <link rel="stylesheet" href="css/style.css?v=80" />
     <script src="js/menu.js?v=17"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/utils.js?v=30"></script>
+    <script src="js/utils.js?v=31"></script>
     <script src="js/helper-export.js?v=2"></script>
     <script src="js/company-loader.js?v=3"></script>
   </head>
@@ -244,7 +244,7 @@
               Quelltext
             </button>
           </div>
-          <div id="myCompanyStatus" class="hidden">
+          <div id="myCompanyStatus" class="hidden" role="status" aria-live="polite" aria-atomic="true">
             <strong>Aktuell als Modellunternehmen gespeichert:</strong>
             <span id="myCompanyName">-</span>
             <button
@@ -298,7 +298,7 @@
             <div>
               <strong>Status:</strong>
               <span
-                id="localStorageStatus"
+                id="localStorageStatus" role="status" aria-live="polite" aria-atomic="true"
 
               >
                 Lädt...
@@ -330,6 +330,14 @@
               id="addCompanyForm"
               data-on-submit='[{"fn":"handleAddCompanyForm","args":["__EVENT__"]}]'
             >
+              <div
+                id="companyFormError"
+                class="form-error-banner"
+                role="alert"
+                aria-live="assertive"
+                tabindex="-1"
+                hidden
+              ></div>
               <div class="company-form-grid">
                 <fieldset class="company-fieldset">
                   <legend>🏢 Basisdaten</legend>
@@ -847,7 +855,7 @@
     <script src="js/showroom.js?v=44"></script>
     <script src="js/news.js?v=5"></script>
     <script src="js/anleitungen.js?v=9"></script>
-    <script src="js/index.js?v=37"></script>
+    <script src="js/index.js?v=39"></script>
     <div w3-include-html="footer.html"></div>
 
   </body>
