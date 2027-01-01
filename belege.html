@@ -107,8 +107,8 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=72" />
-    <script src="js/menu.js?v=17"></script>
+    <link rel="stylesheet" href="css/style.css?v=77" />
+    <script src="js/menu.js?v=18"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
@@ -130,109 +130,109 @@
         <button
           class="tablinks"
           id="defaultOpen"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","import"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","import"]}]' role="tab" aria-selected="false" aria-controls="import" tabindex="0"
         >
           Beleg importieren
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","rechnung"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","rechnung"]}]' role="tab" aria-selected="false" id="tab-rechnung" aria-controls="rechnung" tabindex="-1"
         >
           Rechnung/Angebot/Gutschrift
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","kontoauszug"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","kontoauszug"]}]' role="tab" aria-selected="false" id="tab-kontoauszug" aria-controls="kontoauszug" tabindex="-1"
         >
           Kontoauszug
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","quittung"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","quittung"]}]' role="tab" aria-selected="false" id="tab-quittung" aria-controls="quittung" tabindex="-1"
         >
           Quittung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","kassenbon"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","kassenbon"]}]' role="tab" aria-selected="false" id="tab-kassenbon" aria-controls="kassenbon" tabindex="-1"
         >
           Kassenbon
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","email"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","email"]}]' role="tab" aria-selected="false" id="tab-email" aria-controls="email" tabindex="-1"
         >
           Mail
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","newspaper"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","newspaper"]}]' role="tab" aria-selected="false" id="tab-newspaper" aria-controls="newspaper" tabindex="-1"
         >
           Zeitungsartikel
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnabrechnung"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnabrechnung"]}]' role="tab" aria-selected="false" id="tab-lohnabrechnung" aria-controls="lohnabrechnung" tabindex="-1"
         >
           Lohn-/Gehaltsabrechnung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnjournal"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnjournal"]}]' role="tab" aria-selected="false" id="tab-lohnjournal" aria-controls="lohnjournal" tabindex="-1"
         >
           Lohn-/Gehaltsjournal
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnsteuertabelle"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lohnsteuertabelle"]}]' role="tab" aria-selected="false" id="tab-lohnsteuertabelle" aria-controls="lohnsteuertabelle" tabindex="-1"
         >
           Lohnsteuertabelle
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","lieferantenbewertung"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","lieferantenbewertung"]}]' role="tab" aria-selected="false" id="tab-lieferantenbewertung" aria-controls="lieferantenbewertung" tabindex="-1"
         >
           Lieferantenbewertung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","bescheid"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","bescheid"]}]' role="tab" aria-selected="false" id="tab-bescheid" aria-controls="bescheid" tabindex="-1"
         >
           Bescheid
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","mahnung"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","mahnung"]}]' role="tab" aria-selected="false" id="tab-mahnung" aria-controls="mahnung" tabindex="-1"
         >
           Mahnung
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","anlagenkarte"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anlagenkarte"]}]' role="tab" aria-selected="false" id="tab-anlagenkarte" aria-controls="anlagenkarte" tabindex="-1"
         >
           Anlagenkarte
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","immobilien"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","immobilien"]}]' role="tab" aria-selected="false" id="tab-immobilien" aria-controls="immobilien" tabindex="-1"
         >
           Immobilien
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","wertpapiere"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","wertpapiere"]}]' role="tab" aria-selected="false" id="tab-wertpapiere" aria-controls="wertpapiere" tabindex="-1"
         >
           Wertpapiere
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","insolvenz"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","insolvenz"]}]' role="tab" aria-selected="false" id="tab-insolvenz" aria-controls="insolvenz" tabindex="-1"
         >
           Insolvenz
         </button>
       </nav>
 
-      <section id="import" class="tabcontent" role="tabpanel">
+      <section id="import" class="tabcontent" role="tabpanel" aria-labelledby="defaultOpen">
         <h3>Belege importieren</h3>
         <p>
           Sie können hier als SVG exportierte Belege wieder importieren und
@@ -253,7 +253,7 @@
           </span>
         </p>
       </section>
-      <section id="rechnung" class="tabcontent" role="tabpanel">
+      <section id="rechnung" class="tabcontent" role="tabpanel" aria-labelledby="tab-rechnung">
         <header>
           <h2>Rechnung/Angebot/Gutschrift</h2>
         </header>
@@ -558,7 +558,7 @@
         </nav>
       </section>
 
-      <section id="kontoauszug" class="tabcontent" role="tabpanel">
+      <section id="kontoauszug" class="tabcontent" role="tabpanel" aria-labelledby="tab-kontoauszug">
         <header>
           <h2>Kontoauszug</h2>
         </header>
@@ -757,7 +757,7 @@
           </button>
         </nav>
       </section>
-      <section id="quittung" class="tabcontent" role="tabpanel">
+      <section id="quittung" class="tabcontent" role="tabpanel" aria-labelledby="tab-quittung">
         <header>
           <h2>Quittung</h2>
         </header>
@@ -934,7 +934,7 @@
       </section>
 
       <!-- KASSENBON SECTION -->
-      <section id="kassenbon" class="tabcontent" role="tabpanel">
+      <section id="kassenbon" class="tabcontent" role="tabpanel" aria-labelledby="tab-kassenbon">
         <header>
           <h2>Kassenbon (Auszug)</h2>
         </header>
@@ -1145,7 +1145,7 @@
       </section>
 
       <!-- EMAIL SECTION -->
-      <section id="email" class="tabcontent" role="tabpanel">
+      <section id="email" class="tabcontent" role="tabpanel" aria-labelledby="tab-email">
         <header>
           <h2>Mail</h2>
         </header>
@@ -1245,7 +1245,7 @@
         </nav>
       </section>
 
-      <section class="tabcontent" id="newspaper" role="tabpanel">
+      <section class="tabcontent" id="newspaper" role="tabpanel" aria-labelledby="tab-newspaper">
 <h3>Zeitungsartikel</h3>
 <div class="box"><p>
             Kurze Sachtexte oder Zeitungsartikel sind Teil der
@@ -1314,7 +1314,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 </section>
 
-      <section id="lohnabrechnung" class="tabcontent" role="tabpanel">
+      <section id="lohnabrechnung" class="tabcontent" role="tabpanel" aria-labelledby="tab-lohnabrechnung">
         <header>
           <h2>Lohn-/Gehaltsabrechnung (beta)</h2>
         </header>
@@ -1529,7 +1529,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lohnjournal" class="tabcontent" role="tabpanel">
+      <section id="lohnjournal" class="tabcontent" role="tabpanel" aria-labelledby="tab-lohnjournal">
         <header>
           <h2>Lohn-/Gehaltsjournal</h2>
         </header>
@@ -1679,7 +1679,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lohnsteuertabelle" class="tabcontent" role="tabpanel">
+      <section id="lohnsteuertabelle" class="tabcontent" role="tabpanel" aria-labelledby="tab-lohnsteuertabelle">
         <header>
           <h2>Lohnsteuertabelle</h2>
         </header>
@@ -1774,7 +1774,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="lieferantenbewertung" class="tabcontent" role="tabpanel">
+      <section id="lieferantenbewertung" class="tabcontent" role="tabpanel" aria-labelledby="tab-lieferantenbewertung">
         <header>
           <h2>Lieferantenbewertung</h2>
         </header>
@@ -1899,7 +1899,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="bescheid" class="tabcontent" role="tabpanel">
+      <section id="bescheid" class="tabcontent" role="tabpanel" aria-labelledby="tab-bescheid">
         <header>
           <h2>Bescheid</h2>
         </header>
@@ -2123,7 +2123,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="mahnung" class="tabcontent" role="tabpanel">
+      <section id="mahnung" class="tabcontent" role="tabpanel" aria-labelledby="tab-mahnung">
         <header>
           <h2>Mahnung</h2>
         </header>
@@ -2346,7 +2346,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="anlagenkarte" class="tabcontent" role="tabpanel">
+      <section id="anlagenkarte" class="tabcontent" role="tabpanel" aria-labelledby="tab-anlagenkarte">
         <header>
           <h2>Anlagenkarte</h2>
         </header>
@@ -2526,7 +2526,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
 
       <!-- IMMOBILIEN SECTION -->
-      <section id="immobilien" class="tabcontent" role="tabpanel">
+      <section id="immobilien" class="tabcontent" role="tabpanel" aria-labelledby="tab-immobilien">
         <header>
           <h2>Immobilien</h2>
         </header>
@@ -2748,7 +2748,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
 
       <!-- WERTPAPIERE SECTION -->
-      <section id="wertpapiere" class="tabcontent" role="tabpanel">
+      <section id="wertpapiere" class="tabcontent" role="tabpanel" aria-labelledby="tab-wertpapiere">
         <header>
           <h2>Belegauszug Wertpapiere</h2>
         </header>
@@ -2929,7 +2929,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
         </nav>
       </section>
 
-      <section id="insolvenz" class="tabcontent" role="tabpanel">
+      <section id="insolvenz" class="tabcontent" role="tabpanel" aria-labelledby="tab-insolvenz">
         <header>
           <h2>Insolvenzverfahren</h2>
         </header>

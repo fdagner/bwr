@@ -2701,17 +2701,43 @@ function addWerkstoffRow(id, value = "") {
   top.append(input, removeButton);
 
   const details = document.createElement("div");
-  details.style.cssText =
-    "display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;";
+  details.className = "werkstoff-details";
 
-  const einheit = document.createElement("input");
-  einheit.type = "text";
+  const einheit = document.createElement("select");
   einheit.className = "werkstoff-einheit";
-  einheit.placeholder = "Einheit";
-  einheit.maxLength = 5;
-  einheit.value = w.einheit || "";
-  einheit.title = "Einheit (max. 5 Zeichen)";
-  einheit.style.cssText = "flex:1 1 80px; min-width:0;";
+  einheit.title = "Mengeneinheit";
+  einheit.setAttribute("aria-label", "Mengeneinheit");
+  [
+    "Einh.",
+    "Stk.",
+    "Pal.",
+    "kg",
+    "t",
+    "l",
+    "m",
+    "m\u00b2",
+    "m\u00b3",
+    "Pkg.",
+    "Rol.",
+    "Krt.",
+    "lfm.",
+  ].forEach((wert) => {
+    const option = document.createElement("option");
+    option.value = wert;
+    option.textContent = wert;
+    einheit.appendChild(option);
+  });
+  const vorhandeneEinheit = String(w.einheit || "").trim();
+  if (
+    vorhandeneEinheit &&
+    !Array.from(einheit.options).some((o) => o.value === vorhandeneEinheit)
+  ) {
+    const option = document.createElement("option");
+    option.value = vorhandeneEinheit;
+    option.textContent = vorhandeneEinheit;
+    einheit.appendChild(option);
+  }
+  einheit.value = vorhandeneEinheit || "Einh.";
 
   const preisMin = document.createElement("input");
   preisMin.type = "number";
@@ -2733,7 +2759,7 @@ function addWerkstoffRow(id, value = "") {
   preisMax.value = w.preis_max ?? "";
   preisMax.style.cssText = "flex:1 1 100px; min-width:0;";
 
-  details.append(einheit, preisMin, preisMax);
+  details.append(preisMin, preisMax, einheit);
   row.append(top, details);
   list.appendChild(row);
 }

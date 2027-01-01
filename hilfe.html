@@ -18,8 +18,8 @@
       content="Hilfe zur Nutzung von meinbwr.de: Überblick, Schnellstart, FAQ, Tipps und Tricks."
     />
     <link rel="canonical" href="https://www.meinbwr.de/hilfe.html" />
-    <link rel="stylesheet" href="css/style.css?v=72" />
-    <script src="js/menu.js?v=19"></script>
+    <link rel="stylesheet" href="css/style.css?v=77" />
+    <script src="js/menu.js?v=20"></script>
     <script src="js/utils.js?v=30"></script>
     <style>
       /* ===== Hilfe: FAQ-Design (klar & kantig) ===== */
@@ -239,25 +239,25 @@
         <button
           class="tablinks"
           id="defaultOpen"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]' role="tab" aria-selected="false" aria-controls="schnellstart" tabindex="0"
         >
           Erste Schritte
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]' role="tab" aria-selected="false" id="tab-faq" aria-controls="faq" tabindex="-1"
         >
           FAQ
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]' role="tab" aria-selected="false"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]' role="tab" aria-selected="false" id="tab-anleitungen" aria-controls="anleitungen" tabindex="-1"
         >
           Anleitungen
         </button>
       </nav>
 
-      <section id="schnellstart" class="tabcontent" role="tabpanel">
+      <section id="schnellstart" class="tabcontent" role="tabpanel" aria-labelledby="defaultOpen">
         <h2>Erste Schritte</h2>
         <ol
           class="grid3 hilfe-steps"
@@ -308,7 +308,7 @@
         </ol>
       </section>
 
-      <section id="faq" class="tabcontent" role="tabpanel">
+      <section id="faq" class="tabcontent" role="tabpanel" aria-labelledby="tab-faq">
         <h2 class="hilfe-section-title">
           Häufig gestellte Fragen (FAQ)
         </h2>
@@ -894,7 +894,7 @@
         </div>
       </section>
 
-      <section id="anleitungen" class="tabcontent" role="tabpanel">
+      <section id="anleitungen" class="tabcontent" role="tabpanel" aria-labelledby="tab-anleitungen">
         <h2 class="hilfe-section-title">
           Anleitungen
         </h2>

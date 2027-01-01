@@ -119,8 +119,8 @@
       }
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=72" />
-    <script src="js/menu.js?v=16"></script>
+    <link rel="stylesheet" href="css/style.css?v=77" />
+    <script src="js/menu.js?v=17"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/utils.js?v=30"></script>
     <script src="js/helper-export.js?v=2"></script>
@@ -330,8 +330,8 @@
               id="addCompanyForm"
               data-on-submit='[{"fn":"handleAddCompanyForm","args":["__EVENT__"]}]'
             >
-              <div class="grid3">
-                <fieldset class="vorlage-green fieldset-wide">
+              <div class="company-form-grid">
+                <fieldset class="company-fieldset">
                   <legend>🏢 Basisdaten</legend>
 
                   <div class="form-field">
@@ -432,7 +432,7 @@
                   </div>
                 </fieldset>
 
-                <fieldset class="vorlage-blue fieldset-wide">
+                <fieldset class="company-fieldset">
                   <legend>📍 Adresse &amp; Kontakt</legend>
 
                   <div class="form-field">
@@ -515,7 +515,7 @@
                   </div>
                 </fieldset>
 
-                <fieldset class="vorlage-red fieldset-wide">
+                <fieldset class="company-fieldset">
                   <legend>💶 Finanz- &amp; Steuerdaten</legend>
 
                   <div class="form-field">
@@ -637,7 +637,7 @@
                     />
                   </div>
                 </fieldset>
-                <fieldset class="vorlage-grey fieldset-wide fieldset-full">
+                <fieldset class="company-fieldset fieldset-full">
                   <legend>🪵 Werkstoffe</legend>
                   <p class="form-note">
                     Optional: Tragen Sie Werkstoffe ein.
@@ -647,7 +647,7 @@
                     <strong>Stamm-Lieferant</strong> wird je Kategorie
                     automatisch im Hintergrund hinterlegt.
                   </p>
-                  <div class="grid3">
+                  <div class="company-texture-grid">
                     <div class="form-field">
                       <label for="newCompanyAWR"
                         ><strong>AWR</strong> – Rohstoffe</label
@@ -690,7 +690,7 @@
                     </div>
                   </div>
                 </fieldset>
-                <fieldset class="vorlage-pink fieldset-wide fieldset-full">
+                <fieldset class="company-fieldset fieldset-full">
                   <legend>📦 Fertigerzeugnisse</legend>
                   <p class="form-note">
                     Optional: Erzeugnisse des Hauptwerks eintragen.
@@ -711,13 +711,14 @@
                 </fieldset>
               </div>
 
-              <br />
-              <button
-                type="submit"
-                class="btn-success btn-success--large"
-              >
-                ✓ Unternehmen hinzufügen
-              </button>
+              <div class="company-form-actions">
+                <button
+                  type="submit"
+                  class="btn-success btn-success--large"
+                >
+                  ✓ Unternehmen hinzufügen
+                </button>
+              </div>
             </form>
           </div>
         </details>
@@ -846,7 +847,7 @@
     <script src="js/showroom.js?v=44"></script>
     <script src="js/news.js?v=5"></script>
     <script src="js/anleitungen.js?v=9"></script>
-    <script src="js/index.js?v=35"></script>
+    <script src="js/index.js?v=37"></script>
     <div w3-include-html="footer.html"></div>
 
   </body>

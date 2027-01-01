@@ -23,43 +23,43 @@ function openCity(evt, cityName) {
   for (i = 0; i < tabcontent.length; i++) {
     tabcontent[i].style.display = "none";
   }
-  tablinks = document.getElementsByClassName("tablinks");
-  for (i = 0; i < tablinks.length; i++) {
-    tablinks[i].className = tablinks[i].className.replace(" active", "");
-    if (tablinks[i].tagName === "BUTTON") {
-      tablinks[i].setAttribute("aria-selected", "false");
-    }
-  }
   var target = document.getElementById(cityName);
   if (target) target.style.display = "block";
-  // Mark the active tab. `evt` may be null (called from the mobile
-  // dropdown); in that case find the matching button via data-on-click.
-  if (evt && evt.currentTarget) {
-    evt.currentTarget.className += " active";
-    if (evt.currentTarget.tagName === "BUTTON") {
-      evt.currentTarget.setAttribute("aria-selected", "true");
+
+  tablinks = document.getElementsByClassName("tablinks");
+  var activeTab = null;
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].classList.remove("active");
+    if (tablinks[i].getAttribute("role") === "tab") {
+      tablinks[i].setAttribute("aria-selected", "false");
+      tablinks[i].tabIndex = -1;
     }
+  }
+  if (
+    evt &&
+    evt.currentTarget &&
+    evt.currentTarget.getAttribute &&
+    evt.currentTarget.getAttribute("role") === "tab"
+  ) {
+    activeTab = evt.currentTarget;
   } else {
     for (i = 0; i < tablinks.length; i++) {
+      if (tablinks[i].getAttribute("role") !== "tab") continue;
       var dc = tablinks[i].getAttribute("data-on-click") || "";
       if (dc.indexOf('"' + cityName + '"') !== -1) {
-        tablinks[i].className += " active";
-        if (tablinks[i].tagName === "BUTTON") {
-          tablinks[i].setAttribute("aria-selected", "true");
-        }
+        activeTab = tablinks[i];
         break;
       }
     }
   }
-  // Auch bei Klick auf einen Tab-Link (nicht nur Tab-Button) den passenden
-  // Tab-Button f?r Screenreader als ausgew?hlt markieren.
-  for (i = 0; i < tablinks.length; i++) {
-    if (tablinks[i].tagName !== "BUTTON") continue;
-    var tabSpec = tablinks[i].getAttribute("data-on-click") || "";
-    if (tabSpec.indexOf('"' + cityName + '"') !== -1) {
-      tablinks[i].setAttribute("aria-selected", "true");
-    }
+  if (activeTab) {
+    activeTab.classList.add("active");
+    activeTab.setAttribute("aria-selected", "true");
+    activeTab.tabIndex = 0;
+  } else if (evt && evt.currentTarget) {
+    evt.currentTarget.classList.add("active");
   }
+
   // Keep the mobile dropdown in sync.
   var dd = document.getElementById("tabDropdown");
   if (dd) dd.value = cityName;
@@ -78,9 +78,40 @@ function openCity(evt, cityName) {
     } else {
       moodleDropdown.style.display = "none";
     }
-  } else {
   }
 }
+
+/**
+ * Tastatursteuerung f?r Tabs: Pfeiltasten wechseln den Tab, Pos1/Ende springen
+ * an den Anfang bzw. das Ende der Tabliste.
+ */
+(function initTabKeyboard() {
+  document.addEventListener("keydown", function (e) {
+    const tab = e.target.closest ? e.target.closest('[role="tab"]') : null;
+    if (!tab) return;
+    const tablist = tab.closest('[role="tablist"]');
+    if (!tablist) return;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const index = tabs.indexOf(tab);
+    if (index < 0) return;
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      next = tabs[(index + 1) % tabs.length];
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      next = tabs[(index - 1 + tabs.length) % tabs.length];
+    } else if (e.key === "Home") {
+      next = tabs[0];
+    } else if (e.key === "End") {
+      next = tabs[tabs.length - 1];
+    } else {
+      return;
+    }
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    next.click();
+  });
+})();
 
 /**
  * Replaces every element carrying `w3-include-html` with the referenced file.
@@ -166,6 +197,17 @@ const optionshtml2canvas = {
       });
       const open = parent.classList.toggle("open");
       btn.setAttribute("aria-expanded", String(open));
+      return;
+    }
+
+    // Desktop: nach Escape geschlossenes Dropdown per Klick wieder ?ffnen.
+    if (btn && !mq.matches) {
+      const parent = btn.parentElement;
+      if (parent.classList.contains("nav-focus-closed")) {
+        e.preventDefault();
+        parent.classList.remove("nav-focus-closed");
+        btn.setAttribute("aria-expanded", "true");
+      }
     }
   });
 
@@ -180,7 +222,9 @@ const optionshtml2canvas = {
     if (mq.matches) return;
     let container = e.target.closest(".dropdown, .dropdown-sub");
     while (container) {
-      setExpanded(container, true);
+      if (!container.classList.contains("nav-focus-closed")) {
+        setExpanded(container, true);
+      }
       container = container.parentElement
         ? container.parentElement.closest(".dropdown, .dropdown-sub")
         : null;
@@ -194,12 +238,41 @@ const optionshtml2canvas = {
       if (mq.matches) return;
       let current = container;
       while (current) {
-        if (!current.contains(document.activeElement)) setExpanded(current, false);
+        if (!current.contains(document.activeElement)) {
+          current.classList.remove("nav-focus-closed");
+          setExpanded(current, false);
+        }
         current = current.parentElement
           ? current.parentElement.closest(".dropdown, .dropdown-sub")
           : null;
       }
     }, 0);
+  });
+
+  /* Escape schlie?t das innerste Men? und setzt den Fokus auf dessen Button. */
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const active = document.activeElement;
+    if (!active || !active.closest || !active.closest(".navbar")) return;
+    const sub = active.closest(".dropdown-sub");
+    let container = null;
+    if (sub) {
+      const inSubContent = !!active.closest(".dropdown-sub-content");
+      const subOpen = mq.matches
+        ? sub.classList.contains("open")
+        : !sub.classList.contains("nav-focus-closed");
+      if (inSubContent || (active === triggerFor(sub) && subOpen)) {
+        container = sub;
+      }
+    }
+    if (!container) container = active.closest(".dropdown");
+    if (!container) return;
+    e.preventDefault();
+    container.classList.remove("open");
+    if (!mq.matches) container.classList.add("nav-focus-closed");
+    setExpanded(container, false);
+    const trigger = triggerFor(container);
+    if (trigger) trigger.focus();
   });
 
   // Reset all navigation state when switching to the desktop layout.
@@ -208,6 +281,9 @@ const optionshtml2canvas = {
     if (!nav) return;
     nav.classList.remove("open");
     nav.querySelectorAll(".open").forEach((el) => el.classList.remove("open"));
+    nav
+      .querySelectorAll(".nav-focus-closed")
+      .forEach((el) => el.classList.remove("nav-focus-closed"));
     nav.querySelectorAll(".dropbtn, .sub-dropbtn").forEach((btn) => {
       btn.setAttribute("aria-expanded", "false");
     });
