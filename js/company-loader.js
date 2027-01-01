@@ -1,26 +1,34 @@
 /**
- * @file Loads chart-of-accounts-related company data from YAML.
+ * @file Zentrale Ladelogik für Modell- und benutzerdefinierte Unternehmen.
  *
- * Fetches `js/unternehmen.yml` (core companies), merges user-uploaded YAML
- * companies from `localStorage`, deduplicates companies by `unternehmen.id`
- * and `unternehmen.name`, and exposes the resulting list as `window.yamlData`.
+ * Lädt `js/unternehmen.yml`, übernimmt ältere Importe aus
+ * `uploadedYamlCompanyData` in `userCompanies`, führt Kern-, Import- und
+ * Benutzerdaten in `window.yamlData` zusammen und stellt die gemeinsamen
+ * Firmen-Helfer bereit.
  *
- * Dispatches the `yamlDataLoaded` event on `document` once data is ready.
+ * Erwartet `js-yaml` (`jsyaml`) sowie `js/helper-company.js` (für
+ * `getUserCompanies`/`saveUserCompanies`-Grundlagen) und wird vor den
+ * Seitenskripten eingebunden.
+ *
+ * Löst nach dem Laden das Ereignis `yamlDataLoaded` auf `document` aus.
  */
-// js/company-loader.js
-// Zentrale Ladelogik für Modellunternehmen und benutzerdefinierte Unternehmen.
-// Wird einmal pro Seite geladen (nach js-yaml.min.js, vor dem Seitenskript).
-// Stellt global bereit: yamlData (Array), getUserCompanies, saveUserCompanies,
-// mergeUserCompaniesIntoYamlData, getCompanyByName, refreshCompanies, companiesReady.
-// Löst das Ereignis 'yamlDataLoaded' auf document aus, sobald die Daten bereit sind.
 
 var yamlData = [];
 
 (function () {
   "use strict";
 
-   /** Erstellt einen stabilen Schlüssel zum Deduplizieren von Unternehmen. */
-   function unternehmenSchluessel(c) {
+  let coreCompanies = [];
+  let readyPromise = null;
+  let loaded = false;
+
+  /**
+   * Erstellt einen stabilen Schlüssel zum Deduplizieren von Unternehmen.
+   *
+   * @param {Object} c Unternehmensobjekt.
+   * @returns {string} Schlüssel aus ID und normalisiertem Namen.
+   */
+  function unternehmenSchluessel(c) {
     return (
       String(c?.unternehmen?.id ?? "") +
       "|" +
@@ -29,22 +37,35 @@ var yamlData = [];
         .toLowerCase()
     );
   }
-   /** Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten vorhanden ist. */
-   function existiertInCore(unternehmen, coreData) {
-    const s = unternehmenSchluessel(unternehmen);
+
+  /**
+   * Prüft, ob ein Unternehmen bereits in den Kern-YAML-Daten vorhanden ist.
+   *
+   * @param {Object} unternehmen Zu prüfendes Unternehmen.
+   * @param {Array<Object>} coreData Kern-Unternehmensliste.
+   * @returns {boolean} `true`, wenn das Unternehmen bereits vorhanden ist.
+   */
+  function existiertInCore(unternehmen, coreData) {
+    const schluessel = unternehmenSchluessel(unternehmen);
     const name = String(unternehmen?.unternehmen?.name ?? "")
       .trim()
       .toLowerCase();
     return (coreData || []).some(
       (c) =>
-        unternehmenSchluessel(c) === s ||
+        unternehmenSchluessel(c) === schluessel ||
         String(c?.unternehmen?.name ?? "")
           .trim()
           .toLowerCase() === name,
     );
   }
-   /** Entfernt doppelte Unternehmen anhand ihres Schlüssels. */
-   function dedupliziere(liste) {
+
+  /**
+   * Entfernt doppelte Unternehmen anhand ihres Schlüssels.
+   *
+   * @param {Array<Object>} liste Unternehmensliste.
+   * @returns {Array<Object>} Deduplizierte Liste.
+   */
+  function dedupliziere(liste) {
     const seen = new Set();
     const out = [];
     for (const c of liste || []) {
@@ -56,13 +77,44 @@ var yamlData = [];
     return out;
   }
 
-      /** Speichert die benutzerdefinierten Unternehmen im Local Storage. */
-   function saveUserCompanies(companies) {
+  /**
+   * Vergibt eine neue, noch nicht verwendete Unternehmens-ID.
+   *
+   * @param {Iterable<number|string>} verwendeteIds Bereits belegte IDs.
+   * @param {Object[]} [weitere] Weitere Unternehmen, deren IDs belegt sind.
+   * @returns {number} Neue ID.
+   */
+  function neueUnternehmensId(verwendeteIds, weitere = []) {
+    const belegt = new Set(verwendeteIds || []);
+    (weitere || []).forEach((c) => {
+      if (c?.unternehmen?.id !== undefined) belegt.add(c.unternehmen.id);
+    });
+    let maxId = 0;
+    belegt.forEach((id) => {
+      const n = Number(id) || 0;
+      if (n > maxId) maxId = n;
+    });
+    let neueId = maxId + 1;
+    while (belegt.has(neueId)) neueId++;
+    return neueId;
+  }
+
+  /**
+   * Speichert die benutzerdefinierten Unternehmen im Local Storage.
+   *
+   * @param {Array<Object>} companies Unternehmen, die gespeichert werden.
+   * @returns {void}
+   */
+  function saveUserCompanies(companies) {
     localStorage.setItem("userCompanies", JSON.stringify(companies || []));
   }
 
-   /** Lädt die Kern-Unternehmensdaten aus der YAML-Datei (mit Cache-Fallback). */
-   async function fetchCore() {
+  /**
+   * Lädt die Kern-Unternehmensdaten aus der YAML-Datei (mit Cache-Fallback).
+   *
+   * @returns {Promise<Array<Object>>} Kern-Unternehmensliste.
+   */
+  async function fetchCore() {
     try {
       const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
       if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -91,88 +143,111 @@ var yamlData = [];
     }
   }
 
-   /** Lädt hochgeladene YAML-Unternehmen, bereinigt Duplikate und vergibt kollisionsfreie IDs. */
-   async function loadUploaded(coreData) {
+  /**
+   * Übernimmt Unternehmen aus dem früheren Speicher `uploadedYamlCompanyData`
+   * in die Liste der eigenen Unternehmen (`userCompanies`).
+   *
+   * @param {Array<Object>} coreData Unternehmen aus der Core-Datei.
+   * @returns {number} Anzahl übernommener Unternehmen.
+   */
+  function migrateUploadedCompaniesToUserCompanies(coreData) {
     const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
-    if (!uploadedJSON) return [];
+    if (!uploadedJSON) return 0;
+
     let uploaded;
     try {
       uploaded = JSON.parse(uploadedJSON);
-    } catch (e) {
+    } catch (err) {
+      console.warn("uploadedYamlCompanyData korrupt → entfernt", err);
       localStorage.removeItem("uploadedYamlCompanyData");
-      return [];
+      return 0;
     }
-    if (!Array.isArray(uploaded)) return [];
-    const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
-    const zusaetzliche = [];
+
+    if (!Array.isArray(uploaded)) {
+      localStorage.removeItem("uploadedYamlCompanyData");
+      return 0;
+    }
+
+    const userCompanies = getUserCompanies();
+    const verwendeteIds = new Set(
+      [...(coreData || []), ...userCompanies].map((c) => c?.unternehmen?.id),
+    );
+    let uebernommen = 0;
+
     for (const u of uploaded) {
-      if (existiertInCore(u, coreData)) continue; // exaktes Duplikat
-      if (verwendeteIds.has(u?.unternehmen?.id)) {
-        const maxId = Math.max(
-          0,
-          ...[...coreData, ...zusaetzliche].map(
-            (c) => Number(c?.unternehmen?.id) || 0,
-          ),
+      if (!u || !u.unternehmen) continue;
+      if (existiertInCore(u, coreData)) continue;
+
+      const name = String(u.unternehmen.name ?? "")
+        .trim()
+        .toLowerCase();
+      const bereitsInUserListe = userCompanies.some((c) => {
+        const vorhandenerName = String(c?.unternehmen?.name ?? "")
+          .trim()
+          .toLowerCase();
+        return (
+          unternehmenSchluessel(c) === unternehmenSchluessel(u) ||
+          (name && vorhandenerName === name)
         );
-        let neueId = maxId + 1;
-        while (
-          verwendeteIds.has(neueId) ||
-          zusaetzliche.some((x) => x?.unternehmen?.id === neueId)
-        )
-          neueId++;
-        const copy = JSON.parse(JSON.stringify(u));
-        if (copy.unternehmen) copy.unternehmen.id = neueId;
-        verwendeteIds.add(neueId);
-        zusaetzliche.push(copy);
-      } else {
-        verwendeteIds.add(u?.unternehmen?.id);
-        zusaetzliche.push(u);
+      });
+      if (bereitsInUserListe) continue;
+
+      const kopie = JSON.parse(JSON.stringify(u));
+      if (verwendeteIds.has(kopie.unternehmen.id)) {
+        kopie.unternehmen.id = neueUnternehmensId(verwendeteIds);
       }
+      verwendeteIds.add(kopie.unternehmen.id);
+      kopie._permanentlyValid = true;
+      kopie._imported = true;
+      delete kopie._obsolete;
+      userCompanies.push(kopie);
+      uebernommen++;
     }
-    if (zusaetzliche.length === 0) {
-      localStorage.removeItem("uploadedYamlCompanyData");
-    } else {
-      localStorage.setItem(
-        "uploadedYamlCompanyData",
-        JSON.stringify(zusaetzliche),
+
+    saveUserCompanies(userCompanies);
+    localStorage.removeItem("uploadedYamlCompanyData");
+    if (uebernommen > 0) {
+      console.log(
+        uebernommen,
+        "importierte Unternehmen in „Meine hinzugefügten Unternehmen“ übernommen",
       );
     }
-    return zusaetzliche;
+    return uebernommen;
   }
 
-   /** Markiert benutzerdefinierte Unternehmen und fügt sie in window.yamlData ein. */
-   function mergeUserCompaniesIntoYamlData() {
+  /**
+   * Markiert benutzerdefinierte Unternehmen und führt sie in `yamlData` ein.
+   *
+   * @returns {void}
+   */
+  function mergeUserCompaniesIntoYamlData() {
     const userCompanies = getUserCompanies();
-    if (userCompanies.length === 0) return;
-    userCompanies.forEach((c) => {
-      c._isUserCompany = true;
-    });
     const base = yamlData.filter((c) => !c._isUserCompany);
+    if (userCompanies.length === 0) {
+      yamlData = base;
+      window.yamlData = yamlData;
+      return;
+    }
+    userCompanies.forEach((c) => {
+      if (c && typeof c === "object") c._isUserCompany = true;
+    });
     yamlData = [...base, ...userCompanies];
     window.yamlData = yamlData;
   }
 
-  let readyPromise = null;
-  let loaded = false;
-
-   /** Initialisiert die Unternehmensliste aus Kern-, Upload- und Benutzerdaten. */
-   async function init() {
+  /**
+   * Initialisiert die Unternehmensliste aus Kern-, Import- und Benutzerdaten.
+   *
+   * @returns {Promise<Array<Object>>} Geladene Unternehmensliste.
+   */
+  async function init() {
     const coreData = await fetchCore();
-    const zusaetzliche = await loadUploaded(coreData);
-    yamlData = dedupliziere([...coreData, ...zusaetzliche]);
-    window.yamlData = yamlData;
-    // Benutzerdefinierte Unternehmen anhängen.
-    const userCompanies = getUserCompanies();
-    if (userCompanies.length > 0) {
-      userCompanies.forEach((c) => {
-        c._isUserCompany = true;
-      });
-      const base = yamlData.filter((c) => !c._isUserCompany);
-      yamlData = [...base, ...userCompanies];
-      window.yamlData = yamlData;
-    }
+    coreCompanies = Array.isArray(coreData) ? coreData : [];
+    migrateUploadedCompaniesToUserCompanies(coreCompanies);
+    yamlData = dedupliziere([...coreCompanies]);
+    mergeUserCompaniesIntoYamlData();
     loaded = true;
-    // Diagnoseprotokoll: Anzahl und Namen der Unternehmen sowie gespeichertes Modellunternehmen.
+
     try {
       showCompanyInfo();
     } catch (e) {
@@ -184,8 +259,12 @@ var yamlData = [];
     return yamlData;
   }
 
-   /** Gibt Unternehmensinformationen in der Konsole aus und liefert eine Zusammenfassung. */
-   function showCompanyInfo() {
+  /**
+   * Gibt Unternehmensinformationen in der Konsole aus und liefert eine Zusammenfassung.
+   *
+   * @returns {Object} Zusammenfassung über geladene und eigene Unternehmen.
+   */
+  function showCompanyInfo() {
     const userCompanies = getUserCompanies();
     const myCompany = (localStorage.getItem("myCompany") || "").trim();
     console.log("[company-loader] Unternehmen geladen:", yamlData.length);
@@ -216,46 +295,92 @@ var yamlData = [];
       list: liste,
     };
   }
-   /** Liefert die aktuell geladene Unternehmensliste. */
-   function getCompanies() {
+
+  /**
+   * Liefert die aktuell geladene Unternehmensliste.
+   *
+   * @returns {Array<Object>} Unternehmensliste.
+   */
+  function getCompanies() {
     return yamlData;
   }
-   /** Sucht ein Unternehmen exakt nach seinem Namen. */
-   function getCompanyByName(name) {
+
+  /**
+   * Liefert die Kern-Unternehmen ohne Benutzer- und Importdaten.
+   *
+   * @returns {Array<Object>} Kopie der Kern-Unternehmensliste.
+   */
+  function getCoreCompanies() {
+    return [...coreCompanies];
+  }
+
+  /**
+   * Sucht ein Unternehmen exakt nach seinem Namen.
+   *
+   * @param {string} name Unternehmensname.
+   * @returns {Object|undefined} Gefundenes Unternehmen.
+   */
+  function getCompanyByName(name) {
     return (yamlData || []).find((c) => c?.unternehmen?.name === name);
   }
-   /** Gibt an, ob die Unternehmensdaten bereits initialisiert wurden. */
-   function isLoaded() {
+
+  /**
+   * Gibt an, ob die Unternehmensdaten bereits initialisiert wurden.
+   *
+   * @returns {boolean} Ladestatus.
+   */
+  function isLoaded() {
     return loaded;
   }
-   /** Liefert ein Promise, das nach Abschluss der Initialisierung aufgelöst wird. */
-   function companiesReady() {
+
+  /**
+   * Liefert ein Promise, das nach Abschluss der Initialisierung aufgelöst wird.
+   *
+   * @returns {Promise<Array<Object>>} Promise auf die Unternehmensliste.
+   */
+  function companiesReady() {
     if (!readyPromise) readyPromise = init();
     return readyPromise;
   }
-   /** Setzt die Initialisierung zurück und lädt die Unternehmen neu. */
-   async function refreshCompanies() {
+
+  /**
+   * Lädt die Unternehmen neu und aktualisiert die globale Liste.
+   *
+   * @returns {Promise<Array<Object>>} Promise auf die neu geladene Liste.
+   */
+  async function refreshCompanies() {
     readyPromise = null;
-    await companiesReady();
+    loaded = false;
+    return companiesReady();
   }
 
-  // Kompatibilität: Leerfunktionen für Seiten, die sie noch aufrufen.
-   /** Kompatibilitätsfunktion: liefert nur den Ladezustand. */
-   function loadYamlFromLocalStorage() {
+  /**
+   * Kompatibilitätsfunktion: liefert nur den Ladezustand.
+   *
+   * @returns {boolean} Ladestatus.
+   */
+  function loadYamlFromLocalStorage() {
     return loaded;
   }
-   /** Kompatibilitätsfunktion ohne Funktion; die YAML-Daten lädt der Loader selbst. */
-   function loadDefaultYaml() {
+
+  /**
+   * Kompatibilitätsfunktion: die YAML-Daten lädt der Loader selbst.
+   *
+   * @returns {void}
+   */
+  function loadDefaultYaml() {
     /* handled by loader */
   }
 
   // Globale Funktionen bereitstellen.
   window.BwRCompanies = {
     getCompanies,
+    getCoreCompanies,
     getCompanyByName,
     getUserCompanies,
     saveUserCompanies,
     mergeUserCompaniesIntoYamlData,
+    neueUnternehmensId,
     refreshCompanies,
     companiesReady,
     isLoaded,

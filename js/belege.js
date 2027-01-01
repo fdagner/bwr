@@ -6,195 +6,14 @@
  * parsing/cleaning, logo loading, export helpers, and receipt import entry
  * points).
  *
- * Depends on: `js-yaml` (`jsyaml`), `window.applySVGholen()`, the
- * company/YAML loader globals (`getUserCompanies`,
- * `mergeUserCompaniesIntoYamlData`) and several receipt-specific
- * apply/load functions.
+ * Depends on: `js/company-loader.js` (`yamlData`, `getUserCompanies`,
+ * `mergeUserCompaniesIntoYamlData`), `window.applySVGholen()` and several
+ * receipt-specific apply/load functions.
  */
 // ============================================================================
 // GLOBALE VARIABLEN
 // ============================================================================
-let yamlData = []; // Initialize yamlData as an empty array
 let nummerKunde = 0;
-
-/**
- * Builds a stable deduplication key for receipt (Belege) company objects.
- *
- * The key is based on `unternehmen.id` and `unternehmen.name` (trimmed and
- * lowercased) so that duplicates can be detected across datasets.
- *
- * @param {Object} c Receipt/company wrapper object.
- * @param {Object} [c.unternehmen] Company payload.
- * @param {string|number} [c.unternehmen.id] Company id.
- * @param {string} [c.unternehmen.name] Company name.
- * @returns {string} Deduplication key in the form `<id>|<name>`.
- */
-function unternehmenSchluesselBelege(c) {
-  return (
-    String(c?.unternehmen?.id ?? "") +
-    "|" +
-    String(c?.unternehmen?.name ?? "")
-      .trim()
-      .toLowerCase()
-  );
-}
-/**
- * Checks whether a company already exists in the core YAML dataset.
- *
- * Equality is defined by the receipt deduplication key (id + normalized
- * name) and additionally by a normalized name-only match.
- *
- * @param {Object} unternehmen Company-like object.
- * @param {Array<Object>} coreData Core dataset list.
- * @returns {boolean} `true` when the company exists in `coreData`.
- */
-function existiertInCoreBelege(unternehmen, coreData) {
-  const schluessel = unternehmenSchluesselBelege(unternehmen);
-  const name = String(unternehmen?.unternehmen?.name ?? "")
-    .trim()
-    .toLowerCase();
-  return (coreData || []).some(
-    (c) =>
-      unternehmenSchluesselBelege(c) === schluessel ||
-      String(c?.unternehmen?.name ?? "")
-        .trim()
-        .toLowerCase() === name,
-  );
-}
-/**
- * Deduplicates an array of company objects using the receipt deduplication
- * key.
- *
- * @param {Array<Object>} liste Input list (may be `null`/`undefined`).
- * @returns {Array<Object>} Deduplicated list preserving first occurrence.
- */
-function dedupliziereUnternehmenBelege(liste) {
-  const seen = new Set();
-  const out = [];
-  for (const c of liste || []) {
-    const key = unternehmenSchluesselBelege(c);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(c);
-  }
-  return out;
-}
-
-/**
- * Initializes the shared `yamlData` array.
- *
- * Flow:
- * 1. Fetches `js/unternehmen.yml` with cache-busting; falls back to
- *    `localStorage.standardYamlData`.
- * 2. Loads uploaded YAML from `localStorage.uploadedYamlCompanyData`.
- *    Uploaded companies are deduplicated against core; id collisions are
- *    resolved by assigning fresh ids.
- * 3. Merges user-added companies via `mergeUserCompaniesIntoYamlData()`.
- * 4. Calls `updateAllDropdowns()` so receipt pages can render selections.
- *
- * @returns {Promise<void>} Resolves after dropdowns were updated.
- */
-async function initializeYamlData() {
-  //    js/unternehmen.yml sofort sichtbar werden. Cache nur als Fallback.
-  let coreData = [];
-  try {
-    const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    const text = await resp.text();
-    coreData = jsyaml.load(text) || [];
-    try {
-      localStorage.setItem("standardYamlData", JSON.stringify(coreData));
-    } catch (e) {}
-  } catch (e) {
-    console.warn(
-      "Core-YAML konnte nicht frisch geladen werden, Fallback auf Cache",
-      e,
-    );
-    try {
-      coreData = JSON.parse(localStorage.getItem("standardYamlData") || "[]");
-    } catch (_) {
-      coreData = [];
-    }
-  }
-
-  let zusaetzliche = [];
-  const uploadedJSON = localStorage.getItem("uploadedYamlCompanyData");
-  if (uploadedJSON) {
-    try {
-      const uploaded = JSON.parse(uploadedJSON);
-      const verwendeteIds = new Set(coreData.map((c) => c?.unternehmen?.id));
-      for (const u of uploaded) {
-        if (existiertInCoreBelege(u, coreData)) continue;
-        if (verwendeteIds.has(u?.unternehmen?.id)) {
-          const maxId = Math.max(
-            0,
-            ...[...coreData, ...zusaetzliche].map(
-              (c) => Number(c?.unternehmen?.id) || 0,
-            ),
-          );
-          let neueId = maxId + 1;
-          while (
-            verwendeteIds.has(neueId) ||
-            zusaetzliche.some((x) => x?.unternehmen?.id === neueId)
-          )
-            neueId++;
-          const copy = JSON.parse(JSON.stringify(u));
-          if (copy.unternehmen) copy.unternehmen.id = neueId;
-          verwendeteIds.add(neueId);
-          zusaetzliche.push(copy);
-        } else {
-          verwendeteIds.add(u?.unternehmen?.id);
-          zusaetzliche.push(u);
-        }
-      }
-      if (zusaetzliche.length === 0) {
-        localStorage.removeItem("uploadedYamlCompanyData");
-      } else {
-        localStorage.setItem(
-          "uploadedYamlCompanyData",
-          JSON.stringify(zusaetzliche),
-        );
-      }
-    } catch (e) {
-      localStorage.removeItem("uploadedYamlCompanyData");
-    }
-  }
-
-  yamlData = dedupliziereUnternehmenBelege([...coreData, ...zusaetzliche]);
-
-  mergeUserCompaniesIntoYamlData();
-
-  // Dropdowns aktualisieren
-  updateAllDropdowns();
-
-  console.log(
-    "Finale yamlData (belege) hat jetzt",
-    yamlData.length,
-    "Unternehmen (Core + zusätzliche + eigene)",
-  );
-  console.log(
-    "[belege] Eigene Unternehmen:",
-    getUserCompanies()
-      .map((c) => c?.unternehmen?.name)
-      .filter(Boolean),
-  );
-  console.log(
-    "[belege] Gespeichertes Modellunternehmen (myCompany):",
-    (localStorage.getItem("myCompany") || "").trim() || "(keines)",
-  );
-  console.log(
-    "[belege] Liste:",
-    yamlData.map((c) =>
-      (
-        c?.unternehmen?.id +
-        " " +
-        c?.unternehmen?.name +
-        " " +
-        (c?.unternehmen?.rechtsform || "")
-      ).trim(),
-    ),
-  );
-}
 
 /**
  * Parses a string as SVG (preferred) or as HTML and returns a cleaned DOM
@@ -1731,50 +1550,17 @@ let uploadedLogoBase64 = null;
 
 // Retrieves user-defined companies from `localStorage`
 
-/**
- * Merges user-defined companies (from local storage) into `yamlData`.
- *
- * @returns {void}
- */
-function mergeUserCompaniesIntoYamlData() {
-  const userCompanies = getUserCompanies();
-
-  if (userCompanies.length === 0) {
-    console.log("Keine eigenen Unternehmen zum Mergen");
-    return;
-  }
-
-  yamlData = [...yamlData, ...userCompanies];
-
-  // Sortieren nach Branche
-  yamlData.sort((a, b) => {
-    const brancheA = a.unternehmen?.branche || "";
-    const brancheB = b.unternehmen?.branche || "";
-    return brancheA.localeCompare(brancheB);
-  });
-
-  console.log(
-    "Merged:",
-    userCompanies.length,
-    "eigene Unternehmen hinzugefügt → Gesamt:",
-    yamlData.length,
-  );
-}
 
 /**
- * Loads the standard YAML data file and stores the parsed result in
- * local storage.
+ * Loads the standard YAML data via the shared company loader and refreshes
+ * the receipt dropdowns.
  *
- * @returns {void}
+ * @returns {Promise<void>}
  */
 function loadStandardYamlData() {
-  fetch("js/unternehmen.yml")
-    .then((response) => response.text())
-    .then((data) => {
-      const standardData = jsyaml.load(data);
-      localStorage.setItem("standardYamlData", JSON.stringify(standardData));
-      console.log("Standard-YAML gespeichert");
-      initializeYamlData();
+  return BwRCompanies.refreshCompanies()
+    .then(() => {
+      updateAllDropdowns();
     })
     .catch((error) => {
       console.error("Fehler beim Laden der Standard-YAML:", error);
@@ -1782,47 +1568,30 @@ function loadStandardYamlData() {
 }
 
 /**
- * Loads uploaded YAML data from local storage (delegates to
- * `initializeYamlData()`).
+ * Reloads uploaded YAML data from local storage via the shared company loader
+ * and refreshes the receipt dropdowns.
  *
- * @returns {void}
+ * @returns {Promise<void>}
  */
 function loadUploadedDataFromLocalStorage() {
-  initializeYamlData(); //
+  return BwRCompanies.refreshCompanies()
+    .then(() => {
+      updateAllDropdowns();
+    })
+    .catch((error) => {
+      console.error("Fehler beim Laden der Unternehmensdaten:", error);
+    });
 }
 
-/**
- * Merges user-defined companies (from local storage) into `yamlData`.
- *
- * @returns {void}
- */
-function mergeUserCompaniesIntoYamlData() {
-  const userCompanies = getUserCompanies();
-
-  if (userCompanies.length === 0) {
-    console.log("Keine eigenen Unternehmen zum Mergen");
-    return;
-  }
-
-  yamlData = [...yamlData, ...userCompanies];
-
-  // Sortieren nach Branche
-  yamlData.sort((a, b) => {
-    const brancheA = a.unternehmen?.branche || "";
-    const brancheB = b.unternehmen?.branche || "";
-    return brancheA.localeCompare(brancheB);
-  });
-
-  console.log(
-    "Merged:",
-    userCompanies.length,
-    "eigene Unternehmen hinzugefügt → Gesamt:",
-    yamlData.length,
-  );
-}
 
 document.addEventListener("DOMContentLoaded", function () {
-  initializeYamlData();
+  BwRCompanies.companiesReady()
+    .then(() => {
+      updateAllDropdowns();
+    })
+    .catch((error) => {
+      console.error("Fehler beim Laden der Unternehmensdaten:", error);
+    });
 
   ["tag", "monat", "jahr"].forEach((feldId) => {
     document.getElementById(feldId)?.addEventListener(
