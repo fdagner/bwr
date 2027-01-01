@@ -599,9 +599,7 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   document.getElementById("lohnabrechnungReligion").textContent = religion;
 
   // Brutto
-  const brutto = parseFloat(
-    document.getElementById("lohnabrechnungBruttoInput").value,
-  );
+  const brutto = getNumericValue("lohnabrechnungBruttoInput");
   document.getElementById("lohnabrechnungBrutto").textContent =
     FormatHelper.currency(brutto);
 
@@ -642,14 +640,12 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
       kinderfreibetrag,
     );
     document.getElementById("lohnabrechnungLohnsteuerInput").value =
-      lohnsteuerBerechnet.toFixed(2);
+      belegeZahlText(lohnsteuerBerechnet.toFixed(2));
   }
   // Sonst: Gesperrt - manueller Wert bleibt im Input-Feld
 
   // Wert aus dem Input-Feld verwenden
-  const lohnsteuer = parseFloat(
-    document.getElementById("lohnabrechnungLohnsteuerInput").value,
-  );
+  const lohnsteuer = getNumericValue("lohnabrechnungLohnsteuerInput");
   document.getElementById("lohnabrechnungLohnsteuer").textContent =
     FormatHelper.currency(lohnsteuer);
 
@@ -678,18 +674,10 @@ async function lohnabrechnungApplySVGholen(validationUeberspringen = false) {
   // Sozialversicherung AN-Anteile
   // monatlichen Grenzwerte gelten jeweils aktuell laut
   // BEITRAGSBEMESSUNGSGRENZEN in js/helpers/utils.js
-  const kvSatz =
-    parseFloat(document.getElementById("lohnabrechnungKVSatzInput").value) /
-    100;
-  const pvSatz =
-    parseFloat(document.getElementById("lohnabrechnungPVSatzInput").value) /
-    100;
-  const rvSatz =
-    parseFloat(document.getElementById("lohnabrechnungRVSatzInput").value) /
-    100;
-  const alvSatz =
-    parseFloat(document.getElementById("lohnabrechnungALVSatzInput").value) /
-    100;
+  const kvSatz = getNumericValue("lohnabrechnungKVSatzInput") / 100;
+  const pvSatz = getNumericValue("lohnabrechnungPVSatzInput") / 100;
+  const rvSatz = getNumericValue("lohnabrechnungRVSatzInput") / 100;
+  const alvSatz = getNumericValue("lohnabrechnungALVSatzInput") / 100;
 
   // Bemessungsbasis je Zweig begrenzen (KV/PV bzw. RV/ALV)
   const basisKvPv = bbgBasisKVPV(brutto);

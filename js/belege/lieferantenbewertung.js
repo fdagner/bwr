@@ -49,6 +49,10 @@ const LIEFERANTENBEWERTUNG_GESAMT_PLAETZE = 500;
  * @returns {number} Parsed number.
  */
 function lieferantenbewertungParseZahl(wert, fallback = 0) {
+  if (typeof parseDeutscheZahl === "function") {
+    const zahl = parseDeutscheZahl(wert);
+    return Number.isFinite(zahl) ? zahl : fallback;
+  }
   const zahl = Number(String(wert ?? "").replace(",", "."));
   return Number.isFinite(zahl) ? zahl : fallback;
 }

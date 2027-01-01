@@ -22,19 +22,16 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("quittungTag").textContent = selectedTag;
       document.getElementById("quittungMonat").textContent = selectedMonat;
 
-      let quittungNetto =
-        document.getElementById("quittungNettoInput").value || "0";
-      quittungNetto = parseFloat(quittungNetto).toFixed(2);
+      let quittungNetto = getNumericValue("quittungNettoInput").toFixed(2);
       let [nettoVorKomma, nettoNachKomma] = quittungNetto.split(".");
       document.getElementById("quittungNetto").textContent = nettoVorKomma;
       document.getElementById("quittungNettoCent").textContent = nettoNachKomma;
 
-      let quittungUST =
-        document.getElementById("quittungUSTInput").value || "0";
-      document.getElementById("quittungUST").textContent = quittungUST;
+      let quittungUST = getNumericValue("quittungUSTInput");
+      document.getElementById("quittungUST").textContent =
+        belegeZahlText(quittungUST);
 
-      let quittungUSTBetrag =
-        (parseFloat(quittungNetto) * parseFloat(quittungUST)) / 100;
+      let quittungUSTBetrag = (parseFloat(quittungNetto) * quittungUST) / 100;
       quittungUSTBetrag = FormatHelper.roundToTwo(quittungUSTBetrag).toFixed(2);
       let [USTVorKomma, USTNachKomma] = quittungUSTBetrag.split(".");
       document.getElementById("quittungUSTBetrag").textContent = USTVorKomma;
@@ -78,8 +75,8 @@ const BELEG_APPLY_CONFIG = {
         const nettoText = nettoEl.value.trim();
         if (zweck === "" && nettoText === "") continue;
         const ustText = ustEl ? ustEl.value.trim() : "19";
-        const nettoWert = parseFloat(nettoText.replace(",", ".")) || 0;
-        const ustWert = parseFloat(ustText.replace(",", ".")) || 0;
+        const nettoWert = belegeZahlWert(nettoText, 0);
+        const ustWert = belegeZahlWert(ustText, 0);
         artikel.push({
           zweck,
           netto: nettoText === "" ? null : nettoWert,
@@ -153,7 +150,7 @@ const BELEG_APPLY_CONFIG = {
       // (Kennzeichen A/B/C stehen an den Bezeichnungen)
       const saetze = [...new Set(artikel.map((a) => String(a.ust)))];
       document.getElementById("kassenbonUST").textContent =
-        saetze.length === 1 ? saetze[0] : "";
+        saetze.length === 1 ? belegeZahlText(saetze[0]) : "";
 
       const ustA = document.getElementById("kassenbonUstA");
       if (ustA && window.UST_REGEL !== undefined)
@@ -204,17 +201,15 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("anlagenkarteAnlagenkonto").textContent =
         anlagekonto;
 
-      const anschaffungskosten =
-        parseFloat(
-          document.getElementById("anlagenkarteAnschaffungskostenInput").value,
-        ) || 0;
+      const anschaffungskosten = getNumericValue(
+        "anlagenkarteAnschaffungskostenInput",
+      );
       document.getElementById("anlagenkarteAnschaffungskosten").textContent =
         FormatHelper.currency(anschaffungskosten);
 
-      const nutzungsdauer =
-        parseFloat(
-          document.getElementById("anlagenkarteNutzungsdauerInput").value,
-        ) || 0;
+      const nutzungsdauer = getNumericValue(
+        "anlagenkarteNutzungsdauerInput",
+      );
       document.getElementById("anlagenkarteNutzungsdauer").textContent =
         nutzungsdauer;
 
@@ -284,12 +279,11 @@ const BELEG_APPLY_CONFIG = {
         const el = img(id);
         return el ? String(el.value || fallback).trim() : fallback;
       };
-      /** Liest einen Zahlenwert in deutscher Schreibweise aus einem Eingabefeld. */
-      const num = (id) => {
-        const raw = value(id);
-        if (!raw) return 0;
-        return parseFloat(raw.replace(/\./g, "").replace(",", ".")) || 0;
-      };
+      /**
+       * Liest einen Zahlenwert in deutscher Schreibweise aus einem Eingabefeld.
+       * Komma ist das Dezimalzeichen; ein Dezimalpunkt ist nicht zulässig.
+       */
+      const num = (id) => belegeZahlWert(value(id), 0);
       /** Setzt den Textinhalt eines Elements, falls es vorhanden ist. */
       const set = (id, text) => {
         const el = img(id);
@@ -417,7 +411,7 @@ const BELEG_APPLY_CONFIG = {
       set("immobilienGebuehren", FormatHelper.currency(gebuehren));
       set("immobilienSumme", FormatHelper.currency(netto));
       set("immobilienNettobetrag", FormatHelper.currency(netto));
-      set("immobilienUstSatz", `+ ${ustSatz}`);
+      set("immobilienUstSatz", `+ ${belegeZahlText(ustSatz)}`);
       set("immobilienUstBetrag", FormatHelper.currency(ustBetrag));
       set("immobilienRechnungsbetrag", FormatHelper.currency(brutto));
       loadImmobilienData();
@@ -443,13 +437,11 @@ const BELEG_APPLY_CONFIG = {
       const isin = document.getElementById("wertpapiereISINInput").value;
       document.getElementById("wertpapiereISIN").textContent = isin;
 
-      const stueckkurs = document.getElementById(
-        "wertpapiereStueckkursInput",
-      ).value;
+      const stueckkurs = getNumericValue("wertpapiereStueckkursInput");
       document.getElementById("wertpapiereStueckkurs").textContent =
         FormatHelper.currency(stueckkurs);
 
-      const anzahl = document.getElementById("wertpapiereAnzahlInput").value;
+      const anzahl = getNumericValue("wertpapiereAnzahlInput");
       document.getElementById("wertpapiereAnzahl").textContent = anzahl;
 
       let kurswert = anzahl * stueckkurs;
@@ -551,22 +543,20 @@ const BELEG_APPLY_CONFIG = {
       document.getElementById("bescheidMonat").textContent = monat;
 
       // Grundsteuer
-      const messbetrag = document.getElementById(
-        "bescheidMessbetragInput",
-      ).value;
-      const hebesatz = document.getElementById("bescheidHebesatzInput").value;
+      const messbetrag = getNumericValue("bescheidMessbetragInput");
+      const hebesatz = getNumericValue("bescheidHebesatzInput");
 
       const messbetragElem = document.getElementById("bescheidMessbetrag");
       if (messbetragElem)
         messbetragElem.textContent = FormatHelper.currency(messbetrag);
 
       const hebesatzElem = document.getElementById("bescheidHebesatz");
-      if (hebesatzElem) hebesatzElem.textContent = hebesatz + " %";
+      if (hebesatzElem)
+        hebesatzElem.textContent = belegeZahlText(hebesatz) + " %";
 
       const jahressteuerElem = document.getElementById("bescheidJahressteuer");
       if (jahressteuerElem) {
-        const jahressteuer =
-          parseFloat(messbetrag) * (parseFloat(hebesatz) / 100);
+        const jahressteuer = messbetrag * (hebesatz / 100);
         jahressteuerElem.textContent = FormatHelper.currency(jahressteuer);
 
         const rate = FormatHelper.currency(jahressteuer / 4);
@@ -579,18 +569,8 @@ const BELEG_APPLY_CONFIG = {
       // Grunderwerbsteuer
       const kaufpreisInput = document.getElementById("bescheidKaufpreisInput");
       if (kaufpreisInput) {
-        /** Parst einen Zahlenwert in deutscher Schreibweise aus einem Eingabefeld. */
-        const parseZahl = (id) => {
-          const raw = document.getElementById(id)?.value ?? "";
-          const text = String(raw).trim().replace(/\s/g, "");
-          if (!text) return 0;
-          if (text.includes(",")) {
-            return parseFloat(text.replace(/\./g, "").replace(",", ".")) || 0;
-          }
-          return parseFloat(text) || 0;
-        };
-        const kaufpreis = parseZahl("bescheidKaufpreisInput");
-        const steuersatz = parseZahl("bescheidSteuersatzInput");
+        const kaufpreis = getNumericValue("bescheidKaufpreisInput");
+        const steuersatz = getNumericValue("bescheidSteuersatzInput");
         const steuer = FormatHelper.roundToTwo((kaufpreis * steuersatz) / 100);
         const kaufpreisElem = document.getElementById("bescheidKaufpreis");
         if (kaufpreisElem) {
@@ -620,9 +600,7 @@ const BELEG_APPLY_CONFIG = {
       }
 
       // Abfallentsorgung
-      const abfallgebuehr = document.getElementById(
-        "bescheidAbfallgebuehrInput",
-      ).value;
+      const abfallgebuehr = getNumericValue("bescheidAbfallgebuehrInput");
       const abfallgebuehrElem = document.getElementById(
         "bescheidAbfallgebuehr",
       );
@@ -652,18 +630,11 @@ const BELEG_APPLY_CONFIG = {
           if (betrag === "") {
             betragElem.textContent = "–";
           } else {
-            // Deutsche Eingaben ("1.234,50") korrekt parsen:
-            // Punkt = Tausender, Komma = Dezimalstelle
-            let betragText = betrag.replace(/\s|€/g, "");
-            if (betragText.includes(",")) {
-              betragText = betragText.replace(/\./g, "").replace(",", ".");
-            } else {
-              betragText = betragText.replace(/\./g, "");
-            }
-            const betragWert = parseFloat(betragText);
-            betragElem.textContent = !Number.isNaN(Number(betragWert))
+            // Deutsche Eingabe ("1.234,50") parsen; Dezimalpunkt ist ungültig.
+            const betragWert = parseDeutscheZahl(betrag);
+            betragElem.textContent = !Number.isNaN(betragWert)
               ? FormatHelper.currency(betragWert)
-              : betrag;
+              : "–";
           }
         }
       }
@@ -875,10 +846,10 @@ const BELEG_APPLY_CONFIG = {
       const tageElem = document.getElementById("mahnungTage");
       if (tageElem) tageElem.textContent = tage;
 
-      const zinsEingabe = parseFloat(
+      const zinsEingabe = parseDeutscheZahl(
         document.getElementById("mahnungZinssatzInput")?.value,
       );
-      const satz = Number.isNaN(Number(zinsEingabe))
+      const satz = Number.isNaN(zinsEingabe)
         ? typeof verzugszinsSatz === "function"
           ? verzugszinsSatz("unternehmen")
           : 11.02
@@ -891,19 +862,18 @@ const BELEG_APPLY_CONFIG = {
         });
       }
 
-      const betrag =
-        parseFloat(document.getElementById("mahnungBetragInput")?.value) || 0;
+      const betrag = getNumericValue("mahnungBetragInput");
       const zinsen = ohneZusatz
         ? 0
         : typeof verzugszinsen === "function"
           ? verzugszinsen(betrag, satz, tage)
           : Math.round(((betrag * satz * tage) / (360 * 100)) * 100) / 100;
-      const pauschaleEingabe = parseFloat(
+      const pauschaleEingabe = parseDeutscheZahl(
         document.getElementById("mahnungPauschaleInput")?.value,
       );
       const pauschale = ohneZusatz
         ? 0
-        : Number.isNaN(Number(pauschaleEingabe))
+        : Number.isNaN(pauschaleEingabe)
           ? typeof MAHNPAUSCHALE !== "undefined"
             ? MAHNPAUSCHALE
             : 40
@@ -954,8 +924,7 @@ const BELEG_APPLY_CONFIG = {
         berechnungsbox.setAttribute("height", summeY + 12 - 415);
 
       // Zahlungsfrist: Briefdatum + Frist (Tage)
-      const frist =
-        parseInt(document.getElementById("mahnungFristInput")?.value, 10) || 0;
+      const frist = getNumericValue("mahnungFristInput");
       const fristDatum = new Date(briefDatum);
       fristDatum.setDate(fristDatum.getDate() + frist);
       const fristElem = document.getElementById("mahnungFrist");

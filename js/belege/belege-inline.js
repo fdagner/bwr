@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   const steuersatz = document.getElementById("bescheidSteuersatzInput");
   if (steuersatz && typeof GRUNDERWERBSTEUER === "number") {
-    steuersatz.value = GRUNDERWERBSTEUER;
+    steuersatz.value = belegeZahlText(GRUNDERWERBSTEUER);
   }
 });
 
@@ -279,7 +279,7 @@ window.addEventListener("load", function () {
     .getElementById("mahnungZinssatzStandard")
     .addEventListener("click", function () {
       if (typeof verzugszinsSatz === "function") {
-        zinssatzInput.value = verzugszinsSatz("unternehmen");
+        zinssatzInput.value = belegeZahlText(verzugszinsSatz("unternehmen"));
       }
       if (typeof mahnungApplySVGholen === "function") mahnungApplySVGholen();
     });
@@ -298,14 +298,14 @@ window.addEventListener("load", function () {
       document.activeElement !== zinssatzInput &&
       typeof verzugszinsSatz === "function"
     ) {
-      zinssatzInput.value = verzugszinsSatz("unternehmen");
+      zinssatzInput.value = belegeZahlText(verzugszinsSatz("unternehmen"));
     }
   });
 
   window.addEventListener("load", function () {
     // Zinssatzfeld auf den gültigen Wert setzen.
     if (zinssatzInput && typeof verzugszinsSatz === "function") {
-      zinssatzInput.value = verzugszinsSatz("unternehmen");
+      zinssatzInput.value = belegeZahlText(verzugszinsSatz("unternehmen"));
     }
     // Datumsfelder vorbelegen: Rechnungsdatum 45 Tage zurück, Fälligkeit 30 Tage zurück.
     const heute = new Date();

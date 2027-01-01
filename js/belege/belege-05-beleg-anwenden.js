@@ -640,8 +640,8 @@ function xrechnungDatenSammeln() {
   const kunde = xrechnungUnternehmenHolen("datenKunde");
   if (!lieferer || !kunde) return null;
 
-  /** Liest einen numerischen Feldwert aus oder liefert 0. */
-  const getZahl = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+  /** Liest einen numerischen Feldwert (deutsche Schreibweise) aus oder liefert 0. */
+  const getZahl = (id) => belegeZahlWert(document.getElementById(id)?.value, 0);
   /** Liest einen Textfeldwert aus oder liefert einen leeren String. */
   const getWert = (id) => (document.getElementById(id)?.value || "").trim();
 
@@ -1152,6 +1152,9 @@ document.addEventListener("change", function (e) {
 function validateBelegFormular(still = false) {
   if (!still) clearBelegValidierungsfehler();
 
+  // Deutsche Dezimalzahlen: Komma erlaubt, Dezimalpunkt nicht
+  if (!pruefeDeutscheDezimalEingaben(still)) return false;
+
   // Textfelder validieren
   for (const [inputId, rule] of Object.entries(VALIDATION_RULES.text)) {
     const input = document.getElementById(inputId);
@@ -1212,9 +1215,10 @@ function validateBelegFormular(still = false) {
 
   // Spezielle Validierung: Gesamtpreis-Check
   const mengeInput1 = document.getElementById("mengeInput");
-  const menge1 = parseFloat(mengeInput1?.value || 0);
-  const preis1 = parseFloat(
-    document.getElementById("einzelpreisInput")?.value || 0,
+  const menge1 = belegeZahlWert(mengeInput1?.value, 0);
+  const preis1 = belegeZahlWert(
+    document.getElementById("einzelpreisInput")?.value,
+    0,
   );
   if (menge1 * preis1 > 999999999) {
     if (!still) {
@@ -1227,9 +1231,10 @@ function validateBelegFormular(still = false) {
   }
 
   const mengeInput2 = document.getElementById("mengeInput2");
-  const menge2 = parseFloat(mengeInput2?.value || 0);
-  const preis2 = parseFloat(
-    document.getElementById("einzelpreisInput2")?.value || 0,
+  const menge2 = belegeZahlWert(mengeInput2?.value, 0);
+  const preis2 = belegeZahlWert(
+    document.getElementById("einzelpreisInput2")?.value,
+    0,
   );
   if (menge2 * preis2 > 999999999) {
     if (!still) {
@@ -1406,13 +1411,41 @@ function isValidNumber(value, minValue, maxValue) {
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
 
-  if (value.trim() === "") return true;
+  if (String(value).trim() === "") return true;
 
-  // Zahlencheck
-  const numericValue = parseFloat(value);
+  // Zahlencheck (deutsche Schreibweise mit Komma)
+  const numericValue = parseDeutscheZahl(value);
   return (
-    !Number.isNaN(Number(numericValue)) && numericValue >= minValue && numericValue <= maxValue
+    !Number.isNaN(numericValue) &&
+    numericValue >= minValue &&
+    numericValue <= maxValue
   );
+}
+
+/**
+ * Prüft alle als `data-decimal="de"` markierten Eingabefelder auf gültige
+ * deutsche Zahlenformatierung (Komma als Dezimalzeichen, kein Dezimalpunkt).
+ *
+ * @param {boolean} [still=false] Unterdrückt die Fehlermeldung.
+ * @returns {boolean} `true`, wenn alle Werte gültig sind.
+ */
+function pruefeDeutscheDezimalEingaben(still = false) {
+  const felder = document.querySelectorAll('[data-decimal="de"]');
+  for (const feld of felder) {
+    const raw = String(feld.value ?? "").trim();
+    if (raw === "") continue;
+    if (!Number.isNaN(parseDeutscheZahl(raw))) continue;
+    if (!still) {
+      const label = document.querySelector(`label[for="${feld.id}"]`);
+      const name = (label?.textContent || feld.id).trim();
+      belegeValidierungsfehler(
+        feld,
+        `Bitte bei „${name}“ ein Komma als Dezimalzeichen verwenden (z. B. 1.234,56) – Dezimalpunkte sind nicht erlaubt.`,
+      );
+    }
+    return false;
+  }
+  return true;
 }
 
  /**

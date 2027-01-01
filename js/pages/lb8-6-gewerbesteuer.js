@@ -110,13 +110,30 @@ function generateRandomHebesatz() {
 // VALIDIERUNG
 // ============================================================================
 
+/**
+ * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen, optional
+ * Tausenderpunkte wie "221.000" oder "1.234,56"). Ein Dezimalpunkt wie
+ * "499999.99" ist nicht zulässig und liefert `NaN`.
+ *
+ * @param {string|number} wert Eingabewert.
+ * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
+ */
+function parseDeutscheZahlGst(wert) {
+  const text = String(wert ?? "")
+    .trim()
+    .replace(/[€\s]/g, "");
+  if (text === "") return NaN;
+  if (!/^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(text)) return NaN;
+  return parseFloat(text.replace(/\./g, "").replace(",", "."));
+}
+
 /** Prüft einen Eingabewert auf eine nicht-negative Zahl und liefert Wert bzw. Fehlermeldung. */
 function validatePositiveNumber(val, fieldName) {
-  const n = parseFloat(val.toString().replace(",", "."));
-  if (Number.isNaN(Number(n)) || n < 0)
+  const n = parseDeutscheZahlGst(val);
+  if (Number.isNaN(n) || n < 0)
     return {
       valid: false,
-      error: `"${fieldName}" muss eine positive Zahl sein.`,
+      error: `"${fieldName}" muss eine positive Zahl sein (Dezimalzahlen mit Komma, z. B. 1.234,56).`,
     };
   return { valid: true, value: n };
 }
@@ -149,19 +166,10 @@ function getGstInputValues() {
     document.getElementById("inputSteuermesszahl")?.value || "0";
   const hebesatzRaw = document.getElementById("inputHebesatz")?.value || "0";
 
-  const gV = validatePositiveNumber(
-    gewerbeertragRaw.replace(/\./g, "").replace(",", "."),
-    "Gewerbeertrag",
-  );
-  const fV = validatePositiveNumber(
-    freibetragRaw.replace(/\./g, "").replace(",", "."),
-    "Freibetrag",
-  );
-  const mV = validatePositiveNumber(
-    steuermesszahlRaw.replace(",", "."),
-    "Steuermesszahl",
-  );
-  const hV = validatePositiveNumber(hebesatzRaw.replace(",", "."), "Hebesatz");
+  const gV = validatePositiveNumber(gewerbeertragRaw, "Gewerbeertrag");
+  const fV = validatePositiveNumber(freibetragRaw, "Freibetrag");
+  const mV = validatePositiveNumber(steuermesszahlRaw, "Steuermesszahl");
+  const hV = validatePositiveNumber(hebesatzRaw, "Hebesatz");
 
   if (!gV.valid) errors.push(gV.error);
   if (!fV.valid) errors.push(fV.error);
@@ -196,11 +204,24 @@ function getGstInputValues() {
 
   // Grundsteuer A + B aus Inputs lesen
   const grundsteuerARaw =
-    document.getElementById("inputGrundsteuerA")?.value || "340";
+    document.getElementById("inputGrundsteuerA")?.value || "";
   const grundsteuerBRaw =
-    document.getElementById("inputGrundsteuerB")?.value || "340";
-  const grundsteuerA = parseFloat(grundsteuerARaw.replace(",", ".")) || 340;
-  const grundsteuerB = parseFloat(grundsteuerBRaw.replace(",", ".")) || 340;
+    document.getElementById("inputGrundsteuerB")?.value || "";
+  const grundsteuerA =
+    grundsteuerARaw.trim() === "" ? 340 : parseDeutscheZahlGst(grundsteuerARaw);
+  const grundsteuerB =
+    grundsteuerBRaw.trim() === "" ? 340 : parseDeutscheZahlGst(grundsteuerBRaw);
+  if (
+    Number.isNaN(grundsteuerA) ||
+    Number.isNaN(grundsteuerB) ||
+    grundsteuerA < 0 ||
+    grundsteuerB < 0
+  ) {
+    showValidationError(
+      '"Grundsteuer A" und "Grundsteuer B" müssen positive Zahlen sein (Dezimalzahlen mit Komma, z. B. 340,5).',
+    );
+    return null;
+  }
 
   clearValidationError();
   return {

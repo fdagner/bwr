@@ -286,13 +286,13 @@
 <div class="form-field form-field-group">
 <label for="mengeInput">Menge</label>
 <div class="input-group">
-<input id="mengeInput" max="1000" min="0" placeholder="Menge" type="number"/>
+<input id="mengeInput" max="1000" min="0" placeholder="Menge" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 <input id="einheitInput" maxlength="5" placeholder="Einheit" type="text" aria-label="Einheit (Artikel 1)"/>
 </div>
 </div>
 <div class="form-field">
 <label for="einzelpreisInput">Einzelpreis</label>
-<input id="einzelpreisInput" max="9999999" min="0" placeholder="Einzelpreis" type="number"/>
+<input id="einzelpreisInput" max="9999999" min="0" placeholder="Einzelpreis" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>2. Artikel</legend>
@@ -303,24 +303,24 @@
 <div class="form-field form-field-group">
 <label for="mengeInput2">Menge</label>
 <div class="input-group">
-<input id="mengeInput2" max="1000" min="0" placeholder="Menge" type="number"/>
+<input id="mengeInput2" max="1000" min="0" placeholder="Menge" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 <input id="einheitInput2" maxlength="5" placeholder="Einheit" type="text" aria-label="Einheit (Artikel 2)"/>
 </div>
 </div>
 <div class="form-field">
 <label for="einzelpreisInput2">Einzelpreis</label>
-<input id="einzelpreisInput2" max="9999999" min="0" placeholder="Einzelpreis" type="number"/>
+<input id="einzelpreisInput2" max="9999999" min="0" placeholder="Einzelpreis" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Rabatt und Bezugskosten</legend>
 <div class="form-field">
 <label for="rabattInput">Rabatt (%)</label>
-<input id="rabattInput" max="100" min="0" placeholder="Rabatt eingeben" type="number"/>
+<input id="rabattInput" max="100" min="0" placeholder="Rabatt eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 <div class="form-field form-field-group">
 <label for="bezugskostenInput">Bezugskosten</label>
 <div class="input-group">
-<input id="bezugskostenInput" max="9999999" min="0" placeholder="Bezugskosten eingeben" type="number"/>
+<input id="bezugskostenInput" max="9999999" min="0" placeholder="Bezugskosten eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 <input id="bezugskostenArtInput" maxlength="25" type="text" value="Versand" aria-label="Art der Bezugskosten"/>
 </div>
 </div>
@@ -344,19 +344,19 @@
 <legend>Zahlungsbedingungen</legend>
 <div class="form-field">
 <label for="umsatzsteuerInput">Umsatzsteuer (%)</label>
-<input id="umsatzsteuerInput" max="100" min="0" placeholder="Umsatzsteuer eingeben" type="number" value="19"/>
+<input id="umsatzsteuerInput" max="100" min="0" placeholder="Umsatzsteuer eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="19"/>
 </div>
 <div class="form-field">
 <label for="zahlungszielInput">Zahlungsziel (Tage)</label>
-<input id="zahlungszielInput" max="365" min="0" placeholder="Zahlungsziel eingeben" type="number" value="30"/>
+<input id="zahlungszielInput" max="365" min="0" placeholder="Zahlungsziel eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="30"/>
 </div>
 <div class="form-field">
 <label for="skontoInput">Skonto (%)</label>
-<input id="skontoInput" max="100" min="0" placeholder="Skonto eingeben" type="number" value="2"/>
+<input id="skontoInput" max="100" min="0" placeholder="Skonto eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="2"/>
 </div>
 <div class="form-field">
 <label for="skontofristInput">Skontofrist (Tage)</label>
-<input id="skontofristInput" max="365" min="0" placeholder="Skontofrist eingeben" type="number" value="20"/>
+<input id="skontofristInput" max="365" min="0" placeholder="Skontofrist eingeben" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="20"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Datum</legend>
@@ -587,7 +587,7 @@
 </div>
 <div class="form-field">
 <label for="kontoauszugWertstellung1Input">Wertstellung</label>
-<input id="kontoauszugWertstellung1Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="number"/>
+<input id="kontoauszugWertstellung1Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>2. Vorgang</legend>
@@ -597,7 +597,7 @@
 </div>
 <div class="form-field">
 <label for="kontoauszugWertstellung2Input">Wertstellung</label>
-<input id="kontoauszugWertstellung2Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="number"/>
+<input id="kontoauszugWertstellung2Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>3. Vorgang</legend>
@@ -607,7 +607,7 @@
 </div>
 <div class="form-field">
 <label for="kontoauszugWertstellung3Input">Wertstellung</label>
-<input id="kontoauszugWertstellung3Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="number"/>
+<input id="kontoauszugWertstellung3Input" max="999999" min="-999999" placeholder="Wert (+/−)" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Datum</legend>
@@ -678,11 +678,11 @@
 <legend>Beleg-Daten</legend>
 <div class="form-field">
 <label for="kontoauszugNummerInput">Auszug-Nr.</label>
-<input id="kontoauszugNummerInput" min="0" type="number" value="12"/>
+<input id="kontoauszugNummerInput" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="12"/>
 </div>
 <div class="form-field">
 <label for="kontoauszugKontostand_altInput">Alter Kontostand</label>
-<input id="kontoauszugKontostand_altInput" min="-999999999" placeholder="Wert" type="number" value="80000"/>
+<input id="kontoauszugKontostand_altInput" min="-999999999" placeholder="Wert" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="80000"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Vorlage</legend>
@@ -785,11 +785,11 @@
 <legend>Beträge</legend>
 <div class="form-field">
 <label for="quittungNettoInput">Nettobetrag</label>
-<input id="quittungNettoInput" max="9999" min="0" placeholder="netto" type="number"/>
+<input id="quittungNettoInput" max="9999" min="0" placeholder="netto" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 <div class="form-field">
 <label for="quittungUSTInput">Umsatzsteuersatz (%)</label>
-<input id="quittungUSTInput" max="99" min="0" type="number" value="19"/>
+<input id="quittungUSTInput" max="99" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="19"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Weitere Daten</legend>
@@ -965,7 +965,7 @@
 </div>
 <div class="form-field">
 <label for="kassenbonNettoInput">Nettobetrag</label>
-<input id="kassenbonNettoInput" max="5000" min="0" placeholder="netto" type="number"/>
+<input id="kassenbonNettoInput" max="5000" min="0" placeholder="netto" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 <div class="form-field">
 <label for="kassenbonUSTInput">Umsatzsteuersatz</label>
@@ -979,7 +979,7 @@
 </div>
 <div class="form-field">
 <label for="kassenbonNettoInput2">Nettobetrag</label>
-<input id="kassenbonNettoInput2" max="5000" min="0" placeholder="netto" type="number"/>
+<input id="kassenbonNettoInput2" max="5000" min="0" placeholder="netto" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 <div class="form-field">
 <label for="kassenbonUSTInput2">Umsatzsteuersatz</label>
@@ -993,7 +993,7 @@
 </div>
 <div class="form-field">
 <label for="kassenbonNettoInput3">Nettobetrag</label>
-<input id="kassenbonNettoInput3" max="5000" min="0" placeholder="netto" type="number"/>
+<input id="kassenbonNettoInput3" max="5000" min="0" placeholder="netto" type="text" inputmode="decimal" autocomplete="off" data-decimal="de"/>
 </div>
 <div class="form-field">
 <label for="kassenbonUSTInput3">Umsatzsteuersatz</label>
@@ -1356,7 +1356,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="lohnabrechnungBruttoInput">Brutto (€)</label>
-<input id="lohnabrechnungBruttoInput" max="20000" min="0" step="0.01" type="number" value="3500"/>
+<input id="lohnabrechnungBruttoInput" max="20000" min="0" step="0.01" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="3500"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Steuerliche Angaben</legend>
@@ -1388,7 +1388,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <div class="form-field">
 <label for="lohnabrechnungLohnsteuerInput">Lohnsteuer (€)</label>
 <div class="input-group">
-<input id="lohnabrechnungLohnsteuerInput" max="99999" min="0" step="0.01" type="number" value="0"/>
+<input id="lohnabrechnungLohnsteuerInput" max="99999" min="0" step="0.01" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="0"/>
 <label class="checkbox-inline">
 <input id="lohnabrechnungLohnsteuerSperreInput" type="checkbox"/>
                       🔒
@@ -1412,19 +1412,19 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Sozialversicherung (AN)</legend>
 <div class="form-field">
 <label for="lohnabrechnungKVSatzInput">Krankenversicherung (%)</label>
-<input id="lohnabrechnungKVSatzInput" max="20" min="0" step="0.1" type="number" value="8.1"/>
+<input id="lohnabrechnungKVSatzInput" max="20" min="0" step="0.1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="8,1"/>
 </div>
 <div class="form-field">
 <label for="lohnabrechnungPVSatzInput">Pflegeversicherung (%)</label>
-<input id="lohnabrechnungPVSatzInput" max="5" min="0" step="0.001" type="number" value="1.525"/>
+<input id="lohnabrechnungPVSatzInput" max="5" min="0" step="0.001" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="1,525"/>
 </div>
 <div class="form-field">
 <label for="lohnabrechnungRVSatzInput">Rentenversicherung (%)</label>
-<input id="lohnabrechnungRVSatzInput" max="20" min="0" type="number" value="9.3"/>
+<input id="lohnabrechnungRVSatzInput" max="20" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="9,3"/>
 </div>
 <div class="form-field">
 <label for="lohnabrechnungALVSatzInput">Arbeitslosenvers. (%)</label>
-<input id="lohnabrechnungALVSatzInput" max="10" min="0" type="number" value="1.3"/>
+<input id="lohnabrechnungALVSatzInput" max="10" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="1,3"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Vorlage</legend>
@@ -1696,15 +1696,15 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Eingaben</legend>
 <div class="form-field">
 <label for="lohnsteuertabelleBruttoInput">Bruttolohn/-gehalt (€)</label>
-<input id="lohnsteuertabelleBruttoInput" max="100000" min="0" step="0.01" type="number" value="3500"/>
+<input id="lohnsteuertabelleBruttoInput" max="100000" min="0" step="0.01" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="3500"/>
 </div>
 <div class="form-field">
 <label for="lohnsteuertabelleZeilenInput">Zeilen davor/danach (je)</label>
-<input id="lohnsteuertabelleZeilenInput" max="10" min="0" step="1" type="number" value="1"/>
+<input id="lohnsteuertabelleZeilenInput" max="10" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="1"/>
 </div>
 <div class="form-field">
 <label for="lohnsteuertabelleFreibetragInput">Kinderfreibeträge bis</label>
-<input id="lohnsteuertabelleFreibetragInput" max="3" min="0" step="0.5" type="number" value="2"/>
+<input id="lohnsteuertabelleFreibetragInput" max="3" min="0" step="0.5" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="2"/>
 </div>
 </fieldset></div></section><section class="form-section form-actions">
 <button class="btn-uebernehmen" data-on-click='[{"fn":"lohnsteuertabelleErstellen","args":[]}]' type="button">
@@ -1805,29 +1805,29 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Bewertung</legend>
 <div class="form-field">
 <label for="lieferantenbewertungPlatzInput">Platznummer (1–500)</label>
-<input id="lieferantenbewertungPlatzInput" max="500" min="1" step="1" type="number" value="31"/>
+<input id="lieferantenbewertungPlatzInput" max="500" min="1" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="31"/>
 </div>
 <div class="form-field">
 <label for="lieferantenbewertungAnzahlInput">Anzahl Bewertungen</label>
-<input id="lieferantenbewertungAnzahlInput" max="999999" min="0" step="1" type="number" value="1300"/>
+<input id="lieferantenbewertungAnzahlInput" max="999999" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="1300"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Sterne</legend>
 <div class="form-field">
 <label for="lieferantenbewertungQualitaetInput">Qualität (0–5)</label>
-<input id="lieferantenbewertungQualitaetInput" max="5" min="0" step="1" type="number" value="3"/>
+<input id="lieferantenbewertungQualitaetInput" max="5" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="3"/>
 </div>
 <div class="form-field">
 <label for="lieferantenbewertungServiceInput">Service (0–5)</label>
-<input id="lieferantenbewertungServiceInput" max="5" min="0" step="1" type="number" value="1"/>
+<input id="lieferantenbewertungServiceInput" max="5" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="1"/>
 </div>
 <div class="form-field">
 <label for="lieferantenbewertungPreisInput">Preis (0–5)</label>
-<input id="lieferantenbewertungPreisInput" max="5" min="0" step="1" type="number" value="5"/>
+<input id="lieferantenbewertungPreisInput" max="5" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="5"/>
 </div>
 <div class="form-field">
 <label for="lieferantenbewertungLieferzeitInput">Lieferzeit (0–5)</label>
-<input id="lieferantenbewertungLieferzeitInput" max="5" min="0" step="1" type="number" value="4"/>
+<input id="lieferantenbewertungLieferzeitInput" max="5" min="0" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="4"/>
 </div>
 </fieldset></div></section><section class="form-section form-actions">
 <div class="btn-aktion-row">
@@ -1994,7 +1994,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Daten</legend>
 <div class="form-field">
 <label for="bescheidAbfallgebuehrInput">Gebühr</label>
-<input id="bescheidAbfallgebuehrInput" max="999999" min="0" type="number" value="950"/>
+<input id="bescheidAbfallgebuehrInput" max="999999" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="950"/>
 </div>
 <div class="form-field">
 <label for="bescheidAbfallbezeichnungInput">Bezeichnung</label>
@@ -2004,21 +2004,21 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Daten</legend>
 <div class="form-field">
 <label for="bescheidMessbetragInput">Messbetrag</label>
-<input id="bescheidMessbetragInput" max="9999" min="0" type="number" value="300"/>
+<input id="bescheidMessbetragInput" max="9999" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="300"/>
 </div>
 <div class="form-field">
 <label for="bescheidHebesatzInput">Hebesatz (%)</label>
-<input id="bescheidHebesatzInput" max="999" min="0" type="number" value="200"/>
+<input id="bescheidHebesatzInput" max="999" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="200"/>
 </div>
 </fieldset><fieldset class="field-card hidden" id="bescheidGrunderwerbsteuer">
 <legend>Daten</legend>
 <div class="form-field">
 <label for="bescheidKaufpreisInput">Kaufpreis / Bemessungsgrundlage (€)</label>
-<input id="bescheidKaufpreisInput" max="99999999" min="0" step="0.01" type="number" value="400000"/>
+<input id="bescheidKaufpreisInput" max="99999999" min="0" step="0.01" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="400000"/>
 </div>
 <div class="form-field">
 <label for="bescheidSteuersatzInput">Steuersatz (%)</label>
-<input id="bescheidSteuersatzInput" max="100" min="0" step="0.1" type="number" value="3.5"/>
+<input id="bescheidSteuersatzInput" max="100" min="0" step="0.1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="3,5"/>
 </div>
 <div class="form-field">
 <label for="bescheidObjektStrasseInput">Objekt (Straße)</label>
@@ -2045,7 +2045,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="bescheidBetragInput">Betrag (jährlich)</label>
-<input id="bescheidBetragInput" maxlength="12" placeholder="z. B. 194,00" type="text" value=""/>
+<input id="bescheidBetragInput" maxlength="12" placeholder="z. B. 194,00" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value=""/>
 </div>
 <p class="field-hint field-hint-block field-hint-block--spaced">
                   Briefdatum = Zulassung + 7 Tage · Jährliche Frist (Zulassung +
@@ -2252,7 +2252,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="mahnungBetragInput">Rechnungsbetrag (€)</label>
-<input id="mahnungBetragInput" max="9999999" min="0" step="0.01" type="number" value="2380"/>
+<input id="mahnungBetragInput" max="9999999" min="0" step="0.01" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="2380"/>
 </div>
 <div class="form-field">
 <label for="mahnungRechnungsdatumInput">Rechnungsdatum</label>
@@ -2265,7 +2265,7 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <div class="form-field form-field-group">
 <label for="mahnungZinssatzInput">Verzugszinssatz (%)</label>
 <div class="input-group">
-<input id="mahnungZinssatzInput" max="30" min="0" step="0.01" title="Basiszinssatz + 9 Prozentpunkte (§ 288 Abs. 2 BGB)" type="number" value="11.02"/>
+<input id="mahnungZinssatzInput" max="30" min="0" step="0.01" title="Basiszinssatz + 9 Prozentpunkte (§ 288 Abs. 2 BGB)" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="11,02"/>
 <span class="inline-button" id="mahnungZinssatzStandard" role="button" tabindex="0" title="Standardwert aus js/helpers/utils.js (Basiszinssatz + 9 Prozentpunkte) wiederherstellen">
                       Standard
                     </span>
@@ -2273,11 +2273,11 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="mahnungPauschaleInput">Mahngebühren (€, pauschal)</label>
-<input id="mahnungPauschaleInput" max="999" min="0" step="0.01" title="Verzugspauschale nach § 288 Abs. 3 BGB" type="number" value="40"/>
+<input id="mahnungPauschaleInput" max="999" min="0" step="0.01" title="Verzugspauschale nach § 288 Abs. 3 BGB" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="40"/>
 </div>
 <div class="form-field">
 <label for="mahnungFristInput">Zahlungsfrist (Tage)</label>
-<input id="mahnungFristInput" max="365" min="0" type="number" value="14"/>
+<input id="mahnungFristInput" max="365" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="14"/>
 </div>
 </fieldset></div></section><section class="form-section form-actions">
 <button class="btn-uebernehmen" data-on-click='[{"fn":"mahnungApplySVGholen","args":[]}]' type="button">
@@ -2371,11 +2371,11 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="anlagenkarteAnschaffungskostenInput">Anschaffungskosten</label>
-<input id="anlagenkarteAnschaffungskostenInput" max="999999" min="0" type="number" value="84000"/>
+<input id="anlagenkarteAnschaffungskostenInput" max="999999" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="84000"/>
 </div>
 <div class="form-field">
 <label for="anlagenkarteNutzungsdauerInput">Nutzungsdauer (Jahre)</label>
-<input id="anlagenkarteNutzungsdauerInput" max="99" min="0" type="number" value="7"/>
+<input id="anlagenkarteNutzungsdauerInput" max="99" min="0" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="7"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Datum</legend>
@@ -2649,29 +2649,29 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field" id="immobilienUstField">
 <label for="immobilienUstInput">Umsatzsteuer (%)</label>
-<input id="immobilienUstInput" max="100" min="0" type="number"/>
+<input id="immobilienUstInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 19"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend id="immobilienAufstellungLegend">Aufstellung (netto)</legend>
 <div class="form-field" id="immobilienBeurkundungField">
 <label for="immobilienBeurkundungInput">Notarielle Beurkundung (€)</label>
-<input id="immobilienBeurkundungInput" max="9999999" min="0" step="0.01" type="number"/>
+<input id="immobilienBeurkundungInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 1.234,56"/>
 </div>
 <div class="form-field" id="immobilienGrundschuldField">
 <label for="immobilienGrundschuldInput">Grundschuld (€)</label>
-<input id="immobilienGrundschuldInput" max="9999999" min="0" step="0.01" type="number"/>
+<input id="immobilienGrundschuldInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 1.234,56"/>
 </div>
 <div class="form-field" id="immobilienGebuehrenField">
 <label for="immobilienGebuehrenInput">Gebühren und Auslagen (€)</label>
-<input id="immobilienGebuehrenInput" max="9999999" min="0" step="0.01" type="number"/>
+<input id="immobilienGebuehrenInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 1.234,56"/>
 </div>
 <div class="form-field hidden" id="immobilienKaufpreisGrundstueckField">
 <label for="immobilienKaufpreisGrundstueckInput">Grundstück (€)</label>
-<input id="immobilienKaufpreisGrundstueckInput" max="99999999" min="0" step="0.01" type="number" value="350000"/>
+<input id="immobilienKaufpreisGrundstueckInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 350.000,00" value="350000"/>
 </div>
 <div class="form-field hidden" id="immobilienKaufpreisGebaeudeField">
 <label for="immobilienKaufpreisGebaeudeInput">Gebäude (€)</label>
-<input id="immobilienKaufpreisGebaeudeInput" max="99999999" min="0" step="0.01" type="number" value="500000"/>
+<input id="immobilienKaufpreisGebaeudeInput" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" placeholder="z. B. 500.000,00" value="500000"/>
 </div>
 </fieldset></div></section>
 <p class="info-box">
@@ -2781,11 +2781,11 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 </div>
 <div class="form-field">
 <label for="wertpapiereStueckkursInput">Stückkurs</label>
-<input id="wertpapiereStueckkursInput" max="5000" min="1" type="number" value="200"/>
+<input id="wertpapiereStueckkursInput" max="5000" min="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="200"/>
 </div>
 <div class="form-field">
 <label for="wertpapiereAnzahlInput">Anzahl</label>
-<input id="wertpapiereAnzahlInput" max="5000" min="1" type="number" value="70"/>
+<input id="wertpapiereAnzahlInput" max="5000" min="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="70"/>
 </div>
 </fieldset><fieldset class="field-card">
 <legend>Datum</legend>
@@ -3000,13 +3000,13 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
 <legend>Forderungsbetrag</legend>
 <div class="form-field">
 <label for="insolvenzForderungBetragInput">Betrag (€)</label>
-<input data-on-change='[{"fn":"insolvenzApplySVGholen","args":[]}]' id="insolvenzForderungBetragInput" placeholder="z. B. 14.875,00" type="text" value=""/>
+<input data-on-change='[{"fn":"insolvenzApplySVGholen","args":[]}]' id="insolvenzForderungBetragInput" placeholder="z. B. 14.875,00" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value=""/>
 </div>
 </fieldset><fieldset class="field-card" id="insolvenzQuoteGruppe">
 <legend>Insolvenzquote</legend>
 <div class="form-field">
 <label for="insolvenzQuoteInput">Quote (%)</label>
-<input data-on-change='[{"fn":"insolvenzApplySVGholen","args":[]}]' id="insolvenzQuoteInput" list="insolvenzQuoteVorschlag" max="100" min="1" step="1" type="number" value="20"/>
+<input data-on-change='[{"fn":"insolvenzApplySVGholen","args":[]}]' id="insolvenzQuoteInput" list="insolvenzQuoteVorschlag" max="100" min="1" step="1" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" value="20"/>
 <datalist id="insolvenzQuoteVorschlag">
 <option value="10"></option>
 <option value="15"></option>
@@ -3100,19 +3100,19 @@ Im aktuellen wirtschaftlichen Umfeld erfreuen sich Aktien als Geldanlage wachsen
       </section>
     </main>
     <div w3-include-html="partials/footer.html"></div>
-    <script src="js/belege/belege-01-grundlagen.js?v=133"></script>
+    <script src="js/belege/belege-01-grundlagen.js?v=134"></script>
     <script src="js/belege/belege-02-anzeige-und-export.js?v=133"></script>
     <script src="js/belege/belege-03-unternehmen-und-dropdowns.js?v=133"></script>
-    <script src="js/belege/belege-04-belegtypen.js?v=133"></script>
-    <script src="js/belege/belege-05-beleg-anwenden.js?v=133"></script>
-    <script src="js/belege/belege-06-template-xrechnung.js?v=133"></script>
-    <script src="js/belege/belege-07-lohn.js?v=133"></script>
+    <script src="js/belege/belege-04-belegtypen.js?v=134"></script>
+    <script src="js/belege/belege-05-beleg-anwenden.js?v=134"></script>
+    <script src="js/belege/belege-06-template-xrechnung.js?v=135"></script>
+    <script src="js/belege/belege-07-lohn.js?v=134"></script>
     <script src="js/helpers/collection.js?v=39"></script>
     <script src="js/belege/belege-zufall.js?v=32"></script>
-    <script src="js/belege/lohnsteuertabelle.js?v=20"></script>
-    <script src="js/belege/lieferantenbewertung.js?v=11"></script>
+    <script src="js/belege/lohnsteuertabelle.js?v=21"></script>
+    <script src="js/belege/lieferantenbewertung.js?v=12"></script>
     <script src="js/belege/beleg_url_parameter.js?v=53"></script>
-    <script src="js/belege/beleg_import.js?v=21"></script>
-    <script src="js/belege/belege-inline.js?v=12"></script>
+    <script src="js/belege/beleg_import.js?v=22"></script>
+    <script src="js/belege/belege-inline.js?v=13"></script>
   </body>
 </html>

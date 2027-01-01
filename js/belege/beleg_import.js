@@ -1294,10 +1294,15 @@ function cleanValueForInput(value, fieldType, elementId) {
       value = value.replace(/,/g, "."); // Replace the decimal comma
     }
 
+    const zielFeld = document.getElementById(elementId);
+    const deutschesFeld =
+      zielFeld && zielFeld.getAttribute("data-decimal") === "de";
+
     // Try to convert the value to a number
     const numValue = parseFloat(value);
     if (!Number.isNaN(Number(numValue))) {
-      return String(numValue);
+      const text = String(numValue);
+      return deutschesFeld ? text.replace(".", ",") : text;
     }
   }
 
@@ -1526,17 +1531,22 @@ async function fillFormWithExtractedData(belegType, extractedData) {
       einheitInput: extractedData["_einheitRaw"],
       mengeInput2: extractedData["_menge2Raw"],
       einheitInput2: extractedData["_einheit2Raw"],
-      einzelpreisInput: extractedData["einzelpreis1"]
-        ? extractedData["einzelpreis1"].replace(/[€\s]/g, "").replace(",", ".")
-        : undefined,
-      einzelpreisInput2: extractedData["einzelpreis2"]
-        ? extractedData["einzelpreis2"].replace(/[€\s]/g, "").replace(",", ".")
-        : undefined,
+      einzelpreisInput: extractedData["einzelpreis1"],
+      einzelpreisInput2: extractedData["einzelpreis2"],
     };
-    for (const [inputId, val] of Object.entries(direktMapping)) {
-      if (val !== undefined && val !== "") {
+    const numerischeFelder = new Set([
+      "mengeInput",
+      "mengeInput2",
+      "einzelpreisInput",
+      "einzelpreisInput2",
+    ]);
+    for (const [inputId, rohWert] of Object.entries(direktMapping)) {
+      if (rohWert !== undefined && rohWert !== "") {
         const el = document.getElementById(inputId);
         if (el) {
+          const val = numerischeFelder.has(inputId)
+            ? cleanValueForInput(rohWert, "input", inputId)
+            : rohWert;
           el.value = val;
           fieldsSet++;
           console.log(`✓ Direkt-Mapping: ${inputId} = ${val}`);

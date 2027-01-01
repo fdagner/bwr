@@ -43,7 +43,7 @@ function applyOrderData(validationUeberspringen = false) {
   const zahlungszielRaw = document
     .getElementById("zahlungszielInput")
     ?.value?.trim();
-  const zahlungszielInput = parseFloat(zahlungszielRaw) || 0;
+  const zahlungszielInput = belegeZahlWert(zahlungszielRaw, 0);
   const elementsWithClassZiel = document.getElementById("rechnungDatumZiel");
   if (elementsWithClassZiel) {
     const currentYear = new Date().getFullYear();
@@ -110,11 +110,9 @@ function applyOrderData(validationUeberspringen = false) {
 
   // Lese die eingegebenen Daten aus den Input-Feldern
   const artikel2 = document.getElementById("artikelInput2").value;
-  const menge2 = parseFloat(document.getElementById("mengeInput2").value);
+  const menge2 = getNumericValue("mengeInput2");
   const einheit2 = document.getElementById("einheitInput2").value;
-  const einzelpreis2 = parseFloat(
-    document.getElementById("einzelpreisInput2").value,
-  );
+  const einzelpreis2 = getNumericValue("einzelpreisInput2");
   const angebotLieferzeit = document.getElementById(
     "angebotLieferzeitInput",
   ).value;
@@ -264,7 +262,7 @@ function applyOrderData(validationUeberspringen = false) {
 
   // Rabatt-Bereich
   if (rabattInput > 0) {
-    SafeDOM.setText("rabatt", `- ${rabattInput} % Rabatt`);
+    SafeDOM.setText("rabatt", `- ${belegeZahlText(rabattInput)} % Rabatt`);
     SafeDOM.setText("rabattsumme", FormatHelper.currency(rabattsumme));
     nettowert = zwischensumme - rabattsumme + bezugskostenInput;
   } else {
@@ -405,7 +403,7 @@ function applyOrderData(validationUeberspringen = false) {
   const wert1Input = document.getElementById(
     "kontoauszugWertstellung1Input",
   ).value;
-  const wert1 = wert1Input ? parseFloat(wert1Input) : 0;
+  const wert1 = belegeZahlWert(wert1Input, 0);
   SafeDOM.setText(
     "kontoauszugWertstellung1",
     wert1 !== 0 ? FormatHelper.currencyWithSign(wert1) : "",
@@ -420,7 +418,7 @@ function applyOrderData(validationUeberspringen = false) {
   const wert2Input = document.getElementById(
     "kontoauszugWertstellung2Input",
   ).value;
-  const wert2 = wert2Input !== "" ? parseFloat(wert2Input) : 0;
+  const wert2 = wert2Input !== "" ? belegeZahlWert(wert2Input, 0) : 0;
   SafeDOM.setText(
     "kontoauszugWertstellung2",
     wert2 !== 0 ? FormatHelper.currencyWithSign(wert2) : "",
@@ -435,7 +433,7 @@ function applyOrderData(validationUeberspringen = false) {
   const wert3Input = document.getElementById(
     "kontoauszugWertstellung3Input",
   ).value;
-  const wert3 = wert3Input ? parseFloat(wert3Input) : 0;
+  const wert3 = belegeZahlWert(wert3Input, 0);
   SafeDOM.setText(
     "kontoauszugWertstellung3",
     wert3 !== 0 ? FormatHelper.currencyWithSign(wert3) : "",
@@ -445,7 +443,7 @@ function applyOrderData(validationUeberspringen = false) {
   const kontostandAltInput = document.getElementById(
     "kontoauszugKontostand_altInput",
   ).value;
-  const kontostandAlt = kontostandAltInput ? parseFloat(kontostandAltInput) : 0;
+  const kontostandAlt = belegeZahlWert(kontostandAltInput, 0);
   SafeDOM.setText(
     "kontoauszugKontostand_alt",
     kontostandAlt !== 0 ? FormatHelper.currencyWithSign(kontostandAlt) : "",
@@ -717,18 +715,14 @@ function insolvenzDatumPlusTage(text, tage) {
 }
 
  /**
-  * Parses a monetary amount from German notation.
+  * Parses a monetary amount from German notation (comma as decimal separator).
   *
   * @param {string} text Raw amount text (may include `€`, spaces, `.` thousand separators and `,` decimals).
   * @returns {number|null} Parsed positive number, or null when invalid.
   */
 function insolvenzParseBetrag(text) {
-  const t = String(text || "")
-    .replace(/€/g, "")
-    .replace(/\s+/g, "");
-  if (!t) return null;
-  const n = Number(t.replace(/\./g, "").replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? n : null;
+  const n = parseDeutscheZahl(text);
+  return !Number.isNaN(n) && n > 0 ? n : null;
 }
 
 // existieren nur in der jeweiligen SVG; fehlende Elemente werden von
@@ -892,11 +886,12 @@ function insolvenzDatenAnwenden() {
       ? formatBetrag(Math.min(betragEingabe, 999999))
       : `${zufallsInt(5000, 35000).toLocaleString("de-DE")},${String(zufallsInt(0, 99)).padStart(2, "0")}`;
     const quoteInput = document.getElementById("insolvenzQuoteInput");
-    let quote = parseFloat((quoteInput?.value || "").replace(",", "."));
+    let quote = parseDeutscheZahl(quoteInput?.value || "");
     if (!Number.isFinite(quote) || quote <= 0) quote = 20;
     quote = Math.max(1, Math.min(100, Math.round(quote * 10) / 10));
-    const quoteText = quote % 1 === 0 ? String(quote) : quote.toFixed(1);
-    if (quoteInput) quoteInput.value = quoteText.replace(".", ",");
+    const quoteText =
+      quote % 1 === 0 ? String(quote) : quote.toFixed(1).replace(".", ",");
+    if (quoteInput) quoteInput.value = quoteText;
 
     svgText("insolvenzBoxZeile1", `${az}. Im Insolvenzverfahren über`);
     svgText("insolvenzBoxZeile2", `das Vermögen der Firma ${firma},`);
@@ -908,7 +903,7 @@ function insolvenzDatenAnwenden() {
     svgText("insolvenzForderungZeile2", `${firma} beträgt ${betrag} €. Eine`);
     svgText(
       "insolvenzForderungZeile3",
-      `Insolvenzquote von ${quote} % wurde ermittelt. Die`,
+      `Insolvenzquote von ${quoteText} % wurde ermittelt. Die`,
     );
   }
 

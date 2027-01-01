@@ -357,6 +357,46 @@ const FormatHelper = {
 };
 
 /**
+ * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen, optional
+ * Tausenderpunkte in korrekter Gruppierung wie "1.234,56").
+ *
+ * Ein Dezimalpunkt wie "499999.99" ist nicht zulässig und liefert `NaN`.
+ *
+ * @param {string|number} wert Eingabewert.
+ * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
+ */
+function parseDeutscheZahl(wert) {
+  const text = String(wert ?? "")
+    .trim()
+    .replace(/[€\s]/g, "");
+  if (text === "") return NaN;
+  if (!/^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(text)) return NaN;
+  return parseFloat(text.replace(/\./g, "").replace(",", "."));
+}
+
+/**
+ * Liest einen optionalen deutschen Zahlenwert; ungültige Eingaben ergeben den Fallback.
+ *
+ * @param {string|number} wert Eingabewert.
+ * @param {number} [fallback=0] Rückfallwert.
+ * @returns {number} Zahl oder Fallback.
+ */
+function belegeZahlWert(wert, fallback = 0) {
+  const zahl = parseDeutscheZahl(wert);
+  return Number.isNaN(zahl) ? fallback : zahl;
+}
+
+/**
+ * Formatiert eine Zahl mit deutschem Dezimalkomma für Eingabefelder.
+ *
+ * @param {string|number} wert Wert.
+ * @returns {string} Text mit Komma statt Punkt.
+ */
+function belegeZahlText(wert) {
+  return String(wert ?? "").replace(".", ",");
+}
+
+/**
  * Reads a numeric value from an input element.
  *
  * If parsing fails (empty string, non-numeric content), it returns `0`.
@@ -365,9 +405,44 @@ const FormatHelper = {
  * @returns {number} Parsed floating-point value, or `0` when invalid.
  */
 function getNumericValue(inputId) {
-  const inputValue = document.getElementById(inputId).value;
-  return parseFloat(inputValue) || 0;
+  const element = document.getElementById(inputId);
+  if (!element) return 0;
+  return belegeZahlWert(element.value, 0);
 }
+
+// Zeigt Dezimalpunkt-Eingaben sofort als ungültig an (Komma ist erlaubt).
+const BELEGE_DEZIMAL_HINWEIS =
+  "Bitte Dezimalzahlen mit Komma eingeben (z. B. 1.234,56) – Dezimalpunkte sind nicht erlaubt.";
+
+/**
+ * Markiert ein Dezimal-Eingabefeld als ungültig, wenn der Wert kein deutsches
+ * Zahlenformat hat (insbesondere Dezimalpunkt statt Komma).
+ *
+ * @param {HTMLElement} el Eingabefeld.
+ * @returns {void}
+ */
+function belegePruefeDezimalFeld(el) {
+  if (!el || el.nodeType !== 1 || !el.matches) return;
+  if (!el.matches('[data-decimal="de"]')) return;
+  const text = String(el.value ?? "").trim();
+  const gueltig = text === "" || !Number.isNaN(parseDeutscheZahl(text));
+  el.classList.toggle("input-invalid", !gueltig);
+  if (gueltig) {
+    if (el.title === BELEGE_DEZIMAL_HINWEIS) el.title = "";
+  } else {
+    el.title = BELEGE_DEZIMAL_HINWEIS;
+  }
+}
+
+["input", "change", "blur"].forEach(function (eventName) {
+  document.addEventListener(
+    eventName,
+    function (e) {
+      belegePruefeDezimalFeld(e.target);
+    },
+    true,
+  );
+});
 
 // Zufallsgeneratoren
 const RandomHelper = {

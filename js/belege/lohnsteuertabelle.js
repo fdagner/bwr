@@ -267,8 +267,7 @@ function lohnsteuertabelleErstellen() {
     "lohnsteuertabelleFreibetragInput",
   );
 
-  const bruttoText = String(bruttoFeld?.value ?? "0").replace(",", ".");
-  const brutto = parseFloat(bruttoText);
+  const brutto = belegeZahlWert(bruttoFeld?.value, NaN);
   if (!Number.isFinite(brutto) || brutto < 0) {
     if (typeof zeigeModal === "function") {
       zeigeModal("Bitte einen gültigen Bruttolohn (0 € oder mehr) eingeben.");
@@ -277,12 +276,11 @@ function lohnsteuertabelleErstellen() {
   }
 
   const schritt = 3;
-  const zeilenRoh = parseInt(zeilenFeld?.value, 10);
+  const zeilenRoh = Math.trunc(belegeZahlWert(zeilenFeld?.value, NaN));
   const zeilen = Number.isFinite(zeilenRoh)
     ? Math.min(10, Math.max(0, zeilenRoh))
     : 1;
-  const freibetragText = String(freibetragFeld?.value ?? "2").replace(",", ".");
-  const freibetragRoh = parseFloat(freibetragText);
+  const freibetragRoh = belegeZahlWert(freibetragFeld?.value, NaN);
   const maxFreibetrag = Number.isFinite(freibetragRoh)
     ? Math.min(3, Math.max(0, Math.round(freibetragRoh * 2) / 2))
     : 2;
