@@ -719,134 +719,29 @@ function fillCompanyDropdowns() {
 }
 
 
-// ============================================================================
-// KONTO-AUSWAHL
-// ============================================================================
-
-/** Baut die Kontenauswahl mit Aktiv- und Passivkonten aus den verwendeten Konten der Geschäftsfalltypen auf. */
-function initializeKontoAuswahl() {
-  const grid = document.getElementById("kontoGrid");
-  if (!grid) return;
-  grid.innerHTML = "";
-
-  // Verwendete Konten aus allen Geschäftsfalltypen sammeln
-  const used = new Set();
-  geschaeftsfallTypen.forEach((t) => {
-    (t.kontFilter || []).forEach((k) => used.add(k));
-  });
-
-  // Konten nach Aktiv- und Passivseite gruppieren
-  const typen = [
+// Kontoauswahl: nutzt den zentralen Helfer aus js/helper-kontoauswahl.js.
+konfiguriereKontoAuswahl({
+  gruppen: [
     { art: "aktiv", label: "Aktivkonten" },
     { art: "passiv", label: "Passivkonten" },
-  ];
-  const nachArt = new Map();
-  Object.entries(kontenDefinitionen).forEach(([kto, info]) => {
-    if (!used.has(kto)) return;
-    const art = info.seite === "passiv" ? "passiv" : "aktiv";
-    if (!nachArt.has(art)) nachArt.set(art, []);
-    nachArt.get(art).push([kto, info]);
-  });
-
-  // Je Seite ein Auswahlfeld mit Kontrollkästchen aufbauen
-  typen.forEach(({ art, label }) => {
-    const eintraege = nachArt.get(art);
-    if (!eintraege || !eintraege.length) return;
-
-    const feld = document.createElement("fieldset");
-    feld.className = "field-card";
-    const legend = document.createElement("legend");
-    legend.textContent = label;
-    feld.appendChild(legend);
-
-    const liste = document.createElement("div");
-    liste.className = "konto-liste";
-
-    // Kontrollkästchen und Beschriftung für ein Konto erzeugen
-    eintraege.forEach(([kto, info]) => {
-      const item = document.createElement("div");
-      item.className = "konto-checkbox-item";
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.id = `konto-${kto}`;
-      cb.value = kto;
-      cb.checked = true;
-      cb.onchange = updateAuswahlInfo;
-
-      const lbl = document.createElement("label");
-      lbl.className = "konto-label";
-      lbl.htmlFor = cb.id;
-
-      const nummer = document.createElement("div");
-      nummer.className = "konto-nummer";
-      nummer.textContent = kto;
-
-      const beschreibung = document.createElement("div");
-      beschreibung.className = "konto-beschreibung";
-      beschreibung.textContent = info.beschreibung;
-
-      lbl.appendChild(nummer);
-      lbl.appendChild(beschreibung);
-      item.appendChild(cb);
-      item.appendChild(lbl);
-      liste.appendChild(item);
+  ],
+  holeEintraege: function () {
+    const used = new Set();
+    geschaeftsfallTypen.forEach((t) => {
+      (t.kontFilter || []).forEach((k) => used.add(k));
     });
-
-    feld.appendChild(liste);
-    grid.appendChild(feld);
-  });
-
-  updateAuswahlInfo();
-}
-
-/** Aktualisiert die Statusanzeige zur Anzahl der ausgewählten Konten. */
-function updateAuswahlInfo() {
-  const auswahlInfo = document.getElementById("auswahlInfo");
-  const checkboxes = document.querySelectorAll(
-    '#kontoGrid input[type="checkbox"]',
-  );
-  const checkedCount = Array.from(checkboxes).filter((cb) => cb.checked).length;
-
-  // Statusanzeige je nach Anzahl ausgewählter Konten setzen
-  if (checkedCount === 0) {
-    auswahlInfo.textContent =
-      "⚠️ Keine Konten ausgewählt - es werden alle verwendet";
-    auswahlInfo.style.background = "#fff3cd";
-    auswahlInfo.style.color = "#856404";
-  } else if (checkedCount === checkboxes.length) {
-    auswahlInfo.textContent = "✓ Alle Konten ausgewählt";
-    auswahlInfo.style.background = "#d4edda";
-    auswahlInfo.style.color = "#155724";
-  } else {
-    auswahlInfo.textContent = `✓ ${checkedCount} von ${checkboxes.length} Konten ausgewählt`;
-    auswahlInfo.style.background = "#d1ecf1";
-    auswahlInfo.style.color = "#0c5460";
-  }
-}
-
-/** Aktiviert alle Konten-Checkboxen und aktualisiert die Statusanzeige. */
-function alleKontenAuswaehlen() {
-  document
-    .querySelectorAll('#kontoGrid input[type="checkbox"]')
-    .forEach((cb) => (cb.checked = true));
-  updateAuswahlInfo();
-}
-
-/** Deaktiviert alle Konten-Checkboxen und aktualisiert die Statusanzeige. */
-function alleKontenAbwaehlen() {
-  document
-    .querySelectorAll('#kontoGrid input[type="checkbox"]')
-    .forEach((cb) => (cb.checked = false));
-  updateAuswahlInfo();
-}
-
-/** Liefert die Bezeichnungen aller aktuell angehakten Konten. */
-function getAusgewaehlteKonten() {
-  return Array.from(
-    document.querySelectorAll('#kontoGrid input[type="checkbox"]:checked'),
-  ).map((cb) => cb.value);
-}
+    return Object.entries(kontenDefinitionen)
+      .filter(([kto]) => used.has(kto))
+      .map(([kto, info]) => ({
+        wert: kto,
+        art: info.seite === "passiv" ? "passiv" : "aktiv",
+        nummer: kto,
+        beschreibung: info.beschreibung || "",
+        titel: "",
+        checkboxId: "konto-" + kto,
+      }));
+  },
+});
 
 // ============================================================================
 // HILFSFUNKTIONEN FÜR BETRÄGE UND HTML

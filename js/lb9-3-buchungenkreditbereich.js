@@ -37,7 +37,7 @@ const kontenDefinitionen = {
 // ============================================================================
 
 /** Registriert die Änderungs-Listener der Themen-Checkboxen und aktualisiert die Auswahlanzeige. */
-function initializeKontoAuswahl() {
+function initialisiereThemenAuswahl() {
   document.querySelectorAll(".typCheckbox").forEach((cb) => {
     cb.addEventListener("change", aktualisiereAuswahlInfo);
   });
@@ -1173,7 +1173,7 @@ function erstelleKiPromptText() {
 // INITIALISIERUNG
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  initializeKontoAuswahl();
+  initialisiereThemenAuswahl();
 
   const kundeSelect = document.getElementById("kunde");
 

@@ -65,16 +65,6 @@
   let kunde = "[Modellunternehmen]";
   let letzteGeschaeftsfaelle = [];
 
-  /** Escaped HTML-Sonderzeichen für die sichere Ausgabe. */
-  function escapeHtml(value) {
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
   /** Liefert einen bereinigten Text oder den angegebenen Fallback. */
   function textOder(wert, fallback) {
     if (typeof wert === "string" && wert.trim()) return wert.trim();
@@ -885,116 +875,26 @@
     return alleKontenCache;
   }
 
-  /** Baut die Konten-Auswahl nach Kontoarten sortiert auf und markiert alle. */
-  function initializeKontoAuswahl() {
-    const grid = document.getElementById("kontoGridLB");
-    if (!grid) return;
-    grid.innerHTML = "";
-
-    const typen = [
-      { art: "aktiv", label: "Aktivkonten" },
-      { art: "passiv", label: "Passivkonten" },
-      { art: "ertrag", label: "Ertragskonten" },
-      { art: "aufwand", label: "Aufwandskonten" },
-      { art: "abschluss", label: "Abschlusskonten" },
-    ];
-    // Konten nach Kontoart gruppieren.
-    const nachArt = new Map();
-    alleVerwendetenKonten().forEach((nr) => {
-      const konto = getKonto(nr);
-      const art = konto?.art || "aufwand";
-      if (!nachArt.has(art)) nachArt.set(art, []);
-      nachArt.get(art).push({ nr, konto });
-    });
-
-    typen.forEach(({ art, label }) => {
-      const eintraege = nachArt.get(art);
-      if (!eintraege || !eintraege.length) return;
-
-      const feld = document.createElement("fieldset");
-      feld.className = "field-card";
-      const legend = document.createElement("legend");
-      legend.textContent = label;
-      feld.appendChild(legend);
-
-      const liste = document.createElement("div");
-      liste.className = "konto-liste";
-
-      eintraege.forEach(({ nr, konto }) => {
-        const item = document.createElement("div");
-        item.className = "konto-checkbox-item";
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.id = `kontoLB-${nr}`;
-        cb.value = nr;
-        cb.checked = true;
-        cb.onchange = updateAuswahlInfo;
-
-        const lbl = document.createElement("label");
-        lbl.className = "konto-label";
-        lbl.htmlFor = cb.id;
-        lbl.title = konto?.name || "";
-
-        const nummer = document.createElement("div");
-        nummer.className = "konto-nummer";
-        nummer.textContent = k(nr);
-
-        const beschreibung = document.createElement("div");
-        beschreibung.className = "konto-beschreibung";
-        beschreibung.textContent = konto?.name || "";
-
-        lbl.appendChild(nummer);
-        lbl.appendChild(beschreibung);
-        item.appendChild(cb);
-        item.appendChild(lbl);
-        liste.appendChild(item);
+  // Kontoauswahl: nutzt den zentralen Helfer aus js/helper-kontoauswahl.js.
+  konfiguriereKontoAuswahl({
+    gridSelector: "#kontoGridLB",
+    infoSelector: "#auswahlInfoLB",
+    holeEintraege: function () {
+      return alleVerwendetenKonten().map(function (nr) {
+        const konto = getKonto(nr);
+        return {
+          wert: nr,
+          art: konto?.art || "aufwand",
+          nummer: k(nr),
+          beschreibung: konto?.name || "",
+          titel: konto?.name || "",
+          checkboxId: "kontoLB-" + nr,
+        };
       });
-
-      feld.appendChild(liste);
-      grid.appendChild(feld);
-    });
-
-    updateAuswahlInfo();
-  }
-
-  /** Aktualisiert den Auswahl-Hinweis zur aktuellen Kontenauswahl. */
-  function updateAuswahlInfo() {
-    const info = document.getElementById("auswahlInfoLB");
-    if (!info) return;
-    const checkboxes = document.querySelectorAll('#kontoGridLB input[type="checkbox"]');
-    const checked = Array.from(checkboxes).filter((cb) => cb.checked).length;
-    if (checked === 0) {
-      info.textContent = "⚠️ Keine Konten ausgewählt – es werden alle Geschäftsfälle verwendet";
-      info.style.background = "#fff3cd";
-      info.style.color = "#856404";
-    } else if (checked === checkboxes.length) {
-      info.textContent = "✓ Alle Konten ausgewählt";
-      info.style.background = "#d4edda";
-      info.style.color = "#155724";
-    } else {
-      info.textContent = `✓ ${checked} von ${checkboxes.length} Konten ausgewählt`;
-      info.style.background = "#d1ecf1";
-      info.style.color = "#0c5460";
-    }
-  }
-
-  /** Aktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
-  function alleKontenAuswaehlen() {
-    document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = true));
-    updateAuswahlInfo();
-  }
-
-  /** Deaktiviert alle Konten-Checkboxen und aktualisiert die Anzeige. */
-  function alleKontenAbwaehlen() {
-    document.querySelectorAll('#kontoGridLB input[type="checkbox"]').forEach((cb) => (cb.checked = false));
-    updateAuswahlInfo();
-  }
-
-  /** Liefert die Kontonummern aller aktivierten Konten. */
-  function getAusgewaehlteKonten() {
-    return Array.from(document.querySelectorAll('#kontoGridLB input[type="checkbox"]:checked')).map((cb) => cb.value);
-  }
+    },
+    leerText:
+      "\u26a0\ufe0f Keine Konten ausgew\u00e4hlt \u2013 es werden alle Gesch\u00e4ftsf\u00e4lle verwendet",
+  });
 
   // ==========================================================================
   // ==========================================================================

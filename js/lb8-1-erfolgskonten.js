@@ -185,7 +185,7 @@ const ALLE_KONTENTYPEN = Object.fromEntries(
 );
 
 /** Liest die ausgewählten Werkstoffkonten aus den Checkboxen. */
-function getAusgewaehlteKonten() {
+function getAusgewaehlteWerkstoffkonten() {
   const auswahl = {};
   for (const nr of WERKSTOFF_NUMMERN) {
     if (document.getElementById("chk" + nr)?.checked)
@@ -612,7 +612,7 @@ function zeigeZufaelligenBestandsabschluss() {
   const mitBzkUnterkonten =
     document.getElementById("toggleBzkUnterkonten")?.checked || false;
 
-  const kontenTypen = getAusgewaehlteKonten();
+  const kontenTypen = getAusgewaehlteWerkstoffkonten();
   if (Object.keys(kontenTypen).length === 0) {
     container.innerHTML =
       '<p style="color:#b00;font-weight:600;">Bitte mindestens ein Werkstoffkonto auswählen.</p>';

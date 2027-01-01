@@ -70,7 +70,7 @@ function chkId(nr) {
 }
 
 /** Liest die ausgewählten Aktiv- und Passivkonten (FO und BK immer aktiv). */
-function getAusgewaehlteKonten() {
+function getAusgewaehlteBestandskonten() {
   const aktiv = AKTIV_REIHE.filter(
     (nr) =>
       nr === FO || nr === BK || document.getElementById(chkId(nr))?.checked,
@@ -419,7 +419,7 @@ function zeigeZufaelligenBestandsabschluss() {
   if (!container) return;
   container.innerHTML = "";
 
-  const { aktiv: aktivNr, passiv: passivNr } = getAusgewaehlteKonten();
+  const { aktiv: aktivNr, passiv: passivNr } = getAusgewaehlteBestandskonten();
   if (aktivNr.length === 0) {
     container.innerHTML =
       '<p style="color:#b00;font-weight:600;">Bitte mindestens ein Aktivkonto auswählen.</p>';
