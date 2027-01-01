@@ -69,6 +69,15 @@ main {
   box-shadow: var(--shadow-lg);
 }
 
+/* Flex-Kinder dürfen unter ihre Inhaltsbreite schrumpfen (z. B. breite Tabellen
+   im Editor), damit die Seite selbst nicht horizontal auseinandergezogen wird. */
+main > *,
+#generator-container > *,
+.output-wrapper > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 h1,
 h2 {
   color: var(--primary-color);
