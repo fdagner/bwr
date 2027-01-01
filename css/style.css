@@ -1647,23 +1647,27 @@ legend {
    ============================================ */
 
 .form-grid {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  align-items: start;
-  justify-content: start;
+  align-items: flex-start;
   width: 100%;
 }
 
-.form-grid--2 {
-  grid-template-columns: repeat(2, var(--field-card-width));
+/* Karten umbrechen per flex-wrap; die Modifier --2/--3/--4 bleiben in den
+   Seiten erhalten, bestimmen aber keine festen Spaltenzahlen mehr. */
+.form-grid > *,
+.form-grid .field-card {
+  flex: 0 1 var(--field-card-width);
+  min-width: 0;
+  max-width: 100%;
 }
 
-.form-grid--3 {
-  grid-template-columns: repeat(3, var(--field-card-width));
-}
-
-.form-grid--4 {
-  grid-template-columns: repeat(auto-fit, var(--field-card-width));
+/* Hinweiszeilen in Konten-Auswahlen über die volle Breite umbrechen lassen */
+.form-grid > p,
+.form-grid .konto-karten-grid > p {
+  flex: 1 0 100%;
+  max-width: 100%;
 }
 
 fieldset.field-card {
