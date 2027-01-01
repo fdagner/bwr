@@ -1,5 +1,5 @@
 /**
- * @file Inline-Übungslogik für kontle.html: prüft und verarbeitet eingegebene Kontonummern.
+ * @file Inline-Übungslogik für lb8-1-kontle.html: prüft und verarbeitet eingegebene Kontonummern.
  */
 "use strict";
 let wordList = [
@@ -340,7 +340,7 @@ async function exportKontleHTML() {
 
     let jsCode = "";
     try {
-      const resp = await fetch("js/kontle-inline.js");
+      const resp = await fetch("js/lb8-1-kontle-inline.js");
       jsCode = await resp.text();
     } catch (e) {
       jsCode = "/* JS konnte nicht geladen werden */";

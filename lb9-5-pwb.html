@@ -13,26 +13,26 @@
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      Einzelwertberichtigung (EWB) – Zufallsaufgaben | meinbwr.de BwR
+      Pauschalwertberichtigung (PWB) – Zufallsaufgaben | meinbwr.de BwR
     </title>
     <meta
       name="description"
-      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Einzelwertberichtigung (EWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern."
+      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Pauschalwertberichtigung (PWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern."
     />
-    <link rel="canonical" href="https://www.meinbwr.de/ewb.html" />
+    <link rel="canonical" href="https://www.meinbwr.de/lb9-5-pwb.html" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
     <meta
       property="og:title"
-      content="Einzelwertberichtigung (EWB) – Zufallsaufgaben | meinbwr.de"
+      content="Pauschalwertberichtigung (PWB) – Zufallsaufgaben | meinbwr.de"
     />
     <meta
       property="og:description"
-      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Einzelwertberichtigung (EWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern."
+      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Pauschalwertberichtigung (PWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.meinbwr.de/ewb.html" />
+    <meta property="og:url" content="https://www.meinbwr.de/lb9-5-pwb.html" />
     <meta
       property="og:site_name"
       content="meinbwr.de – BwR Realschule Bayern"
@@ -43,11 +43,11 @@
     <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
-      content="Einzelwertberichtigung (EWB) – Zufallsaufgaben | meinbwr.de"
+      content="Pauschalwertberichtigung (PWB) – Zufallsaufgaben | meinbwr.de"
     />
     <meta
       name="twitter:description"
-      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Einzelwertberichtigung (EWB) mit Buchungssätzen generieren."
+      content="Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Pauschalwertberichtigung (PWB) mit Buchungssätzen generieren."
     />
 
     <!-- Theme -->
@@ -59,9 +59,9 @@
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "Einzelwertberichtigung (EWB)",
-        "description": "Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Einzelwertberichtigung (EWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern.",
-        "url": "https://www.meinbwr.de/ewb.html",
+        "name": "Pauschalwertberichtigung (PWB)",
+        "description": "Kostenloses BwR-Tool: Zufällige Geschäftsfälle zur Pauschalwertberichtigung (PWB) mit Buchungssätzen generieren. Ideal für BwR Klasse 9 Realschule Bayern.",
+        "url": "https://www.meinbwr.de/lb9-5-pwb.html",
         "inLanguage": "de-DE",
         "isPartOf": {
           "@type": "WebSite",
@@ -86,8 +86,8 @@
             {
               "@type": "ListItem",
               "position": 3,
-              "name": "EWB",
-              "item": "https://www.meinbwr.de/ewb.html"
+              "name": "PWB",
+              "item": "https://www.meinbwr.de/lb9-5-pwb.html"
             }
           ]
         }
@@ -109,26 +109,27 @@
   <body>
     <main>
       <div w3-include-html="navigation.html"></div>
-
-      <h2>Einzelwertberichtigung</h2>
+      <h2>Pauschalwertberichtigung</h2>
       <div class="box">
         <p>
-          Sie können hier zufällige Geschäftsfälle zur Einzelwertberichtigung
+          Sie können hier zufällige Geschäftsfälle zur Pauschalwertberichtigung
           generieren.
         </p>
 
-        <label for="ewbAnzahlKunden">Anzahl der Kunden:</label>
-        <select id="ewbAnzahlKunden">
-          <option value="2">2</option>
-          <option value="3" selected>3</option>
-          <option value="4">4</option>
-          <option value="5">5</option></select
-        ><br /><br />
-
+        <label for="pwbProzentsatz">PWB-Prozentsatz:</label>
+        <select id="pwbProzentsatz">
+          <option value="0.5">0,5 %</option>
+          <option value="1" selected>1 %</option>
+          <option value="1.5">1,5 %</option>
+          <option value="2">2 %</option>
+          <option value="2.5">2,5 %</option>
+          <option value="3">3 %</option></select
+        ><br />
+        <br />
         <button
           type="button"
           class="btn-zufall"
-          data-on-click='[{"fn":"ewbZeigeZufaelligeTabelle","args":[]}]'
+          data-on-click='[{"fn":"pwbZeigeZufaelligeTabelle","args":[]}]'
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -148,7 +149,7 @@
 
       <div id="Container" style="min-width: 0" contenteditable="true"></div>
     </main>
-    <script src="js/ewb.js"></script>
+    <script src="js/lb9-5-pwb.js"></script>
     <div w3-include-html="footer.html"></div>
   </body>
 </html>

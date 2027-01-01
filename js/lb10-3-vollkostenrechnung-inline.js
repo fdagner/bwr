@@ -1,5 +1,5 @@
 /**
- * @file Inline-Logik der Vollkostenrechnung (vollkostenrechnung.html): Zuschlagssätze und Berechnung.
+ * @file Inline-Logik der Vollkostenrechnung (lb10-3-vollkostenrechnung.html): Zuschlagssätze und Berechnung.
  */
 // Initiale Werte
 let fertigungsmaterial = 500000;

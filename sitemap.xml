@@ -59,7 +59,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.meinbwr.de/kontle.html</loc>
+    <loc>https://www.meinbwr.de/lb8-1-kontle.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -505,13 +505,13 @@
 
   <!-- BwR 9 – Lernbereich 5 -->
   <url>
-    <loc>https://www.meinbwr.de/ewb.html</loc>
+    <loc>https://www.meinbwr.de/lb9-5-ewb.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.meinbwr.de/pwb.html</loc>
+    <loc>https://www.meinbwr.de/lb9-5-pwb.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -573,7 +573,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.meinbwr.de/vollkostenrechnung.html</loc>
+    <loc>https://www.meinbwr.de/lb10-3-vollkostenrechnung.html</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
