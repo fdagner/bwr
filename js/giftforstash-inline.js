@@ -130,24 +130,6 @@ function removeRandomCode(codesArray) {
   return removedCode;
 }
 
-/** Fügt dem Formular ein neues Code-Feld mit Gewicht-Eingabe hinzu. */
-function addInput() {
-  var inputContainer = document.getElementById("input-container");
-  var newInput = document.createElement("input");
-  newInput.type = "text";
-  newInput.name = "code[]";
-
-  var newInputweight = document.createElement("input");
-  newInputweight.type = "number";
-  newInputweight.name = "code_weight[]";
-  newInputweight.value = "1";
-
-  inputContainer.appendChild(newInput);
-  inputContainer.appendChild(newInputweight);
-  var lineBreak = document.createElement("br");
-  inputContainer.appendChild(lineBreak);
-}
-
 /** Liest eine hochgeladene Code-Datei (Shortcode- oder CSV-Format) und füllt die Eingabefelder. */
 function handleFileUpload() {
   var fileInput = document.getElementById("file-input");

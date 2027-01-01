@@ -3983,52 +3983,6 @@ function applySVGholen(validationUeberspringen = false) {
 }
 
  /**
-  * Randomly selects an outgoing invoice-like template and applies it.
-  *
-  * @returns {void}
-  */
-function zufaelligeAusgangsrechnungErstellen() {
-  const dropdown = document.getElementById("svgDropdown");
-  if (!dropdown) return;
-  const options = Array.from(dropdown.options);
-  const rechnungOptions = options.filter(
-    (o) =>
-      o.value.toLowerCase().includes("rechnung") ||
-      o.value.toLowerCase().includes("angebot") ||
-      o.value.toLowerCase().includes("gutschrift"),
-  );
-  if (rechnungOptions.length > 0) {
-    const random =
-      rechnungOptions[Math.floor(Math.random() * rechnungOptions.length)];
-    dropdown.value = random.value;
-  }
-  applySVGholen();
-}
-
- /**
-  * Randomly selects an incoming invoice-like template and applies it.
-  *
-  * @returns {void}
-  */
-function zufaelligeEingangsrechnungErstellen() {
-  const dropdown = document.getElementById("svgDropdown");
-  if (!dropdown) return;
-  const options = Array.from(dropdown.options);
-  const rechnungOptions = options.filter(
-    (o) =>
-      o.value.toLowerCase().includes("rechnung") ||
-      o.value.toLowerCase().includes("angebot") ||
-      o.value.toLowerCase().includes("gutschrift"),
-  );
-  if (rechnungOptions.length > 0) {
-    const random =
-      rechnungOptions[Math.floor(Math.random() * rechnungOptions.length)];
-    dropdown.value = random.value;
-  }
-  applySVGholen();
-}
-
- /**
   * Converts a hex color string to an RGB tuple.
   *
   * @param {string} hex Hex color (with optional leading `#`).

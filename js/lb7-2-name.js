@@ -87,34 +87,6 @@ function rechtsformFuer(person, urspruenglicheRechtsform) {
 
 // ============================================================================
 // ============================================================================
-// Platzhalter:
-//
-
-/** Ersetzt Platzhalter im Text durch Personendaten, Pronomen und Rechtsform. */
-function ersetzeText(text, fall, person) {
-  const neueRechtsform = rechtsformFuer(person, fall._originalRechtsform);
-  const w = person.geschlecht === "w";
-
-  return text
-    .replace(/\{vorname\}/g, person.vorname)
-    .replace(/\{nachname\}/g, person.nachname)
-    .replace(/\{neuer_vorname\}/g, person.vorname)
-    .replace(/\{neuer_nachname\}/g, person.nachname)
-    .replace(/\{rechtsform\}/g, neueRechtsform)
-    .replace(/\{Er_Sie\}/g, w ? "Sie" : "Er")
-    .replace(/\{er_sie\}/g, w ? "sie" : "er")
-    .replace(/\{Sein_Ihr\}/g, w ? "Ihr" : "Sein")
-    .replace(/\{sein_ihr\}/g, w ? "ihr" : "sein")
-    .replace(/\{Seinen_Ihren\}/g, w ? "Ihren" : "Seinen")
-    .replace(/\{seinen_ihren\}/g, w ? "ihren" : "seinen")
-    .replace(/\{Seiner_Ihrer\}/g, w ? "Ihrer" : "Seiner")
-    .replace(/\{seiner_ihrer\}/g, w ? "ihrer" : "seiner")
-    .replace(/\{Seine_Ihre\}/g, w ? "Ihre" : "Seine")
-    .replace(/\{seine_ihre\}/g, w ? "ihre" : "seine");
-}
-
-// ============================================================================
-// ============================================================================
 
 // Fallbeispiele zu den vier Grundsätzen der Firmenbildung.
 const faelle = [
