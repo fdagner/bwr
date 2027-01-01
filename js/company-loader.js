@@ -199,7 +199,7 @@ var yamlData = [];
    */
   async function fetchCore() {
     try {
-      const resp = await fetch("js/unternehmen.yml?v=" + Date.now());
+      const resp = await fetch("js/unternehmen.yml", { cache: "no-cache" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const text = await resp.text();
       const coreData = jsyaml.load(text) || [];

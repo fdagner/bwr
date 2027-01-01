@@ -122,36 +122,41 @@ function openCity(evt, cityName) {
  * @returns {void}
  */
 function includeHTML() {
-  var z, i, elmnt, file, xhttp;
+  var z, i, elmnt, file;
   z = document.getElementsByTagName("*");
   for (i = 0; i < z.length; i++) {
     elmnt = z[i];
     file = elmnt.getAttribute("w3-include-html");
     if (file) {
       if (/[^a-zA-Z0-9_\-./]/.test(file)) continue;
-      xhttp = new XMLHttpRequest();
+      const target = elmnt;
+      const url = file;
       // Datei laden und nach Erfolg einfügen bzw. Skripte ausführen
-      xhttp.onreadystatechange = function () {
-        if (this.readyState == 4) {
-          if (this.status == 200) {
-            elmnt.innerHTML = this.responseText;
+      fetch(url, { cache: "no-cache" })
+        .then(function (resp) {
+          if (resp.status === 404) {
+            target.textContent = "Page not found.";
+            return;
+          }
+          if (!resp.ok) return;
+          return resp.text().then(function (html) {
+            target.innerHTML = html;
             // Execute inline scripts contained in the inserted HTML.
-            elmnt.querySelectorAll("script").forEach(function (s) {
+            target.querySelectorAll("script").forEach(function (s) {
               var ns = document.createElement("script");
               if (s.src) ns.src = s.src;
               else ns.textContent = s.textContent;
               document.head.appendChild(ns);
             });
-          }
-          if (this.status == 404) {
-            elmnt.textContent = "Page not found.";
-          }
-          elmnt.removeAttribute("w3-include-html");
+          });
+        })
+        .catch(function (err) {
+          console.warn("Include konnte nicht geladen werden:", url, err);
+        })
+        .finally(function () {
+          target.removeAttribute("w3-include-html");
           includeHTML();
-        }
-      };
-      xhttp.open("GET", file + "?t=" + Date.now(), true);
-      xhttp.send();
+        });
       return;
     }
   }
@@ -413,7 +418,12 @@ const optionshtml2canvas = {
     if (!el) return;
     var name = (localStorage.getItem("myCompany") || "").trim();
     if (name) {
-      el.innerHTML = "Modellunternehmen: <strong>" + name + "</strong>";
+      // Firmenname als Text einsetzen (kein innerHTML), damit Sonderzeichen und
+      // HTML-Markup nicht interpretiert werden.
+      el.textContent = "Modellunternehmen: ";
+      var strong = document.createElement("strong");
+      strong.textContent = name;
+      el.appendChild(strong);
       // Valid CSS assignment (previously: background = "--accent-color", which
       // was invalid and discarded, so the yellow background stayed until reload).
       // #1466a6 is the same value as the inline style in navigation.html.
@@ -432,9 +442,11 @@ const optionshtml2canvas = {
   const tryRun = () => {
     if (document.getElementById("modellunternehmenAnzeige")) {
       upd();
-      setInterval(upd, 2000);
+      // Kein Polling mehr: Änderungen in anderen Tabs kommen über das
+      // storage-Event, Änderungen im selben Tab über ein manuell
+      // ausgelöstes StorageEvent (siehe js/index.js).
       window.addEventListener("storage", function (e) {
-        if (e.key === "myCompany") upd();
+        if (e.key === "myCompany" || e.key === null) upd();
       });
     } else {
       setTimeout(tryRun, 200);

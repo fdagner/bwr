@@ -311,7 +311,8 @@ async function ladeVorlageSignatur(dateiname) {
   }
   try {
     const response = await fetch(
-      "templates/" + encodeURIComponent(dateiname) + "?t=" + Date.now(),
+      "templates/" + encodeURIComponent(dateiname),
+      { cache: "no-cache" },
     );
     if (!response.ok) throw new Error("HTTP " + response.status);
     const doc = parseBelegMarkup(await response.text());

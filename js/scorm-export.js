@@ -1342,13 +1342,12 @@
     );
   }
 
-  /** Lädt eine Textdatei per fetch mit Cache-Umgehung. */
+  /** Lädt eine Textdatei per fetch mit Cache-Revalidierung. */
   function ladeText(pfad) {
-    return fetch(pfad + (pfad.indexOf("?") === -1 ? "?v=" + Date.now() : ""))
-      .then(function (r) {
-        if (!r.ok) throw new Error("Datei nicht gefunden: " + pfad);
-        return r.text();
-      });
+    return fetch(pfad, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("Datei nicht gefunden: " + pfad);
+      return r.text();
+    });
   }
 
   /** Erzeugt einen SCORM-ZIP-Dateinamen aus Präfix und Zeitstempel. */

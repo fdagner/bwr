@@ -7,15 +7,14 @@
 (function () {
   "use strict";
 
-  /** Lädt eine Datei als Text mit Cache-Busting-Parameter. */
+  /** Lädt eine Datei als Text mit Cache-Revalidierung. */
   function ladeText(pfad) {
-    return fetch(pfad + (pfad.indexOf("?") === -1 ? "?v=" + Date.now() : ""))
-      .then(function (r) {
-        if (!r.ok) {
-          throw new Error("Datei nicht gefunden: " + pfad);
-        }
-        return r.text();
-      });
+    return fetch(pfad, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) {
+        throw new Error("Datei nicht gefunden: " + pfad);
+      }
+      return r.text();
+    });
   }
 
   /** Startet den Download eines Blobs unter dem angegebenen Dateinamen. */

@@ -4133,8 +4133,6 @@ async function applySVG() {
   }
 }
 
-const vorlagenCacheBuster = Date.now();
-
  /**
   * Loads an SVG/HTML template file from `templates/`.
   *
@@ -4142,9 +4140,9 @@ const vorlagenCacheBuster = Date.now();
   * @returns {Promise<string>} Template content as text.
   */
 async function loadSVGTemplate(templateName) {
-  const response = await fetch(
-    "templates/" + templateName + "?t=" + vorlagenCacheBuster,
-  );
+  const response = await fetch("templates/" + templateName, {
+    cache: "no-cache",
+  });
   if (!response.ok) {
     throw new Error(
       `Vorlage nicht gefunden: ${templateName} (${response.status})`,
