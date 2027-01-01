@@ -1389,19 +1389,6 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
   }
 }
 
-// ClipboardJS: Kopieren der Tabelle mit Erfolgs- und Fehlermeldung
-let clipboardaktien = new ClipboardJS("#aktienOfficeButton");
-
-clipboardaktien.on("success", function (e) {
-  console.log("Die Tabelle wurde in die Zwischenablage kopiert.");
-  zeigeModal("Die Tabelle wurde in die Zwischenablage kopiert.");
-});
-
-clipboardaktien.on("error", function (e) {
-  console.error("Fehler beim Kopieren der Tabelle: ", e.action);
-  zeigeModal("Fehler beim Kopieren der Tabelle.");
-});
-
 // Initialisierung: Jahr setzen, Dropdowns befüllen und Chart erzeugen
 document.addEventListener("DOMContentLoaded", () => {
   const yearInput = document.getElementById("year");
