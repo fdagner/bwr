@@ -658,7 +658,6 @@
     ladePromise: null,
     uiInitialisiert: false,
     hatBuchungssatz: false,
-    picker: null,
     hinweis: "",
   };
 
@@ -731,8 +730,6 @@
 .scorm-beleg-kopf p { margin: 0; color: #555; font-size: 0.84rem; line-height: 1.4; }
 .scorm-beleg-btn { border: 1px solid #c3dff1; background: #fff; color: #2f6f96; border-radius: 6px; padding: 4px 9px; font-size: 0.82rem; line-height: 1.3; cursor: pointer; }
 .scorm-beleg-btn:hover { background: #eef8fe; }
-.scorm-beleg-btn--primary { background: #2f6f96; border-color: #2f6f96; color: #fff; }
-.scorm-beleg-btn--primary:hover { background: #255a7a; }
 .scorm-beleg-status { margin: 7px 0 0; color: #555; font-size: 0.8rem; line-height: 1.4; }
 .scorm-beleg-empty { margin-top: 8px; padding: 8px 10px; border: 1px dashed #c3dff1; border-radius: 6px; background: #f7fbff; color: #555; font-size: 0.85rem; }
 .scorm-beleg-table-wrap { margin-top: 8px; overflow-x: auto; }
@@ -741,25 +738,7 @@
 .scorm-beleg-table td { padding: 5px 6px; border-bottom: 1px solid #e8f1f7; vertical-align: top; }
 .scorm-beleg-text { color: #555; line-height: 1.35; max-width: 360px; overflow-wrap: anywhere; }
 .scorm-beleg-anzeige { font-weight: 600; color: #2f6f96; }
-.scorm-beleg-aktionen { display: flex; gap: 6px; flex-wrap: wrap; }
 .scorm-beleg-select { width: 100%; max-width: 230px; padding: 4px 6px; border: 1px solid #c3dff1; border-radius: 6px; background: #fff; color: #222; font-size: 0.82rem; }
-.scorm-beleg-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20, 40, 60, 0.45); }
-.scorm-beleg-dialog { width: 100%; max-width: 720px; max-height: 84vh; display: flex; flex-direction: column; background: #fff; border: 1px solid #c3dff1; border-radius: 10px; box-shadow: 0 10px 32px rgba(0,0,0,0.25); overflow: hidden; }
-.scorm-beleg-dialog-kopf { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #d7e6f2; background: #f7fbff; }
-.scorm-beleg-dialog-kopf strong { display: block; color: #2f6f96; font-size: 1rem; }
-.scorm-beleg-dialog-kopf p { margin: 3px 0 0; color: #555; font-size: 0.82rem; line-height: 1.35; max-height: 3.6em; overflow: hidden; }
-.scorm-beleg-schliessen { border: 0; background: transparent; color: #555; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 4px; }
-.scorm-beleg-dialog-liste { overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
-.scorm-beleg-gruppe { margin-top: 4px; color: #2f6f96; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-.scorm-beleg-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid #d7e6f2; border-radius: 7px; background: #fff; color: #222; text-align: left; cursor: pointer; }
-.scorm-beleg-option:hover { background: #f0f8fd; border-color: #9fc8e0; }
-.scorm-beleg-option.is-selected { border-color: #2f6f96; background: #eaf5fc; }
-.scorm-beleg-option img { width: 46px; height: 46px; object-fit: contain; border: 1px solid #e6eef5; border-radius: 4px; background: #fff; flex: 0 0 auto; }
-.scorm-beleg-option-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.scorm-beleg-option-text strong { font-size: 0.9rem; overflow-wrap: anywhere; }
-.scorm-beleg-option-text span { font-size: 0.78rem; color: #666; }
-.scorm-beleg-dialog-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 14px; border-top: 1px solid #d7e6f2; background: #fafdff; }
-.scorm-beleg-dialog-fuss-rechts { display: flex; gap: 8px; flex-wrap: wrap; }
 .scorm-beleg-zuordnung [hidden] { display: none !important; }
 `;
     document.head.appendChild(style);
@@ -824,152 +803,6 @@
       art: art,
       inhalt: inhalt,
     });
-  }
-
-  // Dialog zur Auswahl von Belegen aus der Sammlung
-  /** Schließt den offenen Beleg-Auswahldialog. */
-  function scormBelegPickerSchliessen() {
-    if (scormBelegState.picker) {
-      scormBelegState.picker.remove();
-      scormBelegState.picker = null;
-    }
-  }
-
-  /** Rendert die Liste der Belege im Auswahldialog. */
-  function scormBelegPickerInhalt() {
-    let picker = scormBelegState.picker;
-    if (!picker) return;
-    let liste = picker.querySelector("[data-scorm-beleg-dialog-liste]");
-    if (!liste) return;
-    liste.innerHTML = "";
-    if (!scormBelegState.geladen) {
-      let p = document.createElement("div");
-      p.className = "scorm-beleg-empty";
-      p.textContent = "Sammlung wird geladen …";
-      liste.appendChild(p);
-      return;
-    }
-    let items = scormBelegState.sammlung.items || [];
-    if (!items.length) {
-      let p = document.createElement("div");
-      p.className = "scorm-beleg-empty";
-      p.textContent =
-        "Noch keine Belege in der Sammlung. Erstellen Sie zuerst einen Beleg und speichern Sie ihn über „+ Sammlung“.";
-      liste.appendChild(p);
-      return;
-    }
-    let aktuellId = scormBelegState.zuordnungen[picker.dataset.targetKey];
-    let proSammlung = {};
-    items.forEach(function (item) {
-      let cid = item.collectionId || "__ohne";
-      if (!proSammlung[cid]) proSammlung[cid] = [];
-      proSammlung[cid].push(item);
-    });
-    let sammlungen = (scormBelegState.sammlung.collections || []).slice();
-    Object.keys(proSammlung).forEach(function (cid) {
-      if (!sammlungen.some(function (c) { return c.id === cid; })) {
-        sammlungen.push({ id: cid, name: "Sammlung" });
-      }
-    });
-    sammlungen.forEach(function (col) {
-      let eintraege = proSammlung[col.id];
-      if (!eintraege || !eintraege.length) return;
-      let gruppe = document.createElement("div");
-      gruppe.className = "scorm-beleg-gruppe";
-      gruppe.textContent = col.name || "Sammlung";
-      liste.appendChild(gruppe);
-      eintraege.forEach(function (item) {
-        let btn = document.createElement("button");
-        btn.type = "button";
-        btn.className =
-          "scorm-beleg-option" + (item.id === aktuellId ? " is-selected" : "");
-        if (item.pngContent && /^data:image\//i.test(item.pngContent)) {
-          let img = document.createElement("img");
-          img.src = item.pngContent;
-          img.alt = "";
-          btn.appendChild(img);
-        }
-        let textWrap = document.createElement("span");
-        textWrap.className = "scorm-beleg-option-text";
-        let titel = document.createElement("strong");
-        titel.textContent = item.title || "Beleg";
-        let meta = document.createElement("span");
-        meta.textContent =
-          (item.belegType ? String(item.belegType) : "Beleg") +
-          (item.id === aktuellId ? " · aktuell ausgewählt" : "");
-        textWrap.appendChild(titel);
-        textWrap.appendChild(meta);
-        btn.appendChild(textWrap);
-        btn.addEventListener("click", function () {
-          let targetKey = picker.dataset.targetKey;
-          if (targetKey) {
-            scormBelegState.zuordnungen[targetKey] = item.id;
-            scormBelegState.hinweis = "";
-          }
-          scormBelegTabelleRendern();
-          scormBelegPickerSchliessen();
-        });
-        liste.appendChild(btn);
-      });
-    });
-  }
-
-  /** Öffnet den Auswahldialog für ein Zuordnungsziel und lädt die Sammlung. */
-  function scormBelegPickerOeffnen(targetKey) {
-    let ziel = (scormBelegState.ziele || []).find(function (z) {
-      return z.key === targetKey;
-    });
-    if (!ziel) return;
-    scormBelegPickerSchliessen();
-    let overlay = document.createElement("div");
-    overlay.className = "scorm-beleg-modal";
-    overlay.dataset.targetKey = targetKey;
-    overlay.innerHTML =
-      '<div class="scorm-beleg-dialog" role="dialog" aria-modal="true" aria-labelledby="scorm-beleg-dialog-titel">' +
-      '<div class="scorm-beleg-dialog-kopf"><div><strong id="scorm-beleg-dialog-titel"></strong><p data-scorm-beleg-dialog-text></p></div><button type="button" class="scorm-beleg-schliessen" data-scorm-beleg-schliessen aria-label="Schließen">×</button></div>' +
-      '<div class="scorm-beleg-dialog-liste" data-scorm-beleg-dialog-liste></div>' +
-      '<div class="scorm-beleg-dialog-fuss"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-text>Text verwenden</button><div class="scorm-beleg-dialog-fuss-rechts"><button type="button" class="scorm-beleg-btn" data-scorm-beleg-aktualisieren>Sammlung aktualisieren</button><button type="button" class="scorm-beleg-btn" data-scorm-beleg-schliessen>Schließen</button></div></div>' +
-      "</div>";
-    overlay.querySelector("#scorm-beleg-dialog-titel").textContent =
-      (ziel.gruppe
-        ? "Beleg für Teilaufgabe "
-        : "Beleg für Geschäftsvorfall ") +
-      ziel.label +
-      " wählen";
-    overlay.querySelector("[data-scorm-beleg-dialog-text]").textContent =
-      scormFallTextKurz(ziel.text) || "";
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay) scormBelegPickerSchliessen();
-    });
-    Array.prototype.forEach.call(
-      overlay.querySelectorAll("[data-scorm-beleg-schliessen]"),
-      function (btn) {
-        btn.addEventListener("click", scormBelegPickerSchliessen);
-      },
-    );
-    overlay
-      .querySelector("[data-scorm-beleg-text]")
-      .addEventListener("click", function () {
-        delete scormBelegState.zuordnungen[targetKey];
-        scormBelegState.hinweis = "";
-        scormBelegTabelleRendern();
-        scormBelegPickerSchliessen();
-      });
-    let aktBtn = overlay.querySelector("[data-scorm-beleg-aktualisieren]");
-    aktBtn.addEventListener("click", function () {
-      let original = aktBtn.textContent;
-      aktBtn.textContent = "Lädt …";
-      ladeSammlung(true).then(function () {
-        aktBtn.textContent = original;
-        scormBelegPickerInhalt();
-      });
-    });
-    document.body.appendChild(overlay);
-    scormBelegState.picker = overlay;
-    scormBelegPickerInhalt();
-    if (!scormBelegState.geladen) {
-      ladeSammlung(true).then(scormBelegPickerInhalt);
-    }
   }
 
   /** Stellt die Tabelle der Belegzuordnungen samt Status dar. */
@@ -1152,7 +985,6 @@
           scormBelegState.hinweis = "";
         }
         scormBelegTabelleRendern();
-        scormBelegPickerInhalt();
         return scormBelegState.sammlung;
       },
     );
@@ -1208,18 +1040,12 @@
         ladeSammlung(true);
       }
     });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && scormBelegState.picker) {
-        scormBelegPickerSchliessen();
-      }
-    });
     scormBelegTabelleRendern();
     if (scormBelegState.hatBuchungssatz) ladeSammlung(true);
   }
 
   /** Übernimmt neue Geschäftsvorfälle in die Beleg-Zuordnungs-UI. */
   function setzeFaelle(faelle) {
-    scormBelegPickerSchliessen();
     let liste = Array.isArray(faelle) ? faelle : [];
     scormBelegState.hatBuchungssatz = liste.some(function (fall) {
       if (!fall) return false;
