@@ -2443,7 +2443,7 @@ function generateRandomField(type) {
   switch (type) {
     case "iban":
       const ibanCheck = document.getElementById("randomIBAN");
-      if (!ibanCheck.checked) return;
+      if (!ibanCheck.clicked) return;
       let ibanDigits = "";
       for (let i = 0; i < 20; i++) ibanDigits += Math.floor(Math.random() * 10);
       document.getElementById("newCompanyIBAN").value = "DE" + ibanDigits;

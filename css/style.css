@@ -1848,8 +1848,6 @@ fieldset.field-card .werkstoff-bezeichnung-item {
   margin-top: 2px;
 }
 
-
-
 .auswahl-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -2330,7 +2328,9 @@ textarea:focus {
   margin: 0;
 }
 
-.export-kommentare .export-kommentar:not([hidden]) ~ .export-kommentar:not([hidden]) {
+.export-kommentare
+  .export-kommentar:not([hidden])
+  ~ .export-kommentar:not([hidden]) {
   border-top: 1px solid rgba(59, 130, 246, 0.22);
   padding-top: 10px;
 }
@@ -2787,8 +2787,6 @@ textarea:focus {
   cursor: not-allowed;
 }
 
-
-
 .werkstoff-bezeichnung-row {
   display: flex;
   align-items: center;
@@ -2834,7 +2832,8 @@ textarea:focus {
   box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.15);
 }
 
-.werkstoff-bezeichnung-row:has(input[type="checkbox"]:not(:checked)) input[type="text"] {
+.werkstoff-bezeichnung-row:has(input[type="checkbox"]:not(:checked))
+  input[type="text"] {
   opacity: 0.55;
   background-color: #f7f7f7;
   text-decoration: line-through;
@@ -3738,7 +3737,7 @@ svg text[contenteditable="true"] {
 
 .company-texture-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 14px;
   margin-top: 12px;
 }
@@ -3792,6 +3791,7 @@ svg text[contenteditable="true"] {
   align-items: center;
   width: 100%;
   min-width: 0;
+  flex-direction: column;
 }
 
 .input-with-random > input[type="text"] {
@@ -4486,7 +4486,6 @@ body.bwr-task main > [contenteditable] {
     font-size: 1rem;
   }
 }
-
 
 /* Tastaturfokus f?r interaktive Elemente */
 a:focus-visible,
