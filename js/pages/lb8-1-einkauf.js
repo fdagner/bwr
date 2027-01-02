@@ -647,6 +647,27 @@ function erstelleZufallssatz() {
   const einzelpreisWert = formatCurrency(einzelpreis);
   const mengeFormatiert = menge.toLocaleString("de-DE");
   const mengenEinheitText = `${mengeFormatiert} ${einheitWerkstoff}`;
+  // Ohne Preisspanne (Menge 1) werden Menge und Einheit im Text weggelassen
+  const ohneMenge = menge === 1;
+  const istVonForm = /^von\s+/i.test(werkstoffAnzeigeName);
+  const werkstoffBasis = werkstoffAnzeigeName.replace(/^von\s+/i, "");
+  const nominativ = istVonForm
+    ? werkstoffBasis.replace(/n$/, "")
+    : werkstoffBasis;
+  const dativ =
+    !istVonForm && werkstoffBasis in kontenWerkstoffe
+      ? `${werkstoffBasis}n`
+      : werkstoffBasis;
+
+  const satzWerkstoff = ohneMenge
+    ? nominativ
+    : `${mengenEinheitText} ${werkstoffAnzeigeName}`;
+  // Nach "... Kauf von" / "... Bezug von" steht der Dativ ohne zweites "von"
+  const angebotWerkstoff = ohneMenge
+    ? /von\s*$/.test(randomAngebot)
+      ? dativ
+      : nominativ
+    : `${mengenEinheitText} ${werkstoffAnzeigeName}`;
   let bruttoWert = formatCurrency(Math.round((Wert * UST_REGEL) / 100 + Wert));
   let randomNettowert;
   let randomNettowertbeiAngebot;
@@ -761,22 +782,22 @@ function erstelleZufallssatz() {
   let angebotSatz;
   angebotSatz = `<ol style="list-style-type: lower-latin; margin: 0; padding-left: 24px;">`;
   if (randomAngebotSatz < 0.33) {
-    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} akzeptiert das Angebot ${randomZahlung}.</li>`;
+    angebotSatz += `<li>${randomAngebot} ${angebotWerkstoff} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} akzeptiert das Angebot ${randomZahlung}.</li>`;
   } else if (randomAngebotSatz < 0.66) {
-    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} gibt die Bestellung in Auftrag ${randomZahlung}.</li>`;
+    angebotSatz += `<li>${randomAngebot} ${angebotWerkstoff} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>Bilde den Buchungssatz: ${kunde} gibt die Bestellung in Auftrag ${randomZahlung}.</li>`;
   } else {
-    angebotSatz += `<li>${randomAngebot} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>${kunde} nimmt das Angebot an ${randomZahlung}. Bilde den Buchungssatz!</li>`;
+    angebotSatz += `<li>${randomAngebot} ${angebotWerkstoff} ${randomSupply_Wert} ${randomNettowertbeiAngebot} ${randomSupply_Rabatt_2} ${randomSupply_Skonto} ${randomSupply_Bezugskosten}.</li><li>${kunde} nimmt das Angebot an ${randomZahlung}. Bilde den Buchungssatz!</li>`;
   }
   angebotSatz += `</ol>`;
 
   let zufaelligerSatz;
   const randomValue = Math.random();
   if (randomValue < 0.33) {
-    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${satzWerkstoff} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt} ${randomSupply_Bezugskosten}.`;
   } else if (randomValue < 0.66) {
-    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomSupply_Wert} ${randomNettowert} ${randomZahlung} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${satzWerkstoff} ${randomSupply_Wert} ${randomNettowert} ${randomZahlung} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
   } else {
-    zufaelligerSatz = `${randomSubjekt} ${mengenEinheitText} ${werkstoffAnzeigeName} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
+    zufaelligerSatz = `${randomSubjekt} ${satzWerkstoff} ${randomZahlung} ${randomSupply_Wert} ${randomNettowert} ${randomSupply_Rabatt_2} ${randomSupply_Bezugskosten}.`;
   }
 
   // Rücksendungs- und Skonto-Aufgaben formulieren
