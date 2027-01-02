@@ -208,7 +208,7 @@ function immoSchreibeZufaelligeWerteInInputs() {
   /** Setzt den Wert eines Eingabefelds, sofern das Element existiert. */
   const setVal = (id, val) => {
     const el = document.getElementById(id);
-    if (el) el.value = val;
+    if (el) el.value = formatiereDeutscheZahl(val);
   };
   setVal("immoGrundstueckInput", landPreis);
   setVal("immoGebaeudeInput", gebPreis);
@@ -216,15 +216,13 @@ function immoSchreibeZufaelligeWerteInInputs() {
   setVal("immoNotarInput", notarNetto);
 }
 
-/** Liest eine Zahl aus einem Eingabefeld und liefert bei ungültigen Werten den Standard. */
+/** Liest eine Zahl (deutsche Schreibweise) aus einem Eingabefeld und liefert bei ungültigen Werten den Standard. */
 function immoLeseZahl(id, standard) {
   const el = document.getElementById(id);
   if (!el) return standard;
-  const roh = String(el.value ?? "")
-    .replace(/\s/g, "")
-    .replace(",", ".");
-  if (roh.trim() === "") return standard;
-  const n = Number(roh);
+  const roh = String(el.value ?? "").trim();
+  if (roh === "") return standard;
+  const n = parseDeutscheZahl(roh);
   return Number.isFinite(n) ? n : standard;
 }
 
@@ -243,8 +241,8 @@ function immoBaueDaten() {
     Math.round(immoLeseZahl("immoNotarInput", 500)),
   );
   const notarInput = document.getElementById("immoNotarInput");
-  if (notarInput && Number(notarInput.value) !== notarNetto) {
-    notarInput.value = notarNetto;
+  if (notarInput && immoLeseZahl("immoNotarInput", NaN) !== notarNetto) {
+    notarInput.value = formatiereDeutscheZahl(notarNetto);
   }
   const grundbuch = 0;
   const maklerSatz = 0;
@@ -2224,6 +2222,12 @@ function zeigeZufaelligeImmobilienAufgabe() {
 
 /** Generiert die Aufgabe aus den aktuellen Eingabewerten und rendert sie. */
 function zeigeImmobilienAufgabeMitInputs() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   immoArtAnpassen();
   if (immoGetSelectedArt() === "geschaeftsfaelle") {
     zeigeImmobilienGeschaeftsfaelle();

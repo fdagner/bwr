@@ -3,6 +3,12 @@
  * @file Erzeugt ein kariertes Raster für kariert.html anhand der eingegebenen Zeilen- und Spaltenanzahl.
  */
 document.getElementById("generate").addEventListener("click", function () {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   const rowsInput = document.getElementById("rows");
   const columnsInput = document.getElementById("columns");
   const rows = parseInt(rowsInput.value, 10);

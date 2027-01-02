@@ -252,11 +252,14 @@ function schreibeZufaelligeWerteInInputs() {
     if (ap < conf.preisRange.min) ap += nd;
   }
 
-  document.getElementById("akInput").value = ap;
-  document.getElementById("rabattInput").value = rbtProzent;
-  document.getElementById("bezugskostenInput").value = nbk;
-  document.getElementById("kaufMonatInput").value = monat;
-  document.getElementById("ndInput").value = nd;
+  document.getElementById("akInput").value = formatiereDeutscheZahl(ap);
+  document.getElementById("rabattInput").value =
+    formatiereDeutscheZahl(rbtProzent);
+  document.getElementById("bezugskostenInput").value =
+    formatiereDeutscheZahl(nbk);
+  document.getElementById("kaufMonatInput").value =
+    formatiereDeutscheZahl(monat);
+  document.getElementById("ndInput").value = formatiereDeutscheZahl(nd);
 }
 
 /** Berechnet den größten gemeinsamen Teiler zweier Zahlen. */
@@ -299,6 +302,12 @@ function zeigeAbschreibungMitManuellen() {
  * Core function: reads inputs, computes all values, and renders task + solution.
  */
 function zeigeAufgabeMitInputs() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   const akIn = document.getElementById("akInput").value.trim();
   const rbtIn = document.getElementById("rabattInput").value.trim();
   const nbkIn = document.getElementById("bezugskostenInput").value.trim();
@@ -309,19 +318,21 @@ function zeigeAufgabeMitInputs() {
   const conf = anlagenKonfig[katKey];
   const anlage = pick(conf.positionen);
 
-  // === Eingaben auslesen ===
+  // === Eingaben auslesen (deutsche Schreibweise mit Komma) ===
   let ap = akIn
-    ? parseFloat(akIn)
+    ? leseDeutscheZahl(akIn, NaN)
     : rnd(conf.preisRange.min, conf.preisRange.max, 500);
 
-  const rbtProzent = rbtIn !== "" ? parseFloat(rbtIn) : 0;
-  const nbk = nbkIn ? parseInt(nbkIn, 10) : 0;
+  const rbtProzent = rbtIn !== "" ? leseDeutscheZahl(rbtIn, NaN) : 0;
+  const nbk = nbkIn ? leseDeutscheZahl(nbkIn, 0) : 0;
+  const monatWert = leseDeutscheZahl(monatIn, NaN);
   const monat =
-    monatIn && parseInt(monatIn, 10) >= 1 && parseInt(monatIn, 10) <= 12
-      ? parseInt(monatIn, 10)
+    Number.isFinite(monatWert) && monatWert >= 1 && monatWert <= 12
+      ? Math.trunc(monatWert)
       : Math.ceil(Math.random() * 12);
 
-  let nd = ndIn ? parseInt(ndIn, 10) : anlage.nd;
+  const ndWert = leseDeutscheZahl(ndIn, NaN);
+  let nd = Number.isFinite(ndWert) ? Math.trunc(ndWert) : anlage.nd;
 
   // =============================================
   // AK-Rundung: AP anpassen, Rabatt korrekt halten

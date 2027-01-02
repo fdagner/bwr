@@ -1,10 +1,10 @@
 "use strict";
- /**
-  * Converts a hex color string to an RGB tuple.
-  *
-  * @param {string} hex Hex color (with optional leading `#`).
-  * @returns {[number, number, number]} RGB values.
-  */
+/**
+ * Converts a hex color string to an RGB tuple.
+ *
+ * @param {string} hex Hex color (with optional leading `#`).
+ * @returns {[number, number, number]} RGB values.
+ */
 function hexToRgb(hex) {
   hex = hex.replace(/^#/, "");
   const bigint = parseInt(hex, 16);
@@ -15,24 +15,28 @@ function hexToRgb(hex) {
   return [r, g, b];
 }
 
- /**
-  * Converts an `rgb(r,g,b)` string to an RGB tuple.
-  *
-  * @param {string} rgb RGB string.
-  * @returns {[number, number, number]} RGB values.
-  */
+/**
+ * Converts an `rgb(r,g,b)` string to an RGB tuple.
+ *
+ * @param {string} rgb RGB string.
+ * @returns {[number, number, number]} RGB values.
+ */
 function rgbToArray(rgb) {
   const result = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(rgb);
   return result
-    ? [parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10)]
+    ? [
+        parseInt(result[1], 10),
+        parseInt(result[2], 10),
+        parseInt(result[3], 10),
+      ]
     : [0, 0, 0];
 }
 
- /**
-  * Adjusts text and footer colors based on the configured background color.
-  *
-  * @returns {void}
-  */
+/**
+ * Adjusts text and footer colors based on the configured background color.
+ *
+ * @returns {void}
+ */
 function adjustTextColor() {
   const colorSVGElements = document.querySelectorAll(".colorSVG");
   const liefererInformationen = document.getElementById(
@@ -104,7 +108,8 @@ const newspaperColumnValue = document.getElementById("newspaperColumnValue");
 newspaperColumnRange.addEventListener("input", () => {
   newspaperColumnValue.innerText = newspaperColumnRange.value;
   const newspaperContent = document.getElementById("newspaperContent");
-  if (newspaperContent) newspaperContent.style.columnCount = newspaperColumnRange.value;
+  if (newspaperContent)
+    newspaperContent.style.columnCount = newspaperColumnRange.value;
 });
 
 const newspaperColorInput = document.getElementById("newspaperColorInput");
@@ -113,11 +118,11 @@ newspaperColorInput.addEventListener("input", () => {
   newspaperDiv.style.backgroundColor = newspaperColorInput.value;
 });
 
- /**
-  * Applies the selected SVG/HTML templates to all relevant containers.
-  *
-  * @returns {Promise<void>}
-  */
+/**
+ * Applies the selected SVG/HTML templates to all relevant containers.
+ *
+ * @returns {Promise<void>}
+ */
 async function applySVG() {
   let selectedTemplate = document.getElementById("svgDropdown").value;
   let svgContainer = document.getElementById("rechnung1Container");
@@ -164,12 +169,12 @@ async function applySVG() {
   }
 }
 
- /**
-  * Loads an SVG/HTML template file from `templates/`.
-  *
-  * @param {string} templateName Template file name (without query string).
-  * @returns {Promise<string>} Template content as text.
-  */
+/**
+ * Loads an SVG/HTML template file from `templates/`.
+ *
+ * @param {string} templateName Template file name (without query string).
+ * @returns {Promise<string>} Template content as text.
+ */
 async function loadSVGTemplate(templateName) {
   const response = await fetch("templates/" + templateName, {
     cache: "no-cache",
@@ -182,13 +187,13 @@ async function loadSVGTemplate(templateName) {
   return await response.text();
 }
 
- /**
-  * Applies an HTML template into the given container.
-  *
-  * @param {string} templateName Template file name.
-  * @param {string} containerId Target container element ID.
-  * @returns {Promise<void>}
-  */
+/**
+ * Applies an HTML template into the given container.
+ *
+ * @param {string} templateName Template file name.
+ * @param {string} containerId Target container element ID.
+ * @returns {Promise<void>}
+ */
 async function applyHTMLTemplate(templateName, containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -208,20 +213,19 @@ async function applyHTMLTemplate(templateName, containerId) {
 
 // (Kein zweiter DOMContentLoaded-Handler mit setTimeout mehr: Die zentrale Pipeline
 
- /**
-  * Enables/disables an input based on a checkbox state.
-  *
-  * @param {string} inputId Input element ID.
-  * @param {string} checkboxId Checkbox element ID.
-  * @returns {void}
-  */
+/**
+ * Enables/disables an input based on a checkbox state.
+ *
+ * @param {string} inputId Input element ID.
+ * @param {string} checkboxId Checkbox element ID.
+ * @returns {void}
+ */
 function toggleInput(inputId, checkboxId) {
   let inputElement = document.getElementById(inputId);
   let checkboxElement = document.getElementById(checkboxId);
 
   inputElement.disabled = checkboxElement.checked;
 }
-
 
 const EXPORT_CONFIG = {
   kontoauszug: {
@@ -344,11 +348,11 @@ const EXPORT_CONFIG = {
   },
 };
 
- /**
-  * Builds an ISO-like date string (`YYYY-MM-DD`).
-  *
-  * @returns {string} Date string.
-  */
+/**
+ * Builds an ISO-like date string (`YYYY-MM-DD`).
+ *
+ * @returns {string} Date string.
+ */
 function exportDatumString() {
   const d = new Date();
   /** Formatiert eine Zahl zweistellig mit führender Null. */
@@ -356,15 +360,15 @@ function exportDatumString() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
- /**
-  * Returns the display label for an export target.
-  *
-  * @param {Object} config Export config entry.
-  * @param {string} config.label Base label.
-  * @param {string} [config.labelSelect] DOM select ID to read display text from.
-  * @param {string} [config.labelPrefix] Optional prefix to prepend.
-  * @returns {string} Display label.
-  */
+/**
+ * Returns the display label for an export target.
+ *
+ * @param {Object} config Export config entry.
+ * @param {string} config.label Base label.
+ * @param {string} [config.labelSelect] DOM select ID to read display text from.
+ * @param {string} [config.labelPrefix] Optional prefix to prepend.
+ * @returns {string} Display label.
+ */
 function getExportLabel(config) {
   if (config.labelSelect) {
     const select = document.getElementById(config.labelSelect);
@@ -376,12 +380,12 @@ function getExportLabel(config) {
 }
 
 // Entfernt Zeichen, die in Dateinamen Probleme machen
- /**
-  * Removes/normalises unsafe characters for a file name component.
-  *
-  * @param {string} text Raw text.
-  * @returns {string} Sanitized file-name part.
-  */
+/**
+ * Removes/normalises unsafe characters for a file name component.
+ *
+ * @param {string} text Raw text.
+ * @returns {string} Sanitized file-name part.
+ */
 function sanitizeFilenamePart(text) {
   return String(text || "")
     .replace(/&/g, "und")
@@ -392,12 +396,12 @@ function sanitizeFilenamePart(text) {
     .replace(/[\\/:*?"<>|()]/g, "");
 }
 
- /**
-  * Builds the company name used in export file titles.
-  *
-  * @param {string} selectId DOM select ID whose value is a company name.
-  * @returns {string} Company name (and legal form when available).
-  */
+/**
+ * Builds the company name used in export file titles.
+ *
+ * @param {string} selectId DOM select ID whose value is a company name.
+ * @returns {string} Company name (and legal form when available).
+ */
 function getExportFirmenName(selectId) {
   if (!selectId) return "";
   const name = document.getElementById(selectId)?.value;
@@ -407,12 +411,12 @@ function getExportFirmenName(selectId) {
   return `${name} ${rechtsform}`.trim();
 }
 
- /**
-  * Builds the human-readable export title.
-  *
-  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
-  * @returns {string} Export title.
-  */
+/**
+ * Builds the human-readable export title.
+ *
+ * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+ * @returns {string} Export title.
+ */
 function buildExportTitel(typ) {
   const config = EXPORT_CONFIG[typ];
   const label = getExportLabel(config);
@@ -420,26 +424,26 @@ function buildExportTitel(typ) {
   return firma ? `${label} ${config.praep || "von"} ${firma}` : label;
 }
 
- /**
-  * Builds the download file name for an export.
-  *
-  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
-  * @param {string} extension File extension (without dot).
-  * @returns {string} File name.
-  */
+/**
+ * Builds the download file name for an export.
+ *
+ * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+ * @param {string} extension File extension (without dot).
+ * @returns {string} File name.
+ */
 function buildExportFilename(typ, extension) {
   return `${exportDatumString()}_${sanitizeFilenamePart(buildExportTitel(typ))}.${extension}`;
 }
 
 // ============================================================================
 // ============================================================================
- /**
-  * Exports the selected document/container in the requested format.
-  *
-  * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
-  * @param {string} format Output format key (`png`, `svg`, `clipboard`, `xrechnung`).
-  * @returns {void}
-  */
+/**
+ * Exports the selected document/container in the requested format.
+ *
+ * @param {string} typ Export key (must exist in `EXPORT_CONFIG`).
+ * @param {string} format Output format key (`png`, `svg`, `clipboard`, `xrechnung`).
+ * @returns {void}
+ */
 function exportDokument(typ, format) {
   const config = EXPORT_CONFIG[typ];
   if (!config) {
@@ -503,27 +507,24 @@ let xrechnungErsatzNummer = null;
 
 // Vorlage im Rechnungs-Tab klassifizieren: "invoice" | "creditnote" | "angebot"
 /**
-  * Classifies the currently selected invoice template for XRechnung.
-  *
-  * @returns {"invoice"|"creditnote"|"angebot"} Beleg type.
-  */
+ * Classifies the currently selected invoice template for XRechnung.
+ *
+ * @returns {"invoice"|"creditnote"|"angebot"} Beleg type.
+ */
 function xrechnungBelegart() {
   const vorlage = document.getElementById("svgDropdown")?.value || "";
   if (vorlage.startsWith("gutschrift")) return "creditnote";
-  if (
-    vorlage.startsWith("angebot") ||
-    vorlage.startsWith("kostenvoranschlag")
-  )
+  if (vorlage.startsWith("angebot") || vorlage.startsWith("kostenvoranschlag"))
     return "angebot";
   return "invoice";
 }
 
 /**
-  * Formats a number as a fixed two-decimal string.
-  *
-  * @param {number|string} n Numeric value.
-  * @returns {string} Two-decimal amount.
-  */
+ * Formats a number as a fixed two-decimal string.
+ *
+ * @param {number|string} n Numeric value.
+ * @returns {string} Two-decimal amount.
+ */
 function xmlBetrag(n) {
   const v = Math.round((Number(n) || 0) * 100) / 100;
   return v.toFixed(2);
@@ -531,13 +532,15 @@ function xmlBetrag(n) {
 
 // Freie Text-Einheit aus dem Formular auf UN/ECE Rec 20 (unitCode) abbilden.
 /**
-  * Maps a free unit label to a UN/ECE Rec 20 unit code.
-  *
-  * @param {string} einheit Unit label from the form.
-  * @returns {string} UN/ECE unit code.
-  */
+ * Maps a free unit label to a UN/ECE Rec 20 unit code.
+ *
+ * @param {string} einheit Unit label from the form.
+ * @returns {string} UN/ECE unit code.
+ */
 function xrechnungUnitCode(einheit) {
-  const e = String(einheit || "").trim().toLowerCase();
+  const e = String(einheit || "")
+    .trim()
+    .toLowerCase();
   const map = {
     stück: "H87",
     "stück.": "H87",
@@ -583,13 +586,13 @@ function xrechnungUnitCode(einheit) {
   return map[e] || "C62";
 }
 
- // Fetch the company from the yamlData pool based on the select value
+// Fetch the company from the yamlData pool based on the select value
 /**
-  * Loads the company selected in a dropdown from `yamlData`.
-  *
-  * @param {string} selectId DOM select ID.
-  * @returns {Object|null} Selected company object or null.
-  */
+ * Loads the company selected in a dropdown from `yamlData`.
+ *
+ * @param {string} selectId DOM select ID.
+ * @returns {Object|null} Selected company object or null.
+ */
 function xrechnungUnternehmenHolen(selectId) {
   const name = document.getElementById(selectId)?.value;
   const daten = (yamlData || []).find(
@@ -600,11 +603,11 @@ function xrechnungUnternehmenHolen(selectId) {
 
 // Rechnungsnummer des aktuell erzeugten Belegs (leer = Ersatz-Nummer merken)
 /**
-  * Returns the invoice number; falls back to a deterministic random
-  * replacement when the visible number is empty.
-  *
-  * @returns {string} Invoice number.
-  */
+ * Returns the invoice number; falls back to a deterministic random
+ * replacement when the visible number is empty.
+ *
+ * @returns {string} Invoice number.
+ */
 function xrechnungRechnungsnummer() {
   const el = document.getElementById("rechnungsNummer");
   const nummer = (el?.textContent || "").trim();
@@ -620,10 +623,10 @@ function xrechnungRechnungsnummer() {
 
 // Kundennummer (BT-10 BuyerReference), aus dem gerenderten Beleg gelesen
 /**
-  * Returns BT-10 BuyerReference.
-  *
-  * @returns {string} Buyer reference value.
-  */
+ * Returns BT-10 BuyerReference.
+ *
+ * @returns {string} Buyer reference value.
+ */
 function xrechnungBuyerReference() {
   const el = document.getElementById("nummerKunde");
   const nummer = (el?.textContent || "").trim();
@@ -631,10 +634,10 @@ function xrechnungBuyerReference() {
 }
 
 /**
-  * Collects the values needed for the XRechnung UBL export.
-  *
-  * @returns {Object|null} Prepared export data or null when missing.
-  */
+ * Collects the values needed for the XRechnung UBL export.
+ *
+ * @returns {Object|null} Prepared export data or null when missing.
+ */
 function xrechnungDatenSammeln() {
   const lieferer = xrechnungUnternehmenHolen("datenLieferer");
   const kunde = xrechnungUnternehmenHolen("datenKunde");
@@ -731,17 +734,18 @@ function xrechnungDatenSammeln() {
 }
 
 /**
-  * Builds the `<cac:Party>` XML for a company/person.
-  *
-  * @param {Object} u Company data.
-  * @returns {string} Party XML snippet.
-  */
+ * Builds the `<cac:Party>` XML for a company/person.
+ *
+ * @param {Object} u Company data.
+ * @returns {string} Party XML snippet.
+ */
 function xrechnungParteiXML(u) {
   const adresse = u.adresse || {};
   const kontakt = u.kontakt || {};
   const ust = u.ust_id || "";
   const steuernummer = u.steuernummer || "";
-  const name = `${u.name || ""}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
+  const name =
+    `${u.name || ""}${u.rechtsform ? " " + u.rechtsform : ""}`.trim();
   const einzug = "      ";
 
   return `      <cac:Party>
@@ -769,13 +773,13 @@ ${ust ? `        <cac:PartyTaxScheme>\n          <cbc:CompanyID>${xmlEscape(ust)
 }
 
 /**
-  * Builds the XRechnung header XML snippet.
-  *
-  * @param {Object} daten Collected export data.
-  * @param {string} typcode Invoice/CreditNote type code.
-  * @param {string} tagTyp XML tag name for the type code.
-  * @returns {string} Header XML snippet.
-  */
+ * Builds the XRechnung header XML snippet.
+ *
+ * @param {Object} daten Collected export data.
+ * @param {string} typcode Invoice/CreditNote type code.
+ * @param {string} tagTyp XML tag name for the type code.
+ * @returns {string} Header XML snippet.
+ */
 function xrechnungKopfXML(daten, typcode, tagTyp) {
   return `  <cbc:CustomizationID>${XRECHNUNG_CUSTOMIZATION_ID}</cbc:CustomizationID>
   <cbc:ProfileID>${XRECHNUNG_PROFILE_ID}</cbc:ProfileID>
@@ -788,14 +792,14 @@ ${daten.faelligkeit ? `  <cbc:DueDate>${daten.faelligkeit}</cbc:DueDate>\n` : ""
 
 // Positionen als UBL-Zeilen (InvoiceLine bzw. CreditNoteLine)
 /**
-  * Builds invoice/credit note line items XML.
-  *
-  * @param {Object} daten Export data.
-  * @param {string} zeilenTag UBL line element tag.
-  * @param {string} mengenTag Quantity tag.
-  * @param {number} ustProzent VAT percent.
-  * @returns {string} Lines XML snippet.
-  */
+ * Builds invoice/credit note line items XML.
+ *
+ * @param {Object} daten Export data.
+ * @param {string} zeilenTag UBL line element tag.
+ * @param {string} mengenTag Quantity tag.
+ * @param {number} ustProzent VAT percent.
+ * @returns {string} Lines XML snippet.
+ */
 function xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -825,12 +829,12 @@ function xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent) {
 
 // Rabatt/Bezugskosten als AllowanceCharge (nur wenn vorhanden)
 /**
-  * Builds allowance/charge XML for discounts and surcharges.
-  *
-  * @param {Object} daten Export data.
-  * @param {number} ustProzent VAT percent.
-  * @returns {string} Allowance/charge XML snippet.
-  */
+ * Builds allowance/charge XML for discounts and surcharges.
+ *
+ * @param {Object} daten Export data.
+ * @param {number} ustProzent VAT percent.
+ * @returns {string} Allowance/charge XML snippet.
+ */
 function xrechnungAllowanceChargeXML(daten, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -867,11 +871,11 @@ function xrechnungAllowanceChargeXML(daten, ustProzent) {
 }
 
 /**
-  * Builds payment XML (IBAN/BIC and payment terms).
-  *
-  * @param {Object} daten Export data.
-  * @returns {string} Payment XML snippet.
-  */
+ * Builds payment XML (IBAN/BIC and payment terms).
+ *
+ * @param {Object} daten Export data.
+ * @returns {string} Payment XML snippet.
+ */
 function xrechnungZahlungXML(daten) {
   const u = daten.lieferer;
   const bank = u.bank || "";
@@ -897,12 +901,12 @@ ${skontoText}`;
 }
 
 /**
-  * Builds tax totals and legal monetary totals XML.
-  *
-  * @param {Object} daten Export data.
-  * @param {number} ustProzent VAT percent.
-  * @returns {string} Sums XML snippet.
-  */
+ * Builds tax totals and legal monetary totals XML.
+ *
+ * @param {Object} daten Export data.
+ * @param {number} ustProzent VAT percent.
+ * @returns {string} Sums XML snippet.
+ */
 function xrechnungSummenXML(daten, ustProzent) {
   const taxId = ustProzent > 0 ? "S" : "Z";
   const percent = xmlBetrag(ustProzent);
@@ -931,12 +935,12 @@ ${daten.rabattsumme > 0 ? `      <cbc:AllowanceTotalAmount currencyID="EUR">${xm
 // Komplettes UBL-Dokument bauen ("invoice" | "creditnote")
 // ob eine E-Rechnung vorliegt.
 /**
-  * Builds the complete UBL XML document for XRechnung.
-  *
-  * @param {Object} daten Export data.
-  * @param {"invoice"|"creditnote"} belegart Beleg type.
-  * @returns {string} Complete UBL XML document.
-  */
+ * Builds the complete UBL XML document for XRechnung.
+ *
+ * @param {Object} daten Export data.
+ * @param {"invoice"|"creditnote"} belegart Beleg type.
+ * @returns {string} Complete UBL XML document.
+ */
 function bauXRechnungXML(daten, belegart) {
   const istGutschrift = belegart === "creditnote";
   const wurzel = istGutschrift ? "CreditNote" : "Invoice";
@@ -958,19 +962,23 @@ ${xrechnungParteiXML(daten.lieferer)}
   <cac:AccountingCustomerParty>
 ${xrechnungParteiXML(daten.kunde)}
   </cac:AccountingCustomerParty>
-${istGutschrift ? "" : `  <cac:Delivery>
+${
+  istGutschrift
+    ? ""
+    : `  <cac:Delivery>
     <cbc:ActualDeliveryDate>${daten.datum}</cbc:ActualDeliveryDate>
-  </cac:Delivery>\n`}${xrechnungZahlungXML(daten)}${xrechnungAllowanceChargeXML(daten, ustProzent)}${xrechnungSummenXML(daten, ustProzent)}
+  </cac:Delivery>\n`
+}${xrechnungZahlungXML(daten)}${xrechnungAllowanceChargeXML(daten, ustProzent)}${xrechnungSummenXML(daten, ustProzent)}
 ${xrechnungZeilenXML(daten, zeilenTag, mengenTag, ustProzent)}
 </ubl:${wurzel}>`;
 }
 
 /**
-  * Triggers the XRechnung XML download.
-  *
-  * @param {string} typ Export key.
-  * @returns {void}
-  */
+ * Triggers the XRechnung XML download.
+ *
+ * @param {string} typ Export key.
+ * @returns {void}
+ */
 function exportXRechnung(typ) {
   const belegart = xrechnungBelegart();
   if (belegart === "angebot") {
@@ -997,39 +1005,51 @@ function exportXRechnung(typ) {
 window.exportXRechnung = exportXRechnung;
 
 /**
-  * Downloads the email preview as a standalone HTML file.
-  *
-  * @returns {void}
-  */
+ * Downloads the email preview as a standalone HTML file.
+ *
+ * @returns {void}
+ */
 function emailHerunterladen() {
   const emailHTML = document
     .getElementById("emailContainer")
     .innerHTML.replace(/&nbsp;/g, " ");
-  ladeDateiHerunter(emailHTML, buildExportFilename("email", "html"), "text/html;charset=utf-8");
+  ladeDateiHerunter(
+    emailHTML,
+    buildExportFilename("email", "html"),
+    "text/html;charset=utf-8",
+  );
 }
 
 /**
-  * Downloads the newspaper preview as a standalone HTML file.
-  *
-  * @returns {void}
-  */
+ * Downloads the newspaper preview as a standalone HTML file.
+ *
+ * @returns {void}
+ */
 function newspaperHerunterladen() {
   const emailHTML = document
     .getElementById("newspaperContainer")
     .innerHTML.replace(/&nbsp;/g, " ");
-  ladeDateiHerunter(emailHTML, buildExportFilename("newspaper", "html"), "text/html;charset=utf-8");
+  ladeDateiHerunter(
+    emailHTML,
+    buildExportFilename("newspaper", "html"),
+    "text/html;charset=utf-8",
+  );
 }
 
 /**
-  * Downloads the lohnjournal booking text as a standalone HTML file.
-  *
-  * @returns {void}
-  */
+ * Downloads the lohnjournal booking text as a standalone HTML file.
+ *
+ * @returns {void}
+ */
 function lohnjournalBuchungssatzHerunterladen() {
   const emailHTML = document
     .getElementById("lohnjournalBuchungssatzContainer")
     .innerHTML.replace(/&nbsp;/g, " ");
-  ladeDateiHerunter(emailHTML, buildExportFilename("lohnjournalBS", "html"), "text/html;charset=utf-8");
+  ladeDateiHerunter(
+    emailHTML,
+    buildExportFilename("lohnjournalBS", "html"),
+    "text/html;charset=utf-8",
+  );
 }
 
 let clipboardLohnjournal = new ClipboardJS(
@@ -1070,12 +1090,12 @@ clipboardEmail.on("error", function (e) {
   zeigeModal("Fehler beim Kopieren der Tabelle.");
 });
 
- /**
-  * Validates all relevant inputs according to `VALIDATION_RULES`.
-  *
-  * @param {boolean} still When true, suppresses modal messages.
-  * @returns {boolean} `true` when validation passes.
-  */
+/**
+ * Validates all relevant inputs according to `VALIDATION_RULES`.
+ *
+ * @param {boolean} still When true, suppresses modal messages.
+ * @returns {boolean} `true` when validation passes.
+ */
 function clearBelegValidierungsfehler(feld) {
   const felder = feld
     ? [feld]
@@ -1383,13 +1403,13 @@ const VALIDATION_RULES = {
 // VALIDIERUNG
 // ============================================================================
 
- /**
-  * Checks whether a text field is valid.
-  *
-  * @param {string} value Input value.
-  * @param {number} maxLength Maximum allowed length.
-  * @returns {boolean} `true` if valid.
-  */
+/**
+ * Checks whether a text field is valid.
+ *
+ * @param {string} value Input value.
+ * @param {number} maxLength Maximum allowed length.
+ * @returns {boolean} `true` if valid.
+ */
 function isValidText(value, maxLength) {
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
@@ -1399,14 +1419,14 @@ function isValidText(value, maxLength) {
   return value.trim().length <= maxLength;
 }
 
- /**
-  * Checks whether a numeric field is valid.
-  *
-  * @param {string|number} value Input value.
-  * @param {number} minValue Minimum allowed number.
-  * @param {number} maxValue Maximum allowed number.
-  * @returns {boolean} `true` if valid.
-  */
+/**
+ * Checks whether a numeric field is valid.
+ *
+ * @param {string|number} value Input value.
+ * @param {number} minValue Minimum allowed number.
+ * @param {number} maxValue Maximum allowed number.
+ * @returns {boolean} `true` if valid.
+ */
 function isValidNumber(value, minValue, maxValue) {
   const regex = /<.*?>/g;
   if (regex.test(value)) return false;
@@ -1440,7 +1460,7 @@ function pruefeDeutscheDezimalEingaben(still = false) {
       const name = (label?.textContent || feld.id).trim();
       belegeValidierungsfehler(
         feld,
-        `Bitte bei „${name}“ ein Komma als Dezimalzeichen verwenden (z. B. 1.234,56) – Dezimalpunkte sind nicht erlaubt.`,
+        `Bitte bei „${name}“ ein Komma als Dezimalzeichen verwenden (z. B. 1234,56) – Dezimalpunkte sind nicht erlaubt.`,
       );
     }
     return false;
@@ -1448,12 +1468,12 @@ function pruefeDeutscheDezimalEingaben(still = false) {
   return true;
 }
 
- /**
-  * Checks whether a percentage field is valid (0..100).
-  *
-  * @param {string|number} value Input value.
-  * @returns {boolean} `true` if valid.
-  */
+/**
+ * Checks whether a percentage field is valid (0..100).
+ *
+ * @param {string|number} value Input value.
+ * @returns {boolean} `true` if valid.
+ */
 function isValidPercentage(value) {
   return isValidNumber(value, 0, 100);
 }

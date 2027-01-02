@@ -1340,7 +1340,7 @@ function renderAufgaben() {
 /** Liest die Anzahl der Fälle aus dem Eingabefeld und begrenzt sie auf 1 bis 20. */
 function gwgLeseAnzahl() {
   const feld = document.getElementById("gwgAnzahlInput");
-  let anzahl = parseInt(feld?.value, 10);
+  let anzahl = Math.trunc(leseDeutscheZahl(feld?.value, NaN));
   if (!Number.isFinite(anzahl) || anzahl < 1) anzahl = 1;
   anzahl = Math.min(20, Math.max(1, anzahl));
   if (feld && feld.value !== String(anzahl)) feld.value = String(anzahl);
@@ -1767,18 +1767,18 @@ function gwgFillCompanyDropdowns() {
 function gwgSetzeGrenzwerteInputs() {
   const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
   const gwgEl = document.getElementById("gwgGwgGrenzeInput");
-  if (kleinEl) kleinEl.value = String(GWG_GRENZE_KLEIN);
-  if (gwgEl) gwgEl.value = String(GWG_GRENZE_GWG);
+  if (kleinEl) kleinEl.value = formatiereDeutscheZahl(GWG_GRENZE_KLEIN);
+  if (gwgEl) gwgEl.value = formatiereDeutscheZahl(GWG_GRENZE_GWG);
 }
 
 /** Liest die GWG-Grenzwerte aus den Eingabefeldern und übernimmt sie global. */
 function gwgLeseGrenzwerteAusInputs() {
   const kleinEl = document.getElementById("gwgKleingutGrenzeInput");
   const gwgEl = document.getElementById("gwgGwgGrenzeInput");
-  /** Liest einen positiven Zahlenwert aus einem Eingabefeld oder verwendet den Fallback. */
+  /** Liest einen positiven Zahlenwert (deutsche Schreibweise) oder verwendet den Fallback. */
   const lesen = (el, fallback) => {
     if (!el) return fallback;
-    const wert = parseFloat(String(el.value).replace(",", "."));
+    const wert = parseDeutscheZahl(el.value);
     if (!Number.isFinite(wert) || wert < 0) return fallback;
     return Math.round(wert * 100) / 100;
   };
@@ -1787,8 +1787,8 @@ function gwgLeseGrenzwerteAusInputs() {
   if (gwg < klein) gwg = klein;
   GWG_GRENZE_KLEIN = klein;
   GWG_GRENZE_GWG = gwg;
-  if (kleinEl) kleinEl.value = String(klein);
-  if (gwgEl) gwgEl.value = String(gwg);
+  if (kleinEl) kleinEl.value = formatiereDeutscheZahl(klein);
+  if (gwgEl) gwgEl.value = formatiereDeutscheZahl(gwg);
 }
 
 /** Wählt das eigene Unternehmen im Dropdown aus (nutzt vorhandene Hilfsfunktion, sonst localStorage). */

@@ -612,6 +612,112 @@ function parseNumericValue(value) {
     .replace(",", ".");
 }
 
+const DEZIMAL_EINGABE_MSG =
+  "Bitte nur Zahlen eingeben. Dezimalstellen mit Komma trennen (z. B. 1234,56). Punkte sind nicht erlaubt.";
+
+/**
+ * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen).
+ * Erlaubt: 12, 12,34, -0,5. Nicht erlaubt: 12.34 oder 1.234,56 (Punkte).
+ *
+ * @param {string|number} wert Eingabewert.
+ * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
+ */
+function parseDeutscheZahl(wert) {
+  if (typeof wert === "number") return Number.isFinite(wert) ? wert : NaN;
+  const text = String(wert ?? "")
+    .trim()
+    .replace(/[€\s]/g, "");
+  if (text === "") return NaN;
+  if (!/^-?\d+(?:,\d+)?$/.test(text)) return NaN;
+  const n = Number(text.replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+/**
+ * Prüft, ob ein Text eine gültige deutsche Dezimalzahl ist.
+ * Leere Werte gelten als gültig.
+ *
+ * @param {string|number} wert
+ * @returns {boolean}
+ */
+function istDeutscheDezimalZahl(wert) {
+  const raw = String(wert ?? "").trim();
+  if (!raw) return true;
+  return !Number.isNaN(parseDeutscheZahl(raw));
+}
+
+/**
+ * Liest einen optionalen deutschen Zahlenwert; ungültige Eingaben ergeben den
+ * übergebenen Fallback.
+ *
+ * @param {string|number} wert Eingabewert.
+ * @param {number} [fallback=0] Rückfallwert.
+ * @returns {number} Zahl oder Fallback.
+ */
+function leseDeutscheZahl(wert, fallback = 0) {
+  const zahl = parseDeutscheZahl(wert);
+  return Number.isNaN(zahl) ? fallback : zahl;
+}
+
+/**
+ * Formatiert eine Zahl für Eingabefelder: Dezimalkomma, keine Tausenderpunkte.
+ *
+ * @param {string|number} wert Wert.
+ * @param {number} [minDecimals=0]
+ * @param {number} [maxDecimals=6]
+ * @returns {string}
+ */
+function formatiereDeutscheZahl(wert, minDecimals = 0, maxDecimals = 6) {
+  const n = typeof wert === "number" ? wert : parseDeutscheZahl(wert);
+  if (!Number.isFinite(n)) return String(wert ?? "").replace(".", ",");
+  const fixed = n.toFixed(Math.max(minDecimals, maxDecimals));
+  let [intPart, frac = ""] = fixed.split(".");
+  frac = frac.replace(/0+$/, "");
+  if (frac.length < minDecimals) frac = (frac + "0".repeat(minDecimals)).slice(0, minDecimals);
+  return frac ? `${intPart},${frac}` : intPart;
+}
+
+/**
+ * Liefert das erste als `data-decimal="de"` markierte Eingabefeld mit
+ * ungültigem Wert (insbesondere Dezimalpunkt), oder `null`.
+ *
+ * @returns {HTMLElement|null} Erstes ungültiges Feld oder null.
+ */
+function ersteUngueltigeDezimalEingabe() {
+  const felder = document.querySelectorAll('[data-decimal="de"]');
+  for (const feld of felder) {
+    const raw = String(feld.value ?? "").trim();
+    if (raw === "") continue;
+    if (Number.isNaN(parseDeutscheZahl(raw))) return feld;
+  }
+  return null;
+}
+
+/**
+ * Prüft alle Dezimalfelder (`data-decimal="de"`) auf deutsches Zahlenformat
+ * und zeigt bei ungültiger Eingabe eine Meldung.
+ *
+ * @returns {boolean} `true`, wenn alle Werte gültig sind.
+ */
+function validiereDezimalEingaben() {
+  const feld = ersteUngueltigeDezimalEingabe();
+  if (!feld) return true;
+  feld.classList.add("input-invalid");
+  const label = feld.id
+    ? document.querySelector(`label[for="${CSS.escape(feld.id)}"]`)
+    : null;
+  const name = (label?.textContent || feld.id || "Eingabe").trim();
+  if (typeof zeigeModal === "function") {
+    zeigeModal(
+      `Bitte bei „${name}“ nur Zahlen eingeben. Dezimalstellen mit Komma trennen (z. B. 1234,56) – Punkte sind nicht erlaubt.`,
+    );
+  }
+  if (feld.offsetParent !== null && typeof feld.focus === "function") {
+    feld.focus();
+  }
+  return false;
+}
+
 /**
  * Starts a file download for text, Blob, binary content or a data URL.
  *
@@ -692,9 +798,16 @@ function validateInput(el, opts) {
   if (opts.required && !trimmed) return false;
   if (opts.maxLen && v.length > opts.maxLen) return false;
   if (opts.minLen && v.length < opts.minLen) return false;
-  if (el.type === "number" || opts.numeric) {
+  if (
+    el.type === "number" ||
+    opts.numeric ||
+    el.getAttribute("data-decimal") === "de"
+  ) {
     if (trimmed === "" && !opts.required) return true;
-    const n = Number(trimmed.replace(",", "."));
+    const n =
+      el.getAttribute("data-decimal") === "de"
+        ? parseDeutscheZahl(trimmed)
+        : Number(trimmed.replace(",", "."));
     if (Number.isNaN(Number(n))) return false;
     if (opts.min !== undefined && n < opts.min) return false;
     if (opts.max !== undefined && n > opts.max) return false;
@@ -760,10 +873,18 @@ window.validateInputs = validateInputs;
       const m = parseInt(el.getAttribute("minlength"), 10);
       if (!Number.isNaN(Number(m)) && v.length < m && v.length > 0) ok = false;
     }
-    if (el.type === "number" || el.getAttribute("data-numeric") === "1") {
+    const istDezimalfeld = el.getAttribute("data-decimal") === "de";
+    let dezimalFormatFehler = false;
+    if (
+      el.type === "number" ||
+      el.getAttribute("data-numeric") === "1" ||
+      istDezimalfeld
+    ) {
       if (v.trim() !== "") {
-        const n = Number(v.replace(",", "."));
-        if (Number.isNaN(Number(n))) ok = false;
+        const n = istDezimalfeld
+          ? parseDeutscheZahl(v)
+          : Number(v.replace(",", "."));
+        if (Number.isNaN(Number(n))) { ok = false; if (istDezimalfeld) dezimalFormatFehler = true; }
         const min = el.getAttribute("min");
         const max = el.getAttribute("max");
         if (min !== null && !Number.isNaN(Number(min)) && n < Number(min)) ok = false;
@@ -777,7 +898,11 @@ window.validateInputs = validateInputs;
       } catch (e) {}
     }
     el.classList.toggle("input-invalid", !ok);
-    el.title = ok ? "" : "Ungültige Eingabe";
+    el.title = ok
+      ? ""
+      : dezimalFormatFehler
+        ? "Bitte nur Zahlen eingeben. Dezimalstellen mit Komma trennen (z. B. 1234,56). Punkte sind nicht erlaubt."
+        : "Ungültige Eingabe";
     return ok;
   }
   /**
@@ -822,6 +947,10 @@ window.formatBetrag = formatBetrag;
 window.formatNumber = formatNumber;
 window.roundToTwoDecimals = roundToTwoDecimals;
 window.parseNumericValue = parseNumericValue;
+window.parseDeutscheZahl = parseDeutscheZahl;
+window.leseDeutscheZahl = leseDeutscheZahl;
+window.formatiereDeutscheZahl = formatiereDeutscheZahl;
+window.validiereDezimalEingaben = validiereDezimalEingaben;
 window.pick = pick;
 window.shuffle = shuffle;
 
@@ -950,6 +1079,23 @@ function setupDelegation() {
             ? e.target.closest("[data-on-" + evt + "]")
             : null;
         if (!el) return;
+        // Aktionen (z. B. „Neue Aufgabe“) nur bei gültigen Dezimaleingaben ausführen.
+        // Seiten mit eigener Validierung (belege.html) prüfen selbst und zeigen Feldmeldungen.
+        if (
+          evt === "click" &&
+          typeof validiereDezimalEingaben === "function" &&
+          typeof pruefeDeutscheDezimalEingaben === "undefined" &&
+          el.matches &&
+          el.matches(".btn-zufall, .btn-uebernehmen")
+        ) {
+          if (!validiereDezimalEingaben()) {
+            try {
+              e.preventDefault();
+              e.stopPropagation();
+            } catch (err) {}
+            return;
+          }
+        }
         dispatchDataOn(el, "data-on-" + evt, e);
         if (el.getAttribute("data-prevent") === "true") {
           try {

@@ -292,9 +292,9 @@ function b10Runde(wert, schritt) {
 function b10LeseZahl(id, standard) {
   const feld = document.getElementById(id);
   if (!feld) return standard;
-  const text = String(feld.value).replace(",", ".").trim();
+  const text = String(feld.value).trim();
   if (text === "") return standard;
-  const wert = Number(text);
+  const wert = parseDeutscheZahl(text);
   return Number.isFinite(wert) ? wert : NaN;
 }
 

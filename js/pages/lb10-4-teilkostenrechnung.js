@@ -72,9 +72,11 @@ function getVal(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
-/** Liest einen Zahlenwert aus einem Eingabefeld und nutzt den Fallback bei ungültigem Wert. */
+/** Liest einen Zahlenwert (deutsche Schreibweise) aus einem Eingabefeld und nutzt den Fallback bei ungültigem Wert. */
 function getNum(id, fallback = 0) {
-  return parseFloat(document.getElementById(id)?.value) || fallback;
+  const roh = document.getElementById(id)?.value;
+  if (roh === undefined || String(roh).trim() === "") return fallback;
+  return leseDeutscheZahl(roh, fallback);
 }
 
 /** Rundet einen Wert auf das nächste Vielfache von step. */
@@ -566,6 +568,12 @@ function tkKurzTabelleHtml(daten, mitZusatz = false) {
 
 /** Startet je nach gewählter Variante und Produktanzahl den passenden Aufgabengenerator. */
 function generiereAufgabe() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   const variante = getVal("tkVariante") || "betriebsergebnis";
   // Generator passend zu Variante und Produktanzahl aufrufen
   switch (variante) {

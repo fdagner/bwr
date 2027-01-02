@@ -40,7 +40,7 @@
       category: "grafiken",
       title: "Eigenes Logo",
       description:
-        "Logo für ein Modellunternehmen – Form, Kürzel (max. 7 Zeichen) und Akzentfarbe sind frei wählbar.",
+        "Logo für ein Modellunternehmen – Form, Kürzel (max. 10 Zeichen) und Akzentfarbe sind frei wählbar.",
       image: "showroom/logo.svg",
       link: "index.html#modellunternehmen",
     },

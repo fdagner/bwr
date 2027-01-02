@@ -394,9 +394,9 @@ function zufallswerteSetzen() {
     9000, 12000, 18000, 24000, 30000, 60000,
   ]);
   document.getElementById("laufzeitInput").value = pick([3, 4, 5, 6]);
-  document.getElementById("zinsInput").value = pick([
-    2, 2.5, 3, 3.5, 4, 4.5, 5, 6,
-  ]);
+  document.getElementById("zinsInput").value = formatiereDeutscheZahl(
+    pick([2, 2.5, 3, 3.5, 4, 4.5, 5, 6]),
+  );
   zeigeDarlehensAufgabe();
 }
 
@@ -414,9 +414,14 @@ function zeigeDarlehensAufgabe() {
   if (art === "zufall") art = pick(Object.keys(ARTEN));
 
   // ===== Validierung =====
-  let K = parseFloat(document.getElementById("kreditInput").value);
-  let n = parseInt(document.getElementById("laufzeitInput").value, 10);
-  let p = parseFloat(document.getElementById("zinsInput").value);
+  let K = leseDeutscheZahl(
+    document.getElementById("kreditInput").value,
+    NaN,
+  );
+  let n = Math.trunc(
+    leseDeutscheZahl(document.getElementById("laufzeitInput").value, NaN),
+  );
+  let p = leseDeutscheZahl(document.getElementById("zinsInput").value, NaN);
 
   let hinweis = [];
 

@@ -622,6 +622,12 @@ function onArtChange() {
 
 /** Erzeugt per Button eine neue Aufgabe mit neuem Diagramm und Text. */
 function onNeueAufgabe() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   updateChartAndText();
 }
 

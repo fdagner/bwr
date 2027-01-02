@@ -114,14 +114,14 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
     <script src="js/helpers/joditeditor.js?v=101"></script>
@@ -186,7 +186,7 @@
                 <legend>Zeitraum</legend>
                 <div class="form-field">
                   <label for="period">Zeitraum</label>
-                  <input type="number" id="period" value="8" min="6" max="13" />
+                  <input type="text" inputmode="decimal" autocomplete="off" data-decimal="de" id="period" value="8" min="6" max="13" />
                 </div>
                 <div class="form-field">
                   <label for="timeframe">Einheit</label>
@@ -198,7 +198,7 @@
                   <label for="year"
                     >Jahr für den Schlusswert (nur bei Monate)</label
                   >
-                  <input type="number" id="year" min="1900" max="2100" />
+                  <input type="text" inputmode="decimal" autocomplete="off" data-decimal="de" id="year" min="1900" max="2100" />
                 </div>
               </fieldset>
             </div>
@@ -274,7 +274,7 @@
     </main>
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
     <script src="js/helpers/scorm-export.js?v=42"></script>
-    <script src="js/pages/lb9-4-aktienkurs.js?v=30"></script>
+    <script src="js/pages/lb9-4-aktienkurs.js?v=31"></script>
     <script src="js/helpers/collection.js?v=39"></script>
     <div w3-include-html="partials/footer.html"></div>
       <script src="js/helpers/export-kommentare.js?v=13"></script>

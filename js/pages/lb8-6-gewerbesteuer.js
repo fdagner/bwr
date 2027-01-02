@@ -111,20 +111,13 @@ function generateRandomHebesatz() {
 // ============================================================================
 
 /**
- * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen, optional
- * Tausenderpunkte wie "221.000" oder "1.234,56"). Ein Dezimalpunkt wie
- * "499999.99" ist nicht zulässig und liefert `NaN`.
+ * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen, keine Punkte).
  *
  * @param {string|number} wert Eingabewert.
  * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
  */
 function parseDeutscheZahlGst(wert) {
-  const text = String(wert ?? "")
-    .trim()
-    .replace(/[€\s]/g, "");
-  if (text === "") return NaN;
-  if (!/^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(text)) return NaN;
-  return parseFloat(text.replace(/\./g, "").replace(",", "."));
+  return parseDeutscheZahl(wert);
 }
 
 /** Prüft einen Eingabewert auf eine nicht-negative Zahl und liefert Wert bzw. Fehlermeldung. */
@@ -133,7 +126,7 @@ function validatePositiveNumber(val, fieldName) {
   if (Number.isNaN(n) || n < 0)
     return {
       valid: false,
-      error: `"${fieldName}" muss eine positive Zahl sein (Dezimalzahlen mit Komma, z. B. 1.234,56).`,
+      error: `"${fieldName}" muss eine positive Zahl sein (Dezimalzahlen mit Komma, z. B. 1234,56).`,
     };
   return { valid: true, value: n };
 }
@@ -627,8 +620,8 @@ function setzeZufallswerte() {
   const elG = document.getElementById("inputGewerbeertrag");
   const elF = document.getElementById("inputFreibetrag");
   const elH = document.getElementById("inputHebesatz");
-  if (elG) elG.value = gewerbeertrag.toLocaleString("de-DE");
-  if (elF) elF.value = freibetrag.toLocaleString("de-DE");
+  if (elG) elG.value = formatiereDeutscheZahl(gewerbeertrag);
+  if (elF) elF.value = formatiereDeutscheZahl(freibetrag);
   if (elH) elH.value = hebesatz;
 
   const elM = document.getElementById("inputSteuermesszahl");

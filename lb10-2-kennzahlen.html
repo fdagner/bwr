@@ -117,7 +117,7 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
@@ -125,7 +125,7 @@
     <script src="js/helpers/kontenplan.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
     <script src="js/helpers/company-loader.js?v=3"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -267,7 +267,7 @@
                 <span class="kennzahl-ziel">
                   <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-barLiq-min"
                     value="10"
                     min="0"
@@ -277,7 +277,7 @@
                   />
                   % bis
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-barLiq-max"
                     value="30"
                     min="0"
@@ -296,7 +296,7 @@
                 <span class="kennzahl-ziel">
                   <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-einzugsLiq-min"
                     value="100"
                     min="0"
@@ -306,7 +306,7 @@
                   />
                   % bis
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-einzugsLiq-max"
                     value="120"
                     min="0"
@@ -325,7 +325,7 @@
                 <span class="kennzahl-ziel">
                   <span style="flex-basis: 100%">Zielkorridor:</span>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-deckung1-min"
                     value="70"
                     min="0"
@@ -335,7 +335,7 @@
                   />
                   % bis
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-deckung1-max"
                     value="100"
                     min="0"
@@ -354,7 +354,7 @@
                 <span class="kennzahl-ziel">
                   gut über
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-deckung2-grenze"
                     value="100"
                     min="0"
@@ -373,7 +373,7 @@
                 <span class="kennzahl-ziel">
                   schwach unter
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-ekRent-schwach"
                     value="6"
                     min="0"
@@ -383,7 +383,7 @@
                   />
                   % · solide ab
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-ekRent-solide"
                     value="10"
                     min="0"
@@ -393,7 +393,7 @@
                   />
                   % · gut über
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ziel-ekRent-gut"
                     value="15"
                     min="0"
@@ -587,7 +587,7 @@
     <div w3-include-html="partials/footer.html"></div>
     <script src="js/helpers/scorm-export.js?v=42"></script>
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
-    <script src="js/pages/lb10-2-kennzahlen.js?v=41"></script>
+    <script src="js/pages/lb10-2-kennzahlen.js?v=42"></script>
       <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>
 </html>

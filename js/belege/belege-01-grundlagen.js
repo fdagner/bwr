@@ -330,7 +330,7 @@ const FormatHelper = {
   // Auf 2 Dezimalstellen runden
   roundToTwo: (num) => Math.round(num * 100) / 100,
 
-  // Zahl mit Tausenderpunkt formatieren
+  // Zahl mit deutschem Dezimalkomma formatieren (keine Tausenderpunkte)
   number: (number) => new Intl.NumberFormat("de-DE").format(number),
 
   // Zahl mit Leerzeichen statt Punkt formatieren
@@ -357,24 +357,6 @@ const FormatHelper = {
 };
 
 /**
- * Parst eine deutsche Zahleneingabe (Komma als Dezimalzeichen, optional
- * Tausenderpunkte in korrekter Gruppierung wie "1.234,56").
- *
- * Ein Dezimalpunkt wie "499999.99" ist nicht zulässig und liefert `NaN`.
- *
- * @param {string|number} wert Eingabewert.
- * @returns {number} Zahl oder `NaN` bei ungültiger Eingabe.
- */
-function parseDeutscheZahl(wert) {
-  const text = String(wert ?? "")
-    .trim()
-    .replace(/[€\s]/g, "");
-  if (text === "") return NaN;
-  if (!/^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(text)) return NaN;
-  return parseFloat(text.replace(/\./g, "").replace(",", "."));
-}
-
-/**
  * Liest einen optionalen deutschen Zahlenwert; ungültige Eingaben ergeben den Fallback.
  *
  * @param {string|number} wert Eingabewert.
@@ -382,8 +364,7 @@ function parseDeutscheZahl(wert) {
  * @returns {number} Zahl oder Fallback.
  */
 function belegeZahlWert(wert, fallback = 0) {
-  const zahl = parseDeutscheZahl(wert);
-  return Number.isNaN(zahl) ? fallback : zahl;
+  return leseDeutscheZahl(wert, fallback);
 }
 
 /**
@@ -393,7 +374,7 @@ function belegeZahlWert(wert, fallback = 0) {
  * @returns {string} Text mit Komma statt Punkt.
  */
 function belegeZahlText(wert) {
-  return String(wert ?? "").replace(".", ",");
+  return formatiereDeutscheZahl(wert);
 }
 
 /**
@@ -412,11 +393,11 @@ function getNumericValue(inputId) {
 
 // Zeigt Dezimalpunkt-Eingaben sofort als ungültig an (Komma ist erlaubt).
 const BELEGE_DEZIMAL_HINWEIS =
-  "Bitte Dezimalzahlen mit Komma eingeben (z. B. 1.234,56) – Dezimalpunkte sind nicht erlaubt.";
+  "Bitte nur Zahlen eingeben. Dezimalstellen mit Komma trennen (z. B. 1234,56). Punkte sind nicht erlaubt.";
 
 /**
  * Markiert ein Dezimal-Eingabefeld als ungültig, wenn der Wert kein deutsches
- * Zahlenformat hat (insbesondere Dezimalpunkt statt Komma).
+ * Zahlenformat hat (Punkte sind nicht erlaubt, auch keine Tausenderpunkte).
  *
  * @param {HTMLElement} el Eingabefeld.
  * @returns {void}
@@ -428,7 +409,7 @@ function belegePruefeDezimalFeld(el) {
   const gueltig = text === "" || !Number.isNaN(parseDeutscheZahl(text));
   el.classList.toggle("input-invalid", !gueltig);
   if (gueltig) {
-    if (el.title === BELEGE_DEZIMAL_HINWEIS) el.title = "";
+    if (el.title === BELEGE_DEZIMAL_HINWEIS || el.title === "Ungültige Eingabe") el.title = "";
   } else {
     el.title = BELEGE_DEZIMAL_HINWEIS;
   }

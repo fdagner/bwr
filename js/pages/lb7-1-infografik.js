@@ -90,27 +90,27 @@ function containsHtml(str) {
 }
 
 /**
- * Validates a numeric input string, allowing integers and decimals.
+ * Validates a numeric input string (German decimal comma only).
  *
  * @param {string} val Input value to validate.
  * @returns {boolean} `true` when the value is an accepted number format.
  */
 function isValidNumber(val) {
-  return (
-    /^-?\d{0,12}([.,]\d{0,6})?$/.test(val.trim()) &&
-    val.trim() !== "" &&
-    val.trim() !== "-"
-  );
+  const t = String(val ?? "").trim();
+  return /^-?\d{0,12}(,\d{0,6})?$/.test(t) && t !== "" && t !== "-";
 }
 
 /**
- * Parses a localized number string that may use a comma as decimal separator.
+ * Parses a localized number string that uses a comma as decimal separator.
+ * Decimal points are rejected.
  *
  * @param {string|number} s Value to parse.
  * @returns {number} Parsed floating-point number.
  */
 function parseNum(s) {
-  return parseFloat(String(s).replace(",", "."));
+  const t = String(s ?? "").trim();
+  if (!/^-?\d+(?:,\d+)?$/.test(t)) return NaN;
+  return parseFloat(t.replace(",", "."));
 }
 
 /**
@@ -166,8 +166,8 @@ function numericKeyGuard(e) {
     !e.target.value.includes("-")
   )
     return;
-  // Allow comma or period as decimal separator (only once).
-  if ((e.key === "," || e.key === ".") && !/[,.]/.test(e.target.value)) return;
+  // Allow comma as decimal separator (only once). Decimal points are not allowed.
+  if (e.key === "," && !e.target.value.includes(",")) return;
   // Allow Ctrl/Cmd + A/C/V/X/Z.
   if (
     (e.ctrlKey || e.metaKey) &&
@@ -216,11 +216,10 @@ function validateValueInput(el) {
  */
 function sanitizeNumberPaste(e) {
   e.preventDefault();
-  const t = (e.clipboardData || window.clipboardData)
-    .getData("text/plain")
-    .replace(/[^0-9.,-]/g, "")
-    .slice(0, 20);
-  document.execCommand("insertText", false, t);
+  const raw = (e.clipboardData || window.clipboardData).getData("text/plain");
+  // Reject decimal points; keep digits, optional leading minus, one comma.
+  const cleaned = raw.replace(/[^0-9,\-]/g, "").slice(0, 20);
+  document.execCommand("insertText", false, cleaned);
 }
 
 /**

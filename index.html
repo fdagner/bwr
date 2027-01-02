@@ -105,12 +105,12 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
 
     <!-- Skripte -->
     <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/company-loader.js?v=3"></script>
   </head>
@@ -129,9 +129,7 @@
       </section>
 
       <section id="showroom" class="showroom" aria-labelledby="showroomTitle">
-        <h2 id="showroomTitle">
-          Beispiele entdecken
-        </h2>
+        <h2 id="showroomTitle">Beispiele entdecken</h2>
         <div
           id="showroomFilters"
           class="showroom-filters"
@@ -166,22 +164,13 @@
       <section id="modellunternehmen">
         <h2>Modellunternehmen verwalten</h2>
 
-        <div
-          class="modellunternehmen-section"
-
-        >
-          <label
-            for="allCompaniesDropdown"
-
-          >
+        <div class="modellunternehmen-section">
+          <label for="allCompaniesDropdown">
             Alle verfügbaren Unternehmen:
           </label>
           <div class="company-select-row">
             <div class="flex-row">
-              <select
-                id="allCompaniesDropdown"
-
-              >
+              <select id="allCompaniesDropdown">
                 <option value="">— Bitte auswählen —</option>
               </select>
               <button
@@ -194,10 +183,7 @@
             </div>
           </div>
 
-          <div
-            id="companyPreview"
-
-          >
+          <div id="companyPreview">
             Wählen Sie ein Unternehmen aus, um Details zu sehen.
           </div>
           <div id="companyOverviewExport" class="export-buttons hidden">
@@ -232,7 +218,13 @@
               Quelltext
             </button>
           </div>
-          <div id="myCompanyStatus" class="hidden" role="status" aria-live="polite" aria-atomic="true">
+          <div
+            id="myCompanyStatus"
+            class="hidden"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <strong>Aktuell als Modellunternehmen gespeichert:</strong>
             <span id="myCompanyName">-</span>
             <button
@@ -248,10 +240,7 @@
           <summary>
             <strong>Unternehmen importieren/exportieren</strong>
           </summary>
-          <div
-            class="modellunternehmen-section"
-
-          >
+          <div class="modellunternehmen-section">
             <p>
               Importieren/exportieren Sie eine Liste von Unternehmen. Die Daten
               werden nur im Browser gespeichert. Importierte Unternehmen, die
@@ -262,10 +251,7 @@
 
             <!-- Drag & Drop + Upload Bereich -->
             <div id="dropZone" class="drop-zone">
-              <label
-                for="fileInput"
-                class="drop-zone-label"
-              >
+              <label for="fileInput" class="drop-zone-label">
                 .yml-Datei hochladen (Drag & Drop oder Klick)
               </label>
 
@@ -276,18 +262,17 @@
                 data-on-change='[{"fn":"handleFileUpload","args":[]}]'
               />
 
-              <p
-                id="dropZoneText"
-                class="drop-zone-text"
-              >
+              <p id="dropZoneText" class="drop-zone-text">
                 Datei hierher ziehen oder klicken
               </p>
             </div>
             <div>
               <strong>Status:</strong>
               <span
-                id="localStorageStatus" role="status" aria-live="polite" aria-atomic="true"
-
+                id="localStorageStatus"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
               >
                 Lädt...
               </span>
@@ -310,7 +295,7 @@
         <details>
           <summary><strong>Unternehmen manuell hinzufügen</strong></summary>
           <h3>Meine hinzugefügten Unternehmen</h3>
-          <div id="userCompanyList" >
+          <div id="userCompanyList">
             <!-- Wird dynamisch gefüllt -->
           </div>
           <div class="box company-form-box">
@@ -406,9 +391,10 @@
                       accept="image/svg+xml"
                       data-on-change='[{"fn":"handleLogoUpload","args":["__EVENT__"]}]'
                     />
-                    <small class="form-hint">Max. 500KB | Nur SVG (optional)</small
+                    <small class="form-hint"
+                      >Max. 500KB | Nur SVG (optional)</small
                     >
-                    <div id="logoPreview" >
+                    <div id="logoPreview">
                       <small class="form-hint">Keine Datei ausgewählt</small>
                     </div>
                   </div>
@@ -536,10 +522,7 @@
                         placeholder="DE89370400440532013000"
                         maxlength="34"
                       />
-                      <label
-
-                        title="Zufallswert generieren"
-                      >
+                      <label title="Zufallswert generieren">
                         <input
                           type="checkbox"
                           id="randomIBAN"
@@ -560,10 +543,7 @@
                         placeholder="COBADEFFXXX"
                         maxlength="11"
                       />
-                      <label
-
-                        title="Zufallswert generieren"
-                      >
+                      <label title="Zufallswert generieren">
                         <input
                           type="checkbox"
                           id="randomBIC"
@@ -584,10 +564,7 @@
                         placeholder="DE123456789"
                         maxlength="25"
                       />
-                      <label
-
-                        title="Zufallswert generieren"
-                      >
+                      <label title="Zufallswert generieren">
                         <input
                           type="checkbox"
                           id="randomUstID"
@@ -608,10 +585,7 @@
                         placeholder="181/001/11111"
                         maxlength="20"
                       />
-                      <label
-
-                        title="Zufallswert generieren"
-                      >
+                      <label title="Zufallswert generieren">
                         <input
                           type="checkbox"
                           id="randomSteuernummer"
@@ -648,7 +622,8 @@
                       <label for="newCompanyAWR"
                         ><strong>AWR</strong> – Rohstoffe</label
                       >
-                      <textarea class="company-textarea"
+                      <textarea
+                        class="company-textarea"
                         id="newCompanyAWR"
                         rows="5"
                         placeholder="z.B. Fichtenholzdecken&#10;Ahornholzböden"
@@ -658,7 +633,8 @@
                       <label for="newCompanyAWF"
                         ><strong>AWF</strong> – Fremdbauteile</label
                       >
-                      <textarea class="company-textarea"
+                      <textarea
+                        class="company-textarea"
                         id="newCompanyAWF"
                         rows="5"
                         placeholder="z.B. Mechaniken&#10;Saitensets"
@@ -668,7 +644,8 @@
                       <label for="newCompanyAWH"
                         ><strong>AWH</strong> – Hilfsstoffe</label
                       >
-                      <textarea class="company-textarea"
+                      <textarea
+                        class="company-textarea"
                         id="newCompanyAWH"
                         rows="5"
                         placeholder="z.B. Holzleime&#10;Schellacklösungen"
@@ -678,7 +655,8 @@
                       <label for="newCompanyAWB"
                         ><strong>AWB</strong> – Betriebsstoffe</label
                       >
-                      <textarea class="company-textarea"
+                      <textarea
+                        class="company-textarea"
                         id="newCompanyAWB"
                         rows="5"
                         placeholder="z.B. Strom&#10;Maschinenöle"
@@ -708,10 +686,7 @@
               </div>
 
               <div class="company-form-actions">
-                <button
-                  type="submit"
-                  class="btn-success btn-success--large"
-                >
+                <button type="submit" class="btn-success btn-success--large">
                   ✓ Unternehmen hinzufügen
                 </button>
               </div>
@@ -802,11 +777,11 @@
             </div>
 
             <div class="form-field">
-              <label for="logoGenText">Kürzel (max. 7 Zeichen):</label>
+              <label for="logoGenText">Kürzel (max. 10 Zeichen):</label>
               <input
                 type="text"
                 id="logoGenText"
-                maxlength="7"
+                maxlength="10"
                 placeholder="z.B. ABC"
                 autocomplete="off"
                 data-on-input='[{"fn":"handleLogoGeneratorTextInput","args":[]}]'
@@ -845,6 +820,5 @@
     <script src="js/pages/anleitungen.js?v=9"></script>
     <script src="js/pages/index.js?v=40"></script>
     <div w3-include-html="partials/footer.html"></div>
-
   </body>
 </html>

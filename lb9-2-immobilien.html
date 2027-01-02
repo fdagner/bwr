@@ -112,12 +112,12 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -236,7 +236,7 @@
                     >Kaufpreis Grundstück (€)</label
                   >
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="immoGrundstueckInput"
                     placeholder="z. B. 240000"
                     min="10000"
@@ -245,7 +245,7 @@
                   />
                   <label for="immoGebaeudeInput">Kaufpreis Gebäude (€)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="immoGebaeudeInput"
                     placeholder="z. B. 320000"
                     min="0"
@@ -260,7 +260,7 @@
                 <div class="form-field">
                   <label for="immoSteuerInput">Grunderwerbsteuer (%)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="immoSteuerInput"
                     placeholder="z. B. 3,5"
                     min="0"
@@ -269,7 +269,7 @@
                   />
                   <label for="immoNotarInput">Notarkosten netto (€)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="immoNotarInput"
                     placeholder="z. B. 1600"
                     min="500"
@@ -491,7 +491,7 @@
 
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
     <script src="js/helpers/scorm-export.js?v=42"></script>
-    <script src="js/pages/lb9-2-immobilien.js?v=81"></script>
+    <script src="js/pages/lb9-2-immobilien.js?v=82"></script>
     <div w3-include-html="partials/footer.html"></div>
     <script src="js/helpers/export-kommentare.js?v=13"></script>
   </body>

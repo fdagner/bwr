@@ -43,6 +43,12 @@ function addInput() {
  * Erstellt die GIFT-Fragen mit Antwortoptionen und Stashdrop-Codes und lädt die Datei herunter.
  */
 function generateQuestions() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   // Array mit den eingegebenen Codes und Gewichten erstellen
   const codeInputs = document.getElementsByName("code[]");
   const weightInputs = document.getElementsByName("code_weight[]");

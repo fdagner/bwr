@@ -90,13 +90,13 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -164,7 +164,7 @@
               <div class="form-field">
                 <label for="kreditInput">Kreditsumme (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="kreditInput"
                   value="10000"
                   min="1000"
@@ -173,7 +173,7 @@
                 />
                 <label for="laufzeitInput">Laufzeit (Jahre)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="laufzeitInput"
                   value="5"
                   min="2"
@@ -182,7 +182,7 @@
                 />
                 <label for="zinsInput">Zinssatz (% p. a.)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="zinsInput"
                   value="4"
                   min="0.5"
@@ -352,7 +352,7 @@
 
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
     <script src="js/helpers/scorm-export.js?v=42"></script>
-    <script src="js/pages/lb9-3-darlehen.js?v=10"></script>
+    <script src="js/pages/lb9-3-darlehen.js?v=11"></script>
     <div w3-include-html="partials/footer.html"></div>
       <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>

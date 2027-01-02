@@ -117,11 +117,11 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
 
     <!-- Skripte -->
     <script src="js/helpers/menu.js?v=21"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/libraries/apexcharts.min.js"></script>
   </head>
 
@@ -138,7 +138,7 @@
             <h3>Materialkosten</h3>
             <label for="fertigungsmaterial">Fertigungsmaterial (€):</label>
             <input
-              type="number"
+              type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
               id="fertigungsmaterial"
               min="0"
               max="99000000"
@@ -150,7 +150,7 @@
               >Materialgemeinkostenzuschlagssatz (%):</label
             >
             <input
-              type="number"
+              type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
               id="zuschlagssatz"
               min="1"
               max="25"
@@ -208,7 +208,7 @@
           <h3>Fertigungskosten</h3>
           <label for="fertigungslöhne">Fertigungslöhne (€):</label>
           <input
-            type="number"
+            type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
             id="fertigungslöhne"
             min="0"
             max="99000000"
@@ -220,7 +220,7 @@
             >Fertigungsgemeinkosten in (%):</label
           >
           <input
-            type="number"
+            type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
             id="fertigungsgemeinkosten"
             min="100"
             max="200"
@@ -230,7 +230,7 @@
         <div>
           <label for="sondereinzelkosten">Sondereinzelkosten (€):</label>
           <input
-            type="number"
+            type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
             id="sondereinzelkosten"
             min="0"
             max="99000000"
@@ -265,6 +265,6 @@
       <div id="pieChart"></div>
     </main>
     <div w3-include-html="partials/footer.html"></div>
-    <script src="js/pages/lb10-3-vollkostenrechnung-inline.js"></script>
+    <script src="js/pages/lb10-3-vollkostenrechnung-inline.js?v=1"></script>
   </body>
 </html>

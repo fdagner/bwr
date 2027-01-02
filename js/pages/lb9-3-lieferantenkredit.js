@@ -171,7 +171,7 @@ function lkFmtProzent(value) {
 function lkLeseInput(id, fallback) {
   const el = document.getElementById(id);
   if (!el || el.value === "") return fallback;
-  const value = parseFloat(String(el.value).replace(",", "."));
+  const value = parseDeutscheZahl(String(el.value));
   return Number.isNaN(Number(value)) ? fallback : value;
 }
 
@@ -788,7 +788,7 @@ function lkValidiereInputs() {
       el.classList.add("lk-input-fehler");
       return;
     }
-    const value = parseFloat(raw.replace(",", "."));
+    const value = parseDeutscheZahl(raw);
     if (Number.isNaN(Number(value))) {
       errors.push(`„${rule.label}“: Bitte eine gültige Zahl.`);
       el.classList.add("lk-input-fehler");
@@ -1178,11 +1178,14 @@ function zufallswerteSetzenLieferantenkredit() {
   const kondition = pick(LK_KONDITIONEN);
   const zins = pick(LK_KONTOKORRENTZINSEN);
 
-  document.getElementById("lkRechnungsbetrag").value = netto;
-  document.getElementById("lkSkonto").value = kondition.skonto;
+  document.getElementById("lkRechnungsbetrag").value =
+    formatiereDeutscheZahl(netto);
+  document.getElementById("lkSkonto").value = formatiereDeutscheZahl(
+    kondition.skonto,
+  );
   document.getElementById("lkSkontofrist").value = kondition.frist;
   document.getElementById("lkZahlungsziel").value = kondition.ziel;
-  document.getElementById("lkZins").value = zins;
+  document.getElementById("lkZins").value = formatiereDeutscheZahl(zins);
 
   // Kaufdatum nur vorbelegen; eine bewusste Eingabe bleibt erhalten.
   const datumInput = document.getElementById("lkKaufdatum");

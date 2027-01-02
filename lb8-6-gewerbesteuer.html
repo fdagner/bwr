@@ -112,12 +112,12 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/company-loader.js?v=3"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -169,10 +169,10 @@
                 <input
                   type="text"
                   id="inputGewerbeertrag"
-                  placeholder="z. B. 275.400"
+                  placeholder="z. B. 275400"
                   autocomplete="off"
-                  inputmode="numeric"
-                  data-numeric="1"
+                  inputmode="decimal"
+                  data-decimal="de"
                   min="0"
                   max="100000000"
                 />
@@ -183,10 +183,10 @@
                 <input
                   type="text"
                   id="inputFreibetrag"
-                  placeholder="z. B. 24.500"
+                  placeholder="z. B. 24500"
                   autocomplete="off"
-                  inputmode="numeric"
-                  data-numeric="1"
+                  inputmode="decimal"
+                  data-decimal="de"
                   min="0"
                   max="100000000"
                 />
@@ -213,7 +213,7 @@
                   value="3,5"
                   autocomplete="off"
                   inputmode="decimal"
-                  data-numeric="1"
+                  data-decimal="de"
                   min="0"
                   max="100"
                 />
@@ -226,8 +226,8 @@
                   id="inputHebesatz"
                   placeholder="z. B. 370"
                   autocomplete="off"
-                  inputmode="numeric"
-                  data-numeric="1"
+                  inputmode="decimal"
+                  data-decimal="de"
                   min="0"
                   max="1000"
                 />
@@ -242,8 +242,8 @@
                   id="inputGrundsteuerA"
                   value="340"
                   autocomplete="off"
-                  inputmode="numeric"
-                  data-numeric="1"
+                  inputmode="decimal"
+                  data-decimal="de"
                   min="0"
                   max="100000"
                 />
@@ -256,8 +256,8 @@
                   id="inputGrundsteuerB"
                   value="340"
                   autocomplete="off"
-                  inputmode="numeric"
-                  data-numeric="1"
+                  inputmode="decimal"
+                  data-decimal="de"
                   min="0"
                   max="100000"
                 />
@@ -407,7 +407,7 @@
       <!-- Ende KI-Assistent -->
     </main>
 
-    <script src="js/pages/lb8-6-gewerbesteuer.js?v=7"></script>
+    <script src="js/pages/lb8-6-gewerbesteuer.js?v=8"></script>
     <div w3-include-html="partials/footer.html"></div>
     `n
   </body>

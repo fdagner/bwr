@@ -111,13 +111,13 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -192,7 +192,7 @@
                 <input type="date" id="lkKaufdatum" />
                 <label for="lkRechnungsbetrag">Rechnungsbetrag netto (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="lkRechnungsbetrag"
                   min="500"
                   max="100000"
@@ -201,7 +201,7 @@
                 />
                 <label for="lkSkonto">Skonto (%)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="lkSkonto"
                   min="0"
                   max="10"
@@ -210,7 +210,7 @@
                 />
                 <label for="lkSkontofrist">Skontofrist (Tage)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="lkSkontofrist"
                   min="1"
                   max="90"
@@ -224,7 +224,7 @@
               <div class="form-field">
                 <label for="lkZahlungsziel">Zahlungsziel (Tage)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="lkZahlungsziel"
                   min="2"
                   max="180"
@@ -233,7 +233,7 @@
                 />
                 <label for="lkZins">Kontokorrentzins (% p. a.)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="lkZins"
                   min="0"
                   max="30"
@@ -436,7 +436,7 @@
 
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
     <script src="js/helpers/scorm-export.js?v=42"></script>
-    <script src="js/pages/lb9-3-lieferantenkredit.js?v=10"></script>
+    <script src="js/pages/lb9-3-lieferantenkredit.js?v=11"></script>
     <script src="js/helpers/export-buttons.js?v=7"></script>
     <div w3-include-html="partials/footer.html"></div>
       <script src="js/helpers/export-kommentare.js?v=13"></script>

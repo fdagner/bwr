@@ -1588,6 +1588,13 @@ legend {
   line-height: 1.4;
 }
 
+input.input-invalid,
+textarea.input-invalid,
+select.input-invalid {
+  border-color: var(--danger, #c62828) !important;
+  background-color: #fff5f5 !important;
+}
+
 /* Input Groups (für mehrere Inputs nebeneinander) */
 .input-group {
   display: flex;

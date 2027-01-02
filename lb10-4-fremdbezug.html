@@ -115,12 +115,12 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -177,7 +177,7 @@
               <div class="form-field" style="margin-top: 10px">
                 <label for="mengeInput">Stückzahl / Menge</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="mengeInput"
                   placeholder="z. B. 600"
                   min="10"
@@ -201,7 +201,7 @@
                     >Listeneinkaufspreis (€)</label
                   >
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="listeneinkaufspreisInput"
                     placeholder="z. B. 60"
                     min="10"
@@ -212,7 +212,7 @@
                 <div>
                   <label for="rabattInput">Rabatt (%)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="rabattInput"
                     placeholder="z. B. 10"
                     min="0"
@@ -229,7 +229,7 @@
                 <div>
                   <label for="variableKostenInput">Variable Kosten (€)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="variableKostenInput"
                     placeholder="z. B. 30"
                     min="5"
@@ -240,7 +240,7 @@
                 <div>
                   <label for="fixkostenInput">Fixkosten gesamt (€)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="fixkostenInput"
                     placeholder="z. B. 15000"
                     min="0"
@@ -441,7 +441,7 @@
     <div w3-include-html="partials/footer.html"></div>
     <script src="js/helpers/scorm-export.js?v=42"></script>
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
-    <script src="js/pages/lb10-4-fremdbezug.js?v=20"></script>
+    <script src="js/pages/lb10-4-fremdbezug.js?v=21"></script>
       <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>
 </html>

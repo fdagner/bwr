@@ -196,16 +196,32 @@ pieChart.render();
 
 /** Liest die Eingabewerte, prüft sie und aktualisiert Balken- und Kreisdiagramm. */
 function updateChart() {
-  let fertigungsmaterialInput =
-    parseFloat(document.getElementById("fertigungsmaterial").value) || 0;
-  let zuschlagssatzInput =
-    parseFloat(document.getElementById("zuschlagssatz").value) || 0;
-  let fertigungslöhneInput =
-    parseFloat(document.getElementById("fertigungslöhne").value) || 0;
-  let fertigungsgemeinkostenInput =
-    parseFloat(document.getElementById("fertigungsgemeinkosten").value) || 0;
-  let sondereinzelkostenInput =
-    parseFloat(document.getElementById("sondereinzelkosten").value) || 0;
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
+  let fertigungsmaterialInput = leseDeutscheZahl(
+    document.getElementById("fertigungsmaterial").value,
+    0,
+  );
+  let zuschlagssatzInput = leseDeutscheZahl(
+    document.getElementById("zuschlagssatz").value,
+    0,
+  );
+  let fertigungslöhneInput = leseDeutscheZahl(
+    document.getElementById("fertigungslöhne").value,
+    0,
+  );
+  let fertigungsgemeinkostenInput = leseDeutscheZahl(
+    document.getElementById("fertigungsgemeinkosten").value,
+    0,
+  );
+  let sondereinzelkostenInput = leseDeutscheZahl(
+    document.getElementById("sondereinzelkosten").value,
+    0,
+  );
 
   // Validierungen
   if (zuschlagssatzInput < 1 || zuschlagssatzInput > 25) {

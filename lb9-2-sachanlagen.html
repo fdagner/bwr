@@ -115,12 +115,12 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -192,7 +192,7 @@
                 <div class="form-field">
                   <label for="akInput">Anschaffungspreis (€, netto)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="akInput"
                     placeholder="z. B. 42000"
                     min="800"
@@ -201,7 +201,7 @@
                   />
                   <label for="rabattInput">Rabatt (%)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="rabattInput"
                     placeholder="z. B. 10"
                     min="0"
@@ -212,7 +212,7 @@
                     >Anschaffungsnebenkosten (€)</label
                   >
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="bezugskostenInput"
                     placeholder="z. B. 800"
                     min="0"
@@ -227,7 +227,7 @@
                 <div class="form-field">
                   <label for="kaufMonatInput">Kaufmonat (1–12)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="kaufMonatInput"
                     placeholder="z. B. 4 (April)"
                     min="1"
@@ -236,7 +236,7 @@
                   />
                   <label for="ndInput">Nutzungsdauer (Jahre)</label>
                   <input
-                    type="number"
+                    type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                     id="ndInput"
                     placeholder="laut AfA-Tabelle"
                     min="1"
@@ -422,7 +422,7 @@
 
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
     <script src="js/helpers/scorm-export.js?v=42"></script>
-    <script src="js/pages/lb9-2-sachanlagen.js?v=11"></script>
+    <script src="js/pages/lb9-2-sachanlagen.js?v=12"></script>
     <div w3-include-html="partials/footer.html"></div>
       <script src="js/helpers/export-kommentare.js?v=13"></script>
 </body>

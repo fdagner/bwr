@@ -199,10 +199,14 @@ function validateAndGenerateChart() {
     "nettoverkaufserlösestück",
   );
 
-  const fixkosten = parseFloat(fixkostenInput.value);
-  const variablestückkosten = parseFloat(variablestückkostenInput.value);
-  const nettoverkaufserlösestück = parseFloat(
+  const fixkosten = leseDeutscheZahl(fixkostenInput.value, NaN);
+  const variablestückkosten = leseDeutscheZahl(
+    variablestückkostenInput.value,
+    NaN,
+  );
+  const nettoverkaufserlösestück = leseDeutscheZahl(
     nettoverkaufserlösestückInput.value,
+    NaN,
   );
 
   if (
@@ -330,12 +334,17 @@ function svgElementNachPng(svgEl, skalierung) {
 
 /** Erzeugt das Gewinnschwellendiagramm samt Aufgabentext, Lösung und Exportdaten. */
 async function generateChart() {
-  let fixkosten = parseFloat(document.getElementById("fixkosten").value);
-  let variablestückkosten = parseFloat(
-    document.getElementById("variablestückkosten").value,
+  let fixkosten = leseDeutscheZahl(
+    document.getElementById("fixkosten").value,
+    NaN,
   );
-  let nettoverkaufserlösestück = parseFloat(
+  let variablestückkosten = leseDeutscheZahl(
+    document.getElementById("variablestückkosten").value,
+    NaN,
+  );
+  let nettoverkaufserlösestück = leseDeutscheZahl(
     document.getElementById("nettoverkaufserlösestück").value,
+    NaN,
   );
   const unternehmen = gsAktuellesUnternehmen();
   const unternehmenHtml = gsEscHtml(unternehmen);

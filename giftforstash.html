@@ -112,13 +112,13 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
 
     <!-- Skripte -->
     <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/filesaver.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
   </head>
 
   <body>
@@ -169,14 +169,14 @@
         <div style="display: flex">
           <div id="input-container">
             <input type="text" name="code[]" value="" maxlength="20" aria-label="Stash-Code" /><input
-              type="number"
+              type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
               name="code_weight[]"
               value="1"
               min="0"
               max="1000000" aria-label="Gewichtung"
             /><br />
             <input type="text" name="code[]" value="" maxlength="20" aria-label="Stash-Code" /><input
-              type="number"
+              type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
               name="code_weight[]"
               value="1"
               min="0"
@@ -206,11 +206,11 @@
         />
         <!-- Auswahlfeld für die Anzahl der Antwortoptionen -->
         <p>Anzahl der Antwortoptionen:</p>
-        <input id="optionen-auswahl" type="number" min="1" max="10" value="4" aria-label="Anzahl der Antwortoptionen" />
+        <input id="optionen-auswahl" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" min="1" max="10" value="4" aria-label="Anzahl der Antwortoptionen" />
         <!-- Auswahlfeld für die Anzahl der Objekte pro Auswahl -->
         <p>Anzahl der Objekte pro Option</p>
         <input
-          type="number"
+          type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
           id="anzahl-stashdrop"
           name="anzahl-stashdrop"
           min="0"
@@ -224,7 +224,7 @@
         </p>
         <!-- Auswahlfeld für die Anzahl der Fragen -->
         <p>Anzahl der zu generierenden Fragen:</p>
-        <input id="anzahl-auswahl" type="number" min="1" max="30" value="10" aria-label="Anzahl der zu generierenden Fragen" />
+        <input id="anzahl-auswahl" type="text" inputmode="decimal" autocomplete="off" data-decimal="de" min="1" max="30" value="10" aria-label="Anzahl der zu generierenden Fragen" />
         <!-- Button zum Generieren der Fragen -->
         <button data-on-click='[{"fn":"generateQuestions","args":[]}]'>
           Fragen generieren
@@ -234,6 +234,6 @@
       </div>
     </main>
     <div w3-include-html="partials/footer.html"></div>
-    <script src="js/pages/giftforstash-inline.js?v=1"></script>
+    <script src="js/pages/giftforstash-inline.js?v=2"></script>
   </body>
 </html>

@@ -115,14 +115,14 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/helpers/kontenplan.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/helper-ki-prompt.js?v=1"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -421,7 +421,7 @@
               <div class="form-field">
                 <label for="avMengeA">Menge</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avMengeA"
                   min="1"
                   max="10000"
@@ -433,7 +433,7 @@
               <div class="form-field">
                 <label for="avEinzelpreisA">Einzelpreis (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avEinzelpreisA"
                   min="0.01"
                   max="50000"
@@ -445,7 +445,7 @@
               <div class="form-field">
                 <label for="avRabattA">Rabatt (%)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avRabattA"
                   min="0"
                   max="40"
@@ -457,7 +457,7 @@
               <div class="form-field">
                 <label for="avSkontoA">Skonto (%)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avSkontoA"
                   min="0"
                   max="5"
@@ -469,7 +469,7 @@
               <div class="form-field">
                 <label for="avBzkA">Bezugskosten (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avBzkA"
                   min="25"
                   max="500"
@@ -484,7 +484,7 @@
               <div class="form-field">
                 <label for="avMengeB">Menge</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avMengeB"
                   min="1"
                   max="10000"
@@ -496,7 +496,7 @@
               <div class="form-field">
                 <label for="avEinzelpreisB">Einzelpreis (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avEinzelpreisB"
                   min="0.01"
                   max="50000"
@@ -508,7 +508,7 @@
               <div class="form-field">
                 <label for="avRabattB">Rabatt (%)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avRabattB"
                   min="0"
                   max="40"
@@ -520,7 +520,7 @@
               <div class="form-field">
                 <label for="avSkontoB">Skonto (%)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avSkontoB"
                   min="0"
                   max="5"
@@ -532,7 +532,7 @@
               <div class="form-field">
                 <label for="avBzkB">Bezugskosten (€)</label>
                 <input
-                  type="number"
+                  type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                   id="avBzkB"
                   min="25"
                   max="500"
@@ -725,7 +725,7 @@
     </main>
     <script src="js/helpers/scorm-export.js?v=42"></script>
     <script src="js/helpers/moodle-aitext.js?v=12"></script>
-    <script src="js/pages/lb8-2-angebotsvergleich.js?v=23"></script>
+    <script src="js/pages/lb8-2-angebotsvergleich.js?v=24"></script>
     <div w3-include-html="partials/footer.html"></div>
     <script src="js/helpers/export-kommentare.js?v=13"></script>
   </body>

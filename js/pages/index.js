@@ -295,7 +295,10 @@ function buildOverviewFragment(company, logoSrc) {
     ["Fremdbauteile", "AWF"],
     ["Hilfsstoffe", "AWH"],
     ["Betriebsstoffe", "AWB"],
-  ].map(([label, key]) => ({ label, names: getOverviewWerkstoffNames(u, key) }));
+  ].map(([label, key]) => ({
+    label,
+    names: getOverviewWerkstoffNames(u, key),
+  }));
 
   const hatWerkstoffe = werkstoffKategorien.some(
     (kategorie) => kategorie.names.length > 0,
@@ -820,7 +823,7 @@ function handleLogoUpload(event) {
 // ============================================================================
 // LOGO-GENERATOR (eigenes Modellunternehmen)
 // ============================================================================
-// Erzeugt aus Form (Sechseck, Stern, Quadrat, Kreis), Kürzel (max. 7 Zeichen)
+// Erzeugt aus Form (Sechseck, Stern, Quadrat, Kreis), Kürzel (max. 10 Zeichen)
 // und der Akzentfarbe ein SVG-Logo. Das Ergebnis wird wie ein hochgeladenes
 // Logo als Base64-Data-URL in `uploadedLogoBase64` gehalten. Die Bausteine
 // werden intern als `_logoGenerator` am Unternehmen gespeichert, damit sich
@@ -861,9 +864,7 @@ function shadeLogoColor(color, ratio) {
   const parts = [0, 2, 4].map((i) => {
     const channel = parseInt(hex.slice(i, i + 2), 16);
     const value =
-      ratio >= 0
-        ? channel + (255 - channel) * ratio
-        : channel * (1 + ratio);
+      ratio >= 0 ? channel + (255 - channel) * ratio : channel * (1 + ratio);
     return Math.max(0, Math.min(255, Math.round(value)))
       .toString(16)
       .padStart(2, "0");
@@ -887,7 +888,7 @@ function logoColorLuminance(color) {
 
 /**
  * Bereinigt das Kürzel für das Logo (Großbuchstaben, Ziffern, Bindestrich
- * und Leerzeichen, max. 7 Zeichen).
+ * und Leerzeichen, max. 10 Zeichen).
  *
  * @param {string} value Raw input.
  * @returns {string} Sanitized text.
@@ -896,7 +897,7 @@ function sanitizeLogoGeneratorText(value) {
   return String(value || "")
     .toUpperCase()
     .replace(/[^A-ZÄÖÜẞ0-9\- ]/g, "")
-    .slice(0, 7);
+    .slice(0, 10);
 }
 
 /**
@@ -929,7 +930,7 @@ function buildLogoStarPoints(cx, cy, outerR, innerR) {
  * surrounded by the selected shape outline in the accent color gradient.
  *
  * @param {string} form One of LOGO_GENERATOR_FORMS.
- * @param {string} text Raw or sanitized text (max. 7 chars).
+ * @param {string} text Raw or sanitized text (max. 10 chars).
  * @param {string} accentColor Accent color from the form.
  * @returns {string} SVG markup.
  */
@@ -1030,9 +1031,7 @@ function setLogoPreviewImage(dataUrl, label) {
  * @returns {{form: string, text: string}} Generator inputs.
  */
 function getLogoGeneratorInputs() {
-  const checked = document.querySelector(
-    'input[name="logoGenShape"]:checked',
-  );
+  const checked = document.querySelector('input[name="logoGenShape"]:checked');
   const form =
     checked && LOGO_GENERATOR_FORMS.includes(checked.value)
       ? checked.value
@@ -1225,7 +1224,7 @@ function adoptGeneratedLogo() {
 function downloadGeneratedLogo() {
   const { form, text } = getLogoGeneratorInputs();
   if (!text) {
-    zeigeModal("Bitte geben Sie zuerst ein Kürzel (max. 7 Zeichen) ein.");
+    zeigeModal("Bitte geben Sie zuerst ein Kürzel (max. 10 Zeichen) ein.");
     return;
   }
   const accent = document.getElementById("newCompanyAkzent")?.value;
@@ -1247,11 +1246,9 @@ function downloadGeneratedLogo() {
  */
 function setLogoGeneratorUI(meta) {
   if (!meta) return;
-  document
-    .querySelectorAll('input[name="logoGenShape"]')
-    .forEach((radio) => {
-      radio.checked = radio.value === meta.form;
-    });
+  document.querySelectorAll('input[name="logoGenShape"]').forEach((radio) => {
+    radio.checked = radio.value === meta.form;
+  });
   const textEl = document.getElementById("logoGenText");
   if (textEl) textEl.value = meta.text;
 }
@@ -1262,11 +1259,9 @@ function setLogoGeneratorUI(meta) {
  * @returns {void}
  */
 function resetLogoGeneratorUI() {
-  document
-    .querySelectorAll('input[name="logoGenShape"]')
-    .forEach((radio) => {
-      radio.checked = radio.value === "hexagon";
-    });
+  document.querySelectorAll('input[name="logoGenShape"]').forEach((radio) => {
+    radio.checked = radio.value === "hexagon";
+  });
   const textEl = document.getElementById("logoGenText");
   if (textEl) textEl.value = "";
   updateLogoGeneratorPreview();
@@ -1622,7 +1617,9 @@ function handleAddCompanyForm(event) {
   }
 
   if (!inhaber || inhaber.length === 0) {
-    zeigeUnternehmensFehler("Bitte geben Sie einen Inhaber/Geschäftsführer ein.");
+    zeigeUnternehmensFehler(
+      "Bitte geben Sie einen Inhaber/Geschäftsführer ein.",
+    );
     return;
   }
 
@@ -1683,27 +1680,37 @@ function handleAddCompanyForm(event) {
 
   // Detaillierte Format-Validierungen
   if (!CompanyValidation.isValidText(name, 50, true)) {
-    zeigeUnternehmensFehler("Firmenname: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler(
+      "Firmenname: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.",
+    );
     return;
   }
 
   if (!CompanyValidation.isValidText(branche, 50, true)) {
-    zeigeUnternehmensFehler("Branche: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler(
+      "Branche: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.",
+    );
     return;
   }
 
   if (!CompanyValidation.isValidText(motto, 100, true)) {
-    zeigeUnternehmensFehler("Motto: Maximal 100 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler(
+      "Motto: Maximal 100 Zeichen, keine HTML-Tags oder Scripte.",
+    );
     return;
   }
 
   if (!CompanyValidation.isValidText(inhaber, 50, false)) {
-    zeigeUnternehmensFehler("Inhaber: Maximal 50 Zeichen, nur Buchstaben, keine Zahlen.");
+    zeigeUnternehmensFehler(
+      "Inhaber: Maximal 50 Zeichen, nur Buchstaben, keine Zahlen.",
+    );
     return;
   }
 
   if (!CompanyValidation.isValidText(strasse, 60, true)) {
-    zeigeUnternehmensFehler("Straße: Maximal 60 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler(
+      "Straße: Maximal 60 Zeichen, keine HTML-Tags oder Scripte.",
+    );
     return;
   }
 
@@ -1739,7 +1746,9 @@ function handleAddCompanyForm(event) {
   }
 
   if (!CompanyValidation.isValidText(bank, 50, true)) {
-    zeigeUnternehmensFehler("Bank: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.");
+    zeigeUnternehmensFehler(
+      "Bank: Maximal 50 Zeichen, keine HTML-Tags oder Scripte.",
+    );
     return;
   }
 
@@ -1765,7 +1774,9 @@ function handleAddCompanyForm(event) {
   }
 
   if (!CompanyValidation.isValidSteuernummer(steuernummer)) {
-    zeigeUnternehmensFehler("Steuernummer: Nur Zahlen und / erlaubt, maximal 20 Zeichen.");
+    zeigeUnternehmensFehler(
+      "Steuernummer: Nur Zahlen und / erlaubt, maximal 20 Zeichen.",
+    );
     return;
   }
 
@@ -2000,7 +2011,9 @@ function displayUserCompanies() {
  * @returns {void}
  */
 async function deleteUserCompany(index) {
-  if (!(await bestaetigeModal("Möchten Sie dieses Unternehmen wirklich löschen?"))) {
+  if (
+    !(await bestaetigeModal("Möchten Sie dieses Unternehmen wirklich löschen?"))
+  ) {
     return;
   }
 
@@ -2046,12 +2059,10 @@ function editUserCompany(index) {
   document.getElementById("newCompanyBranche").value = u.branche || "";
   document.getElementById("newCompanyMotto").value = u.motto || "";
   document.getElementById("newCompanyInhaber").value = u.inhaber || "";
-  document.getElementById("newCompanyStrasse").value =
-    u.adresse?.strasse || "";
+  document.getElementById("newCompanyStrasse").value = u.adresse?.strasse || "";
   document.getElementById("newCompanyPLZ").value = u.adresse?.plz || "";
   document.getElementById("newCompanyOrt").value = u.adresse?.ort || "";
-  document.getElementById("newCompanyTelefon").value =
-    u.kontakt?.telefon || "";
+  document.getElementById("newCompanyTelefon").value = u.kontakt?.telefon || "";
   document.getElementById("newCompanyEmail").value = u.kontakt?.email || "";
   document.getElementById("newCompanyInternet").value =
     u.kontakt?.internet || "";
@@ -2238,7 +2249,6 @@ function exportCurrentYamlData() {
   }
 }
 
-
 document.addEventListener("DOMContentLoaded", function () {
   BwRCompanies.companiesReady()
     .then(() => {
@@ -2322,9 +2332,7 @@ function markObsoleteUserCompanies() {
   }
 
   const officialNames = new Set(
-    baseYaml
-      .map((c) => c?.unternehmen?.name?.toLowerCase?.())
-      .filter(Boolean),
+    baseYaml.map((c) => c?.unternehmen?.name?.toLowerCase?.()).filter(Boolean),
   );
 
   userCompanies.forEach((company) => {
@@ -2424,7 +2432,6 @@ function updateMyCompanyStatus() {
     if (setButton) setButton.disabled = false;
   }
 }
-
 
 /**
  * Fills one random field (IBAN/BIC/USt-IdNr./Steuernummer) based on the provided type.
@@ -2949,7 +2956,10 @@ function loadUploadedDataFromLocalStorage() {
       if (uploadedDataJSON) JSON.parse(uploadedDataJSON);
       if (userCompaniesJSON) JSON.parse(userCompaniesJSON);
     } catch (error) {
-      console.error("Error parsing stored company data from Local Storage:", error);
+      console.error(
+        "Error parsing stored company data from Local Storage:",
+        error,
+      );
     }
   } else {
     updateLocalStorageStatus("Standarddaten werden verwendet.");

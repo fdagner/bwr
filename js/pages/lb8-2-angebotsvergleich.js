@@ -352,7 +352,7 @@ function validiereAlleInputs() {
       el.classList.add("av-input-fehler");
       continue;
     }
-    const v = parseFloat(raw.replace(",", "."));
+    const v = parseDeutscheZahl(raw);
     if (Number.isNaN(Number(v))) {
       errors.push(`„${rule.label}": Bitte eine gültige Zahl.`);
       el.classList.add("av-input-fehler");
@@ -586,20 +586,32 @@ function befuelleZufallswerte() {
       )
     : genAehnlicheEinzelpreise();
   const menge = rndOf([100, 200, 250, 500, 600, 800, 1000, 2000]);
-  document.getElementById("avMengeA").value = menge;
-  document.getElementById("avMengeB").value = menge;
-  document.getElementById("avEinzelpreisA").value = ep.epA;
-  document.getElementById("avEinzelpreisB").value = ep.epB;
-  document.getElementById("avRabattA").value = rndOf([5, 10, 15, 20]);
-  document.getElementById("avRabattB").value = rndOf([5, 10, 15, 20]);
-  document.getElementById("avSkontoA").value = rndOf([0, 2, 3]);
-  document.getElementById("avSkontoB").value = rndOf([0, 2, 3]);
-  document.getElementById("avBzkA").value = rndOf([
-    0, 0, 25, 50, 75, 100, 125, 150, 175, 200,
-  ]);
-  document.getElementById("avBzkB").value = rndOf([
-    0, 0, 25, 50, 75, 100, 125, 150, 175, 200,
-  ]);
+  document.getElementById("avMengeA").value =
+    formatiereDeutscheZahl(menge);
+  document.getElementById("avMengeB").value =
+    formatiereDeutscheZahl(menge);
+  document.getElementById("avEinzelpreisA").value =
+    formatiereDeutscheZahl(ep.epA);
+  document.getElementById("avEinzelpreisB").value =
+    formatiereDeutscheZahl(ep.epB);
+  document.getElementById("avRabattA").value = formatiereDeutscheZahl(
+    rndOf([5, 10, 15, 20]),
+  );
+  document.getElementById("avRabattB").value = formatiereDeutscheZahl(
+    rndOf([5, 10, 15, 20]),
+  );
+  document.getElementById("avSkontoA").value = formatiereDeutscheZahl(
+    rndOf([0, 2, 3]),
+  );
+  document.getElementById("avSkontoB").value = formatiereDeutscheZahl(
+    rndOf([0, 2, 3]),
+  );
+  document.getElementById("avBzkA").value = formatiereDeutscheZahl(
+    rndOf([0, 0, 25, 50, 75, 100, 125, 150, 175, 200]),
+  );
+  document.getElementById("avBzkB").value = formatiereDeutscheZahl(
+    rndOf([0, 0, 25, 50, 75, 100, 125, 150, 175, 200]),
+  );
   aktualisierAvWerkstoffName();
 }
 
@@ -1014,7 +1026,7 @@ function zeigeZufaelligenSatz() {
   function leseInput(id, def) {
     const el = document.getElementById(id);
     if (!el || el.value === "") return def;
-    const v = parseFloat(el.value);
+    const v = parseDeutscheZahl(el.value);
     return Number.isNaN(Number(v)) ? def : v;
   }
 

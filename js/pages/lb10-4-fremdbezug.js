@@ -204,17 +204,26 @@ function zeigeZufaelligeAufgabe() {
   );
 
   document.getElementById("listeneinkaufspreisInput").value =
-    listeneinkaufspreis;
-  document.getElementById("rabattInput").value = rabatt;
-  document.getElementById("variableKostenInput").value = variableKosten;
-  document.getElementById("fixkostenInput").value = fixeKosten;
-  document.getElementById("mengeInput").value = menge;
+    formatiereDeutscheZahl(listeneinkaufspreis);
+  document.getElementById("rabattInput").value =
+    formatiereDeutscheZahl(rabatt);
+  document.getElementById("variableKostenInput").value =
+    formatiereDeutscheZahl(variableKosten);
+  document.getElementById("fixkostenInput").value =
+    formatiereDeutscheZahl(fixeKosten);
+  document.getElementById("mengeInput").value = formatiereDeutscheZahl(menge);
 
   generateProblem();
 }
 
 /** Liest die Eingabewerte, zeichnet das Kostenvergleichsdiagramm und rendert Aufgabe samt Lösung in den Editor. */
 function generateProblem() {
+  if (
+    typeof validiereDezimalEingaben === "function" &&
+    !validiereDezimalEingaben()
+  ) {
+    return;
+  }
   const problemType =
     parseInt(document.getElementById("problemType").value, 10) || 1;
   const kundeSelect = document.getElementById("marketingKunde");
@@ -223,18 +232,22 @@ function generateProblem() {
       ? kundeSelect.value
       : "<i>[Modellunternehmen]</i>";
 
-  // Werte aus den Eingabefeldern auslesen
-  const listeneinkaufspreisVal = parseFloat(
+  // Werte aus den Eingabefeldern auslesen (deutsche Schreibweise mit Komma)
+  const listeneinkaufspreisVal = parseDeutscheZahl(
     document.getElementById("listeneinkaufspreisInput").value,
   );
-  const rabattVal = parseFloat(document.getElementById("rabattInput").value);
-  const variableKostenVal = parseFloat(
+  const rabattVal = parseDeutscheZahl(
+    document.getElementById("rabattInput").value,
+  );
+  const variableKostenVal = parseDeutscheZahl(
     document.getElementById("variableKostenInput").value,
   );
-  const fixkostenVal = parseFloat(
+  const fixkostenVal = parseDeutscheZahl(
     document.getElementById("fixkostenInput").value,
   );
-  const mengeVal = parseFloat(document.getElementById("mengeInput").value);
+  const mengeVal = parseDeutscheZahl(
+    document.getElementById("mengeInput").value,
+  );
 
   let random_listeneinkaufspreis = !Number.isNaN(Number(listeneinkaufspreisVal))
     ? listeneinkaufspreisVal

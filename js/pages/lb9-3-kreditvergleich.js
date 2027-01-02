@@ -231,12 +231,13 @@ function initialisiereHrsEinstellung() {
         maximumFractionDigits: 1,
       }) + " %";
     if (eingabefeld) eingabefeld.textContent = txt;
-    if (input && document.activeElement !== input) input.value = String(satz); // type=number: Punkt-Schreibweise
+    if (input && document.activeElement !== input)
+      input.value = formatiereDeutscheZahl(satz);
   }
 
   if (input) {
     input.addEventListener("change", () => {
-      const v = parseFloat(String(input.value).trim().replace(",", "."));
+      const v = parseDeutscheZahl(String(input.value).trim());
       if (!Number.isNaN(Number(v)) && v >= 0 && v <= 20) {
         setHauptrefinanzierungssatz(v);
         befuelleZufallswerte();
@@ -352,7 +353,7 @@ function validiereAlleInputs() {
       el.classList.add("av-input-fehler");
       continue;
     }
-    const v = parseFloat(raw.replace(",", "."));
+    const v = parseDeutscheZahl(raw);
     if (Number.isNaN(Number(v))) {
       errors.push(`„${rule.label}": Bitte eine gültige Zahl.`);
       el.classList.add("av-input-fehler");
@@ -475,12 +476,12 @@ function befuelleZufallswerte() {
   ]);
   const tage = rndOf(KREDIT_LAUFZEITEN);
   const k = genKonditionen(kredit, tage);
-  document.getElementById("kkKredit").value = kredit;
-  document.getElementById("kkTage").value = tage;
-  document.getElementById("kkZinsA").value = k.zA;
-  document.getElementById("kkDisagioA").value = k.dA;
-  document.getElementById("kkZinsB").value = k.zB;
-  document.getElementById("kkDisagioB").value = k.dB;
+  document.getElementById("kkKredit").value = formatiereDeutscheZahl(kredit);
+  document.getElementById("kkTage").value = formatiereDeutscheZahl(tage);
+  document.getElementById("kkZinsA").value = formatiereDeutscheZahl(k.zA);
+  document.getElementById("kkDisagioA").value = formatiereDeutscheZahl(k.dA);
+  document.getElementById("kkZinsB").value = formatiereDeutscheZahl(k.zB);
+  document.getElementById("kkDisagioB").value = formatiereDeutscheZahl(k.dB);
 
   const selA = document.getElementById("kkBankA");
   const selB = document.getElementById("kkBankB");
@@ -588,7 +589,7 @@ function zeigeZufaelligenSatz() {
   function leseInput(id, def) {
     const el = document.getElementById(id);
     if (!el || el.value === "") return def;
-    const v = parseFloat(el.value.replace(",", "."));
+    const v = parseDeutscheZahl(el.value);
     return Number.isNaN(Number(v)) ? def : v;
   }
 

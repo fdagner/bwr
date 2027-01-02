@@ -115,14 +115,14 @@
     </script>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=80" />
+    <link rel="stylesheet" href="css/style.css?v=81" />
     <link rel="stylesheet" href="css/jodit.min.css" />
 
     <!-- Skripte -->
     <script src="js/helpers/menu.js?v=21"></script>
     <script src="js/libraries/html2canvas.min.js"></script>
     <script src="js/libraries/js-yaml.min.js"></script>
-    <script src="js/helpers/utils.js?v=31"></script>
+    <script src="js/helpers/utils.js?v=35"></script>
     <script src="js/helpers/helper-export.js?v=2"></script>
     <script src="js/helpers/company-loader.js?v=3"></script>
     <script src="js/libraries/jodit.min.js?v=69"></script>
@@ -194,7 +194,7 @@
               <div class="form-field">
               <label for="optimaleBestellmenge">Optimale Bestellmenge</label>
               <input
-                type="number"
+                type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                 id="optimaleBestellmenge"
                 placeholder="Optimale Bestellmenge eingeben"
                 value="100"
@@ -205,7 +205,7 @@
                 >Optimale Bestellhäufigkeit</label
               >
               <input
-                type="number"
+                type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                 id="optimaleBestellhaeufigkeit"
                 max="365"
                 placeholder="Optimale Bestellhäufigkeit eingeben"
@@ -217,7 +217,7 @@
                 >Bestellkosten pro Bestellung (€)</label
               >
               <input
-                type="number"
+                type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                 id="bestellkosten"
                 placeholder="Bestellkosten eingeben"
                 value="50"
@@ -225,7 +225,7 @@
               />
 
               <label for="schrittweite">Schrittweite</label>
-              <input type="number" id="schrittweite" value="5" required />
+              <input type="text" inputmode="decimal" autocomplete="off" data-decimal="de" id="schrittweite" value="5" required />
             </div>
             </fieldset>
             <fieldset class="field-card">
@@ -241,7 +241,7 @@
                 >Bestellhäufigkeit anzeigen von – bis</label
               >
               <input
-                type="number"
+                type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                 id="haeufigkeitVon"
                 min="1"
                 max="100"
@@ -250,7 +250,7 @@
               />
               –
               <input
-                type="number"
+                type="text" inputmode="decimal" autocomplete="off" data-decimal="de"
                 id="haeufigkeitBis"
                 min="2"
                 max="199"
