@@ -28,8 +28,6 @@ function getModus() {
 
 // Auswahl des Einkäufers und Werkstoff-Schalter initialisieren
 
-
-
 // Anfangswerte aus der Unternehmensauswahl setzen und Schalter verdrahten
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufKaeufer");
@@ -343,7 +341,12 @@ function getWerkstoffPreisspanneEinkauf(werkstoffName, kuerzel) {
           continue;
         const min = Number(String(werkstoff.preis_min ?? "").replace(",", "."));
         const max = Number(String(werkstoff.preis_max ?? "").replace(",", "."));
-        if (Number.isFinite(min) && Number.isFinite(max) && max >= min && max > 0)
+        if (
+          Number.isFinite(min) &&
+          Number.isFinite(max) &&
+          max >= min &&
+          max > 0
+        )
           return { min, max };
       }
     }
@@ -376,7 +379,9 @@ function generateRandomNettoWert(werkstoffName, kuerzel) {
  */
 function generateRandomMengeEinkauf(einheit, einzelpreis, hatPreisspanne) {
   if (!hatPreisspanne) return 1;
-  const e = String(einheit || "").trim().toLowerCase();
+  const e = String(einheit || "")
+    .trim()
+    .toLowerCase();
   let kandidaten;
   if (e === "liter" || e === "l") {
     kandidaten = [50, 100, 150, 200];
@@ -399,15 +404,12 @@ function generateRandomMengeEinkauf(einheit, einzelpreis, hatPreisspanne) {
   } else {
     kandidaten = [10, 20, 50, 100];
   }
-  const passend = kandidaten.filter(
-    (menge) => menge * einzelpreis <= 50000,
-  );
+  const passend = kandidaten.filter((menge) => menge * einzelpreis <= 50000);
   if (passend.length > 0) {
     return passend[Math.floor(Math.random() * passend.length)];
   }
   return Math.max(2, Math.floor(50000 / Math.max(1, einzelpreis)));
 }
-
 
 // Kontenplan
 const VE = kontoLabel("4400"); // Verbindlichkeiten aus LL
@@ -540,7 +542,7 @@ function erstelleZufallssatz() {
   );
   const array_Supply_Rabatt = [`, abzüglich ${random_Rabatt} % Rabatt`];
   const array_Supply_Rabatt_2 = [
-    `. Ausgehandelt wurden zusätzlich ${random_Rabatt} % Treuerabatt`,
+    `. Ausgehandelt wurden ${random_Rabatt} % Treuerabatt`,
     `. ${random_Rabatt} % Sonderrabatt werden gewährt`,
     `. ${random_Rabatt} % Rabatt können abgezogen werden`,
     `. Der Lieferer gewährt ${random_Rabatt} % Kundenrabatt`,
@@ -904,7 +906,9 @@ function erstelleZufallssatz() {
 // ============================================================================
 /** Füllt eine Unternehmensauswahl nach Branche und Name sortiert. */
 function fillCompanyDropdowns() {
-  const anzahl = BwRCompanies.fuelleDropdown("#einkaufKaeufer", { leerWarnen: true });
+  const anzahl = BwRCompanies.fuelleDropdown("#einkaufKaeufer", {
+    leerWarnen: true,
+  });
   if (anzahl > 0) console.log(`Dropdown befüllt mit ${anzahl} Unternehmen`);
 }
 
@@ -999,8 +1003,7 @@ function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
       daten.werkstoffKuerzel,
     ) ||
     "PAL";
-  const listenpreis =
-    daten.einzelpreis || daten.listeneinkaufspreis || "";
+  const listenpreis = daten.einzelpreis || daten.listeneinkaufspreis || "";
   const mengeText = daten.menge
     ? `${Number(daten.menge).toLocaleString("de-DE")} ${einheit} `
     : "";
@@ -1326,7 +1329,10 @@ function erzeugeURLFuerGeschaeftsfall(
     params.set(
       "einheit1",
       geschaeftsfallDaten.einheit ||
-        getWerkstoffEinheitEinkauf(werkstoffName, geschaeftsfallDaten.werkstoffKuerzel) ||
+        getWerkstoffEinheitEinkauf(
+          werkstoffName,
+          geschaeftsfallDaten.werkstoffKuerzel,
+        ) ||
         "PAL",
     );
     params.set("umsatzsteuer", "19");
@@ -1564,8 +1570,7 @@ function zeigeZufaelligenSatz() {
         mitRuecksendung.checked = true;
       } else {
         mitBezugskosten.checked =
-          modusUeberschreibung !== "skontobuchungssatz" &&
-          Math.random() < 0.5;
+          modusUeberschreibung !== "skontobuchungssatz" && Math.random() < 0.5;
         mitRuecksendung.checked =
           modusUeberschreibung === "buchungssatz" && Math.random() < 0.5;
       }
@@ -1671,9 +1676,7 @@ function zeigeZufaelligenSatz() {
         default: {
           const teile = [`Buchungssatz: ${konto_1} ${zieleinkaufspreis}`];
           if (mitBezugskosten.checked) {
-            teile.push(
-              `/ ${antwort_bezugskosten} ${antwort_bezugskostenWert}`,
-            );
+            teile.push(`/ ${antwort_bezugskosten} ${antwort_bezugskostenWert}`);
           }
           teile.push(`/ ${VORST} ${USTWert} an ${konto_2} ${betrag_2}`);
           return teile.join(" ");
@@ -1879,7 +1882,9 @@ function zeigeZufaelligenSatz() {
     buttonColumn.appendChild(buttonDiv);
 
     const loesungsNummer =
-      getModus() === "leihverpackung" ? `${parseInt(i, 10)}a.` : `${parseInt(i, 10)}.`;
+      getModus() === "leihverpackung"
+        ? `${parseInt(i, 10)}a.`
+        : `${parseInt(i, 10)}.`;
     antwortOutput += `<div style="margin-top: 1.5em;"><strong>${loesungsNummer}</strong><br>`;
 
     if (getModus() === "einkaufskalkulation") {
@@ -2099,9 +2104,7 @@ function zeigeZufaelligenSatz() {
         });
       }
       ersterSoll.push({ konto: VORST, betrag: scormZahl(USTWert) });
-      const ersterHaben = [
-        { konto: konto_2, betrag: scormZahl(betrag_2) },
-      ];
+      const ersterHaben = [{ konto: konto_2, betrag: scormZahl(betrag_2) }];
 
       if (scormKombiRuecksendung) {
         letzteGenerierteScormFaelleEinkauf.push({
@@ -2464,7 +2467,6 @@ function zeigeZufaelligenSatz() {
   }
 }
 
-
 // Zuletzt generierte Aufgaben für KI-Prompt und Exporte
 let letzteGenerierteGfListeEinkauf = [];
 let letzteGenerierteScormFaelleEinkauf = [];
@@ -2473,7 +2475,6 @@ let letzteGenerierteScormFaelleEinkauf = [];
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
-
 
 /** Erstellt einen SCORM-Buchungsblock mit Soll- und Haben-Positionen. */
 function scormBuchungBlock(titel, text, soll, haben) {
@@ -2498,9 +2499,7 @@ function exportiereScormEinkauf() {
     );
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel: "Einkauf – Buchungssätze und Kalkulation üben",
     dateiPraefix: "einkauf",
@@ -2924,8 +2923,6 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
         </table><br></div>
 
 `;
-
-
 
 // KI-Prompt-Vorschau initial befüllen
 document.addEventListener("DOMContentLoaded", function () {
