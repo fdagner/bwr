@@ -128,8 +128,7 @@ const BILANZ10_KENNZAHLEN = [
     id: "ekRent",
     label: "Eigenkapitalrentabilität",
     zielart: "stufen",
-    formel:
-      "Eigenkapitalrentabilität = Gewinn / EK-Anfangsbestand × 100",
+    formel: "Eigenkapitalrentabilität = Gewinn / EK-Anfangsbestand × 100",
     einsetzen: (d) => `${b10Euro(d.gewinn)} / ${b10Euro(d.ek01)} × 100`,
     berechne: (d) => (d.gewinn / d.ek01) * 100,
     texte: {
@@ -184,8 +183,6 @@ const BILANZ10_GRENZEN = {
 
 let letzteBilanz10Aufgabe = null;
 
-
-
 /**
  * Bepunktung je Kennzahl: Berechnung je nach Kennzahl, Beurteilung immer
  * 2 Punkte, konkrete Maßnahme 1 Punkt.
@@ -206,9 +203,11 @@ const BILANZ10_PUNKTE = {
  *   Punkteaufteilung.
  */
 function b10PunkteVerteilung(eintrag) {
-  const teile =
-    (eintrag && BILANZ10_PUNKTE[eintrag.id]) ||
-    { berechnung: 1, beurteilung: 2, massnahme: 1 };
+  const teile = (eintrag && BILANZ10_PUNKTE[eintrag.id]) || {
+    berechnung: 1,
+    beurteilung: 2,
+    massnahme: 1,
+  };
   return {
     berechnung: teile.berechnung,
     beurteilung: teile.beurteilung,
@@ -328,7 +327,9 @@ function b10ZielFuerKennzahl(k) {
   if (k.zielart === "ueber") {
     const grenze = b10LeseZahl("ziel-" + k.id + "-grenze", NaN);
     if (!Number.isFinite(grenze)) {
-      return { fehler: `Bitte für ${k.label} einen gültigen Zielwert eingeben.` };
+      return {
+        fehler: `Bitte für ${k.label} einen gültigen Zielwert eingeben.`,
+      };
     }
     if (grenze < g.min || grenze > g.max) {
       return {
@@ -470,7 +471,6 @@ function bilanz10FirmaDaten() {
   }
   return yamlData.find((c) => c?.unternehmen?.name === name) || null;
 }
-
 
 /**
  * Ermittelt aus dem Preisniveau der Fertigerzeugnisse einen Preisfaktor
@@ -648,7 +648,7 @@ function b10ErzeugeDaten(ziele, faktor) {
     const ek = Math.max(100000, b10Runde((av * rD1) / 100, 5000));
 
     const rD2 = b10ZufallImBand(baender.deckung2);
-    const uvSoll = ((rD2 / 100) - 1) * av + kfk;
+    const uvSoll = (rD2 / 100 - 1) * av + kfk;
     const vorraete = b10Runde(uvSoll - forderungen - flus, 5000);
     if (vorraete < 50000) continue;
 
@@ -659,10 +659,7 @@ function b10ErzeugeDaten(ziele, faktor) {
 
     // Gewinn und Privatkonten so ableiten, dass die Eigenkapitalrentabilität passt.
     const rEk = b10ZufallImBand(baender.ekRent) / 100;
-    const gewinnBasis = Math.max(
-      1000,
-      b10Runde((rEk * ek) / (1 + rEk), 1000),
-    );
+    const gewinnBasis = Math.max(1000, b10Runde((rEk * ek) / (1 + rEk), 1000));
     const privateinlagen = Math.max(
       1000,
       b10Runde(gewinnBasis * b10Zufall(0.05, 0.35), 1000),
@@ -677,11 +674,7 @@ function b10ErzeugeDaten(ziele, faktor) {
       b10Runde((rEk * ekVorGewinn) / (1 + rEk), 1000),
     );
     const ek01 = ekVorGewinn - gewinn;
-    if (
-      ek01 < 50000 ||
-      privateinlagen > gewinn ||
-      privatentnahmen > gewinn
-    ) {
+    if (ek01 < 50000 || privateinlagen > gewinn || privatentnahmen > gewinn) {
       continue;
     }
 
@@ -889,7 +882,7 @@ function b10EkEntwicklungHtml(d) {
           <td style="${betrag}">${b10Euro(d.gewinn)}</td>
         </tr>
         <tr>
-          <td style="${label}${linie}">= EK Schlussbestand</td>
+          <td style="${label}${linie}">&ZeroWidthSpace;= EK Schlussbestand</td>
           <td style="${betrag}${linie}">${b10Euro(d.ek)}</td>
         </tr>
       </tbody>
@@ -1192,7 +1185,10 @@ function generateBilanzUndKennzahlen() {
     `<h2 class="loesung">Lösung ${punkteTagHtml}</h2>` +
     b10LoesungHtml(eintraege, daten);
 
-  if (window.JoditEditor && typeof window.JoditEditor.setContent === "function") {
+  if (
+    window.JoditEditor &&
+    typeof window.JoditEditor.setContent === "function"
+  ) {
     window.JoditEditor.setContent(container, html);
   } else {
     container.innerHTML = html;
@@ -1312,7 +1308,10 @@ function b10ScormBeurteilungTeile(aufgabe) {
     const urteil = b10Beurteile(e, wert, e.ziel);
     const beurteilungOptionen = b10ScormBeurteilungOptionen(e);
     const beurteilungRichtig = b10ScormText(urteil.text);
-    if (beurteilungRichtig && !beurteilungOptionen.includes(beurteilungRichtig)) {
+    if (
+      beurteilungRichtig &&
+      !beurteilungOptionen.includes(beurteilungRichtig)
+    ) {
       beurteilungOptionen.push(beurteilungRichtig);
     }
     return {
@@ -1479,8 +1478,6 @@ Vorgehen:
 function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT;
 }
-
-
 
 // Beim Laden Vorschau füllen und Aufgabe erzeugen, sobald Firmendaten verfügbar sind.
 document.addEventListener("DOMContentLoaded", function () {

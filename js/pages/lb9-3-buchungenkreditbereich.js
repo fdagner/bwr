@@ -637,7 +637,7 @@ function erstelleBuchungssatz(geschaeftsfall) {
           <td style="padding-left: 6px; text-align: right;">${satzDisagio}</td>
         </tr>
         <tr>
-          <td style="border-top: solid 1px #ccc;">= Auszahlung</td>
+          <td style="border-top: solid 1px #ccc;">&ZeroWidthSpace;= Auszahlung</td>
           <td style="border-top: solid 1px #ccc; padding-left: 6px; text-align: right;">${geschaeftsfall.auszahlungFormatted}</td>
           <td style="border-top: solid 1px #ccc; padding-left: 6px; text-align: right;">${prozentRest}</td>
         </tr>
@@ -877,7 +877,6 @@ function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
 
-
 /** Baut die SCORM-Falldaten (Text und Soll-/Haben-Buchungen) aus einem Geschäftsfall. */
 function scormBaueFallKredit(gf) {
   const typ = gf.typDaten;
@@ -1004,9 +1003,7 @@ function exportiereScormKreditbereich() {
     );
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel: "Kreditbereich – Buchungssätze üben",
     dateiPraefix: "buchungen-kreditbereich",
@@ -1128,8 +1125,6 @@ function erstelleKiPromptText() {
   return KI_ASSISTENT_PROMPT.replace("###AUFGABEN und LÖSUNGEN###", inhalt);
 }
 
-
-
 // ============================================================================
 // INITIALISIERUNG
 // ============================================================================
@@ -1172,4 +1167,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Auto-Select: Modellunternehmen aus localStorage
-

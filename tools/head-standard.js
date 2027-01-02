@@ -82,7 +82,7 @@ const ASSET_VERSIONS = {
   "js/pages/lb10-2-kennzahlen.js": 42,
   "js/pages/lb10-3-betriebsabrechnungsbogen.js": 10,
   "js/pages/lb10-4-fremdbezug.js": 21,
-  "js/pages/lb10-4-gewinnschwelle.js": 31,
+  "js/pages/lb10-4-gewinnschwelle.js": 32,
   "js/pages/lb10-4-teilkostenrechnung.js": 36,
   "js/pages/lb7-1-einkommensarten.js": 6,
   "js/pages/lb7-1-infografik.js": 2,

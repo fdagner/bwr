@@ -150,8 +150,7 @@ function aktienPostenText(bep) {
  */
 function aktienArbeitsauftragHtml(arbeitsauftrag) {
   return (
-    '<p style="color: #555; font-size: 0.95rem;">' +
-    `${arbeitsauftrag}</p>`
+    '<p style="color: #555; font-size: 0.95rem;">' + `${arbeitsauftrag}</p>`
   );
 }
 
@@ -206,7 +205,7 @@ function aktienErfolgsrechnungHtml(
                 <td style="padding-left:6px;text-align:right;">${buchwert}</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= ${label}</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= ${label}</td>
                 <td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${differenzBetrag}</td>
             </tr>
         </table>`;
@@ -217,8 +216,6 @@ function aktienErfolgsrechnungHtml(
 // ============================================================================
 
 // Retrieves user-defined companies from `localStorage`
-
-
 
 /**
  * Lädt die Unternehmensliste aus `yamlData` oder aus `data/unternehmen.yml` und gibt die enthaltenen Unternehmen zurück.
@@ -239,7 +236,7 @@ async function loadYAML() {
   }
 }
 
-  // Filter all companies with the legal form "AG"
+// Filter all companies with the legal form "AG"
 /** Filtert aus den geladenen Unternehmen nur die Aktiengesellschaften (Rechtsform „AG“). */
 async function filterAGUnternehmen() {
   const unternehmen = await loadYAML();
@@ -438,7 +435,10 @@ async function updateChartAndText() {
       (c) => c.rechtsform === "AG",
     );
     const holzDesign = agUnternehmen.find(
-      (c) => String(c.name || "").trim().toLowerCase() === "holz design",
+      (c) =>
+        String(c.name || "")
+          .trim()
+          .toLowerCase() === "holz design",
     );
     const dropdown = document.querySelector("#unternehmen");
     if (holzDesign && dropdown) {
@@ -681,7 +681,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-
 /** Wählt zufällig eine prozentuale Kursschwankung aus. */
 function generateRandomStep() {
   const possibleValues = [-0.2, -0.1, -0.05, 0.05, 0.1, 0.2];
@@ -876,9 +875,7 @@ ${aktienArbeitsauftragHtml(
     text += `Laut Kontoauszug erhalten wir eine Gesamtdividende in Höhe von
 ${formatCurrency(gesamt)} für ${anzahl} ${agName} Aktien auf dem Bankkonto
 gutgeschrieben.<br><br>
-${aktienArbeitsauftragHtml(
-  "Bilde den entsprechenden Buchungssatz.",
-)}`;
+${aktienArbeitsauftragHtml("Bilde den entsprechenden Buchungssatz.")}`;
   }
 
   // Variante 1 verlangt eine Nebenrechnung (Stückdividende × Anzahl) – dann
@@ -917,7 +914,7 @@ ${aktienArbeitsauftragHtml(
                 <td style="padding-left:6px;text-align:right;">${anzahl}</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= Gesamtdividende</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Gesamtdividende</td>
                 <td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(gesamt)}</td>
             </tr>
         </table>`;
@@ -1099,7 +1096,7 @@ function insertNachhaltigeGeldanlageText(
                 <td>+ Spesen</td><td style="padding-left:6px;text-align:right;">${formatCurrency(spesenKauf)}</td><td style="padding-left:6px;text-align:right;">1 %</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= Banklastschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(banklastschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">101 %</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Banklastschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(banklastschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">101 %</td>
             </tr>
         </table>
         <h4>Buchungssatz</h4>
@@ -1122,7 +1119,7 @@ function insertNachhaltigeGeldanlageText(
                 <td>- Spesen</td><td style="padding-left:6px;text-align:right;">${formatCurrency(spesenVerkauf)}</td><td style="padding-left:6px;text-align:right;">1 %</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(bankgutschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${formatCurrency(bankgutschrift)}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
             </tr>
         </table>
         ${aktienErfolgsrechnungHtml(formatCurrency(bankgutschrift), formatCurrency(banklastschrift), differenz, formatCurrency(differenzBetrag))}
@@ -1300,7 +1297,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.kauf)}
                 <td>+ Spesen</td><td style="padding-left:6px;text-align:right;">${spesen}</td><td style="padding-left:6px;text-align:right;">1 %</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= Banklastschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${banklastschrift}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">101 %</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Banklastschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${banklastschrift}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">101 %</td>
             </tr>
         </table>
         <h4>Buchungssatz</h4>
@@ -1333,7 +1330,7 @@ ${aktienBepunktungTag(AKTIEN_BEPUNKTUNG.verkauf)}
                 <td>- Spesen</td><td style="padding-left:6px;text-align:right;">${spesen}</td><td style="padding-left:6px;text-align:right;">1 %</td>
             </tr>
             <tr>
-                <td style="border-top: solid 1px #ccc">= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${bankgutschrift}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
+                <td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Bankgutschrift</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">${bankgutschrift}</td><td style="border-top: solid 1px #ccc;padding-left:6px;text-align:right;">99 %</td>
             </tr>
         </table>
         ${aktienErfolgsrechnungHtml(bankgutschrift, banklastschriftAlt, differenzKurswert, differenzKurswert_betrag)}
@@ -1431,7 +1428,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 });
-
 
 // (Auto-Select und Chart-Update erfolgen jetzt event-basiert: autoSelectMyCompany()
 
@@ -1537,9 +1533,7 @@ function aktienErstelleKiMarkscheme(inhalt, bep) {
   let ms = "AKTIEN – BUCHUNGSSATZ MIT NEBENRECHNUNG\n";
   ms += `Für die Aufgabe gibt es insgesamt ${aktienPunkteText(bep.punkte)}: ${aktienPostenText(bep)}.\n\n`;
 
-  const quelltext = `${inhalt.aufgabeHtml || ""} ${
-    inhalt.loesungHtml || ""
-  }`;
+  const quelltext = `${inhalt.aufgabeHtml || ""} ${inhalt.loesungHtml || ""}`;
   const konten = [WP, BK, DDE, EAWP, VAWP]
     .filter((k) => k && quelltext.indexOf(k) >= 0)
     .map((k) => `${k} = ${kontoName(k)}`);
@@ -1556,13 +1550,18 @@ function aktienErstelleKiMarkscheme(inhalt, bep) {
 
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
   ms += "  (links von „an“ = Soll, rechts von „an“ = Haben).\n";
-  ms += "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
-  ms += "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
+  ms +=
+    "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
   ms += "  sind kein Fehler.\n";
-  ms += "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
   ms += "  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
   ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
   return ms;
@@ -1585,14 +1584,15 @@ function aktienErstelleKiMarkschemeNachhaltig(inhalt, bep) {
   ms += `Für die Aufgabe gibt es insgesamt ${aktienPunkteText(bep.punkte)} in 4 Aufgaben.\n\n`;
 
   ms += "PUNKTE JE AUFGABE\n";
-  ms += "Aufgabe 1: 1 Punkt – Merkmal einer nachhaltigen Geldanlage beschreiben\n";
-  ms += "Aufgabe 2: 4 Punkte – Kurswert (1 P), Banklastschrift (1 P), Buchungssatz (2 P)\n";
-  ms += "Aufgabe 3: 5 Punkte – Kurswert (1 P), Bankgutschrift (1 P), Buchungssatz (3 P)\n";
+  ms +=
+    "Aufgabe 1: 1 Punkt – Merkmal einer nachhaltigen Geldanlage beschreiben\n";
+  ms +=
+    "Aufgabe 2: 4 Punkte – Kurswert (1 P), Banklastschrift (1 P), Buchungssatz (2 P)\n";
+  ms +=
+    "Aufgabe 3: 5 Punkte – Kurswert (1 P), Bankgutschrift (1 P), Buchungssatz (3 P)\n";
   ms += "Aufgabe 4: 1 Punkt – risikoärmere Anlagemöglichkeit nennen\n\n";
 
-  const quelltext = `${inhalt.aufgabeHtml || ""} ${
-    inhalt.loesungHtml || ""
-  }`;
+  const quelltext = `${inhalt.aufgabeHtml || ""} ${inhalt.loesungHtml || ""}`;
   const konten = [WP, BK, DDE, EAWP, VAWP]
     .filter((k) => k && quelltext.indexOf(k) >= 0)
     .map((k) => `${k} = ${kontoName(k)}`);
@@ -1621,20 +1621,25 @@ function aktienErstelleKiMarkschemeNachhaltig(inhalt, bep) {
     "- Aufgabe 4: 1 Punkt für eine geeignete risikoärmere Anlagemöglichkeit\n" +
     "  (z. B. Kauf einer Immobilie, Festgeld, Sparbrief, Tagesgeld). Andere\n" +
     "  passende Lösungen sind zulässig.\n";
-  ms +=
-    "- Die Bewertungsposten werden je Aufgabe nur einmal vergeben.\n\n";
+  ms += "- Die Bewertungsposten werden je Aufgabe nur einmal vergeben.\n\n";
 
   ms += `GESAMT: ${aktienPunkteText(bep.punkte)} (4 Aufgaben)\n\n`;
 
   ms += "ALLGEMEINE REGELN\n";
-  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Konten gelten nur als richtig, wenn sie auf der richtigen Seite stehen\n";
   ms += "  (links von „an“ = Soll, rechts von „an“ = Haben).\n";
-  ms += "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
-  ms += "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
+  ms +=
+    "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n";
+  ms +=
+    "  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n";
   ms += "  sind kein Fehler.\n";
-  ms += "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
+  ms +=
+    "- Folgefehler: Ist ein Zwischenergebnis falsch, der weitere Weg aber\n";
   ms += "  methodisch richtig, werden die Folgeschritte normal bepunktet.\n";
   ms += "- Aufgabe nicht bearbeitet: 0 Punkte.\n";
   return ms;
@@ -1726,7 +1731,10 @@ async function kopiereMoodleKiPrompt() {
     aktienErstelleKiPrompt(bep),
     aktienErstelleKiMarkscheme(inhalt, bep),
   );
-  await MoodleAiText.kopierePrompt(text, "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.");
+  await MoodleAiText.kopierePrompt(
+    text,
+    "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.",
+  );
 }
 
 window.exportiereMoodleKi = exportiereMoodleKi;
@@ -1790,10 +1798,7 @@ function aktienScormKaufTabelle(opts) {
         ],
       },
     ],
-    schritte: [
-      { felder: [kursId] },
-      { felder: [banklastschriftId] },
-    ],
+    schritte: [{ felder: [kursId] }, { felder: [banklastschriftId] }],
   };
   const beleg = aktienScormBeleg(opts.imgURI);
   if (beleg) teil.beleg = beleg;
@@ -1843,10 +1848,7 @@ function aktienScormVerkaufTabelle(opts) {
         ],
       },
     ],
-    schritte: [
-      { felder: [kursId] },
-      { felder: [bankgutschriftId] },
-    ],
+    schritte: [{ felder: [kursId] }, { felder: [bankgutschriftId] }],
   };
   const beleg = aktienScormBeleg(opts.imgURI);
   if (beleg) teil.beleg = beleg;
@@ -2002,8 +2004,7 @@ function aktienScormFallDividende(daten) {
       "entsprechenden Buchungssatz.",
     teile: [buchungssatz],
     loesungHtml:
-      "<p>Die Dividende wird als Ertrag gebucht: " +
-      `${BK} an ${DDE}.</p>`,
+      "<p>Die Dividende wird als Ertrag gebucht: " + `${BK} an ${DDE}.</p>`,
   };
 }
 
@@ -2148,9 +2149,7 @@ function exportiereScormAktienkurs() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel,
     dateiPraefix: "aktienkurs",

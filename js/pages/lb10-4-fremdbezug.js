@@ -7,7 +7,6 @@ window.zeigeZufaelligeAufgabe = zeigeZufaelligeAufgabe;
 window.kopiereKiPrompt = kopiereKiPrompt;
 window.toggleKiPromptVorschau = toggleKiPromptVorschau;
 
-
 /** Bildet einen eindeutigen Schlüssel aus ID und kleingeschriebenem Namen des Unternehmens. */
 function unternehmenSchluesselFD(c) {
   return (
@@ -21,11 +20,18 @@ function unternehmenSchluesselFD(c) {
 
 /** Befüllt das Unternehmens-Dropdown mit nach Branche und Name sortierten Unternehmen und wählt ggf. das eigene aus. */
 function fillCompanyDropdowns() {
-  const anzahl = BwRCompanies.fuelleDropdown("#marketingKunde", { platzhalter: false, wert: "vollname", dataset: false, meineFirma: false });
-  autoSelectMyCompany({ selector: "#marketingKunde", match: "includes", dispatchChange: false });
+  const anzahl = BwRCompanies.fuelleDropdown("#marketingKunde", {
+    platzhalter: false,
+    wert: "vollname",
+    dataset: false,
+    meineFirma: false,
+  });
+  autoSelectMyCompany({
+    selector: "#marketingKunde",
+    match: "includes",
+    dispatchChange: false,
+  });
 }
-
-
 
 /** Liefert eine Zufallszahl zwischen min und max im vorgegebenen Schritt-Raster. */
 function getRandomIntegerWithSteps(min, max, step) {
@@ -205,8 +211,7 @@ function zeigeZufaelligeAufgabe() {
 
   document.getElementById("listeneinkaufspreisInput").value =
     formatiereDeutscheZahl(listeneinkaufspreis);
-  document.getElementById("rabattInput").value =
-    formatiereDeutscheZahl(rabatt);
+  document.getElementById("rabattInput").value = formatiereDeutscheZahl(rabatt);
   document.getElementById("variableKostenInput").value =
     formatiereDeutscheZahl(variableKosten);
   document.getElementById("fixkostenInput").value =
@@ -653,7 +658,8 @@ function generateProblem() {
   if (problemType === 4) {
     // Erst das Diagramm fertig rendern, dann nur Bild + Aufgabe in den Editor
     /** Wandelt das Diagramm in ein Bild um und schreibt Aufgabe samt Bild und Lösung in den Editor. */
-    const bildEinfuegen = () => {      try {
+    const bildEinfuegen = () => {
+      try {
         window.fremdbezugApexChart
           .dataURI({ scale: 1 })
           .then(({ imgURI }) =>
@@ -729,7 +735,7 @@ function tabelleEigenfertigung(
           <td style="padding-left:16px;text-align:right;">${f_fixeKostenGesamt_aufgabe}</td>
         </tr>
         <tr>
-          <td style="border-top:solid 1px #ccc">= Gesamtkosten</td>
+          <td style="border-top:solid 1px #ccc">&ZeroWidthSpace;= Gesamtkosten</td>
           <td style="padding-left:16px;text-align:right;border-top:solid 1px #ccc">${f_gesamtkosten_aufgabe}</td>
         </tr>
       </tbody>
@@ -757,7 +763,7 @@ function tabelleEinstandspreis(
           <td style="padding-left:6px;">${rabatt_prozent}&nbsp;%</td>
         </tr>
         <tr>
-          <td style="border-top:solid 1px #ccc">= Einstandspreis</td>
+          <td style="border-top:solid 1px #ccc">&ZeroWidthSpace;= Einstandspreis</td>
           <td style="padding-left:16px;text-align:right;border-top:solid 1px #ccc">${einstandspreis}</td>
           <td style="padding-left:6px;">&nbsp;</td>
         </tr>
@@ -769,8 +775,6 @@ function tabelleEinstandspreis(
 const KI_ASSISTENT_PROMPT = `
 Du bist ein freundlicher Wirtschafts-Assistent für Schüler der Realschule (BwR), 10. Klasse. Du hilfst beim Verständnis der Kosten- und Entscheidungsrechnung im Bereich Fremdbezug und Eigenfertigung.
 `;
-
-
 
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT UND KI-FEEDBACK
@@ -877,7 +881,8 @@ function fdErstelleKiMarkscheme(inhalt, bep, typ) {
   ms += `GESAMT: ${fdBepunkteText(bep.punkte)}\n\n`;
   ms += "ALLGEMEINE REGELN\n";
   ms += "- Höchstpunktzahl und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms +=
     "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
   ms +=
@@ -952,7 +957,10 @@ async function kopiereMoodleKiPrompt() {
     fdErstelleKiPrompt(typ),
     fdErstelleKiMarkscheme(inhalt, bep, typ),
   );
-  await MoodleAiText.kopierePrompt(text, "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.");
+  await MoodleAiText.kopierePrompt(
+    text,
+    "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.",
+  );
 }
 
 /**

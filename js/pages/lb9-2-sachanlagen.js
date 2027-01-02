@@ -137,7 +137,6 @@ function fillCompanyDropdowns() {
   BwRCompanies.fuelleDropdown("#marketingKunde");
 }
 
-
 // ============================================================================
 // ============================================================================
 
@@ -460,7 +459,7 @@ function renderAufgaben() {
   }
 
   l1 += `<tr style="border-top:2px solid #555; font-weight:700;">
-    <td style="padding:4px 12px 2px 0;">= Anschaffungskosten\u00a0(AK)</td>
+    <td style="padding:4px 12px 2px 0;">&ZeroWidthSpace;=Anschaffungskosten\u00a0(AK)</td>
     <td style="text-align:right; padding:4px 0;"><span class="val">${formatEuro(ak)}</span></td>
   </tr>`;
   l1 += `</table>`;
@@ -1059,7 +1058,9 @@ function sachScormFall(d) {
   if (d.nbk > 0) {
     zeilenAk.push({
       label: `+ Anschaffungsnebenkosten (${d.conf.nebenkostenArt})`,
-      zellen: [{ art: "betrag", wert: sachScormZahl(d.nbk), id: "nebenkosten" }],
+      zellen: [
+        { art: "betrag", wert: sachScormZahl(d.nbk), id: "nebenkosten" },
+      ],
     });
   }
   zeilenAk.push({
@@ -1089,9 +1090,7 @@ function sachScormFall(d) {
       d.monat === 1
         ? "Jahres-AfA (= AfA 1. Jahr)"
         : "Jahres-AfA (AK ÷ Nutzungsdauer)",
-    zellen: [
-      { art: "betrag", wert: sachScormZahl(d.afaJahr), id: "afa_jahr" },
-    ],
+    zellen: [{ art: "betrag", wert: sachScormZahl(d.afaJahr), id: "afa_jahr" }],
   });
   schritteAfa.push({ felder: ["afa_jahr"] });
   if (d.monat !== 1) {
@@ -1140,9 +1139,7 @@ function sachScormFall(d) {
           { konto: d.conf.konto, betrag: sachScormZahl(d.ak) },
           { konto: VORST, betrag: sachScormZahl(d.gesamtVorst) },
         ],
-        haben: [
-          { konto: VE, betrag: sachScormZahl(d.gesamtBrutto) },
-        ],
+        haben: [{ konto: VE, betrag: sachScormZahl(d.gesamtBrutto) }],
         punkte: 3,
       },
       {
@@ -1157,12 +1154,8 @@ function sachScormFall(d) {
         typ: "buchungssatz",
         titel: "3. Buchungssatz zur Abschreibung",
         text: "Bilde den Buchungssatz zur Abschreibung zum 31. Dezember.",
-        soll: [
-          { konto: ABSA, betrag: sachScormZahl(afaBetrag) },
-        ],
-        haben: [
-          { konto: d.conf.konto, betrag: sachScormZahl(afaBetrag) },
-        ],
+        soll: [{ konto: ABSA, betrag: sachScormZahl(afaBetrag) }],
+        haben: [{ konto: d.conf.konto, betrag: sachScormZahl(afaBetrag) }],
         punkte: 2,
       },
     ],
@@ -1184,9 +1177,7 @@ function exportiereScormSachanlagen() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel: "Sachanlagen – Kauf, Buchung und Abschreibung",
     dateiPraefix: "sachanlagen",

@@ -1936,11 +1936,11 @@ function zeigeZufaelligenSatz() {
           <tbody>
             <tr><td>Listeneinkaufspreis</td><td style="padding-left:16px;text-align:right;">${listeneinkaufspreis}</td><td style="padding-left:6px;text-align:right;">100 %</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
             <tr><td>- Liefererrabatt</td><td style="padding-left:16px;text-align:right;">${antwort_rabattWert}</td><td style="padding-left:6px;text-align:right;">${antwort_rabattSatz} %</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Zieleinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${zieleinkaufspreis}</td><td style="padding-left:6px;text-align:right;">${100 - antwort_rabattSatz} %</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Zieleinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${zieleinkaufspreis}</td><td style="padding-left:6px;text-align:right;">${100 - antwort_rabattSatz} %</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
             <tr><td>- Liefererskonto</td><td style="padding-left:16px;text-align:right;">${antwort_skontoBetrag}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">${antwort_skontoSatz} %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Bareinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_bareinkaufspreis}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">${100 - parseFloat(antwort_skontoSatz)} %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Bareinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_bareinkaufspreis}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">${100 - parseFloat(antwort_skontoSatz)} %</td></tr>
             <tr><td>+ Bezugskosten</td><td style="padding-left:16px;text-align:right;">${antwort_bezugskostenWert}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Einstandspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_einstandspreis}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Einstandspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_einstandspreis}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
           </tbody>
         </table><br>`;
     }
@@ -1985,14 +1985,14 @@ function zeigeZufaelligenSatz() {
           <tbody>
             <tr><td>Rechnungsbetrag</td><td style="padding-left:16px;text-align:right;">${betrag_2}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
             <tr><td>- Skonto (brutto)</td><td style="padding-left:16px;text-align:right;">${antwort_skontoBetrag_brutto}</td><td style="padding-left:6px;text-align:right;">${antwort_skontoSatz} %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Überweisungsbetrag</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_ueberweisungsbetrag}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Überweisungsbetrag</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_ueberweisungsbetrag}</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
           </tbody>
         </table><br>
         <table style="border-collapse: collapse; white-space:nowrap; width:350px; margin: 0 0">
           <tbody>
             <tr><td>Skonto (brutto)</td><td style="padding-left:16px;text-align:right;">${antwort_skontoBetrag_brutto}</td><td style="padding-left:6px;text-align:right;">${100 + UST_REGEL} %</td></tr>
             <tr><td>- Umsatzsteuer</td><td style="padding-left:16px;text-align:right;">${antwort_vorsteuer_berichtigung}</td><td style="padding-left:6px;text-align:right;">${UST_REGEL} %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Skonto (netto)</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_skontoBetrag}</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Skonto (netto)</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${antwort_skontoBetrag}</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
           </tbody>
         </table><br>
         <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">
@@ -2877,11 +2877,11 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
           <tbody>
             <tr><td>Listeneinkaufspreis</td><td style="padding-left:16px;text-align:right;">300,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
             <tr><td>- Liefererrabatt</td><td style="padding-left:16px;text-align:right;">0,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">0 %</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Zieleinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">300,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Zieleinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">300,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
             <tr><td>- Liefererskonto</td><td style="padding-left:16px;text-align:right;">6,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">2 %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Bareinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">294,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">98 %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Bareinkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">294,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">98 %</td></tr>
             <tr><td>+ Bezugskosten</td><td style="padding-left:16px;text-align:right;">0,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Einstandspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">294,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Einstandspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">294,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
           </tbody>
         </table><br>
       <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px; margin-top:10px;">
@@ -2929,14 +2929,14 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
           <tbody>
             <tr><td>Rechnungsbetrag</td><td style="padding-left:16px;text-align:right;">5.236,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
             <tr><td>- Skonto (brutto)</td><td style="padding-left:16px;text-align:right;">104,72&nbsp;€</td><td style="padding-left:6px;text-align:right;">2 %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Überweisungsbetrag</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">5.131,28&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Überweisungsbetrag</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">5.131,28&nbsp;€</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
           </tbody>
         </table><br>
         <table style="border-collapse: collapse; white-space:nowrap; width:350px; margin: 0 0">
           <tbody>
             <tr><td>Skonto (brutto)</td><td style="padding-left:16px;text-align:right;">104,72&nbsp;€</td><td style="padding-left:6px;text-align:right;">${100 + UST_REGEL} %</td></tr>
             <tr><td>- Umsatzsteuer</td><td style="padding-left:16px;text-align:right;">16,72&nbsp;€</td><td style="padding-left:6px;text-align:right;">${UST_REGEL} %</td></tr>
-            <tr><td style="border-top: solid 1px #ccc">= Skonto (netto)</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">88,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
+            <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Skonto (netto)</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">88,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
           </tbody>
         </table><br>
         <table style="border: 1px solid #ccc; white-space:nowrap; background-color:#fff; font-family:courier; width:600px; margin:0 0 6px;">

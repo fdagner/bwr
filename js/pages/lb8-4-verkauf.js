@@ -27,8 +27,6 @@ function verkaufGetModus() {
 
 // Retrieves user-defined companies from `localStorage`
 
-
-
 // Lieferer aus dem Dropdown übernehmen und bei Änderung aktualisieren
 document.addEventListener("DOMContentLoaded", () => {
   const kaeuferSelect = document.getElementById("einkaufLieferer");
@@ -165,7 +163,6 @@ function generateRandomNettoWert() {
   randomNumber = Math.round(randomNumber / 100) * 100; // Auf Hundert gerundet
   return randomNumber;
 }
-
 
 // Kontenplan
 const UEFE = kontoLabel("5000");
@@ -936,7 +933,6 @@ function verkaufZeigeZufaelligenSatz() {
       !verkaufMitBezugskosten.checked &&
       i < verkaufAnzahl;
 
-
     // SCORM-Fall passend zum Aufgabentyp vorbereiten
     const scormModus = verkaufGetModus();
     const scormAngebotTeile = Array.from(
@@ -974,8 +970,7 @@ function verkaufZeigeZufaelligenSatz() {
       );
       scormBlockB.gruppe = "b)";
       letzteGenerierteScormFaelleVerkauf.push({
-        text:
-          scormAngebotTeile[0] || scormText(verkaufFormattedAngebot),
+        text: scormAngebotTeile[0] || scormText(verkaufFormattedAngebot),
         teile: [scormTabelle, scormBlockB],
       });
     } else if (scormModus === "verkaufDifferenzkalkulation") {
@@ -1381,7 +1376,7 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `</td>`;
       verkaufAntwortOutput += `</tr>`;
       verkaufAntwortOutput += `<tr>`;
-      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">= Barverkaufspreis</td>`;
+      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Barverkaufspreis</td>`;
       verkaufAntwortOutput += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc"">${verkaufAntwort_barverkaufspreis}</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${100 + parseFloat(verkaufAntwort_GewinnSatz)} %</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${100 - verkaufAntwort_skontoSatz} %</td>`;
@@ -1393,7 +1388,7 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${verkaufAntwort_skontoSatz} %</td>`;
       verkaufAntwortOutput += ` </tr>`;
       verkaufAntwortOutput += `<tr>`;
-      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">= Zielverkaufspreis</td>`;
+      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Zielverkaufspreis</td>`;
       verkaufAntwortOutput += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${Zielverkaufspreis}</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${100 - verkaufAntwort_rabattSatz} %</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">100 %</td>`;
@@ -1404,7 +1399,7 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">&nbsp;</td>`;
       verkaufAntwortOutput += `</tr>`;
       verkaufAntwortOutput += `<tr>`;
-      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">= Listenverkaufspreis</td>`;
+      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Listenverkaufspreis</td>`;
       verkaufAntwortOutput += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${verkaufListenverkaufspreis}</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">100 %</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">&nbsp;</td>`;
@@ -1450,7 +1445,7 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${verkaufAntwort_skontoSatz} %</td>`;
       verkaufAntwortOutput += `</tr>`;
       verkaufAntwortOutput += `<tr border-top: solid 1px #ccc>`;
-      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">= Überweisungsbetrag</td>`;
+      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Überweisungsbetrag</td>`;
       verkaufAntwortOutput += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${verkaufAntwort_ueberweisungsbetrag}</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">&nbsp;</td>`;
       verkaufAntwortOutput += `</tr>`;
@@ -1467,7 +1462,7 @@ function verkaufZeigeZufaelligenSatz() {
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">${UST_REGEL} %</td>`;
       verkaufAntwortOutput += `</tr>`;
       verkaufAntwortOutput += `<tr border-top: solid 1px #ccc>`;
-      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">= Skonto (netto)</td>`;
+      verkaufAntwortOutput += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Skonto (netto)</td>`;
       verkaufAntwortOutput += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${verkaufAntwort_skontoBetrag}</td>`;
       verkaufAntwortOutput += `<td style="padding-left:6px;text-align:right;">100 %</td>`;
       verkaufAntwortOutput += `</tr>`;
@@ -1550,7 +1545,10 @@ function verkaufZeigeZufaelligenSatz() {
 // ============================================================================
 /** Befüllt die Kunden- und Lieferanten-Dropdowns mit den Unternehmen aus yamlData. */
 function fillCompanyDropdowns() {
-  const anzahl = BwRCompanies.fuelleDropdown(["#einkaufKaeufer", "#einkaufLieferer"], { leerWarnen: true });
+  const anzahl = BwRCompanies.fuelleDropdown(
+    ["#einkaufKaeufer", "#einkaufLieferer"],
+    { leerWarnen: true },
+  );
   if (anzahl > 0) console.log(`Dropdown befüllt mit ${anzahl} Unternehmen`);
 }
 
@@ -1870,7 +1868,11 @@ function verkaufErzeugeKontoauszugSkontoURL(daten) {
 }
 
 /** Erstellt den Button für den Kontoauszug mit Skonto-Zahlungseingang. */
-function verkaufErstelleKontoauszugSkontoButton(nummer, daten, buchstabe = "b") {
+function verkaufErstelleKontoauszugSkontoButton(
+  nummer,
+  daten,
+  buchstabe = "b",
+) {
   const url = verkaufErzeugeKontoauszugSkontoURL(daten);
   return `
         <button class="geschaeftsfall-beleg-button kontoauszug-button"
@@ -1895,12 +1897,10 @@ function verkaufErstelleRechnungButton(nummer, daten, buchstabe = "b") {
     `;
 }
 
-
 /** Wandelt einen Betrags-String in eine Zahl für SCORM-Fälle um. */
 function scormZahl(wert) {
   return Number(parseNumericValue(wert)) || 0;
 }
-
 
 /** Baut einen Buchungssatz-Block für den SCORM-Export. */
 function scormBuchungBlock(titel, text, soll, haben) {
@@ -2048,9 +2048,7 @@ function exportiereScormVerkauf() {
     );
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel: "Verkauf – Buchungssätze und Kalkulation üben",
     dateiPraefix: "verkauf",
@@ -2296,12 +2294,10 @@ Bei Kalkulationen gibst du zusätzlich eine Tabelle im Schema Bezeichnung | Betr
   <tbody>
     <tr><td>Selbstkostenpreis</td><td style="padding-left:16px;text-align:right;">400,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td></tr>
     <tr><td>+ Gewinn</td><td style="padding-left:16px;text-align:right;">80,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">20 %</td></tr>
-    <tr><td style="border-top: solid 1px #ccc">= Barverkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">480,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">120 %</td></tr>
+    <tr><td style="border-top: solid 1px #ccc">&ZeroWidthSpace;=Barverkaufspreis</td><td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">480,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">120 %</td></tr>
   </tbody>
 </table>
 `;
-
-
 
 // im zentralen DOMContentLoaded-Handler oben)
 

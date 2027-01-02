@@ -8,8 +8,6 @@
 let kundeGewerbesteuer = "<i>[Modellunternehmen]</i>";
 let ortGewerbesteuer = "der Stadt";
 
-
-
 // ============================================================================
 // ============================================================================
 
@@ -451,7 +449,7 @@ function erstelleLoesungHTML(values) {
             <td style="padding:2px 8px; text-align:right; width:200px; white-space:nowrap;">${formatCurrencyGst(freibetrag)}</td>
           </tr>
           <tr style="border-top:2px solid #555; font-weight:bold;">
-              <td style="padding:2px 4px; width:20px; padding-right:20px;">=</td>
+              <td style="padding:2px 4px; width:20px; padding-right:20px;">&ZeroWidthSpace;=</td>
             <td style="padding:2px 4px;width:330px;">steuerpflichtiger Gewerbeertrag</td>
             <td style="padding:2px 8px; text-align:right;width:200px; white-space:nowrap;">${formatCurrencyGst(steuerpflichtiger)}</td>
           </tr>
@@ -466,7 +464,7 @@ function erstelleLoesungHTML(values) {
             <span style="display:block; width:100%; border-top:1px solid #333; margin:1px 0;"></span>
             <span style="padding:1px 8px;">100</span>
           </span>
-          <span style="white-space:nowrap;">= <strong>${formatCurrencyGst(messbetrag)}</strong></span>
+          <span style="white-space:nowrap;"> &ZeroWidthSpace;= <strong>${formatCurrencyGst(messbetrag)}</strong></span>
         </div>
         <div style="display:flex; align-items:center; gap:16px; margin:14px 0; font-size:0.96em; flex-wrap:wrap;">
           <span style="min-width:220px; color:#333;">Gewerbesteuer in Euro:</span>
@@ -475,7 +473,7 @@ function erstelleLoesungHTML(values) {
             <span style="display:block; width:100%; border-top:1px solid #333; margin:1px 0;"></span>
             <span style="padding:1px 8px;">100</span>
           </span>
-          <span style="white-space:nowrap;">= <strong>${formatCurrencyGst(gewerbesteuer)}</strong></span>
+          <span style="white-space:nowrap;"> &ZeroWidthSpace;= <strong>${formatCurrencyGst(gewerbesteuer)}</strong></span>
         </div>
       </div>
     </div>
@@ -547,7 +545,6 @@ function renderCheckboxUI() {
 // ============================================================================
 // ============================================================================
 
-
 /** Füllt das Unternehmens-Dropdown sortiert nach Branche und Name. */
 function fillCompanyDropdownGst() {
   if (!yamlData?.length) return;
@@ -581,9 +578,7 @@ function fillCompanyDropdownGst() {
 /** Liefert den Ort eines Unternehmens aus den geladenen YAML-Daten. */
 function getOrtFromYaml(name) {
   if (!yamlData?.length || !name) return null;
-  const eintrag = yamlData.find(
-    (e) => e.unternehmen?.name === name,
-  );
+  const eintrag = yamlData.find((e) => e.unternehmen?.name === name);
   return eintrag?.unternehmen?.adresse?.ort || null;
 }
 
@@ -644,10 +639,7 @@ function setzeZufallswerte() {
   const weiche = shuffleArray(
     checkboxen.filter((cb) => cb.dataset.pool === "weich"),
   );
-  const gesamt = Math.min(
-    checkboxen.length,
-    3 + Math.floor(Math.random() * 2),
-  );
+  const gesamt = Math.min(checkboxen.length, 3 + Math.floor(Math.random() * 2));
 
   if (harte.length && weiche.length) {
     const harteAnzahl =
@@ -829,8 +821,6 @@ Aufgabe 3:
     aufgabenText,
   );
 }
-
-
 
 // ============================================================================
 // INITIALISIERUNG

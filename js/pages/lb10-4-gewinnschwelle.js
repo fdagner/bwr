@@ -1036,14 +1036,27 @@ async function generateChart() {
  * Blendet die variantspezifischen Export-Buttons ein bzw. aus:
  * Kurzantwort nur bei Variante 3, Zuordnung nur bei Variante 4.
  *
+ * Die Klasse `.hidden` bleibt für das `display: none !important` des Buttons
+ * und als beobachtete Klassenänderung erhalten; zusätzlich wird das
+ * `hidden`-Property gesetzt, damit `export-kommentare.js` die zugehörige
+ * Kommentarzeile ausblendet.
+ *
  * @param {string} variante Aktuell generierte Aufgabenvariante.
  * @returns {void}
  */
 function gsAktualisiereExportButtons(variante) {
   const kurz = document.getElementById("moodleKurzantwortBtn");
-  if (kurz) kurz.classList.toggle("hidden", variante !== "variante3");
+  if (kurz) {
+    const versteckt = variante !== "variante3";
+    kurz.classList.toggle("hidden", versteckt);
+    kurz.hidden = versteckt;
+  }
   const zuordnung = document.getElementById("moodleZuordnungBtn");
-  if (zuordnung) zuordnung.classList.toggle("hidden", variante !== "variante4");
+  if (zuordnung) {
+    const versteckt = variante !== "variante4";
+    zuordnung.classList.toggle("hidden", versteckt);
+    zuordnung.hidden = versteckt;
+  }
 }
 
 /** Liefert den aktuellen Aufgabentext aus dem Editor bzw. Container ohne Seitenumbrüche. */

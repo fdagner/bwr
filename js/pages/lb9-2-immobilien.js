@@ -25,9 +25,7 @@ const IMMO_ABSA = kontoLabel("6520"); // Abschreibungen auf Sachanlagen
 const IMMO_GRST = kontoLabel("7020"); // Grundsteuer
 const IMMO_AFASATZ = 3; // Abschreibungssatz Verwaltungsgebäude (%)
 const IMMO_GRENZE =
-  typeof window.GRUNDERWERBSTEUER === "number"
-    ? window.GRUNDERWERBSTEUER
-    : 3.5; // Grunderwerbsteuer Bayern, zentral in js/helpers/utils.js
+  typeof window.GRUNDERWERBSTEUER === "number" ? window.GRUNDERWERBSTEUER : 3.5; // Grunderwerbsteuer Bayern, zentral in js/helpers/utils.js
 
 const immoMonatsnamen = [
   "Januar",
@@ -81,7 +79,6 @@ function immoFormatProzent(wert) {
     }) + " %"
   );
 }
-
 
 /** Liefert den Aufgabentext zur Zahlungsart des Kaufpreises. */
 function immoKaufZahlungText(ziel) {
@@ -230,9 +227,11 @@ function immoLeseZahl(id, standard) {
 function immoBaueDaten() {
   const art = immoGetSelectedArt();
   let landPreis = Math.round(immoLeseZahl("immoGrundstueckInput", 0));
-  let gebPreis = art === "bebaut" ? Math.round(immoLeseZahl("immoGebaeudeInput", 0)) : 0;
+  let gebPreis =
+    art === "bebaut" ? Math.round(immoLeseZahl("immoGebaeudeInput", 0)) : 0;
   if (!(landPreis > 0)) landPreis = immoRnd(180000, 520000, 10000);
-  if (art === "bebaut" && !(gebPreis > 0)) gebPreis = immoRnd(180000, 980000, 10000);
+  if (art === "bebaut" && !(gebPreis > 0))
+    gebPreis = immoRnd(180000, 980000, 10000);
   if (art === "unbebaut") gebPreis = 0;
 
   const steuerSatz = Math.max(0, immoLeseZahl("immoSteuerInput", IMMO_GRENZE));
@@ -545,7 +544,7 @@ function immoAkTabelleHtml(d) {
     ? `${euro(d.gebPreis)} · ${satz} / 100<br>= ${euro(d.steuerGeb)}`
     : "";
   html += `<tr><td style="padding:3px 8px;">+ Grunderwerbsteuer in Prozent</td>${col(steuerLand, steuerGeb)}</tr>`;
-  html += `<tr style="border-top:2px solid #555;font-weight:700;"><td style="padding:4px 8px;">= Anschaffungskosten</td>${hatGeb ? `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td><td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akGeb)}</span></td>` : `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td>`}</tr>`;
+  html += `<tr style="border-top:2px solid #555;font-weight:700;"><td style="padding:4px 8px;">&ZeroWidthSpace;= Anschaffungskosten</td>${hatGeb ? `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td><td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akGeb)}</span></td>` : `<td style="text-align:right;padding:4px 8px;white-space:nowrap;"><span class="val">${euro(d.akLand)}</span></td>`}</tr>`;
   html += `</table>`;
   return html;
 }
@@ -580,9 +579,6 @@ function immoBuchungHtml(b) {
   });
   return html;
 }
-
-
-
 
 /** Liefert die Lösungstabelle zur Aufgabe mit den Anschaffungskosten. */
 function immoLoesungTask1Html(d) {
@@ -765,12 +761,8 @@ function immoGfBebauteAnteile() {
 
 /** Erzeugt einen Geschäftsfall zum Kauf eines bebauten Grundstücks. */
 function immoFallKaufBebaut(kunde) {
-  const landPreis = immoPick([
-    150000, 180000, 200000, 220000, 240000, 260000,
-  ]);
-  const gebPreis = immoPick([
-    260000, 300000, 340000, 380000, 420000, 460000,
-  ]);
+  const landPreis = immoPick([150000, 180000, 200000, 220000, 240000, 260000]);
+  const gebPreis = immoPick([260000, 300000, 340000, 380000, 420000, 460000]);
   const gesamt = landPreis + gebPreis;
   const zahlung = immoFallZahlung();
   return {
@@ -891,9 +883,7 @@ function immoFallNotarkosten(kunde) {
 
 /** Erzeugt einen Geschäftsfall zu Maklergebühren für ein unbebautes Grundstück. */
 function immoFallMaklergebuehren(kunde) {
-  const maklerNetto = immoPick([
-    5000, 6000, 7000, 7500, 8000, 9000, 10000,
-  ]);
+  const maklerNetto = immoPick([5000, 6000, 7000, 7500, 8000, 9000, 10000]);
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(maklerNetto + ust);
   return {
@@ -955,9 +945,7 @@ function immoFallNotarkostenBebaut(kunde) {
 
 /** Erzeugt einen Geschäftsfall zu Maklergebühren mit Anteilen für Grundstück und Gebäude. */
 function immoFallMaklergebuehrenBebaut(kunde) {
-  const maklerNetto = immoPick([
-    5000, 6000, 7000, 7500, 8000, 9000, 10000,
-  ]);
+  const maklerNetto = immoPick([5000, 6000, 7000, 7500, 8000, 9000, 10000]);
   const ust = immoRound2((maklerNetto * UST_REGEL) / 100);
   const gesamt = immoRound2(maklerNetto + ust);
   const anteile = immoGfBebauteAnteile();
@@ -994,8 +982,7 @@ function immoFallGrunderwerbsteuer(kunde, variante) {
   const satz = IMMO_GRENZE;
   const steuer = immoRound2((kaufpreis * satz) / 100);
   const perBank =
-    variante === "bank" ||
-    (variante !== "bescheid" && Math.random() < 0.5);
+    variante === "bank" || (variante !== "bescheid" && Math.random() < 0.5);
   const aufgabe = perBank
     ? "Bilde den Buchungssatz für die Abbuchung der Grunderwerbsteuer."
     : "Bilde den Buchungssatz zum Bescheid.";
@@ -1041,8 +1028,7 @@ function immoFallGrunderwerbsteuerBebaut(kunde, variante) {
   const steuerLand = immoRound2((steuer * anteile[0]) / 100);
   const steuerGeb = immoRound2(steuer - steuerLand);
   const perBank =
-    variante === "bank" ||
-    (variante !== "bescheid" && Math.random() < 0.5);
+    variante === "bank" || (variante !== "bescheid" && Math.random() < 0.5);
   const aufgabe = perBank
     ? "Bilde den Buchungssatz für die Abbuchung der Grunderwerbsteuer."
     : "Bilde den Buchungssatz zum Bescheid.";
@@ -1088,8 +1074,7 @@ function immoFallGrundsteuer(kunde, variante) {
   const hebesatz = immoPick([300, 350, 400, 450, 500, 550, 600]);
   const betrag = immoRound2((messbetrag * hebesatz) / 100);
   const perBank =
-    variante === "bank" ||
-    (variante !== "bescheid" && Math.random() < 0.5);
+    variante === "bank" || (variante !== "bescheid" && Math.random() < 0.5);
   const aufgabe = perBank
     ? "Bilde den Buchungssatz für die Abbuchung der Grundsteuer."
     : "Bilde den Buchungssatz zum Bescheid.";
@@ -1113,8 +1098,8 @@ function immoFallGrundsteuer(kunde, variante) {
 /** Erzeugt einen Geschäftsfall zur Abschreibung eines Gebäudes. */
 function immoFallAbschreibung(kunde) {
   const ak = immoPick([
-    150000, 200000, 250000, 300000, 360000, 400000, 450000, 500000,
-    550000, 600000, 650000, 700000, 750000, 800000, 900000, 1000000,
+    150000, 200000, 250000, 300000, 360000, 400000, 450000, 500000, 550000,
+    600000, 650000, 700000, 750000, 800000, 900000, 1000000,
   ]);
   const afa = immoRound2((ak * IMMO_AFASATZ) / 100);
   const gebaeude = immoPick([
@@ -1169,7 +1154,8 @@ function immoGfKategorien() {
   if (immoGfAuswahl("immoGfNebenkosten")) aktiv.push("nebenkosten");
   if (immoGfAuswahl("immoGfGrundsteuer")) aktiv.push("grundsteuer");
   if (immoGfAuswahl("immoGfAbschreibung")) aktiv.push("abschreibung");
-  if (!aktiv.length) return ["kauf", "nebenkosten", "grundsteuer", "abschreibung"];
+  if (!aktiv.length)
+    return ["kauf", "nebenkosten", "grundsteuer", "abschreibung"];
   return aktiv;
 }
 
@@ -1271,7 +1257,9 @@ function immoErstelleGeschaeftsfaelle(kunde) {
 function immoGeschaeftsfaelleAufgabenHtml(d) {
   return `
     <ol>${d.faelle
-      .map((fall) => `<li style="margin-bottom:6px;">${xmlEscape(fall.text)}</li>`)
+      .map(
+        (fall) => `<li style="margin-bottom:6px;">${xmlEscape(fall.text)}</li>`,
+      )
       .join("")}</ol>`;
 }
 
@@ -1760,7 +1748,8 @@ ZUSATZREGELN FÜR KAUF VON IMMOBILIEN
 function immoMoodleWerteblock(d) {
   let ms = "";
   ms += `Kaufpreis Grundstück: ${immoFormatEuro(d.landPreis)}\n`;
-  if (d.art === "bebaut") ms += `Kaufpreis Gebäude: ${immoFormatEuro(d.gebPreis)}\n`;
+  if (d.art === "bebaut")
+    ms += `Kaufpreis Gebäude: ${immoFormatEuro(d.gebPreis)}\n`;
   ms += `Gesamtkaufpreis: ${immoFormatEuro(d.gesamtPreis)}\n`;
   ms += `Zahlungsart Aufgabe 2: ${d.zahlung === "bank" ? "Bankkonto (2800 BK)" : "auf Ziel (4400 VE)"}\n`;
   ms += `Grunderwerbsteuer (${immoFormatProzent(d.steuerSatz)}): ${immoFormatEuro(d.steuer)}\n`;
@@ -1773,7 +1762,8 @@ function immoMoodleWerteblock(d) {
   } else {
     ms += `Notarkosten Grundstück: ${immoFormatEuro(d.notarNetLand)}\n`;
   }
-  if (d.maklerNetto > 0) ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
+  if (d.maklerNetto > 0)
+    ms += `Maklergebühren netto: ${immoFormatEuro(d.maklerNetto)}\n`;
   ms += `Anschaffungskosten Grundstück: ${immoFormatEuro(d.akLand)}\n`;
   if (d.art === "bebaut") {
     ms += `Anschaffungskosten Gebäude: ${immoFormatEuro(d.akGeb)}\n`;
@@ -1786,7 +1776,8 @@ function immoMoodleWerteblock(d) {
   }
   ms += "\nBuchungssätze:\n";
   immoBuchungen(d).forEach((b) => {
-    ms += `${b.titel}: ` +
+    ms +=
+      `${b.titel}: ` +
       b.soll.map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`).join(" / ") +
       ` an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}`;
     if (Array.isArray(b.haben[0].alternativ) && b.haben[0].alternativ.length) {
@@ -1819,16 +1810,23 @@ function erstelleMoodleMarkschemeGeschaeftsfaelle(d, inhalt) {
     ms += `  Ein Punkt je erforderlichem Konto mit Betrag und Seite.\n\n`;
   });
   ms += "ALLGEMEINE REGELN\n";
-  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
-  ms += "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
-  ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
+  ms +=
+    "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
+  ms +=
+    "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n\n";
   ms += `GESAMT: ${immoGeschaeftsfaellePunkte(d)} Punkte\n\n`;
   ms += "FORMALE HINWEISE\n";
-  ms += "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind kein Fehler.\n";
+  ms +=
+    "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind kein Fehler.\n";
   ms += "- Eine falsche Rundung kostet einen halben Punkt.\n";
-  ms += "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig benannt ist.";
+  ms +=
+    "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig benannt ist.";
   return ms;
 }
 
@@ -1851,17 +1849,25 @@ function erstelleMoodleMarkscheme(d, inhalt) {
     ms += immoMoodleWerteblock(d);
   }
   ms += "ALLGEMEINE REGELN\n";
-  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
-  ms += "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
-  ms += "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
-  ms += "- Falsche Werte, falsche Konten oder falsche Seitenzuordnung ergeben 0 Punkte für den betroffenen Block – auch wenn die Abweichung erst im Fazit genannt wird.\n";
-  ms += "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
-  ms += "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis: minus 1 Punkt.\n\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Ein Buchungssatz wird je notwendigem Konto bepunktet (Kontonummer, Kontenbezeichnung/Abkürzung und Betrag = ein Block = 1 Punkt).\n";
+  ms +=
+    "- Der Punkt für ein Konto setzt richtige Kontoart, richtigen Betrag und richtige Seite voraus.\n";
+  ms +=
+    "- Falsche Werte, falsche Konten oder falsche Seitenzuordnung ergeben 0 Punkte für den betroffenen Block – auch wenn die Abweichung erst im Fazit genannt wird.\n";
+  ms +=
+    "- Nicht geforderte Konten oder Buchungssätze: minus 1 Punkt je Fall.\n";
+  ms +=
+    "- Fehlender, für den Lösungsweg notwendiger Rechenweg bei richtigem Ergebnis: minus 1 Punkt.\n\n";
 
   ms += `AUFGABE 1 - Anschaffungskosten (${immoPunkteText(p.a1)})\n`;
   if (d.art === "bebaut") {
-    ms += "  1 P  Aufschlüsselung der Notarkosten und Grunderwerbsteuer auf Grundstück und Gebäude\n";
+    ms +=
+      "  1 P  Aufschlüsselung der Notarkosten und Grunderwerbsteuer auf Grundstück und Gebäude\n";
     ms += `        Musterwerte: Grunderwerbsteuer Grundstück ${immoFormatEuro(d.steuerLand)} / Gebäude ${immoFormatEuro(d.steuerGeb)}; Notarkosten Grundstück ${immoFormatEuro(d.notarNetLand)} / Gebäude ${immoFormatEuro(d.notarNetGeb)}; Anschaffungskosten Grundstück ${immoFormatEuro(d.akLand)} / Gebäude ${immoFormatEuro(d.akGeb)}\n`;
   } else {
     ms += `        Musterwerte: Grunderwerbsteuer Grundstück ${immoFormatEuro(d.steuerLand)}; Notarkosten Grundstück ${immoFormatEuro(d.notarNetLand)}; Anschaffungskosten Grundstück ${immoFormatEuro(d.akLand)}\n`;
@@ -1878,25 +1884,33 @@ function erstelleMoodleMarkscheme(d, inhalt) {
       }
       ms += `  Buchungssatz: ${b.soll
         .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
-        .join(" / ")} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)} (2 P)\n`;
+        .join(
+          " / ",
+        )} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)} (2 P)\n`;
       ms += `  Ein Punkt je erforderlichem Konto mit Betrag und Seite.\n\n`;
       return;
     }
     ms += `  Buchungssatz: ${b.soll
       .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
-      .join(" / ")} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
+      .join(
+        " / ",
+      )} an ${b.haben[0].konto} ${immoFormatEuro(b.haben[0].betrag)}\n`;
     if (Array.isArray(b.haben[0].alternativ) && b.haben[0].alternativ.length) {
       ms += `  Alternativ auch richtig: ${b.soll
         .map((x) => `${x.konto} ${immoFormatEuro(x.betrag)}`)
-        .join(" / ")} an ${b.haben[0].alternativ.join(" oder ")} ${immoFormatEuro(b.haben[0].betrag)}\n`;
+        .join(
+          " / ",
+        )} an ${b.haben[0].alternativ.join(" oder ")} ${immoFormatEuro(b.haben[0].betrag)}\n`;
     }
     ms += `  Ein Punkt je erforderlichem Konto mit Betrag und Seite.\n\n`;
   });
   ms += `GESAMT: ${p.a1} + ${p.a2} = ${p.gesamt} Punkte\n\n`;
   ms += "FORMALE HINWEISE\n";
-  ms += "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind kein Fehler.\n";
+  ms +=
+    "- Euro-Beträge mit zwei Nachkommastellen sind korrekt; fehlende Nullen sind kein Fehler.\n";
   ms += "- Eine falsche Rundung kostet einen halben Punkt.\n";
-  ms += "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig benannt ist.";
+  ms +=
+    "- Ein Antwortsatz ist nur nötig, wenn die gesuchte Größe nicht eindeutig benannt ist.";
   return ms;
 }
 
@@ -2004,7 +2018,11 @@ function immoScormFall(d) {
   const hatGeb = d.art === "bebaut";
   const spalten = hatGeb ? ["Grundstück", "Gebäude"] : ["Grundstück"];
   /** Erzeugt einen festen Betragseintrag für die SCORM-Tabelle. */
-  const fest = (wert) => ({ art: "betrag", wert: immoScormZahl(wert), fest: true });
+  const fest = (wert) => ({
+    art: "betrag",
+    wert: immoScormZahl(wert),
+    fest: true,
+  });
   /** Ordnet Werte den Spalten Grundstück und optional Gebäude zu. */
   const zelle = (land, geb) => (hatGeb ? [land, geb] : [land]);
 
@@ -2056,22 +2074,20 @@ function immoScormFall(d) {
   zeilen.push({
     label: "= Anschaffungskosten",
     trenn: true,
-    zellen: zelle(
-      zahl(d.akLand, "ak_land"),
-      zahl(d.akGeb, "ak_geb"),
-    ),
+    zellen: zelle(zahl(d.akLand, "ak_land"), zahl(d.akGeb, "ak_geb")),
   });
   schritte.push(
-    hatGeb
-      ? { felder: ["ak_land", "ak_geb"] }
-      : { felder: ["ak_land"] },
+    hatGeb ? { felder: ["ak_land", "ak_geb"] } : { felder: ["ak_land"] },
   );
 
   const teile = [
     {
       typ: "tabelle",
       titel: "1. Anschaffungskosten",
-      text: "Berechne die Anschaffungskosten für das Grundstück" + (hatGeb ? " und das Gebäude" : "") + ".",
+      text:
+        "Berechne die Anschaffungskosten für das Grundstück" +
+        (hatGeb ? " und das Gebäude" : "") +
+        ".",
       spalten,
       zeilen,
       schritte,
@@ -2160,9 +2176,7 @@ function exportiereScormImmobilien() {
     return;
   }
   /** Sammelt alle Kontenbezeichnungen des Kontenplans. */
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   const d = letzteImmobilienAufgabe;
   const istGeschaeftsfaelle = immoIstGeschaeftsfaelle(d);
   const faelle = istGeschaeftsfaelle
@@ -2245,9 +2259,7 @@ function immoFillCompanyDropdowns() {
     const brancheA = a.unternehmen?.branche || "";
     const brancheB = b.unternehmen?.branche || "";
     if (brancheA !== brancheB) return brancheA.localeCompare(brancheB);
-    return (a.unternehmen?.name || "").localeCompare(
-      b.unternehmen?.name || "",
-    );
+    return (a.unternehmen?.name || "").localeCompare(b.unternehmen?.name || "");
   });
 
   const kundeSelect = document.getElementById("marketingKunde");
