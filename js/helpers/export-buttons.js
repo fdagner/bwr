@@ -133,6 +133,15 @@ function exportMoodlePrompt() {
   }
 }
 
+/** Startet den seitenspezifischen Mermaid-Export über `window.exportMermaidCustom()`. */
+function exportMermaid() {
+  if (typeof window.exportMermaidCustom === "function") {
+    window.exportMermaidCustom();
+  } else {
+    zeigeModal("Mermaid-Export für diese Seite nicht verfügbar.");
+  }
+}
+
 // ---- Rendering-Logik ----
 
 /** Konfigurationstabelle der verfügbaren Export-Buttons (Bezeichnung, Tooltip, Funktion). */
@@ -175,6 +184,11 @@ const EXPORT_LABELS = {
     label: "Prompt für KI-Feedback in Zwischenablage",
     title: "Prompt und Bepunktungsschema als Text kopieren",
     fn: "exportMoodlePrompt",
+  },
+  mermaid: {
+    label: "Mermaid",
+    title: "Mermaid-Code (Blockdiagramm) in die Zwischenablage kopieren",
+    fn: "exportMermaid",
   },
 };
 
@@ -223,6 +237,7 @@ window.exportScorm = exportScorm;
 window.exportMoodle = exportMoodle;
 window.exportMoodleAi = exportMoodleAi;
 window.exportMoodlePrompt = exportMoodlePrompt;
+window.exportMermaid = exportMermaid;
 
 // Dynamische Beschriftung des Moodle-Buttons für Seiten mit wechselndem Fragetyp
 /** Aktualisiert Beschriftung und Tooltip der Moodle-Buttons anhand `window.exportMoodleLabel` oder der data-Attribute. */

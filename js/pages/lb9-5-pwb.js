@@ -62,7 +62,7 @@ function pwbZeigeZufaelligeTabelle() {
               <td style="border: 1px solid #000; padding: 8px; text-align: right;"></td>
             </tr>
             <tr style="border-top: 2px solid #000;">
-              <td style="border: 1px solid #000; padding: 8px; text-align: left;">= einwandfreie Forderungen netto</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: left;">&ZeroWidthSpace;= einwandfreie Forderungen netto</td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right;"></td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right; color: #0066cc;"></td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right; color: #0066cc;"></td>
@@ -96,7 +96,7 @@ function pwbZeigeZufaelligeTabelle() {
               <td style="border: 1px solid #000; padding: 8px; text-align: right;"></td>
             </tr>
             <tr style="border-top: 2px solid #000;">
-               <td style="border: 1px solid #000; padding: 8px; text-align: left;">= einwandfreie Forderungen netto</td>
+               <td style="border: 1px solid #000; padding: 8px; text-align: left;">&ZeroWidthSpace;= einwandfreie Forderungen netto</td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right; color: #0066cc;">${pwbFormatiereEuro(forderungenNetto)}</td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right; color: #0066cc;">100 %</td>
               <td style="border: 1px solid #000; padding: 8px; text-align: right; color: #0066cc;">100 %</td>
@@ -127,7 +127,6 @@ function pwbZeigeZufaelligeTabelle() {
   // Aufgabe und Lösung in den Container schreiben
   document.getElementById("Container").innerHTML = htmlAufgabe + htmlLoesung;
 }
-
 
 // Tabelle beim Laden der Seite erzeugen
 document.addEventListener("DOMContentLoaded", function () {

@@ -4,8 +4,6 @@
  */
 // Auf 2 Dezimalstellen runden
 
-
-
 // Formatieren der Zahl mit Leerzeichen als Tausendertrennzeichen, ohne Dezimalkomma
 /** Formatiert eine Zahl mit Leerzeichen als Tausendertrennzeichen und ohne Dezimalkomma. */
 function formatNumberWithSpace(number) {
@@ -965,7 +963,7 @@ async function generateChart() {
     loesungSatz += `<td>- variable Kosten / Stück</td><td style="padding-left:16px;text-align:right;">${variablestückkosten}</td>`;
     loesungSatz += `</tr>`;
     loesungSatz += `<tr>`;
-    loesungSatz += `<td style="border-top: solid 1px #ccc">= Deckungsbeitrag / Stück</td>`;
+    loesungSatz += `<td style="border-top: solid 1px #ccc">&ZeroWidthSpace;= Deckungsbeitrag / Stück</td>`;
     loesungSatz += `<td style="padding-left:16px;text-align:right;border-top: solid 1px #ccc">${deckungsbeitragstück}<br></td>`;
     loesungSatz += `</tr>`;
     loesungSatz += `</tbody>`;
@@ -1045,8 +1043,7 @@ function gsAktualisiereExportButtons(variante) {
   const kurz = document.getElementById("moodleKurzantwortBtn");
   if (kurz) kurz.classList.toggle("hidden", variante !== "variante3");
   const zuordnung = document.getElementById("moodleZuordnungBtn");
-  if (zuordnung)
-    zuordnung.classList.toggle("hidden", variante !== "variante4");
+  if (zuordnung) zuordnung.classList.toggle("hidden", variante !== "variante4");
 }
 
 /** Liefert den aktuellen Aufgabentext aus dem Editor bzw. Container ohne Seitenumbrüche. */
@@ -1071,9 +1068,6 @@ function gsAufgabeElement() {
   return el;
 }
 
-
-
-
 // ============================================================================
 // MOODLE-EXPORT: KI-FREITEXT, KI-FEEDBACK UND KURZANTWORT
 // ============================================================================
@@ -1089,7 +1083,6 @@ const MOODLE_GS_TITELENDE = "meinBwR-Gewinnschwelle";
 function gsIdBasis() {
   return erstelleFrageIdBasis("moodleGsLetzteIdSekunde");
 }
-
 
 /**
  * Liest den Aufgaben-Container und trennt Aufgabe und Lösung am Element mit der
@@ -1487,7 +1480,10 @@ async function kopiereMoodleKiPrompt() {
     gsErstelleKiPrompt(variante),
     gsErstelleKiMarkscheme(inhalt, bep, variante),
   );
-  await MoodleAiText.kopierePrompt(text, "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.");
+  await MoodleAiText.kopierePrompt(
+    text,
+    "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.",
+  );
 }
 
 window.exportiereMoodleKi = exportiereMoodleKi;

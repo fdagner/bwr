@@ -742,6 +742,130 @@ function baueSvg() {
   );
 }
 
+// Mermaid-Export (Blockdiagramm)
+
+/** Maskiert Sonderzeichen für Mermaid-Knotenbeschriftungen. */
+const mermaidText = (s) =>
+  String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/#/g, "#35;")
+    .replace(/"/g, "#quot;");
+
+/**
+ * Fügt die Beschriftungszeilen eines Knotens als echte Zeilenumbrüche
+ * innerhalb des Mermaid-Labels zusammen (Folgezeilen mit `einzug` eingerückt).
+ */
+const mermaidLabel = (lines, einzug) =>
+  lines.map(mermaidText).join(`\n${einzug}`);
+
+/**
+ * Erzeugt Mermaid-Code für das aktuelle Organigramm: Matrix als block-beta-Raster
+ * ohne Pfeile und Farbangaben, die übrigen Typen als flowchart TB mit rechteckigen Blöcken.
+ */
+function baueMermaid() {
+  if (!modell) return "";
+  const mitStab = $("stab").checked,
+    mitTitel = $("titel").checked,
+    ohneLinien = !!$("keineLinien")?.checked,
+    matrix = modell.typ === "matrix";
+  const ids = new Map();
+  const knoten = [];
+  /** Registriert einen Knoten und gibt seine Mermaid-ID zurück. */
+  const id = (nd) => {
+    if (!ids.has(nd)) {
+      const k = `N${ids.size + 1}`;
+      ids.set(nd, k);
+      if (!matrix)
+        knoten.push(`  ${k}["${mermaidLabel(nd.lines, "  ")}"]`);
+    }
+    return ids.get(nd);
+  };
+  /** Gibt die block-beta-Deklaration eines Knotens zurück. */
+  const block = (nd) => `${id(nd)}["${mermaidLabel(nd.lines, "    ")}"]`;
+  const titel = mitTitel && modell.firma ? `title: ${JSON.stringify(modell.firma)}\n` : "";
+  const frontmatter = `---\n${titel}config:\n  htmlLabels: false\n  flowchart:\n    htmlLabels: false\n---\n`;
+
+  if (matrix) {
+    const n = modell.ebenen[0].length,
+      spalten = n + 1,
+      zeilen = ["block-beta", `    columns ${spalten}`];
+    /** Fügt eine mit Leerfeldern zentrierte Zeile hinzu. */
+    const zentriert = (bloecke) => {
+      const frei = spalten - bloecke.length,
+        links = Math.floor(frei / 2);
+      zeilen.push(
+        "    " +
+          [
+            links > 0 ? `space:${links}` : "",
+            ...bloecke,
+            frei - links > 0 ? `space:${frei - links}` : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+      );
+    };
+    modell.spitze.forEach((nd, i) =>
+      zentriert(
+        i === modell.spitze.length - 1 && mitStab
+          ? [block(nd), block(modell.stab)]
+          : [block(nd)],
+      ),
+    );
+    zeilen.push(`    space ${modell.ebenen[0].map(block).join(" ")}`);
+    modell.produkte.forEach((nd, r) =>
+      zeilen.push(
+        `    ${[block(nd), ...modell.ebenen[r + 1].map(block)].join(" ")}`,
+      ),
+    );
+    return `${frontmatter}${zeilen.join("\n")}\n`;
+  }
+
+  const kanten = [];
+  /** Fügt eine Verbindung zwischen zwei Mermaid-IDs hinzu. */
+  const verbinde = (von, nach, pfeil = "-->") =>
+    kanten.push(`  ${von} ${pfeil} ${nach}`);
+
+  [
+    ...modell.spitze,
+    ...modell.ebenen.flat(),
+    ...modell.produkte,
+    ...(mitStab ? [modell.stab] : []),
+  ].forEach(id);
+
+  if (!ohneLinien) {
+    const S = modell.spitze.length,
+      leitung = id(modell.spitze[S - 1]),
+      n = modell.ebenen[0].length;
+    for (let i = 0; i < S - 1; i++)
+      verbinde(id(modell.spitze[i]), id(modell.spitze[i + 1]));
+    modell.ebenen[0].forEach((nd) => verbinde(leitung, id(nd)));
+    for (let l = 1; l < modell.ebenen.length; l++)
+      for (let j = 0; j < n; j++) {
+        const von =
+          modell.typ === "mehr"
+            ? [Math.max(0, j - 1), Math.min(n - 1, j + 1)]
+            : [j, j];
+        for (let i = von[0]; i <= von[1]; i++)
+          verbinde(id(modell.ebenen[l - 1][i]), id(modell.ebenen[l][j]));
+      }
+    if (mitStab) verbinde(leitung, id(modell.stab), "---");
+  }
+
+  return `${frontmatter}flowchart TB\n${[...knoten, ...kanten].join("\n")}\n`;
+}
+
+/** Kopiert den Mermaid-Code des aktuellen Organigramms in die Zwischenablage. */
+window.exportMermaidCustom = async function () {
+  const ok = await kopiereText(baueMermaid());
+  zeigeModal(
+    ok
+      ? "Mermaid-Code wurde in die Zwischenablage kopiert."
+      : "Mermaid-Code konnte nicht kopiert werden.",
+  );
+};
+
 /** Zeichnet das aktuelle Organigramm in den Container. */
 function zeichne() {
   if (modell) $("Container").innerHTML = baueSvg();
