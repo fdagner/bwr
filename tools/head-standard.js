@@ -60,7 +60,7 @@ const ASSET_VERSIONS = {
   "js/belege/lieferantenbewertung.js": 12,
   "js/belege/beleg_url_parameter.js": 53,
   "js/belege/beleg_import.js": 22,
-  "js/belege/belege-inline.js": 13,
+  "js/belege/belege-inline.js": 14,
   "js/pages/buchungssatz.js": 1,
   "js/pages/giftforstash-inline.js": 2,
   "js/pages/kariert-inline.js": 1,

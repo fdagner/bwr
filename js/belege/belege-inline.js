@@ -231,10 +231,7 @@ window.addEventListener("load", function () {
   const betragInput = document.getElementById("bescheidBetragInput");
   if (betragInput && !betragInput.value.trim()) {
     const cents = Math.round((500 + Math.random() * 1000) * 100);
-    betragInput.value = (cents / 100).toLocaleString("de-DE", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    betragInput.value = formatiereDeutscheZahl(cents / 100, 2, 2);
   }
   bescheidKfzFristAnzeige();
 });
