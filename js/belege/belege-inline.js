@@ -21,23 +21,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Formularfelder aus URL-Parametern vorbelegen
-document.addEventListener("DOMContentLoaded", function () {
-  const params = new URLSearchParams(window.location.search);
-
-  for (const [key, value] of params) {
-    const field = document.getElementById(key + "Input");
-    if (field) {
-      field.value = decodeURIComponent(value).replace(/<[^>]*>/g, "");
-    }
-  }
-
-  // Beleg automatisch erzeugen.
-  if (typeof applyOrderData === "function") {
-    setTimeout(() => applyOrderData(), 500);
-  }
-});
-
 /** Blendet die Bescheid-Felder passend zur gewählten Vorlage ein oder aus. */
 function updateFields() {
   const sel = document.getElementById("svgDropdownBescheid").value;
@@ -365,26 +348,3 @@ window.addEventListener("load", function () {
 
 // Standardmäßig geöffneten Reiter aktivieren.
 document.getElementById("defaultOpen").click();
-
-
-
-document.addEventListener("DOMContentLoaded", () => {
-  initializeURLParameters(); // zuerst!
-
-  // Sobald die Unternehmensdaten geladen sind ('yamlDataLoaded'), Auswahl anwenden.
-  if (
-    typeof yamlData !== "undefined" &&
-    yamlData?.length > 0 &&
-    document.querySelector("select.meinUnternehmen")?.options.length > 0
-  ) {
-    autoSelectMyCompanyOnlyIfNeeded();
-  } else {
-    document.addEventListener(
-      "yamlDataLoaded",
-      () => {
-        autoSelectMyCompanyOnlyIfNeeded();
-      },
-      { once: true },
-    );
-  }
-});

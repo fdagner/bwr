@@ -518,6 +518,24 @@ const APPLY_FUNCTIONS = {
 // HILFSFUNKTIONEN
 // ============================================================================
 
+/**
+ * Wandelt reine englische Dezimalzahlen (Punkt) in allen als
+ * `data-decimal="de"` markierten Feldern in das deutsche Kommaformat um.
+ *
+ * Fängt rohe URL-Werte ab, bevor die Automatik der Belegseite validiert;
+ * Datumsfelder mit mehreren Punkten bleiben unverändert.
+ *
+ * @returns {void}
+ */
+function normalizeUrlDecimalFields() {
+  document.querySelectorAll('[data-decimal="de"]').forEach((feld) => {
+    const wert = String(feld.value ?? "").trim();
+    if (/^-?\d+\.\d+$/.test(wert)) {
+      feld.value = wert.replace(".", ",");
+    }
+  });
+}
+
 // ============================================================================
 // HAUPTFUNKTIONEN
 // ============================================================================
@@ -547,6 +565,12 @@ function setFieldValue(elementId, value, type) {
       break;
     default:
       element.value = value;
+  }
+
+  // Die Sofortprüfung markiert nur bei echten Eingabeereignissen; nach dem
+  // programmatischen Befüllen alte Markierungen/Titel hier aktualisieren.
+  if (typeof belegePruefeDezimalFeld === "function") {
+    belegePruefeDezimalFeld(element);
   }
 
   return true;
@@ -889,9 +913,12 @@ function initializeURLParameters() {
 
 // Initialisierung beim Seitenladen.
 
-
 // Beim Laden zuerst Modellunternehmen setzen und URL-Parameter anwenden
 document.addEventListener("DOMContentLoaded", () => {
+  // Sicherheitsnetz gegen rohe Dezimalpunkte aus URL-Werten: nach allen
+  // synchronen DOMContentLoaded-Blöcken, aber vor den 500-ms-Timern prüfen.
+  setTimeout(normalizeUrlDecimalFields, 0);
+
   // URL-Parameter (insbesondere Selects wie lieferer/kunde) erst anwenden, nachdem
   // die Unternehmensoptionen geladen sind, sonst gehen Select-Parameter verloren.
   /** Startet die URL-Parameter-Initialisierung. */
