@@ -108,7 +108,7 @@ const ASSET_VERSIONS = {
   "js/pages/lb8-1-anfangsbestand.js": 9,
   "js/pages/lb8-1-bestand.js": 5,
   "js/pages/lb8-1-bestandskonten.js": 1,
-  "js/pages/lb8-1-einkauf.js": 41,
+  "js/pages/lb8-1-einkauf.js": 44,
   "js/pages/lb8-1-erfolgskonten.js": 6,
   "js/pages/lb8-1-guv.js": 7,
   "js/pages/lb8-1-kontenplan.js": 17,

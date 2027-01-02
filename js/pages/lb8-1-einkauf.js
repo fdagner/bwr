@@ -534,7 +534,7 @@ function erstelleZufallssatz() {
     "mit",
     "in Höhe von",
     "mit einem Warenwert von ",
-    " ",
+    "zum",
   ];
   const array_Zahlung = Object.keys(kontenZahlung);
   const array_ZahlungLeihverpackung = array_Zahlung.filter(
@@ -675,7 +675,14 @@ function erstelleZufallssatz() {
   // Anzeige wenn Brutto oder Netto
   randomNettowert =
     nettoOderBrutto === "Netto" ? `${nettoWert} netto` : `brutto ${bruttoWert}`;
-  randomNettowertbeiAngebot = `Listenpreis ${nettoWert} netto`;
+  // Grammatikalisch passende Verbindung zum vorangestellten "von/mit/zum"
+  if (randomSupply_Wert === "zum") {
+    randomNettowertbeiAngebot = `Listenpreis ${nettoWert} netto`;
+  } else if (randomSupply_Wert === "mit") {
+    randomNettowertbeiAngebot = `einem Listenpreis von ${nettoWert} netto`;
+  } else {
+    randomNettowertbeiAngebot = `${nettoWert} netto (Listenpreis)`;
+  }
 
   const array_ZahlungBasis =
     getModus() === "leihverpackung"
@@ -1007,13 +1014,31 @@ function getWerkstoffEinheitEinkauf(werkstoffName, kuerzel) {
   return null;
 }
 
+/**
+ * Normalisiert Dativformen wie „von Hilfsstoffen“ für Angebotsbetreff und
+ * Mailtext zu „Hilfsstoffe“ (Nominativ/Akkusativ).
+ *
+ * @param {string} werkstoffName Anzeigename des Werkstoffs.
+ * @returns {string} Form für „ein Angebot über …“.
+ */
+function werkstoffAngebotsform(werkstoffName) {
+  const bereinigt = String(werkstoffName || "Werkstoffe")
+    .replace(/^von\s+/i, "")
+    .trim();
+  const nominativMap = {
+    Rohstoffen: "Rohstoffe",
+    Fremdbauteilen: "Fremdbauteile",
+    Hilfsstoffen: "Hilfsstoffe",
+    Betriebsstoffen: "Betriebsstoffe",
+  };
+  return nominativMap[bereinigt] || bereinigt || "Werkstoffe";
+}
+
 /** Erzeugt den Angebotstext des Lieferers mit Preis, Rabatt und Skonto. */
 function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
-  const werkstoff = (
-    werkstoffOverride ||
-    daten.werkstoff ||
-    "Werkstoffe"
-  ).replace(/^von\s+/i, "");
+  const werkstoff = werkstoffAngebotsform(
+    werkstoffOverride || daten.werkstoff || "Werkstoffe",
+  );
   const listeneinkaufspreis = daten.listeneinkaufspreis || "";
   const rabattSatz = daten.rabattSatz || "0";
   const skontoSatz = daten.skontoSatz || "0";
@@ -1252,10 +1277,7 @@ function erzeugeURLFuerGeschaeftsfall(
     if (lieferantMail) params.set("absender", lieferantMail);
     if (kaeuferSelect?.value)
       params.set("empfaenger", kaeuferSelect.value.trim());
-    const werkstoffMail = (werkstoffName || "Werkstoffe").replace(
-      /^von\s+/i,
-      "",
-    );
+    const werkstoffMail = werkstoffAngebotsform(werkstoffName);
     params.set("betreff", `Angebot ${werkstoffMail}`);
     params.set(
       "text",
@@ -2850,7 +2872,7 @@ Gib ganz am Ende den Buchungssatz mit einer Tabellenstruktur in html aus, Beispi
 
 ## Einkaufskalkulation (Aufgabentyp 2)
 
-<h2>Aufgaben</h2><ol><li><div><ol style="list-style-type: lower-latin;"><li>Berechne den Einstandspreis eines Angebots für den Kauf Schließzylinder mit einem Warenwert von Listenpreis 300,00 € netto. Mayer Möbel kann außerdem 2 % Skonto abziehen.</li><li>Bilde den Buchungssatz: Mayer Möbel akzeptiert das Angebot. Die Werkstoffe werden geliefert und der Lieferer sendet eine Eingangsrechnung.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
+<h2>Aufgaben</h2><ol><li><div><ol style="list-style-type: lower-latin;"><li>Berechne den Einstandspreis eines Angebots für den Kauf Schließzylinder mit einem Listenpreis von 300,00 € netto. Mayer Möbel kann außerdem 2 % Skonto abziehen.</li><li>Bilde den Buchungssatz: Mayer Möbel akzeptiert das Angebot. Die Werkstoffe werden geliefert und der Lieferer sendet eine Eingangsrechnung.</li></ol></div></li></ol><h2>Lösung</h2><div style="margin-top: 1.5em;"><strong>1.</strong><br>
         <table style="border-collapse: collapse; white-space:nowrap; width:350px; margin: 0 0">
           <tbody>
             <tr><td>Listeneinkaufspreis</td><td style="padding-left:16px;text-align:right;">300,00&nbsp;€</td><td style="padding-left:6px;text-align:right;">100 %</td><td style="padding-left:6px;text-align:right;">&nbsp;</td></tr>
