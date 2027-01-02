@@ -114,7 +114,6 @@ function lkGesamtPunkte() {
   return LK_PUNKTE.reduce((s, p) => s + p, 0);
 }
 
-
 /**
  * Baut den grauen Punkte-Tag (Badge) für die Lösung – wie auf der Seite
  * „Sachanlagen".
@@ -124,7 +123,12 @@ function lkGesamtPunkte() {
  * @returns {string} HTML des Tags.
  */
 function lkPunkteTag(punkte, titel) {
-  return punkteTag(punkte, { marginLeft: true, verticalAlign: true, text: lkPunkteText(punkte), title: titel });
+  return punkteTag(punkte, {
+    marginLeft: true,
+    verticalAlign: true,
+    text: lkPunkteText(punkte),
+    title: titel,
+  });
 }
 
 // ============================================================================
@@ -869,7 +873,7 @@ function lkZeileErgebnis(label, value) {
   return `<tr><td style="${LK_STYLES.tdErg}">${label}</td><td style="${LK_STYLES.tdErgR}">${value}</td></tr>`;
 }
 
-// Aufwands- und Nachlasskonten je Werkstoffart (analog lb8-1-einkauf.js).
+// Aufwands- und Nachlasskonten je Werkstoffart (analog lb8-2-einkauf.js).
 const LK_KONTEN = {
   AWR: { aufwand: "6000", nachlass: "6002" },
   AWF: { aufwand: "6010", nachlass: "6012" },
@@ -1374,7 +1378,8 @@ function lkErstelleKiMarkscheme(inhalt) {
   ms += "USt-Anteil = Skonto (brutto) · 19 ÷ 119\n";
   ms += "Skonto (netto) = Skonto (brutto) − USt-Anteil\n";
   ms += "Kreditlaufzeit = Zahlungsziel − Skontofrist\n";
-  ms += "Kontokorrentzinsen = Überweisungsbetrag · Zinssatz · Tage ÷ (100 · 360)\n";
+  ms +=
+    "Kontokorrentzinsen = Überweisungsbetrag · Zinssatz · Tage ÷ (100 · 360)\n";
   ms += "Finanzierungsgewinn = Skonto (netto) − Kontokorrentzinsen\n";
   ms +=
     "Effektiver Jahreszins = Skonto (netto) · 100 · 360 ÷ (Überweisungsbetrag · Tage)\n\n";
@@ -1389,11 +1394,14 @@ function lkErstelleKiMarkscheme(inhalt) {
     "- Aufgabe 3: 1 Punkt für die richtige Kreditlaufzeit in Tagen, 1 Punkt für die\n  richtig berechneten Kreditkosten (Zinsen).\n";
   ms +=
     "- Aufgabe 4: 1 Punkt für die richtige Berechnung des Finanzierungsgewinns,\n  1 Punkt dafür, dass das Ergebnis ausdrücklich als Finanzierungsgewinn\n  benannt wird. Fehlt die Benennung, entfällt dieser Punkt.\n";
-  ms += "- Aufgabe 5: 2 Punkte für den richtig berechneten effektiven Jahreszins.\n\n";
+  ms +=
+    "- Aufgabe 5: 2 Punkte für den richtig berechneten effektiven Jahreszins.\n\n";
   ms += `GESAMT: ${lkPunkteText(lkGesamtPunkte())} (${LK_PUNKTE.length} Aufgaben)\n\n`;
   ms += "ALLGEMEINE REGELN\n";
-  ms += "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
-  ms += "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
+  ms +=
+    "- Höchstpunktzahl je Aufgabe und Gesamtpunktzahl werden nie überschritten.\n";
+  ms +=
+    "- Punkte nur für zutreffende Teilleistungen; keine Maluspunkte, mindestens 0.\n";
   ms +=
     "- Beträge gelten als richtig, wenn der Zahlenwert übereinstimmt – mit oder\n  ohne Tausenderpunkt, mit Komma als Dezimalzeichen, fehlende Cent-Nullen\n  sind kein Fehler.\n";
   ms +=
@@ -1468,7 +1476,10 @@ function exportiereMoodleKi() {
   const inhalt = lkLeseInhalt();
   if (!lkExportBereit(inhalt)) return;
   const xml = lkBaueKiXml(inhalt);
-  MoodleAiText.herunterladen(xml, MoodleAiText.dateiname("lieferantenkredit-ki"));
+  MoodleAiText.herunterladen(
+    xml,
+    MoodleAiText.dateiname("lieferantenkredit-ki"),
+  );
 }
 
 /**
@@ -1483,7 +1494,10 @@ async function kopiereMoodleKiPrompt() {
     lkErstelleKiPrompt(),
     lkErstelleKiMarkscheme(inhalt),
   );
-  await MoodleAiText.kopierePrompt(text, "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.");
+  await MoodleAiText.kopierePrompt(
+    text,
+    "Prompt und Bepunktungsschema für die Aktivität „Aufgabe“ wurden kopiert.",
+  );
 }
 
 window.exportiereMoodleKi = exportiereMoodleKi;
@@ -1573,10 +1587,7 @@ function lkScormSkontoTabelle(d) {
         zellen: [lkScormBetrag(d.ueberweisung, "ueberweisung")],
       },
     ],
-    schritte: [
-      { felder: ["skonto_netto"] },
-      { felder: ["ueberweisung"] },
-    ],
+    schritte: [{ felder: ["skonto_netto"] }, { felder: ["ueberweisung"] }],
   };
 }
 
@@ -1610,10 +1621,7 @@ function lkScormKreditkostenTabelle(d) {
         zellen: [lkScormBetrag(d.zinsen, "kreditkosten")],
       },
     ],
-    schritte: [
-      { felder: ["kreditlaufzeit"] },
-      { felder: ["kreditkosten"] },
-    ],
+    schritte: [{ felder: ["kreditlaufzeit"] }, { felder: ["kreditkosten"] }],
   };
 }
 
@@ -1674,15 +1682,10 @@ function lkScormEffektivzinsTabelle(d) {
       },
       {
         label: "= Effektiver Jahreszins",
-        zellen: [
-          { art: "prozent", wert: d.effektivzins, id: "effektivzins" },
-        ],
+        zellen: [{ art: "prozent", wert: d.effektivzins, id: "effektivzins" }],
       },
     ],
-    schritte: [
-      { felder: ["effektivzins"] },
-      { felder: ["effektivzins"] },
-    ],
+    schritte: [{ felder: ["effektivzins"] }, { felder: ["effektivzins"] }],
   };
 }
 
@@ -1803,9 +1806,7 @@ function exportiereScormLieferantenkredit() {
     zeigeModal("Bitte zuerst eine Aufgabe erstellen.");
     return;
   }
-  const konten = (window.KONTENPLAN || []).map((konto) =>
-    kontoLabel(konto.nr),
-  );
+  const konten = (window.KONTENPLAN || []).map((konto) => kontoLabel(konto.nr));
   window.SCORMExport.exportiereScormPaket({
     titel: "Lieferantenkredit – Skonto und Kontokorrentkredit",
     dateiPraefix: "lieferantenkredit",

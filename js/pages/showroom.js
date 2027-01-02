@@ -20,6 +20,7 @@
     { id: "scorm", label: "SCORM (ByCS)" },
     { id: "test", label: "Fragetyp (ByCS)" },
     { id: "aufgabe-bycs", label: "Aufgabe (ByCS)" },
+    { id: "drive-bycs", label: "Drive (ByCS)" },
   ];
 
   // Reihenfolge bewusst gemischt, damit in der Startansicht alle Kategorien
@@ -177,7 +178,7 @@
       description:
         "Geschäftsfall: Das Modellunternehmen kauft Betriebsstoffe gegen Rechnung – mit Aufgabenstellung, Lösung und Buchungssatz.",
       image: "showroom/geschaeftsfall-einkauf.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "verkauf-auf-rechnung",
@@ -213,7 +214,7 @@
       description:
         "Geschäftsfall: Einkauf mit Leihverpackung wird gebucht und die zurückgesendete Leihverpackung über eine Gutschrift ausgeglichen – mit Buchungssätzen und Lösung.",
       image: "showroom/leihverpackung.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "scorm-einkauf-7",
@@ -231,7 +232,7 @@
       description:
         "Interaktives SCORM-Paket für ByCS: Einkaufskalkulation mit zwei Prozentspalten, drei Rechenschritten, Buchungssatz-Eingabe und Punkteübergabe an die Lernplattform.",
       image: "showroom/scorm-einkaufskalkulation.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "scorm-skontobuchungssatz-verkauf",
@@ -267,7 +268,7 @@
       description:
         "Buchungssatz zum Skontoabzug: Die Lieferantenrechnung wird per Banküberweisung unter Abzug von Skonto ausgeglichen.",
       image: "showroom/buchungssatz-skonto.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "buchungssatz-steuern",
@@ -303,7 +304,7 @@
       description:
         "Kalkulationsschema vom Listeneinkaufspreis bis zum Einstandspreis – mit Beispiel und dazugehörigem Buchungssatz.",
       image: "showroom/schema-einkauf.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "verkaufskalkulation",
@@ -375,7 +376,7 @@
       description:
         "Interaktives SCORM-Paket für ByCS: Buchungssatz zu einem Beleg bilden mit Punkteübertrag an die Lernplattform.",
       image: "showroom/beleg-scorm.png",
-      link: "lb8-1-einkauf.html",
+      link: "lb8-2-einkauf.html",
     },
     {
       id: "fremdbezug",
@@ -394,6 +395,15 @@
         "Aufgabe „Kauf von Immobilien“ als ByCS-Aktivität Aufgabe mit KI-Feedback aus Freitext.",
       image: "showroom/aufgabe-bycs-immobilien-ki-feedback.png",
       link: "lb9-2-immobilien.html",
+    },
+    {
+      id: "drive-bycs-einkaufskalkulation",
+      category: "drive-bycs",
+      title: "Einkaufskalkulation in Drive (Tabellenkalkulation)",
+      description:
+        "Einkaufskalkulation mit Beleg in ByCS Drive: Aufgaben und Belege können nathlos in ByCS Drive eingefügt werden.",
+      image: "showroom/einkaufskalkulation.png",
+      link: "lb8-2-einkauf.html",
     },
   ];
 

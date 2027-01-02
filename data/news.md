@@ -37,7 +37,7 @@
 
 - [neu] **Lohnsteuertabelle** - In den [Belegen](belege.html?beleg=lohnsteuertabelle) kann eine Lohnsteuertabelle für einen Bruttolohn mit allen Steuerklassen I–VI erstellt werden – inklusive einstellbarer Zeilen davor/danach.
 - [neu] **Lieferantenbewertung** - Neuer [Beleg](belege.html?beleg=lieferantenbewertung) mit drei Layouts, Platznummer, Sternen und Zufallswerten.
-- [update] **Angebots-Belege beim Einkauf** - Im [Einkauf](lb8-1-einkauf.html) stehen bei „Aufwand buchen“ neben Eingangsrechnung, Kontoauszug oder Quittung jetzt auch das Angebot als Beleg und als E-Mail zur Verfügung. Einheit, Preisspanne und realistische Menge der Werkstoffe werden aus der YAML übernommen; der Gesamtpreis ergibt sich aus Menge × Einzelpreis.
+- [update] **Angebots-Belege beim Einkauf** - Im [Einkauf](lb8-2-einkauf.html) stehen bei „Aufwand buchen“ neben Eingangsrechnung, Kontoauszug oder Quittung jetzt auch das Angebot als Beleg und als E-Mail zur Verfügung. Einheit, Preisspanne und realistische Menge der Werkstoffe werden aus der YAML übernommen; der Gesamtpreis ergibt sich aus Menge × Einzelpreis.
 - [update] **Aufgabe in der Portfolio-Analyse** - In der [Portfolio-Analyse](lb8-3-portfolioanalyse.html) gibt es neben „Nur Grafik“ jetzt eine Aufgabe mit Produktnamen aus dem Modellunternehmen, Lösung, ByCS-Export und KI-Assistent-Prompt.
 - [update] **Parameter 2027** - In der [Parameterübersicht](parameter-uebersicht.html) folgende zum 1. Januar 2027 geltenden Werte aktualisiert: Beitragsbemessungsgrenzen KV/PV 6.375 € monatlich (76.500 € jährlich) sowie RV/ALV 8.850 € monatlich (106.200 € jährlich) und Mindestausbildungsvergütung 764 €, 902 €, 1.031 € und 1.070 € im 1. bis 4. Ausbildungsjahr.
 
@@ -47,7 +47,7 @@
 
 ## 2026-12-17 | Dezember 2026
 
-- [update] **Kontoauszug zur Rechnung mit Skonto** - In [Einkauf](lb8-1-einkauf.html) und [Verkauf](lb8-4-verkauf.html) kann im Skontobuchungssatz neben der Rechnung (1a) jetzt auch der passende Kontoauszug (1b) für die Überweisung inkl. Skonto erstellt werden. Die Buchung erscheint als „Rechnung inkl. x % Skonto“.
+- [update] **Kontoauszug zur Rechnung mit Skonto** - In [Einkauf](lb8-2-einkauf.html) und [Verkauf](lb8-4-verkauf.html) kann im Skontobuchungssatz neben der Rechnung (1a) jetzt auch der passende Kontoauszug (1b) für die Überweisung inkl. Skonto erstellt werden. Die Buchung erscheint als „Rechnung inkl. x % Skonto“.
 
 ## 2026-12-13 | Dezember 2026
 
@@ -84,7 +84,7 @@
 - [neu] **Neue Aufgabe Amortisation und Kostenvergleichsrechnung** - [Investitionsrechnung](lb9-2-investitionsrechnung.html)
 - [neu] **Neuer Beleg** - [Mahnung](belege.html?beleg=mahnung)
 - [neu] **Neue Aufgabe** - [Eröffnung Bestandskonten](lb8-1-anfangsbestand.html)
-- [update] **Aufgabe Einkauf 8** - Rücksendung der Leihverpackung integriert [Einkauf](lb8-1-einkauf.html)
+- [update] **Aufgabe Einkauf 8** - Rücksendung der Leihverpackung integriert [Einkauf](lb8-2-einkauf.html)
 - [update] **Aufgabe Aktien** - Buchung Dividende [Aktien](lb9-4-aktienkurs.html)
 - [update] **Aufgabe Verkauf 8** - Rücksendungen integriert [Verkauf](lb8-4-verkauf.html)
 - [update] **Aufgabe Gewinnschwelle** - Grafische Ermittlung [Gewinnschwelle](lb10-4-gewinnschwelle.html)

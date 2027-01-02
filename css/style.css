@@ -972,6 +972,11 @@ summary:hover {
   color: #166534;
 }
 
+.showroom-badge-drive-bycs {
+  background: #fae1c9;
+  color: #613b03;
+}
+
 .showroom .showroom-card-title {
   display: block;
   min-height: 24px;

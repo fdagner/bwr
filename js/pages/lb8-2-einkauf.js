@@ -1035,13 +1035,15 @@ function werkstoffAngebotsform(werkstoffName) {
 }
 
 /** Erzeugt den Angebotstext des Lieferers mit Preis, Rabatt und Skonto. */
+/** Erzeugt den Angebotstext des Lieferers mit Preis, Rabatt, Bezugskosten und Skonto. */
 function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   const werkstoff = werkstoffAngebotsform(
     werkstoffOverride || daten.werkstoff || "Werkstoffe",
   );
-  const listeneinkaufspreis = daten.listeneinkaufspreis || "";
   const rabattSatz = daten.rabattSatz || "0";
   const skontoSatz = daten.skontoSatz || "0";
+  const bezugskostenWert = daten.bezugskostenWert || "";
+  const bezugskosten = parseFloat(parseNumericValue(bezugskostenWert)) || 0;
   const einheit =
     daten.einheit ||
     getWerkstoffEinheitEinkauf(
@@ -1058,6 +1060,9 @@ function erzeugeEinkaufAngebotText(daten, werkstoffOverride) {
   text += `Der Listenpreis beträgt ${listenpreis} je ${einheit}. `;
   if (parseFloat(rabattSatz) > 0) {
     text += `Bei dieser Abnahmemenge gewähren wir Ihnen einen Rabatt von ${rabattSatz} %. `;
+  }
+  if (bezugskosten > 0) {
+    text += `Zusätzlich fallen Bezugskosten in Höhe von ${bezugskostenWert} netto an. `;
   }
   if (parseFloat(skontoSatz) > 0) {
     text += `Bei Zahlung innerhalb der Skontofrist gewähren wir Ihnen ${skontoSatz} % Skonto. `;

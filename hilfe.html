@@ -267,25 +267,46 @@
       }
 
       /* Geb?ndelte Typografie f?r die Hilfe-Inhalte */
-      main.hilfe-content .tabcontent a { color: var(--accent-color); }
+      main.hilfe-content .tabcontent a {
+        color: var(--accent-color);
+      }
       main.hilfe-content .hilfe-section-title {
         margin: 20px 0 12px 0;
         color: #2c3e50;
         font-size: 1.5rem;
       }
-      main.hilfe-content .hilfe-p { color: #444; line-height: 1.55; }
-      main.hilfe-content .hilfe-p--top { margin: 10px 0 0; }
-      main.hilfe-content .hilfe-p--flush { margin-top: 0; }
-      main.hilfe-content .hilfe-p--tight { margin: 0 0 8px; }
-      main.hilfe-content .hilfe-p-gap { margin-top: 12px; }
+      main.hilfe-content .hilfe-p {
+        color: #444;
+        line-height: 1.55;
+      }
+      main.hilfe-content .hilfe-p--top {
+        margin: 10px 0 0;
+      }
+      main.hilfe-content .hilfe-p--flush {
+        margin-top: 0;
+      }
+      main.hilfe-content .hilfe-p--tight {
+        margin: 0 0 8px;
+      }
+      main.hilfe-content .hilfe-p-gap {
+        margin-top: 12px;
+      }
       main.hilfe-content .hilfe-list--tight {
         margin: 0;
         padding-left: 20px;
         line-height: 1.55;
       }
-      main.hilfe-content .hilfe-list--spaced { margin: 8px 0; padding-left: 20px; }
-      main.hilfe-content .hilfe-list--indent { margin: 4px 0 12px 20px; }
-      main.hilfe-content .hilfe-list--compact { margin: 4px 0; padding-left: 20px; }
+      main.hilfe-content .hilfe-list--spaced {
+        margin: 8px 0;
+        padding-left: 20px;
+      }
+      main.hilfe-content .hilfe-list--indent {
+        margin: 4px 0 12px 20px;
+      }
+      main.hilfe-content .hilfe-list--compact {
+        margin: 4px 0;
+        padding-left: 20px;
+      }
       main.hilfe-content .hilfe-list--text {
         margin: 0 0 10px;
         padding-left: 20px;
@@ -298,9 +319,15 @@
         padding: 0;
         align-items: stretch;
       }
-      main.hilfe-content .schritt-karte--gruen { --karten-aczent: #2c5f2d; }
-      main.hilfe-content .schritt-karte--blau { --karten-aczent: #007bff; }
-      main.hilfe-content .schritt-karte--lila { --karten-aczent: #6f42c1; }
+      main.hilfe-content .schritt-karte--gruen {
+        --karten-aczent: #2c5f2d;
+      }
+      main.hilfe-content .schritt-karte--blau {
+        --karten-aczent: #007bff;
+      }
+      main.hilfe-content .schritt-karte--lila {
+        --karten-aczent: #6f42c1;
+      }
     </style>
   </head>
   <body>
@@ -321,29 +348,46 @@
         <button
           class="tablinks"
           id="defaultOpen"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]' role="tab" aria-selected="false" aria-controls="schnellstart" tabindex="0"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","schnellstart"]}]'
+          role="tab"
+          aria-selected="false"
+          aria-controls="schnellstart"
+          tabindex="0"
         >
           Erste Schritte
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]' role="tab" aria-selected="false" id="tab-faq" aria-controls="faq" tabindex="-1"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","faq"]}]'
+          role="tab"
+          aria-selected="false"
+          id="tab-faq"
+          aria-controls="faq"
+          tabindex="-1"
         >
           FAQ
         </button>
         <button
           class="tablinks"
-          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]' role="tab" aria-selected="false" id="tab-anleitungen" aria-controls="anleitungen" tabindex="-1"
+          data-on-click='[{"fn":"openCity","args":["__EVENT__","anleitungen"]}]'
+          role="tab"
+          aria-selected="false"
+          id="tab-anleitungen"
+          aria-controls="anleitungen"
+          tabindex="-1"
         >
           Anleitungen
         </button>
       </nav>
 
-      <section id="schnellstart" class="tabcontent" role="tabpanel" aria-labelledby="defaultOpen">
+      <section
+        id="schnellstart"
+        class="tabcontent"
+        role="tabpanel"
+        aria-labelledby="defaultOpen"
+      >
         <h2>Erste Schritte</h2>
-        <ol
-          class="grid3 hilfe-steps"
-        >
+        <ol class="grid3 hilfe-steps">
           <li class="schritt-karte schritt-karte--gruen">
             <div class="schritt-kopf">
               <span class="schritt-nummer">1</span>
@@ -390,10 +434,13 @@
         </ol>
       </section>
 
-      <section id="faq" class="tabcontent" role="tabpanel" aria-labelledby="tab-faq">
-        <h2 class="hilfe-section-title">
-          Häufig gestellte Fragen (FAQ)
-        </h2>
+      <section
+        id="faq"
+        class="tabcontent"
+        role="tabpanel"
+        aria-labelledby="tab-faq"
+      >
+        <h2 class="hilfe-section-title">Häufig gestellte Fragen (FAQ)</h2>
 
         <div>
           <details class="faq-item">
@@ -848,12 +895,13 @@
               </p>
               <ol class="hilfe-list--spaced">
                 <li>
-                  Aufgabe öffnen, Einstellungen (Geschäftsfall, Optionen, Anzahl,
-                  Konten, Unternehmen) wählen und auf
+                  Aufgabe öffnen, Einstellungen (Geschäftsfall, Optionen,
+                  Anzahl, Konten, Unternehmen) wählen und auf
                   <strong>„Neue Aufgabe“</strong> klicken.
                 </li>
                 <li>
-                  Im Kasten <strong>„Export für Aktivitäten in ByCS“</strong> auf
+                  Im Kasten
+                  <strong>„Export für Aktivitäten in ByCS“</strong> auf
                   <strong>„SCORM-Paket (ZIP)“</strong> klicken und die ZIP-Datei
                   speichern.
                 </li>
@@ -868,8 +916,8 @@
                   <strong>„Vollständig bearbeitet“</strong> oder
                   <strong>„Mindestpunkte notwendig“</strong> (z.&nbsp;B. 60)
                   wählen. Bei maximaler Bewertung 100 entsprechen die erreichten
-                  Punkte quasi Prozenten (z.&nbsp;B. 18 von 30 SCORM-Punkten
-                  → 60 von 100).
+                  Punkte quasi Prozenten (z.&nbsp;B. 18 von 30 SCORM-Punkten →
+                  60 von 100).
                 </li>
               </ol>
               <p class="faq-tipp">
@@ -895,13 +943,13 @@
               </p>
               <ul class="hilfe-list--spaced">
                 <li>
-                  <strong>Drei Versuche pro Geschäftsvorfall:</strong> Nach jedem
-                  Versuch gibt es eine sofortige Rückmeldung. Der letzte Versuch
-                  zählt für die Punktzahl.
+                  <strong>Drei Versuche pro Geschäftsvorfall:</strong> Nach
+                  jedem Versuch gibt es eine sofortige Rückmeldung. Der letzte
+                  Versuch zählt für die Punktzahl.
                 </li>
                 <li>
-                  <strong>Buchungssätze und Tabellen:</strong> Konten werden über
-                  ein Dropdown mit dem vollständigen Kontenplan ausgewählt,
+                  <strong>Buchungssätze und Tabellen:</strong> Konten werden
+                  über ein Dropdown mit dem vollständigen Kontenplan ausgewählt,
                   Beträge und Prozentwerte in die Eingabefelder eingetragen.
                 </li>
                 <li>
@@ -917,8 +965,8 @@
                 </li>
               </ul>
               <p class="faq-tipp">
-                <strong>Fortschritt und Einsatz:</strong> Der Fortschritt wird im
-                SCORM-Versuch gespeichert und beim erneuten Öffnen im selben
+                <strong>Fortschritt und Einsatz:</strong> Der Fortschritt wird
+                im SCORM-Versuch gespeichert und beim erneuten Öffnen im selben
                 ByCS-Konto wieder geladen. Die Pakete eignen sich z.&nbsp;B. für
                 Übungsphasen, Stationenlernen, Hausaufgaben oder die
                 Wiederholung vor Klassenarbeiten. Nach Aktualisierungen der
@@ -976,10 +1024,13 @@
         </div>
       </section>
 
-      <section id="anleitungen" class="tabcontent" role="tabpanel" aria-labelledby="tab-anleitungen">
-        <h2 class="hilfe-section-title">
-          Anleitungen
-        </h2>
+      <section
+        id="anleitungen"
+        class="tabcontent"
+        role="tabpanel"
+        aria-labelledby="tab-anleitungen"
+      >
+        <h2 class="hilfe-section-title">Anleitungen</h2>
         <p>
           Schritt-für-Schritt-Anleitungen für den Einsatz von
           meinBwR-Materialien.
@@ -1036,8 +1087,9 @@
                 <strong>Kursiv</strong>, <strong>Unterstreichen</strong>,
                 <strong>Schriftgröße</strong> sowie
                 <strong>Füllfarbe oder Textfarbe ändern</strong>. Listen,
-                <strong>Linksbündig</strong> und <strong>Zentriert</strong>
-                ordnen den Text; <strong>Rückgängig</strong> und
+                <strong>Linksbündig</strong> und
+                <strong>Zentriert</strong> ordnen den Text;
+                <strong>Rückgängig</strong> und
                 <strong>Wiederholen</strong> korrigieren Fehler.
               </li>
               <li>
@@ -1048,8 +1100,8 @@
                 Beleg anklicken – er wird an der Cursorposition eingefügt.
               </li>
               <li>
-                Mit <strong>„Lösung aus-/einblenden“</strong> die Lösung für
-                das Arbeitsblatt ausblenden und über <strong>Drucken</strong>,
+                Mit <strong>„Lösung aus-/einblenden“</strong> die Lösung für das
+                Arbeitsblatt ausblenden und über <strong>Drucken</strong>,
                 <strong>Quelltext kopieren</strong> oder
                 <strong>Als HTML speichern</strong> weitergeben.
               </li>
@@ -1063,22 +1115,18 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html"
-                >Optimale Bestellmenge</a
-              >.
+              <a href="lb8-2-bestellmenge.html">Optimale Bestellmenge</a>.
             </p>
           </div>
         </details>
 
         <details class="faq-item" id="anleitung-kontle" data-icon="🎮">
-          <summary class="faq-frage">
-            Binden Sie Kontle in ByCS ein
-          </summary>
+          <summary class="faq-frage">Binden Sie Kontle in ByCS ein</summary>
           <div class="faq-antwort">
             <p class="hilfe-p hilfe-p--flush">
               BwR-Kontle ist ein Ratespiel rund um die Konten des Kontenplans.
-              Es kommt als eigenständige HTML-Datei, die sich in jedem
-              ByCS-Kurs als Datei bereitstellen lässt.
+              Es kommt als eigenständige HTML-Datei, die sich in jedem ByCS-Kurs
+              als Datei bereitstellen lässt.
             </p>
 
             <h4>Ablauf im Überblick</h4>
@@ -1106,17 +1154,14 @@
                 Menü
                 <strong
                   >BwR 8 → Lernbereich 1 →
-                  <a href="lb8-1-kontle.html"
-                    >Kontle (Spiel)</a
-                  ></strong
+                  <a href="lb8-1-kontle.html">Kontle (Spiel)</a></strong
                 >
                 öffnen. Bei jedem Seitenaufruf wird ein neues Konto aus dem
                 Kontenplan gesucht.
               </li>
               <li>
-                Unter dem Spiel den Button <strong>„HTML“</strong> klicken:
-                Die Datei <strong>BwR-Kontle.html</strong> wird
-                heruntergeladen.
+                Unter dem Spiel den Button <strong>„HTML“</strong> klicken: Die
+                Datei <strong>BwR-Kontle.html</strong> wird heruntergeladen.
               </li>
               <li>
                 Die Datei in ByCS im gewünschten Kurs hochladen und als Datei
@@ -1130,15 +1175,14 @@
               weitere Dateien.
             </p>
             <p class="hilfe-p hilfe-p--top">
-              <strong>SCORM-Paket mit Highscore:</strong> Unter dem Spiel
-              können Sie auch <strong>„SCORM-Paket (ZIP)“</strong> klicken. Das
-              Paket enthält drei Runden; schnelles Erraten bringt mehr Punkte
-              (maximal 18). Dein Highscore wird im Spiel angezeigt und nach
-              Abschluss als Punktzahl an ByCS übergeben. Auf der
-              Abschlussanzeige lässt er sich außerdem als SVG-Badge
-              herunterladen; in ByCS wird dabei automatisch der Vorname aus
-              Moodle ergänzt. Laden Sie die ZIP-Datei dafür als Aktivität
-              „Lernpaket“ hoch.
+              <strong>SCORM-Paket mit Highscore:</strong> Unter dem Spiel können
+              Sie auch <strong>„SCORM-Paket (ZIP)“</strong> klicken. Das Paket
+              enthält drei Runden; schnelles Erraten bringt mehr Punkte (maximal
+              18). Dein Highscore wird im Spiel angezeigt und nach Abschluss als
+              Punktzahl an ByCS übergeben. Auf der Abschlussanzeige lässt er
+              sich außerdem als SVG-Badge herunterladen; in ByCS wird dabei
+              automatisch der Vorname aus Moodle ergänzt. Laden Sie die
+              ZIP-Datei dafür als Aktivität „Lernpaket“ hoch.
             </p>
 
             <p class="hilfe-p hilfe-p--top">
@@ -1204,17 +1248,15 @@
             </p>
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-abschreibungen.html"
-                >Abschreibungen</a
-              >.
+              <a href="lb9-2-abschreibungen.html">Abschreibungen</a>.
             </p>
           </div>
         </details>
 
         <details class="faq-item" id="anleitung-bestellmenge" data-icon="📈">
           <summary class="faq-frage">
-            Erstellen Sie Aufgaben zur optimalen Bestellmenge mit Tabelle
-            und Diagramm
+            Erstellen Sie Aufgaben zur optimalen Bestellmenge mit Tabelle und
+            Diagramm
           </summary>
           <div class="faq-antwort">
             <p class="hilfe-p hilfe-p--flush">
@@ -1262,9 +1304,7 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html"
-                >Optimale Bestellmenge</a
-              >.
+              <a href="lb8-2-bestellmenge.html">Optimale Bestellmenge</a>.
             </p>
           </div>
         </details>
@@ -1320,9 +1360,7 @@
             </ol>
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-4-aktienkurs.html"
-                >Aktienkurs</a
-              >.
+              <a href="lb9-4-aktienkurs.html">Aktienkurs</a>.
             </p>
           </div>
         </details>
@@ -1370,9 +1408,7 @@
                 Menü
                 <strong
                   >BwR 9 → Lernbereich 1 →
-                  <a href="lb9-1-organigramm.html"
-                    >Organigramm</a
-                  ></strong
+                  <a href="lb9-1-organigramm.html">Organigramm</a></strong
                 >
                 öffnen. Ist auf der Startseite ein Modellunternehmen gesetzt
                 („★&nbsp;Als Modellunternehmen verwenden“), ist es im Feld
@@ -1447,8 +1483,7 @@
                 Menü
                 <strong
                   >BwR 8 → Lernbereich 3 →
-                  <a
-                    href="lb8-3-portfolioanalyse.html"
+                  <a href="lb8-3-portfolioanalyse.html"
                     >Portfolio-Analyse</a
                   ></strong
                 >
@@ -1465,8 +1500,8 @@
                 <strong>„+ Neuen Eintrag hinzufügen“</strong> ergänzen.
               </li>
               <li>
-                <strong>„Daten übernehmen“</strong> klicken: Die Grafik wird
-                neu gezeichnet.
+                <strong>„Daten übernehmen“</strong> klicken: Die Grafik wird neu
+                gezeichnet.
               </li>
               <li>
                 Über <strong>PNG</strong>, <strong>SVG</strong> oder
@@ -1477,9 +1512,7 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-3-portfolioanalyse.html"
-                >Portfolio-Analyse</a
-              >.
+              <a href="lb8-3-portfolioanalyse.html">Portfolio-Analyse</a>.
             </p>
           </div>
         </details>
@@ -1542,17 +1575,14 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb7-1-prozentrechnen.html"
-                >Prozentrechnen</a
-              >.
+              <a href="lb7-1-prozentrechnen.html">Prozentrechnen</a>.
             </p>
           </div>
         </details>
 
         <details class="faq-item" id="anleitung-belegereihe" data-icon="📉">
           <summary class="faq-frage">
-            Erstellen Sie für den Kauf einer Sachanlage die passende
-            Belegereihe
+            Erstellen Sie für den Kauf einer Sachanlage die passende Belegereihe
           </summary>
           <div class="faq-antwort">
             <p class="hilfe-p hilfe-p--flush">
@@ -1562,10 +1592,7 @@
             </p>
 
             <h4>Ablauf im Überblick</h4>
-            <div
-              class="ablauf"
-              aria-label="Ablauf: Belegereihe Sachanlage"
-            >
+            <div class="ablauf" aria-label="Ablauf: Belegereihe Sachanlage">
               <div class="ablauf-schritt">
                 <span class="ablauf-icon">🏭</span>Anlage und Werte wählen
               </div>
@@ -1626,9 +1653,7 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-abschreibungen.html"
-                >Abschreibung mit Diagramm</a
-              >.
+              <a href="lb9-2-abschreibungen.html">Abschreibung mit Diagramm</a>.
             </p>
           </div>
         </details>
@@ -1678,7 +1703,7 @@
             <ol class="hilfe-list--tight">
               <li>
                 <strong>BwR 8 → Lernbereich 2 →</strong>
-                <a href="lb8-1-einkauf.html">Einkauf</a>
+                <a href="lb8-2-einkauf.html">Einkauf</a>
                 öffnen.
               </li>
               <li>
@@ -1732,10 +1757,9 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="lb8-1-einkauf.html">Einkauf</a>
+              <a href="lb8-2-einkauf.html">Einkauf</a>
               und
-              <a href="lb8-4-verkauf.html">Verkauf</a>;
-              Belege über
+              <a href="lb8-4-verkauf.html">Verkauf</a>; Belege über
               <a href="belege.html">Belege erstellen</a>.
             </p>
           </div>
@@ -1782,9 +1806,9 @@
               </li>
               <li>
                 Tab <strong>Lohn-/Gehaltsabrechnung</strong>: Vorlage,
-                Unternehmen, Monat, Bruttolohn, Steuerklasse und Kinderfreibetrag
-                wählen; Lohnsteuer, Sozialversicherung und Netto werden
-                berechnet.
+                Unternehmen, Monat, Bruttolohn, Steuerklasse und
+                Kinderfreibetrag wählen; Lohnsteuer, Sozialversicherung und
+                Netto werden berechnet.
               </li>
               <li>
                 Tab <strong>Lohn-/Gehaltsjournal</strong>: Vorlage und
@@ -1793,9 +1817,9 @@
               </li>
               <li>
                 Belege als PNG/SVG exportieren, in die Zwischenablage kopieren
-                oder über <strong>„+&nbsp;Sammlung“</strong> sichern; exportierte
-                SVGs lassen sich über <strong>„Beleg importieren“</strong> wieder
-                öffnen.
+                oder über <strong>„+&nbsp;Sammlung“</strong> sichern;
+                exportierte SVGs lassen sich über
+                <strong>„Beleg importieren“</strong> wieder öffnen.
               </li>
             </ol>
 
@@ -1804,33 +1828,32 @@
               Lohn-/Gehaltsabrechnung und Lohn-/Gehaltsjournal verwenden
               dieselbe zentrale Berechnung mit realistischen und aktuellen
               Werten (Steuerjahr 2026, PAP 2026). Steuerklassen I–VI,
-              Entlastungsbetrag für Alleinerziehende, Splitting, Vorsorgepauschale
-              und Kinderfreibetrag werden einheitlich berücksichtigt; ein
-              Kinderfreibetrag &gt;&nbsp;0 setzt den Pflegeversicherungsanteil
-              auf 1,8&nbsp;% (kinderlos: 2,4&nbsp;%). Die zentralen Werte finden
-              Sie in der
-              <a href="parameter-uebersicht.html"
-                >Parameterübersicht</a
-              >.
+              Entlastungsbetrag für Alleinerziehende, Splitting,
+              Vorsorgepauschale und Kinderfreibetrag werden einheitlich
+              berücksichtigt; ein Kinderfreibetrag &gt;&nbsp;0 setzt den
+              Pflegeversicherungsanteil auf 1,8&nbsp;% (kinderlos: 2,4&nbsp;%).
+              Die zentralen Werte finden Sie in der
+              <a href="parameter-uebersicht.html">Parameterübersicht</a>.
             </p>
 
             <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="belege.html?beleg=lohnsteuertabelle"
-                >Lohnsteuertabelle</a
+              <a href="belege.html?beleg=lohnsteuertabelle">Lohnsteuertabelle</a
               >,
               <a href="belege.html?beleg=lohnabrechnung"
                 >Lohn-/Gehaltsabrechnung</a
               >
               und
-              <a href="belege.html?beleg=lohnjournal"
-                >Lohn-/Gehaltsjournal</a
-              >.
+              <a href="belege.html?beleg=lohnjournal">Lohn-/Gehaltsjournal</a>.
             </p>
           </div>
         </details>
 
-        <details class="faq-item" id="anleitung-belege-bearbeiten" data-icon="🛠️">
+        <details
+          class="faq-item"
+          id="anleitung-belege-bearbeiten"
+          data-icon="🛠️"
+        >
           <summary class="faq-frage">
             Passen Sie einmal exportierte Belege jederzeit an
           </summary>
@@ -1838,18 +1861,16 @@
             <p class="hilfe-p hilfe-p--flush">
               Einmal exportierte Belege lassen sich jederzeit wieder öffnen und
               ändern: Kleinere Anpassungen gehen direkt über die
-              <strong>Importfunktion unter „Belege erstellen“</strong>. Für größere
-              Änderungen an <strong>Design, Werten, Berechnungen oder Inhalt</strong>
-              lässt sich die SVG-Datei in <strong>Inkscape</strong> bearbeiten
-              oder an eine <strong>KI</strong> übergeben und die gewünschte
-              Änderung beschreiben.
+              <strong>Importfunktion unter „Belege erstellen“</strong>. Für
+              größere Änderungen an
+              <strong>Design, Werten, Berechnungen oder Inhalt</strong> lässt
+              sich die SVG-Datei in <strong>Inkscape</strong> bearbeiten oder an
+              eine <strong>KI</strong> übergeben und die gewünschte Änderung
+              beschreiben.
             </p>
 
             <h4>Ablauf im Überblick</h4>
-            <div
-              class="ablauf"
-              aria-label="Ablauf: Beleg als SVG bearbeiten"
-            >
+            <div class="ablauf" aria-label="Ablauf: Beleg als SVG bearbeiten">
               <div class="ablauf-schritt">
                 <span class="ablauf-icon">🧾</span>Beleg erstellen und als SVG
                 exportieren
@@ -1874,18 +1895,17 @@
               </li>
               <li>
                 Für kleinere Änderungen die SVG-Datei unter
-                <a href="belege.html"
-                  >Belege erstellen</a
-                >
+                <a href="belege.html">Belege erstellen</a>
                 über <strong>„Beleg importieren“</strong> einlesen, die Werte im
                 Formular anpassen und den Beleg neu erzeugen.
               </li>
               <li>
-                Für größere Änderungen die SVG-Datei in <strong>Inkscape</strong>
-                öffnen und Texte, Farben, Positionen oder Formen anpassen – oder
-                an eine <strong>KI</strong> übergeben und die gewünschte
-                Änderung beschreiben (z.&nbsp;B. „Farbe auf Blau ändern“,
-                „Betrag anpassen“ oder „Berechnung aktualisieren“).
+                Für größere Änderungen die SVG-Datei in
+                <strong>Inkscape</strong> öffnen und Texte, Farben, Positionen
+                oder Formen anpassen – oder an eine
+                <strong>KI</strong> übergeben und die gewünschte Änderung
+                beschreiben (z.&nbsp;B. „Farbe auf Blau ändern“, „Betrag
+                anpassen“ oder „Berechnung aktualisieren“).
               </li>
             </ol>
 
@@ -1898,8 +1918,7 @@
               bei Ersatzschriften in Word, LibreOffice, OnlyOffice oder auf
               Mobilgeräten nicht verrutschen.
             </p>
-            <ul class="hilfe-list--text"
-            >
+            <ul class="hilfe-list--text">
               <li>
                 In Inkscape gibt es dafür kein eigenes Eingabefeld in der
                 Text-Werkzeugleiste. Text mit dem Textwerkzeug (F8) anklicken,
@@ -1923,9 +1942,7 @@
               <li>
                 Einfachster Weg: Die bearbeitete SVG anschließend wieder über
                 <strong>„Beleg importieren“</strong> unter
-                <a href="belege.html"
-                  >Belege erstellen</a
-                >
+                <a href="belege.html">Belege erstellen</a>
                 einlesen und neu erzeugen. Dann werden alle Textbreiten
                 automatisch neu vermessen und <code>textLength</code> korrekt
                 gesetzt. Dafür normale SVG-Texte verwenden (kein Fließtext).
@@ -2004,9 +2021,7 @@
             </p>
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-2-bestellmenge.html"
-                >Optimale Bestellmenge</a
-              >.
+              <a href="lb8-2-bestellmenge.html">Optimale Bestellmenge</a>.
             </p>
           </div>
         </details>
@@ -2064,11 +2079,11 @@
               <li>
                 In den Einstellungen z. B. die maximale Bewertung
                 <strong>100</strong> und als Abschluss
-                <strong>„Vollständig bearbeitet“</strong> (oder
-                „Mindestpunkte notwendig“, z. B. 60) wählen. Bei maximaler
-                Bewertung <strong>100</strong> entsprechen die Punkte quasi
-                Prozenten (z. B. 18 von 30 SCORM-Punkten → 60 von 100). Der
-                Player meldet am Ende Abschlussstatus und Punkte an ByCS.
+                <strong>„Vollständig bearbeitet“</strong> (oder „Mindestpunkte
+                notwendig“, z. B. 60) wählen. Bei maximaler Bewertung
+                <strong>100</strong> entsprechen die Punkte quasi Prozenten (z.
+                B. 18 von 30 SCORM-Punkten → 60 von 100). Der Player meldet am
+                Ende Abschlussstatus und Punkte an ByCS.
               </li>
             </ol>
 
@@ -2080,9 +2095,7 @@
             </p>
             <p class="hilfe-p hilfe-p--top">
               Beispiele:
-              <a href="lb7-3-buchungsatz.html"
-                >Buchungssätze Bestandskonten</a
-              >,
+              <a href="lb7-3-buchungsatz.html">Buchungssätze Bestandskonten</a>,
               <a href="lb7-4-einkauf.html">Einkauf</a>,
               <a href="lb7-4-verkauf.html">Verkauf</a>.
             </p>
@@ -2145,10 +2158,10 @@
               <li>
                 Alle mit <strong>*</strong> gekennzeichneten Pflichtfelder in
                 den Bereichen Basisdaten, Adresse &amp; Kontakt sowie Finanz-
-                &amp; Steuerdaten ausfüllen. Optional Logo (SVG hochladen
-                oder mit „🎨 Logo erstellen“ generieren), Werkstoffe und
-                Fertigerzeugnisse ergänzen – einzelne Werte lassen sich über
-                das <strong>🎲</strong>-Symbol zufällig erzeugen.
+                &amp; Steuerdaten ausfüllen. Optional Logo (SVG hochladen oder
+                mit „🎨 Logo erstellen“ generieren), Werkstoffe und
+                Fertigerzeugnisse ergänzen – einzelne Werte lassen sich über das
+                <strong>🎲</strong>-Symbol zufällig erzeugen.
               </li>
               <li>
                 <strong>„✓ Unternehmen hinzufügen“</strong> klicken.
@@ -2158,8 +2171,8 @@
               </li>
               <li>
                 Ändern oder löschen über <strong>„✎ Bearbeiten“</strong> bzw.
-                <strong>„✕ Löschen“</strong> in der Liste
-                „Meine hinzugefügten Unternehmen“.
+                <strong>„✕ Löschen“</strong> in der Liste „Meine hinzugefügten
+                Unternehmen“.
               </li>
             </ol>
 
@@ -2229,9 +2242,8 @@
               </li>
               <li>
                 Eine <strong>Form</strong> wählen: Sechseck, Stern, Quadrat oder
-                Kreis. Für die Form das <strong>Kürzel</strong> eingeben (max.
-                7 Zeichen, z. B. „ALPEN“) – die Vorschau aktualisiert sich
-                sofort.
+                Kreis. Für die Form das <strong>Kürzel</strong> eingeben (max. 7
+                Zeichen, z. B. „ALPEN“) – die Vorschau aktualisiert sich sofort.
               </li>
               <li>
                 Optional mit <strong>„⬇ SVG herunterladen“</strong> die Datei
@@ -2322,9 +2334,7 @@
             </p>
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb9-2-sachanlagen.html"
-                >Kauf von Sachanlagen</a
-              >.
+              <a href="lb9-2-sachanlagen.html">Kauf von Sachanlagen</a>.
             </p>
           </div>
         </details>
@@ -2404,14 +2414,11 @@
               „+&nbsp;Sammlung“ den bestehenden Eintrag, statt einen zweiten
               anzulegen. Pro Sammlung sind 25 Einträge möglich, insgesamt bis zu
               10 Sammlungen. Die Sammlung liegt nur lokal im Browser – sichern
-              Sie sie regelmäßig mit
-              <strong>„Backup (diese Sammlung)“</strong>.
+              Sie sie regelmäßig mit <strong>„Backup (diese Sammlung)“</strong>.
             </p>
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="belege.html"
-                >Belege erstellen</a
-              >.
+              <a href="belege.html">Belege erstellen</a>.
             </p>
           </div>
         </details>
@@ -2472,7 +2479,7 @@
 
             <p class="hilfe-p hilfe-p--top">
               Beispiel:
-              <a href="lb8-1-einkauf.html">Einkauf</a>.
+              <a href="lb8-2-einkauf.html">Einkauf</a>.
             </p>
           </div>
         </details>

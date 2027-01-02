@@ -69,7 +69,8 @@ function getHauptrefinanzierungssatz() {
  */
 function setHauptrefinanzierungssatz(wert) {
   const v = parseFloat(wert);
-  if (Number.isNaN(Number(v)) || v < 0 || v > 20) return getHauptrefinanzierungssatz();
+  if (Number.isNaN(Number(v)) || v < 0 || v > 20)
+    return getHauptrefinanzierungssatz();
   hrsNutzerWert = v;
   document.dispatchEvent(new CustomEvent("hrschange", { detail: { satz: v } }));
   return v;
@@ -236,7 +237,10 @@ const MINDESTAUSBILDUNGSVERGUETUNG = {
  */
 function mindestAusbildungsverguetung(ausbildungsjahr) {
   const j = parseInt(ausbildungsjahr, 10);
-  if (!Number.isNaN(Number(j)) && MINDESTAUSBILDUNGSVERGUETUNG.monatlich[j] !== undefined) {
+  if (
+    !Number.isNaN(Number(j)) &&
+    MINDESTAUSBILDUNGSVERGUETUNG.monatlich[j] !== undefined
+  ) {
     return MINDESTAUSBILDUNGSVERGUETUNG.monatlich[j];
   }
   return null;
@@ -555,7 +559,7 @@ function roundToTwoDecimals(num) {
  * invoice numbers per day.
  *
  * Shared by `belege.js` (invoice form) and the task generators (e.g.
- * `lb8-1-einkauf.js`), so that invoice and bank statement can show the same
+ * `lb8-2-einkauf.js`), so that invoice and bank statement can show the same
  * number via the `rechnungsnummer` URL parameter.
  *
  * @param {number} tag Day of month (1-31).
@@ -673,7 +677,8 @@ function formatiereDeutscheZahl(wert, minDecimals = 0, maxDecimals = 6) {
   const fixed = n.toFixed(Math.max(minDecimals, maxDecimals));
   let [intPart, frac = ""] = fixed.split(".");
   frac = frac.replace(/0+$/, "");
-  if (frac.length < minDecimals) frac = (frac + "0".repeat(minDecimals)).slice(0, minDecimals);
+  if (frac.length < minDecimals)
+    frac = (frac + "0".repeat(minDecimals)).slice(0, minDecimals);
   return frac ? `${intPart},${frac}` : intPart;
 }
 
@@ -884,11 +889,16 @@ window.validateInputs = validateInputs;
         const n = istDezimalfeld
           ? parseDeutscheZahl(v)
           : Number(v.replace(",", "."));
-        if (Number.isNaN(Number(n))) { ok = false; if (istDezimalfeld) dezimalFormatFehler = true; }
+        if (Number.isNaN(Number(n))) {
+          ok = false;
+          if (istDezimalfeld) dezimalFormatFehler = true;
+        }
         const min = el.getAttribute("min");
         const max = el.getAttribute("max");
-        if (min !== null && !Number.isNaN(Number(min)) && n < Number(min)) ok = false;
-        if (max !== null && !Number.isNaN(Number(max)) && n > Number(max)) ok = false;
+        if (min !== null && !Number.isNaN(Number(min)) && n < Number(min))
+          ok = false;
+        if (max !== null && !Number.isNaN(Number(max)) && n > Number(max))
+          ok = false;
       }
     }
     if (el.getAttribute("pattern")) {
@@ -1216,7 +1226,10 @@ function kopiereTextFallback(text) {
 async function kopiereText(text) {
   const wert = String(text ?? "");
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
       await navigator.clipboard.writeText(wert);
       return true;
     }
@@ -1344,10 +1357,14 @@ function zeigeModal(nachricht, titel) {
   box.setAttribute("aria-labelledby", modalId + "-titel");
   box.setAttribute("aria-describedby", modalId + "-text");
   box.innerHTML =
-    '<h3 id="' + modalId + '-titel" style="margin:0 0 12px;">' +
+    '<h3 id="' +
+    modalId +
+    '-titel" style="margin:0 0 12px;">' +
     escapeHtmlModal(titel || "Hinweis") +
     "</h3>" +
-    '<p id="' + modalId + '-text" style="margin:0 0 14px;line-height:1.5;white-space:pre-line;">' +
+    '<p id="' +
+    modalId +
+    '-text" style="margin:0 0 14px;line-height:1.5;white-space:pre-line;">' +
     escapeHtmlModal(nachricht) +
     "</p>" +
     '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
@@ -1844,10 +1861,7 @@ function bereiteSvgMarkupFuerExport(markup) {
         n.setAttribute("font-style", cs.fontStyle);
         n.setAttribute("fill", cs.fill);
         if (pEnd && isFinite(pEnd.x - p.x) && pEnd.x > p.x) {
-          n.setAttribute(
-            "textLength",
-            Math.round((pEnd.x - p.x) * 100) / 100,
-          );
+          n.setAttribute("textLength", Math.round((pEnd.x - p.x) * 100) / 100);
           n.setAttribute("lengthAdjust", "spacingAndGlyphs");
         }
         if (lt.getAttribute("transform"))
@@ -1866,11 +1880,9 @@ function bereiteSvgMarkupFuerExport(markup) {
       if (made > 0) ct.remove();
     });
 
-    clone
-      .querySelectorAll("[text-anchor]")
-      .forEach(function (el) {
-        el.removeAttribute("text-anchor");
-      });
+    clone.querySelectorAll("[text-anchor]").forEach(function (el) {
+      el.removeAttribute("text-anchor");
+    });
     clone.querySelectorAll('[style*="filter"]').forEach(function (el) {
       el.remove();
     });
